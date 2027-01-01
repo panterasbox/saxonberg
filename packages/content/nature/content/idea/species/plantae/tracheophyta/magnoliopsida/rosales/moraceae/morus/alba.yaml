@@ -1,0 +1,9 @@
+# Morus alba — the white mulberry. ⭐ Grown for its LEAF, not its fruit:
+# a silk house's mulberry walk is cut, not picked, and a tree in good heart
+# leafs again in a fortnight. Sessile, with the same shallow clade link as
+# every plant (the directory carries the taxonomy).
+extends: /nature/idea/species/kind/plant
+data:
+  binomial: Morus alba
+  commonNames: ["mulberry", "white mulberry"]
+  lifespanMax: 150

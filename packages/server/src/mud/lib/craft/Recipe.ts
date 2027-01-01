@@ -7,7 +7,7 @@
  * own fields (the derivation math lives on {@link Grade}). So it follows the
  * `Emote` precedent: a value shape over one `documents` row of
  * `kind: 'recipe'` (`data` = {@link Recipe.toData}), installed by the
- * `generic-objects` content pack at `/generic-objects/recipes/<recipeId>`
+ * pack that owns them at `<root>/recipes/<recipeId>`
  * and loaded by the {@link RecipeCatalogue} singleton (the
  * `SoulCatalogue`↔`Emote` relationship).
  *
@@ -311,7 +311,7 @@ export class Recipe {
     servedHot: { persistent: true },
   };
 
-  /** The document's path (`/generic-objects/recipes/martini`). */
+  /** The document's path (`/goods/cuisine/recipes/cocktail/martini`). */
   path: string = '';
 
   /** Canonical id; unique per kind at the collection level (`{kind, data.recipeId}`). */

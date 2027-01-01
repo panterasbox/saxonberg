@@ -1,6 +1,8 @@
 id: exchange
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /system/exchange
+grounds:
+  wiki: /wiki
 description: >-
   The Exchange — the in-game phone company and app store in one (the
   Exchange build, aether-devices-slate § 12). A player's apps, licenses and

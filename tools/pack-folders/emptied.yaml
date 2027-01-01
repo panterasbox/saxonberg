@@ -1,0 +1,1320 @@
+# Emptying elsewhere/ (!961): every address that changed, or changed packs. `tools/pack-move.py` reads it.
+new:
+- {id: nature, root: /nature, description: 'What is there before anybody makes anything: living things, materials, places'' air and weather, and how they smell and
+    feel.', holder: /compact/executive/organization/trade}
+- {id: arms, root: /goods/arms, description: 'Arms, armor and traps, and the recipes that make them.', holder: /compact/executive/organization/trade}
+- {id: clothing, root: /goods/clothing, description: Clothes., holder: /compact/executive/organization/trade}
+- {id: furniture, root: /goods/furniture, description: 'Furniture and fittings, and the kinds of room that are furnished with them.', holder: /compact/executive/organization/trade}
+- {id: tools, root: /goods/tools, description: 'Tools, gear and instruments.', holder: /compact/executive/organization/trade}
+- {id: tableware, root: /goods/tableware, description: 'What food and drink are kept in, served in and eaten with, and how a place is set.', holder: /compact/executive/organization/trade}
+- id: jeruelism
+  root: /religion/jeruelism
+  description: The Jeruelites and the Book of Jeruel.
+  holder: /compact/executive/organization/trade
+  depends: [panterasbox-lounge]
+grounds:
+  arcana: {wiki: /wiki}
+  clothing: {wiki: /wiki}
+  corpo-goodkin: {wiki: /wiki}
+  cuisine: {wiki: /wiki}
+  cultures: {address: /address}
+  eternal-city: {address: /address/market-street}
+  exchange: {wiki: /wiki}
+  morality-commons: {wiki: /wiki}
+  nature: {wiki: /wiki}
+  jeruelism: {wiki: /wiki}
+  panterasbox-lounge: {address: /address/lounge, agencies: /system/tpa/agencies}
+  platform: {wiki: /wiki, address: /address, home: /home, studio: /studio, forum: /forum, ops: /ops, compact: /compact}
+  saxonberg: {wiki: /wiki, address: /address/saxonberg, moderators: /guild/moderators, agencies: /system/tpa/agencies, programs: /platform/programs}
+  tools: {wiki: /wiki}
+  trade-cordage: {wiki: /wiki}
+  trade-farming: {wiki: /wiki}
+  trade-painting: {wiki: /wiki}
+  trade-papermaking: {wiki: /wiki}
+  trade-plumbing: {wiki: /wiki}
+  trade-sericulture: {wiki: /wiki}
+  water: {wiki: /wiki}
+ends: [arcane-library, base-library, generic-objects, species]
+folders: {/stuff/idea/species: /nature/idea/species, /stuff/idea/biome: /nature/idea/biome, /stuff/idea/material: /nature/idea/material, /base-library: /nature, /species: /nature,
+  /arcane-library: /system/arcana, /stuff/idea/magic: /system/arcana/idea, /stuff/thing/magic: /system/arcana/thing/magic}
+moves:
+  - { from: /arcane-library/__tests__/library.test, to: /system/arcana/__tests__/library.test, pack: arcana }
+  - { from: /arcane-library/__tests__/worked-flame.test, to: /system/arcana/__tests__/worked-flame.test, pack: arcana }
+  - { from: /arcane-library/thing/GlowlightMote, to: /system/arcana/thing/GlowlightMote, pack: arcana }
+  - { from: /arcane-library/thing/SparkLocus, to: /system/arcana/thing/SparkLocus, pack: arcana }
+  - { from: /arcane-library/thing/WorkedFlame, to: /system/arcana/thing/WorkedFlame, pack: arcana }
+  - { from: /base-library/aromas/food/alcohol, to: /nature/aromas/food/alcohol, pack: nature }
+  - { from: /base-library/aromas/food/alcohol/beer, to: /nature/aromas/food/alcohol/beer, pack: nature }
+  - { from: /base-library/aromas/food/alcohol/spirit, to: /nature/aromas/food/alcohol/spirit, pack: nature }
+  - { from: /base-library/aromas/food/alcohol/wine, to: /nature/aromas/food/alcohol/wine, pack: nature }
+  - { from: /base-library/aromas/food/burning, to: /nature/aromas/food/burning, pack: nature }
+  - { from: /base-library/aromas/food/chocolate, to: /nature/aromas/food/chocolate, pack: nature }
+  - { from: /base-library/aromas/food/coffee, to: /nature/aromas/food/coffee, pack: nature }
+  - { from: /base-library/aromas/food/cooked-fish, to: /nature/aromas/food/cooked-fish, pack: nature }
+  - { from: /base-library/aromas/food/cooked-onions, to: /nature/aromas/food/cooked-onions, pack: nature }
+  - { from: /base-library/aromas/food/egg, to: /nature/aromas/food/egg, pack: nature }
+  - { from: /base-library/aromas/food/egg/cooked-egg, to: /nature/aromas/food/egg/cooked-egg, pack: nature }
+  - { from: /base-library/aromas/food/fat, to: /nature/aromas/food/fat, pack: nature }
+  - { from: /base-library/aromas/food/fat/lard, to: /nature/aromas/food/fat/lard, pack: nature }
+  - { from: /base-library/aromas/food/fat/tallow, to: /nature/aromas/food/fat/tallow, pack: nature }
+  - { from: /base-library/aromas/food/flesh, to: /nature/aromas/food/flesh, pack: nature }
+  - { from: /base-library/aromas/food/flesh/cooked-meat, to: /nature/aromas/food/flesh/cooked-meat, pack: nature }
+  - { from: /base-library/aromas/food/flesh/cooked-meat/cooked-pork, to: /nature/aromas/food/flesh/cooked-meat/cooked-pork, pack: nature }
+  - { from: /base-library/aromas/food/flesh/cooked-meat/roast-meat, to: /nature/aromas/food/flesh/cooked-meat/roast-meat, pack: nature }
+  - { from: /base-library/aromas/food/flesh/cooked-meat/roast-pork, to: /nature/aromas/food/flesh/cooked-meat/roast-pork, pack: nature }
+  - { from: /base-library/aromas/food/flesh/crab, to: /nature/aromas/food/flesh/crab, pack: nature }
+  - { from: /base-library/aromas/food/flesh/fish, to: /nature/aromas/food/flesh/fish, pack: nature }
+  - { from: /base-library/aromas/food/flesh/offal, to: /nature/aromas/food/flesh/offal, pack: nature }
+  - { from: /base-library/aromas/food/flesh/raw-meat, to: /nature/aromas/food/flesh/raw-meat, pack: nature }
+  - { from: /base-library/aromas/food/fruit, to: /nature/aromas/food/fruit, pack: nature }
+  - { from: /base-library/aromas/food/fruit/apple, to: /nature/aromas/food/fruit/apple, pack: nature }
+  - { from: /base-library/aromas/food/fruit/cherry, to: /nature/aromas/food/fruit/cherry, pack: nature }
+  - { from: /base-library/aromas/food/fruit/citrus, to: /nature/aromas/food/fruit/citrus, pack: nature }
+  - { from: /base-library/aromas/food/fruit/citrus/lemon, to: /nature/aromas/food/fruit/citrus/lemon, pack: nature }
+  - { from: /base-library/aromas/food/fruit/citrus/orange, to: /nature/aromas/food/fruit/citrus/orange, pack: nature }
+  - { from: /base-library/aromas/food/fruit/grape, to: /nature/aromas/food/fruit/grape, pack: nature }
+  - { from: /base-library/aromas/food/grain, to: /nature/aromas/food/grain, pack: nature }
+  - { from: /base-library/aromas/food/grain/bread, to: /nature/aromas/food/grain/bread, pack: nature }
+  - { from: /base-library/aromas/food/grain/flour, to: /nature/aromas/food/grain/flour, pack: nature }
+  - { from: /base-library/aromas/food/grain/malt, to: /nature/aromas/food/grain/malt, pack: nature }
+  - { from: /base-library/aromas/food/grain/mash, to: /nature/aromas/food/grain/mash, pack: nature }
+  - { from: /base-library/aromas/food/grain/porridge, to: /nature/aromas/food/grain/porridge, pack: nature }
+  - { from: /base-library/aromas/food/herbs, to: /nature/aromas/food/herbs, pack: nature }
+  - { from: /base-library/aromas/food/honey, to: /nature/aromas/food/honey, pack: nature }
+  - { from: /base-library/aromas/food/milk, to: /nature/aromas/food/milk, pack: nature }
+  - { from: /base-library/aromas/food/milk/butter, to: /nature/aromas/food/milk/butter, pack: nature }
+  - { from: /base-library/aromas/food/milk/cream, to: /nature/aromas/food/milk/cream, pack: nature }
+  - { from: /base-library/aromas/food/nuts, to: /nature/aromas/food/nuts, pack: nature }
+  - { from: /base-library/aromas/food/souring, to: /nature/aromas/food/souring, pack: nature }
+  - { from: /base-library/aromas/food/souring/cheese, to: /nature/aromas/food/souring/cheese, pack: nature }
+  - { from: /base-library/aromas/food/souring/sour-milk, to: /nature/aromas/food/souring/sour-milk, pack: nature }
+  - { from: /base-library/aromas/food/souring/vinegar, to: /nature/aromas/food/souring/vinegar, pack: nature }
+  - { from: /base-library/aromas/food/souring/whey, to: /nature/aromas/food/souring/whey, pack: nature }
+  - { from: /base-library/aromas/food/souring/yogurt, to: /nature/aromas/food/souring/yogurt, pack: nature }
+  - { from: /base-library/aromas/food/spice, to: /nature/aromas/food/spice, pack: nature }
+  - { from: /base-library/aromas/food/spice/black-pepper, to: /nature/aromas/food/spice/black-pepper, pack: nature }
+  - { from: /base-library/aromas/food/spice/chili, to: /nature/aromas/food/spice/chili, pack: nature }
+  - { from: /base-library/aromas/food/spice/cinnamon, to: /nature/aromas/food/spice/cinnamon, pack: nature }
+  - { from: /base-library/aromas/food/spice/cumin, to: /nature/aromas/food/spice/cumin, pack: nature }
+  - { from: /base-library/aromas/food/spice/ginger, to: /nature/aromas/food/spice/ginger, pack: nature }
+  - { from: /base-library/aromas/food/spice/mustard, to: /nature/aromas/food/spice/mustard, pack: nature }
+  - { from: /base-library/aromas/food/stewed-fruit, to: /nature/aromas/food/stewed-fruit, pack: nature }
+  - { from: /base-library/aromas/food/sugar, to: /nature/aromas/food/sugar, pack: nature }
+  - { from: /base-library/aromas/food/sugar/caramel, to: /nature/aromas/food/sugar/caramel, pack: nature }
+  - { from: /base-library/aromas/food/sugar/caramel/burnt-sugar, to: /nature/aromas/food/sugar/caramel/burnt-sugar, pack: nature }
+  - { from: /base-library/aromas/food/sugar/molasses, to: /nature/aromas/food/sugar/molasses, pack: nature }
+  - { from: /base-library/aromas/food/tea, to: /nature/aromas/food/tea, pack: nature }
+  - { from: /base-library/aromas/food/toast, to: /nature/aromas/food/toast, pack: nature }
+  - { from: /base-library/aromas/food/toasted-cheese, to: /nature/aromas/food/toasted-cheese, pack: nature }
+  - { from: /base-library/aromas/food/vanilla, to: /nature/aromas/food/vanilla, pack: nature }
+  - { from: /base-library/aromas/food/vegetables, to: /nature/aromas/food/vegetables, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/beans, to: /nature/aromas/food/vegetables/beans, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/cabbage, to: /nature/aromas/food/vegetables/cabbage, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/garlic, to: /nature/aromas/food/vegetables/garlic, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/mushrooms, to: /nature/aromas/food/vegetables/mushrooms, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/onion, to: /nature/aromas/food/vegetables/onion, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/roast-vegetables, to: /nature/aromas/food/vegetables/roast-vegetables, pack: nature }
+  - { from: /base-library/aromas/food/vegetables/tomato, to: /nature/aromas/food/vegetables/tomato, pack: nature }
+  - { from: /base-library/aromas/food/yeast, to: /nature/aromas/food/yeast, pack: nature }
+  - { from: /base-library/aromas/food/yeast/dough, to: /nature/aromas/food/yeast/dough, pack: nature }
+  - { from: /base-library/aromas/living/animal, to: /nature/aromas/living/animal, pack: nature }
+  - { from: /base-library/aromas/living/animal/bee, to: /nature/aromas/living/animal/bee, pack: nature }
+  - { from: /base-library/aromas/living/animal/cat, to: /nature/aromas/living/animal/cat, pack: nature }
+  - { from: /base-library/aromas/living/animal/cattle, to: /nature/aromas/living/animal/cattle, pack: nature }
+  - { from: /base-library/aromas/living/animal/dog, to: /nature/aromas/living/animal/dog, pack: nature }
+  - { from: /base-library/aromas/living/animal/fowl, to: /nature/aromas/living/animal/fowl, pack: nature }
+  - { from: /base-library/aromas/living/animal/frog, to: /nature/aromas/living/animal/frog, pack: nature }
+  - { from: /base-library/aromas/living/animal/goat, to: /nature/aromas/living/animal/goat, pack: nature }
+  - { from: /base-library/aromas/living/animal/hog, to: /nature/aromas/living/animal/hog, pack: nature }
+  - { from: /base-library/aromas/living/animal/horse, to: /nature/aromas/living/animal/horse, pack: nature }
+  - { from: /base-library/aromas/living/animal/rat, to: /nature/aromas/living/animal/rat, pack: nature }
+  - { from: /base-library/aromas/living/animal/ringtail, to: /nature/aromas/living/animal/ringtail, pack: nature }
+  - { from: /base-library/aromas/living/animal/sheep, to: /nature/aromas/living/animal/sheep, pack: nature }
+  - { from: /base-library/aromas/living/animal/sheep/wet-wool, to: /nature/aromas/living/animal/sheep/wet-wool, pack: nature }
+  - { from: /base-library/aromas/living/animal/silkworm, to: /nature/aromas/living/animal/silkworm, pack: nature }
+  - { from: /base-library/aromas/living/animal/silkworm/silk-reeling, to: /nature/aromas/living/animal/silkworm/silk-reeling, pack: nature }
+  - { from: /base-library/aromas/living/blood, to: /nature/aromas/living/blood, pack: nature }
+  - { from: /base-library/aromas/living/blood/old-blood, to: /nature/aromas/living/blood/old-blood, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves, to: /nature/aromas/living/cut-leaves, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/basil, to: /nature/aromas/living/cut-leaves/basil, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/bay, to: /nature/aromas/living/cut-leaves/bay, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/cucumber, to: /nature/aromas/living/cut-leaves/cucumber, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/hay, to: /nature/aromas/living/cut-leaves/hay, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/hops, to: /nature/aromas/living/cut-leaves/hops, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/leaf, to: /nature/aromas/living/cut-leaves/leaf, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/mint, to: /nature/aromas/living/cut-leaves/mint, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/oregano, to: /nature/aromas/living/cut-leaves/oregano, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/parsley, to: /nature/aromas/living/cut-leaves/parsley, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/straw, to: /nature/aromas/living/cut-leaves/straw, pack: nature }
+  - { from: /base-library/aromas/living/cut-leaves/thyme, to: /nature/aromas/living/cut-leaves/thyme, pack: nature }
+  - { from: /base-library/aromas/living/damp, to: /nature/aromas/living/damp, pack: nature }
+  - { from: /base-library/aromas/living/dung, to: /nature/aromas/living/dung, pack: nature }
+  - { from: /base-library/aromas/living/dung/a-sewer, to: /nature/aromas/living/dung/a-sewer, pack: nature }
+  - { from: /base-library/aromas/living/earth, to: /nature/aromas/living/earth, pack: nature }
+  - { from: /base-library/aromas/living/earth/compost, to: /nature/aromas/living/earth/compost, pack: nature }
+  - { from: /base-library/aromas/living/earth/firedamp, to: /nature/aromas/living/earth/firedamp, pack: nature }
+  - { from: /base-library/aromas/living/earth/loam, to: /nature/aromas/living/earth/loam, pack: nature }
+  - { from: /base-library/aromas/living/earth/peat, to: /nature/aromas/living/earth/peat, pack: nature }
+  - { from: /base-library/aromas/living/earth/wet-clay, to: /nature/aromas/living/earth/wet-clay, pack: nature }
+  - { from: /base-library/aromas/living/floral, to: /nature/aromas/living/floral, pack: nature }
+  - { from: /base-library/aromas/living/floral/saffron, to: /nature/aromas/living/floral/saffron, pack: nature }
+  - { from: /base-library/aromas/living/hide, to: /nature/aromas/living/hide, pack: nature }
+  - { from: /base-library/aromas/living/hide/glue, to: /nature/aromas/living/hide/glue, pack: nature }
+  - { from: /base-library/aromas/living/hide/leather, to: /nature/aromas/living/hide/leather, pack: nature }
+  - { from: /base-library/aromas/living/hide/wet-hide, to: /nature/aromas/living/hide/wet-hide, pack: nature }
+  - { from: /base-library/aromas/living/oak, to: /nature/aromas/living/oak, pack: nature }
+  - { from: /base-library/aromas/living/rancid, to: /nature/aromas/living/rancid, pack: nature }
+  - { from: /base-library/aromas/living/rancid/rancid-fat, to: /nature/aromas/living/rancid/rancid-fat, pack: nature }
+  - { from: /base-library/aromas/living/rot, to: /nature/aromas/living/rot, pack: nature }
+  - { from: /base-library/aromas/living/rot/decay, to: /nature/aromas/living/rot/decay, pack: nature }
+  - { from: /base-library/aromas/living/rot/retting, to: /nature/aromas/living/rot/retting, pack: nature }
+  - { from: /base-library/aromas/living/rot/stale-urine, to: /nature/aromas/living/rot/stale-urine, pack: nature }
+  - { from: /base-library/aromas/living/sea, to: /nature/aromas/living/sea, pack: nature }
+  - { from: /base-library/aromas/living/sweat, to: /nature/aromas/living/sweat, pack: nature }
+  - { from: /base-library/aromas/living/sweat/stale-sweat, to: /nature/aromas/living/sweat/stale-sweat, pack: nature }
+  - { from: /base-library/aromas/living/wood, to: /nature/aromas/living/wood, pack: nature }
+  - { from: /base-library/aromas/living/wood/resin, to: /nature/aromas/living/wood/resin, pack: nature }
+  - { from: /base-library/aromas/living/wood/resin/juniper, to: /nature/aromas/living/wood/resin/juniper, pack: nature }
+  - { from: /base-library/aromas/living/wood/resin/pine, to: /nature/aromas/living/wood/resin/pine, pack: nature }
+  - { from: /base-library/aromas/living/wood/resin/turpentine, to: /nature/aromas/living/wood/resin/turpentine, pack: nature }
+  - { from: /base-library/aromas/living/wood/sawdust, to: /nature/aromas/living/wood/sawdust, pack: nature }
+  - { from: /base-library/aromas/works/ammonia, to: /nature/aromas/works/ammonia, pack: nature }
+  - { from: /base-library/aromas/works/char, to: /nature/aromas/works/char, pack: nature }
+  - { from: /base-library/aromas/works/ink, to: /nature/aromas/works/ink, pack: nature }
+  - { from: /base-library/aromas/works/lye, to: /nature/aromas/works/lye, pack: nature }
+  - { from: /base-library/aromas/works/lye/lime, to: /nature/aromas/works/lye/lime, pack: nature }
+  - { from: /base-library/aromas/works/oil, to: /nature/aromas/works/oil, pack: nature }
+  - { from: /base-library/aromas/works/oil/linseed, to: /nature/aromas/works/oil/linseed, pack: nature }
+  - { from: /base-library/aromas/works/oil/olive, to: /nature/aromas/works/oil/olive, pack: nature }
+  - { from: /base-library/aromas/works/oil/petroleum, to: /nature/aromas/works/oil/petroleum, pack: nature }
+  - { from: /base-library/aromas/works/oil/petroleum/naphtha, to: /nature/aromas/works/oil/petroleum/naphtha, pack: nature }
+  - { from: /base-library/aromas/works/ozone, to: /nature/aromas/works/ozone, pack: nature }
+  - { from: /base-library/aromas/works/paint, to: /nature/aromas/works/paint, pack: nature }
+  - { from: /base-library/aromas/works/potion, to: /nature/aromas/works/potion, pack: nature }
+  - { from: /base-library/aromas/works/rubber, to: /nature/aromas/works/rubber, pack: nature }
+  - { from: /base-library/aromas/works/salt-fume, to: /nature/aromas/works/salt-fume, pack: nature }
+  - { from: /base-library/aromas/works/smoke, to: /nature/aromas/works/smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/coal-smoke, to: /nature/aromas/works/smoke/coal-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/oil-smoke, to: /nature/aromas/works/smoke/oil-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/paper-smoke, to: /nature/aromas/works/smoke/paper-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/peat-smoke, to: /nature/aromas/works/smoke/peat-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/rubber-smoke, to: /nature/aromas/works/smoke/rubber-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/straw-smoke, to: /nature/aromas/works/smoke/straw-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/tallow-smoke, to: /nature/aromas/works/smoke/tallow-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/wax-smoke, to: /nature/aromas/works/smoke/wax-smoke, pack: nature }
+  - { from: /base-library/aromas/works/smoke/wood-smoke, to: /nature/aromas/works/smoke/wood-smoke, pack: nature }
+  - { from: /base-library/aromas/works/soap, to: /nature/aromas/works/soap, pack: nature }
+  - { from: /base-library/aromas/works/solvent, to: /nature/aromas/works/solvent, pack: nature }
+  - { from: /base-library/aromas/works/sulfur, to: /nature/aromas/works/sulfur, pack: nature }
+  - { from: /base-library/aromas/works/sulfur/vitriol, to: /nature/aromas/works/sulfur/vitriol, pack: nature }
+  - { from: /base-library/aromas/works/tannin, to: /nature/aromas/works/tannin, pack: nature }
+  - { from: /base-library/aromas/works/tannin/tan-liquor, to: /nature/aromas/works/tannin/tan-liquor, pack: nature }
+  - { from: /base-library/aromas/works/tar, to: /nature/aromas/works/tar, pack: nature }
+  - { from: /base-library/aromas/works/tar/asphalt, to: /nature/aromas/works/tar/asphalt, pack: nature }
+  - { from: /base-library/aromas/works/tar/coal-tar, to: /nature/aromas/works/tar/coal-tar, pack: nature }
+  - { from: /base-library/aromas/works/tar/pine-tar, to: /nature/aromas/works/tar/pine-tar, pack: nature }
+  - { from: /base-library/aromas/works/tar/pitch, to: /nature/aromas/works/tar/pitch, pack: nature }
+  - { from: /base-library/aromas/works/wax, to: /nature/aromas/works/wax, pack: nature }
+  - { from: /base-library/aromas/works/wax/beeswax, to: /nature/aromas/works/wax/beeswax, pack: nature }
+  - { from: /base-library/aromas/works/wax/paraffin, to: /nature/aromas/works/wax/paraffin, pack: nature }
+  - { from: /base-library/place-settings/bar, to: /goods/tableware/place-settings/bar, pack: tableware }
+  - { from: /base-library/place-settings/plain, to: /goods/tableware/place-settings/plain, pack: tableware }
+  - { from: /base-library/place-settings/shared, to: /goods/tableware/place-settings/shared, pack: tableware }
+  - { from: /base-library/sensations/burn, to: /nature/sensations/burn, pack: nature }
+  - { from: /base-library/sensations/cool, to: /nature/sensations/cool, pack: nature }
+  - { from: /base-library/sensations/dry, to: /nature/sensations/dry, pack: nature }
+  - { from: /base-library/sensations/fizz, to: /nature/sensations/fizz, pack: nature }
+  - { from: /base-library/sensations/heat, to: /nature/sensations/heat, pack: nature }
+  - { from: /base-library/sensations/rich, to: /nature/sensations/rich, pack: nature }
+  - { from: /base-library/sensations/scalding, to: /nature/sensations/scalding, pack: nature }
+  - { from: /base-library/sensations/stone-cold, to: /nature/sensations/stone-cold, pack: nature }
+  - { from: /generic-objects/__tests__/DropInRoom.test, to: /goods/furniture/__tests__/DropInRoom.test, pack: furniture }
+  - { from: /generic-objects/__tests__/SconceLamp.test, to: /goods/furniture/__tests__/SconceLamp.test, pack: furniture }
+  - { from: /generic-objects/__tests__/Stall.test, to: /goods/furniture/__tests__/Stall.test, pack: furniture }
+  - { from: /generic-objects/__tests__/clothing-rows.test, to: /goods/clothing/__tests__/clothing-rows.test, pack: clothing }
+  - { from: /generic-objects/__tests__/coat-pegs.test, to: /goods/furniture/__tests__/coat-pegs.test, pack: furniture }
+  - { from: /generic-objects/archetypes/bathroom, to: /goods/furniture/archetypes/bathroom, pack: furniture }
+  - { from: /generic-objects/archetypes/bedroom, to: /goods/furniture/archetypes/bedroom, pack: furniture }
+  - { from: /generic-objects/archetypes/gym, to: /goods/furniture/archetypes/gym, pack: furniture }
+  - { from: /generic-objects/archetypes/kitchen, to: /goods/furniture/archetypes/kitchen, pack: furniture }
+  - { from: /generic-objects/archetypes/living, to: /goods/furniture/archetypes/living, pack: furniture }
+  - { from: /generic-objects/idea/DropInDoor, to: /goods/furniture/idea/DropInDoor, pack: furniture }
+  - { from: /generic-objects/idea/DropInWarren, to: /goods/furniture/idea/DropInWarren, pack: furniture }
+  - { from: /generic-objects/pens/encyclopedie, to: /goods/tools/pens/encyclopedie, pack: tools }
+  - { from: /generic-objects/place/DropInRoom, to: /goods/furniture/place/DropInRoom, pack: furniture }
+  - { from: /generic-objects/reasons/occupied-restroom, to: /goods/furniture/reasons/occupied-restroom, pack: furniture }
+  - { from: /generic-objects/reasons/occupied-stall, to: /goods/furniture/reasons/occupied-stall, pack: furniture }
+  - { from: /generic-objects/recipes/armchair, to: /goods/furniture/recipes/armchair, pack: furniture }
+  - { from: /generic-objects/recipes/bed, to: /goods/furniture/recipes/bed, pack: furniture }
+  - { from: /generic-objects/recipes/hunting-bow, to: /goods/arms/recipes/hunting-bow, pack: arms }
+  - { from: /generic-objects/thing/Headset, to: /goods/tools/thing/Headset, pack: tools }
+  - { from: /generic-objects/thing/SconceLamp, to: /goods/furniture/thing/SconceLamp, pack: furniture }
+  - { from: /generic-objects/thing/Stall, to: /goods/furniture/thing/Stall, pack: furniture }
+  - { from: /religion/jeruelism, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-crossing/1, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-crossing/2, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-crossing/3, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-judges/2, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-judges/4, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-judges/7, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-judges/9, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/11, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/12, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/14, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/16, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/2, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/3, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/4, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/5, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/6, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/8, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-kings/9, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-prophets/2, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-prophets/3, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-prophets/4, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-psalms/14, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-signing/7, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-wandering/11, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-wandering/14, pack: jeruelism }
+  - { from: /religion/jeruelism/texts/jeruel/the-wandering/5, pack: jeruelism }
+  - { from: /religion/jeruelism/thing/jeruel, pack: jeruelism }
+  - { from: /species/body-modules/arm-biped, to: /nature/body-modules/arm-biped, pack: nature }
+  - { from: /species/body-modules/gonads, to: /nature/body-modules/gonads, pack: nature }
+  - { from: /species/body-modules/head/head-anuran, to: /nature/body-modules/head/head-anuran, pack: nature }
+  - { from: /species/body-modules/head/head-avian, to: /nature/body-modules/head/head-avian, pack: nature }
+  - { from: /species/body-modules/head/head-biped, to: /nature/body-modules/head/head-biped, pack: nature }
+  - { from: /species/body-modules/head/head-canid, to: /nature/body-modules/head/head-canid, pack: nature }
+  - { from: /species/body-modules/head/head-fowl, to: /nature/body-modules/head/head-fowl, pack: nature }
+  - { from: /species/body-modules/head/head-insect, to: /nature/body-modules/head/head-insect, pack: nature }
+  - { from: /species/body-modules/head/head-quadruped, to: /nature/body-modules/head/head-quadruped, pack: nature }
+  - { from: /species/body-modules/head/head-swine, to: /nature/body-modules/head/head-swine, pack: nature }
+  - { from: /species/body-modules/head/head-tadpole, to: /nature/body-modules/head/head-tadpole, pack: nature }
+  - { from: /species/body-modules/hoof, to: /nature/body-modules/hoof, pack: nature }
+  - { from: /species/body-modules/hoof-cloven, to: /nature/body-modules/hoof-cloven, pack: nature }
+  - { from: /species/body-modules/horn, to: /nature/body-modules/horn, pack: nature }
+  - { from: /species/body-modules/leg/leg-avian, to: /nature/body-modules/leg/leg-avian, pack: nature }
+  - { from: /species/body-modules/leg/leg-biped, to: /nature/body-modules/leg/leg-biped, pack: nature }
+  - { from: /species/body-modules/leg/leg-fore-anuran, to: /nature/body-modules/leg/leg-fore-anuran, pack: nature }
+  - { from: /species/body-modules/leg/leg-fore-quadruped, to: /nature/body-modules/leg/leg-fore-quadruped, pack: nature }
+  - { from: /species/body-modules/leg/leg-fore-swine, to: /nature/body-modules/leg/leg-fore-swine, pack: nature }
+  - { from: /species/body-modules/leg/leg-fowl, to: /nature/body-modules/leg/leg-fowl, pack: nature }
+  - { from: /species/body-modules/leg/leg-hind-anuran, to: /nature/body-modules/leg/leg-hind-anuran, pack: nature }
+  - { from: /species/body-modules/leg/leg-hind-quadruped, to: /nature/body-modules/leg/leg-hind-quadruped, pack: nature }
+  - { from: /species/body-modules/leg/leg-hind-swine, to: /nature/body-modules/leg/leg-hind-swine, pack: nature }
+  - { from: /species/body-modules/leg/leg-insect, to: /nature/body-modules/leg/leg-insect, pack: nature }
+  - { from: /species/body-modules/tail, to: /nature/body-modules/tail, pack: nature }
+  - { from: /species/body-modules/tail-tadpole, to: /nature/body-modules/tail-tadpole, pack: nature }
+  - { from: /species/body-modules/torso/torso-anuran, to: /nature/body-modules/torso/torso-anuran, pack: nature }
+  - { from: /species/body-modules/torso/torso-avian, to: /nature/body-modules/torso/torso-avian, pack: nature }
+  - { from: /species/body-modules/torso/torso-biped, to: /nature/body-modules/torso/torso-biped, pack: nature }
+  - { from: /species/body-modules/torso/torso-fowl, to: /nature/body-modules/torso/torso-fowl, pack: nature }
+  - { from: /species/body-modules/torso/torso-froglet, to: /nature/body-modules/torso/torso-froglet, pack: nature }
+  - { from: /species/body-modules/torso/torso-insect, to: /nature/body-modules/torso/torso-insect, pack: nature }
+  - { from: /species/body-modules/torso/torso-quadruped, to: /nature/body-modules/torso/torso-quadruped, pack: nature }
+  - { from: /species/body-modules/torso/torso-swine, to: /nature/body-modules/torso/torso-swine, pack: nature }
+  - { from: /species/body-modules/torso/torso-tadpole, to: /nature/body-modules/torso/torso-tadpole, pack: nature }
+  - { from: /species/body-modules/wing-avian, to: /nature/body-modules/wing-avian, pack: nature }
+  - { from: /species/body-modules/wing-fowl, to: /nature/body-modules/wing-fowl, pack: nature }
+  - { from: /species/kinds/known-by-sight, to: /nature/kinds/known-by-sight, pack: nature }
+  - { from: /species/known-by-sight/realm, to: /nature/known-by-sight/realm, pack: nature }
+  - { from: /species/size-charts/biped, to: /nature/size-charts/biped, pack: nature }
+  - { from: /stuff/agent/account-holder, to: /platform/agent/account-holder, pack: platform }
+  - { from: /stuff/agent/animal, to: /platform/agent/animal, pack: platform }
+  - { from: /stuff/agent/cat, to: /nature/agent/cat, pack: nature }
+  - { from: /stuff/agent/person, to: /platform/agent/person, pack: platform }
+  - { from: /stuff/idea/Discipline/fermenting, to: /platform/idea/Discipline/fermenting, pack: platform }
+  - { from: /stuff/idea/biome, to: /nature/idea/biome, pack: nature }
+  - { from: /stuff/idea/biome/indoor, to: /nature/idea/biome/indoor, pack: nature }
+  - { from: /stuff/idea/biome/indoor/baseline, to: /nature/idea/biome/indoor/baseline, pack: nature }
+  - { from: /stuff/idea/biome/outdoor, to: /nature/idea/biome/outdoor, pack: nature }
+  - { from: /stuff/idea/biome/outdoor/baseline, to: /nature/idea/biome/outdoor/baseline, pack: nature }
+  - { from: /stuff/idea/biome/outdoor/meadow, to: /nature/idea/biome/outdoor/meadow, pack: nature }
+  - { from: /stuff/idea/biome/outdoor/open-water, to: /nature/idea/biome/outdoor/open-water, pack: nature }
+  - { from: /stuff/idea/biome/outdoor/woodland, to: /nature/idea/biome/outdoor/woodland, pack: nature }
+  - { from: /stuff/idea/biome/underground, to: /nature/idea/biome/underground, pack: test-fixtures }
+  - { from: /stuff/idea/biome/underground/upper-workings, to: /nature/idea/biome/underground/upper-workings, pack: test-fixtures }
+  - { from: /stuff/idea/biome/universe, to: /nature/idea/biome/universe, pack: nature }
+  - { from: /stuff/idea/biome/water, to: /nature/idea/biome/water, pack: nature }
+  - { from: /stuff/idea/biome/water/open, to: /nature/idea/biome/water/open, pack: nature }
+  - { from: /stuff/idea/biome/water/under, to: /nature/idea/biome/water/under, pack: nature }
+  - { from: /stuff/idea/corpo/Corpo/aevex, to: /corpo/aevex/idea/aevex, pack: corpo-aevex }
+  - { from: /stuff/idea/corpo/Corpo/goodkin, to: /corpo/goodkin/idea/goodkin, pack: corpo-goodkin }
+  - { from: /stuff/idea/corpo/Corpo/hollis, to: /corpo/hollis/idea/hollis, pack: corpo-hollis }
+  - { from: /stuff/idea/corpo/Corpo/veshko, to: /corpo/veshko/idea/veshko, pack: corpo-veshko }
+  - { from: /stuff/idea/corpo/Corpo/vionne, to: /corpo/vionne/idea/vionne, pack: corpo-vionne }
+  - { from: /stuff/idea/drop-in-warren/restroom, to: /goods/furniture/idea/drop-in-warren/restroom, pack: furniture }
+  - { from: /stuff/idea/exits/archway, to: /platform/idea/exits/archway, pack: platform }
+  - { from: /stuff/idea/exits/crawlway, to: /platform/idea/exits/crawlway, pack: platform }
+  - { from: /stuff/idea/exits/ladder, to: /platform/idea/exits/ladder, pack: platform }
+  - { from: /stuff/idea/exits/restroom-door, to: /goods/furniture/idea/exits/restroom-door, pack: furniture }
+  - { from: /stuff/idea/exits/restroom-out, to: /goods/furniture/idea/exits/restroom-out, pack: furniture }
+  - { from: /stuff/idea/exits/stair, to: /platform/idea/exits/stair, pack: platform }
+  - { from: /stuff/idea/magic/Spell/acid-splash, to: /system/arcana/idea/Spell/acid-splash, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/arcane-sight, to: /system/arcana/idea/Spell/arcane-sight, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/breathe-water, to: /system/arcana/idea/Spell/breathe-water, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/conjure-flame, to: /system/arcana/idea/Spell/conjure-flame, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/conjure-water, to: /system/arcana/idea/Spell/conjure-water, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/dispel, to: /system/arcana/idea/Spell/dispel, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/dread, to: /system/arcana/idea/Spell/dread, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/firebolt, to: /system/arcana/idea/Spell/firebolt, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/frost, to: /system/arcana/idea/Spell/frost, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/glowlight, to: /system/arcana/idea/Spell/glowlight, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/identify, to: /system/arcana/idea/Spell/identify, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/keep-warm, to: /system/arcana/idea/Spell/keep-warm, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/mend, to: /system/arcana/idea/Spell/mend, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/remove-curse, to: /system/arcana/idea/Spell/remove-curse, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/shove, to: /system/arcana/idea/Spell/shove, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/spark, to: /system/arcana/idea/Spell/spark, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/stone-lance, to: /system/arcana/idea/Spell/stone-lance, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/stonefist, to: /system/arcana/idea/Spell/stonefist, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/teleport, to: /system/arcana/idea/Spell/teleport, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/transfer, to: /system/arcana/idea/Spell/transfer, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/veil, to: /system/arcana/idea/Spell/veil, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/windrazor, to: /system/arcana/idea/Spell/windrazor, pack: arcana }
+  - { from: /stuff/idea/material/alloy/bloom-iron, to: /nature/idea/material/alloy/bloom-iron, pack: nature }
+  - { from: /stuff/idea/material/alloy/brass, to: /nature/idea/material/alloy/brass, pack: nature }
+  - { from: /stuff/idea/material/alloy/bronze, to: /nature/idea/material/alloy/bronze, pack: nature }
+  - { from: /stuff/idea/material/alloy/cast-iron, to: /nature/idea/material/alloy/cast-iron, pack: nature }
+  - { from: /stuff/idea/material/alloy/gray-cast-iron, to: /nature/idea/material/alloy/gray-cast-iron, pack: nature }
+  - { from: /stuff/idea/material/alloy/pewter, to: /nature/idea/material/alloy/pewter, pack: nature }
+  - { from: /stuff/idea/material/alloy/steel, to: /nature/idea/material/alloy/steel, pack: nature }
+  - { from: /stuff/idea/material/alloy/sulfurous-iron, to: /nature/idea/material/alloy/sulfurous-iron, pack: nature }
+  - { from: /stuff/idea/material/alloy/white-cast-iron, to: /nature/idea/material/alloy/white-cast-iron, pack: nature }
+  - { from: /stuff/idea/material/bulk/asphalt, to: /trade/fuel/idea/material/asphalt, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/bittern, to: /nature/idea/material/bulk/bittern, pack: nature }
+  - { from: /stuff/idea/material/bulk/coal-tar, to: /nature/idea/material/bulk/coal-tar, pack: nature }
+  - { from: /stuff/idea/material/bulk/compost, to: /nature/idea/material/bulk/compost, pack: nature }
+  - { from: /stuff/idea/material/bulk/crude-oil, to: /trade/fuel/idea/material/crude-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/drift, to: /nature/idea/material/bulk/drift, pack: nature }
+  - { from: /stuff/idea/material/bulk/fouled-water, to: /system/water/idea/material/bulk/fouled-water, pack: water }
+  - { from: /stuff/idea/material/bulk/gasoline, to: /trade/fuel/idea/material/gasoline, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/ice, to: /nature/idea/material/bulk/ice, pack: nature }
+  - { from: /stuff/idea/material/bulk/lamp-oil, to: /trade/fuel/idea/material/lamp-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/lubricating-oil, to: /trade/fuel/idea/material/lubricating-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/naphtha, to: /trade/fuel/idea/material/naphtha, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/paraffin-wax, to: /trade/fuel/idea/material/paraffin-wax, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/pitch, to: /nature/idea/material/bulk/pitch, pack: nature }
+  - { from: /stuff/idea/material/bulk/potting-soil, to: /nature/idea/material/bulk/potting-soil, pack: nature }
+  - { from: /stuff/idea/material/bulk/rushes, to: /nature/idea/material/bulk/rushes, pack: nature }
+  - { from: /stuff/idea/material/bulk/salt-water, to: /nature/idea/material/bulk/salt-water, pack: nature }
+  - { from: /stuff/idea/material/bulk/saltpeter-liquor, to: /nature/idea/material/bulk/saltpeter-liquor, pack: nature }
+  - { from: /stuff/idea/material/bulk/sweepings, to: /nature/idea/material/bulk/sweepings, pack: nature }
+  - { from: /stuff/idea/material/bulk/tainted-water, to: /system/water/idea/material/bulk/tainted-water, pack: water }
+  - { from: /stuff/idea/material/bulk/urine, to: /nature/idea/material/bulk/urine, pack: nature }
+  - { from: /stuff/idea/material/bulk/vitriol, to: /nature/idea/material/bulk/vitriol, pack: nature }
+  - { from: /stuff/idea/material/bulk/washing-soda, to: /trade/fuel/idea/material/washing-soda, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/water, to: /nature/idea/material/bulk/water, pack: nature }
+  - { from: /stuff/idea/material/bulk/wood-tar, to: /nature/idea/material/bulk/wood-tar, pack: nature }
+  - { from: /stuff/idea/material/caustic/quicklime, to: /nature/idea/material/caustic/quicklime, pack: nature }
+  - { from: /stuff/idea/material/ceramic/brick, to: /nature/idea/material/ceramic/brick, pack: nature }
+  - { from: /stuff/idea/material/ceramic/ceramic, to: /nature/idea/material/ceramic/ceramic, pack: nature }
+  - { from: /stuff/idea/material/ceramic/clinker, to: /nature/idea/material/ceramic/clinker, pack: nature }
+  - { from: /stuff/idea/material/ceramic/earthenware, to: /nature/idea/material/ceramic/earthenware, pack: nature }
+  - { from: /stuff/idea/material/ceramic/earthenware-reduced, to: /nature/idea/material/ceramic/earthenware-reduced, pack: nature }
+  - { from: /stuff/idea/material/ceramic/porcelain, to: /nature/idea/material/ceramic/porcelain, pack: nature }
+  - { from: /stuff/idea/material/ceramic/refractory, to: /nature/idea/material/ceramic/refractory, pack: nature }
+  - { from: /stuff/idea/material/ceramic/stoneware, to: /nature/idea/material/ceramic/stoneware, pack: nature }
+  - { from: /stuff/idea/material/ceramic/stoneware-reduced, to: /nature/idea/material/ceramic/stoneware-reduced, pack: nature }
+  - { from: /stuff/idea/material/ceramic/terracotta, to: /nature/idea/material/ceramic/terracotta, pack: nature }
+  - { from: /stuff/idea/material/ceramic/terracotta-reduced, to: /nature/idea/material/ceramic/terracotta-reduced, pack: nature }
+  - { from: /stuff/idea/material/earth/clay, to: /nature/idea/material/earth/clay, pack: nature }
+  - { from: /stuff/idea/material/earth/fullers-earth, to: /nature/idea/material/earth/fullers-earth, pack: nature }
+  - { from: /stuff/idea/material/earth/loam, to: /nature/idea/material/earth/loam, pack: nature }
+  - { from: /stuff/idea/material/earth/sand, to: /nature/idea/material/earth/sand, pack: nature }
+  - { from: /stuff/idea/material/earth/tidal-mud, to: /nature/idea/material/earth/tidal-mud, pack: nature }
+  - { from: /stuff/idea/material/element/aluminum, to: /nature/idea/material/element/aluminum, pack: nature }
+  - { from: /stuff/idea/material/element/carbon, to: /nature/idea/material/element/carbon, pack: nature }
+  - { from: /stuff/idea/material/element/copper, to: /nature/idea/material/element/copper, pack: nature }
+  - { from: /stuff/idea/material/element/iron, to: /nature/idea/material/element/iron, pack: nature }
+  - { from: /stuff/idea/material/element/lead, to: /nature/idea/material/element/lead, pack: nature }
+  - { from: /stuff/idea/material/element/silver, to: /nature/idea/material/element/silver, pack: nature }
+  - { from: /stuff/idea/material/element/tin, to: /nature/idea/material/element/tin, pack: nature }
+  - { from: /stuff/idea/material/element/uranium, to: /nature/idea/material/element/uranium, pack: nature }
+  - { from: /stuff/idea/material/element/zinc, to: /nature/idea/material/element/zinc, pack: nature }
+  - { from: /stuff/idea/material/food/birch-sap, to: /trade/forestry/idea/material/food/birch-sap, pack: trade-forestry }
+  - { from: /stuff/idea/material/food/bread, to: /trade/baking/idea/material/food/bread, pack: trade-baking }
+  - { from: /stuff/idea/material/food/cereal/barley-flour, to: /trade/milling/idea/material/food/cereal/barley-flour, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/bran, to: /trade/milling/idea/material/food/cereal/bran, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/cornmeal, to: /trade/milling/idea/material/food/cereal/cornmeal, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/grist, to: /trade/milling/idea/material/food/cereal/grist, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/oatmeal, to: /trade/milling/idea/material/food/cereal/oatmeal, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/pale-grist, to: /trade/milling/idea/material/food/cereal/pale-grist, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/rice-flour, to: /trade/milling/idea/material/food/cereal/rice-flour, pack: trade-milling }
+  - { from: /stuff/idea/material/food/cereal/wheat-flour, to: /trade/milling/idea/material/food/cereal/wheat-flour, pack: trade-milling }
+  - { from: /stuff/idea/material/food/dough/collapsed-dough, to: /trade/baking/idea/material/food/dough/collapsed-dough, pack: trade-baking }
+  - { from: /stuff/idea/material/food/dough/dough, to: /trade/baking/idea/material/food/dough/dough, pack: trade-baking }
+  - { from: /stuff/idea/material/food/dough/levain, to: /trade/baking/idea/material/food/dough/levain, pack: trade-baking }
+  - { from: /stuff/idea/material/food/dough/proofed-dough, to: /trade/baking/idea/material/food/dough/proofed-dough, pack: trade-baking }
+  - { from: /stuff/idea/material/food/egg, to: /trade/ranching/idea/material/food/egg, pack: trade-ranching }
+  - { from: /stuff/idea/material/food/ewe-milk, to: /trade/ranching/idea/material/food/ewe-milk, pack: trade-ranching }
+  - { from: /stuff/idea/material/food/goat-milk, to: /trade/ranching/idea/material/food/goat-milk, pack: trade-ranching }
+  - { from: /stuff/idea/material/food/lactic-acid, to: /nature/idea/material/food/lactic-acid, pack: nature }
+  - { from: /stuff/idea/material/food/malt, to: /nature/idea/material/food/malt, pack: nature }
+  - { from: /stuff/idea/material/food/maple-sap, to: /trade/forestry/idea/material/food/maple-sap, pack: trade-forestry }
+  - { from: /stuff/idea/material/food/meat/blood, to: /nature/idea/material/food/meat/blood, pack: nature }
+  - { from: /stuff/idea/material/food/meat/fish-flesh, to: /trade/fishing/idea/material/fish-flesh, pack: trade-fishing }
+  - { from: /stuff/idea/material/food/meat/gut, to: /nature/idea/material/food/meat/gut, pack: nature }
+  - { from: /stuff/idea/material/food/meat/offal, to: /nature/idea/material/food/meat/offal, pack: nature }
+  - { from: /stuff/idea/material/food/meat/stew-meat, to: /nature/idea/material/food/meat/stew-meat, pack: nature }
+  - { from: /stuff/idea/material/food/milk, to: /trade/ranching/idea/material/food/milk, pack: trade-ranching }
+  - { from: /stuff/idea/material/food/pale-malt, to: /nature/idea/material/food/pale-malt, pack: nature }
+  - { from: /stuff/idea/material/gas/air, to: /nature/idea/material/gas/air, pack: nature }
+  - { from: /stuff/idea/material/gas/ammonia, to: /nature/idea/material/gas/ammonia, pack: nature }
+  - { from: /stuff/idea/material/gas/carbon-dioxide, to: /nature/idea/material/gas/carbon-dioxide, pack: nature }
+  - { from: /stuff/idea/material/gas/coal-gas, to: /nature/idea/material/gas/coal-gas, pack: nature }
+  - { from: /stuff/idea/material/gas/firedamp, to: /nature/idea/material/gas/firedamp, pack: nature }
+  - { from: /stuff/idea/material/gas/flax-dust, to: /nature/idea/material/gas/flax-dust, pack: nature }
+  - { from: /stuff/idea/material/gas/flour-dust, to: /nature/idea/material/gas/flour-dust, pack: nature }
+  - { from: /stuff/idea/material/gas/naphtha-vapor, to: /nature/idea/material/gas/naphtha-vapor, pack: nature }
+  - { from: /stuff/idea/material/gas/salt-vapor, to: /nature/idea/material/gas/salt-vapor, pack: nature }
+  - { from: /stuff/idea/material/gas/smoke, to: /nature/idea/material/gas/smoke, pack: nature }
+  - { from: /stuff/idea/material/gas/sulfur-dioxide, to: /nature/idea/material/gas/sulfur-dioxide, pack: nature }
+  - { from: /stuff/idea/material/gas/water-vapor, to: /nature/idea/material/gas/water-vapor, pack: nature }
+  - { from: /stuff/idea/material/glass/glass, to: /nature/idea/material/glass/glass, pack: nature }
+  - { from: /stuff/idea/material/glaze/ash, to: /nature/idea/material/glaze/ash, pack: nature }
+  - { from: /stuff/idea/material/glaze/lead, to: /nature/idea/material/glaze/lead, pack: nature }
+  - { from: /stuff/idea/material/glaze/salt, to: /nature/idea/material/glaze/salt, pack: nature }
+  - { from: /stuff/idea/material/glaze/tin, to: /nature/idea/material/glaze/tin, pack: nature }
+  - { from: /stuff/idea/material/kind/animal-fat, to: /nature/idea/material/kind/animal-fat, pack: nature }
+  - { from: /stuff/idea/material/kind/bast-fiber, to: /nature/idea/material/kind/bast-fiber, pack: nature }
+  - { from: /stuff/idea/material/kind/cast-iron, to: /nature/idea/material/kind/cast-iron, pack: nature }
+  - { from: /stuff/idea/material/kind/cereal, to: /nature/idea/material/kind/cereal, pack: nature }
+  - { from: /stuff/idea/material/kind/dairy, to: /nature/idea/material/kind/dairy, pack: nature }
+  - { from: /stuff/idea/material/kind/dough, to: /trade/baking/idea/material/kind/dough, pack: trade-baking }
+  - { from: /stuff/idea/material/kind/dry-seed, to: /nature/idea/material/kind/dry-seed, pack: nature }
+  - { from: /stuff/idea/material/kind/fired-ceramic, to: /nature/idea/material/kind/fired-ceramic, pack: nature }
+  - { from: /stuff/idea/material/kind/flour, to: /nature/idea/material/kind/flour, pack: nature }
+  - { from: /stuff/idea/material/kind/fruit, to: /nature/idea/material/kind/fruit, pack: nature }
+  - { from: /stuff/idea/material/kind/glaze, to: /nature/idea/material/kind/glaze, pack: nature }
+  - { from: /stuff/idea/material/kind/leaf, to: /nature/idea/material/kind/leaf, pack: nature }
+  - { from: /stuff/idea/material/kind/muscle-cut, to: /nature/idea/material/kind/muscle-cut, pack: nature }
+  - { from: /stuff/idea/material/kind/oilseed, to: /nature/idea/material/kind/oilseed, pack: nature }
+  - { from: /stuff/idea/material/kind/pork, to: /nature/idea/material/kind/pork, pack: nature }
+  - { from: /stuff/idea/material/kind/potash, to: /nature/idea/material/kind/potash, pack: nature }
+  - { from: /stuff/idea/material/kind/soft-tissue, to: /nature/idea/material/kind/soft-tissue, pack: nature }
+  - { from: /stuff/idea/material/kind/sugar, to: /nature/idea/material/kind/sugar, pack: nature }
+  - { from: /stuff/idea/material/kind/vapor, to: /nature/idea/material/kind/vapor, pack: nature }
+  - { from: /stuff/idea/material/kind/vegetable, to: /nature/idea/material/kind/vegetable, pack: nature }
+  - { from: /stuff/idea/material/kind/water, to: /nature/idea/material/kind/water, pack: nature }
+  - { from: /stuff/idea/material/kind/wood, to: /nature/idea/material/kind/wood, pack: nature }
+  - { from: /stuff/idea/material/kind/wort, to: /nature/idea/material/kind/wort, pack: nature }
+  - { from: /stuff/idea/material/mineral/ash, to: /nature/idea/material/mineral/ash, pack: nature }
+  - { from: /stuff/idea/material/mineral/bone-meal, to: /nature/idea/material/mineral/bone-meal, pack: nature }
+  - { from: /stuff/idea/material/mineral/chalcopyrite, to: /nature/idea/material/mineral/chalcopyrite, pack: nature }
+  - { from: /stuff/idea/material/mineral/clay-mineral, to: /nature/idea/material/mineral/clay-mineral, pack: nature }
+  - { from: /stuff/idea/material/mineral/goethite, to: /nature/idea/material/mineral/goethite, pack: nature }
+  - { from: /stuff/idea/material/mineral/halite, to: /nature/idea/material/mineral/halite, pack: nature }
+  - { from: /stuff/idea/material/mineral/malachite, to: /nature/idea/material/mineral/malachite, pack: nature }
+  - { from: /stuff/idea/material/mineral/marl, to: /trade/farming/idea/material/mineral/marl, pack: trade-farming }
+  - { from: /stuff/idea/material/mineral/ochre-clay, to: /nature/idea/material/mineral/ochre-clay, pack: nature }
+  - { from: /stuff/idea/material/mineral/plaster, to: /nature/idea/material/mineral/plaster, pack: nature }
+  - { from: /stuff/idea/material/mineral/potash, to: /nature/idea/material/mineral/potash, pack: nature }
+  - { from: /stuff/idea/material/mineral/quartz, to: /nature/idea/material/mineral/quartz, pack: nature }
+  - { from: /stuff/idea/material/mineral/salt, to: /nature/idea/material/mineral/salt, pack: nature }
+  - { from: /stuff/idea/material/mineral/saltpeter, to: /nature/idea/material/mineral/saltpeter, pack: nature }
+  - { from: /stuff/idea/material/mineral/siderite, to: /nature/idea/material/mineral/siderite, pack: nature }
+  - { from: /stuff/idea/material/mineral/spent-ash, to: /nature/idea/material/mineral/spent-ash, pack: nature }
+  - { from: /stuff/idea/material/mineral/sulfur, to: /nature/idea/material/mineral/sulfur, pack: nature }
+  - { from: /stuff/idea/material/organic/animal-fat, to: /trade/ranching/idea/material/organic/animal-fat, pack: trade-ranching }
+  - { from: /stuff/idea/material/organic/beeswax, to: /nature/idea/material/organic/beeswax, pack: nature }
+  - { from: /stuff/idea/material/organic/board, to: /nature/idea/material/organic/board, pack: nature }
+  - { from: /stuff/idea/material/organic/charcoal, to: /nature/idea/material/organic/charcoal, pack: nature }
+  - { from: /stuff/idea/material/organic/coal, to: /nature/idea/material/organic/coal, pack: nature }
+  - { from: /stuff/idea/material/organic/coke, to: /nature/idea/material/organic/coke, pack: nature }
+  - { from: /stuff/idea/material/organic/compounded-rubber, to: /nature/idea/material/organic/compounded-rubber, pack: nature }
+  - { from: /stuff/idea/material/organic/ebonite, to: /nature/idea/material/organic/ebonite, pack: nature }
+  - { from: /stuff/idea/material/organic/half-burnt-wood, to: /nature/idea/material/organic/half-burnt-wood, pack: nature }
+  - { from: /stuff/idea/material/organic/hay, to: /trade/farming/idea/material/organic/hay, pack: trade-farming }
+  - { from: /stuff/idea/material/organic/horn, to: /nature/idea/material/organic/horn, pack: nature }
+  - { from: /stuff/idea/material/organic/latex, to: /nature/idea/material/organic/latex, pack: nature }
+  - { from: /stuff/idea/material/organic/leaf-fat, to: /trade/ranching/idea/material/organic/leaf-fat, pack: trade-ranching }
+  - { from: /stuff/idea/material/organic/leather, to: /nature/idea/material/organic/leather, pack: nature }
+  - { from: /stuff/idea/material/organic/leavings, to: /nature/idea/material/organic/leavings, pack: nature }
+  - { from: /stuff/idea/material/organic/oak-bark, to: /nature/idea/material/organic/oak-bark, pack: nature }
+  - { from: /stuff/idea/material/organic/paper, to: /nature/idea/material/organic/paper, pack: nature }
+  - { from: /stuff/idea/material/organic/peat, to: /nature/idea/material/organic/peat, pack: nature }
+  - { from: /stuff/idea/material/organic/raw-rubber, to: /nature/idea/material/organic/raw-rubber, pack: nature }
+  - { from: /stuff/idea/material/organic/rawhide, to: /nature/idea/material/organic/rawhide, pack: nature }
+  - { from: /stuff/idea/material/organic/rubber, to: /nature/idea/material/organic/rubber, pack: nature }
+  - { from: /stuff/idea/material/organic/rubber-scorched, to: /nature/idea/material/organic/rubber-scorched, pack: nature }
+  - { from: /stuff/idea/material/organic/toilet-paper, to: /nature/idea/material/organic/toilet-paper, pack: nature }
+  - { from: /stuff/idea/material/organic/waste, to: /nature/idea/material/organic/waste, pack: nature }
+  - { from: /stuff/idea/material/potion/blistering-draught, to: /system/arcana/idea/material/potion/blistering-draught, pack: arcana }
+  - { from: /stuff/idea/material/potion/mana-draught, to: /system/arcana/idea/material/potion/mana-draught, pack: arcana }
+  - { from: /stuff/idea/material/potion/veiling-draught, to: /system/arcana/idea/material/potion/veiling-draught, pack: arcana }
+  - { from: /stuff/idea/material/rock/chalk, to: /nature/idea/material/rock/chalk, pack: nature }
+  - { from: /stuff/idea/material/rock/concrete, to: /nature/idea/material/rock/concrete, pack: nature }
+  - { from: /stuff/idea/material/rock/granite, to: /nature/idea/material/rock/granite, pack: nature }
+  - { from: /stuff/idea/material/rock/gravel, to: /nature/idea/material/rock/gravel, pack: nature }
+  - { from: /stuff/idea/material/rock/gypsum, to: /nature/idea/material/rock/gypsum, pack: nature }
+  - { from: /stuff/idea/material/rock/kind/stone, to: /nature/idea/material/rock/kind/stone, pack: nature }
+  - { from: /stuff/idea/material/rock/limestone, to: /nature/idea/material/rock/limestone, pack: nature }
+  - { from: /stuff/idea/material/rock/slate, to: /nature/idea/material/rock/slate, pack: nature }
+  - { from: /stuff/idea/material/textile/canvas, to: /nature/idea/material/textile/canvas, pack: nature }
+  - { from: /stuff/idea/material/textile/down, to: /nature/idea/material/textile/down, pack: nature }
+  - { from: /stuff/idea/material/textile/hemp, to: /nature/idea/material/textile/hemp, pack: nature }
+  - { from: /stuff/idea/material/textile/jute, to: /nature/idea/material/textile/jute, pack: nature }
+  - { from: /stuff/idea/material/textile/linen, to: /nature/idea/material/textile/linen, pack: nature }
+  - { from: /stuff/idea/material/textile/oilskin, to: /nature/idea/material/textile/oilskin, pack: nature }
+  - { from: /stuff/idea/material/textile/rubberized-cloth, to: /nature/idea/material/textile/rubberized-cloth, pack: nature }
+  - { from: /stuff/idea/material/textile/wool, to: /nature/idea/material/textile/wool, pack: nature }
+  - { from: /stuff/idea/material/tissue/abomasum, to: /nature/idea/material/tissue/abomasum, pack: nature }
+  - { from: /stuff/idea/material/tissue/blood, to: /nature/idea/material/tissue/blood, pack: nature }
+  - { from: /stuff/idea/material/tissue/bone, to: /nature/idea/material/tissue/bone, pack: nature }
+  - { from: /stuff/idea/material/tissue/cartilage, to: /nature/idea/material/tissue/cartilage, pack: nature }
+  - { from: /stuff/idea/material/tissue/chitin, to: /nature/idea/material/tissue/chitin, pack: nature }
+  - { from: /stuff/idea/material/tissue/dentine, to: /nature/idea/material/tissue/dentine, pack: nature }
+  - { from: /stuff/idea/material/tissue/enamel, to: /nature/idea/material/tissue/enamel, pack: nature }
+  - { from: /stuff/idea/material/tissue/eye, to: /nature/idea/material/tissue/eye, pack: nature }
+  - { from: /stuff/idea/material/tissue/feather, to: /nature/idea/material/tissue/feather, pack: nature }
+  - { from: /stuff/idea/material/tissue/flesh, to: /nature/idea/material/tissue/flesh, pack: nature }
+  - { from: /stuff/idea/material/tissue/fruit-flesh, to: /nature/idea/material/tissue/fruit-flesh, pack: nature }
+  - { from: /stuff/idea/material/tissue/fur, to: /nature/idea/material/tissue/fur, pack: nature }
+  - { from: /stuff/idea/material/tissue/gonad, to: /nature/idea/material/tissue/gonad, pack: nature }
+  - { from: /stuff/idea/material/tissue/intestine, to: /nature/idea/material/tissue/intestine, pack: nature }
+  - { from: /stuff/idea/material/tissue/ivory, to: /nature/idea/material/tissue/ivory, pack: nature }
+  - { from: /stuff/idea/material/tissue/keratin, to: /nature/idea/material/tissue/keratin, pack: nature }
+  - { from: /stuff/idea/material/tissue/kidney, to: /nature/idea/material/tissue/kidney, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscle, to: /nature/idea/material/tissue/muscle, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/belly, to: /nature/idea/material/tissue/muscles/belly, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/breast-red, to: /nature/idea/material/tissue/muscles/breast-red, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/breast-white, to: /nature/idea/material/tissue/muscles/breast-white, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/fish, to: /nature/idea/material/tissue/muscles/fish, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/leg, to: /nature/idea/material/tissue/muscles/leg, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/loin, to: /nature/idea/material/tissue/muscles/loin, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/neck, to: /nature/idea/material/tissue/muscles/neck, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/belly, to: /nature/idea/material/tissue/muscles/pork/belly, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/leg, to: /nature/idea/material/tissue/muscles/pork/leg, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/loin, to: /nature/idea/material/tissue/muscles/pork/loin, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/neck, to: /nature/idea/material/tissue/muscles/pork/neck, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/rib, to: /nature/idea/material/tissue/muscles/pork/rib, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/shank, to: /nature/idea/material/tissue/muscles/pork/shank, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/shoulder, to: /nature/idea/material/tissue/muscles/pork/shoulder, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/pork/tenderloin, to: /nature/idea/material/tissue/muscles/pork/tenderloin, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/rib, to: /nature/idea/material/tissue/muscles/rib, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/shank, to: /nature/idea/material/tissue/muscles/shank, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/shoulder, to: /nature/idea/material/tissue/muscles/shoulder, pack: nature }
+  - { from: /stuff/idea/material/tissue/muscles/tenderloin, to: /nature/idea/material/tissue/muscles/tenderloin, pack: nature }
+  - { from: /stuff/idea/material/tissue/organ, to: /nature/idea/material/tissue/organ, pack: nature }
+  - { from: /stuff/idea/material/tissue/plant-tissue, to: /nature/idea/material/tissue/plant-tissue, pack: nature }
+  - { from: /stuff/idea/material/tissue/scale, to: /nature/idea/material/tissue/scale, pack: nature }
+  - { from: /stuff/idea/material/tissue/shell, to: /nature/idea/material/tissue/shell, pack: nature }
+  - { from: /stuff/idea/material/tissue/skin, to: /nature/idea/material/tissue/skin, pack: nature }
+  - { from: /stuff/idea/material/tissue/swim-bladder, to: /nature/idea/material/tissue/swim-bladder, pack: nature }
+  - { from: /stuff/idea/material/tissue/udder, to: /nature/idea/material/tissue/udder, pack: nature }
+  - { from: /stuff/idea/material/wood/ash, to: /nature/idea/material/wood/ash, pack: nature }
+  - { from: /stuff/idea/material/wood/ash-brash, to: /nature/idea/material/wood/ash-brash, pack: nature }
+  - { from: /stuff/idea/material/wood/beech, to: /nature/idea/material/wood/beech, pack: nature }
+  - { from: /stuff/idea/material/wood/beech-brash, to: /nature/idea/material/wood/beech-brash, pack: nature }
+  - { from: /stuff/idea/material/wood/birch, to: /nature/idea/material/wood/birch, pack: nature }
+  - { from: /stuff/idea/material/wood/charred-oak, to: /nature/idea/material/wood/charred-oak, pack: nature }
+  - { from: /stuff/idea/material/wood/elm, to: /nature/idea/material/wood/elm, pack: nature }
+  - { from: /stuff/idea/material/wood/hazel, to: /nature/idea/material/wood/hazel, pack: nature }
+  - { from: /stuff/idea/material/wood/hazel-brash, to: /nature/idea/material/wood/hazel-brash, pack: nature }
+  - { from: /stuff/idea/material/wood/mahogany, to: /nature/idea/material/wood/mahogany, pack: test-fixtures }
+  - { from: /stuff/idea/material/wood/maple, to: /nature/idea/material/wood/maple, pack: nature }
+  - { from: /stuff/idea/material/wood/oak, to: /nature/idea/material/wood/oak, pack: nature }
+  - { from: /stuff/idea/material/wood/oak-brash, to: /nature/idea/material/wood/oak-brash, pack: nature }
+  - { from: /stuff/idea/material/wood/pine, to: /nature/idea/material/wood/pine, pack: nature }
+  - { from: /stuff/idea/material/wood/pine-brash, to: /nature/idea/material/wood/pine-brash, pack: nature }
+  - { from: /stuff/idea/material/wood/sawdust, to: /nature/idea/material/wood/sawdust, pack: nature }
+  - { from: /stuff/idea/material/wood/willow, to: /nature/idea/material/wood/willow, pack: nature }
+  - { from: /stuff/idea/material/wood/yew, to: /nature/idea/material/wood/yew, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/anuran, to: /nature/idea/species/BodyPlan/anuran, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/avian, to: /nature/idea/species/BodyPlan/avian, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/biped, to: /nature/idea/species/BodyPlan/biped, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/canid, to: /nature/idea/species/BodyPlan/canid, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/caterpillar, to: /nature/idea/species/BodyPlan/caterpillar, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/cetacean, to: /nature/idea/species/BodyPlan/cetacean, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/crustacean, to: /nature/idea/species/BodyPlan/crustacean, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/fish, to: /nature/idea/species/BodyPlan/fish, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/fowl, to: /nature/idea/species/BodyPlan/fowl, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/froglet, to: /nature/idea/species/BodyPlan/froglet, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/insect, to: /nature/idea/species/BodyPlan/insect, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/pupa, to: /nature/idea/species/BodyPlan/pupa, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/quadruped, to: /nature/idea/species/BodyPlan/quadruped, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/sessile, to: /nature/idea/species/BodyPlan/sessile, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/swine, to: /nature/idea/species/BodyPlan/swine, pack: nature }
+  - { from: /stuff/idea/species/BodyPlan/tadpole, to: /nature/idea/species/BodyPlan/tadpole, pack: nature }
+  - { from: /stuff/idea/species/animalia, to: /nature/idea/species/animalia, pack: nature }
+  - { from: /stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera, to: /nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera, pack: nature }
+  - { from: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori, to: /nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori, pack: nature }
+  - { from: /stuff/idea/species/animalia/arthropoda/insecta/orthoptera/gryllidae/gryllus/tenebrarum, to: /nature/idea/species/animalia/arthropoda/insecta/orthoptera/gryllidae/gryllus/tenebrarum, pack: test-fixtures }
+  - { from: /stuff/idea/species/animalia/chordata, to: /nature/idea/species/animalia/chordata, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/actinopterygii, to: /nature/idea/species/animalia/chordata/actinopterygii, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus, to: /nature/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/aves, to: /nature/idea/species/animalia/chordata/aves, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/aves/galliformes, to: /nature/idea/species/animalia/chordata/aves/galliformes, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae, to: /nature/idea/species/animalia/chordata/aves/galliformes/phasianidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, to: /nature/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria, to: /nature/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia, to: /nature/idea/species/animalia/chordata/mammalia, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus, to: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora, to: /nature/idea/species/animalia/chordata/mammalia/carnivora, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae, to: /nature/idea/species/animalia/chordata/mammalia/carnivora/canidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris, to: /nature/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae, to: /nature/idea/species/animalia/chordata/mammalia/carnivora/felidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops, to: /nature/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae, to: /nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus, to: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates, to: /nature/idea/species/animalia/chordata/mammalia/primates, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius, to: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/rodentia/caviidae/subterracavia/pallida, to: /nature/idea/species/animalia/chordata/mammalia/rodentia/caviidae/subterracavia/pallida, pack: test-fixtures }
+  - { from: /stuff/idea/species/animalia/chordata/mammalia/rodentia/muridae/rattus/fodinae, to: /nature/idea/species/animalia/chordata/mammalia/rodentia/muridae/rattus/fodinae, pack: test-fixtures }
+  - { from: /stuff/idea/species/animalia/chordata/reptilia, to: /nature/idea/species/animalia/chordata/reptilia, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/reptilia/squamata, to: /nature/idea/species/animalia/chordata/reptilia/squamata, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae, to: /nature/idea/species/animalia/chordata/reptilia/squamata/sauridae, pack: nature }
+  - { from: /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus, to: /nature/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus, pack: nature }
+  - { from: /stuff/idea/species/brown-trout, to: /nature/idea/species/brown-trout, pack: nature }
+  - { from: /stuff/idea/species/carp, to: /nature/idea/species/carp, pack: nature }
+  - { from: /stuff/idea/species/cat, to: /nature/idea/species/cat, pack: nature }
+  - { from: /stuff/idea/species/constructa, to: /nature/idea/species/constructa, pack: nature }
+  - { from: /stuff/idea/species/constructa/constructa/sapiens, to: /nature/idea/species/constructa/constructa/sapiens, pack: nature }
+  - { from: /stuff/idea/species/eel, to: /nature/idea/species/eel, pack: nature }
+  - { from: /stuff/idea/species/fungi, to: /nature/idea/species/fungi, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota, to: /nature/idea/species/fungi/basidiomycota, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota/agaricales, to: /nature/idea/species/fungi/basidiomycota/agaricales, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae, to: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus, to: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus, to: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus, pack: nature }
+  - { from: /stuff/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera, to: /nature/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera, pack: test-fixtures }
+  - { from: /stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae, to: /nature/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae, pack: nature }
+  - { from: /stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus, to: /nature/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus, pack: nature }
+  - { from: /stuff/idea/species/gray-mullet, to: /nature/idea/species/gray-mullet, pack: nature }
+  - { from: /stuff/idea/species/kind/amphibian, to: /nature/idea/species/kind/amphibian, pack: nature }
+  - { from: /stuff/idea/species/kind/animal, to: /nature/idea/species/kind/animal, pack: nature }
+  - { from: /stuff/idea/species/kind/animate, to: /nature/idea/species/kind/animate, pack: nature }
+  - { from: /stuff/idea/species/kind/arthropod, to: /nature/idea/species/kind/arthropod, pack: nature }
+  - { from: /stuff/idea/species/kind/bird, to: /nature/idea/species/kind/bird, pack: nature }
+  - { from: /stuff/idea/species/kind/cetacean, to: /nature/idea/species/kind/cetacean, pack: nature }
+  - { from: /stuff/idea/species/kind/class, to: /nature/idea/species/kind/class, pack: nature }
+  - { from: /stuff/idea/species/kind/equine, to: /nature/idea/species/kind/equine, pack: nature }
+  - { from: /stuff/idea/species/kind/family, to: /nature/idea/species/kind/family, pack: nature }
+  - { from: /stuff/idea/species/kind/fish, to: /nature/idea/species/kind/fish, pack: nature }
+  - { from: /stuff/idea/species/kind/fungus, to: /nature/idea/species/kind/fungus, pack: nature }
+  - { from: /stuff/idea/species/kind/genus, to: /nature/idea/species/kind/genus, pack: nature }
+  - { from: /stuff/idea/species/kind/hominid, to: /nature/idea/species/kind/hominid, pack: nature }
+  - { from: /stuff/idea/species/kind/insect, to: /nature/idea/species/kind/insect, pack: nature }
+  - { from: /stuff/idea/species/kind/mammal, to: /nature/idea/species/kind/mammal, pack: nature }
+  - { from: /stuff/idea/species/kind/order, to: /nature/idea/species/kind/order, pack: nature }
+  - { from: /stuff/idea/species/kind/plant, to: /nature/idea/species/kind/plant, pack: nature }
+  - { from: /stuff/idea/species/lambret, to: /nature/idea/species/lambret, pack: nature }
+  - { from: /stuff/idea/species/plantae, to: /nature/idea/species/plantae, pack: nature }
+  - { from: /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, to: /nature/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta, to: /nature/idea/species/plantae/tracheophyta, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida, to: /nature/idea/species/plantae/tracheophyta/liliopsida, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii, to: /nature/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, to: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays, to: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales, to: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae, to: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber, to: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale, to: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/ulmaceae/ulmus/glabra, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/ulmaceae/ulmus/glabra, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/meliaceae/swietenia/mahagoni, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/meliaceae/swietenia/mahagoni, pack: test-fixtures }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, to: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, to: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris, to: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris, pack: nature }
+  - { from: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/taxaceae/taxus/baccata, to: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/taxaceae/taxus/baccata, pack: nature }
+  - { from: /stuff/idea/species/ringtail, to: /nature/idea/species/ringtail, pack: nature }
+  - { from: /stuff/idea/species/shade, to: /nature/idea/species/shade, pack: nature }
+  - { from: /stuff/idea/species/shore-crab, to: /nature/idea/species/shore-crab, pack: nature }
+  - { from: /stuff/idea/species/sperm-whale, to: /nature/idea/species/sperm-whale, pack: nature }
+  - { from: /stuff/idea/species/sturgeon, to: /nature/idea/species/sturgeon, pack: nature }
+  - { from: /stuff/idea/species/wolf, to: /nature/idea/species/wolf, pack: nature }
+  - { from: /stuff/illustrations/species/draconicus, to: /nature/illustrations/species/draconicus, pack: nature }
+  - { from: /stuff/illustrations/species/ghulius, to: /nature/illustrations/species/ghulius, pack: nature }
+  - { from: /stuff/illustrations/species/gnomus, to: /nature/illustrations/species/gnomus, pack: nature }
+  - { from: /stuff/illustrations/species/infernalis, to: /nature/illustrations/species/infernalis, pack: nature }
+  - { from: /stuff/illustrations/species/koboldus, to: /nature/illustrations/species/koboldus, pack: nature }
+  - { from: /stuff/illustrations/species/lambret, to: /nature/illustrations/species/lambret, pack: nature }
+  - { from: /stuff/illustrations/species/longaevus, to: /nature/illustrations/species/longaevus, pack: nature }
+  - { from: /stuff/illustrations/species/ogrus, to: /nature/illustrations/species/ogrus, pack: nature }
+  - { from: /stuff/illustrations/species/orcus, to: /nature/illustrations/species/orcus, pack: nature }
+  - { from: /stuff/illustrations/species/parvus, to: /nature/illustrations/species/parvus, pack: nature }
+  - { from: /stuff/illustrations/species/robustus, to: /nature/illustrations/species/robustus, pack: nature }
+  - { from: /stuff/illustrations/species/sapiens, to: /nature/illustrations/species/sapiens, pack: nature }
+  - { from: /stuff/illustrations/species/satyrus, to: /nature/illustrations/species/satyrus, pack: nature }
+  - { from: /stuff/illustrations/species/sensitivus, to: /nature/illustrations/species/sensitivus, pack: nature }
+  - { from: /stuff/illustrations/species/trollius, to: /nature/illustrations/species/trollius, pack: nature }
+  - { from: /stuff/pens/audubon, to: /nature/pens/audubon, pack: nature }
+  - { from: /stuff/pens/portrait, to: /nature/pens/portrait, pack: nature }
+  - { from: /stuff/place/brick-and-slate, to: /platform/place/brick-and-slate, pack: platform }
+  - { from: /stuff/place/drop-in-restroom, to: /goods/furniture/place/drop-in-restroom, pack: furniture }
+  - { from: /stuff/place/drop-in-restroom/room, to: /goods/furniture/place/drop-in-restroom/room, pack: furniture }
+  - { from: /stuff/place/granite-and-slate, to: /platform/place/granite-and-slate, pack: platform }
+  - { from: /stuff/place/open-ground, to: /platform/place/open-ground, pack: platform }
+  - { from: /stuff/place/room/bathroom, to: /goods/furniture/place/room/bathroom, pack: furniture }
+  - { from: /stuff/place/room/bedroom, to: /goods/furniture/place/room/bedroom, pack: furniture }
+  - { from: /stuff/place/room/living, to: /goods/furniture/place/room/living, pack: furniture }
+  - { from: /stuff/place/sawdust-packed, to: /platform/place/sawdust-packed, pack: platform }
+  - { from: /stuff/place/stone-steading, to: /platform/place/stone-steading, pack: platform }
+  - { from: /stuff/place/thick-brick-and-slate, to: /platform/place/thick-brick-and-slate, pack: platform }
+  - { from: /stuff/place/timber-shed, to: /platform/place/timber-shed, pack: platform }
+  - { from: /stuff/place/warming-hut, to: /goods/furniture/place/warming-hut, pack: furniture }
+  - { from: /stuff/thing/AetherImplant, to: /platform/thing/issued/AetherImplant, pack: platform }
+  - { from: /stuff/thing/Coin, to: /platform/thing/issued/Coin, pack: platform }
+  - { from: /stuff/thing/Corpse, to: /platform/thing/issued/Corpse, pack: platform }
+  - { from: /stuff/thing/Key, to: /platform/thing/issued/Key, pack: platform }
+  - { from: /stuff/thing/PaymentCard, to: /platform/thing/issued/PaymentCard, pack: platform }
+  - { from: /stuff/thing/Scrap, to: /platform/thing/issued/Scrap, pack: platform }
+  - { from: /stuff/thing/armor/breastplate, to: /goods/arms/thing/armor/breastplate, pack: arms }
+  - { from: /stuff/thing/armor/bronze-breastplate, to: /goods/arms/thing/armor/bronze-breastplate, pack: arms }
+  - { from: /stuff/thing/armor/hide-jerkin, to: /goods/arms/thing/armor/hide-jerkin, pack: arms }
+  - { from: /stuff/thing/armor/leather-boots, to: /goods/arms/thing/armor/leather-boots, pack: arms }
+  - { from: /stuff/thing/armor/mail-hauberk, to: /goods/arms/thing/armor/mail-hauberk, pack: arms }
+  - { from: /stuff/thing/armor/padded-gambeson, to: /goods/arms/thing/armor/padded-gambeson, pack: arms }
+  - { from: /stuff/thing/arms/arrow, to: /goods/arms/thing/arrow, pack: arms }
+  - { from: /stuff/thing/arms/belt-knife, to: /goods/arms/thing/belt-knife, pack: arms }
+  - { from: /stuff/thing/arms/dagger, to: /goods/arms/thing/dagger, pack: arms }
+  - { from: /stuff/thing/arms/fire-poker, to: /goods/arms/thing/fire-poker, pack: arms }
+  - { from: /stuff/thing/arms/flail, to: /goods/arms/thing/flail, pack: arms }
+  - { from: /stuff/thing/arms/flintlock-musket, to: /goods/arms/thing/flintlock-musket, pack: arms }
+  - { from: /stuff/thing/arms/flintlock-pistol, to: /goods/arms/thing/flintlock-pistol, pack: arms }
+  - { from: /stuff/thing/arms/greatsword, to: /goods/arms/thing/greatsword, pack: arms }
+  - { from: /stuff/thing/arms/hunting-bow, to: /goods/arms/thing/hunting-bow, pack: arms }
+  - { from: /stuff/thing/arms/leather-whip, to: /goods/arms/thing/leather-whip, pack: arms }
+  - { from: /stuff/thing/arms/longsword, to: /goods/arms/thing/longsword, pack: arms }
+  - { from: /stuff/thing/arms/mace, to: /goods/arms/thing/mace, pack: arms }
+  - { from: /stuff/thing/arms/musket-ball, to: /goods/arms/thing/musket-ball, pack: arms }
+  - { from: /stuff/thing/arms/nock, to: /goods/arms/thing/nock, pack: arms }
+  - { from: /stuff/thing/arms/oak-waster, to: /goods/arms/thing/oak-waster, pack: arms }
+  - { from: /stuff/thing/arms/shield, to: /goods/arms/thing/shield, pack: arms }
+  - { from: /stuff/thing/arms/spear, to: /goods/arms/thing/spear, pack: arms }
+  - { from: /stuff/thing/arms/sword, to: /goods/arms/thing/sword, pack: arms }
+  - { from: /stuff/thing/arms/warhammer, to: /goods/arms/thing/warhammer, pack: arms }
+  - { from: /stuff/thing/bandage, to: /goods/tools/thing/bandage, pack: tools }
+  - { from: /stuff/thing/broken-glass, to: /nature/thing/broken-glass, pack: nature }
+  - { from: /stuff/thing/casting/Casting, to: /platform/thing/casting/Casting, pack: platform }
+  - { from: /stuff/thing/casting/ice-block, to: /nature/thing/ice-block, pack: nature }
+  - { from: /stuff/thing/casting/ice-lump, to: /nature/thing/ice-lump, pack: nature }
+  - { from: /stuff/thing/casting/metal-casting, to: /platform/thing/casting/metal-casting, pack: platform }
+  - { from: /stuff/thing/clothes/bee-veil, to: /goods/clothing/thing/bee-veil, pack: clothing }
+  - { from: /stuff/thing/clothes/blazer, to: /goods/clothing/thing/blazer, pack: clothing }
+  - { from: /stuff/thing/clothes/canvas-shoes, to: /goods/clothing/thing/canvas-shoes, pack: clothing }
+  - { from: /stuff/thing/clothes/field-jacket, to: /trade/tailoring/thing/field-jacket, pack: trade-tailoring }
+  - { from: /stuff/thing/clothes/greatcoat, to: /goods/clothing/thing/greatcoat, pack: clothing }
+  - { from: /stuff/thing/clothes/hood, to: /goods/clothing/thing/hood, pack: clothing }
+  - { from: /stuff/thing/clothes/jumper, to: /goods/clothing/thing/jumper, pack: clothing }
+  - { from: /stuff/thing/clothes/kind/apron, to: /platform/thing/clothes/kind/apron, pack: platform }
+  - { from: /stuff/thing/clothes/kind/belt, to: /platform/thing/clothes/kind/belt, pack: platform }
+  - { from: /stuff/thing/clothes/kind/footwear, to: /platform/thing/clothes/kind/footwear, pack: platform }
+  - { from: /stuff/thing/clothes/kind/handwear, to: /platform/thing/clothes/kind/handwear, pack: platform }
+  - { from: /stuff/thing/clothes/kind/headwear, to: /platform/thing/clothes/kind/headwear, pack: platform }
+  - { from: /stuff/thing/clothes/kind/legwear, to: /platform/thing/clothes/kind/legwear, pack: platform }
+  - { from: /stuff/thing/clothes/kind/long-coat, to: /platform/thing/clothes/kind/long-coat, pack: platform }
+  - { from: /stuff/thing/clothes/kind/top, to: /platform/thing/clothes/kind/top, pack: platform }
+  - { from: /stuff/thing/clothes/kind/vest, to: /platform/thing/clothes/kind/vest, pack: platform }
+  - { from: /stuff/thing/clothes/lab-hoodie, to: /goods/clothing/thing/lab-hoodie, pack: clothing }
+  - { from: /stuff/thing/clothes/mittens, to: /goods/clothing/thing/mittens, pack: clothing }
+  - { from: /stuff/thing/clothes/nightshirt, to: /goods/clothing/thing/nightshirt, pack: clothing }
+  - { from: /stuff/thing/clothes/oilskin, to: /goods/clothing/thing/oilskin, pack: clothing }
+  - { from: /stuff/thing/clothes/scarf, to: /goods/clothing/thing/scarf, pack: clothing }
+  - { from: /stuff/thing/clothes/student-shirt, to: /goods/clothing/thing/student-shirt, pack: clothing }
+  - { from: /stuff/thing/clothes/student-trousers, to: /goods/clothing/thing/student-trousers, pack: clothing }
+  - { from: /stuff/thing/clothes/tweed-jacket, to: /goods/clothing/thing/tweed-jacket, pack: clothing }
+  - { from: /stuff/thing/clothes/white-coat, to: /goods/clothing/thing/white-coat, pack: clothing }
+  - { from: /stuff/thing/clothes/wool-cap, to: /goods/clothing/thing/wool-cap, pack: clothing }
+  - { from: /stuff/thing/clothes/wool-socks, to: /goods/clothing/thing/wool-socks, pack: clothing }
+  - { from: /stuff/thing/clothes/work-gloves, to: /goods/clothing/thing/work-gloves, pack: clothing }
+  - { from: /stuff/thing/clothes/work-jacket, to: /goods/clothing/thing/work-jacket, pack: clothing }
+  - { from: /stuff/thing/clothes/work-shirt, to: /goods/clothing/thing/work-shirt, pack: clothing }
+  - { from: /stuff/thing/cutlery/horn-spoon, to: /goods/tableware/thing/cutlery/horn-spoon, pack: tableware }
+  - { from: /stuff/thing/cutlery/table-fork, to: /goods/tableware/thing/cutlery/table-fork, pack: tableware }
+  - { from: /stuff/thing/cutlery/table-knife, to: /goods/tableware/thing/cutlery/table-knife, pack: tableware }
+  - { from: /stuff/thing/firebox/Campfire, to: /platform/thing/firebox/Campfire, pack: platform }
+  - { from: /stuff/thing/firebox/Forge, to: /platform/thing/firebox/Forge, pack: platform }
+  - { from: /stuff/thing/firebox/Hearth, to: /platform/thing/firebox/Hearth, pack: platform }
+  - { from: /stuff/thing/firebox/Kiln, to: /platform/thing/firebox/Kiln, pack: platform }
+  - { from: /stuff/thing/firebox/Oven, to: /platform/thing/firebox/Oven, pack: platform }
+  - { from: /stuff/thing/firebox/brazier, to: /platform/thing/firebox/brazier, pack: platform }
+  - { from: /stuff/thing/firebox/range, to: /platform/thing/firebox/range, pack: platform }
+  - { from: /stuff/thing/firebox/stove, to: /platform/thing/firebox/stove, pack: platform }
+  - { from: /stuff/thing/firebrick, to: /platform/thing/issued/firebrick, pack: platform }
+  - { from: /stuff/thing/fixture/fitting/clothes-line, to: /goods/furniture/thing/fixture/fitting/clothes-line, pack: furniture }
+  - { from: /stuff/thing/fixture/fitting/coat-pegs, to: /goods/furniture/thing/fixture/fitting/coat-pegs, pack: furniture }
+  - { from: /stuff/thing/fixture/fitting/counter, to: /goods/furniture/thing/fixture/fitting/counter, pack: furniture }
+  - { from: /stuff/thing/fixture/fitting/pegboard, to: /goods/furniture/thing/fixture/fitting/pegboard, pack: furniture }
+  - { from: /stuff/thing/fixture/fitting/table, to: /goods/furniture/thing/fixture/fitting/table, pack: furniture }
+  - { from: /stuff/thing/fixture/fitting/tool-rail, to: /goods/furniture/thing/fixture/fitting/tool-rail, pack: furniture }
+  - { from: /stuff/thing/fixture/furniture/armchair, to: /goods/furniture/thing/fixture/furniture/armchair, pack: furniture }
+  - { from: /stuff/thing/fixture/furniture/bed, to: /goods/furniture/thing/fixture/furniture/bed, pack: furniture }
+  - { from: /stuff/thing/fixture/furniture/straw-bedding, to: /goods/furniture/thing/fixture/furniture/straw-bedding, pack: furniture }
+  - { from: /stuff/thing/fixture/furniture/tub, to: /goods/furniture/thing/fixture/furniture/tub, pack: furniture }
+  - { from: /stuff/thing/fixture/icebox, to: /goods/furniture/thing/fixture/icebox, pack: furniture }
+  - { from: /stuff/thing/fixture/iron-run, to: /platform/thing/issued/iron-run, pack: platform }
+  - { from: /stuff/thing/fixture/larder, to: /goods/furniture/thing/fixture/larder, pack: furniture }
+  - { from: /stuff/thing/fixture/lead-run, to: /platform/thing/issued/lead-run, pack: platform }
+  - { from: /stuff/thing/fixture/midden, to: /goods/furniture/thing/fixture/midden, pack: furniture }
+  - { from: /stuff/thing/fixture/paper-holder, to: /goods/furniture/thing/fixture/paper-holder, pack: furniture }
+  - { from: /stuff/thing/fixture/sconce-lamp, to: /goods/furniture/thing/fixture/sconce-lamp, pack: furniture }
+  - { from: /stuff/thing/fixture/soap-dish, to: /goods/furniture/thing/fixture/soap-dish, pack: furniture }
+  - { from: /stuff/thing/fixture/stall, to: /goods/furniture/thing/fixture/stall, pack: furniture }
+  - { from: /stuff/thing/fixture/storm-lantern, to: /goods/furniture/thing/fixture/storm-lantern, pack: furniture }
+  - { from: /stuff/thing/fixture/toilet, to: /goods/furniture/thing/fixture/toilet, pack: furniture }
+  - { from: /stuff/thing/fixture/wall-light, to: /goods/furniture/thing/fixture/wall-light, pack: furniture }
+  - { from: /stuff/thing/fixture/wardrobe, to: /goods/furniture/thing/fixture/wardrobe, pack: furniture }
+  - { from: /stuff/thing/fixture/washboard, to: /goods/furniture/thing/fixture/washboard, pack: furniture }
+  - { from: /stuff/thing/fixture/water-butt, to: /goods/furniture/thing/fixture/water-butt, pack: furniture }
+  - { from: /stuff/thing/fixture/water-fixture/basin, to: /goods/furniture/thing/fixture/water-fixture/basin, pack: furniture }
+  - { from: /stuff/thing/fixture/water-fixture/bath-tap, to: /goods/furniture/thing/fixture/water-fixture/bath-tap, pack: furniture }
+  - { from: /stuff/thing/fixture/water-fixture/copper, to: /goods/furniture/thing/fixture/water-fixture/copper, pack: furniture }
+  - { from: /stuff/thing/fixture/water-fixture/trough, to: /goods/furniture/thing/fixture/water-fixture/trough, pack: furniture }
+  - { from: /stuff/thing/fixture/window, to: /goods/furniture/thing/fixture/window, pack: furniture }
+  - { from: /stuff/thing/flush-valve, to: /trade/plumbing/thing/flush-valve, pack: trade-plumbing }
+  - { from: /stuff/thing/footing/curb, to: /platform/thing/footing/curb, pack: platform }
+  - { from: /stuff/thing/footing/ice, to: /platform/thing/footing/ice, pack: platform }
+  - { from: /stuff/thing/footing/loose-cobble, to: /platform/thing/footing/loose-cobble, pack: platform }
+  - { from: /stuff/thing/footing/root, to: /platform/thing/footing/root, pack: platform }
+  - { from: /stuff/thing/footing/step-down, to: /platform/thing/footing/step-down, pack: platform }
+  - { from: /stuff/thing/footing/wet-stone, to: /platform/thing/footing/wet-stone, pack: platform }
+  - { from: /stuff/thing/furnishing/rug, to: /goods/furniture/thing/rug, pack: furniture }
+  - { from: /stuff/thing/gear/aevex-meridian, to: /goods/tools/thing/gear/aevex-meridian, pack: tools }
+  - { from: /stuff/thing/gear/air-compressor, to: /goods/tools/thing/gear/air-compressor, pack: tools }
+  - { from: /stuff/thing/gear/air-tank, to: /goods/tools/thing/gear/air-tank, pack: tools }
+  - { from: /stuff/thing/gear/backpack, to: /goods/tools/thing/gear/backpack, pack: tools }
+  - { from: /stuff/thing/gear/bag-of-holding, to: /goods/tools/thing/gear/bag-of-holding, pack: tools }
+  - { from: /stuff/thing/gear/bedroll, to: /goods/tools/thing/gear/bedroll, pack: tools }
+  - { from: /stuff/thing/gear/broom, to: /goods/tools/thing/gear/broom, pack: tools }
+  - { from: /stuff/thing/gear/carpet-beater, to: /goods/tools/thing/gear/carpet-beater, pack: tools }
+  - { from: /stuff/thing/gear/clothes-brush, to: /goods/tools/thing/gear/clothes-brush, pack: tools }
+  - { from: /stuff/thing/gear/flue-brush, to: /goods/tools/thing/gear/flue-brush, pack: tools }
+  - { from: /stuff/thing/gear/force-pump, to: /goods/tools/thing/gear/force-pump, pack: tools }
+  - { from: /stuff/thing/gear/hand-pump, to: /goods/tools/thing/gear/hand-pump, pack: tools }
+  - { from: /stuff/thing/gear/handcart, to: /goods/tools/thing/gear/handcart, pack: tools }
+  - { from: /stuff/thing/gear/headset, to: /goods/tools/thing/gear/headset, pack: tools }
+  - { from: /stuff/thing/gear/hollis-pal, to: /goods/tools/thing/gear/hollis-pal, pack: tools }
+  - { from: /stuff/thing/gear/long-crate, to: /goods/tools/thing/gear/long-crate, pack: tools }
+  - { from: /stuff/thing/gear/press-stone, to: /goods/tools/thing/gear/press-stone, pack: tools }
+  - { from: /stuff/thing/gear/scrub-brush, to: /goods/tools/thing/gear/scrub-brush, pack: tools }
+  - { from: /stuff/thing/gear/smiths-hammer, to: /trade/smithing/thing/smiths-hammer, pack: trade-smithing }
+  - { from: /stuff/thing/gear/sprinkler, to: /goods/tools/thing/gear/sprinkler, pack: tools }
+  - { from: /stuff/thing/gear/tool-chest, to: /goods/tools/thing/gear/tool-chest, pack: tools }
+  - { from: /stuff/thing/gear/towel, to: /goods/tools/thing/gear/towel, pack: tools }
+  - { from: /stuff/thing/gear/wire-brush, to: /goods/tools/thing/gear/wire-brush, pack: tools }
+  - { from: /stuff/thing/instrument/altimeter, to: /goods/tools/thing/instrument/altimeter, pack: tools }
+  - { from: /stuff/thing/instrument/balance, to: /goods/tools/thing/instrument/balance, pack: tools }
+  - { from: /stuff/thing/instrument/barometer, to: /goods/tools/thing/instrument/barometer, pack: tools }
+  - { from: /stuff/thing/instrument/gas-analyzer, to: /goods/tools/thing/instrument/gas-analyzer, pack: tools }
+  - { from: /stuff/thing/instrument/gravity-meter, to: /goods/tools/thing/instrument/gravity-meter, pack: tools }
+  - { from: /stuff/thing/instrument/hand-compass, to: /goods/tools/thing/instrument/hand-compass, pack: tools }
+  - { from: /stuff/thing/instrument/hydrometer, to: /goods/tools/thing/instrument/hydrometer, pack: tools }
+  - { from: /stuff/thing/instrument/hygrometer, to: /goods/tools/thing/instrument/hygrometer, pack: tools }
+  - { from: /stuff/thing/instrument/photometer, to: /goods/tools/thing/instrument/photometer, pack: tools }
+  - { from: /stuff/thing/instrument/sextant, to: /goods/tools/thing/instrument/sextant, pack: tools }
+  - { from: /stuff/thing/instrument/sundial, to: /goods/tools/thing/instrument/sundial, pack: tools }
+  - { from: /stuff/thing/instrument/thermometer, to: /goods/tools/thing/instrument/thermometer, pack: tools }
+  - { from: /stuff/thing/items/bowl, to: /goods/tableware/thing/bowl, pack: tableware }
+  - { from: /stuff/thing/items/dotted-slate, to: /goods/tools/thing/dotted-slate, pack: tools }
+  - { from: /stuff/thing/items/dry-log, to: /goods/tools/thing/dry-log, pack: tools }
+  - { from: /stuff/thing/items/flask-of-vitriol, to: /goods/tools/thing/flask-of-vitriol, pack: tools }
+  - { from: /stuff/thing/items/frozen-food, to: /nature/thing/frozen-food, pack: nature }
+  - { from: /stuff/thing/items/hide-stock, to: /goods/tools/thing/hide-stock, pack: tools }
+  - { from: /stuff/thing/items/offal, to: /nature/thing/offal, pack: nature }
+  - { from: /stuff/thing/items/plated-dish, to: /goods/tableware/thing/plated-dish, pack: tableware }
+  - { from: /stuff/thing/items/platter, to: /goods/tableware/thing/platter, pack: tableware }
+  - { from: /stuff/thing/items/prime-cut, to: /nature/thing/prime-cut, pack: nature }
+  - { from: /stuff/thing/items/stew-meat, to: /nature/thing/stew-meat, pack: nature }
+  - { from: /stuff/thing/items/toilet-paper, to: /goods/furniture/thing/toilet-paper, pack: furniture }
+  - { from: /stuff/thing/items/wet-log, to: /goods/tools/thing/wet-log, pack: tools }
+  - { from: /stuff/thing/kind/bed, to: /platform/thing/kind/bed, pack: platform }
+  - { from: /stuff/thing/kind/blade-weapon, to: /platform/thing/kind/blade-weapon, pack: platform }
+  - { from: /stuff/thing/kind/bludgeon, to: /platform/thing/kind/bludgeon, pack: platform }
+  - { from: /stuff/thing/kind/culture-jar, to: /platform/thing/kind/culture-jar, pack: platform }
+  - { from: /stuff/thing/kind/edge-tool, to: /platform/thing/kind/edge-tool, pack: platform }
+  - { from: /stuff/thing/kind/firearm, to: /goods/arms/thing/kind/firearm, pack: arms }
+  - { from: /stuff/thing/kind/firewood, to: /platform/thing/kind/firewood, pack: platform }
+  - { from: /stuff/thing/kind/fitted-holder, to: /platform/thing/kind/fitted-holder, pack: platform }
+  - { from: /stuff/thing/kind/floor, to: /platform/thing/kind/floor, pack: platform }
+  - { from: /stuff/thing/kind/footing, to: /platform/thing/kind/footing, pack: platform }
+  - { from: /stuff/thing/kind/glazed-ware, to: /platform/thing/kind/glazed-ware, pack: platform }
+  - { from: /stuff/thing/kind/lantern, to: /platform/thing/kind/lantern, pack: platform }
+  - { from: /stuff/thing/kind/pack, to: /platform/thing/kind/pack, pack: platform }
+  - { from: /stuff/thing/kind/pick, to: /platform/thing/kind/pick, pack: platform }
+  - { from: /stuff/thing/kind/riven-timber, to: /platform/thing/kind/riven-timber, pack: platform }
+  - { from: /stuff/thing/kind/sack, to: /platform/thing/kind/sack, pack: platform }
+  - { from: /stuff/thing/kind/seat, to: /platform/thing/kind/seat, pack: platform }
+  - { from: /stuff/thing/kind/shards, to: /platform/thing/kind/shards, pack: platform }
+  - { from: /stuff/thing/kind/sledge, to: /platform/thing/kind/sledge, pack: platform }
+  - { from: /stuff/thing/kind/slick-footing, to: /platform/thing/kind/slick-footing, pack: platform }
+  - { from: /stuff/thing/kind/timepiece, to: /platform/thing/kind/timepiece, pack: platform }
+  - { from: /stuff/thing/kind/wand, to: /system/arcana/thing/kind/wand, pack: arcana }
+  - { from: /stuff/thing/lead-pig, to: /trade/smelting/thing/ingot/lead-pig, pack: trade-smelting }
+  - { from: /stuff/thing/likeness, to: /platform/thing/issued/likeness, pack: platform }
+  - { from: /stuff/thing/magic/amulet-of-glowlight, to: /system/arcana/thing/magic/amulet-of-glowlight, pack: arcana }
+  - { from: /stuff/thing/magic/brass-conduit, to: /system/arcana/thing/magic/brass-conduit, pack: arcana }
+  - { from: /stuff/thing/magic/charging-bench, to: /system/arcana/thing/magic/charging-bench, pack: arcana }
+  - { from: /stuff/thing/magic/glowlight-mote, to: /system/arcana/thing/magic/glowlight-mote, pack: arcana }
+  - { from: /stuff/thing/magic/manual-of-transfer, to: /system/arcana/thing/magic/manual-of-transfer, pack: arcana }
+  - { from: /stuff/thing/magic/potion-of-blistering, to: /system/arcana/thing/magic/potion-of-blistering, pack: arcana }
+  - { from: /stuff/thing/magic/potion-of-mana, to: /system/arcana/thing/magic/potion-of-mana, pack: arcana }
+  - { from: /stuff/thing/magic/potion-of-veiling, to: /system/arcana/thing/magic/potion-of-veiling, pack: arcana }
+  - { from: /stuff/thing/magic/primer-of-glowlight, to: /system/arcana/thing/magic/primer-of-glowlight, pack: arcana }
+  - { from: /stuff/thing/magic/ring-of-veil, to: /system/arcana/thing/magic/ring-of-veil, pack: arcana }
+  - { from: /stuff/thing/magic/scroll-of-identify, to: /system/arcana/thing/magic/scroll-of-identify, pack: arcana }
+  - { from: /stuff/thing/magic/scroll-of-remove-curse, to: /system/arcana/thing/magic/scroll-of-remove-curse, pack: arcana }
+  - { from: /stuff/thing/magic/spark-locus, to: /system/arcana/thing/magic/spark-locus, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-acid-splash, to: /system/arcana/thing/magic/wand-of-acid-splash, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-firebolt, to: /system/arcana/thing/magic/wand-of-firebolt, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-firebolt-cursed, to: /system/arcana/thing/magic/wand-of-firebolt-cursed, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-glowlight, to: /system/arcana/thing/magic/wand-of-glowlight, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-stone-lance, to: /system/arcana/thing/magic/wand-of-stone-lance, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-stonefist, to: /system/arcana/thing/magic/wand-of-stonefist, pack: arcana }
+  - { from: /stuff/thing/magic/wand-of-windrazor, to: /system/arcana/thing/magic/wand-of-windrazor, pack: arcana }
+  - { from: /stuff/thing/magic/worked-flame, to: /system/arcana/thing/magic/worked-flame, pack: arcana }
+  - { from: /stuff/thing/pulp, to: /nature/thing/pulp, pack: nature }
+  - { from: /stuff/thing/rag, to: /platform/thing/issued/rag, pack: platform }
+  - { from: /stuff/thing/rushes, to: /goods/furniture/thing/rushes, pack: furniture }
+  - { from: /stuff/thing/salt-crystals, to: /nature/thing/salt-crystals, pack: nature }
+  - { from: /stuff/thing/sherds, to: /nature/thing/sherds, pack: nature }
+  - { from: /stuff/thing/surface/default-floor, to: /platform/thing/surface/default-floor, pack: platform }
+  - { from: /stuff/thing/surface/water-surface, to: /platform/thing/surface/water-surface, pack: platform }
+  - { from: /stuff/thing/sweepings, to: /platform/thing/issued/sweepings, pack: platform }
+  - { from: /stuff/thing/timepiece/kind/lever, to: /platform/thing/timepiece/kind/lever, pack: platform }
+  - { from: /stuff/thing/timepiece/kind/verge, to: /platform/thing/timepiece/kind/verge, pack: platform }
+  - { from: /stuff/thing/tin-bar, to: /trade/smelting/thing/ingot/tin-bar, pack: trade-smelting }
+  - { from: /stuff/thing/toilet-bowl, to: /goods/furniture/thing/toilet-bowl, pack: furniture }
+  - { from: /stuff/thing/traps/deadfall, to: /goods/arms/thing/traps/deadfall, pack: arms }
+  - { from: /stuff/thing/traps/lime-seep, to: /goods/arms/thing/traps/lime-seep, pack: arms }
+  - { from: /stuff/thing/traps/pressure-blade, to: /goods/arms/thing/traps/pressure-blade, pack: arms }
+  - { from: /stuff/thing/traps/spike-pit, to: /goods/arms/thing/traps/spike-pit, pack: arms }
+  - { from: /stuff/thing/traps/step-dart, to: /goods/arms/thing/traps/step-dart, pack: arms }
+  - { from: /stuff/thing/traps/trap-kit, to: /goods/arms/thing/traps/trap-kit, pack: arms }
+  - { from: /stuff/thing/vessel/bottle, to: /goods/tableware/thing/vessel/bottle, pack: tableware }
+  - { from: /stuff/thing/vessel/carboy, to: /goods/tableware/thing/vessel/carboy, pack: tableware }
+  - { from: /stuff/thing/vessel/cask, to: /platform/thing/issued/cask, pack: platform }
+  - { from: /stuff/thing/vessel/chamber-pot, to: /goods/tableware/thing/vessel/chamber-pot, pack: tableware }
+  - { from: /stuff/thing/vessel/colander, to: /goods/tableware/thing/vessel/colander, pack: tableware }
+  - { from: /stuff/thing/vessel/compost-sack, to: /goods/tableware/thing/vessel/compost-sack, pack: tableware }
+  - { from: /stuff/thing/vessel/cooler, to: /goods/tableware/thing/vessel/cooler, pack: tableware }
+  - { from: /stuff/thing/vessel/culture-jar, to: /goods/tableware/thing/vessel/culture-jar, pack: tableware }
+  - { from: /stuff/thing/vessel/cup, to: /goods/tableware/thing/vessel/cup, pack: tableware }
+  - { from: /stuff/thing/vessel/dry-cask, to: /trade/coopering/thing/dry-cask, pack: trade-coopering }
+  - { from: /stuff/thing/vessel/hopper, to: /goods/tableware/thing/vessel/hopper, pack: tableware }
+  - { from: /stuff/thing/vessel/ice-pan, to: /goods/tableware/thing/vessel/ice-pan, pack: tableware }
+  - { from: /stuff/thing/vessel/pail, to: /trade/coopering/thing/pail, pack: trade-coopering }
+  - { from: /stuff/thing/vessel/saucer, to: /goods/tableware/thing/vessel/saucer, pack: tableware }
+  - { from: /stuff/thing/vessel/slack-barrel, to: /trade/coopering/thing/slack-barrel, pack: trade-coopering }
+  - { from: /stuff/thing/vessel/soil-sack, to: /goods/tableware/thing/vessel/soil-sack, pack: tableware }
+  - { from: /stuff/thing/vessel/thermos, to: /goods/tableware/thing/vessel/thermos, pack: tableware }
+  - { from: /stuff/thing/vessel/trough, to: /goods/tableware/thing/vessel/trough, pack: tableware }
+  - { from: /stuff/thing/vessel/watering-can, to: /goods/tableware/thing/vessel/watering-can, pack: tableware }
+  - { from: /trade/cooking/place/kitchen, to: /goods/furniture/place/room/kitchen, pack: furniture }
+  - { from: /trade/smithing/recipes/belt-knife, to: /goods/arms/recipes/belt-knife, pack: arms }
+  - { from: /trade/smithing/recipes/breastplate, to: /goods/arms/recipes/breastplate, pack: arms }
+  - { from: /trade/smithing/recipes/dagger, to: /goods/arms/recipes/dagger, pack: arms }
+  - { from: /trade/smithing/recipes/fire-poker, to: /goods/arms/recipes/fire-poker, pack: arms }
+  - { from: /trade/smithing/recipes/flail, to: /goods/arms/recipes/flail, pack: arms }
+  - { from: /trade/smithing/recipes/mace, to: /goods/arms/recipes/mace, pack: arms }
+  - { from: /trade/smithing/recipes/mail-hauberk, to: /goods/arms/recipes/mail-hauberk, pack: arms }
+  - { from: /trade/smithing/recipes/shield, to: /goods/arms/recipes/shield, pack: arms }
+  - { from: /trade/smithing/recipes/spear, to: /goods/arms/recipes/spear, pack: arms }
+  - { from: /trade/smithing/recipes/sword, to: /goods/arms/recipes/sword, pack: arms }
+  - { from: /trade/smithing/recipes/table-knife, to: /goods/tableware/recipes/table-knife, pack: tableware }
+  - { from: /trade/smithing/recipes/warhammer, to: /goods/arms/recipes/warhammer, pack: arms }
+  - { from: /trade/tailoring/recipes/leather-boots, to: /goods/arms/recipes/leather-boots, pack: arms }
+  - { from: /trade/tailoring/recipes/leather-jerkin, to: /goods/arms/recipes/leather-jerkin, pack: arms }
+  - { from: /trade/tanning/thing/pack/holster, to: /goods/arms/thing/holster, pack: arms }
+  - { from: /trade/tanning/thing/pack/quiver, to: /goods/arms/thing/quiver, pack: arms }
+  - { from: /wiki/guide/animal-bodies, pack: nature }
+  - { from: /wiki/guide/being-asked, pack: nature }
+  - { from: /wiki/guide/carrying, pack: nature }
+  - { from: /wiki/guide/decay, pack: nature }
+  - { from: /wiki/guide/doors-and-ways, pack: nature }
+  - { from: /wiki/guide/equanimity, pack: nature }
+  - { from: /wiki/guide/feet-and-footing, pack: nature }
+  - { from: /wiki/guide/keeping-time, pack: nature }
+  - { from: /wiki/guide/keeping-warm, pack: clothing }
+  - { from: /wiki/guide/linking-your-accounts, pack: nature }
+  - { from: /wiki/guide/pain, pack: nature }
+  - { from: /wiki/guide/phone, pack: tools }
+  - { from: /wiki/guide/pictures-and-their-labels, pack: nature }
+  - { from: /wiki/guide/scripts, pack: nature }
+  - { from: /wiki/guide/sizes-and-fit, pack: nature }
+  - { from: /wiki/guide/sleep, pack: nature }
+  - { from: /wiki/guide/smell-and-taste, pack: nature }
+  - { from: /wiki/guide/the-horizon, pack: nature }
+  - { from: /wiki/guide/tooltips, pack: nature }
+  - { from: /wiki/guide/vessels, pack: nature }
+  - { from: /wiki/guide/what-changed-it, pack: nature }
+  - { from: /wiki/main/actinopterygii, pack: nature }
+  - { from: /wiki/main/animalia, pack: nature }
+  - { from: /wiki/main/aves, pack: nature }
+  - { from: /wiki/main/bovidae, pack: nature }
+  - { from: /wiki/main/canidae, pack: nature }
+  - { from: /wiki/main/catfolk, pack: nature }
+  - { from: /wiki/main/centaur, pack: nature }
+  - { from: /wiki/main/constructed-person, pack: nature }
+  - { from: /wiki/main/dragonborn, pack: nature }
+  - { from: /wiki/main/dwarf, pack: nature }
+  - { from: /wiki/main/elf, pack: nature }
+  - { from: /wiki/main/equidae, pack: nature }
+  - { from: /wiki/main/ghoul, pack: nature }
+  - { from: /wiki/main/gnome, pack: nature }
+  - { from: /wiki/main/halfling, pack: nature }
+  - { from: /wiki/main/human, pack: nature }
+  - { from: /wiki/main/kobold, pack: nature }
+  - { from: /wiki/main/lambret, pack: nature }
+  - { from: /wiki/main/lizardfolk, pack: nature }
+  - { from: /wiki/main/mammalia, pack: nature }
+  - { from: /wiki/main/material-acidity, pack: nature }
+  - { from: /wiki/main/material-coating, pack: nature }
+  - { from: /wiki/main/material-combustion, pack: nature }
+  - { from: /wiki/main/material-compound, pack: nature }
+  - { from: /wiki/main/material-edibility, pack: nature }
+  - { from: /wiki/main/material-element, pack: nature }
+  - { from: /wiki/main/material-extraction, pack: nature }
+  - { from: /wiki/main/material-fusion, pack: nature }
+  - { from: /wiki/main/material-kind-acid, pack: nature }
+  - { from: /wiki/main/material-kind-alkali, pack: nature }
+  - { from: /wiki/main/material-kind-alloy, pack: nature }
+  - { from: /wiki/main/material-kind-animal, pack: nature }
+  - { from: /wiki/main/material-kind-blood, pack: nature }
+  - { from: /wiki/main/material-kind-ceramic, pack: nature }
+  - { from: /wiki/main/material-kind-clay, pack: nature }
+  - { from: /wiki/main/material-kind-crystal, pack: nature }
+  - { from: /wiki/main/material-kind-edibleherb, pack: nature }
+  - { from: /wiki/main/material-kind-ediblesalt, pack: nature }
+  - { from: /wiki/main/material-kind-elementalmetal, pack: nature }
+  - { from: /wiki/main/material-kind-fat, pack: nature }
+  - { from: /wiki/main/material-kind-fiber, pack: nature }
+  - { from: /wiki/main/material-kind-finish, pack: nature }
+  - { from: /wiki/main/material-kind-flesh, pack: nature }
+  - { from: /wiki/main/material-kind-food, pack: nature }
+  - { from: /wiki/main/material-kind-fuelgas, pack: nature }
+  - { from: /wiki/main/material-kind-gas, pack: nature }
+  - { from: /wiki/main/material-kind-glass, pack: nature }
+  - { from: /wiki/main/material-kind-glue, pack: nature }
+  - { from: /wiki/main/material-kind-herb, pack: nature }
+  - { from: /wiki/main/material-kind-hide, pack: nature }
+  - { from: /wiki/main/material-kind-horn, pack: nature }
+  - { from: /wiki/main/material-kind-hydrocarbon, pack: nature }
+  - { from: /wiki/main/material-kind-lipid, pack: nature }
+  - { from: /wiki/main/material-kind-liquidfood, pack: nature }
+  - { from: /wiki/main/material-kind-metal, pack: nature }
+  - { from: /wiki/main/material-kind-mineral, pack: nature }
+  - { from: /wiki/main/material-kind-muscle, pack: nature }
+  - { from: /wiki/main/material-kind-nonmetal, pack: nature }
+  - { from: /wiki/main/material-kind-ore, pack: nature }
+  - { from: /wiki/main/material-kind-organic, pack: nature }
+  - { from: /wiki/main/material-kind-plant, pack: nature }
+  - { from: /wiki/main/material-kind-plaster, pack: nature }
+  - { from: /wiki/main/material-kind-polymer, pack: nature }
+  - { from: /wiki/main/material-kind-pulp, pack: nature }
+  - { from: /wiki/main/material-kind-radioactivemetal, pack: nature }
+  - { from: /wiki/main/material-kind-residue, pack: nature }
+  - { from: /wiki/main/material-kind-resin, pack: nature }
+  - { from: /wiki/main/material-kind-salt, pack: nature }
+  - { from: /wiki/main/material-kind-soap, pack: nature }
+  - { from: /wiki/main/material-kind-soil, pack: nature }
+  - { from: /wiki/main/material-kind-solidfood, pack: nature }
+  - { from: /wiki/main/material-kind-solidfuel, pack: nature }
+  - { from: /wiki/main/material-kind-spirit, pack: nature }
+  - { from: /wiki/main/material-kind-stone, pack: nature }
+  - { from: /wiki/main/material-kind-structuraltissue, pack: nature }
+  - { from: /wiki/main/material-kind-syrup, pack: nature }
+  - { from: /wiki/main/material-kind-water, pack: nature }
+  - { from: /wiki/main/material-kind-wood, pack: nature }
+  - { from: /wiki/main/material-kinetic, pack: nature }
+  - { from: /wiki/main/material-mixture, pack: nature }
+  - { from: /wiki/main/material-odor, pack: nature }
+  - { from: /wiki/main/material-optics, pack: nature }
+  - { from: /wiki/main/material-perishability, pack: nature }
+  - { from: /wiki/main/material-porosity, pack: nature }
+  - { from: /wiki/main/material-radioactivity, pack: nature }
+  - { from: /wiki/main/material-shrinkage, pack: nature }
+  - { from: /wiki/main/material-solidity, pack: nature }
+  - { from: /wiki/main/material-solution, pack: nature }
+  - { from: /wiki/main/material-tissue, pack: nature }
+  - { from: /wiki/main/material-toxicity, pack: nature }
+  - { from: /wiki/main/material-volatility, pack: nature }
+  - { from: /wiki/main/materials, pack: nature }
+  - { from: /wiki/main/ogre, pack: nature }
+  - { from: /wiki/main/orc, pack: nature }
+  - { from: /wiki/main/procyonidae, pack: nature }
+  - { from: /wiki/main/ringtail, pack: nature }
+  - { from: /wiki/main/satyr, pack: nature }
+  - { from: /wiki/main/sauridae, pack: nature }
+  - { from: /wiki/main/sensitive, pack: nature }
+  - { from: /wiki/main/tiefling, pack: nature }
+  - { from: /wiki/main/troll, pack: nature }
+  - { from: /wiki/main/book-of-jeruel, pack: jeruelism }
+  - { from: /wiki/main/jeruelism, pack: jeruelism }
+  - { from: /wiki/main/people-of-jeruel, pack: jeruelism }
+  - { from: /wiki/main/the-crossing, pack: jeruelism }
+  - { from: /wiki/main/the-judges, pack: jeruelism }
+  - { from: /wiki/main/the-kings, pack: jeruelism }
+  - { from: /wiki/main/the-prophets, pack: jeruelism }
+  - { from: /wiki/main/the-psalms, pack: jeruelism }
+  - { from: /wiki/main/the-signing, pack: jeruelism }
+  - { from: /wiki/main/the-wandering, pack: jeruelism }
+  - { from: /system/transport/archetypes/passenger-conveyance, to: /goods/furniture/archetypes/passenger-conveyance, pack: furniture }
+  - { from: /stuff/idea/corpo/Corpo/greywater-line, to: /corpo/greywater-line/idea/greywater-line, pack: test-fixtures }

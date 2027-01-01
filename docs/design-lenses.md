@@ -338,7 +338,7 @@ known-of → can-make ladder rides them, and a recipe is a data file."*
 Same lens, structural version: a **venue archetype states the needs and
 a locality binds them**, so a second bar, distillery or mine needs
 **zero new pack code** — `trade-hospitality` ships a venue pack with no
-`src/` at all. That is the operational test for whether mechanism and
+`source/` at all. That is the operational test for whether mechanism and
 expression got separated correctly.
 
 **Failing looks like:** content that is enumerated instead of composed;

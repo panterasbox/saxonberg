@@ -1,0 +1,45 @@
+# Petra Volkova — Veshko Distilling's hand. Dealt the house card at hire; the
+# `consigns` brain carries the yard's product to the cash-and-carry counter
+# and lists it AS Veshko Distilling. The annex names the host.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  name: Petra Volkova
+  keywords: [hand, petra, volkova, brisk, yard, veshko-gray, coat]
+  pronouns: she
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: [petra, volkova]
+  shortDescription: brisk yard hand in a Veshko-gray coat
+  longDescription: |
+    A brisk, square woman in a gray company coat with the Veshko mark on the breast, who moves pallets like she is being timed. She probably is.
+  dispositions:
+    - { disposition: diligence, valence: 80 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: hand
+  competence:
+    - { discipline: distilling, asserting: novice }
+  behaviors:
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Yard's busy. Keep to the left."
+          - "Deliveries round the side."
+          - "Something you need?"
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "checks a pallet count against a clipboard." }
+          - { kind: free, value: "straightens a case so the mark faces out." }

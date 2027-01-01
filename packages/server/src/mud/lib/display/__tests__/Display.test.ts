@@ -126,10 +126,10 @@ class Actor extends EmployedMixin(
 }
 function makeActor(name: string, attuned: boolean): Actor {
   seq += 1;
-  const biped = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/display-${seq}`);
+  const biped = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/display-${seq}`);
   setFlatSenses(biped, [{ modality: 'vision', count: 2, position: 'frontal' }]);
   biped.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
-  const species = makeStuffAtPath(() => new Species(), `/stuff/idea/species/animalia/display-${seq}`);
+  const species = makeStuffAtPath(() => new Species(), `/nature/idea/species/animalia/display-${seq}`);
   species.setBodyPlan(biped);
   const actor = makeStuffAtPath(() => new Actor(), `/stuff/test/display/actor-${seq}`);
   actor.setSpecies(species);

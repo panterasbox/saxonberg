@@ -9,6 +9,7 @@ import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { rowFile } from '../../../../scripts/pack-roots';
 import IllustratePensController from '../../platform/idea/cmd/author/illustrate/IllustratePensController';
 import PenCatalogue from '../../platform/idea/catalogue/PenCatalogue';
 import IllustrationCatalogue from '../../platform/idea/catalogue/IllustrationCatalogue';
@@ -23,13 +24,13 @@ const CONTENT = new URL('../../../../../content/', import.meta.url);
 
 /** Every shipped pen row: its file, and the path it lands at. */
 const SHIPPED: Array<[file: string, path: string]> = [
-  ['platform/content/platform/pens/plain.yaml', '/platform/pens/plain'],
-  ['panterasbox-lounge/content/world/lounge/pens/engraving.yaml', '/world/lounge/pens/engraving'],
-  ['panterasbox-lounge/content/world/lounge/pens/poster.yaml', '/world/lounge/pens/poster'],
-  ['saxonberg/content/world/saxonberg/pens/beaux-arts.yaml', '/world/saxonberg/pens/beaux-arts'],
-  ['species/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
-  ['species/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],
-  ['generic-objects/content/generic-objects/pens/encyclopedie.yaml', '/generic-objects/pens/encyclopedie'],
+  ['platform/documents/pens/plain.illustration-pen.yaml', '/platform/pens/plain'],
+  ['panterasbox-lounge/documents/pens/engraving.illustration-pen.yaml', '/world/lounge/pens/engraving'],
+  ['panterasbox-lounge/documents/pens/poster.illustration-pen.yaml', '/world/lounge/pens/poster'],
+  ['saxonberg/documents/pens/beaux-arts.illustration-pen.yaml', '/world/saxonberg/pens/beaux-arts'],
+  ['nature/documents/pens/audubon.illustration-pen.yaml', '/nature/pens/audubon'],
+  ['nature/documents/pens/portrait.illustration-pen.yaml', '/nature/pens/portrait'],
+  ['tools/documents/pens/encyclopedie.illustration-pen.yaml', '/goods/tools/pens/encyclopedie'],
 ];
 
 const catalogue = (): PenCatalogue =>
@@ -70,6 +71,22 @@ async function run(): Promise<string[]> {
   await TestHarnessApi.actAs(context.commandGiver, () => ctrl.execute({} as never, context));
   return told.join('\n').split('\n');
 }
+
+describe('the pen a thing is drawn in when nobody says', () => {
+  it.each([
+    '/goods/arms/thing/sword',
+    '/goods/clothing/thing/blazer',
+    '/goods/furniture/thing/fixture/sconce-lamp',
+    '/goods/tableware/thing/bowl',
+    '/goods/tools/thing/gear/broom',
+    '/platform/thing/issued/Coin',
+    '/nature/thing/sherds',
+    '/system/arcana/thing/magic/wand-of-firebolt',
+  ])('%s, a kind of thing, is the Encyclopédie\'s', (path) => {
+    expect(rowFile(path)).toBeTruthy();
+    expect(catalogue().defaultFor(path, 'thing')?.pen.getName()).toBe('the Encyclopédie');
+  });
+});
 
 describe('illustrate pens', () => {
   it('lists the plain pen and the six content pens, in the transcript\'s order and words', async () => {

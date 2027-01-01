@@ -73,7 +73,7 @@ gained per day = beatError × beatSign × 2^(1 − grade)
 ```
 
 ⭐ **The drift is the mechanism's.** A row states no rate. It extends an
-escapement's kind row (`/stuff/thing/timepiece/kind/verge`, `…/lever`),
+escapement's kind row (`/platform/thing/timepiece/kind/verge`, `…/lever`),
 which states the four figures in seconds a day; the piece supplies the rest:
 its grade (each one above fair halves the beat error), how worn it is, its own
 temperature, and whether somebody is wearing it. `beatSign` is settled off the

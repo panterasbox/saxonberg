@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { CmsReadResult, CmsSearchResult, CmsStatResult, CmsTreeListing } from "@saxonberg/types";
+import type { CmsDocumentKind, CmsReadResult, CmsSearchResult, CmsStatResult, CmsTreeListing } from "@saxonberg/types";
 import { useStore } from "../../../store/index";
 import { CmsExplorer } from "../CmsExplorer";
 import { CmsEditor } from "../CmsEditor";
@@ -24,6 +24,7 @@ const listTreeMock = vi.fn<(b: string, p: string) => Promise<CmsTreeListing>>();
 const readMock = vi.fn<(b: string, p: string) => Promise<CmsReadResult>>();
 const writeMock = vi.fn();
 const statMock = vi.fn<(b: string, p: string) => Promise<CmsStatResult>>();
+const kindsMock = vi.fn<() => Promise<CmsDocumentKind[]>>();
 vi.mock("../cmsClient", async (orig) => {
   const actual = await orig<typeof import("../cmsClient")>();
   return {
@@ -35,6 +36,7 @@ vi.mock("../cmsClient", async (orig) => {
       read: (b: string, p: string) => readMock(b, p),
       stat: (b: string, p: string) => statMock(b, p),
       write: (...a: unknown[]) => writeMock(...a),
+      documentKinds: () => kindsMock(),
     },
   };
 });
@@ -52,10 +54,11 @@ beforeEach(() => {
   readMock.mockReset();
   writeMock.mockReset();
   statMock.mockReset();
+  kindsMock.mockReset().mockResolvedValue([{ name: "msh", title: "Msh script" }, { name: "text", title: "Text" }]);
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("⭐ a new text", () => {
+describe("⭐ a new document", () => {
   const HOME = "/home/p-ana";
   /** The document tree as a person with an empty home finds it; what is saved joins it. */
   function tree(saved: string[]): void {
@@ -74,10 +77,22 @@ describe("⭐ a new text", () => {
     await act(async () => undefined);
   };
 
-  it("in a folder they may save in, and no other: a name opens its head, and saving it files it with the texts", async () => {
+  /** Fill the form in: what is not given is left as it stands. */
+  async function fill(given: { folder?: string; name?: string; kind?: string }): Promise<void> {
+    if (given.folder !== undefined) fireEvent.change(screen.getByLabelText("Folder"), { target: { value: given.folder } });
+    if (given.name !== undefined) fireEvent.change(screen.getByLabelText("Name"), { target: { value: given.name } });
+    if (given.kind !== undefined) {
+      await screen.findByText("Text");
+      fireEvent.change(screen.getByLabelText("Kind"), { target: { value: given.kind } });
+    }
+  }
+  const button = (): HTMLButtonElement => screen.getByRole("button", { name: "New document" });
+  const shown = (): string => screen.getByTestId("cms-editor-facts").textContent ?? "";
+
+  it("in a folder they may save in, and no other: it opens in the folder they chose, and saving it says its kind", async () => {
     const saved: string[] = [];
     tree(saved);
-    statMock.mockResolvedValue({ backend: "document", path: "", exists: false, version: "new" });
+    statMock.mockResolvedValue({ backend: "document", path: "", exists: false, version: "new", owner: "you" });
     writeMock.mockImplementation(async (_b: string, path: string) => {
       saved.push(path);
       return { backend: "document", path, version: "v2", reloaded: false };
@@ -86,39 +101,81 @@ describe("⭐ a new text", () => {
     await open("/");
     for (const path of ["/home", "/studio"]) {
       await open(path);
-      expect(screen.queryByText("New text")).toBeNull();
+      expect(screen.queryByText("New document")).toBeNull();
     }
     await open(HOME);
-    fireEvent.click(screen.getByText("New text"));
-    const field = screen.getByLabelText("What is it called?");
-    fireEvent.change(field, { target: { value: "Hester’s Café, in Winter" } });
-    fireEvent.submit(field);
-    const path = `${HOME}/texts/hesters-cafe-in-winter`;
+    fireEvent.click(screen.getByText("New document"));
+    expect((screen.getByLabelText("Folder") as HTMLInputElement).value).toBe(HOME);
+    await fill({ folder: `${HOME}/winter/`, name: "Hester’s Café, in Winter", kind: "text" });
+    fireEvent.click(button());
+    const path = `${HOME}/winter/hesters-cafe-in-winter`;
     await waitFor(() => expect(screen.getByTestId("cms-editor-path").textContent).toBe(`documents:${path}`));
     expect(JSON.parse(screen.getByTestId("monaco-stub").textContent!)).toEqual({ title: "Hester’s Café, in Winter", lines: ["Write the first line here."] });
+    expect(shown()).toBe("KindTextOwneryou");
     // Nobody has it until it is saved.
     expect(writeMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Save"));
     await waitFor(() => expect(screen.getByTestId(`cms-node-document:${path}`)).toBeTruthy());
     expect(screen.getByText("saved")).toBeTruthy();
     expect(writeMock.mock.calls[0]!.slice(0, 2)).toEqual(["document", path]);
-    expect(writeMock.mock.calls[0]![3]).toBe("new");
-    // In the texts folder itself it is filed there, and inside a text there is none to start.
-    expect(screen.getByTestId(`cms-new-text-${HOME}/texts`)).toBeTruthy();
+    expect(writeMock.mock.calls[0]!.slice(3)).toEqual(["new", "csrf", "text"]);
+    // A stored document keeps its kind: the next save does not say one.
+    await act(async () => {
+      useStore.getState().cmsEditDraft("{}");
+      await useStore.getState().cmsSave();
+    });
+    expect(writeMock.mock.calls[1]!.slice(3)).toEqual(["v2", "csrf", undefined]);
+    expect(shown()).toBe("KindTextOwneryou");
   });
 
-  it("a name already taken is refused, and the field stays", async () => {
+  it("⛔ the button works only when the folder, the name and the kind are all given", async () => {
+    tree([]);
+    render(<CmsExplorer />);
+    for (const path of ["/", "/home", HOME]) await open(path);
+    fireEvent.click(screen.getByText("New document"));
+    expect((screen.getByLabelText("Kind") as HTMLSelectElement).value).toBe("");
+    const all = { folder: HOME, name: "greet", kind: "msh" };
+    for (const lacking of [{ kind: "" }, { name: "" }, { name: " !! " }, { folder: "" }, { folder: "home/p-ana" }]) {
+      await fill({ ...all, ...lacking });
+      expect(button().disabled, JSON.stringify(lacking)).toBe(true);
+      fireEvent.submit(screen.getByRole("form", { name: "New document" }));
+    }
+    expect(statMock).not.toHaveBeenCalled();
+    await fill(all);
+    expect(button().disabled).toBe(false);
+  });
+
+  it("a script starts with nothing in it, and a kind with no start of its own as an empty record", async () => {
+    statMock.mockResolvedValue({ backend: "document", path: "", exists: false, version: "new" });
+    await act(async () => void (await useStore.getState().cmsNewDocument(HOME, "Greet", { name: "msh", title: "Msh script" })));
+    expect(useStore.getState().cms).toMatchObject({ draft: "", open: { path: `${HOME}/greet`, language: "plaintext", documentKind: { name: "msh" } } });
+    await act(async () => void (await useStore.getState().cmsNewDocument("/", "Chart", { name: "chart", title: "Chart" })));
+    expect(useStore.getState().cms).toMatchObject({ draft: "{}", open: { path: "/chart", language: "json" } });
+  });
+
+  it("a name already taken is refused, and the form stays", async () => {
     tree([]);
     statMock.mockResolvedValue({ backend: "document", path: "", exists: true, kind: "leaf", version: "v1" });
     render(<><CmsExplorer /><CmsEditor /></>);
     for (const path of ["/", "/home", HOME]) await open(path);
-    fireEvent.click(screen.getByText("New text"));
-    fireEvent.change(screen.getByLabelText("What is it called?"), { target: { value: "Notes" } });
-    fireEvent.submit(screen.getByLabelText("What is it called?"));
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(`There is already something at ${HOME}/texts/notes.`));
-    expect(screen.getByLabelText("What is it called?")).toBeTruthy();
-    fireEvent.keyDown(screen.getByLabelText("What is it called?"), { key: "Escape" });
-    expect(screen.getByText("New text")).toBeTruthy();
+    fireEvent.click(screen.getByText("New document"));
+    await fill({ name: "Notes", kind: "text" });
+    fireEvent.click(button());
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(`There is already something at ${HOME}/notes.`));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Notes");
+    fireEvent.keyDown(screen.getByLabelText("Name"), { key: "Escape" });
+    expect(screen.queryByLabelText("Name")).toBeNull();
+    expect(screen.getByText("New document")).toBeTruthy();
+  });
+
+  it("a stored document shows its kind and owner; a row has neither", async () => {
+    readMock.mockResolvedValue(readOf({ backend: "document", path: "/home/p-ana/x", documentKind: { name: "recipe", title: "Recipe" }, owner: "the Archivist (Wren)" }));
+    await act(async () => useStore.getState().cmsOpen("document", "/home/p-ana/x"));
+    render(<CmsEditor />);
+    expect(shown()).toBe("KindRecipeOwnerthe Archivist (Wren)");
+    readMock.mockResolvedValue(readOf({ backend: "content", path: "/stuff/x" }));
+    await act(async () => useStore.getState().cmsOpen("content", "/stuff/x"));
+    expect(screen.queryByTestId("cms-editor-facts")).toBeNull();
   });
 });
 

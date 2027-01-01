@@ -5,8 +5,8 @@
  * Lives at `/platform/idea/catalogue/CorpoCatalogue`, per the singleton-in-`obj/` convention
  * (the `DisciplineCatalogue` / `SoulCatalogue` recipe). The caches are
  * transient instance state; the source of truth is the per-`Corpo` leaf
- * templates under `/stuff/idea/corpo/Corpo/` and the `Brand` rows WHEREVER
- * THEY LIE (paths W5: a firm's at `/corpo/<firm>/brands/<mark>`, an
+ * templates, each at its firm's own `/corpo/<firm>/idea/<firm>`, and the `Brand`
+ * rows WHEREVER THEY LIE (a firm's marks at `/corpo/<firm>/brands/<mark>`, an
  * independent's beside its business) in the `content` collection — found by
  * their class, as the material roster is. Both are pure data (`key` / edges /
  * `owner`), so the catalogue loads descriptors directly from the template
@@ -172,21 +172,22 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
   }
 
   /**
-   * Read every Corpo template under its folder and every Brand row by its
-   * class, wherever it lies, directly from the `content` collection;
-   * populate both caches (corpos by `key`, marks by path), then build the
+   * Read the firms ({@link FIRM}) and every Brand row by its class, wherever it
+   * lies, directly from the `content` collection; populate both caches (corpos by `key`, marks by path), then build the
    * portfolio index from the brand cache. Skips the runtime Stuff layer
    * entirely.
    */
   private async loadCacheFromTemplates(): Promise<void> {
-    const corpoTemplates = await Template.findDescendants(
-      Corpo.TEMPLATE_PATH_PREFIX
-    );
+    const corpoTemplates = await Template.findByClass(Corpo.CLASS_PATH);
     const corpos = new Map<string, CorpoDescriptor>();
     for (const tpl of corpoTemplates) {
       if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)
-      const descriptor = buildCorpoDescriptor(tpl.data);
-      if (descriptor) corpos.set(descriptor.key, descriptor);
+      const key = FIRM.exec(tpl.path)?.[1];
+      if (key === undefined) {
+        console.warn(`CorpoCatalogue: ${tpl.path} is no firm. A firm's row is /corpo/<firm>/idea/<firm>, on the firm's own ground`);
+        continue;
+      }
+      corpos.set(key, buildCorpoDescriptor(key, tpl.data));
     }
 
     const brandTemplates = await Template.findByClass(Brand.CLASS_PATH);
@@ -236,17 +237,18 @@ function str(value: unknown): string {
 }
 
 /**
- * Build a {@link CorpoDescriptor} from a template's `data`, or `null` if it
- * lacks a non-empty `key`.
+ * ⭐ A firm's own row: `/corpo/<firm>/idea/<firm>`. The folder names the firm,
+ * and whoever holds `/corpo/<firm>` is the only one who can write it; a row of
+ * the class anywhere else (a person's home) speaks for nobody.
  */
-function buildCorpoDescriptor(data: unknown): CorpoDescriptor | null {
-  if (!data || typeof data !== "object") return null;
-  const d = data as Record<string, unknown>;
-  if (typeof d.key !== "string" || d.key.length === 0) return null;
+const FIRM = /^\/corpo\/([^/]+)\/idea\/\1$/;
+
+/** Build a {@link CorpoDescriptor} from a firm's key and its row's `data`. */
+function buildCorpoDescriptor(key: string, data: unknown): CorpoDescriptor {
+  const d = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   return {
-    key: d.key,
-    label:
-      typeof d.label === "string" && d.label.length > 0 ? d.label : d.key,
+    key,
+    label: typeof d.label === "string" && d.label.length > 0 ? d.label : key,
     sector: str(d.sector),
     ethos: str(d.ethos),
     aesthetic: str(d.aesthetic),

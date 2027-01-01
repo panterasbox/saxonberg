@@ -32,12 +32,12 @@ class Body extends Character {
   static override _mixinName: string = 'SensesTestBody';
 }
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const FLESH = '/nature/idea/material/tissue/flesh';
 let seq = 0;
 
 function withEyes(watchDeg: number, profile?: { bandShift: number }): Body {
   const id = seq++;
-  const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-eyes-${id}`);
+  const plan = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-eyes-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.9 }], senses: [{ modality: 'touch' }] },
     { key: 'body.head', parent: 'body.torso', severable: true, tissues: [{ tissuePath: FLESH, share: 0.08 }] },
@@ -49,7 +49,7 @@ function withEyes(watchDeg: number, profile?: { bandShift: number }): Body {
     s.setBodyPlan(plan);
     if (profile) s.setSenses({ vision: { scotopicMin: 'pitch-black', photopicMax: 'blinding', bandShift: profile.bandShift } });
     return s;
-  }, `/stuff/idea/species/_test/eyes-${id}`);
+  }, `/nature/idea/species/_test/eyes-${id}`);
   const b = makeStuff(() => new Body());
   b.setSpecies(species);
   b.setLifecycleState('alive');

@@ -38,11 +38,11 @@ function advance(gameS: number): void {
   clockS += gameS;
 }
 
-const WATER = '/stuff/idea/material/_filter/water';
-const FOULED = '/stuff/idea/material/_filter/fouled-water';
-const TAINTED = '/stuff/idea/material/_filter/tainted-water';
-const BODY = '/stuff/idea/material/_filter/filter-stoneware';
-const GLAZED_BODY = '/stuff/idea/material/_filter/stoneware';
+const WATER = '/nature/idea/material/_filter/water';
+const FOULED = '/nature/idea/material/_filter/fouled-water';
+const TAINTED = '/nature/idea/material/_filter/tainted-water';
+const BODY = '/nature/idea/material/_filter/filter-stoneware';
+const GLAZED_BODY = '/nature/idea/material/_filter/stoneware';
 
 function mat<T extends Material>(make: () => T, path: string, fill: (m: T) => void): T {
   return makeStuffAtPath(() => {

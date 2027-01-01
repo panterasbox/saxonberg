@@ -21,8 +21,7 @@ import { chargeHot } from '../../../../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../../../../lib/fire/Burner';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import FireController from '../FireController';
 import Oven from '../../../../thing/Oven';
@@ -44,10 +43,11 @@ import {
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import WorldClockRegistry from '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { shippedDocuments } from '../../../../../../../scripts/pack-roots';
 
 /** The test's own stone and what heat makes of it. */
-const STONE_M = '/stuff/idea/material/_test/fire-stone';
-const BURNT_M = '/stuff/idea/material/_test/fire-burnt';
+const STONE_M = '/nature/idea/material/_test/fire-stone';
+const BURNT_M = '/nature/idea/material/_test/fire-burnt';
 
 class Lump extends ThermalMixin(Good) {
   static _mixinName = 'FireControllerTestLump';
@@ -211,16 +211,12 @@ describe('⭐ the census — the firing rows are gone', () => {
     'retort-wood', 'retort-coal', 'vulcanize', 'charcoal', 'calcine',
   ];
   it('no installed recipe row is one of the retired firings', () => {
-    const contentRoot = join(__dirname, '../../../../../../../../content');
     const found: string[] = [];
-    for (const pack of readdirSync(contentRoot)) {
-      const dir = join(contentRoot, pack, 'content', 'recipes');
-      if (!existsSync(dir)) continue;
-      for (const f of readdirSync(dir, { recursive: true }) as string[]) {
-        if (!f.endsWith('.yaml')) continue;
-        const row = parse(readFileSync(join(dir, f), 'utf8')) as { recipeId?: string } | null;
-        if (row?.recipeId && RETIRED.includes(row.recipeId)) found.push(`${pack}/${f}`);
-      }
+    const recipes = shippedDocuments('recipe');
+    expect(recipes.length).toBeGreaterThan(0);
+    for (const { file, path } of recipes) {
+      const row = parse(readFileSync(file, 'utf8')) as { recipeId?: string } | null;
+      if (row?.recipeId && RETIRED.includes(row.recipeId)) found.push(path);
     }
     expect(found).toEqual([]);
   });

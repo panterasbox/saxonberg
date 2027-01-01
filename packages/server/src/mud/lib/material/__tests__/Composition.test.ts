@@ -32,7 +32,7 @@ import { BlendLabel } from '../../metabolism/BlendLabel';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const IRON = '/stuff/idea/material/element/iron';
+const IRON = '/nature/idea/material/element/iron';
 
 beforeEach(() => {
   StuffApi.clearAll();
@@ -63,10 +63,10 @@ describe('the truthful lump — composition off temper', () => {
 
   it('an iron lump keeps its carbon AND its temper', () => {
     const lump = makeStuff(() => new MetalCasting());
-    lump.setFractionOf('/stuff/idea/material/element/carbon', 0.008);
+    lump.setFractionOf('/nature/idea/material/element/carbon', 0.008);
     lump.setTemper('hardened');
     expect(lump.getTemper()).toBe('hardened');
-    expect(lump.fractionOf('/stuff/idea/material/element/carbon')).toBeCloseTo(0.008, 6);
+    expect(lump.fractionOf('/nature/idea/material/element/carbon')).toBeCloseTo(0.008, 6);
   });
 
   it('an ice block is a composition-only Casting whose grade defaults to cloudy', () => {
@@ -90,19 +90,19 @@ describe('Material.getCastTemplate — the lump a frozen pool becomes', () => {
   }
 
   it('a metal pool casts a metal lump; any other the composition-only lump', () => {
-    expect(mat(['metal', 'element']).getCastTemplate()).toBe('/stuff/thing/casting/metal-casting');
-    expect(mat(['glass']).getCastTemplate()).toBe('/stuff/thing/casting/Casting');
+    expect(mat(['metal', 'element']).getCastTemplate()).toBe('/platform/thing/casting/metal-casting');
+    expect(mat(['glass']).getCastTemplate()).toBe('/platform/thing/casting/Casting');
   });
 
   it('an authored cast row wins (water sets as a lump of ice)', () => {
-    expect(mat(['liquid'], '/stuff/thing/casting/ice-lump').getCastTemplate()).toBe('/stuff/thing/casting/ice-lump');
+    expect(mat(['liquid'], '/nature/thing/ice-lump').getCastTemplate()).toBe('/nature/thing/ice-lump');
   });
 });
 
 describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () => {
-  const BREAD = '/stuff/idea/material/food/test-bread';
-  const ENDOSPERM = '/stuff/idea/material/food/test-endosperm';
-  const BRAN = '/stuff/idea/material/food/test-bran-c';
+  const BREAD = '/nature/idea/material/food/test-bread';
+  const ENDOSPERM = '/nature/idea/material/food/test-endosperm';
+  const BRAN = '/nature/idea/material/food/test-bran-c';
 
   function food(path: string, name: string, amounts: Record<string, number>): void {
     makeStuffAtPath(() => {

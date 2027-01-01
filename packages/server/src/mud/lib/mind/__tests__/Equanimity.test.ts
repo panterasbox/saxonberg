@@ -51,12 +51,12 @@ function species(o: { mind?: string[] | 'none' | null; sentient?: boolean } = {}
   // Personhood over an animal's mind.
   if (o.mind === 'none' || o.mind === null) {
     const f = makeStuff(() => new Fauna());
-    stampTemplatePathForTest(f, `/stuff/idea/species/test/mind-${(seq += 1)}`);
+    stampTemplatePathForTest(f, `/nature/idea/species/test/mind-${(seq += 1)}`);
     return f;
   }
   const s = makeStuff(() => ((o.sentient ?? true) ? new Person() : new Animal()));
   s.setMind(o.mind ?? ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth']);
-  stampTemplatePathForTest(s, `/stuff/idea/species/test/mind-${(seq += 1)}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/test/mind-${(seq += 1)}`);
   return s;
 }
 

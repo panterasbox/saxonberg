@@ -1,0 +1,8 @@
+# The cultivated mushroom. The fungus is the white web in the compost; the
+# mushroom is only what it puts up to scatter its spores.
+extends: /nature/idea/species/kind/fungus
+data:
+  clade: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus
+  binomial: Agaricus bisporus
+  commonNames: [mushroom, mushrooms, button mushroom]
+  lifespanMax: 1

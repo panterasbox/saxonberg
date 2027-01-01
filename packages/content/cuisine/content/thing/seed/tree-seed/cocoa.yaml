@@ -1,0 +1,9 @@
+# Cocoa for planting is fresh out of the pod: a fermented bean is dead.
+extends: /goods/cuisine/thing/seed/kind/tree-seed
+data:
+  shortDescription: packet of cocoa seed
+  keywords: [seed, seeds, packet, cocoa, cacao, "cocoa seed"]
+  longDescription: |
+    Plump purple-skinned beans in damp sawdust. They sprout in a week or never.
+  growsIntoPath: /goods/cuisine/thing/plant/orchard-tree/cocoa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao

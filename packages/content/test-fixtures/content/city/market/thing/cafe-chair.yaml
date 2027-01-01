@@ -1,0 +1,8 @@
+extends: /platform/thing/kind/seat
+data:
+  shortDescription: bentwood chair
+  keywords: [chair, seat, bentwood]
+  longDescription: |
+    A light chair steamed into one long curve, with a caned seat that gives a little and then holds.
+  restQuality: 0.8
+  mass: 4

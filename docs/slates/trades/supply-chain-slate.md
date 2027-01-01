@@ -161,7 +161,7 @@ seam (a bottle inherits its batch's grade) is
 the glass pool, rail rule and recipe resolution are
 [crafting.md § the glass pool, the technique, ice, garnish](../../subsystems/crafting.md).
 The martini-contains-the-daiquiri sequencing call was moot in practice —
-both recipes ship (`cuisine/content/recipes/cocktail/martini.yaml`,
+both recipes ship (`cuisine/documents/recipes/cocktail/martini.recipe.yaml`,
 `daiquiri.yaml`).
 
 ---

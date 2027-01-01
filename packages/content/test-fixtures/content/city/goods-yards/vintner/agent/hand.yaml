@@ -1,0 +1,52 @@
+# Ilse Marrow — the vintner outfit's hand. Holds the outfit's `hand` position
+# (`purchases: true`): dealt the house card at hire, then the `consigns`
+# brain drives the literal verbs — `get`, `wallet use house`, `consign …
+# --ask` — carrying the stock to the cash-and-carry counter and consigning
+# it AS the outfit. The counter path is this config's, never the trade's.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  name: Ilse Marrow
+  keywords: [hand, ilse, marrow, wiry, "vintner's", vintner, purple-stained, fingers]
+  pronouns: they
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: ["ilse", "marrow"]
+  shortDescription: "wiry vintner's hand with purple-stained fingers"
+  longDescription: |
+    A wiry hand with purple-stained fingers and a habit of holding a bottle up to the light before she cases it.
+  dispositions:
+    - { disposition: diligence, valence: 60 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: hand
+  competence:
+    - { discipline: winemaking, asserting: novice }
+    # ⭐ The board's mashes are STANDARD and only `proficient` licenses
+    # standard work; at `novice` this hand could not mash on its own
+    # board. The trade band stays `novice` — this is a hand, not a
+    # master — but the step it is SEATED to must be reachable.
+    - { discipline: fermenting, asserting: proficient }
+  behaviors:
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Mind the press."
+          - "Don't touch that, it's working."
+          - "Aye? Make it quick, I'm mid-rack."
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "holds a bottle to the lamp and turns it." }
+          - { kind: free, value: "straws a case." }

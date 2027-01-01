@@ -55,7 +55,7 @@ async function born(name: string): Promise<{ p: NPC; card: PaymentCard; account:
   const p = person(name);
   const card = makeStuff(() => new PaymentCard());
   vi.spyOn(Template, "_stageEntries").mockImplementation(async () => ContainmentApi.move(card, p));
-  await p.applyProps(["/stuff/thing/PaymentCard"]);
+  await p.applyProps(["/platform/thing/issued/PaymentCard"]);
   const account = (await BankingApi.primaryAccountIdOf(p.getIdentityPath()!))!;
   return { p, card, account };
 }
@@ -144,7 +144,7 @@ describe("a card made out to one person", () => {
     const blank = makeStuff(() => new PaymentCard());
     await p.applyProps([]);
     ContainmentApi.move(blank, p);
-    await p.applyProps(["/stuff/thing/PaymentCard"]);
+    await p.applyProps(["/platform/thing/issued/PaymentCard"]);
     expect(blank.getCredential("payment")!.getLinkedAccounts().size).toBe(0);
   });
 

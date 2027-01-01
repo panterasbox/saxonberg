@@ -22,7 +22,7 @@ What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./pape
 | concern | home |
 |---|---|
 | what a text is; its layout into pages; the place grammar | `lib/document/Text.ts` — `Text` · `PartWords` · `TextLayout` · `TextStanding` |
-| the kind | `packages/content/platform/content/kinds/paper/text.yaml` |
+| the kind | `packages/content/platform/documents/kinds/paper/text.kind.yaml` |
 | every read of one | `platform/idea/catalogue/TextCatalogue.ts` |
 | the protocol a copy answers | `lib/description/Readable.ts` — `readFor(viewer, ask?)`, `ReadAsk`, `Reading` |
 | paper | `platform/thing/Book.ts` · `Sheet.ts` · `Bookshelf.ts` |
@@ -199,11 +199,11 @@ a place in a book.
 
 ## Publishing one
 
-A pack ships a text in a folder called `texts`, wherever in its tree it belongs (`shipped: { in-tree: texts }`):
-`content/religion/jeruelism/texts/jeruel.yaml` is `/religion/jeruelism/texts/jeruel`.
+A pack ships a text as `<name>.text.yaml`, in any folder of its `documents/`:
+`jeruelism/documents/texts/jeruel.text.yaml` is `/religion/jeruelism/texts/jeruel`.
 
-Save a document in a folder called `texts` that you may write, from the CMS (*New text*) or by an agent's tools: `text` is the
-one kind whose declaration says `authored: true`. It is a draft of your own until its folder's readers are everyone
+A person makes one in any folder they may write: *New document* in the CMS with the kind **Text**, or an agent's `write` with
+`kind: text`. `text` is the one kind whose declaration says `authored: true`. It is a draft of your own until its folder's readers are everyone
 (`title readers <folder> public`), then anybody's to find. A head that does not read is refused by name.
 
 The testbed ships one of every shape under `/world/terminus/texts/`: a pamphlet, a novel, a directory, a manuscript with

@@ -37,7 +37,7 @@ import { setFlatGaits, setFlatParts } from '../../species/__tests__/flat-body';
 
 class Carryable extends WieldableMixin(SlottableMixin(Thing)) {}
 
-const PLAN_PATH = '/stuff/idea/species/BodyPlan/clearance-biped';
+const PLAN_PATH = '/nature/idea/species/BodyPlan/clearance-biped';
 
 const SLOTS: SlotSpec[] = [
   { name: 'torso', accepts: 'WearableMixin', capacity: 4 },
@@ -63,7 +63,7 @@ function human(): Carrier {
   stampTemplatePathForTest(plan, PLAN_PATH);
   const sp = makeStuff(() => new Species());
   sp.setBodyPlan(plan);
-  stampTemplatePathForTest(sp, '/stuff/idea/species/test/clearance-human');
+  stampTemplatePathForTest(sp, '/nature/idea/species/test/clearance-human');
   const c = makeStuff(() => new Carrier());
   c.setSpecies(sp);
   return c;

@@ -1,0 +1,51 @@
+# Salt — ⭐⭐ **moved to the COMMONS by the extraction build, and the move is
+# the argument.**
+#
+# It lived in `trade-cooking` because cooking was the only trade that had one.
+# Then quarrying gave it three honest sources — a rock-salt face you cut,
+# pans the sun works, brine you boil — and **salt exists whether or not
+# anybody cooks**, which is the rule fishing stated for a trout. A material a
+# quarry wins cannot belong to the kitchen that happens to buy it.
+#
+# ⚠ A template-path rename ⇒ **drop the dev DB**. No migration, ever.
+#
+# Salt — the pantry's (nature has only salt-WATER). Tag `salt`: the rim of a margarita.
+class: /platform/idea/material/EdibleSalt
+data:
+  name: salt
+  keywords: [salt]
+  appearance: "coarse white salt"
+  density: 2160
+  thermalConductivity: 0.6
+  specificHeat: 880
+  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
+  # DISH tastes like — `taste` derives that from what went in, projected
+  # through the taster's own palate. See docs/subsystems/crafting.md.
+  # ⭐ The ur-taste, and the one every cook reaches for first.
+  tastes: [{ type: salty, amount: 1000 }]
+  # ⭐ One pour of it: a level teaspoon, which is what a hand gives. A loaf wants about two.
+  servingKg: 0.006
+  # What `season` takes: a cook's pinch, three fingers of it.
+  pinch: { word: pinch, grams: 2 }
+  # A grain of it, by the rock it came off: soft, brittle, square-breaking.
+  hardness: 21
+  toughness: 1.8
+  cleavability: 0.9
+  elasticity: 0.09
+  thermalExpansion: 3.9e-5
+  # ⭐ No spoilage figures: `EdibleSalt` is not perishable. A dry salt has no
+  # water a microbe can use (a_w ≈ 0.15, far under the 0.60 growth floor) —
+  # which is exactly why salting other food works.
+  tags: ["solid", "food", "salt", "seasoning"]
+  # ⭐ Thrown into a kiln at its peak, salt becomes VAPOR in the chamber's
+  # air (ceramics ruling B) — and a stoneware body reaching its rung under
+  # it takes a salt-glaze coat. Sodium chloride's vapor pressure is real
+  # well below its 1738 K boil; a salt-glaze kiln runs ~1350 K.
+  vaporizesAboveK: 1350
+  # ⭐ What it becomes there (D16): salt vapor, the kiln's air while it burns.
+  vaporMaterial: /nature/idea/material/gas/salt-vapor
+  formula: NaCl
+  molarMass: 58.44
+  # ⭐ What salt setting out of a brine looks like when no mold keeps it
+  # (ceramics S17): a crust of crystals beside the vessel it set in.
+  castTemplate: /nature/thing/salt-crystals

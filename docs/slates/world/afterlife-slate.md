@@ -127,7 +127,7 @@ stranded because the content that would bring them back does not exist*).
    anyone, so an author who wants Hades to *feel* inescapable does it with content while the floor stays
    under it — the lounge's hard buffer, one more time.
 4. **The shade looks like the person it was** — today's row (`species-and-names`'
-   `/stuff/idea/species/shade`) **extends the human species**, so a dead player of any other species turns
+   `/nature/idea/species/shade`) **extends the human species**, so a dead player of any other species turns
    human-shaped (the Nolan problem). The shade species decides only what a shade can *do*; its look, name
    and face carry over from the body it left. ⭐ **And the kernel stops naming the shade species by path**,
    so an afterlife pack can supply its own forms (a ghost, a bound oathbreaker) as other species rows with

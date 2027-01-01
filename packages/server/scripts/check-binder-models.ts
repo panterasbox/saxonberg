@@ -53,13 +53,12 @@ import { dirname, join, relative, basename } from "path";
 import { fileURLToPath } from "url";
 import { parse as parseYaml } from "yaml";
 import ts from "typescript";
-import { packSources, packSrcFiles } from "./pack-roots";
+import { packCode, shippedDocuments } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..");
 const REPO = join(SERVER, "..", "..");
 const MUD = join(SERVER, "src", "mud");
-const CONTENT = join(SERVER, "..", "content");
 
 /** ⚠ Today's count. It may fall and may never rise — see the header. */
 export const BINDER_MODEL_CEILING = 0;
@@ -69,30 +68,6 @@ interface Violation {
   line: number;
   controller: string;
   missing: string[];
-}
-
-/** Every `cmd/` view directory (a `cmd` under `idea` is the controller mirror). */
-function cmdDirs(dir: string, out: string[] = []): string[] {
-  if (!existsSync(dir)) return out;
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    if (!statSync(full).isDirectory()) continue;
-    if (e === "cmd") {
-      if (dir.split(/[\\/]/).pop() !== "idea") out.push(full);
-      continue;
-    }
-    cmdDirs(full, out);
-  }
-  return out;
-}
-
-function yamlFiles(dir: string, out: string[] = []): string[] {
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yamlFiles(full, out);
-    else if (e.endsWith(".yaml")) out.push(full);
-  }
-  return out;
 }
 
 interface ArgSpec {
@@ -112,43 +87,29 @@ interface ArgSpec {
  * is to MOVE when somebody declares a new arg.
  */
 export function boundArgsByController(): Map<string, Set<string>> {
-  const roots = [
-    join(MUD, "world"),
-    ...(existsSync(CONTENT)
-      ? readdirSync(CONTENT).flatMap((p) => cmdDirs(join(CONTENT, p, "content")))
-      : []),
-  ];
   const out = new Map<string, Set<string>>();
-  for (const root of roots) {
-    if (!existsSync(root)) continue;
-    for (const file of yamlFiles(root)) {
-      let view: Record<string, unknown>;
-      try {
-        view = parseYaml(readFileSync(file, "utf8")) as Record<string, unknown>;
-      } catch {
-        continue;
+  for (const { file } of shippedDocuments("command-view")) {
+    const view = parseYaml(readFileSync(file, "utf8")) as Record<string, unknown>;
+    const controller = view.controller;
+    if (typeof controller !== "string") continue;
+    const cls = basename(controller);
+    const always = out.get(cls) ?? new Set<string>();
+    const scan = (args: unknown): void => {
+      if (!Array.isArray(args)) return;
+      for (const a of args as ArgSpec[]) {
+        if (!a?.name) continue;
+        if (a.type !== "object" && a.type !== "objects" && a.type !== "object-list") continue;
+        // The two shapes the binder always fills.
+        if (a.required === true || a.default !== undefined) always.add(a.name);
       }
-      const controller = view?.controller;
-      if (typeof controller !== "string") continue;
-      const cls = basename(controller);
-      const always = out.get(cls) ?? new Set<string>();
-      const scan = (args: unknown): void => {
-        if (!Array.isArray(args)) return;
-        for (const a of args as ArgSpec[]) {
-          if (!a?.name) continue;
-          if (a.type !== "object" && a.type !== "objects" && a.type !== "object-list") continue;
-          // The two shapes the binder always fills.
-          if (a.required === true || a.default !== undefined) always.add(a.name);
-        }
-      };
-      scan(view.args);
-      for (const sub of Object.values(
-        (view.subcommands as Record<string, { args?: unknown }>) ?? {},
-      )) {
-        scan(sub?.args);
-      }
-      out.set(cls, always);
+    };
+    scan(view.args);
+    for (const sub of Object.values(
+      (view.subcommands as Record<string, { args?: unknown }>) ?? {},
+    )) {
+      scan(sub?.args);
     }
+    out.set(cls, always);
   }
   return out;
 }
@@ -167,11 +128,8 @@ function testFiles(): string[] {
     }
   };
   walk(MUD);
-  for (const p of packSources()) {
-    for (const f of packSrcFiles(p.srcDir)) void f;
-    walk(p.srcDir);
-  }
-  return [...new Set(out)];
+  for (const { file } of packCode()) if (file.endsWith(".test.ts")) out.push(file);
+  return out;
 }
 
 export function scanTest(

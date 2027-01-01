@@ -9,7 +9,7 @@
 
 Owners: `trade-ceramics` (root `/trade/ceramics`) — the trade's instruments,
 readings, Disciplines and dials; `trade-quarrying` owns the `Clay` CLASS
-(`dig` mints it); base-library owns the commons a clay is made of and fired
+(`dig` mints it); nature owns the commons a clay is made of and fired
 into (`mineral/clay-mineral`, `earth/clay`, `ceramic/*`, `glaze/*` — R4,
 commons name only commons). Venues are rows in their realm packs.
 
@@ -138,7 +138,7 @@ YIELDS the piece (`Clay.yieldPieces`).
 
 - **A form** (`lib/craft/FormSpec.ts`) is a class (open · closed · flat ·
   block · cone) × a capacity × a proportion (tall · squat · wide · narrow).
-  Words are `form` documents (a pack's `content/forms/<word>.yaml`, stored
+  Words are `form` documents (a pack's `documents/forms/<word>.form.yaml`, stored
   at `<pack root>/forms/<word>` — `/trade/ceramics/forms/mug`: `formClass`,
   `capacityL`, `proportion`, `product`, `seats`, `greenScale`,
   `discipline`; the word is the path's leaf unless a `key:` says
@@ -291,7 +291,7 @@ heat-work decides what it comes out as, by the clay's three transitions**
 
 The lining is a part line on a chamber furnace, worn per firing and relined
 with `fit lining to <furnace>` — see [fire.md § Linings](./fire.md). The
-keeper's brain `relines` lives in this pack (`src/behavior/relines.ts`). The
+keeper's brain `relines` lives in this pack (`source/behavior/relines.ts`). The
 Rejection store sells firebrick (an import until the brickfield supplies it),
 the smelting pack's fired crucible (the potter's `/trade/ceramics/thing/
 crucible` row is GREEN ware — a crucible for sale is fired), a pig of lead
@@ -315,7 +315,7 @@ can blur a 6 % oversize brick back to *true*. A seated gauger's measure is
 ### The Delight brickfield-and-pottery (S20)
 
 One works, two trades, on the river flats southeast of the valley gate —
-`hearts-delight/content/world/terminus/country/hearts-delight/brickfield/**`, a
+`/world/terminus/country/hearts-delight/brickfield/`, a
 `CartesianZone` of its own (20 m cells) carrying its **own `deposit:`**,
 `idea/deposit/valley-alluvium`: an honest column — loam 0…−0.3 m, the
 Delight's alluvial clay to −0.9, a lens of river sand to −1.2, gravel
@@ -365,8 +365,8 @@ dominant-flux naming.
 
 ⭐ **Salt glaze is a row** (matter-model-overlaps D16 — no longer deferred).
 Salt authors `vaporizesAboveK: 1350` and `vaporMaterial:
-/stuff/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
-`vapor: { …/gas/salt-vapor: /stuff/idea/material/glaze/salt }`. `put salt
+/nature/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
+`vapor: { …/gas/salt-vapor: /nature/idea/material/glaze/salt }`. `put salt
 in kiln` while a load fires (the kiln is a Container): at the peak the salt
 becomes salt vapor by the one vapor route (`BiomeApi.vent`), the lit kiln
 keeps nine tenths of it as its own air (`chamberVapors`, liters by vapor
@@ -389,7 +389,7 @@ can salt anything they fire. The fume as a HARM stays deferred (below).
   `pots`, the shopkeeping trade's `consigns` (ware shelf → the Terminus
   stall) and `relines` (the kiln's lining, firebrick off the brick stack).
 
-The brains (`trade-ceramics/src/behavior/`) are the `reels` shape: ONE act
+The brains (`trade-ceramics/source/behavior/`) are the `reels` shape: ONE act
 per beat, furthest along first, each stage only when its input is there,
 every step a LITERAL verb through `forceCommand`, every walk an AUTHORED
 way, and ⚠ **never a player's goods** (a good stamped to a player stops
@@ -458,7 +458,7 @@ upkeep. Today that is the furnace lining — a part line relined per firing
 firebrick. The second buyer is the building envelope, and it is authored
 for: the wharfside cottage, the colorman's shop, the lavoir laundry, the
 Hinkley house and the potter's shop carry
-`enclosure: { material: /stuff/idea/material/ceramic/brick }`, so when
+`enclosure: { material: /nature/idea/material/ceramic/brick }`, so when
 repair W7's `maintain` lands there are brick walls to weather, and a wall's
 rate will read off its brick's own porosity (a soft place brick drinks rain
 and spalls; a sound one does not — [faces.md § Holding water](./faces.md)).
@@ -595,7 +595,7 @@ shell weathering (only if wall spalling is built).
   span steps' outcomes, and its `.soak.dirty` twin keeps the spans —
   [testing.md § The soak lane](../testing.md).
 - **2026-11-09 (documents path identity):** the forms became `form` documents
-  at `content/forms/`, cited by path. See git log for the
+  at `documents/forms/`, cited by path. See git log for the
   `reqs/documents-path-identity` branch.
 
 - **2026-11-20 — matter-model overlaps (MR !644).** Salt glazing shipped:

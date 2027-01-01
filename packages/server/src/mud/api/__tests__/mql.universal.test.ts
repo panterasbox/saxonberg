@@ -54,10 +54,10 @@ describe('MQL is universal; perception is the surface’s (D23)', () => {
     { key: 'body.hand.left', parent: 'body.torso', tissues: [], serves: ['manipulation'] },
     { key: 'body.hand.right', parent: 'body.torso', tissues: [], serves: ['manipulation'] },
     ]);
-    stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/universal-biped');
+    stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/universal-biped');
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/universal-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/universal-human');
     const body = (): Creature => {
       const c = makeStuff(() => new Creature());
       c.setSpecies(species);
@@ -76,7 +76,7 @@ describe('MQL is universal; perception is the surface’s (D23)', () => {
     const coat = makeStuff(() => new Garment());
     coat.setShortDescription('a coat');
     await coat.setPlacements([{ member: '/platform/placements/in', name: 'inner pocket', covered: true }]);
-    coat.setSlotClaims({ '/stuff/idea/species/BodyPlan/universal-biped': ['torso'] });
+    coat.setSlotClaims({ '/nature/idea/species/BodyPlan/universal-biped': ['torso'] });
     bearer.seatInSlot(coat, 'torso');
     ContainmentApi.move(letter, coat, 'inner pocket');
   });

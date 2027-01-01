@@ -47,7 +47,7 @@ async function street(): Promise<Location> {
   room.setBiome(
     makeStuffAtPath(
       () => new SkyExposedBiome(),
-      '/stuff/idea/biome/outdoor/narrowing-street',
+      '/nature/idea/biome/outdoor/narrowing-street',
     ),
   );
   return room;
@@ -66,7 +66,7 @@ describe('⭐⭐ an enterable vessel is a place with air', () => {
       b.setDefaultWind(Quantity.of(0, 'm/s'));
       b.setDefaultAtmosphere('air');
       return b;
-    }, '/stuff/idea/biome/universe');
+    }, '/nature/idea/biome/universe');
   });
   afterEach(() => StuffApi.clearAll());
 

@@ -22,10 +22,10 @@ function body(statureM: number): Creature {
   plan.setName(`ceiling-${statureM}`);
   plan.setBaseMass(70);
   plan.setBaseStature(statureM);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/ceiling-${statureM}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/ceiling-${statureM}`);
   const sp = makeStuff(() => new Species());
   sp.setBodyPlan(plan);
-  stampTemplatePathForTest(sp, `/stuff/idea/species/test/ceiling-${statureM}`);
+  stampTemplatePathForTest(sp, `/nature/idea/species/test/ceiling-${statureM}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(sp);
   return c;

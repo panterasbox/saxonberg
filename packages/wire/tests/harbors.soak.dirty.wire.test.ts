@@ -51,7 +51,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'harbors.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'water', 'transport', 'trade-diving', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'water', 'transport', 'trade-diving', 'tools', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -185,7 +185,7 @@ const SHED = '/world/terminus/city/harbor/yard/shed';
 const YARD = '/world/terminus/city/harbor/yard/quay';
 const SEA = '/stuff/idea/WaterExpanse/greywater';
 const ROADS = `${SEA}/the-roads`;
-const AIR_TANK = '/stuff/thing/gear/air-tank';
+const AIR_TANK = '/goods/tools/thing/gear/air-tank';
 
 const tag = (): string =>
   Array.from({ length: 4 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');

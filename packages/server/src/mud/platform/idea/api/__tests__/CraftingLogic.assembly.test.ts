@@ -53,8 +53,8 @@ class TestSmith extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
   static _mixinName = 'TestSmithAssembly';
 }
 
-const IRON = '/stuff/idea/material/_test/as-iron';
-const ASH = '/stuff/idea/material/_test/as-ash';
+const IRON = '/nature/idea/material/_test/as-iron';
+const ASH = '/nature/idea/material/_test/as-ash';
 const PICK = '/x/thing/pick';
 const HEAD = '/x/thing/pick-head';
 const HAFT = '/x/thing/pick-haft';
@@ -141,8 +141,8 @@ beforeEach(async () => {
     if (path === PICK) return pickRow() as never;
     if (path === HEAD) return part(IRON, ['pick-head', 'head'], 1.8) as never;
     if (path === HAFT) return part(ASH, ['pick-haft', 'haft'], 0.8) as never;
-    if (path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
-    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/platform/thing/issued/Scrap') return makeStuff(() => new Scrap()) as never;
+    if (path === '/platform/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
   for (const r of [

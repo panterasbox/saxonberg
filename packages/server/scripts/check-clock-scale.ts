@@ -12,7 +12,7 @@
  * Three rules:
  *
  *   1. **Production code** (the kernel's `src/`, `__tests__` excluded, and
- *      every capability pack's `src/`) reads `getScale()` only in the
+ *      every capability pack's `source/`) reads `getScale()` only in the
  *      clock's own three files and `TimeReading` (which prints it).
  *      Ceiling **0** anywhere else. A duration that must run on real
  *      seconds converts through `WorldClockApi.toRealSeconds` /
@@ -52,7 +52,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative, resolve, sep } from "path";
 import { pathToFileURL } from "url";
-import { CONTENT, SERVER_SRC, packSources, packSrcFiles, ratchet, stripComments } from "./pack-roots";
+import { CONTENT, SERVER_SRC, packSources, packSrcFiles, ratchet, stripComments, packCode, packManifests } from "./pack-roots";
 
 const GATE = "check-clock-scale";
 const REPO_ROOT = resolve(SERVER_SRC, "..", "..", "..");
@@ -88,15 +88,15 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   "packages/server/src/mud/lib/vitals/Vitals.ts": 2,
   // The always-on standby draw: real watts over real seconds.
   "packages/server/src/mud/lib/magic/Charged.ts": 1,
-  "packages/content/arcana/src/lib/ManaPowered.ts": 1,
+  "packages/content/arcana/source/lib/ManaPowered.ts": 1,
   // A line's tug signals, and the tender counting a diver's silence on it.
   "packages/server/src/mud/lib/spatial/Line.ts": 1,
-  "packages/content/trade-diving/src/behavior/tends.ts": 1,
+  "packages/content/trade-diving/source/behavior/tends.ts": 1,
   // A crossing poled or stroked in game seconds, handed back as the real wait.
-  "packages/content/transport/src/idea/FerryExit.ts": 1,
-  "packages/content/water/src/idea/ReachWarren.ts": 1,
+  "packages/content/transport/source/idea/FerryExit.ts": 1,
+  "packages/content/water/source/idea/ReachWarren.ts": 1,
   // `journey` prints the road left "by the clock on the wall".
-  "packages/content/transport/src/idea/cmd/movement/JourneyStatusController.ts": 1,
+  "packages/content/transport/source/idea/cmd/movement/JourneyStatusController.ts": 1,
   // The phone's clock app (bare `calendar`, one-clock W6) speaks real time:
   // the sun's next change and the house's next opening change, and how
   // long until a game entry.
@@ -138,7 +138,7 @@ function walk(dir: string, keep: (file: string, inTests: boolean) => boolean, ou
   }
 }
 
-/** Production code: the server's `src/` and every pack's `src/`, tests excluded. */
+/** Production code: the server's `src/` and every pack's, tests excluded. */
 export function productionFiles(): string[] {
   const out: string[] = [];
   walk(SERVER_SRC, (f, inTests) => !inTests && !/\.test\.ts$/.test(f), out);
@@ -150,12 +150,8 @@ export function productionFiles(): string[] {
 export function testFiles(): string[] {
   const out: string[] = [];
   walk(SERVER_SRC, (f, inTests) => inTests || /\.test\.ts$/.test(f), out);
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      walk(join(CONTENT, pack, "src"), (f, inTests) => inTests || /\.test\.ts$/.test(f), out);
-      walk(join(CONTENT, pack, "wire"), () => true, out);
-    }
-  }
+  for (const { file } of packCode()) if (/\/__tests__\/|\.test\.ts$/.test(file) && !file.endsWith(".d.ts")) out.push(file);
+  for (const { dir } of packManifests()) walk(join(dir, "wire"), () => true, out);
   const wire = join(REPO_ROOT, "packages", "wire");
   walk(join(wire, "tests"), () => true, out);
   walk(join(wire, "src"), () => true, out);

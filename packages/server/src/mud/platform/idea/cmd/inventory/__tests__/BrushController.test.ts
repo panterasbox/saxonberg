@@ -9,8 +9,6 @@
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import BrushController from '../BrushController';
 import { ManualBuildController } from '../../crafting/ManualBuildController';
 import Place from '../../../../../lib/stuff/Place';
@@ -41,13 +39,10 @@ import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Interactive from '../../../Interactive';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const VIEW = join(
-  HERE, '..', '..', '..', '..', '..', '..', '..', '..', 'content', 'platform',
-  'content', 'platform', 'cmd', 'inventory', 'brush.yaml',
-);
-const IRON = '/stuff/idea/material/_test/br-iron';
+const VIEW = documentFile('/platform/cmd/inventory/brush');
+const IRON = '/nature/idea/material/_test/br-iron';
 
 const FakeAvatarBase = CommandGiverMixin(
   NamedMixin(MobileMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),

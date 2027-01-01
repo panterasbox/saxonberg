@@ -78,7 +78,7 @@ function material(opts: {
     m.setWaterAbsorptionCapacity(Quantity.of(opts.absorption ?? 28, '%'));
     m.setAutoignitionTemperature(Quantity.of(570, 'K'));
     return m;
-  }, `/stuff/idea/material/_test/stoke-${opts.name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/stoke-${opts.name}-${seq}`) as unknown as Material;
 }
 
 const one = (stuff: unknown, raw: string): MqlOneResult =>

@@ -51,8 +51,7 @@ declareFile({
     'transport',
     'trade-quarrying',
     'trade-forestry',
-    'generic-objects',
-    'base-library',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

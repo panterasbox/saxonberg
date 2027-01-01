@@ -1,0 +1,27 @@
+# A felling axe — what takes a standard down. The FORESTRY trade's
+# instrument: `fell` asks for the `felling` capability and nothing else
+# offers it (a billhook cuts; it does not fell an oak). `epoch: medieval`
+# is the stamp the land-use covenant's predicate will read — a parcel
+# that admits axes and refuses chainsaws asks the INSTRUMENT.
+class: /platform/thing/Tool
+data:
+  keywords: [axe, felling-axe, felling]
+  shortDescription: felling axe
+  longDescription: >-
+    A wide thin bit on a long haft, ground for cutting across the grain
+    rather than splitting along it.
+  mass: 2.8
+  capabilities: ["felling", "cutting", "striking"]
+  epoch: medieval
+  _materialPath: /nature/idea/material/element/iron
+  # ⭐ What a felling axe is MADE OF (assembly D3): a smith's head on a
+  # woodworker's helve, wedged by hand. The part names are the specific
+  # words — `axe-head`, `helve` — because a bill's part is matched by
+  # keyword as well as by row, and every head in a smithy answers to
+  # `head`. Re-hanging a head on a fresh helve is `fit helve to axe`.
+  bill:
+    parts:
+      - { part: axe-head, template: /trade/smithing/thing/part/axe-head, count: 1, role: structural, material: /nature/idea/material/element/iron, form: bladed }
+      - { part: helve, template: /trade/carpentry/thing/timber/axe-haft, count: 1, role: structural, material: /nature/idea/material/wood/ash }
+    joints:
+      - { key: hafting, method: /platform/joints/wedged, members: [axe-head, helve] }

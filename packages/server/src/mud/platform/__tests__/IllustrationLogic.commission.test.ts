@@ -54,6 +54,7 @@ import { Refusal } from '../../lib/errors';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { Backend } from '../../../backend/Backend';
 import { IllustrationRoutes } from '../../../backend/IllustrationRoutes';
+import { documentFile } from '../../../../scripts/pack-roots';
 
 const images = (): IllustrationCatalogue =>
   StuffApi.singletonSync('/platform/idea/catalogue/IllustrationCatalogue', () => new IllustrationCatalogue());
@@ -506,8 +507,8 @@ function viaRun<T>(module: string, token: AccessToken, fn: () => Promise<T>, act
 /** A reason row's words, read off the platform pack — what `Backend.wordRefusal` says. */
 function rowWords(r: Refusal): string {
   const family = r.reason.startsWith('token-') ? 'token' : 'illustrate';
-  const url = new URL(`../../../../../content/platform/content/reasons/${family}/${r.reason}.yaml`, import.meta.url);
-  const line = /^says:\s*(.*)$/m.exec(readFileSync(url, 'utf8'))?.[1]?.trim() ?? '';
+  const file = documentFile(`/platform/reasons/${family}/${r.reason}`);
+  const line = /^says:\s*(.*)$/m.exec(readFileSync(file, 'utf8'))?.[1]?.trim() ?? '';
   return line.slice(1, -1);
 }
 

@@ -1,0 +1,22 @@
+# Agave: years of sun and hardly a drop of water, all to fill one heart. ⭐ It is cut
+# once, before it can flower, and that is the plant.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: blue agave
+  keywords: [agave, "blue agave", crop, plant]
+  longDescription: |
+    A great rosette of stiff blue-gray blades, each one toothed down both edges and ending in a black needle. Nothing eats it twice.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/agave
+  harvestTemplatePath: /goods/cuisine/thing/produce/agave-heart
+  nutrientDraw: 6
+  profile:
+    moistureHappyAt: 0.12
+    moistureWiltAt: 0.02
+    litersPerGameDay: 0.06
+    luxHappyAt: 220
+    luxDarkAt: 30
+    coldStopK: 275
+    warmHappyK: 299
+    rootDemand: { seedling: 0.2, young: 1.0, established: 3.0, mature: 6.0 }
+    daysToStage: { young: 90, established: 300, mature: 720 }

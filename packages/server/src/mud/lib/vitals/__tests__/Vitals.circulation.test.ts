@@ -45,10 +45,10 @@ function bleeder(): Creature {
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('test-bleeder');
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [] }]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/bleed-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/bleed-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/bleed-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/bleed-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

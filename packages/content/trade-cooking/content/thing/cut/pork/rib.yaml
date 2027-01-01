@@ -1,0 +1,10 @@
+# Rack of pork ribs, off a pig.
+extends: /trade/cooking/thing/cut/cut-rib
+data:
+  shortDescription: rack of pork ribs
+  keywords: [ribs, rib, rack, "pork ribs", cut]
+  longDescription: >-
+    A long flat rack, the bones close together like the slats of a blind, with a skin of fat over the back of them.
+  _materialPath: /nature/idea/material/tissue/muscles/pork/rib
+  tissues:
+    - /nature/idea/material/tissue/muscles/pork/rib

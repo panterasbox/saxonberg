@@ -17,7 +17,7 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { effectiveRow, inheritanceIndex } from '../../../../../scripts/pack-roots';
 
-const HOMO = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/';
+const HOMO = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/';
 /** Each people's `getBaseMass()`: W0's table, with species W2's six sizes. */
 const W0_KG: Record<string, number> = {
   [HOMO + 'draconicus']: 125, [HOMO + 'longaevus']: 64, [HOMO + 'ghulius']: 62,
@@ -25,12 +25,12 @@ const W0_KG: Record<string, number> = {
   [HOMO + 'koboldus']: 18, [HOMO + 'ogrus']: 240, [HOMO + 'orcus']: 100,
   [HOMO + 'parvus']: 38, [HOMO + 'sapiens']: 70, [HOMO + 'satyrus']: 63,
   [HOMO + 'sensitivus']: 68,
-  [HOMO + 'trollius']: 145, '/stuff/idea/species/shade': 70,
+  [HOMO + 'trollius']: 145, '/nature/idea/species/shade': 70,
   // species W2's four new peoples
-  '/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus': 85,
-  '/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops': 58,
-  '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus': 520,
-  '/stuff/idea/species/constructa/constructa/sapiens': 95,
+  '/nature/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus': 85,
+  '/nature/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops': 58,
+  '/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus': 520,
+  '/nature/idea/species/constructa/constructa/sapiens': 95,
 };
 
 describe("a people's seeded mass is unchanged by adultMass (idea-rows D9)", () => {

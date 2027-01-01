@@ -35,7 +35,7 @@ function curved(opts: { sentient?: boolean; lifespanMax?: number }): Species {
   seq += 1;
   const sp = makeStuffAtPath(
     () => (opts.sentient ? new Person() : new Fauna()),
-    `/stuff/idea/species/_test/sen-${seq}`,
+    `/nature/idea/species/_test/sen-${seq}`,
   ) as Species;
   sp.setAgeCurve({ weanedAt: 10, matureAt: 100, agedAt: 1000, senescentAt: 2000 });
   if (opts.lifespanMax !== undefined) sp.setLifespanMax(opts.lifespanMax);

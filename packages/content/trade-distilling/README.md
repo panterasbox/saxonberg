@@ -1,18 +1,18 @@
 # trade-distilling
 
-The distilling trade — a **capability** pack (it ships `src/`).
+The distilling trade — a **capability** pack (it ships `source/`).
 
-- `src/thing/SpiritBottle.ts` — `/platform/thing/Package` with the spirits
+- `source/thing/SpiritBottle.ts` — `/platform/thing/Package` with the spirits
   preset (0.75 L, sealed, `spirit` keyword). Every filled bottle is a row
   over it.
-- `src/thing/Still.ts` — the distiller's station: the furnace family's
+- `source/thing/Still.ts` — the distiller's station: the furnace family's
   composition plus the `still` tool capability.
-- `content/trade/distilling/idea/material/` — the worts, the washes, and the
+- `content/idea/material/` — the worts, the washes, and the
   spirits as substances (`spirit/`; the `tags` carry the recipe category).
-- `content/recipes/`, `content/maturation-profiles/`,
-  `content/fraction-schedules/` — the mashes, the infusions, the ferments
+- `documents/recipes/`, `documents/maturation-profiles/`,
+  `documents/fraction-schedules/` — the mashes, the infusions, the ferments
   and the cuts.
-- `content/trade/distilling/thing/` — the stills, the mash tun, the vats and
+- `content/thing/` — the stills, the mash tun, the vats and
   casks, the still book, the racking, and the empty spirit bottle.
 
 ⭐ The **filled** bottles are goods and ship in `cuisine`

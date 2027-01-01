@@ -123,7 +123,7 @@ salvage`. Three cuts.
 - `### ⭐⭐⭐ The marquee is the LEMONS PROBLEM` — *the lemons problem is REAL here, not simulated; it needs naming, not machinery*; a thesis about honest asymmetry, consumed by the instrumentation and perception designs too
 
 ### Uncertain — kept
-- `## ⭐ The verb is collect, never destroy` — ⚠ `collect` is now a SHIPPED employment verb (`packages/content/platform/content/platform/cmd/employment/collect.yaml`, wages/tips). A sanitation `collect` view would shadow it silently (the 2026-09 nine-collision finding); requirements must pick another verb or a stanza on the existing view. The section's rule (*no player-facing destruction*) stands
+- `## ⭐ The verb is collect, never destroy` — ⚠ `collect` is now a SHIPPED employment verb (`packages/content/platform/documents/cmd/employment/collect.command-view.yaml`, wages/tips). A sanitation `collect` view would shadow it silently (the 2026-09 nine-collision finding); requirements must pick another verb or a stanza on the existing view. The section's rule (*no player-facing destruction*) stands
 - `## ⭐⭐ The pipeline ends in MATERIALS` — the slate reads *collect → hold → unclaimed → auction → salvage → materials → crafting* as one build; the last three arrows shipped without the first three. Kept whole because the paragraph's design is the pipeline, not the verb
 - Overlaps for the cluster pass: the impound yard as a depot ↔ `freight-slate`; the dump as a LULU + siting ↔ `zoning-slate`; the auction step + the consignment venue ↔ `auction-slate`; assay ↔ `instrumentation-slate`; the scavenger rung ↔ `livelihood-slate`; the animal-control customer ↔ pets (`pets.md` is shipped; no pets slate remains to own it)
 

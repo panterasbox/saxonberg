@@ -1,0 +1,24 @@
+# A tea bush. ⭐ What is picked is the new growth, two leaves and a bud, and the bush
+# answers by making more.
+extends: /goods/cuisine/thing/plant/kind/orchard-tree
+data:
+  shortDescription: tea bush
+  keywords: [tea, bush, shrub, "tea bush", plant]
+  longDescription: |
+    A low flat-topped bush, clipped by picking until you could set a cup down on it. The old leaves are as stiff as card, and the new ones stand up out of them pale and folded.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis
+  seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/tea
+  harvestTemplatePath: /goods/cuisine/thing/produce/tea-leaves
+  nutrientDraw: 9
+  profile:
+    moistureHappyAt: 0.4
+    moistureWiltAt: 0.12
+    litersPerGameDay: 0.2
+    luxHappyAt: 90
+    luxDarkAt: 10
+    coldStopK: 276
+    warmHappyK: 293
+    rootDemand: { seedling: 0.3, young: 1.2, established: 3.0, mature: 6.0 }
+    daysToStage: { young: 50, established: 150, mature: 300 }
+    fruitSetCount: 12
+    fruitFillDays: 12

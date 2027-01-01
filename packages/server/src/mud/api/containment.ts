@@ -183,7 +183,7 @@ export class ContainmentApi {
 
   /**
    * ⭐ The placements — the ways a thing sits in its container (`on` a
-   * desk, `in` a drawer, `from` a hook), any pack's `content/placements/`,
+   * desk, `in` a drawer, `from` a hook), any pack's `*.placement.yaml`,
    * served by {@link PlacementCatalogue}. Every place loads the kernel's;
    * a host's `placements` setter loads its own; a typed `put X on Y` is
    * resolved against the host's own.
@@ -194,7 +194,7 @@ export class ContainmentApi {
 
   /**
    * ⭐ The shapes — the shapes a thing can have (`rod`, `sheet`, `block`,
-   * `round`, `flexible`), any pack's `content/shapes/`, served by
+   * `round`, `flexible`), any pack's `*.shape.yaml`, served by
    * {@link ShapeCatalogue}. The kernel's are resident with this Api's
    * needs; a row's `shape` setter loads its own; `Shaped.getShape` reads
    * one resident.

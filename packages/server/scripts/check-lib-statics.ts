@@ -82,7 +82,7 @@
  *
  * A **public static method** declared in the body of an **exported class
  * declaration** that does not end in `Api`, under the kernel's `lib/` or
- * `platform/`, or any capability pack's `src/`. Excluded, deliberately:
+ * `platform/`, or any capability pack's `source/`. Excluded, deliberately:
  *
  *   - `private` / `protected` / `#` statics — already invisible by
  *     intent, and the projection agrees;

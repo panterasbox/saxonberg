@@ -189,8 +189,8 @@ export function phraseOf(
 /* ──────────────────────────── the gate itself ──────────────────────── */
 
 /**
- * ⚠ A pack's `src/` also holds authored prose that reaches
- * `setShortDescription` — `test-fixtures/src/eternal/duncan-hall/
+ * ⚠ A pack's `source/` also holds authored prose that reaches
+ * `setShortDescription` — `test-fixtures/source/eternal/duncan-hall/
  * dorm-themes.yaml` dresses a dorm room in 28 of them. It is not a
  * template row so `contentRows` never sees it, and an article that crept
  * back there would render *"a a miner's dorm room"* with no gate saying

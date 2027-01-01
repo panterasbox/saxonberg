@@ -64,7 +64,7 @@ function logic(): PartyLogic {
 export class PartyApi {
   /**
    * ⭐ The formations — how a party fights (`vanguard`, `focus-fire`,
-   * `master-apprentice`), any pack's `content/formations/`, served by
+   * `master-apprentice`), any pack's `*.formation.yaml`, served by
    * {@link FormationCatalogue}. A captain's `party adopt <word>` names one
    * by the shortest unique suffix of its path (`pathNamed`, paths W4); a
    * party's chosen formation is resident with it.

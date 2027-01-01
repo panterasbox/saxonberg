@@ -30,7 +30,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -48,8 +48,8 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { installRecordTestDb } from '../../../../lib/persistence/__tests__/record-test-db';
 import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import { rowFile, packFiles } from '../../../../../../scripts/pack-roots';
 
-const SEEDS = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
 
 const KEYS = ['aevex', 'goodkin', 'hollis', 'veshko', 'vionne'] as const;
@@ -76,16 +76,16 @@ interface Manifest {
  * data under its own (the branch extends Goodkin's branch kind; every
  * field read here merges `replace`). Only the one hop the branch uses.
  */
-const readSeed = (rel: string): Seed => {
-  const row = parse(readFileSync(join(SEEDS, rel), 'utf8')) as Seed;
+const readSeed = (path: string): Seed => {
+  const row = parse(readFileSync(rowFile(path), 'utf8')) as Seed;
   if (!row.extends?.startsWith('/corpo/goodkin/')) return row;
   const parent = parse(
-    readFileSync(join(CONTENT, `corpo-goodkin/content${row.extends}.yaml`), 'utf8'),
+    readFileSync(rowFile(row.extends), 'utf8'),
   ) as Seed;
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
 };
 const readChart = (key: string): Seed =>
-  parse(readFileSync(join(CONTENT, `corpo-${key}/content/corpo/${key}/organization.yaml`), 'utf8')) as Seed;
+  parse(readFileSync(rowFile(ORG(key)), 'utf8')) as Seed;
 /** The firm's organization row (paths W5): `/corpo/<firm>` is its folder. */
 const ORG = (key: string): string => `/corpo/${key}/organization`;
 const readManifest = (key: string): Manifest =>
@@ -95,24 +95,14 @@ const readManifest = (key: string): Manifest =>
 
 describe('the five corpo organizations, as authored', () => {
   it('⭐ there is one per corpo mark — none missing, none invented', () => {
-    const marks = readdirSync(CONTENT)
-      .filter((d) => d.startsWith('corpo-'))
-      .flatMap((d) => readdirSync(join(CONTENT, d, 'content/stuff/idea/corpo/Corpo')))
-      .filter((f) => f.endsWith('.yaml'))
-      .map((f) => f.replace('.yaml', ''))
-      .sort();
-    const orgs = readdirSync(CONTENT)
-      .filter((d) => d.startsWith('corpo-'))
-      .flatMap((d) =>
-        readdirSync(join(CONTENT, d, 'content/corpo')).filter((f) =>
-          existsSync(join(CONTENT, d, 'content/corpo', f, 'organization.yaml')),
-        ),
-      )
+    const rows = packFiles().filter((f) => f.tree === 'content' && f.pack.startsWith('corpo-')).map((f) => f.address);
+    const marks = rows.map((a) => /^\/corpo\/([^/]+)\/idea\/\1$/.exec(a)?.[1]).filter((k): k is string => k !== undefined).sort();
+    const orgs = rows
+      .map((a) => /^\/corpo\/([^/]+)\/organization$/.exec(a)?.[1])
+      .filter((k): k is string => k !== undefined)
       .sort();
     // ⭐ `/corpo/<key>` is a FOLDER (paths W5): no row sits at it.
-    for (const d of readdirSync(CONTENT).filter((x) => x.startsWith('corpo-'))) {
-      expect(readdirSync(join(CONTENT, d, 'content/corpo')).filter((f) => f.endsWith('.yaml')), d).toEqual([]);
-    }
+    expect(rows.filter((a) => /^\/corpo\/[^/]+$/.test(a))).toEqual([]);
     expect(orgs).toEqual(marks);
     expect(orgs).toEqual([...KEYS]);
   });
@@ -149,11 +139,11 @@ describe('the five corpo organizations, as authored', () => {
   });
 
   it.each(KEYS)('⭐ %s: its marks live under the firm, at /corpo/<key>/brands/<mark> — Brand rows naming no owner (the folder says whose), inside the committee\'s claim', (key) => {
-    const dir = join(CONTENT, `corpo-${key}/content/corpo/${key}/brands`);
-    const marks = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+    const rows = packFiles().filter((f) => f.tree === 'content' && f.pack === `corpo-${key}`);
+    const marks = rows.filter((f) => f.address.startsWith(`/corpo/${key}/brands/`));
     expect(marks.length, key).toBeGreaterThan(0);
-    for (const f of marks) {
-      const row = parse(readFileSync(join(dir, f), 'utf8')) as Seed;
+    for (const { address: f, file } of marks) {
+      const row = parse(readFileSync(file, 'utf8')) as Seed;
       expect(row.class, f).toBe('/platform/idea/corpo/Brand');
       expect(row.data?.owner, f).toBeUndefined();
       expect(row.data?.key, f).toBeUndefined();
@@ -163,7 +153,7 @@ describe('the five corpo organizations, as authored', () => {
     const claims = readManifest(key).requires?.title ?? [];
     const covering = claims.filter((t) => `/corpo/${key}/brands/x`.startsWith(`${String(t.extent)}/`));
     expect(covering.map((t) => t.extent)).toEqual([`/corpo/${key}`]);
-    expect(existsSync(join(CONTENT, `corpo-${key}/content/stuff/idea/corpo/Brand`)), key).toBe(false);
+    expect(rows.filter((f) => f.address.startsWith('/stuff/idea/corpo/Brand')), key).toEqual([]);
   });
 
   it('⚠ declares no landUse — a corpo is not ground', () => {
@@ -195,7 +185,7 @@ describe('the five corpo organizations, as authored', () => {
 
 describe('the Goodkin branch, now that its parent exists', () => {
   it('⭐ is appointed by GOODKIN’s committee, not the city’s', () => {
-    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
+    const branch = readSeed(BRANCH);
     expect(branch.data?.appointingAuthority).toEqual({
       kind: 'committee',
       parcel: '/corpo/goodkin',
@@ -203,12 +193,12 @@ describe('the Goodkin branch, now that its parent exists', () => {
   });
 
   it('⭐ names the corpo as its parent — the first content use of nesting', () => {
-    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
+    const branch = readSeed(BRANCH);
     expect(branch.data?.parentOrganization).toBe(ORG('goodkin'));
   });
 
   it('stays a Business — the branch is what actually trades', () => {
-    const branch = readSeed('world/terminus/city/counting-houses/business.yaml');
+    const branch = readSeed(BRANCH);
     expect(branch.class).toBe('/platform/idea/Business');
     expect(branch.data?.banksAt).toBe('goodkin');
   });
@@ -276,7 +266,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
-      readSeed('world/terminus/city/counting-houses/business.yaml'),
+      readSeed(BRANCH),
     );
     // Members are keyed by IDENTITY PATH — what `group add` writes.
     vi.spyOn(GroupApi, 'isMember').mockImplementation(
@@ -337,7 +327,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
     const branch = stand(
       () => new BusinessEntity(),
       BRANCH,
-      readSeed('world/terminus/city/counting-houses/business.yaml'),
+      readSeed(BRANCH),
     );
     expect(
       (await branch.organizationChain()).map((o) => o.getTemplatePath()),

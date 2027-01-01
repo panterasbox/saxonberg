@@ -415,7 +415,7 @@ lift it. Nothing lifts this one, so nothing should promise it can.
 
 ### The mechanism is shipped, including the error knob
 
-`packages/content/ground/src/idea/Deposit.ts` already carries the model
+`packages/content/ground/source/idea/Deposit.ts` already carries the model
 half, and its **second read is the one this build wants**:
 
 ```ts
@@ -562,7 +562,7 @@ expected — `trade-quarrying` ships the whole saltern:
 | `thing/brine-hearth.yaml` | ⭐ an **`Oven`** — so a fuel BED, touched by the fire build, `ThermalMixin.heatSourceK()` reading the pan's container |
 | `thing/salt-pan.yaml` | the pan that goes **in** it |
 | `idea/maturation/brine.yaml` | evaporation as a `MaturationProfile` — the patient, solar route |
-| `/stuff/idea/material/bulk/salt-water` + `food/salt` | the materials |
+| `/nature/idea/material/bulk/salt-water` + `food/salt` | the materials |
 | `world/terminus/estuary/salt-house.yaml` | the realm's **one** salt works, and it is **coastal** |
 
 And the hearth's own header states the economics this rung plugs into:

@@ -45,7 +45,7 @@ function withTemplatePath<T extends Stuff>(obj: T, path: string): T {
 function makeBipedSapiens(): Stuff {
   const biped = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/biped',
+    '/nature/idea/species/BodyPlan/biped',
   );
   setFlatSenses(biped, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -54,7 +54,7 @@ function makeBipedSapiens(): Stuff {
   ]);
   const sapiens = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/animalia/homo-sapiens',
+    '/nature/idea/species/animalia/homo-sapiens',
   );
   sapiens.setBodyPlan(biped);
   const actor = makeStuff(() => new OrganismThing());
@@ -65,12 +65,12 @@ function makeBipedSapiens(): Stuff {
 function makePeaceLily(): Stuff {
   const sessile = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/sessile',
+    '/nature/idea/species/BodyPlan/sessile',
   );
   // No sensoryPorts — sessile body plans have empty perception.
   const lily = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/plantae/peace-lily',
+    '/nature/idea/species/plantae/peace-lily',
   );
   lily.setBodyPlan(sessile);
   const actor = makeStuff(() => new OrganismThing());
@@ -150,7 +150,7 @@ describe('PerceptionApi', () => {
     it('returns [] for a Species without a BodyPlan', () => {
       const orphan = withTemplatePath(
         makeStuff(() => new Species()),
-        '/stuff/idea/species/animalia/orphan',
+        '/nature/idea/species/animalia/orphan',
       );
       const actor = makeStuff(() => new OrganismThing());
       actor.setSpecies(orphan);
@@ -165,7 +165,7 @@ describe('PerceptionApi', () => {
     it('dedupes when the same organ key appears multiple times', () => {
       const biped = withTemplatePath(
         makeStuff(() => new BodyPlan()),
-        '/stuff/idea/species/BodyPlan/duplicate',
+        '/nature/idea/species/BodyPlan/duplicate',
       );
       setFlatSenses(biped, [
         { modality: 'vision', count: 2, position: 'frontal' },
@@ -173,7 +173,7 @@ describe('PerceptionApi', () => {
       ]);
       const species = withTemplatePath(
         makeStuff(() => new Species()),
-        '/stuff/idea/species/test/duplicate',
+        '/nature/idea/species/test/duplicate',
       );
       species.setBodyPlan(biped);
       const actor = makeStuff(() => new OrganismThing());

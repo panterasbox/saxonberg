@@ -12,19 +12,13 @@
  * A path a suite has already made (a fabricated toxin) is left alone.
  */
 
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
-import YAML from 'yaml';
 import Condition from '../../../platform/idea/Condition';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { templateRows } from '../../../../../scripts/pack-roots';
 
-const ROOT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'idea', 'Condition',
-);
+const ROOT = '/platform/idea/Condition/';
 const CONDITION_CLASS = '/platform/idea/Condition';
 
 let shipped: Array<{ path: string; data: Record<string, unknown> }> | null = null;
@@ -41,19 +35,8 @@ type ConditionDoc = { abstract?: boolean; class?: string; extends?: string; data
 function rows(): Array<{ path: string; data: Record<string, unknown> }> {
   if (shipped) return shipped;
   const docs = new Map<string, ConditionDoc>();
-  const walk = (dir: string, prefix: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        walk(full, `${prefix}${entry}/`);
-        continue;
-      }
-      if (!entry.endsWith('.yaml')) continue;
-      const doc = YAML.parse(readFileSync(full, 'utf8')) as ConditionDoc | null;
-      if (doc) docs.set(`/platform/idea/Condition/${prefix}${entry.slice(0, -'.yaml'.length)}`, doc);
-    }
-  };
-  walk(ROOT, '');
+  for (const { path, raw } of templateRows().values()) if (path.startsWith(ROOT)) docs.set(path, raw as ConditionDoc);
+  if (docs.size === 0) throw new Error(`no pack ships a row under ${ROOT}`);
   const effective = (path: string): { cls?: string; data: Record<string, unknown> } => {
     const doc = docs.get(path);
     if (!doc) return { data: {} };

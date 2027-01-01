@@ -15,7 +15,7 @@ import { openWorldAs, runCommand } from './helpers';
  */
 
 const STORE = '/world/terminus/city/general-store/shop-floor';
-const HEADSET = '/stuff/thing/gear/headset';
+const HEADSET = '/goods/tools/thing/gear/headset';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const NIGHT = process.env.SLEEP_NIGHT !== '0';
 

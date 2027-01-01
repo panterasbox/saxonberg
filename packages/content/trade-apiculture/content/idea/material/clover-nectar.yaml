@@ -1,0 +1,29 @@
+# Clover nectar — ⭐⭐ **the one authored source in the forage read, and it
+# is authored because a sward is a FRACTION rather than a plant.**
+#
+# Every other thing a colony works is a `Plant` with a crop of its own, so
+# its nectar is its crop's material and needs nothing written here. But a
+# clover ley is `legumeFraction` on a field: there is no clover object to
+# ask, so its nectar is a row.
+#
+# ⚠ Not edible and not sold. It exists to be a KEY in a comb's
+# composition, so that honey off a clover ley tastes and reads differently
+# from honey off cherry blossom with no row written for either.
+class: /platform/idea/material/LiquidFood
+data:
+  # Three fifths water or so, and it freezes as that does.
+  meltingPoint: 273
+  latentHeatOfFusion: 200000
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/living/floral, strength: 100 }]
+  tastes: [{ type: sweet, amount: 200 }]
+  name: clover nectar
+  keywords: [nectar, clover]
+  appearance: thin colorless nectar
+  density: 1050
+  specificHeat: 3800
+  thermalConductivity: 0.5
+  tags: ["liquid", "nectar", "clover-nectar"]
+  # A nectar runs about 6.
+  ph: 6
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens, tissueType: flower }

@@ -215,7 +215,7 @@ or price reads it.
 
 ## Profiles are the whole authoring surface (D1/D4)
 
-`maturation-profile` **documents** (any pack's `content/maturation-profiles/<key>.yaml`,
+`maturation-profile` **documents** (any pack's `documents/maturation-profiles/<key>.maturation-profile.yaml`,
 at `<root>/maturation-profiles/<key>`; the leaf is the key, no `class:`, no
 `key:` line; matched by
 the must's material TAGS against `inputCategory`; a double match is a
@@ -321,7 +321,7 @@ sterile batch is a PITCH (the jar's `batchStrain`, or a material's
 
 A microbe is a MATERIAL (D13): the living thing is the lees
 (`biologicalSource` → the fungi species rows — S. cerevisiae,
-S. pastorianus in base-library). **The lees split at the rack** (P12):
+S. pastorianus in nature). **The lees split at the rack** (P12):
 a finished batch holds `leesFraction` back as a rack floor
 (`getBulkAvailable` shadow); racked down to it, the residual swaps to
 `leesMaterial` and re-keys AT ONCE as a culture batch — strain from
@@ -363,7 +363,7 @@ Senses first: the ferment augmenter derives the vat's face from state
 (bubbling / sweet-and-silent / still / the vinegar edge / the creaming
 or dead culture) — never a number. Numbers cost the **hydrometer**
 (`measure density <vessel>`, a measure SUBCOMMAND; instrument class +
-generic-objects row): a Fermenting vessel answers its batch's specific
+platform's kind): a Fermenting vessel answers its batch's specific
 gravity — the two-vat experiment recovers the authored slopes.
 Credits: recipes carry `discipline: fermenting|distilling` (craft-
 resolve credits at the act); the rack and the bottling credit
@@ -375,13 +375,13 @@ The winemaking/brewing floor-product faucets are RETIRED — the vessel
 faucets (`wine-bottle`, `keg`, `spirit-bottle` empties at target)
 supply the glass, and every drop on the distribution counter is a
 batch a beat made. Bottling and farming faucets are untouched; malt
-is the honestly-labeled imported-input faucet (base-library material,
+is the honestly-labeled imported-input faucet (nature material,
 the sack + par at the distribution counter). The homebrew kit rides
 the general store (carboy + culture jar in the commons, small
 press/tun/still with their trades, all stipend-priced): verbs ride the
 instrument, never the venue — the same profiles, physics being fair.
 
-**The venue archetypes** (`content/archetypes/` — winery, brewhouse,
+**The venue archetypes** (`documents/archetypes/` — winery, brewhouse,
 still-house): each trade's needs as capability slots, the hospitality
 shape, over a new `vesselKind` need (the vat is capital that is
 neither a tool nor a bulk source; the need reads the kernel's own
@@ -466,7 +466,7 @@ the analysis instead of rediscovering it:
 - `lib/maturation/MaturationProfile.ts` — the value class (no statics)
 - `platform/idea/catalogue/MaturationProfileCatalogue.ts` — the `maturation-profile`
   `DocumentCatalogue` (`ensureAll`, `forMaterial`, `cultureForStrain`);
-  rows in each pack's `content/maturation-profiles/`
+  rows in each pack's `documents/maturation-profiles/`
 - `platform/thing/Vat.ts` — the concrete; seal/move window events
   (+ ⭐ an emptying `debitBulk` ends the batch NOW, not at the next read —
   a cask spilled and refilled unread kept its batch; assembly drive 17)
@@ -628,7 +628,7 @@ plateau, not to an `evaporative` profile. The lye hopper still runs
 
 - **2026-11-11 — load-on-use round two (MR !575).** Maturation profiles
   became `maturation-profile` documents (37 rows across 12 packs moved to
-  `content/maturation-profiles/`); the instanceable twin, the statics and
+  `documents/maturation-profiles/`); the instanceable twin, the statics and
   the boot line went; vessels store the profile's path behind a restore
   door and load the kind in `onCreate` (§ Profiles are the whole authoring
   surface). ⭐ W10 (same review): the kind became `BulkableApi`'s `needs`,

@@ -21,7 +21,7 @@ runtime consumer — see the Warren/lounge work).
 
 There is **no closed list of kinds** (the old `DocumentKinds.ts` table is
 deleted). A kind is a **declaration** — a document of kind `kind` at
-`<root>/kinds/<kind>`, shipped as a pack's `content/kinds/<kind>.yaml`
+`<root>/kinds/<kind>`, shipped as a pack's `documents/kinds/<area>/<kind>.kind.yaml`
 (the platform's land at `/platform/kinds/<kind>`) or saved by an author
 under their own extent. Its leaf is the kind's name, and the namespace is
 global: two declarations of one leaf are refused, by the installer across
@@ -44,7 +44,7 @@ An unknown trait or parameter is an error, never ignored:
 
 | trait | says |
 |---|---|
-| `shipped` | packs ship it: `{ dir, ext?, vanish?, authored? }` (`authored: true` — a person may make one too, below), or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
+| `shipped` | packs ship it, as `<name>.<kind>.yaml` in any folder of `documents/` ([content-packs.md § The shape of a pack](./content-packs.md)): `{ dir, ext?, vanish?, at?, authored? }` or `{ in-tree: <dir> }`. `dir` and `in-tree` say how the install record keys one (less the pack's root, or by its whole address); no folder has to carry the name. `at: path` — each file also states its `path:`, which must agree with where it is filed. `authored: true` — a person may make one too, below. A kind with no `shipped` is runtime-only |
 | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live. ⭐ `readers: path`: the kind is read by its path's readers all the same (§ *The read gate*) |
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `topic`, `archetype`, `kind`); a kind that is not unique is named by the shortest unique suffix of its path (`pathNamed`, paths W4) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
@@ -55,11 +55,11 @@ An unknown trait or parameter is an error, never ignored:
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
 | `secret` | never listed, never paper, never in the CMS tree; read by exact path only — and `findByKey` / `listOfKind` return nothing for a secret kind (the MCP build, W0.3), so no command can enumerate one; its own logic reads it through the private implementation |
 
-⭐ **Making one by saving it: `authored: true`**. A new document saved in the CMS is a script,
-whatever folder it is in — unless the folder's name is the one a kind ships in (`dir` or `in-tree`) and it says `authored: true`, and then it is one of
-that kind (`DocumentKindCatalogue.madeAt`). ⛔ It is an opt-in and only `text` says it (a test names the list): the bare rule
-would let anybody make a `kind`, a `law` or a `trope` in their own home, most of them served to the whole game from wherever
-they lie.
+⭐ **Making one by hand: `authored: true`**. Whoever saves a new document in the CMS, over REST or with the MCP `write` says
+what kind it is, and a write that does not is refused with nothing saved; the folder is never read for it. A person may make a
+script (`msh`) and any kind whose declaration says `authored: true`. ⛔ That is an opt-in and only `text` says it (a test names
+the list): without it anybody could make a `kind`, a `law` or a `trope` in their own home, most of them served to the whole
+game from wherever they lie. A document keeps the kind it was made with.
 
 ⭐ **A field found by its words: `{ index: <key>, words: true }`** writes the value to the card in lowercase, whole and word by
 word, and `findByKey` asks it so. A text's title, author and subjects are. ⚠ Not every indexed string is prose: a path's
@@ -67,9 +67,8 @@ capitals matter.
 
 ⚠ **No trait is a class a document becomes.** The only code a declaration
 names is a service (`catalogued.by`, resolved with the class-file rule at
-install and at a live edit) and a filing transport. Shipped dirs derive
-from the `shipped` traits alone — a runtime-only kind's name (`maps`,
-`herds`) no longer silently reserves a template dir.
+install and at a live edit) and a filing transport. No kind's name
+reserves a folder.
 
 ⭐ **Every document has a title, a date and a page.** `titleOf` reads the
 `titled` field (else the leaf), `dateOf` the `dated` field (game seconds
@@ -91,8 +90,7 @@ office that holds it is on the record like every other extent. The
 document records the CLAIM, never the secret: `what` it is, what it
 `unlocks`, where it is `kept`, and (optional) what `checks` it; its page
 adds *Held by: {{ holder }}*. Declared at `/platform/kinds/pen`,
-`shipped: { in-tree: ops }` — any file under a directory named `ops`
-lands at its content-relative path (`content/ops/archive/bucket.yaml` →
+`shipped: { in-tree: ops }` (`documents/ops/archive/bucket.pen.yaml` is
 `/ops/archive/bucket`). The platform ships four:
 `/ops/archive/{bucket,share-pm,share-archivist}` and `/ops/database/cluster` (the live database's Atlas account and connection string, data-capacity). `cat` prints a pen's
 page rather than its raw data. Read only by the seat that holds its title
@@ -110,7 +108,7 @@ command view, Help and a player's subject survive (C-a4's document half,
 kind (a page has a revision log and a CAS edit path of its own).
 
 ⭐ **`subject` — a place to talk, at a path** (the floor build, 2026-12).
-A subject is a document of kind `subject` (`content/kinds/subject.yaml`:
+A subject is a document of kind `subject` (`documents/kinds/subject.kind.yaml`:
 `titled`, `keyworded`, `tree: { parent: folder }`, `catalogued` per path by
 `SubjectCatalogue`): `title`, `description`, the lit `surfaces`,
 `children`, `closed`, `wipedWithAccounts`. Whoever holds the path keeps
@@ -260,7 +258,7 @@ law now shows its text where it showed a title line.
 ⭐ **`tpa-agency` — a pack's in-tree kind that OTHER packs ship into its
 root** (alpha-places W11). The `tpa` pack declares it
 (`shipped: { in-tree: agencies }`, fields `from` · `stops` · `to`); a realm
-pack ships one document per agent under `content/system/tpa/agencies/…`, so
+pack ships one document per agent under `documents/agencies/…`, so
 the record lands under the Authority's pen (`/system/tpa`) while its file
 lives with the realm (the lounge's grant for Dave's Bar, Saxonberg's for the
 Moderators' Guild). The installer stamps it `sourcePack` of the shipping pack
@@ -324,8 +322,8 @@ concepts have no value class):
 | `fabric` | `fabrics` | `FabricSpec` in `lib/material/Construction.ts` | a garment's `constructionForm:` path (kernel forms stay words — [textiles.md](./textiles.md)) | — |
 | `maturation-profile` | `maturation-profiles` | `lib/maturation/MaturationProfile.ts` | a vessel's charge by tag; the vessel keeps the path ([maturation.md](./maturation.md)) | — |
 | `fraction-schedule` | `fraction-schedules` | `lib/fractionation/FractionSchedule.ts` | a still's charge by tag; the still keeps the path ([fractionation.md](./fractionation.md)) | — |
-| `dyestuff` | `dyestuffs` | trade-dyeing's `src/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
-| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `content/apps/<key>.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf — named by the shortest unique suffix of its path; two packs may each list one word (paths W4) |
+| `dyestuff` | `dyestuffs` | trade-dyeing's `source/lib/Dyestuff.ts` | the card key `material` (the dye bath's material) | — |
+| `app-listing` | `apps` | none — `AppStore` (`TemplateApi.appStore()`) reads `app:` | `apps install <word>`: a pack PUBLISHES an app by shipping `documents/apps/<key>.app-listing.yaml` naming its `App` row ([aether-devices.md](./aether-devices.md)) | leaf — named by the shortest unique suffix of its path; two packs may each list one word (paths W4) |
 
 `emote` (`unique`), `recipe` and `archetype` (`unique`, paths W4) are `keyworded` too (`recipe` is not `unique` — its keywords repeat — but `lint:document-kinds` holds its leaf unique); a
 `blueprint` is named by its leaf. ⭐ None of the four carries a key
@@ -401,7 +399,7 @@ lost — so it is path-keyed, `titled`, `dated` (`priorityDateS`) and
 **`filed: register`**: `WaterRightRegistry` composes `Registrar` and writes
 through `saveToRegister`, and the plain `save` that once reached it
 ungated is refused (`document-filed`). The water pack declares the kind
-itself (`content/kinds/water-right.yaml`) — ⚠ *a capability pack cannot
+itself (`documents/kinds/water-right.kind.yaml`) — ⚠ *a capability pack cannot
 declare a kind* was true of the closed table and is not any more: a pack
 ships its kinds' declarations; what stays closed is the set of filing
 TRANSPORTS, because each is a security path.
@@ -435,8 +433,8 @@ should not find one. It was the precedent the nine families of the
 documents path identity build followed (the table above).
 
 ⭐⭐ **A document's identity is its PATH** (owner, 2026-11-08). A pack's document is
-stored at `<pack root>/<shipped dir>/<rel>`, so a reference names that full path
-(`/base-library/aromas/works/smoke`, `/culture/terminus/name-banks/terminus`) and is read
+stored at its place in `documents/` on the pack's ground, so a reference names that full path
+(`/nature/aromas/works/smoke`, `/culture/terminus/name-banks/terminus`) and is read
 with `DocumentApi.read`; the path is the scoped namespace, and two packs shipping
 the same file name ship two documents. `naturalKey` — a second identity beside
 the path, with a unique partial index per flat-key kind — is **gone** (documents
@@ -787,7 +785,7 @@ store lists, as a fresh world's first boot always did.
 > reconcile installer as the `descriptor-banks` content kind."*
 
 `name-bank` **is** a document kind. `descriptor-bank` is not — and
-`PackLogic` parses `content/descriptor-banks/*.yaml` right beside the
+`PackLogic` parses `documents/descriptor-banks/*.descriptor-bank.yaml` right beside the
 kinds that land in `documents`, then routes these into a collection.
 Same shape, same installer, same stated reasons, different store.
 ✅ Now a kind: the installer branch, the collection and the static cache
@@ -1005,8 +1003,8 @@ wave 2, D11), with one base case on top:
    covering title through `ParcelApi.ownerOf(path)` (rung 1 a parcel,
    rung 2 the self-home, rung 3 the state) and that owner's `can()`
    dispatch, verbatim. No zone walk, no `core` literal: the state default
-   IS `ownerOf`'s third rung. A pack's document branch (`/expression`,
-   `/generic-objects`) is untitled, so the state's group decides; an
+   IS `ownerOf`'s third rung. A document
+   branch no pack claims is untitled, so the state's group decides; an
    author-minted emote or blueprint lands on the platform's own
    `/emotes/` / `/blueprints/` branch for the same reason.
 
@@ -1156,7 +1154,7 @@ to `DocumentApi`:
   `kind === 'msh'`, parse + cache.
 
 The kind is **`msh`** — the language's name. The `panterasbox-lounge`
-pack ships them as `content/msh/*.msh`.
+pack ships them as `documents/msh/*.msh.yaml`.
 
 The generic store deliberately does **not** keep an AST cache (an AST is
 script-specific) and runs **no** kind-specific go-live — that all lives
@@ -1293,7 +1291,7 @@ the lints' shared reader learned the rule); `pagesOf` gained `holder`;
 ### The people kinds (culture-language, 2026-12)
 
 Three kinds and a moved one, declared in a new family folder
-`platform/content/kinds/people/`: **`culture`** (`shipped: { dir:
+`platform/documents/kinds/people/`: **`culture`** (`shipped: { dir:
 cultures }`, catalogued per path by `CultureCatalogue`, titled by `name`),
 **`language`** (`languages`, `LanguageCatalogue`, `keyworded: { keywords:
 handle, unique: true }` — so a second `hold` is refused at install and at
@@ -1303,8 +1301,7 @@ catalogue's `parse` is the value's constructor (`lib/culture/`), so a
 malformed row — or a language word that breaks its own sounds — is refused
 by the installer and by a save alike. The four doors are `CultureApi`'s
 (`cultures()`, `languages()`, `scripts()`, `nameBanks()`). Shipped one
-folder per culture under `/culture` (the installer's kind dirs one folder
-down, D13). See [culture.md](./culture.md) and
+folder per culture under `/culture`. See [culture.md](./culture.md) and
 [language.md](./language.md). ⚠ The `msh` kind's title became *Msh
 script*, because kind titles are unique words and `script` is the people
 kind's.

@@ -69,24 +69,24 @@ describe('Species', () => {
   it('cross-references resolve lazily via templatePath', () => {
     const biped = withTemplatePath(
       makeStuff(() => new BodyPlan()),
-      '/stuff/idea/species/BodyPlan/biped'
+      '/nature/idea/species/BodyPlan/biped'
     );
     const animalia = withTemplatePath(
       makeStuff(() => new Clade()),
-      '/stuff/idea/species/animalia'
+      '/nature/idea/species/animalia'
     );
     const flesh = withTemplatePath(
       makeStuff(() => new Material()),
-      '/stuff/idea/material/tissue/flesh'
+      '/nature/idea/material/tissue/flesh'
     );
 
     const sapiens = makeStuff(() => new Species());
     sapiens.setBodyPlan(biped);
-    sapiens.setClade('/stuff/idea/species/animalia');
+    sapiens.setClade('/nature/idea/species/animalia');
     sapiens.setDefaultMaterial(flesh);
-    expect(sapiens._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/biped');
-    expect(sapiens.getKingdomPath()).toBe('/stuff/idea/species/animalia');
-    expect(sapiens._defaultMaterialPath).toBe('/stuff/idea/material/tissue/flesh');
+    expect(sapiens._bodyPlanPath).toBe('/nature/idea/species/BodyPlan/biped');
+    expect(sapiens.getKingdomPath()).toBe('/nature/idea/species/animalia');
+    expect(sapiens._defaultMaterialPath).toBe('/nature/idea/material/tissue/flesh');
     expect(sapiens.getBodyPlan()).toBe(biped);
     expect(sapiens.getKingdom()).toBe(animalia);
     expect(sapiens.getDefaultMaterial()).toBe(flesh);
@@ -145,7 +145,7 @@ describe('Species', () => {
   it('⭐ a path that names no Clade is no kingdom (a typed check, not a probe)', () => {
     const plan = withTemplatePath(
       makeStuff(() => new BodyPlan()),
-      '/stuff/idea/species/BodyPlan/_not-a-clade'
+      '/nature/idea/species/BodyPlan/_not-a-clade'
     );
     const s = makeStuff(() => new Species());
     s.setClade(plan.getTemplatePath());

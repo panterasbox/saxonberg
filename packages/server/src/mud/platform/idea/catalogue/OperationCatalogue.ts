@@ -1,7 +1,7 @@
 /**
  * OperationCatalogue — the singleton that serves the `operation` documents
  * (what a surgeon can do: `extraction`, `bleed-control`, `amputation`, any
- * pack's `content/operations/`), reached as `ConditionApi.operations()`.
+ * pack's `*.operation.yaml`), reached as `ConditionApi.operations()`.
  * What an operation IS: `lib/vitals/Operation.ts`.
  *
  * ⭐ `operate` reads `all()` — one indexed read the first time a surgeon

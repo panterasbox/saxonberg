@@ -33,7 +33,7 @@ describe('an issued card goes in a pocket, never a hand when a pocket takes it',
     installShapes();
     installBankingHarness();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async () =>
-      makeStuffAtPath(() => new PaymentCard(), '/stuff/thing/PaymentCard')) as unknown as typeof StuffApi.clone);
+      makeStuffAtPath(() => new PaymentCard(), '/platform/thing/issued/PaymentCard')) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();

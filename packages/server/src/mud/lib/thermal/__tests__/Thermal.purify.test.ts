@@ -79,9 +79,9 @@ describe('purification is the phase engine’s — held at the boil', () => {
     clockS = 12_000;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     seq += 1;
-    CLEAN = `/stuff/idea/material/_test/purify-clean-${seq}`;
-    FOULED = `/stuff/idea/material/_test/purify-fouled-${seq}`;
-    LEADED = `/stuff/idea/material/_test/purify-leaded-${seq}`;
+    CLEAN = `/nature/idea/material/_test/purify-clean-${seq}`;
+    FOULED = `/nature/idea/material/_test/purify-fouled-${seq}`;
+    LEADED = `/nature/idea/material/_test/purify-leaded-${seq}`;
     water(CLEAN, '');
     water(FOULED, CLEAN);
     water(LEADED, '');

@@ -108,7 +108,7 @@ Per-Location authoring, three rungs, none of them required:
 adornments: [{ template: /world/terminus/.../crossing-paving, slot: floor }]
 
 # Rung 2 — three words on the room, for a floor that is just a material
-floor: { material: /stuff/idea/material/rock/granite, worked: true }
+floor: { material: /nature/idea/material/rock/granite, worked: true }
 
 # Rung 3 — nothing at all. The default floor resolves its own material:
 #   authored → the room's floor.material → the ground beneath (a
@@ -116,7 +116,7 @@ floor: { material: /stuff/idea/material/rock/granite, worked: true }
 
 # Lava chamber — only stand. An authored slot set is obeyed EXACTLY,
 # including one narrower than the canonical spec.
-adornments: [{ template: /stuff/thing/surface/lava-floor, slot: floor }]
+adornments: [{ template: /platform/thing/surface/lava-floor, slot: floor }]
 ```
 
 ⚠ **`noDefaultFloor: true` on a Location opts out, and it is REAL now** —

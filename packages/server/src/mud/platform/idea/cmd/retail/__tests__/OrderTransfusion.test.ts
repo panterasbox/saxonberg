@@ -46,7 +46,7 @@ class TestWindow extends DonationBankMixin(Tariff) {
 }
 class TestCharacter extends Character {}
 
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 let seq = 0;
 let note: ReturnType<typeof vi.fn>;
 let selfLines: string[];

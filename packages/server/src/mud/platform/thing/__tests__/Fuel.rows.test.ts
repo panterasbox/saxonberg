@@ -30,9 +30,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { StuffApi } from '../../../api/stuff';
 import { PersistApi } from '../../../api/persist';
@@ -48,8 +46,7 @@ import type Material from '../../../lib/material/Material';
 import { Quantity } from '../../../lib/quantity';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
-
-const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 const THINGS: Record<string, () => Stuff> = {
   '/platform/thing/Fuel': () => new Fuel() as unknown as Stuff,
@@ -69,11 +66,7 @@ interface Row {
 }
 
 function row(path: string): Row {
-  for (const pack of readdirSync(CONTENT)) {
-    const file = join(CONTENT, pack, 'content', `${path.slice(1)}.yaml`);
-    if (existsSync(file)) return YAML.parse(readFileSync(file, 'utf8')) as Row;
-  }
-  throw new Error(`no shipped row at ${path}`);
+  return YAML.parse(readFileSync(rowFile(path), 'utf8')) as Row;
 }
 
 const applier = (): TemplateApplier => makeStuff(() => new TemplateApplier());
@@ -153,8 +146,8 @@ function sodden(thing: Stuff): boolean {
  * soaked; `sodden` (stoke's refusal) as authored / soaked.
  */
 const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolean] }> = {
-  '/stuff/thing/items/dry-log': { light: ['lit', 'too-wet'], sodden: [false, true] },
-  '/stuff/thing/items/wet-log': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
+  '/goods/tools/thing/dry-log': { light: ['lit', 'too-wet'], sodden: [false, true] },
+  '/goods/tools/thing/wet-log': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
   '/trade/forestry/thing/log': { light: ['lit', 'too-wet'], sodden: [false, true] },
   // ⚠ The practicum's dummy and tinder bundle (world-seed) are two more
   // dry oak `Fuel` rows, the same in every number ignition reads as

@@ -1,0 +1,9 @@
+# The string a cooked agave heart leaves in the tun. Growers take it for the heap.
+class: /platform/thing/Good
+data:
+  shortDescription: heap of agave fiber
+  keywords: [fiber, agave, string, heap, "agave fiber"]
+  longDescription: |
+    A wet tangle of pale string, still sweet to smell and good for nothing but a heap or a rough rope.
+  _materialPath: /nature/idea/material/organic/leavings
+  mass: 9

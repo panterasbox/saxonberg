@@ -444,7 +444,7 @@ describe('PlayerApi', () => {
     it('reads the roster body off the record, in Named.fullName\'s layout', async () => {
       const { PersistableApi } = await import('../persistable');
       const view = vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
-        fields: ['Dr', 'Ada', 'Lovelace', 'PhD', '/stuff/idea/species/x', 'a mathematician', 1234],
+        fields: ['Dr', 'Ada', 'Lovelace', 'PhD', '/nature/idea/species/x', 'a mathematician', 1234],
         place: { container: '/test/venue/place/hall' },
       });
       const cloneSpy = vi.spyOn(StuffApi, 'clone');
@@ -455,7 +455,7 @@ describe('PlayerApi', () => {
       expect(body).toEqual({
         playerId: 'p1',
         fullName: 'Dr Ada Lovelace, PhD',
-        speciesPath: '/stuff/idea/species/x',
+        speciesPath: '/nature/idea/species/x',
         shortDescription: 'a mathematician',
         lastSeen: 1234,
         place: { container: '/test/venue/place/hall' },

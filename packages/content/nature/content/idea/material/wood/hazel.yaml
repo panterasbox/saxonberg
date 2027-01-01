@@ -1,0 +1,59 @@
+# Hazel — the coppice wood. Light, fast-grown, and it chars well.
+#
+# What makes it so is not one number but the tree: cut to the ground it
+# throws a dozen straight poles from the stool and is cuttable again a
+# year later. Cordwood is hazel; charcoal is hazel; a hurdle is hazel.
+# Lower density than oak (`FireApi` reads `heatOfCombustion` per kg, so a
+# length of hazel gives what a length of oak gives, and there are more
+# of them), a little easier to light.
+#
+# Which substrate reads which number: `density` → the mass a bole and a
+# length of timber are minted at (forestry's `fell`); `hardness` /
+# `toughness` → materials-response (a haft, a waster, a bow);
+# `waterAbsorptionCapacity` → wetness; `autoignitionTemperature` +
+# `heatOfCombustion` → the fire driver (a log in a hearth, a charge in a
+# clamp); `thermalConductivity` / `specificHeat` → thermal.
+# `biologicalSource` names the tree; the species row names its LIVING
+# material (plant tissue) — the wood is what is left when it is felled.
+extends: /nature/idea/material/kind/wood
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.07 }, mold: { perYear: 0.06 } }
+  name: hazel
+  keywords: [hazel]
+  density: 620
+  thermalConductivity: 0.15
+  waterAbsorptionCapacity: 32
+  autoignitionTemperature: 560
+  # ⭐ The share of its ash which is alkali (potash D1) — what a lye
+  # leaches out of it. Grain: an author's numbers, broadleaves strong,
+  # conifers weak.
+  alkaliShare: 0.14
+  hardness: 26
+  toughness: 55
+  # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
+  # good air, and how much it shrinks getting there — what makes work
+  # done green move. Grain: an author's numbers.
+  seasoningDays: 150
+  greenShrinkage: 0.07
+  # How cleanly it opens along its grain under a froe (plan D17) — split rods for the hurdle and the thatch spar.
+  cleavability: 0.8
+  biologicalSource:
+    speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
+    tissueType: wood
+  # ⭐⭐ Charcoal is this wood's transition (ceramics ruling A): held hot
+  # where a flame CANNOT burn — a turfed clamp, a shut retort, below
+  # `fire.air.flamingCompleteness` — it cooks its volatiles out and keeps a
+  # quarter of its mass as carbon. Starved too far (too cool) it only gets
+  # to brands; given air it catches and burns to ash instead. One rule.
+  kinetics:
+    - key: char
+      rate: { referenceK: 650, zK: 40, fullDoseS: 90000 }
+      massRetained: 0.25
+      requiresStarvedAir: true
+      volatiles:
+        - { material: /nature/idea/material/bulk/wood-tar, litersPerKg: 0.08 }
+      ladder:
+        - { atDegree: 0.08, becomes: /nature/idea/material/organic/half-burnt-wood, describes: half-burnt }
+        - { atDegree: 0.8, becomes: /nature/idea/material/organic/charcoal, describes: charred }
+      discipline: colliery

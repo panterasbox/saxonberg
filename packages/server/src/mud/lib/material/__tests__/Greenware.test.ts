@@ -58,7 +58,7 @@ function mat(name: string, tags: string[]): Material {
     m.setDensity(Quantity.of(1800, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(900, 'J/(kg·K)'));
     return m;
-  }, `/stuff/idea/material/_green/${name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_green/${name}-${seq}`) as unknown as Material;
 }
 
 let clay: Material;
@@ -87,7 +87,7 @@ beforeEach(() => {
   clay = mat('clay', ['earth', 'plastic', 'clay']);
   terracotta = mat('terracotta', ['ceramic', 'fired', 'brittle']);
   mineral = mat('clay mineral', ['mineral', 'clay-mineral']);
-  sand = mat('sand', ['mineral', 'silica']); // the base-library row's tag
+  sand = mat('sand', ['mineral', 'silica']); // the nature row's tag
 });
 afterEach(() => {
   vi.restoreAllMocks();

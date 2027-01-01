@@ -36,7 +36,7 @@
  * needs redoing — the craft's value is in the upkeep, not the one-time
  * act.
  *
- * ⚠ This mixin is **kernel** rather than a pack's, because a pack `src/`
+ * ⚠ This mixin is **kernel** rather than a pack's, because a pack `source/`
  * may hold only branches, controllers and tests — no `lib/`, no mixins.
  * The dyeing trade consumes it; it does not ship it.
  */

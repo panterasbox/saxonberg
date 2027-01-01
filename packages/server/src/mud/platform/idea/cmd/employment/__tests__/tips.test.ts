@@ -153,12 +153,12 @@ describe('tips — the tip jar', () => {
   }
 
   function giveCoin(holder: Stuff, qty: number): void {
-    // At `/stuff/thing/Coin` so StackableApi.split can clone a sibling stack.
+    // At `/platform/thing/issued/Coin` so StackableApi.split can clone a sibling stack.
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
     coin._stampForTesting({ currency: "zorkmid" });
     return coin;
-  }, '/stuff/thing/Coin');
+  }, '/platform/thing/issued/Coin');
     coins.setMass(Quantity.of(0.01, 'kg'));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test

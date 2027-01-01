@@ -51,16 +51,16 @@ exist for the game to function?"
 There is no seeder. `SeederManager` (insert-only YAML → `domain`
 rows from `src/mud/seeds/`) was retired by content packs wave 3: every
 row the engine ships is **pack content** under
-`packages/content/<pack>/content/**`, installed by `PackApi.install`
+the packs' `content/` and `documents/`, installed by `PackApi.install`
 with a real three-way reconcile (an edited pack file DOES reach the
 live row; a locally-edited row is a conflict, never an overwrite). The
 engine's own rows — `/platform/idea/registry/EventRegistry`, `/platform/agent/Avatar/seed`,
 `/world/void`, every `/platform/idea/cmd/<category>/<Name>Controller`,
 the registries and catalogues — ship in the **`platform`** pack
 (`packages/content/platform/content/`); generic objects, species,
-localities and the corpo charts ship in their own packs. The file path
-under a pack's `content/` still determines the template path
-(`content/platform/idea/registry/EventRegistry.yaml` → `/platform/idea/registry/EventRegistry`).
+localities and the corpo charts ship in their own packs. A file's place
+in `content/` is its template path on the pack's ground
+(`content/idea/registry/EventRegistry.yaml` → `/platform/idea/registry/EventRegistry`).
 
 Layout, kinds, the reconcile, `sourcePack` stamps, the `pack` verb:
 [content-packs.md](./content-packs.md).

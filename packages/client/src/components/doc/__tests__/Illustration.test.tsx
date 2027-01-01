@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Illustration", () => {
   it("puts the image's line beneath it, fetched by key once a session", async () => {
-    const { unmount } = render(<Illustration imageKey="species/lambret.png" depicts="/stuff/idea/species/lambret" />);
+    const { unmount } = render(<Illustration imageKey="species/lambret.png" depicts="/nature/idea/species/lambret" />);
     expect((await screen.findByTestId("illustration-line")).textContent).toBe(
       "after John James Audubon · gpt-image-2.6, 2026",
     );
@@ -62,16 +62,16 @@ describe("Illustration", () => {
     render(
       <Illustration
         imageKey="species/lambret.png"
-        depicts="/stuff/idea/species/lambret"
+        depicts="/nature/idea/species/lambret"
         onSendCommand={send}
         onCommandPreview={preview}
       />,
     );
     const link = screen.getByTestId("illustration-link");
     fireEvent.mouseEnter(link);
-    expect(preview).toHaveBeenCalledWith("illustrate /stuff/idea/species/lambret");
+    expect(preview).toHaveBeenCalledWith("illustrate /nature/idea/species/lambret");
     fireEvent.click(link);
-    expect(send).toHaveBeenCalledWith("illustrate /stuff/idea/species/lambret");
+    expect(send).toHaveBeenCalledWith("illustrate /nature/idea/species/lambret");
   });
 
   it("takes the node from the line's answer when the site does not know it (a wiki image)", async () => {
@@ -82,7 +82,7 @@ describe("Illustration", () => {
   });
 
   it("where no command can be typed (char-gen, character select), there is no click — the line still shows", async () => {
-    render(<Illustration imageKey="species/lambret.png" depicts="/stuff/idea/species/lambret" />);
+    render(<Illustration imageKey="species/lambret.png" depicts="/nature/idea/species/lambret" />);
     await screen.findByTestId("illustration-line");
     expect(screen.queryByTestId("illustration-link")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();

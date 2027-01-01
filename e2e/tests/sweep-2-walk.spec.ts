@@ -31,7 +31,7 @@ import { commandInput, enterWorld, mintSession, openWorldAs, runCommand, uniqueH
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const expect = baseExpect.configure({ timeout: 45_000 });
 const PLAZA = '/world/testbed/place/plaza';
-const BEDROOM = '/stuff/place/room/bedroom';
+const BEDROOM = '/goods/furniture/place/room/bedroom';
 // ⚠ Wide enough for a card beside the navigator: at 1440 the cards' column is under
 // one unit and shows a strip of names, each opened by a click (client-surface).
 const DESKTOP = { viewport: { width: 1680, height: 950 } };

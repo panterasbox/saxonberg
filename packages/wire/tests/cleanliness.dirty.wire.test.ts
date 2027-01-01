@@ -60,10 +60,12 @@ declareFile({
     'trade-fuel',
     'trade-quarrying',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'clothing',
+    'furniture',
+    'tools',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -86,12 +88,12 @@ const CAMPUS_YARD = '/world/terminus/eternal/campus-farm/place/yard';
 const T = {
   carcass: '/trade/cooking/thing/hanging-carcass',
   apron: '/trade/tailoring/thing/apron',
-  gloves: '/stuff/thing/clothes/work-gloves',
+  gloves: '/goods/clothing/thing/work-gloves',
   shirt: '/trade/tailoring/thing/shirt',
-  greatcoat: '/stuff/thing/clothes/greatcoat',
-  rushes: '/stuff/thing/rushes',
-  broom: '/stuff/thing/gear/broom',
-  flueBrush: '/stuff/thing/gear/flue-brush',
+  greatcoat: '/goods/clothing/thing/greatcoat',
+  rushes: '/goods/furniture/thing/rushes',
+  broom: '/goods/tools/thing/gear/broom',
+  flueBrush: '/goods/tools/thing/gear/flue-brush',
   soap: '/trade/chandlery/thing/soap-bar',
   sulfur: '/trade/quarrying/thing/sulfur',
   wheat: '/goods/cuisine/thing/crop/wheat',
@@ -550,7 +552,7 @@ suite('⭐⭐ drive 12 — the cookhouse kept: crumbs, the window, the flue (AC 
   it('⭐ eating drops crumbs; the floor reads crumbed, and the survey names the method', async () => {
     const s = await goTo(cookHandle, COOKHOUSE);
     // The kitchen's own logs may have walked off in an earlier run.
-    await cloneHere(COOKHOUSE, '/stuff/thing/items/dry-log').catch(() => {});
+    await cloneHere(COOKHOUSE, '/goods/tools/thing/dry-log').catch(() => {});
     await say(s, 'get log');
     await say(s, 'stoke log into oven');
     const lit = await s.cmd('light oven');

@@ -40,7 +40,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: import.meta.url,
-  packs: ['platform', 'test-fixtures', 'trade-medicine', 'morality-commons', 'generic-objects', 'species', 'base-library'],
+  packs: ['platform', 'test-fixtures', 'trade-medicine', 'morality-commons', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

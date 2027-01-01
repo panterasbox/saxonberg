@@ -26,15 +26,15 @@ afterEach(() => {
 describe("the roster warm", () => {
   it("the warm stands up Material rows and skips the FolderZone folders", async () => {
     vi.spyOn(Template, "findByPathInfix").mockResolvedValue([
-      { path: "/stuff/idea/material/wood", class: "/platform/idea/zone/FolderZone" },
-      { path: "/stuff/idea/material/wood/oak", class: "/platform/idea/material/Wood" },
-      { path: "/stuff/idea/material/element/uranium", class: "/platform/idea/material/RadioactiveMetal" },
+      { path: "/nature/idea/material/wood", class: "/platform/idea/zone/FolderZone" },
+      { path: "/nature/idea/material/wood/oak", class: "/platform/idea/material/Wood" },
+      { path: "/nature/idea/material/element/uranium", class: "/platform/idea/material/RadioactiveMetal" },
       // ⭐ A `Muscle` row warms for the same reason uranium does: the
       // filter is "its class extends `Material`", never a list of classes
       // or of roots. ⚠ Asserted because the reference-Idea roster has gone
       // inert THREE times in this repo — a muscle nothing warms is a cut
       // with no texture, silently.
-      { path: "/stuff/idea/material/tissue/muscles/loin", class: "/platform/idea/material/Muscle" },
+      { path: "/nature/idea/material/tissue/muscles/loin", class: "/platform/idea/material/Muscle" },
     ] as unknown as Template[]);
     const stood: string[] = [];
     vi.spyOn(StuffApi, "singleton").mockImplementation(async (path: string) => {
@@ -45,17 +45,17 @@ describe("the roster warm", () => {
     const catalogue = makeStuff(() => new MaterialCatalogue());
     await catalogue.warm();
     expect(stood).toEqual([
-      "/stuff/idea/material/wood/oak",
-      "/stuff/idea/material/element/uranium",
-      "/stuff/idea/material/tissue/muscles/loin",
+      "/nature/idea/material/wood/oak",
+      "/nature/idea/material/element/uranium",
+      "/nature/idea/material/tissue/muscles/loin",
     ]);
     expect(Template.findByPathInfix).toHaveBeenCalledWith("/idea/material/");
   });
 
   it("tolerates a single failed standup and continues (the preloadAnatomy shape)", async () => {
     vi.spyOn(Template, "findByPathInfix").mockResolvedValue([
-      { path: "/stuff/idea/material/bad", class: "/platform/idea/material/Residue" },
-      { path: "/stuff/idea/material/good", class: "/platform/idea/material/Residue" },
+      { path: "/nature/idea/material/bad", class: "/platform/idea/material/Residue" },
+      { path: "/nature/idea/material/good", class: "/platform/idea/material/Residue" },
     ] as unknown as Template[]);
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(StuffApi, "singleton").mockImplementation(async (path: string) => {
@@ -89,14 +89,14 @@ describe("Material residency veto", () => {
 describe("the doors (load-on-use W0)", () => {
   it("need throws cold naming the path; peek answers null; a live row is found", () => {
     const catalogue = makeStuff(() => new MaterialCatalogue());
-    expect(() => catalogue.need("/stuff/idea/material/nowhere")).toThrow(
-      /material '\/stuff\/idea\/material\/nowhere' was read but is not resident/,
+    expect(() => catalogue.need("/nature/idea/material/nowhere")).toThrow(
+      /material '\/nature\/idea\/material\/nowhere' was read but is not resident/,
     );
-    expect(catalogue.peek("/stuff/idea/material/nowhere")).toBeNull();
+    expect(catalogue.peek("/nature/idea/material/nowhere")).toBeNull();
     expect(catalogue.peek("")).toBeNull();
     const oak = makeStuff(() => new Material());
-    stampTemplatePathForTest(oak, "/stuff/idea/material/oak");
-    expect(catalogue.need("/stuff/idea/material/oak")).toBe(oak);
+    stampTemplatePathForTest(oak, "/nature/idea/material/oak");
+    expect(catalogue.need("/nature/idea/material/oak")).toBe(oak);
   });
 
   it("ensure stands the row up when cold and answers the live row", async () => {
@@ -106,20 +106,20 @@ describe("the doors (load-on-use W0)", () => {
       stampTemplatePathForTest(m, path);
       return true;
     });
-    const got = await catalogue.ensure("/stuff/idea/material/ash");
-    expect(got).toBe(StuffApi.findByTemplatePath("/stuff/idea/material/ash"));
-    expect(await catalogue.ensure("/stuff/idea/material/ash")).toBe(got);
+    const got = await catalogue.ensure("/nature/idea/material/ash");
+    expect(got).toBe(StuffApi.findByTemplatePath("/nature/idea/material/ash"));
+    expect(await catalogue.ensure("/nature/idea/material/ash")).toBe(got);
     expect(StuffApi.ensureConstituent).toHaveBeenCalledTimes(1);
   });
 
   it("the restore door loads only what is cold, and never rejects", async () => {
     const catalogue = makeStuff(() => new MaterialCatalogue());
     const live = makeStuff(() => new Material());
-    stampTemplatePathForTest(live, "/stuff/idea/material/live");
-    expect(catalogue.ensureCited(["/stuff/idea/material/live", "", null])).toBeUndefined();
+    stampTemplatePathForTest(live, "/nature/idea/material/live");
+    expect(catalogue.ensureCited(["/nature/idea/material/live", "", null])).toBeUndefined();
     vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(true);
-    await expect(catalogue.ensureCited(["/stuff/idea/material/cold"])).resolves.toBeUndefined();
-    expect(StuffApi.ensureConstituent).toHaveBeenCalledWith("/stuff/idea/material/cold");
+    await expect(catalogue.ensureCited(["/nature/idea/material/cold"])).resolves.toBeUndefined();
+    expect(StuffApi.ensureConstituent).toHaveBeenCalledWith("/nature/idea/material/cold");
   });
 
   it("ensureCitedIn follows a paint makeup's binder and thinner, not only its pigments (soak lane, 2026-12-06)", async () => {
@@ -129,14 +129,14 @@ describe("the doors (load-on-use W0)", () => {
     vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(true);
     await catalogue.ensureCitedIn({
       paint: {
-        binder: "/stuff/idea/material/linseed-oil",
-        pigments: [{ material: "/stuff/idea/material/ochre", share: 1 }],
+        binder: "/nature/idea/material/linseed-oil",
+        pigments: [{ material: "/nature/idea/material/ochre", share: 1 }],
         solidsFraction: 0.6,
-        thinner: "/stuff/idea/material/turpentine",
+        thinner: "/nature/idea/material/turpentine",
       },
     });
     for (const p of ["linseed-oil", "ochre", "turpentine"]) {
-      expect(StuffApi.ensureConstituent).toHaveBeenCalledWith(`/stuff/idea/material/${p}`);
+      expect(StuffApi.ensureConstituent).toHaveBeenCalledWith(`/nature/idea/material/${p}`);
     }
   });
 

@@ -1,0 +1,9 @@
+# Cucumber seed.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of cucumber seed
+  keywords: [seed, seeds, packet, cucumber, "cucumber seed"]
+  longDescription: |
+    Slim, flat, cream-white seeds, pointed at both ends like little boats.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/cucumber
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus

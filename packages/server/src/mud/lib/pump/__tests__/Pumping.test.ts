@@ -62,7 +62,7 @@ const G = 9.81;
 const SUCTION = '/platform/pump-mechanisms/suction';
 const FORCE = '/platform/pump-mechanisms/force';
 const DRAWS = '/platform/pump-mechanisms/diaphragm';
-const WATER = '/stuff/idea/material/bulk/water';
+const WATER = '/nature/idea/material/bulk/water';
 
 /** The mechanism documents, kept as a pump that cites them would have loaded them. */
 function rememberMechanisms(): void {
@@ -97,7 +97,7 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 function material(path: string, name: string, densityKgM3: number): Material {
@@ -411,7 +411,7 @@ describe('⭐ wear reads the packing\'s MATERIAL (rubber build)', () => {
   function packingOf(toughness: number, elasticity: number): Tool {
     const m = makeStuffAtPath(
       () => new Polymer(),
-      `/stuff/idea/material/_pump/packing-${toughness}-${elasticity}`,
+      `/nature/idea/material/_pump/packing-${toughness}-${elasticity}`,
     );
     m.setName(`packing-stuff-${toughness}`);
     m.setToughness(Quantity.of(toughness, 'MJ/m³'));

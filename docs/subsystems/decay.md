@@ -185,7 +185,7 @@ reached in either composition order (`Brushable.test.ts`).
 
 - The view's target `requires: BrushableMixin`. ⚠ The `tool` default is the
   SOFT brushes only: a wire brush (`capabilities: [scouring]`,
-  `generic-objects/.../gear/wire-brush.yaml`) scours for good and is used
+  `/goods/tools/thing/gear/wire-brush`) scours for good and is used
   only when the player names it (`brush bar with wire brush`).
 - Reasons: `needs-wire-brush`, `nothing-to-brush`, `sweep-it`; the result
   says *it wants a wire brush* even when dust came off.
@@ -200,7 +200,7 @@ silver), and the bog sword in the Weeping Moor turf bank (fifty years of
 peat: whole and soaked). ⭐ The turf bank KEEPS, so the sword is found once
 per world. Testbed twins under `test-fixtures/.../testbed/thing/decay/`
 (`unreachable: exemplar`, scaffold `DECAY`). Player page:
-base-library `wiki/guide/decay.md`.
+nature's wiki page `guide/decay`.
 
 ## Drives
 

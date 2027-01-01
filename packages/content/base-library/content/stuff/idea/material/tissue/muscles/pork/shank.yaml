@@ -1,8 +1,0 @@
-# Pork shank. The hock: skin, sinew and a little sweet meat.
-extends: /stuff/idea/material/kind/pork
-data:
-  name: pork shank
-  keywords: [shank, hock, pork, "pork shank"]
-  work: 0.95
-  composition:
-    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.1 }

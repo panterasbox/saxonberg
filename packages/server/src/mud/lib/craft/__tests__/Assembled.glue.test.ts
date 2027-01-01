@@ -24,9 +24,9 @@ import type { Container } from '../../spatial/Container';
 import type { Containable } from '../../spatial/Containable';
 import { rememberJoint } from './joint-fixtures';
 
-const HIDE = '/stuff/idea/material/_glue/hide-glue';
-const CASEIN = '/stuff/idea/material/_glue/casein-glue';
-const WOOD = '/stuff/idea/material/_glue/oak';
+const HIDE = '/nature/idea/material/_glue/hide-glue';
+const CASEIN = '/nature/idea/material/_glue/casein-glue';
+const WOOD = '/nature/idea/material/_glue/oak';
 
 const glued = {
   key: 'glued', portability: 'hand', competence: null, reversible: 'never', strength: 0.7,

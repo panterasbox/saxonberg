@@ -112,7 +112,7 @@ six held-side R2.4 unhooks are still `cleanupOnDestruct`-form
 longer exist** — the residences build lifted them to
 `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey`
 (`lib/place/CirculationWarren.ts:137-141`) and `HoldingWarren._roomsByKey`
-(`packages/content/residence/src/idea/HoldingWarren.ts:127`), all still
+(`packages/content/residence/source/idea/HoldingWarren.ts:127`), all still
 undeclared (only `UnprovisionController.ts:14` and `Corridor.ts:4`
 mention the old names in comments); and **`ref: 'identity'` is no longer
 declared nowhere** — `Employed.institution` declares it

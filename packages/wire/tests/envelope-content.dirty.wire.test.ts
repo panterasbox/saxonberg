@@ -21,7 +21,7 @@ declareFile({
   file: 'envelope-content.dirty.wire.test.ts',
   packs: [
     'test-fixtures',
-    'generic-objects',
+    'nature',
     'panterasbox-lounge',
     'trade-fuel',
   ],

@@ -1,4 +1,0 @@
-# The kitchen's light, always burning, in the lounge's brass.
-extends: /stuff/thing/fixture/wall-light
-data:
-  longDescription: A brass sconce over the prep counter with a frosted shade, dusted with flour, throwing a plain working light into every corner.

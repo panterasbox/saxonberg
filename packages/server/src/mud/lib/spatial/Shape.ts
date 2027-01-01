@@ -27,7 +27,7 @@
  *
  * ⚠ Not the potter's `form` (`lib/craft/FormSpec.ts` — the words an
  * instrument makes: `mug`, `bottle`, `brick`). That kind owns the word
- * `form` and the `content/forms/` directory; this is the size of a thing.
+ * `form` and the `*.form.yaml` directory; this is the size of a thing.
  *
  * The shapes are SERVED by `ShapeCatalogue`, reached as
  * `ContainmentApi.shapes()`.

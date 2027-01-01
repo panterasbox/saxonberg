@@ -6,11 +6,11 @@ and the **asserted beats** a person can say happened (*confess*, *slight*,
 *honor*).
 
 A **trope** is a story people keep finding themselves in, with a choice in it,
-and the ways it comes out: `content/<act>/tropes/<trope>.yaml`, one file to a
-trope, its **endings** in it. An ending the game can see has a `key` (what the
+and the ways it comes out: `documents/<act>/tropes/<trope>.trope.yaml`, one file to
+a trope, its **endings** in it. An ending the game can see has a `key` (what the
 law and the ledgers cite; never reuse one), a cast, a plot of beats, what it
 writes and how it is told. One it cannot is only its name, written down because
-it can still be told. A row under `content/tropes/` says `manners: true`: the
+it can still be told. A row under `documents/tropes/` says `manners: true`: the
 game notices it, and there is no choice in it. A trope names both the acts it
 pulls between, so `grep -r "stand by or desert" /morality` finds *The Promise*
 though it is filed under *keep or break*. `lint:tropes` holds all of it.

@@ -46,7 +46,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sleep.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species'],
+  packs: ['platform', 'test-fixtures', 'arms', 'clothing', 'tools', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -54,11 +54,11 @@ declareFile({
  * On since cast-in-winter merged; `SLEEP_NIGHT=0` skips them. */
 const NIGHT = process.env.SLEEP_NIGHT !== '0';
 
-const HEADSET = '/stuff/thing/gear/headset';
-const MAIL = '/stuff/thing/armor/mail-hauberk';
-const BEDROLL = '/stuff/thing/gear/bedroll';
-const NIGHTSHIRT = '/stuff/thing/clothes/nightshirt';
-const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
+const HEADSET = '/goods/tools/thing/gear/headset';
+const MAIL = '/goods/arms/thing/armor/mail-hauberk';
+const BEDROLL = '/goods/tools/thing/gear/bedroll';
+const NIGHTSHIRT = '/goods/clothing/thing/nightshirt';
+const CONSTRUCT = '/nature/idea/species/constructa/constructa/sapiens';
 
 let wiz: Session;
 const opened: Session[] = [];

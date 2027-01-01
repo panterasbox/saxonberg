@@ -74,7 +74,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'archive.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

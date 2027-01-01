@@ -62,14 +62,14 @@ import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import type { AnyConstructor } from '../../../api/mixin';
 import { ProxyApi } from '../../../api/proxy';
 
-const OAK = '/base-library/aromas/living/oak';
-const VANILLA = '/base-library/aromas/food/vanilla';
-const CHAR = '/base-library/aromas/works/char';
-const SMOKE = '/base-library/aromas/works/smoke';
-const WHISKEY_NOSE = '/base-library/aromas/testwhiskey';
+const OAK = '/nature/aromas/living/oak';
+const VANILLA = '/nature/aromas/food/vanilla';
+const CHAR = '/nature/aromas/works/char';
+const SMOKE = '/nature/aromas/works/smoke';
+const WHISKEY_NOSE = '/nature/aromas/testwhiskey';
 
-const SPIRIT = '/stuff/idea/material/_test/cask-spirit';
-const WHISKEY = '/stuff/idea/material/_test/cask-whiskey';
+const SPIRIT = '/nature/idea/material/_test/cask-spirit';
+const WHISKEY = '/nature/idea/material/_test/cask-whiskey';
 let clockS = 0;
 
 class Pail extends CraftedMixin(BulkableMixin(Good)) {
@@ -116,7 +116,7 @@ function wood(imparts: { type: string; amount: number }[], tags: string[] = ['wo
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     void m.setImparts(imparts);
     return m;
-  }, `/stuff/idea/material/_test/wood-${woodSeq}`);
+  }, `/nature/idea/material/_test/wood-${woodSeq}`);
 }
 
 /**
@@ -500,7 +500,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
       w.setTags(['liquid']);
       w.setDensity(Quantity.of(1000, 'kg/m³'));
       return w;
-    }, `/stuff/idea/material/_test/liquid-${seq}`);
+    }, `/nature/idea/material/_test/liquid-${seq}`);
     if (nose > 0) await m.setSmells([{ aroma: WHISKEY_NOSE, strength: nose }]);
     return m;
   }
@@ -580,7 +580,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
       m.setName('test-pitch');
       m.setTags(['waterproofing']);
       return m;
-    }, '/stuff/idea/material/_test/pitch');
+    }, '/nature/idea/material/_test/pitch');
     const v = cask([{ type: OAK, amount: 30 }], { tags: ['wood', 'absorbent'], coat: pitch });
     expect(v.isSealed('inside')).toBe(true);
     pour(v, await liquid(50));
@@ -597,14 +597,14 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
       m.setTags(['glaze']);
       m.setLeaches([{ toxin: 'lead', mgPerLPerDay: 4 }]);
       return m;
-    }, '/stuff/idea/material/_test/lead-glaze');
+    }, '/nature/idea/material/_test/lead-glaze');
     const vinegar = makeStuffAtPath(() => {
       const m = new Acid();
       m.setName('test-vinegar');
       m.setTags(['liquid']);
       m.setPh(2.4);
       return m;
-    }, '/stuff/idea/material/_test/vinegar');
+    }, '/nature/idea/material/_test/vinegar');
     const v = cask([{ type: OAK, amount: 30 }], { tags: ['wood', 'absorbent'], coat: glaze });
     pour(v, vinegar as unknown as Water);
     age(v, 7);

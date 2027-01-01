@@ -1,0 +1,17 @@
+# tenderloin — a muscle that worked not at all
+#
+# ⭐ `work: 0.05` is the whole of it: Tucked inside the loin against the spine, where nothing could reach it and nothing asked it to move.
+#
+# ⚠ Texture is DERIVED from this, never authored on the cut. A cut claims
+# the muscles it is made of and its toughness is their share-weighted
+# `work`, so nobody can author a tender shank.
+extends: /nature/idea/material/kind/muscle-cut
+data:
+  name: tenderloin
+  keywords: [tenderloin, fillet]
+  work: 0.05
+  # ⭐ Intramuscular fat as `composition`, not a field — the existing
+  # readers (`NutritionLabel`, `BlendLabel`) then derive a belly's fat
+  # against a loin's for free.
+  composition:
+    - { materialPath: /trade/ranching/idea/material/organic/animal-fat, fraction: 0.05 }

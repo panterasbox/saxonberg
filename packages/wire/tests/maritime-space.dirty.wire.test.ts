@@ -54,7 +54,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'maritime-space.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'water', 'transport', 'trade-fishing', 'generic-objects'],
+  packs: ['test-fixtures', 'water', 'transport', 'trade-fishing', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

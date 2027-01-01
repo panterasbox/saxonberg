@@ -58,10 +58,10 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { packCode, packYaml } from './pack-roots';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 const MUD = join(SERVER_ROOT, 'src', 'mud');
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
 
@@ -156,7 +156,7 @@ function scanYaml(doc: unknown, site: string, declared: Sites, consumed: Sites):
   // kind (assembly D11). `fit` and `repair` read it to decide whether the
   // cooper's driver is in reach, so `driving` is wanted by the `hooped`
   // row and by nothing in source. Gated on the site, as the reading arm is.
-  if (site.includes('/content/joints/')) {
+  if (site.endsWith('.joint.yaml')) {
     const want = o['instrument'];
     if (typeof want === 'string' && want !== '') add(consumed, want, site);
   }
@@ -224,14 +224,9 @@ function main(): void {
   const consumed: Sites = new Map();
 
   // Content: rows declare, recipes require, views name atoms.
-  for (const file of walk(CONTENT, '.yaml')) {
+  for (const { file } of packYaml()) {
     const site = rel(file);
-    let doc: unknown;
-    try {
-      doc = YAML.parse(readFileSync(file, 'utf8'));
-    } catch {
-      continue;
-    }
+    const doc: unknown = YAML.parse(readFileSync(file, 'utf8'));
     scanYaml(doc, site, declared, consumed);
     // Atoms in a view's `default:` — with YAML comments stripped, so a
     // row explaining why it no longer offers a kind is not its consumer.
@@ -240,9 +235,7 @@ function main(): void {
   }
   // Source: the kernel's and every pack's, tests excluded.
   const sources = walk(MUD, '.ts');
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) sources.push(...walk(join(CONTENT, pack, 'src'), '.ts'));
-  }
+  for (const { file } of packCode()) sources.push(file);
   for (const file of sources) {
     if (file.includes('__tests__') || file.endsWith('.test.ts')) continue;
     scanSource(file, declared, consumed);

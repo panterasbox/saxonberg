@@ -22,7 +22,7 @@ import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests_
 import { buildAllModalities } from '../../../../lib/perception/modalities/__tests__/test-helpers';
 import { TemplatePaths } from '../../../../lib/paths';
 
-const ROOT = '/stuff/idea/material/_test/taste';
+const ROOT = '/nature/idea/material/_test/taste';
 const FLOUR = `${ROOT}/flour`;
 const HONEY = `${ROOT}/honey`;
 const BREAD = `${ROOT}/bread`;

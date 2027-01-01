@@ -36,10 +36,10 @@ class TestGlass extends BulkableMixin(Good) {
   static _mixinName = 'TestGlassServings';
 }
 
-const GIN = '/stuff/idea/material/_test/servings-gin';
-const VERMOUTH = '/stuff/idea/material/_test/servings-vermouth';
-const STOCK = '/stuff/idea/material/_test/servings-stock';
-const BLEND = '/stuff/idea/material/_test/servings-blend';
+const GIN = '/nature/idea/material/_test/servings-gin';
+const VERMOUTH = '/nature/idea/material/_test/servings-vermouth';
+const STOCK = '/nature/idea/material/_test/servings-stock';
+const BLEND = '/nature/idea/material/_test/servings-blend';
 
 /** A martini at its measures: 60 ml of gin, 10 ml of dry vermouth. */
 const GIN_KG = 0.06 * 0.94;

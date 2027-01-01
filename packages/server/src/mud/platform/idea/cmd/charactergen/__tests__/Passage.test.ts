@@ -122,7 +122,7 @@ describe('passage — the floor beneath coming back', () => {
 
   it('carries NO requiresEmbodied — the one verb for the disembodied', () => {
     const view = readFileSync(
-      join(__dirname, '../../../../../../../../content/platform/content/platform/cmd/charactergen/passage.yaml'),
+      join(__dirname, '../../../../../../../../content/platform/documents/cmd/charactergen/passage.command-view.yaml'),
       'utf8',
     );
     expect(view).not.toContain('requiresEmbodied');

@@ -515,7 +515,7 @@ export default class MaturationProfile {
       return g.material && g.litersPerDay > 0 ? { ...g } : null;
     }
     return this.mechanism === 'microbial'
-      ? { material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 }
+      ? { material: '/nature/idea/material/gas/carbon-dioxide', litersPerDay: 5000 }
       : null;
   }
 

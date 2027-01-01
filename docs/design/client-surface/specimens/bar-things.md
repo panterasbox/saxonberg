@@ -162,7 +162,7 @@ Mixin contributions that matter here (all `peers` + `environment` unless noted):
 - Adornment (`lib/boundary/Adornment.ts:51-55`): `environment` only: hang.
 - Container: `self` only (inventory/get/drop/put/give). These are the container's *own* verbs
   and never subject.
-- BarStation class (`packages/content/trade-hospitality/src/thing/BarStation.ts`): mix,
+- BarStation class (`packages/content/trade-hospitality/source/thing/BarStation.ts`): mix,
   serve, garnish, flourish.
 
 `sit` (`lib/character/Posed.ts:162`), look/smell/feel/taste (`lib/description/Perceiver.ts:247-262`)
@@ -344,7 +344,7 @@ shows as the pint's own is a stack-order accident (§0.5). The row and class add
 ### a. Chain and mixins
 
 The row has no `extends:`. `class: /trade/distilling/thing/SpiritBottle`
-(`packages/content/trade-distilling/src/thing/SpiritBottle.ts`)
+(`packages/content/trade-distilling/source/thing/SpiritBottle.ts`)
 → `Bottle = VesselKind(Circulating(Sealable[⊃Bistate](GradedReceptacle)))` (`platform/thing/Bottle.ts`)
 → `GradedReceptacle = Thermal(Branded(Crafted[⊃Graded](Bulkable(Good))))` (`platform/thing/GradedReceptacle.ts`)
 → Good → Thing.
@@ -460,12 +460,12 @@ Validator outcomes on a sealed bottle weren't traced. No `open`/`uncork` is subj
 
 ---
 
-## 3. Back-bar — `packages/content/trade-hospitality/content/trade/hospitality/thing/back-bar.yaml`
+## 3. Back-bar — `packages/content/trade-hospitality/content/thing/back-bar.yaml`
 
 ### a. Chain and mixins
 
 The row has no `extends:`. `class: /trade/hospitality/thing/BarStation`
-(`packages/content/trade-hospitality/src/thing/BarStation.ts`)
+(`packages/content/trade-hospitality/source/thing/BarStation.ts`)
 → `Station = Placing(Thing)`, with `fixedInPlace = true` (`platform/thing/Station.ts`).
 It is **not Good**: no Chattel, no Concealable.
 
@@ -568,7 +568,7 @@ by its validator, but I didn't trace that.
 
 ---
 
-## 4. Bar stool — `packages/content/trade-hospitality/content/trade/hospitality/thing/stool.yaml`
+## 4. Bar stool — `packages/content/trade-hospitality/content/thing/stool.yaml`
 
 ### a. Chain and mixins
 
@@ -772,7 +772,7 @@ when held. Tangible's `throw` isn't reached because fixtures aren't walked as pe
 
 ---
 
-## 6. House tablet — `packages/content/panterasbox-lounge/content/world/lounge/thing/house-tablet.yaml` (and the trade row)
+## 6. House tablet — `packages/content/panterasbox-lounge/content/thing/house-tablet.yaml` (and the trade row)
 
 ### a. Chain and mixins
 
@@ -811,7 +811,7 @@ A scuffed tablet in a rubber case propped against the back-bar mirror, the stock
 Nothing else: no chattel id, and `readScreen` returns null. The prose claims the stock sheet
 is up while the screen is dark.
 
-**After `house stock`** (`packages/content/trade-shopkeeping/src/idea/cmd/banking/HouseShopController.ts:221-226`
+**After `house stock`** (`packages/content/trade-shopkeeping/source/idea/cmd/banking/HouseShopController.ts:221-226`
 calls `show({kind:'card', cardId:'stock', …})`):
 ```
 …never far from its screen.

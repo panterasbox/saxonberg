@@ -44,7 +44,7 @@ function pilot(over: Partial<IllustrationLabel> = {}): IllustrationLabel {
       { where: "place", name: "Dave's Bar" },
     ],
     madeOutside: null,
-    lineage: [{ title: "lambret", key: "species/lambret.png", depicts: "/stuff/idea/species/lambret" }],
+    lineage: [{ title: "lambret", key: "species/lambret.png", depicts: "/nature/idea/species/lambret" }],
     later: [],
     kind: "agent",
     shape: "tall",
@@ -70,7 +70,7 @@ describe("IllustrationBody", () => {
     const send = vi.fn();
     render(<IllustrationBody label={pilot()} onSendCommand={send} />);
     fireEvent.click(screen.getByText("the lambret plate"));
-    expect(send).toHaveBeenCalledWith("illustrate /stuff/idea/species/lambret");
+    expect(send).toHaveBeenCalledWith("illustrate /nature/idea/species/lambret");
   });
 
   it("lists every draft; choosing one sets it beside the live — before / after", () => {
@@ -136,7 +136,7 @@ describe("IllustrationBody", () => {
     const label = pilot({
       key: null,
       attribution: null,
-      shownAs: { node: "/stuff/idea/species/lambret", title: "lambret", key: "species/lambret.png", attribution: "after John James Audubon" },
+      shownAs: { node: "/nature/idea/species/lambret", title: "lambret", key: "species/lambret.png", attribution: "after John James Audubon" },
       drafts: [],
       history: null,
       exhibitedAt: [],
@@ -152,12 +152,12 @@ describe("IllustrationBody", () => {
 
 describe("IllustrationSetBody", () => {
   const set: IllustrationSet = {
-    path: "/stuff/idea/species",
+    path: "/nature/idea/species",
     entries: [
-      { path: "/stuff/idea/species/lambret", title: "lambret", key: "species/lambret.png", caption: "after John James Audubon · 2026-12-13" },
-      { path: "/stuff/idea/species/troll", title: "troll", key: null, caption: null },
+      { path: "/nature/idea/species/lambret", title: "lambret", key: "species/lambret.png", caption: "after John James Audubon · 2026-12-13" },
+      { path: "/nature/idea/species/troll", title: "troll", key: null, caption: null },
     ],
-    lines: ["The set: /stuff/idea/species — 2 subjects, 1 with an image of their own."],
+    lines: ["The set: /nature/idea/species — 2 subjects, 1 with an image of their own."],
   };
 
   it("captions every subject, a chip for one with no image, and a click opens its card", () => {
@@ -168,6 +168,6 @@ describe("IllustrationSetBody", () => {
     expect(tiles[0]!.textContent).toContain("after John James Audubon · 2026-12-13");
     expect(tiles[1]!.textContent).toContain("no image of its own");
     fireEvent.click(tiles[1]!);
-    expect(send).toHaveBeenCalledWith("illustrate /stuff/idea/species/troll");
+    expect(send).toHaveBeenCalledWith("illustrate /nature/idea/species/troll");
   });
 });

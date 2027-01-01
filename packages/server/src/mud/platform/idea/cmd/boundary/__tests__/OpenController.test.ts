@@ -339,7 +339,7 @@ describe('OpenController / CloseController / doors integration', () => {
       readFileSync(
         fileURLToPath(
           new URL(
-            '../../../../../../../../content/platform/content/platform/cmd/boundary/open.yaml',
+            '../../../../../../../../content/platform/documents/cmd/boundary/open.command-view.yaml',
             import.meta.url,
           ),
         ),

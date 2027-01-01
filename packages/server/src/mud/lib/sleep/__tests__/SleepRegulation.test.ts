@@ -90,7 +90,7 @@ describe('an animal sleeps by its body’s rule', () => {
     s.setSleepBout(o.bout ?? 2);
     if (o.standing) s.setSleepsStanding(true);
     if (o.cover) s.setCover(o.cover);
-    stampTemplatePathForTest(s, `/stuff/idea/species/test/organism-sleep-${seq++}`);
+    stampTemplatePathForTest(s, `/nature/idea/species/test/organism-sleep-${seq++}`);
     return s;
   }
 

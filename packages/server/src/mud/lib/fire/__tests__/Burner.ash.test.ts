@@ -19,7 +19,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import type { Stuff } from '../../stuff/Stuff';
 
-const POTASH = '/stuff/idea/material/mineral/potash';
+const POTASH = '/nature/idea/material/mineral/potash';
 
 class TestGrate extends BurnerMixin(ThermalMixin(Good)) {
   static _mixinName = 'TestGrate';
@@ -34,7 +34,7 @@ class TestHeap extends CompositionMixin(Good) {
 let seq = 0;
 function wood(ashFraction: number, alkaliShare: number): string {
   seq += 1;
-  const path = `/stuff/idea/material/_test/ashwood-${seq}`;
+  const path = `/nature/idea/material/_test/ashwood-${seq}`;
   makeStuffAtPath(() => {
     const m = new SolidFuel();
     m.setName(`ashwood-${seq}`);

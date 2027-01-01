@@ -35,7 +35,7 @@ function material(specificHeat: number): Material {
     m.setSpecificHeat(Quantity.of(specificHeat, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_test/thermal-mixin-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_test/thermal-mixin-${matCounter}`) as unknown as Material;
 }
 
 function thing(massKg: number, specificHeat: number, stampedK = 300): ThermalThing {

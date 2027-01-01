@@ -58,7 +58,7 @@ fraction is drawn — the lees-style swap.
 
 | piece | where | what it is |
 |---|---|---|
-| `FractionSchedule` | `lib/fractionation/FractionSchedule.ts` | the value class, no statics. A `fraction-schedule` **document** per schedule (any pack's `content/fraction-schedules/<key>.yaml`, at `<root>/fraction-schedules/<key>`; the leaf is the key), matched to a charge by the charge material's TAGS against `inputCategory`. |
+| `FractionSchedule` | `lib/fractionation/FractionSchedule.ts` | the value class, no statics. A `fraction-schedule` **document** per schedule (any pack's `documents/fraction-schedules/<key>.fraction-schedule.yaml`, at `<root>/fraction-schedules/<key>`; the leaf is the key), matched to a charge by the charge material's TAGS against `inputCategory`. |
 | `FractionScheduleCatalogue` | `platform/idea/`, a `DocumentCatalogue` reached as `BulkableApi.fractionSchedules()` | `ensureAll()` (every schedule, once per process), `forMaterial(material)` over the resident ones (lowest key on a double match, warned), `need`/`ensure` by path. Its `afterRead` loads each schedule's product, residue and span materials. No `boot:` line: ⚠ a schedule nothing reads matches nothing — so the whole kind is `BulkableApi`'s declared `needs` (`fractionSchedules().ensureAll()`), stood once at boot; no still's `onCreate` readies it. |
 | `FractionatingMixin` | `lib/fractionation/Fractionating.ts` | the host face. Requires `BulkableMixin`; probes `ThermalMixin`. |
 | `BulkPayload.dissolvedToxins` | declared from `lib/metabolism/DissolvedToxins.ts` | the dose a draw carries, per liter. |
@@ -66,7 +66,7 @@ fraction is drawn — the lees-style swap.
 ### The row
 
 ```yaml
-# content/fraction-schedules/wash.yaml — data only; the leaf is the key
+# documents/fraction-schedules/wash.fraction-schedule.yaml — data only; the leaf is the key
 inputCategory: wash          # a TAG on the charge material
 discipline: distilling       # what a draw credits
 requiresHeatK: 351           # 0 = runs the moment it is charged
@@ -382,7 +382,7 @@ scans the whole content tree for that clash.
 
 **2026-11-11 — load-on-use round two (MR !575).** Schedules became
 `fraction-schedule` documents (10 rows across 4 packs moved to
-`content/fraction-schedules/`, no `class:` or `key:` line); the
+`documents/fraction-schedules/`, no `class:` or `key:` line); the
 instanceable twin, the `byKey`/`forMaterial` statics and the boot line
 went; the still stores `runSchedulePath` behind a restore door and loads
 the kind in `onCreate` (W10, same review: the kind became `BulkableApi`'s

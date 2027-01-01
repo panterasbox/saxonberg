@@ -40,8 +40,9 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { ConnectionApi } from '../../../../api/connection';
 import { CompactApi } from '../../../../api/compact';
 import type { AccessToken } from '../../../../lib/identity/AccessToken';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
+import { shippedDocuments } from '../../../../../../scripts/pack-roots';
 
 type Row = Record<string, unknown> & { _id?: string };
 let rows: Row[];
@@ -548,10 +549,10 @@ describe('the token verb', () => {
 
   it('the refusals word as the transcript does', async () => {
     // The rows as the platform pack ships them, read by path.
-    const dir = new URL('../../../../../../../content/platform/content/reasons/token/', import.meta.url);
-    for (const file of readdirSync(dir)) {
-      const code = file.replace(/\.yaml$/, '');
-      rows.push({ _id: `r-${code}`, path: `/platform/reasons/token/${code}`, kind: 'reason', owner: '/platform', data: parseYaml(readFileSync(new URL(file, dir), 'utf8')) });
+    const shipped = shippedDocuments('reason').filter((d) => d.path.startsWith('/platform/reasons/token/'));
+    expect(shipped.length).toBeGreaterThan(0);
+    for (const { file, path } of shipped) {
+      rows.push({ _id: `r-${path.split('/').pop()}`, path, kind: 'reason', owner: '/platform', data: parseYaml(readFileSync(file, 'utf8')) });
     }
     const words = async (code: string, facts: Record<string, unknown>) =>
       Mml.stripTags(String((await CommandApi.wordReason(`/platform/reasons/token/${code}`, facts as never))?.line ?? ''));

@@ -15,14 +15,16 @@ import { Template } from "../../lib/stuff/Template";
 import { makeStuff, makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import { Exercise } from "../../lib/advancement/Exercise";
 import { TemplatePaths } from "../../lib/paths";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { documentFile, templateRows, type TemplateRow } from "../../../../scripts/pack-roots";
 const DISCIPLINE_PATH_PREFIX = '/system/arcana/idea/Discipline/';
 const DISCIPLINE_CLASS = '/platform/idea/Discipline';
 
 type Loose = Record<string, unknown>;
+
+/** Every Discipline row, whichever pack ships it. */
+const DISCIPLINES = (): TemplateRow[] => [...templateRows().values()].filter((r) => r.path.includes("/idea/Discipline/"));
 
 function stubDisciplineTemplates(seeds: Loose[]): void {
   vi.spyOn(Template, "findByClass").mockImplementation(
@@ -75,16 +77,9 @@ describe("DisciplineCatalogue", () => {
     // The real rows: 87 of them leave `channel` unstated because `skill` is
     // the class default (agent-rows cut the restated lines), and the
     // catalogue reads raw rows, so it must apply that default itself.
-    const here = dirname(fileURLToPath(import.meta.url));
-    const dirs = [
-      join(here, "../../../../../content/platform/content/platform/idea/Discipline"),
-      join(here, "../../../../../content/arcana/content/system/arcana/idea/Discipline"),
-    ];
-    const seeds: Loose[] = [];
-    for (const dir of dirs)
-      for (const f of readdirSync(dir))
-        if (f.endsWith(".yaml"))
-          seeds.push((YAML.parse(readFileSync(join(dir, f), "utf8")) as { data: Loose }).data);
+    const seeds = [...templateRows().values()]
+      .filter((r) => /^\/(platform|system\/arcana)\/idea\/Discipline\/[^/]+$/.test(r.path))
+      .map((r) => r.raw.data as Loose);
     const unstated = seeds.filter((s) => s.channel === undefined);
     expect(unstated.length).toBeGreaterThan(0);
     const cat = await warmCatalogue(seeds);
@@ -101,21 +96,7 @@ describe("DisciplineCatalogue", () => {
     // The whole roster, read the way the catalogue reads it (raw rows, kinds
     // skipped): an empty list the gate cut, or a value moved to a kind, must
     // never drop a discipline from `competence` (the !782 lesson).
-    const here = dirname(fileURLToPath(import.meta.url));
-    const content = join(here, "../../../../../content");
-    const rows: { path: string; data: Loose; abstract: boolean }[] = [];
-    const walk = (dir: string): void => {
-      for (const e of readdirSync(dir, { withFileTypes: true })) {
-        if (e.name === "node_modules") continue;
-        const p = join(dir, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (e.name.endsWith(".yaml") && /\/idea\/Discipline\//.test(p)) {
-          const raw = YAML.parse(readFileSync(p, "utf8")) as { data?: Loose; abstract?: boolean };
-          rows.push({ path: p, data: raw.data ?? {}, abstract: raw.abstract === true });
-        }
-      }
-    };
-    walk(content);
+    const rows: { path: string; data: Loose; abstract: boolean }[] = DISCIPLINES().map((r) => ({ path: r.path, data: (r.raw.data ?? {}) as Loose, abstract: r.raw.abstract === true }));
     vi.spyOn(Template, "findByClass").mockImplementation(
       async () => rows as unknown as Template[],
     );
@@ -138,29 +119,16 @@ describe("DisciplineCatalogue", () => {
     // booted world warms it — every shipped row, raw, by class — and the
     // felling axe's recipe (trade-forestry) names carpentry (trade-carpentry),
     // whose row states no `channel` (it is a skill, the class default).
-    const here = dirname(fileURLToPath(import.meta.url));
-    const content = join(here, "../../../../../content");
-    const rows: { path: string; data: Loose }[] = [];
-    const walk = (dir: string): void => {
-      for (const e of readdirSync(dir, { withFileTypes: true })) {
-        if (e.name === "node_modules") continue;
-        const p = join(dir, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (e.name.endsWith(".yaml") && /\/idea\/Discipline\//.test(p)) {
-          const raw = YAML.parse(readFileSync(p, "utf8")) as { data?: Loose; abstract?: boolean };
-          if (raw.abstract !== true) rows.push({ path: p, data: raw.data ?? {} });
-        }
-      }
-    };
-    walk(content);
+    const shipped = DISCIPLINES().filter((r) => r.raw.abstract !== true);
+    const rows: { path: string; data: Loose }[] = shipped.map((r) => ({ path: r.path, data: (r.raw.data ?? {}) as Loose }));
     const carpentry = rows.find((r) => r.data.key === "carpentry");
-    expect(carpentry?.path).toMatch(/trade-carpentry/);
+    expect(shipped.find((r) => r.path === carpentry?.path)?.pack).toBe("trade-carpentry");
     expect(carpentry?.data.channel).toBeUndefined();
     vi.spyOn(Template, "findByClass").mockImplementation(async () => rows as unknown as Template[]);
     const dictionary = makeStuffAtPath(() => new DisciplineCatalogue(), TemplatePaths.disciplineCatalogue);
     await dictionary.onCreate();
     const recipe = YAML.parse(
-      readFileSync(join(content, "trade-forestry/content/recipes/felling-axe.yaml"), "utf8"),
+      readFileSync(documentFile("/trade/forestry/recipes/felling-axe"), "utf8"),
     ) as { discipline: string; difficulty: string };
     const exercise = Exercise.from("/trade/forestry/recipes/felling-axe", recipe);
     expect(exercise?.lines[0]?.discipline).toBe("carpentry");

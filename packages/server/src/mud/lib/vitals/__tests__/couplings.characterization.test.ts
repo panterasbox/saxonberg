@@ -191,7 +191,7 @@ describe('vitals couplings — characterization', () => {
       ...UNIVERSE_DEFAULT_VITAL_PROFILE,
       bloodVolume: { baseline: 0, survivableMin: 0, survivableMax: 0 },
     });
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/constructa');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/constructa');
     const bloodless = makeStuff(() => new Creature());
     bloodless.setSpecies(species);
     expect(bloodless.hasVitalSign('bloodVolume')).toBe(false);

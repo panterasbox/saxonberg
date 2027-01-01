@@ -4,7 +4,7 @@
  *
  * Biomes are NOT Zones. They're reference data — like `Material` or
  * `Species` — that hangs off the template tree as leaves. The
- * template tree's folder structure (`/stuff/idea/biome/`, `/stuff/idea/biome/outdoor/`,
+ * template tree's folder structure (`/nature/idea/biome/`, `/nature/idea/biome/outdoor/`,
  * etc.) is `FolderZone`s for admin / ownership scoping; individual
  * biomes are `Biome` (or `SkyExposedBiome`) leaf templates under them.
  *
@@ -25,7 +25,7 @@
  * failure. So the row link unifies; the resolution does not.
  *
  * The chain runs from leaf upward to the root universe biome
- * (`/stuff/idea/biome/universe`, which names no parent). It is
+ * (`/nature/idea/biome/universe`, which names no parent). It is
  * independent of the templatePath organization, which keeps Zone's
  * original "domain ownership" meaning intact.
  *

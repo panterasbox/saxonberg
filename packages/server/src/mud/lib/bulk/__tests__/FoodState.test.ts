@@ -23,7 +23,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 const LINE = 'What is in it is burnt through, black and bitter.';
 
 function bowlOf(payload: Record<string, unknown>): { look: () => string } {
-  const path = `/stuff/idea/material/_test/custard-${Math.random().toString(36).slice(2)}`;
+  const path = `/nature/idea/material/_test/custard-${Math.random().toString(36).slice(2)}`;
   const custard = makeStuffAtPath(() => {
     const m = new SolidFood();
     m.setName('custard');
@@ -81,7 +81,7 @@ describe('⭐ hot and cold, in words', () => {
 
   let seq = 0;
   function look(make: () => SolidFood | LiquidFood, recipeId: string, kelvin: number, piece = false): string {
-    const path = `/stuff/idea/material/_test/heat-${seq++}`;
+    const path = `/nature/idea/material/_test/heat-${seq++}`;
     const food = makeStuffAtPath(make as () => SolidFood, path);
     food.setName('stew');
     if (piece) {

@@ -38,8 +38,8 @@ import { TemplatePaths } from '../../../../../lib/paths';
 import { standShippedConditions } from '../../../../../lib/vitals/__tests__/conditions';
 import { installCorpseMintStub } from '../../../../../lib/mortality/__tests__/corpse-mint-test-helpers';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 class Firewood extends CombustibleMixin(
   WetMixin(ThermalMixin(ReservedMixin(Good))),
@@ -76,7 +76,7 @@ function burningLog(): Firewood {
     m.setThermalConductivity(Quantity.of(0.17, 'W/(m·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     return m;
-  }, `/stuff/idea/material/_test/warmwood-${woodSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/warmwood-${woodSeq}`) as unknown as Material;
   const log = makeStuff(() => {
     const w = new Firewood();
     w.setMass(Quantity.of(2, 'kg'));
@@ -176,7 +176,7 @@ describe('WarmController', () => {
       return b as never;
     });
     vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
-      const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/medicine/${code}.yaml`, import.meta.url));
+      const file = documentFile(`/platform/reasons/medicine/${code}`);
       const row = makeStuff(() => new ReasonCatalogue()).parse(
         parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>,
         `/platform/reasons/medicine/${code}`,

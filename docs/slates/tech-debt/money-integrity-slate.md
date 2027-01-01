@@ -29,7 +29,7 @@
 > mints on every restore forever) · ⚠⚠ **the GO-LIVE DRAIN** (a CMS save
 > or pack reconcile on the Coin row re-hydrates every live stack to
 > `quantity: 1` — the run-once guard covers instruction fields, not
-> persistent ones) · the `/stuff/thing/Coin` uncloneable question · the
+> persistent ones) · the `/platform/thing/issued/Coin` uncloneable question · the
 > value-bearing marker question · whether this needs to survive a
 > hostile wizard or only a mistake
 > **Size:** a build
@@ -175,11 +175,11 @@ Most findings are that shape. Passes 2 and 3 (the gates, the conservation proper
 
 | Surface | The question |
 |---|---|
-| `StuffApi.clone('/stuff/thing/Coin')` | Wizard/code-trust gated — but is cloning a *money* template a distinct act from cloning a chair? Should the money template be uncloneable except through `issueCash`? ⭐ **Answered 2026-11-18: yes** — *clone never creates money*: a coin template refuses clone everywhere but the reserve's own minting tool; the gap is open today (banking.md: a template with `quantity: 1000000` clones into a fortune) and closes before launch, on the reserved list's machinery layer ([separation-of-powers-slate](../society/separation-of-powers-slate.md) § 7p). |
+| `StuffApi.clone('/platform/thing/issued/Coin')` | Wizard/code-trust gated — but is cloning a *money* template a distinct act from cloning a chair? Should the money template be uncloneable except through `issueCash`? ⭐ **Answered 2026-11-18: yes** — *clone never creates money*: a coin template refuses clone everywhere but the reserve's own minting tool; the gap is open today (banking.md: a template with `quantity: 1000000` clones into a fortune) and closes before launch, on the reserved list's machinery layer ([separation-of-powers-slate](../society/separation-of-powers-slate.md) § 7p). |
 | The `clone` verb's `--into` / quantity opts | Can an author clone a coin stack with an arbitrary quantity? |
-| **Crafting yields** | Can a `Recipe`'s `outputTemplate` be `/stuff/thing/Coin`? Recipes are data in the `recipes` collection. If yes, **a recipe is a mint.** |
+| **Crafting yields** | Can a `Recipe`'s `outputTemplate` be `/platform/thing/issued/Coin`? Recipes are data in the `recipes` collection. If yes, **a recipe is a mint.** |
 | **Content packs** | `PackApi` reconcile installs authored templates. Can a pack ship a coin-yielding recipe or a pre-stocked container? |
-| **The CMS** | It edits `domain` template rows. Can it set `/stuff/thing/Coin`'s `data.quantity`? (⚠ the currency build already has to migrate that row — see its §8.) |
+| **The CMS** | It edits `domain` template rows. Can it set `/platform/thing/issued/Coin`'s `data.quantity`? (⚠ the currency build already has to migrate that row — see its §8.) |
 | Salvage / disassembly | Does any teardown path yield fungible stacks that could be pointed at coin? |
 
 ## B. Mutating quantity
@@ -428,7 +428,7 @@ The chain, every link verified:
 |---|---|
 | `CmsLogic` go-live | `StuffApi.findAllByTemplatePath(path)` → `restoreFromTemplate(instance)` **for every live clone**. `PackLogic` does the same on a pack reconcile. |
 | `restoreFromTemplate` | runs the full `hydrate(stuff, tpl.data)` — no per-field opt-out. |
-| the Coin row | `generic-objects/content/stuff/thing/Coin.yaml` declares **`data.quantity: 1`**. |
+| the Coin row | `platform/content/thing/issued/Coin.yaml` declares **`data.quantity: 1`**. |
 | the gate | `TemplateApplier` is an **allowed caller** of the gated `Coin.setQuantity` — deliberately. ⚠⚠ Its other arm was DECORATIVE until 2026-10-01: `FromTemplate('/platform/idea/persistence/*Hydrator')` was a glob, and `lint:gates` resolved no plain `FromTemplate` at all, so one of the two arms on the method that guards money was unchecked for as long as it existed. Both now name the one row exactly and the gate resolves them. The gate's own comment: *"A `Hydrator` applies a template's … `quantity` through the two-phase `set<Field>` dispatch."* |
 
 > ⛔ **A CMS save or a pack reconcile on the Coin row re-hydrates every
@@ -705,13 +705,13 @@ imagine.
 
 # Open questions
 
-1. **Should `/stuff/thing/Coin` be uncloneable except through `issueCash`?** It
+1. **Should `/platform/thing/issued/Coin` be uncloneable except through `issueCash`?** It
    would close most of § A at one stroke. ⚠ Cost: content authors lose a
    legitimate "put some coins in this chest" move — which probably *should*
    route through a seeded float anyway.
 2. **Is there a "value-bearing" marker worth having?** A mixin or template
    flag that says *this object represents conserved value*, which the gates
-   and the property test key on — rather than hardcoding `/stuff/thing/Coin`.
+   and the property test key on — rather than hardcoding `/platform/thing/issued/Coin`.
    ⭐ It generalizes to scrip, to bearer credentials, and to anything else
    that later carries value. ⚠ Risks being a new taxonomy; check it
    against the fixed Module Categories before adopting.

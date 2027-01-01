@@ -2,7 +2,6 @@
 
 import '../../../../../../../test-bootstrap';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CommandApi, type CommandContributions } from '../../../../../../api/command';
 import { CommandLineApi } from '../../../../../../api/command-line';
@@ -19,12 +18,11 @@ import Location from '../../../../../../lib/place/Location';
 import { Body } from '../../../../../../lib/slot/__tests__/carrying-fixture';
 import { ContainmentApi } from '../../../../../../api/containment';
 import type { Containable } from '../../../../../../lib/spatial/Containable';
-
-const CMD = fileURLToPath(new URL('../../../../../../../../../content/platform/content/platform/cmd/', import.meta.url));
+import { documentFile } from '../../../../../../../../scripts/pack-roots';
 
 /** The model a line makes, its objects by the words that name them. */
 function bound(view: string, line: string): Record<string, unknown> {
-  const def = CommandDefinition.fromYaml(readFileSync(`${CMD}${view}.yaml`, 'utf-8'), view);
+  const def = CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/${view}`), 'utf-8'), view);
   const built = CommandApi.assemble(CommandLineApi.parsePipeline(line).commands[0]!, def, {
     commandGiver: {} as never,
     location: {} as never,
@@ -81,7 +79,7 @@ describe('the lines a clock takes', () => {
 describe('what `with` names must keep what is asked of it', () => {
   /** What the slot answers of `it`, for a line that names it. */
   async function refusal(verb: 'timer' | 'alarm' | 'stopwatch', it: Stuff): Promise<string | undefined> {
-    const def = CommandDefinition.fromYaml(readFileSync(`${CMD}device/clock/${verb}.yaml`, 'utf-8'), `device/clock/${verb}`);
+    const def = CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/device/clock/${verb}`), 'utf-8'), `device/clock/${verb}`);
     await CommandApi.resolveValidators(def);
     // They stand in one room with it: what it can do is the only question.
     const here = makeStuff(() => new Location());

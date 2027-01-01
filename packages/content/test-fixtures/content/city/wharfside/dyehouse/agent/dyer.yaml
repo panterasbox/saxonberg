@@ -1,0 +1,34 @@
+# Ilva Marrow — at the vats, and the keeper of the woad.
+#
+# ⭐ She feeds the vat bran and lime on a schedule she has not needed to
+# write down in eleven years, which is the whole of what this trade's
+# competence is: not a brighter color, but the same color twice and a
+# vat that is still alive next spring.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  name: Ilva Marrow
+  keywords: [dyer, ilva, marrow, hands, blue, wrist, will, come, clean]
+  pronouns: she
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: ["ilva", "marrow"]
+  shortDescription: "dyer whose hands are blue to the wrist and will not come clean"
+  longDescription: |
+    Blue to the wrist, permanently, and she has stopped apologizing for it. She can tell you what is wrong with a vat by leaning over it, and she will not tell you how.
+  dispositions:
+    - { disposition: diligence, valence: 75 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # ⚠ `lint:dossiers` (identity-ledgers): a Cast row is a named person.
+  # She holds the dyehouse's wage seat (`dyer`), so `hand` — the shipped
+  # archetype for floor labor — as the mill's spinner and weaver are.
+  #
+  # ⭐ Proficient: eleven years of the same color twice, which is the
+  # whole of what dyeing's competence buys (fastness and repeatability).
+  archetype: hand
+  competence:
+    - { discipline: dyeing, asserting: proficient }

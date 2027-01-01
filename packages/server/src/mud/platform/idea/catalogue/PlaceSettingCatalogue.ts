@@ -1,7 +1,7 @@
 /**
  * PlaceSettingCatalogue — the singleton that serves the `place-setting`
  * documents (the patterns a surface is laid to: `plain`, `bar`, `hold`; any
- * pack's `content/place-settings/`), reached as
+ * pack's `*.place-setting.yaml`), reached as
  * `CraftingApi.placeSettings()`. What one IS: `lib/craft/PlaceSetting.ts`.
  *
  * Loaded on use: by the word a person says or a house rule names, or all of
@@ -20,7 +20,7 @@ import { MixinApi } from '../../../api/mixin';
 const KEYS: readonly string[] = ['order', 'occasion', 'perPlace', 'shared'];
 const PIECE_KEYS: readonly string[] = ['piece', 'kinds', 'where'];
 /** What a table is laid to where its place does not say. */
-const PLAIN = '/base-library/place-settings/plain';
+const PLAIN = '/goods/tableware/place-settings/plain';
 
 export type SettingAnswer =
   | { ok: true; setting: PlaceSetting }

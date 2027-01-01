@@ -1,0 +1,28 @@
+# Smoked fish: an hour in salt and an hour in warm smoke. ⭐ It is how a boat's whole
+# catch gets sold by people who could only have eaten a tenth of it. It will not keep as a
+# ham does: there is less salt in it, and more fish.
+name: Smoked Fish
+keywords: [smoked-fish, "smoked fish", kipper]
+inputSlots:
+- slot: fish
+  category: fish
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.02
+toolCapabilities: []
+outputTemplate: /goods/cuisine/thing/food/smoked-fish
+outputApplication: tangible
+requiresHeatK: 345
+maxHeatK: 400
+holdS: 3600
+imparts:
+- { type: /nature/aromas/works/smoke/wood-smoke, amount: 35 }
+cure:
+  moisture: 0.7
+  solute: 0.2
+difficulty: standard
+discipline: cooking

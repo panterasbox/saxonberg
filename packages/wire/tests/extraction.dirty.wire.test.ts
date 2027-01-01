@@ -62,10 +62,9 @@ declareFile({
     'trade-smelting',
     'trade-cooking',
     'ground',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

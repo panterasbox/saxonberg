@@ -1,0 +1,36 @@
+# ⭐ The TPA BOOTH kind (fast-travel-slate § The TPA console, item 3 and
+# item 5; eternal-city D4 – D7). ABSTRACT. A booth is an optional
+# ENCLOSURE a place puts around its console — the console in it is the
+# same console (`kind/console`), which names the booth it stands in (`booth:`).
+# The street lists its booth (`props:`), as it lists a lamppost.
+#
+# One at a time, and an arrival who stays is chimed at and then shown out
+# (`arrivalWaitS`, `showOutWaitS` — game seconds, G2): the booth's house
+# rule, and `TpaBooth`'s code, on the kernel's one-person enclosure
+# (`/platform/thing/Booth`, sanitation D12 — a stall is the same, latched).
+# Its folding door is its seal, shut: ribbed glass that hides who is
+# inside. It does not lock.
+abstract: true
+class: /system/tpa/thing/TpaBooth
+data:
+  shortDescription: TPA booth
+  keywords: [booth, tpa]
+  longDescription: |
+    A small booth of brass and green enamel, no wider than a wardrobe, its folding door glazed with ribbed glass that shows light and nothing else. The Teleport Authority's mark, a stylized gate inside a ring, is cast over the door.
+  _materialPath: /nature/idea/material/alloy/brass
+  # A cupboard's worth of air: one person and the console.
+  interiorVolume: 2
+  # The booth's own light, so a look inside reads at night (a shut vessel
+  # keeps the street's light out).
+  adornments:
+    - { template: /system/tpa/thing/booth-tube, slot: light:tube }
+  # What the street reads (alpha-places W9 — the street's words are the
+  # row's, never the rider's): stepping in, stepping out by the door,
+  # stepping out after a ride, and being shown out.
+  doorWords:
+    in:
+      messageOut: "{{ mover }} steps into the <thing>TPA booth</thing>."
+    out:
+      messageIn: "{{ mover }} emerges from the <thing>TPA booth</thing>."
+  arrivedWords: "The console in the <thing>TPA booth</thing> chimes, and {{ mover }} steps out."
+  shownOutWords: "The console in the <thing>TPA booth</thing> chimes twice, and {{ mover }} steps out."

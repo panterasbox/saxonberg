@@ -678,7 +678,7 @@ positions:
       - { brain: /lib/behavior/stokes, trigger: candidate }          # while: shift (default)
       - { brain: /lib/behavior/cellars, trigger: candidate, as: cold-store, while: held }
     kit:                          # costume entries
-      - /stuff/thing/clothes/field-jacket
+      - /trade/tailoring/thing/field-jacket
     coveredBy: proprietor         # optional
 ```
 

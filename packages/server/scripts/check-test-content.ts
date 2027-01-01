@@ -51,7 +51,7 @@ const SCAN_ROOTS = [
 /**
  * Tests that live WITH their content are not kernel tests — a kernel
  * venue's `mud/world/**` tests, and every content pack's tree, a
- * capability pack's `src/**\/__tests__/` included: a pack test that
+ * capability pack's `source/**\/__tests__/` included: a pack test that
  * names `/world/…` is a content test beside its content, exactly where
  * such a test belongs.
  */

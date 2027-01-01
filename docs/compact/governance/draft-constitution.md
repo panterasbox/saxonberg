@@ -2,7 +2,7 @@
 
 > ⭐⭐ **2026-12-06 — every article is final, and the text is RENUMBERED.** The
 > constitution lives in the law pack
-> ([`constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)),
+> ([`constitution.yaml`](../../../packages/content/compact-law/documents/law/constitution.law.yaml)),
 > nine articles. This file is now the **drafting record**: each article's
 > note below explains its words, under the **OLD** numbers. The mapping:
 >
@@ -17,7 +17,7 @@
 >
 > So "IV.7" in a note below is the purse, now III.7; "VII.5" is now VI.5.
 
-> **Status: DRAFT — not ratified.** ⭐ **Articles move into the law one at a time** — the Preamble and Article I are in [`compact-law`](../../../packages/content/compact-law/content/law/constitution.yaml) (2026-12-05); the rest are still drafted here. A formal consolidation of the design in
+> **Status: DRAFT — not ratified.** ⭐ **Articles move into the law one at a time** — the Preamble and Article I are in [`compact-law`](../../../packages/content/compact-law/documents/law/constitution.law.yaml) (2026-12-05); the rest are still drafted here. A formal consolidation of the design in
 > [cooperative-slate.md](../../slates/society/cooperative-slate.md) into normative articles. The
 > slate carries the *rationale*; this document carries the *provisions*. Five
 > genuinely-undecided points are marked **[OPEN]** with a recommended
@@ -105,7 +105,7 @@
 > impossible).
 >
 > It is in the law pack:
-> [`packages/content/compact-law/content/law/constitution.yaml`](../../../packages/content/compact-law/content/law/constitution.yaml)
+> [`packages/content/compact-law/documents/law/constitution.law.yaml`](../../../packages/content/compact-law/documents/law/constitution.law.yaml)
 > (unreviewed). Articles move there one at a time, each in final language
 > after a word-by-word pass.
 

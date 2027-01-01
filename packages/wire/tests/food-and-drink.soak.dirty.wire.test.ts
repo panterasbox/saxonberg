@@ -69,9 +69,7 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
     'cultures',
     'arcana',
     'water',
@@ -120,7 +118,7 @@ const GOVERNOR = 'central-bank-governor';
 const PEN = '/world/testbed/place/pigpen';
 
 const COOK_POT = '/trade/cooking/thing/cook-pot';
-const PAIL = '/stuff/thing/vessel/pail';
+const PAIL = '/trade/coopering/thing/pail';
 const CROCK = '/trade/cooking/thing/pickling-crock';
 const JAR = '/trade/distilling/thing/infusing-jar';
 const BARM = '/trade/brewing/thing/jar-of-barm';
@@ -136,7 +134,7 @@ const SALTED_CABBAGE = '/trade/cooking/idea/material/salted-cabbage';
 const WORT = '/trade/brewing/idea/material/wort';
 const STEEPING = '/trade/distilling/idea/material/spirit/infusing-bitters';
 const BITTERS = '/trade/distilling/idea/material/spirit/bitters';
-const POTTING_SOIL = '/stuff/idea/material/bulk/potting-soil';
+const POTTING_SOIL = '/nature/idea/material/bulk/potting-soil';
 
 /** The lines of the par sheet that are the kitchen's (the rest are the bar's own). */
 const KITCHEN_LINES = new Set(['flour', 'levain', 'salt', 'olive-oil', 'cheese', 'tomato', 'basil', 'garlic', 'oregano']);

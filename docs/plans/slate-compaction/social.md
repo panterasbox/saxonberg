@@ -49,7 +49,7 @@ confirmed; nothing in the inherited findings was overturned.
 - **Overlap for the cluster pass:** identification's instrument seam
   (`analyze X with Y`) ↔ the instrumentation slate — the platform already
   ships `analyze chemistry` / `measure acidity` / `measure density` as
-  READOUTS (`content/platform/content/platform/cmd/perception/analyze.yaml`,
+  READOUTS (`content/platform/documents/cmd/perception/analyze.command-view.yaml`,
   `measure.yaml`) that write nothing to the `IDENTIFICATION` realm. The
   identification slate's design is *the write*; the instrument shape is the
   instrumentation slate's. Kept in both, noted under Uncertain.
@@ -266,7 +266,7 @@ partial identification and the pedagogical instrument seam… are a
 separate later build"*), `lib/belief/BeliefStore.ts` (`knownAttributes`,
 explicit *"no `identificationLevel` scalar"* comment),
 `platform/idea/api/MagicLogic.ts` (`knownAttributes` writer),
-`content/platform/content/platform/cmd/perception/analyze.yaml`
+`content/platform/documents/cmd/perception/analyze.command-view.yaml`
 (`analyze chemistry`/`electrical`/`response`/`weapon`/… as pure
 readouts). Grep confirmed **no** `IllusionOverlay`, `commonKnowledge`,
 or `describeSalientFeatures`-equivalent anywhere in the tree.

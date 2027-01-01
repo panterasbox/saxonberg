@@ -47,7 +47,7 @@ describe("the Money Act 2.1 — money is conserved", () => {
   lawTest(LawClause.MoneyConserved, "a sale moves the price from buyer to seller and makes no money", async (play) => {
     const zm = BankingApi.compactCurrency();
     const buyer = makeStuffAtPath(() => new Patron(), "/platform/agent/Avatar/buyer");
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(card, buyer as never);
     const buyerAcct = await asOwner(buyer, () => BankingApi.openAccount("/test/bank-a", "goodkin", zm));
     await BankingApi.mint(buyerAcct, Money.of(500, zm));

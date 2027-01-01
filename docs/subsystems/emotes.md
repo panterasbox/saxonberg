@@ -179,7 +179,7 @@ and the verb-conjugation helpers `s` / `es` / `ies` swap `""` /
 `"s"` and `"y"` / `"ies"`. A wave grammar looks like this:
 
 ```yaml
-# content/emotes/body/wave.yaml — the verb is the file name
+# documents/emotes/body/wave.emote.yaml — the verb is the file name
 emoji: "👋"
 tags: [greeting]
 grammar:
@@ -428,7 +428,7 @@ Emote frames stamp `topic = 'act.emote'`, a single
 leaf for both catalog and free-form emotes; payload distinguishes
 (`{ verb, emoji, tags }` for catalog, `{ freeForm: true, text }` for
 free-form). The leaf is authored as a `topic` document at the platform
-pack's `content/topics/act/act.emote.yaml` (an excerpt):
+pack's `documents/topics/act/act.emote.topic.yaml` (an excerpt):
 
 ```yaml
 family: "act"
@@ -467,7 +467,7 @@ cannot go is held whole), the receiver's at reception. The same `scope: 'online'
 ## Starter roster — the `expression` pack
 
 The starter catalog (34 entries) is the **`expression` content pack**
-(`packages/content/expression/content/emotes/<verb>.yaml`, one file per
+(`packages/content/expression/documents/emotes/<verb>.emote.yaml`, one file per
 verb; the basename IS the key — a file whose `verb:` disagrees fails the
 pack at `read`), installed at `/expression/emotes/<verb>` by
 `PackApi.install` and reconciled **three-way** thereafter: an author's

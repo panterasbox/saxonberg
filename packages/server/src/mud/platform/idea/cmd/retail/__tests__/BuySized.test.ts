@@ -8,7 +8,6 @@
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
 import { parse as parseYaml } from "yaml";
 import BuyController from "../BuyController";
 import StockBase, { type StockLine } from "../../../../../lib/retail/Stock";
@@ -39,6 +38,7 @@ import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__t
 import { installBankingHarness, teardownBankingHarness } from "../../../../../lib/banking/__tests__/banking-test-harness";
 import { forgetFabrics } from "../../../../../lib/material/__tests__/fabrics";
 import { PEOPLES, piece, socks, standPeoples, type People, type Piece } from "../../../../../lib/slot/__tests__/sized-people";
+import { documentFile } from "../../../../../../../scripts/pack-roots";
 
 class Stock extends StockBase {}
 class Shopper extends Character {
@@ -117,7 +117,7 @@ async function buy(who: Shopper, stock: Stock, thing: string, opts: { count?: st
     );
   } catch (err) {
     if (!(err instanceof Refusal)) throw err;
-    const row = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/retail/${err.reason}.yaml`, import.meta.url));
+    const row = documentFile(`/platform/reasons/retail/${err.reason}`);
     return makeStuff(() => new ReasonCatalogue())
       .parse(parseYaml(readFileSync(row, "utf8")) as Record<string, unknown>, `/platform/reasons/retail/${err.reason}`)
       .say(err.facts)

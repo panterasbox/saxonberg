@@ -1,0 +1,20 @@
+# Aromatic bitters — a spirit input. The category tag(s) are what a recipe
+# input slot matches (bitters); the brand is the ROW's
+# (`brand`), never the material's. Distilling's, by the generic drain
+# rule: the trade whose PROCESS makes it ships it.
+extends: /trade/distilling/idea/material/kind/liqueur
+data:
+  name: aromatic bitters
+  keywords: [aromatic, bitters]
+  appearance: a dark, intensely aromatic tincture
+  density: 941
+  # One serving, kg (the unit of its dose): a dash, 2 ml at 941 kg/m³.
+  servingKg: 0.001882
+  thermalConductivity: 0.367
+  specificHeat: 3540
+  toxicity:
+    - { type: alcohol, amount: 0.7 }
+  heatOfCombustion: 24
+  tags: [liquid, beverage, drinkable, alcoholic, spirit, bitters, tincture]
+  nutrientAmounts: { water: 620000, sugar: 4000 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }

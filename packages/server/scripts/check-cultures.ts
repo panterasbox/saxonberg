@@ -55,11 +55,11 @@
  * Usage: `pnpm lint:cultures` (the shipped tree) · `tsx scripts/check-cultures.ts --fixture <content dir>`.
  */
 
-import { existsSync, readFileSync } from "fs";
-import { join, relative } from "path";
+import { readFileSync } from "fs";
+import { relative } from "path";
 import { pathToFileURL } from "url";
 import YAML from "yaml";
-import { CONTENT, SERVER_SRC, kindDocumentFiles, packManifests, packSources, templateRows } from "./pack-roots";
+import { CONTENT, SERVER_SRC, packSources, shippedDocuments, templateRows } from "./pack-roots";
 import { Culture } from "../src/mud/lib/culture/Culture";
 import { Language } from "../src/mud/lib/culture/Language";
 import { Script } from "../src/mud/lib/culture/Script";
@@ -124,12 +124,7 @@ export function vocabulary(contentDir: string = CONTENT): Vocabulary {
   const testOnly = new Set(packSources(contentDir).filter((p) => p.testOnly).map((p) => p.id));
   const materials = new Set<string>();
   const biomes = new Set<string>(EXTRA_BIOMES);
-  const foods = new Set<string>();
-  for (const m of packManifests(contentDir)) {
-    const content = join(m.dir, "content");
-    if (!existsSync(content)) continue;
-    for (const f of kindDocumentFiles(content, contentDir)) if (f.dir === "recipes") foods.add(`${m.root}/${f.rel}`);
-  }
+  const foods = new Set<string>(shippedDocuments("recipe", contentDir).map((d) => d.path));
   for (const row of templateRows(SERVER_SRC, contentDir).values()) {
     const m = row.path.indexOf("/idea/material/");
     if (m >= 0) {
@@ -154,25 +149,16 @@ interface Doc {
   data: Record<string, unknown>;
 }
 
-const KIND_OF_DIR: Record<string, Doc["kind"]> = {
-  cultures: "culture",
-  languages: "language",
-  scripts: "script",
-  "name-banks": "name-bank",
-};
+const CULTURE_KINDS: readonly Doc["kind"][] = ["culture", "language", "script", "name-bank"];
 
 /** Every culture, language, script and name bank the packs under `contentDir` ship. */
 function shippedDocs(contentDir: string): Doc[] {
   const out: Doc[] = [];
-  for (const m of packManifests(contentDir)) {
-    const content = join(m.dir, "content");
-    if (!existsSync(content)) continue;
-    for (const f of kindDocumentFiles(content, contentDir)) {
-      const kind = KIND_OF_DIR[f.dir];
-      if (!kind || !f.file.endsWith(".yaml")) continue;
-      const raw = YAML.parse(readFileSync(f.file, "utf8")) as unknown;
+  for (const kind of CULTURE_KINDS) {
+    for (const d of shippedDocuments(kind, contentDir)) {
+      const raw = YAML.parse(readFileSync(d.file, "utf8")) as unknown;
       const data = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-      out.push({ kind, path: `${m.root}/${f.rel}`, where: relative(contentDir, f.file), data });
+      out.push({ kind, path: d.path, where: relative(contentDir, d.file), data });
     }
   }
   return out;

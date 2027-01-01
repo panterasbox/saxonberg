@@ -81,24 +81,24 @@ export function bearerOf<T extends Creature>(
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.701754 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.701754 }],
     },
     {
       key: 'body.arm.left',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.263158 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.263158 }],
     },
     {
       key: 'body.arm.left.hand',
       parent: 'body.arm.left',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.017544 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.017544 }],
       // A hand (size and carrying D9): the part serves manipulation.
       serves: ['manipulation'],
     },
     {
       key: 'body.arm.right.hand',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.017544 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.017544 }],
       serves: ['manipulation'],
     },
   ]);
@@ -108,11 +108,11 @@ export function bearerOf<T extends Creature>(
     // The second hand (size and carrying W7): a carried thing is HELD now.
     { name: 'hand:right', accepts: 'WieldableMixin', bodyPart: 'body.arm.right.hand' },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-bearer-${n}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-bearer-${n}`);
 
   const species = makeStuff(kind);
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/bearer-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/bearer-${n}`);
 
   const creature = makeStuff(factory);
   creature.setSpecies(species);

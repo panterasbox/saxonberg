@@ -139,7 +139,7 @@ describe('the page model (1, 4)', () => {
       tags: ['material', 'wood'],
       related: ['pine'],
       spoilerLevel: 1,
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     const stored = db.all(Collections.Wiki)[0]!;
     expect(stored.slug).toBe('oak');
@@ -151,14 +151,14 @@ describe('the page model (1, 4)', () => {
     expect(stored.spoilerLevel).toBe(1);
     expect(stored.subject).toEqual({
       kind: 'template',
-      ref: '/stuff/idea/material/oak',
+      ref: '/nature/idea/material/oak',
     });
     expect(page.getRev()).toBe(1);
   });
 
   it('a subject-bound and a free-standing page differ ONLY in subject', async () => {
     const bound = await create('oak', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     const free = await create('the-ordinance');
     const shape = (p: WikiPage) =>
@@ -289,33 +289,33 @@ describe('subject binding (5, 6)', () => {
 
   it('the reverse lookup is TOTAL — an answer for every subject (6)', async () => {
     await create('oak', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     expect(
-      (await registry.articleFor({ kind: 'template', ref: '/stuff/idea/material/oak' }))
+      (await registry.articleFor({ kind: 'template', ref: '/nature/idea/material/oak' }))
         ?.getSlug(),
     ).toBe('oak');
     // Undocumented is `null`, not an absence the caller has to handle
     // differently.
     expect(
-      await registry.articleFor({ kind: 'template', ref: '/stuff/idea/material/pine' }),
+      await registry.articleFor({ kind: 'template', ref: '/nature/idea/material/pine' }),
     ).toBeNull();
   });
 
   it('a deleted article does not answer the reverse lookup', async () => {
     pinAccess({ avatar: true, moderator: true });
     const page = await create('oak', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     await asActor(() => raw().deletePage(page));
     expect(
-      await registry.articleFor({ kind: 'template', ref: '/stuff/idea/material/oak' }),
+      await registry.articleFor({ kind: 'template', ref: '/nature/idea/material/oak' }),
     ).toBeNull();
   });
 });
 
 describe('⭐ the template-subject index — the chip\'s synchronous read (species G14)', () => {
-  const OAK = '/stuff/idea/material/oak';
+  const OAK = '/nature/idea/material/oak';
 
   it('warms from the store, then follows a rename and a delete with no query', async () => {
     await create('oak', { subject: { kind: 'template', ref: OAK } });
@@ -337,7 +337,7 @@ describe('⭐ the template-subject index — the chip\'s synchronous read (speci
     await create('lore-of-oaks');
     registry.templatePageRef(OAK);
     await vi.waitFor(() => expect(registry.templatePageRef(OAK)).toBe('guide:oak'));
-    expect(registry.templatePageRef('/stuff/idea/material/pine')).toBeNull();
+    expect(registry.templatePageRef('/nature/idea/material/pine')).toBeNull();
   });
 });
 
@@ -355,17 +355,17 @@ describe('⭐ no game model is touched (7)', () => {
 
   it('a page names its subject; the subject knows nothing of the page', async () => {
     const page = await create('oak', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     // The binding is one-directional by construction — the ONLY
     // storage is this field on this row, in the wiki's own collection.
-    expect(page.getSubject()).toEqual({ kind: 'template', ref: '/stuff/idea/material/oak' });
+    expect(page.getSubject()).toEqual({ kind: 'template', ref: '/nature/idea/material/oak' });
     expect(db.all(Collections.Content)).toEqual([]);
   });
 
   it('the whole page model lives in the wiki’s own collections', async () => {
     await create('oak', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     const touched = [...db.rows.keys()].filter(
       (c) => db.all(c).length > 0,

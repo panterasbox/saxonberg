@@ -23,8 +23,8 @@ beforeEach(() => {
 
 afterEach(() => StuffApi.clearAll());
 
-const LOIN = '/stuff/idea/material/tissue/muscles/loin';
-const SHANK = '/stuff/idea/material/tissue/muscles/shank';
+const LOIN = '/nature/idea/material/tissue/muscles/loin';
+const SHANK = '/nature/idea/material/tissue/muscles/shank';
 const HIDE = '/trade/ranching/thing/hide';
 
 describe('Corpse — the reducing carcass', () => {

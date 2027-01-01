@@ -30,15 +30,11 @@
  * not one of the four.
  */
 
-import { readdirSync, readFileSync, statSync, existsSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "fs";
+import { join, relative } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
-import {
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from './pack-roots';
+import { effectiveDoc, inheritanceIndex, type InheritanceIndex, CONTENT, packYaml } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -67,7 +63,6 @@ const EFFECT_KINDS = [
   "sleep",
 ];
 
-const CONTENT_DIR = fileURLToPath(new URL("../../content", import.meta.url));
 const SRC = fileURLToPath(new URL("../src", import.meta.url));
 
 /**
@@ -99,30 +94,6 @@ const PROGRESSION_LAWS = vocabulary(
   "PROGRESSION_LAWS",
 );
 const VITAL_SIGNS = vocabulary("mud/lib/vitals/Vitals.ts", "VITAL_SIGNS");
-
-function* walkYaml(dir: string): Generator<string> {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    const p = join(dir, e);
-    let st;
-    try {
-      st = statSync(p);
-    } catch {
-      continue;
-    }
-    if (st.isDirectory()) {
-      if (e === "node_modules" || e === "dist") continue;
-      yield* walkYaml(p);
-    } else if (e.endsWith(".yaml") || e.endsWith(".yml")) {
-      yield p;
-    }
-  }
-}
 
 /** Every finding in one authored condition row. Pure — exported for the test. */
 export function findingsIn(
@@ -271,22 +242,17 @@ export function findingsIn(
 }
 
 function main(): void {
-  if (!existsSync(CONTENT_DIR)) {
-    console.log("check-conditions: no content tree; nothing to check.");
-    return;
-  }
   const findings: string[] = [];
   let rows = 0;
-  for (const file of walkYaml(CONTENT_DIR)) {
-    let doc: { class?: string; data?: Record<string, unknown> };
-    try {
-      doc = effectiveDoc(file, YAML.parse(readFileSync(file, "utf8")) ?? {}, inheritIdx());
-    } catch {
-      continue; // a malformed row is another lint's job
-    }
+  for (const { file } of packYaml()) {
+    const doc: { class?: string; data?: Record<string, unknown> } = effectiveDoc(
+      file,
+      YAML.parse(readFileSync(file, "utf8")) ?? {},
+      inheritIdx(),
+    );
     if (doc.class !== CONDITION_CLASS) continue;
     rows++;
-    findings.push(...findingsIn(file.replace(CONTENT_DIR, "content"), doc));
+    findings.push(...findingsIn(relative(CONTENT, file), doc));
   }
 
   if (findings.length === 0) {

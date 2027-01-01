@@ -63,7 +63,7 @@ And the material row already states the thesis and the fix:
 > shipped fermentation substrate rather than in a sack: **what you do with
 > milk you have to do today.**"*
 
-⚠ Milk deliberately lives in the **commons** (`/stuff/idea/material/food/`),
+⚠ Milk deliberately lives in the **commons** (`/nature/idea/material/food/`),
 not under `/trade/ranching` — *"milk is a fact about mammals and not about
 the trade. A cow gives it whether or not anybody is ranching."*
 

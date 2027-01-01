@@ -1,9 +1,0 @@
-# What is left in the pot when the tea has been poured off it.
-class: /platform/thing/Good
-data:
-  shortDescription: clump of wet tea leaves
-  keywords: [leaves, clump, tea, "tea leaves"]
-  longDescription: |
-    Brown leaves unrolled to the size they were on the bush, in a clump that drips.
-  _materialPath: /stuff/idea/material/organic/leavings
-  mass: 0.15

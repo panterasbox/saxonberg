@@ -1,0 +1,24 @@
+# Grain whiskey — ⭐ matured grain spirit. Legally whiskey, and the Lounge's
+# par line takes it.
+#
+# ⚠⚠ It carries `whiskey` and NOT `malt-whiskey`, and that pair of
+# decisions is the whole economics of blending:
+#
+#   - `whiskey` means the bar will buy it and the sour will take it, so a
+#     grain house has a market without a malt house's costs;
+#   - the absence of `malt-whiskey` means the vatting recipe's malt slot
+#     will not accept it, so a blend genuinely requires both lines and
+#     cannot be faked from the cheap one alone.
+#
+# The sour's `minGrade: fair` is what stops that being a free lunch: a
+# thin spirit badly made is still refused.
+extends: /trade/distilling/idea/material/kind/spirit
+data:
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 500 }]
+  name: grain whiskey
+  keywords: ["grain whiskey", grain, whiskey]
+  appearance: "a pale straw whiskey, light and a little sweet"
+  tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, grain-whiskey]
+  # Oak gives a spirit its acid along with its color.
+  ph: 4.4
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

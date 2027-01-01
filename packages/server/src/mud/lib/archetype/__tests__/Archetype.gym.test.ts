@@ -23,7 +23,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import type { Container } from '../../spatial/Container';
 
 const ROW = new URL(
-  '../../../../../../content/generic-objects/content/archetypes/gym.yaml',
+  '../../../../../../content/furniture/documents/archetypes/gym.archetype.yaml',
   import.meta.url,
 );
 

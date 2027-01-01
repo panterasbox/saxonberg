@@ -18,7 +18,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-taxonomy.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'trade-fuel'],
+  packs: ['platform', 'test-fixtures', 'nature', 'trade-fuel'],
   dirtyReason: DIRTY_REASON,
 });
 

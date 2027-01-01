@@ -94,7 +94,7 @@ function demoSteel(): Metal {
   m.setName('steel');
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/alloy/steel-hz-${n}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/alloy/steel-hz-${n}`);
   return m;
 }
 
@@ -220,10 +220,10 @@ beforeEach(() => {
   });
   EventApi._setRegistryForTesting(reg);
   n++;
-  bodyplanPath = `/stuff/idea/species/BodyPlan/hazard-biped-${n}`;
+  bodyplanPath = `/nature/idea/species/BodyPlan/hazard-biped-${n}`;
   sharedSpecies = makeStuff(() => new Species());
   sharedSpecies.setBodyPlan(footedBodyPlan());
-  stampTemplatePathForTest(sharedSpecies, `/stuff/idea/species/hazard/biped-${n}`);
+  stampTemplatePathForTest(sharedSpecies, `/nature/idea/species/hazard/biped-${n}`);
 });
 afterEach(() => {
   vi.restoreAllMocks();

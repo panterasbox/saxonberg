@@ -1,0 +1,40 @@
+# Hops: the cone of the bine. Two things in the yellow dust, and they go opposite
+# ways. ⭐⭐ The smell is an oil, and leaves with the steam in half an hour; the bitter is
+# a resin, and is hardly bitter at all until it has been boiled for one. So a brewer
+# puts some in at the start and some at the end.
+extends: /goods/cuisine/idea/material/kind/kitchen-herb
+data:
+  name: hops
+  keywords: [hop, hops]
+  appearance: "papery green cones dusted with gold inside"
+  density: 150
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/hops, strength: 900 }]
+  tastes: [{ type: bitter, amount: 0.04 }]
+  # Dried on the oast to a tenth water, or used the day it is picked.
+  waterActivity: 0.95
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 0.4], [360, 1.4], [373, 3], [420, 7], [600, 14]]
+      flavor:
+        fades: [smells]
+    # The resin turns: two fifths of it in an hour at the boil, and nothing below 350 K.
+    - key: bittering
+      order: 1
+      rate: [[350, 0], [360, 0.15], [373, 0.6], [390, 2], [420, 8], [600, 20]]
+      flavor:
+        gains:
+          - { taste: bitter, amount: 4 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [smells]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
+  nutrientAmounts: { water: 750000, fiber: 80000, carb: 40000, protein: 45000, fat: 40000, vitamin-c: 500 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, tissueType: fruit }
+  tags: [food, produce, herb, hops]

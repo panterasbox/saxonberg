@@ -1,6 +1,6 @@
 /**
  * The pack `subject` kind (the floor build, D20): each
- * `content/subjects/*.yaml` names its own `path:`, and lands as ONE
+ * a `.subject.yaml` says its own `path:`, and lands as ONE
  * `subject` document there, stamped with the pack — à-la-carte surfaces
  * (channel / board / ordered / neither) as the document's `surfaces`, and
  * nothing in any other collection. A file with no `path` or with an
@@ -13,7 +13,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rmSync } from 'fs';
-import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -28,6 +27,7 @@ import {
   cleanupPacks,
   rowsOfKind,
   type Row,
+  packFile,
 } from './pack-harness';
 
 const subjects = (): Row[] => rowsOfKind('subject');
@@ -91,7 +91,7 @@ describe('the subject kind — a document at its path', () => {
     const root = writePack('p', [], { root: '/p' });
     writeSubjectFile(root, 'x', { name: 'X', channel: true });
     const [r] = await PackApi.install([root]);
-    expect(r!.failure?.error).toMatch(/missing a 'path'/);
+    expect(r!.failure?.error).toMatch(/says no path and is filed at/);
     const root2 = writePack('q', [], { root: '/q' });
     writeSubjectFile(root2, 'y', { path: '/q/y', name: 'Y', audience: { group: 'staff' }, channel: true });
     const [r2] = await PackApi.install([root2]);
@@ -117,7 +117,7 @@ describe('archive-never-reap', () => {
     const root = writePack('p', [], { root: '/p' });
     writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true, board: true });
     await PackApi.install([root]);
-    rmSync(join(root, 'content', 'subjects', 'help.yaml'));
+    rmSync(packFile(root, 'help', 'subject'));
     const r = await PackApi.sync('p', root);
     expect(r.archived).toEqual(['/subjects/help']);
     expect(r.deleted).toEqual([]);
@@ -134,7 +134,7 @@ describe('archive-never-reap', () => {
     writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true });
     await PackApi.install([root]);
     const id = at('/p/help')!._id;
-    rmSync(join(root, 'content', 'subjects', 'help.yaml'));
+    rmSync(packFile(root, 'help', 'subject'));
     await PackApi.sync('p', root);
     writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true });
     const r = await PackApi.sync('p', root);

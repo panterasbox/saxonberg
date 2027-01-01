@@ -1,9 +1,0 @@
-# Seed oats, still in the hull.
-extends: /goods/cuisine/thing/seed/kind/field-seed
-data:
-  shortDescription: sack of seed oats
-  keywords: [seed, seeds, oats, oat, sack, "seed oats", "sack of seed oats"]
-  longDescription: |
-    Oats in the hull, long and light, more husk than you would think. A horse has its eye on them.
-  growsIntoPath: /goods/cuisine/thing/plant/field-crop/oats
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa

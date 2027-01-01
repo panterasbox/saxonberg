@@ -1,0 +1,7 @@
+# Pale grist — pale malt, cracked.
+extends: /trade/milling/idea/material/food/cereal/grist
+data:
+  name: pale grist
+  keywords: [grist, pale, "pale grist"]
+  appearance: husk and meal together, the color of straw
+  tags: ["food", "grist", "pale-grist", "brewing", "feed"]

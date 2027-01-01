@@ -1,0 +1,9 @@
+# An alarm clock: a lever movement on two brass feet, with a bell over it.
+# ⚠ TEST-ONLY.
+extends: /platform/thing/timepiece/kind/lever
+class: /platform/thing/AlarmClock
+data:
+  shortDescription: alarm clock
+  keywords: ["alarm clock", alarm, clock, bell]
+  longDescription: A round brass clock on two stub feet, with a bell on top and a hammer between.
+  mass: 0.5

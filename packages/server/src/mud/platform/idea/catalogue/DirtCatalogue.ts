@@ -1,7 +1,7 @@
 /**
  * DirtCatalogue — the singleton that serves the `dirt` documents (what can
  * soil a thing: `soot`, `blood`, `sweat`, `/trade/mining/dirt/dust`, any
- * pack's `content/dirt/`), reached as `MaterialApi.dirtKinds()`. What a dirt
+ * pack's `*.dirt.yaml`), reached as `MaterialApi.dirtKinds()`. What a dirt
  * IS: `lib/cleanliness/DirtKind.ts`.
  *
  * ⭐ A dirt is named by its path everywhere and loaded on reach: a Soilable

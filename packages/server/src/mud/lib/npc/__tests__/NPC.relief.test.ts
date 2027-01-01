@@ -34,7 +34,7 @@ describe('a person on stage answers needing to go', () => {
 
   function person(makesWaste = true): { p: NPC; lines: string[] } {
     const s = makeStuff(() => new Animal());
-    stampTemplatePathForTest(s, `/stuff/idea/species/test/npc-relief-${seq++}`);
+    stampTemplatePathForTest(s, `/nature/idea/species/test/npc-relief-${seq++}`);
     const p = makeStuffAtPath(() => new NPC(), `/test/npc-relief/agent/hand-${seq++}`) as NPC;
     if (makesWaste) p.setSpecies(s);
     p.setMass(Quantity.of(70, 'kg'));

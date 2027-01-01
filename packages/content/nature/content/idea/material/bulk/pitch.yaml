@@ -1,0 +1,34 @@
+# Pitch — tar boiled down. ⭐ The end of the shortest supply chain in the
+# game: wood → retort → tar → boil → pitch, four steps and three of them
+# are acts somebody does.
+#
+# What it is FOR is caulking: a boat, a barrel, a roof. Nothing consumes
+# it yet, which is said plainly rather than hidden — the demand is the
+# cooperage and shipbuilding builds', and this is the supply waiting for
+# it.
+class: /platform/idea/material/Finish
+data:
+  smells: [{ aroma: /nature/aromas/works/tar/pitch, strength: 300 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/oil-smoke, strength: 1500 }]
+  name: pitch
+  keywords: [pitch]
+  # ⚠ Not "brittle": `lint:descriptors` reserves that word for the
+  # spellbook descriptor bank, and a collision is a parser ambiguity bug
+  # (`look at brittle` with two answers) as well as a material claim in
+  # disguise. The gate fires in this direction too — a NEW material
+  # colliding with a shipped descriptor — which is the one nobody checks.
+  appearance: a hard black mass with a tarry shine that snaps rather than bends
+  density: 1150
+  specificHeat: 1700
+  thermalConductivity: 0.17
+  # ⚠ A melting point and not a boiling one: pitch is a solid you warm
+  # until it runs, which is how it is applied.
+  meltingPoint: 320
+  boilingPoint: 600
+  heatOfCombustion: 38
+  autoignitionTemperature: 700
+  tags: [bulk, organic, flammable, tar, once-living, waterproofing]
+  # ⭐ A coat (cordage D13′): dipped hot, it sets on the face as it cools, and
+  # keeps the water out of what it coats — a tarred rope does not rot.
+  laysCoat: true
+  coatWord: tarred

@@ -46,7 +46,7 @@ function material(name: string, fill: (m: Material) => void = () => undefined, m
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     fill(m);
     return m;
-  }, `/stuff/idea/material/_leak/${name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_leak/${name}-${seq}`) as unknown as Material;
 }
 
 let water: Material;

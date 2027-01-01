@@ -1,0 +1,14 @@
+# Rice flour: white, fine and dry as chalk. It thickens a sauce, dusts a board
+# and makes a noodle. It has no gluten, so it does not make a loaf.
+extends: /nature/idea/material/kind/flour
+data:
+  name: rice flour
+  keywords: [flour, rice, "rice flour"]
+  appearance: "white and very fine, squeaking when it is rubbed"
+  density: 600
+  waterAbsorptionCapacity: 80
+  smells: [{ aroma: /nature/aromas/food/grain/flour, strength: 6 }]
+  tastes: [{ type: sweet, amount: 4 }]
+  nutrientAmounts: { water: 120000, carb: 719000, protein: 72000, fiber: 46000, fat: 28000, sugar: 7000 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, tissueType: seed }
+  tags: [food, flour, rice-flour, baking, granular]

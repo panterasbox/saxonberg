@@ -1,0 +1,13 @@
+# The common bean, dried. Eaten hard it is unpleasant and worse than
+# unpleasant afterward; boiled long it is mealy, brown and filling, and a
+# quarter of it is protein.
+extends: /goods/cuisine/idea/material/kind/pulse
+data:
+  name: beans
+  keywords: [bean, beans, "kidney beans", "dried beans"]
+  appearance: "dark red kidney-shaped beans, glossy and hard as buttons"
+  density: 800
+  tastes: [{ type: sweet, amount: 6 }, { type: bitter, amount: 0.04 }]
+  nutrientAmounts: { water: 118000, carb: 329000, protein: 236000, fiber: 249000, sugar: 22000, fat: 8000, vitamin-c: 45 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris, tissueType: seed }
+  tags: [food, pulse, bean, beans]

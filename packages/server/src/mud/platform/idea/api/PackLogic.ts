@@ -12,7 +12,7 @@ import {
 import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
-import { basename, dirname, join, relative, resolve } from 'path';
+import { basename, dirname, join, relative, resolve, sep } from 'path';
 import YAML from 'yaml';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
@@ -34,7 +34,8 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { SoulApi } from '../../../api/soul';
 import { CommandApi } from '../../../api/command';
-import { NON_TEMPLATE_DIRS, TemplatePaths } from '../../../lib/paths';
+import { TemplatePaths } from '../../../lib/paths';
+import { InstallerKinds, PackLayout, PackTrees, type PackPlace, type PackTree } from '../../../lib/pack/PackLayout';
 import { Emote } from '../../../lib/social/Emote';
 import { Recipe } from '../../../lib/craft/Recipe';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
@@ -99,10 +100,10 @@ interface ResolvedPack {
   manifest: PackManifest;
   /** Absolute pack root (the dir holding `pack.yaml`). */
   root: string;
-  /** Absolute `content/` root (the namespace-mirror). */
-  contentRoot: string;
+  /** Which file is what, and at which address: the pack's layout on its own ground. */
+  layout: PackLayout;
   /**
-   * Absolute `src/` root when the pack ships classes (the capability
+   * Absolute `source/` dir when the pack ships classes (the capability
    * rung — `null` for a data pack). Its files back `<root>/<rel>` and
    * `<claim>/<rel>` for every namespace the pack holds.
    */
@@ -128,14 +129,13 @@ interface DomainFile {
 }
 
 /**
- * A parsed document-kind content file (one `documents` row). The same
- * shape for every declared kind: a yaml file's object is `data`; an
- * `.msh` file is `data: { source }` verbatim.
+ * A parsed document file (one `documents` row). The same shape for every
+ * declared kind: the file's object is `data`.
  */
 interface DocumentFile {
-  /** Record key: `/<contentDir>/<rel-no-ext>` (`/emotes/grin`, `/msh/daiquiri`). */
+  /** Record key (`rowKeyOf`): the address less the pack's root, for most kinds. */
   key: string;
-  /** The row path: the pack `root` + key (command-view: the view key's doc path). */
+  /** The address the document is stored at. */
   path: string;
   data: Record<string, unknown>;
   /** Pack-relative file path, for diagnostics. */
@@ -144,20 +144,8 @@ interface DocumentFile {
 
 
 /**
- * Is this path (as `content/`-relative segments) a command VIEW? A file
- * under a `cmd` dir is — unless that `cmd` sits directly under `idea`,
- * which is the controller-template mirror (`<root>/idea/cmd/<Name>Controller`,
- * a template row, not a view).
- */
-function isInTreePath(parts: readonly string[], dirName: string): boolean {
-  const dirs = parts.slice(0, -1);
-  const at = dirs.lastIndexOf(dirName);
-  return at >= 0 && dirs[at - 1] !== 'idea';
-}
-
-/**
  * ⭐ The kinds the installer reads by — every SHIPPED declaration: the
- * bootstrap `kind`, every discoverable pack's `content/kinds/`, the packs a
+ * bootstrap `kind`, every discoverable pack's `*.kind.yaml`, the packs a
  * run names from outside the shipped tree, and any kind declared at runtime
  * (the resident kind catalogue). Kinds are free text; this is read, never
  * listed. First declaration of a leaf wins here — a second claimant fails
@@ -167,38 +155,44 @@ function activeDocumentKinds(): DocumentKind[] {
   return declaredKinds().kinds;
 }
 
-/** The declarations and the dir names they reserve, read once per installer run. */
+/** Every `<name>.kind.yaml` a pack ships, by name alone: what a document's name may say is not known until these are read. */
+function* kindFilesOf(pack: ResolvedPack): Generator<{ name: string; file: string }> {
+  for (const tree of [PackTrees.documents, PackTrees.elsewhere]) {
+    const dir = join(pack.root, tree);
+    if (!existsSync(dir)) continue;
+    for (const file of filesUnder(dir)) {
+      const name = /^(.+)\.kind\.yaml$/.exec(basename(file))?.[1];
+      if (name !== undefined) yield { name, file };
+    }
+  }
+}
+
+/** The declarations, read once per installer run. */
 function declaredKinds(): DeclaredKinds {
   if (declaredKindsCache) return declaredKindsCache;
   const byName = new Map<string, DocumentKind>([[DocumentKind.BOOTSTRAP_NAME, DocumentKind.BOOTSTRAP]]);
-  const fromPack = (pack: ResolvedPack): void => {
-    const dir = join(pack.contentRoot, 'kinds');
-    if (!existsSync(dir)) return;
-    for (const file of walkFiles(dir, 'yaml')) {
-      const name = basename(file).replace(/\.yaml$/, '');
+  const declarers = new Map<string, string>();
+  const broken = new Map<string, string>();
+  for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) {
+    for (const { name, file } of kindFilesOf(pack)) {
       if (byName.has(name)) continue;
       try {
         byName.set(name, new DocumentKind(name, readYamlObject(pack, file, 'kind declaration')));
-        kindDeclarers.set(name, pack.manifest.id);
+        declarers.set(name, pack.manifest.id);
       } catch (err) {
-        throw new PackStepError('read', `pack '${pack.manifest.id}': ${(err as Error).message}`);
+        // @quiet not silent: told when its pack is read, which fails for it (`readContent`). Every other pack installs.
+        broken.set(pack.manifest.id, `PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
       }
     }
-  };
-  for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) fromPack(pack);
+  }
   const resident = StuffApi.findByTemplatePath<DocumentKindCatalogue>(KIND_CATALOGUE);
   for (const k of resident?.declared() ?? []) if (!byName.has(k.getName())) byName.set(k.getName(), k);
-  const kinds = [...byName.values()].filter((k) => k.shipped() !== null);
-  const nonTemplate = new Set(NON_TEMPLATE_DIRS);
-  const shipped = new Set<string>();
-  for (const k of kinds) {
-    const decl = k.shipped();
-    // An in-tree kind's dir (`cmd`) at the top of a tree is views too.
-    const dir = decl?.dir ?? decl?.inTree;
-    if (dir) nonTemplate.add(dir);
-    if (decl?.dir) shipped.add(decl.dir);
-  }
-  declaredKindsCache = { kinds, nonTemplate, shipped };
+  declaredKindsCache = {
+    kinds: [...byName.values()].filter((k) => k.shipped() !== null),
+    names: new Set([...InstallerKinds, ...byName.keys()]),
+    declarers,
+    broken,
+  };
   return declaredKindsCache;
 }
 
@@ -208,11 +202,8 @@ function declaredKinds(): DeclaredKinds {
  */
 function declaredKindNamed(name: string): DocumentKind | null {
   for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) {
-    const dir = join(pack.contentRoot, 'kinds');
-    if (!existsSync(dir)) continue;
-    for (const file of walkFiles(dir, 'yaml')) {
-      if (basename(file).replace(/\.yaml$/, '') !== name) continue;
-      return new DocumentKind(name, readYamlObject(pack, file, 'kind declaration'));
+    for (const found of kindFilesOf(pack)) {
+      if (found.name === name) return new DocumentKind(name, readYamlObject(pack, found.file, 'kind declaration'));
     }
   }
   const resident = StuffApi.findByTemplatePath<DocumentKindCatalogue>(KIND_CATALOGUE);
@@ -222,117 +213,50 @@ function declaredKindNamed(name: string): DocumentKind | null {
 /** Where the kind declarations are served. */
 const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
-/** ⭐ The shipped declarations and both dir sets they make: an install asks the sets per record key (P36). */
+/** The declarations an installer run reads by. */
 interface DeclaredKinds {
+  /** Every kind a pack ships files of. */
   kinds: DocumentKind[];
-  nonTemplate: ReadonlySet<string>;
-  shipped: ReadonlySet<string>;
+  /** Every word a document's name may say: each declared kind, shipped or not, and the installer's own. */
+  names: ReadonlySet<string>;
+  /** Which pack declared each shipped kind. */
+  declarers: ReadonlyMap<string, string>;
+  /** The packs whose own kind declaration does not read, and what is wrong. */
+  broken: ReadonlyMap<string, string>;
 }
 
 /** Read once per installer run (`beginKindRun`). */
 let declaredKindsCache: DeclaredKinds | null = null;
-
-/** Which pack declared each shipped kind (filled beside `declaredKindsCache`). */
-const kindDeclarers = new Map<string, string>();
 
 /** Packs a run names from outside the shipped tree, whose `kinds/` also count. */
 let extraKindPacks: ResolvedPack[] = [];
 
 /** Start an installer run: re-read the declarations (with `packs`' own). */
 function beginKindRun(packs: readonly ResolvedPack[] = []): void {
-  kindDeclarers.clear();
   extraKindPacks = [...packs];
   declaredKindsCache = null;
 }
 
-/** The dir names in-tree kinds ship under (`cmd`, `ops`, `offices`), from the active declarations. */
-function inTreeDirNames(): ReadonlySet<string> {
-  const out = new Set<string>();
-  for (const k of activeDocumentKinds()) {
-    const name = k.shipped()?.inTree;
-    if (name) out.add(name);
-  }
-  return out;
-}
-
 /**
- * The dirs that are not template rows: the three non-document dirs, and
- * every shipped kind's dir (`lib/paths.ts` `NON_TEMPLATE_DIRS` + the
- * declarations — a runtime-only kind reserves nothing).
- */
-function nonTemplateDirs(): ReadonlySet<string> {
-  return declaredKinds().nonTemplate;
-}
-
-/**
- * ⭐ The dirs shipped document kinds live in (`recipes`, `cultures`,
- * `languages`), from the active declarations. A dir of one of these names
- * holds that kind's documents at a pack's content root
- * (`content/recipes/…` → `<root>/recipes/…`) AND one folder down
- * (`content/ninefold-hold/languages/hold-tongue.yaml` →
- * `<root>/ninefold-hold/languages/hold-tongue` — one folder per culture,
- * culture-slate ruling 30). Its whole subtree is that kind's: the template
- * walk never enters it. ⚠ No deeper: template trees already hold folders
- * named like kind dirs (`world/terminus/ships/`, a verb's
- * `idea/cmd/system/conduct/`), and those stay template rows. `lint:folders`
- * refuses a template row in a kind-named folder one level down.
- */
-function shippedKindDirNames(): ReadonlySet<string> {
-  return declaredKinds().shipped;
-}
-
-/**
- * Every dir named `dirName` ONE folder below a pack's content root
- * (`content/<folder>/<dirName>/`; the root's own is read by the caller),
- * skipping the root's non-template dirs and dot and test dirs.
- */
-function* nestedKindDirs(contentRoot: string, dirName: string): Generator<string> {
-  const topSkip = nonTemplateDirs();
-  // No catch: every dir walked here was just listed as a directory, so an
-  // unreadable one is a broken install and must say so.
-  const dirs = (dir: string): string[] =>
-    readdirSync(dir).filter(
-      (e) => !e.startsWith('.') && e !== '__tests__' && e !== 'node_modules' && statSync(join(dir, e)).isDirectory(),
-    );
-  for (const top of dirs(contentRoot)) {
-    if (topSkip.has(top)) continue;
-    if (dirs(join(contentRoot, top)).includes(dirName)) yield join(contentRoot, top, dirName);
-  }
-}
-
-/**
- * The shipped kind dir a record key sits under — its first segment
- * (`/recipes/…`) or, one folder down, its second (`/ninefold-hold/languages/…`)
- * — or null for a template row's key.
- */
-function kindDirOfKey(key: string): string | null {
-  const kindDirs = shippedKindDirNames();
-  const segments = key.split('/').filter((x) => x !== '');
-  if (segments.length > 1 && kindDirs.has(segments[0]!)) return segments[0]!;
-  if (segments.length > 2 && !nonTemplateDirs().has(segments[0]!) && kindDirs.has(segments[1]!)) return segments[1]!;
-  return null;
-}
-
-/**
- * One `content/settings/<section>.yaml` — the `app-settings.yaml` shape
+ * One `<section>.settings.yaml` — the `app-settings.yaml` shape
  * verbatim (`{ settings: [{key, value}] }`), the merge-missing kind.
  */
 interface SettingsFile {
-  /** Record key: `/settings/<basename>`. */
+  /** Record key: `/settings/<section>`. */
   key: string;
   entries: Array<{ key: string; value: string }>;
   relFile: string;
 }
 
 /**
- * One `content/subjects/<name>.yaml` — a subject the pack ships (the floor
+ * One `<leaf>.subject.yaml` — a subject the pack ships (the floor
  * build, D20): where it lives (`path:`), its title (`name:`), an optional
  * description, and which surfaces to light (`board: true` an open forum,
  * `ordered: true` an ordered one, `channel: true` an open chat — with
  * `posting: holder`, one only its holder posts on).
  */
 interface SubjectFile {
-  /** Record key: `/subjects/<basename>`. */
+  /** Record key: `/subjects/<leaf>`. */
   key: string;
   /** The document path the subject lives at. */
   path: string;
@@ -341,7 +265,7 @@ interface SubjectFile {
   relFile: string;
 }
 
-/** A wiki page's frontmatter (the pack file's `---` block). */
+/** A wiki page's fields beside its `body:`. */
 interface WikiFront extends Record<string, unknown> {
   title: string;
   subject?: WikiSubject | null;
@@ -351,9 +275,9 @@ interface WikiFront extends Record<string, unknown> {
 }
 
 /**
- * One `content/wiki/<namespace>/<slug>.md` — YAML frontmatter + a
- * markdown body (the article dialect, what `wiki edit` takes), the
- * CAS-submitted `wiki` kind (requirements D9).
+ * One `<slug>.wiki.yaml` at `/wiki/<namespace>/<slug>` — its fields, and
+ * `body:`, the markdown `wiki edit` takes: the CAS-submitted `wiki` kind
+ * (requirements D9).
  */
 interface WikiFile {
   /** Record key: `/wiki/<namespace>/<slug>`. */
@@ -365,20 +289,20 @@ interface WikiFile {
   relFile: string;
 }
 
-/** The classified content of a pack's `content/` tree. */
+/** Everything a pack ships but its code, by kind. */
 interface PackContent {
   /** The manifest `root` — document paths and owners derive from it. */
   root: string;
   domain: DomainFile[];
-  /** Parsed `content/settings/*.yaml` (the merge-missing kind). */
+  /** Parsed settings files (the merge-missing kind). */
   settings: SettingsFile[];
-  /** Parsed `content/subjects/*.yaml` (the archive-never-reap kind). */
+  /** Parsed subjects (the archive-never-reap kind). */
   subjects: SubjectFile[];
-  /** Parsed `content/wiki/<ns>/<slug>.md` (the CAS kind). */
+  /** Parsed wiki pages (the CAS kind). */
   wiki: WikiFile[];
   /** Parsed document-kind files, by kind (absent kinds are absent keys). */
   documents: Map<string, DocumentFile[]>;
-  /** Absolute path to `content/quantity/quantity-tags.yaml`, or null. */
+  /** Absolute path to `quantity-tags.yaml` beside the manifest, or null. */
   quantityYaml: string | null;
 }
 
@@ -450,7 +374,7 @@ function dependsOnOf(root: string): string[] {
 /** Parse + validate a pack root's `pack.yaml`. */
 /** The closed manifest key set — anything else is a typo, and a typo is an error. */
 const MANIFEST_KEYS: ReadonlySet<string> = new Set([
-  'id', 'version', 'description', 'root', 'requires', 'boot', 'maintainers', 'testOnly',
+  'id', 'version', 'description', 'root', 'grounds', 'registers', 'requires', 'boot', 'maintainers', 'testOnly',
 ]);
 const BOOT_ROLES: ReadonlySet<string> = new Set(['sync-read', 'producer']);
 const GROUP_ROLES: ReadonlySet<string> = new Set(['admin', 'member']);
@@ -776,7 +700,8 @@ function readManifest(root: string): PackManifest {
   if (typeof m.version !== 'string') {
     throw new Error(`PackApi: manifest at ${file} is missing a string 'version'`);
   }
-  const docRoot = m.root ?? `/${m.id}`;
+  if (m.root === undefined) throw new Error(`PackApi: pack '${m.id}': pack.yaml does not say its root.`);
+  const docRoot = m.root;
   if (
     typeof docRoot !== 'string' ||
     !docRoot.startsWith('/') ||
@@ -797,6 +722,8 @@ function readManifest(root: string): PackManifest {
     // Derived from `package.json` by `resolvePack` — never a manifest key.
     dependsOn: [],
     root: docRoot,
+    grounds: readGrounds(m, file),
+    registers: readRegisters(m, file),
     requires: readRequires(m, file),
     boot: readBoot(m, file),
     maintainers: readMaintainers(m, docRoot, file),
@@ -804,23 +731,50 @@ function readManifest(root: string): PackManifest {
   };
 }
 
+/** The manifest's `grounds:` — a folder's name to an address; `PackLayout` says what is wrong with one. */
+function readGrounds(m: Record<string, unknown>, file: string): Readonly<Record<string, string>> {
+  if (m.grounds === undefined) return {};
+  if (!m.grounds || typeof m.grounds !== 'object' || Array.isArray(m.grounds)) {
+    throw new Error(`PackApi: manifest at ${file} has a malformed 'grounds' (want { <folder>: </address> })`);
+  }
+  return m.grounds as Record<string, string>;
+}
+
+/** The manifest's `registers:` — paths of its own that any pack may file entries in. */
+function readRegisters(m: Record<string, unknown>, file: string): readonly string[] {
+  if (m.registers === undefined) return [];
+  if (!Array.isArray(m.registers) || !m.registers.every(isAbsolutePath)) {
+    throw new Error(`PackApi: manifest at ${file} has a malformed 'registers' (want a list of absolute paths)`);
+  }
+  return m.registers;
+}
+
+/** Which of a pack's files is what, on the ground its manifest names. */
+function layoutOf(manifest: PackManifest): PackLayout {
+  try {
+    return new PackLayout(manifest.root, manifest.grounds, manifest.registers);
+  } catch (err) {
+    throw new Error(`PackApi: pack '${manifest.id}': pack.yaml: ${(err as Error).message}`);
+  }
+}
+
 /** Resolve a pack root dir to a {@link ResolvedPack}. */
 function resolvePack(root: string): ResolvedPack {
   const manifest = readManifest(root);
   manifest.dependsOn = dependsOnOf(root);
-  const src = join(root, 'src');
+  const src = join(root, PackTrees.source);
   const srcRoot = existsSync(src) && statSync(src).isDirectory() ? src : null;
-  return { manifest, root, contentRoot: join(root, 'content'), srcRoot };
+  return { manifest, root, layout: layoutOf(manifest), srcRoot };
 }
 
 /**
- * The namespace roots a pack's `src/` backs: its manifest root + every
+ * The namespace roots a pack's `source/` backs: its manifest root + every
  * title claim — minus any root that lies UNDER another root of the same
  * pack. A locality pack claims extents inside its own root
  * (`/world/terminus/eternal` claims `/world/terminus/eternal/duncan-hall`), and a
  * descendant root would misdirect longest-prefix class resolution into
- * the wrong `src/` subpath (`duncan-hall/DormWarren` would be looked up
- * as `DormWarren`). One `src/`, one covering root.
+ * the wrong `source/` subpath (`duncan-hall/DormWarren` would be looked up
+ * as `DormWarren`). One `source/`, one covering root.
  */
 function namespaceRootsOf(manifest: PackManifest): string[] {
   const all = new Set<string>([manifest.root]);
@@ -831,7 +785,7 @@ function namespaceRootsOf(manifest: PackManifest): string[] {
 }
 
 /**
- * Publish every capability pack's `src/` to the class-namespace table
+ * Publish every capability pack's `source/` to the class-namespace table
  * (`ModuleApi.registerPackSource`), which `StuffApi.resolveClassFile`
  * and the URL normalizer read. Idempotent; runs on every discovery,
  * BEFORE `requires-kernel` imports anything.
@@ -849,7 +803,7 @@ function registerSources(packs: ResolvedPack[]): void {
 /**
  * ⭐⭐ **The mixin-namespace federation, pack side.**
  *
- * Every `static _mixinName` a pack declares under its `src/` becomes a
+ * Every `static _mixinName` a pack declares under its `source/` becomes a
  * name a `requires:` may use — which is what lets `ship.yaml` say
  * `requires: [ShipmentDeskMixin]` about a mixin the kernel's `Mixins`
  * const could never contain and a pack may not edit. The refusal
@@ -874,12 +828,7 @@ function registerPackMixins(pack: ResolvedPack): void {
   const src = pack.srcRoot;
   if (!src) return;
   for (const file of tsFilesUnder(src)) {
-    let source: string;
-    try {
-      source = readFileSync(file, 'utf8');
-    } catch {
-      continue;
-    }
+    const source = readFileSync(file, 'utf8');
     if (!source.includes('_mixinName')) continue;
     // ⚠ Matched to the SAME quote character it opened with — a class
     // matching any quote cut `"{} isn't a shipping desk"` at the
@@ -1081,51 +1030,43 @@ function discoverUnfiltered(packRoots?: string[]): ResolvedPack[] {
 
 // --- content walk ----------------------------------------------------------
 
-/** Map a content file to its template path: `content/stuff/thing/x.yaml` → `/stuff/thing/x`. */
-function fileToTemplatePath(contentRoot: string, file: string): string {
-  const rel = relative(contentRoot, file).replace(/\.yaml$/, '');
-  return '/' + rel.split(/[\\/]/).join('/');
+/** Every file under a directory, in name order; `node_modules` and dot names aside. An unreadable one throws. */
+function* filesUnder(dir: string): Generator<string> {
+  const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
+  for (const e of entries) {
+    if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+    const full = join(dir, e.name);
+    if (e.isDirectory()) yield* filesUnder(full);
+    else if (e.isFile()) yield full;
+  }
+}
+
+/** A pack's file, and what it is. */
+interface PlacedFile {
+  file: string;
+  relFile: string;
+  place: PackPlace;
 }
 
 /**
- * Recursively yield `.<ext>` files under `dir` (skips dotfiles). A dir
- * named in `skipDirs` is not descended — the domain walk skips `cmd`
- * (a locality's command views are the command-view kind, not templates).
+ * ⭐ Every file of a pack that is a row, a document or code, at its address
+ * (`PackLayout`). One that is in no tree, or in the wrong one, throws and is
+ * named: nothing a pack ships is passed over.
  */
-function* walkFiles(
-  dir: string,
-  ext: string,
-  skipViewDirs = false,
-  depth = 0,
-): Generator<string> {
-  const inTree = skipViewDirs ? inTreeDirNames() : null;
-  // The template walk starts at a top-level folder: a kind's dir directly in
-  // it is that kind's documents (`shippedKindDirNames`).
-  const kindDirs = skipViewDirs && depth === 0 ? shippedKindDirNames() : null;
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
+function placedFiles(pack: ResolvedPack): PlacedFile[] {
+  const { names } = declaredKinds();
+  const out: PlacedFile[] = [];
+  for (const file of filesUnder(pack.root)) {
+    const relFile = relative(pack.root, file).split(sep).join('/');
+    let place: PackPlace | null;
+    try {
+      place = pack.layout.read(relFile, names, () => YAML.parse(readFileSync(file, 'utf-8')));
+    } catch (err) {
+      throw new Error(`PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
+    }
+    if (place) out.push({ file, relFile, place });
   }
-  for (const entry of entries) {
-    if (entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) {
-      // An in-tree kind's dir (`cmd`, `ops`, `offices`) holds DOCUMENTS —
-      // unless it sits under `idea`, where `cmd` is the controller-template
-      // mirror (see `isViewPath`).
-      if (inTree?.has(entry) && basename(dir) !== 'idea') continue;
-      if (kindDirs?.has(entry)) continue;
-      yield* walkFiles(full, ext, skipViewDirs, depth + 1);
-    } else if (st.isFile() && entry.endsWith(`.${ext}`)) yield full;
-  }
-}
-
-/** Recursively yield `.yaml` files under `dir` (skips dotfiles). */
-function* walkYaml(dir: string): Generator<string> {
-  yield* walkFiles(dir, 'yaml');
+  return out;
 }
 
 /** Parse one YAML file to a plain object, or throw a pack-labeled error. */
@@ -1140,95 +1081,27 @@ function readYamlObject(pack: ResolvedPack, file: string, what: string): Record<
   return parsed as Record<string, unknown>;
 }
 
-/**
- * Read one shipped kind's files: every `<dir>/` for a kind shipped by dir —
- * `content/<dir>/` and one folder down (`content/<culture>/<dir>/`,
- * `nestedKindDirs`) — or every `<inTree>/` dir anywhere in a tree (command
- * views' `cmd`); either way keyed by the content-relative path. A `.yaml`
- * file's object becomes `data` (the file's place under the kind's dir IS its name —
- * `aromas/works/smoke/peat-smoke.yaml` is stored at `<root>/aromas/works/smoke/peat-smoke`;
- * nothing in the file names it); an `.msh` file becomes `data: { source }`.
- * The shape is checked here against the declaration's `fields:`; the
- * meaning is the kind's service's (`meaningFailures`, before any write).
- */
-function readDocumentKind(pack: ResolvedPack, kind: DocumentKind): DocumentFile[] {
-  const shipped = kind.shipped();
-  if (shipped === null) return [];
-  const out: DocumentFile[] = [];
-  const root = pack.manifest.root;
-  const files: Array<{ file: string; relKey: string }> = [];
-  if (shipped.dir !== undefined) {
-    // The kind's dir at the content root, and one folder down
-    // (`shippedKindDirNames`): a file's key is its content-relative path.
-    const dirs = [join(pack.contentRoot, shipped.dir), ...nestedKindDirs(pack.contentRoot, shipped.dir)];
-    for (const dir of dirs) {
-      for (const file of walkFiles(dir, shipped.ext)) {
-        const rel = relative(pack.contentRoot, file).replace(new RegExp(`\\.${shipped.ext}$`), '');
-        files.push({ file, relKey: rel.split(/[\\/]/).join('/') });
-      }
-    }
-  } else if (shipped.inTree !== undefined) {
-    // Every tree's own `<inTree>/` dirs (`platform/cmd/<category>/`, a
-    // locality's `world/<…>/cmd/`, an industry's `trade/<…>/cmd/`) — the
-    // same rule for every tree (the template walk skips these dirs).
-    for (const e of readdirSync(pack.contentRoot, { withFileTypes: true })) {
-      if (!e.isDirectory() || e.name.startsWith('.')) continue;
-      if (e.name !== shipped.inTree && nonTemplateDirs().has(e.name)) continue;
-      for (const file of walkFiles(join(pack.contentRoot, e.name), shipped.ext)) {
-        const rel = relative(pack.contentRoot, file).split(/[\\/]/).join('/');
-        if (!isInTreePath(rel.split('/'), shipped.inTree)) continue;
-        if (rel.split('/').includes('__tests__')) continue;
-        files.push({ file, relKey: rel.replace(new RegExp(`\\.${shipped.ext}$`), '') });
-      }
-    }
+/** Read one document file of a shipped kind: its object is `data`. */
+function readDocument(pack: ResolvedPack, kind: DocumentKind, f: PlacedFile): DocumentFile {
+  const path = f.place.address;
+  let data = readYamlObject(pack, f.file, `${kind.getName()} document`);
+  if (kind.shipped()!.at === 'path') {
+    assertSaysPath(pack, f, data);
+    data = { ...data };
+    delete data.path;
   }
-  for (const { file, relKey } of files) {
-    // A kind shipped by dir lives under the pack root; an in-tree kind's
-    // path is its content-relative key (the dispatcher's key).
-    let key = `/${relKey}`;
-    let path = shipped.dir !== undefined ? root + key : key;
-    let data: Record<string, unknown>;
-    if (shipped.ext === 'yaml') {
-      data = readYamlObject(pack, file, `${kind.getName()} document`);
-      if (shipped.at === 'path') {
-        // ⭐ Each file names its own path (bodies B4 — the subject files'
-        // rule, D20, as a trait); its name is that path's leaf, so a row
-        // finds its record key again by its path alone.
-        const named = atPathOf(pack, kind, file, data);
-        data = { ...data };
-        delete data.path;
-        path = named;
-        key = `/${shipped.dir}/${named.slice(named.lastIndexOf('/') + 1)}`;
-      }
-      const shape = kind.fieldFailures(data);
-      if (shape.length > 0) {
-        throw new Error(
-          `PackApi: pack '${pack.manifest.id}': ${kind.getName()} document at ${file}: ${shape.join('; ')}`,
-        );
-      }
-    } else {
-      data = { source: readFileSync(file, 'utf-8') };
-    }
-    out.push({ key, path, data, relFile: relative(pack.root, file) });
+  const shape = kind.fieldFailures(data);
+  if (shape.length > 0) {
+    throw new Error(`PackApi: pack '${pack.manifest.id}': ${kind.getName()} document at ${f.file}: ${shape.join('; ')}`);
   }
-  return out;
+  return { key: rowKeyOf(kind, pack.manifest.root, { path }), path, data, relFile: f.relFile };
 }
 
-/**
- * The path a `shipped … at: path` file names (`path:`), checked: absolute,
- * no trailing slash, and its leaf the file's own name.
- */
-function atPathOf(pack: ResolvedPack, kind: DocumentKind, file: string, data: Record<string, unknown>): string {
-  const where = `pack '${pack.manifest.id}': ${kind.getName()} document at ${file}`;
-  const named = data.path;
-  if (typeof named !== 'string' || !/^\/[^\s]+[^/]$/.test(named)) {
-    throw new Error(`PackApi: ${where} is missing a 'path' (where the ${kind.getName()} lives)`);
-  }
-  const leaf = basename(file).replace(/\.yaml$/, '');
-  if (named.slice(named.lastIndexOf('/') + 1) !== leaf) {
-    throw new Error(`PackApi: ${where}: its file is named for its path's leaf ('${named}' wants ${named.slice(named.lastIndexOf('/') + 1)}.yaml)`);
-  }
-  return named;
+/** A file whose kind also says its path inside says the one it is filed at. */
+function assertSaysPath(pack: ResolvedPack, f: PlacedFile, data: Record<string, unknown>): void {
+  if (data.path === f.place.address) return;
+  const says = typeof data.path === 'string' ? `says path ${data.path} and` : 'says no path and';
+  throw new Error(`PackApi: pack '${pack.manifest.id}': ${f.relFile} ${says} is filed at ${f.place.address}.`);
 }
 
 /**
@@ -1269,206 +1142,193 @@ async function meaningFailures(packs: ReadPack[], installed: ReadPack[] = packs)
   return failures;
 }
 
-/** Classify a pack's `content/` tree by subdir convention. */
-
+/** Read everything a pack ships but its code: each file is what its tree and its name say. */
 function readContent(pack: ResolvedPack): PackContent {
-  const domain: DomainFile[] = [];
-  // The template kind is EVERY `.yaml` under `content/` outside the
-  // declared non-template kind dirs (wave 3): a pack ships a row at the
-  // path its file mirrors, wherever in the tree that path lives —
-  // `content/corpo/aevex/organization.yaml` → `/corpo/aevex/organization`, `content/home.yaml` →
-  // `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE
-  // rows; the wiki PAGES beside them are `.md`, a different extension,
-  // read by the wiki kind below). `cmd/` is skipped at ANY depth — a
-  // command view has no `class:` and is the command-view document kind —
-  // and so is a shipped kind's dir one folder down (`shippedKindDirNames`).
-  const kindDirs = nonTemplateDirs();
-  const topLevel = readdirSync(pack.contentRoot, { withFileTypes: true }).filter(
-    (e) => !e.name.startsWith('.'),
-  );
-  const templateFiles: string[] = [];
-  for (const e of topLevel) {
-    const full = join(pack.contentRoot, e.name);
-    if (e.isDirectory()) {
-      if (kindDirs.has(e.name)) continue;
-      templateFiles.push(...walkFiles(full, 'yaml', true));
-    } else if (e.isFile() && e.name.endsWith('.yaml')) {
-      templateFiles.push(full);
-    }
-  }
-  for (const file of templateFiles) {
-    const raw = readFileSync(file, 'utf-8');
-    const parsed = YAML.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': malformed content at ${file}`,
-      );
-    }
-    const doc = parsed as Record<string, unknown>;
-    // ⭐ A row states a `class` OR names a parent with `extends:` — a
-    // child states only what differs, and that is exactly the row a
-    // protowizard may author. Neither is still a throw.
-    if (typeof doc.class !== 'string' && typeof doc.extends !== 'string') {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': content at ${file} is missing ` +
-          `a string 'class' (or an 'extends' naming a parent row)`,
-      );
-    }
-    domain.push({
-      path: fileToTemplatePath(pack.contentRoot, file),
-      class: typeof doc.class === 'string' ? doc.class : undefined,
-      extends: typeof doc.extends === 'string' ? doc.extends : undefined,
-      ...(doc.abstract === true ? { abstract: true as const } : {}),
-      data:
-        doc.data && typeof doc.data === 'object' && !Array.isArray(doc.data)
-          ? (doc.data as Record<string, unknown>)
-          : {},
-      relFile: relative(pack.root, file),
-    });
-  }
-  // Settings — `{ settings: [{key, value}] }` per section file.
-  const settings: SettingsFile[] = [];
-  for (const file of walkYaml(join(pack.contentRoot, 'settings'))) {
-    const doc = readYamlObject(pack, file, 'settings file');
-    const raw = Array.isArray(doc.settings) ? (doc.settings as unknown[]) : null;
-    if (!raw) {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': settings file at ${file} needs a 'settings' list`,
-      );
-    }
-    const entries: Array<{ key: string; value: string }> = [];
-    for (const e of raw) {
-      const entry = e as Record<string, unknown> | null;
-      if (!entry || typeof entry.key !== 'string' || entry.key.length === 0) {
-        throw new Error(
-          `PackApi: pack '${pack.manifest.id}': malformed entry in ${file}: missing 'key'`,
-        );
-      }
-      entries.push({ key: entry.key, value: String(entry.value ?? '') });
-    }
-    settings.push({
-      key: `/settings/${basename(file).replace(/\.yaml$/, '')}`,
-      entries,
-      relFile: relative(pack.root, file),
-    });
-  }
-
-  // Subjects — each file names its own path (the floor build, D20).
-  const subjects: SubjectFile[] = [];
-  for (const file of walkYaml(join(pack.contentRoot, 'subjects'))) {
-    const doc = readYamlObject(pack, file, 'subject');
-    const where = `pack '${pack.manifest.id}': subject at ${file}`;
-    if (typeof doc.name !== 'string' || doc.name.trim().length === 0) {
-      throw new Error(`PackApi: ${where} is missing a string 'name'`);
-    }
-    if (typeof doc.path !== 'string' || !/^\/[^\s]+[^/]$/.test(doc.path)) {
-      throw new Error(`PackApi: ${where} is missing a 'path' (where the subject lives)`);
-    }
-    if (doc.audience !== undefined) {
-      throw new Error(`PackApi: ${where}: a subject's readers are its path's (\`title readers\`), not an 'audience'`);
-    }
-    const surfaces: Record<string, Record<string, unknown>> = {};
-    if (doc.board === true) surfaces['open-forum'] = {};
-    if (doc.ordered === true) surfaces['ordered-forum'] = {};
-    if (doc.channel === true) surfaces['open-chat'] = {};
-    // ⭐ A feed (the inbox build, D19): a channel only its holder posts on.
-    if (doc.posting !== undefined) {
-      if (doc.channel !== true || (doc.posting !== 'open' && doc.posting !== 'holder')) {
-        throw new Error(`PackApi: ${where}: 'posting' is a channel's, open or holder`);
-      }
-      surfaces['open-chat'] = { posting: doc.posting };
-    }
-    // …and one a reader hears only by joining it (D21).
-    if (doc.follow !== undefined) {
-      if (doc.channel !== true || (doc.follow !== 'everyone' && doc.follow !== 'joined')) {
-        throw new Error(`PackApi: ${where}: 'follow' is a channel's, everyone or joined`);
-      }
-      surfaces['open-chat'] = { ...surfaces['open-chat'], follow: doc.follow };
-    }
-    const description = typeof doc.description === 'string' ? doc.description.trim() : '';
-    // ⭐ A commons (`children: grant`) and a board's flairs (forums D16, D21).
-    if (doc.children !== undefined && doc.children !== 'holder' && doc.children !== 'grant') {
-      throw new Error(`PackApi: ${where}: 'children' is holder or grant`);
-    }
-    if (doc.flairs !== undefined && (!Array.isArray(doc.flairs) || doc.flairs.some((f) => typeof f !== 'string'))) {
-      throw new Error(`PackApi: ${where}: 'flairs' is a list of words`);
-    }
-    const children = doc.children as 'holder' | 'grant' | undefined;
-    const flairs = doc.flairs as string[] | undefined;
-    subjects.push({
-      key: `/subjects/${basename(file).replace(/\.yaml$/, '')}`,
-      path: doc.path,
-      data: {
-        title: doc.name.trim(),
-        ...(description ? { description } : {}),
-        surfaces,
-        ...(children !== undefined ? { children } : {}),
-        ...(flairs !== undefined && flairs.length > 0 ? { flairs } : {}),
-      },
-      relFile: relative(pack.root, file),
-    });
-  }
-
-  // Wiki pages — frontmatter + markdown body, one per `<ns>/<slug>.md`.
-  const wiki: WikiFile[] = [];
-  const wikiRoot = join(pack.contentRoot, 'wiki');
-  for (const file of walkFiles(wikiRoot, 'md')) {
-    const rel = relative(wikiRoot, file).replace(/\.md$/, '').split(/[\\/]/);
-    if (rel.length !== 2) {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': wiki page at ${file} must be content/wiki/<namespace>/<slug>.md`,
-      );
-    }
-    const [namespace, slug] = rel as [string, string];
-    const { front, body } = splitFrontmatter(readFileSync(file, 'utf-8'), pack.manifest.id, file);
-    wiki.push({ key: `/wiki/${namespace}/${slug}`, namespace, slug, front, body, relFile: relative(pack.root, file) });
-  }
-
-  // Document kinds — one enumerated reader per declared, un-gated kind.
-  const documents = new Map<string, DocumentFile[]>();
-  for (const kind of activeDocumentKinds()) {
-    const files = readDocumentKind(pack, kind);
-    if (files.length > 0) documents.set(kind.getName(), files);
-  }
-
-  const quantityYaml = join(pack.contentRoot, 'quantity', 'quantity-tags.yaml');
-  return {
+  const content: PackContent = {
     root: pack.manifest.root,
-    domain,
-    settings,
-    subjects,
-    wiki,
-    documents,
-    quantityYaml: existsSync(quantityYaml) ? quantityYaml : null,
+    domain: [],
+    settings: [],
+    subjects: [],
+    wiki: [],
+    documents: new Map(),
+    quantityYaml: null,
+  };
+  const kinds = new Map(activeDocumentKinds().map((k) => [k.getName(), k]));
+  const broken = declaredKinds().broken.get(pack.manifest.id);
+  if (broken !== undefined) throw new Error(broken);
+  for (const f of placedFiles(pack)) {
+    if (f.place.tree === 'content') content.domain.push(readRow(pack, f));
+    if (f.place.tree !== 'documents') continue;
+    const name = f.place.kind!;
+    if (name === 'settings') content.settings.push(readSettings(pack, f));
+    else if (name === 'subject') content.subjects.push(readSubject(pack, f));
+    else if (name === 'wiki') content.wiki.push(readWikiPage(pack, f));
+    else {
+      const kind = kinds.get(name);
+      if (!kind) {
+        throw new Error(`PackApi: pack '${pack.manifest.id}': ${f.relFile} says it is a '${name}', and packs do not ship that kind.`);
+      }
+      const files = content.documents.get(name) ?? [];
+      content.documents.set(name, files);
+      files.push(readDocument(pack, kind, f));
+    }
+  }
+  const quantityYaml = join(pack.root, QUANTITY_TAGS);
+  if (existsSync(quantityYaml)) content.quantityYaml = quantityYaml;
+  assertOneFileEach(pack, content);
+  return content;
+}
+
+/** The (unit, scale) tag tables: a table the quantities read, neither a row nor a document. */
+const QUANTITY_TAGS = 'quantity-tags.yaml';
+
+/** Two files of one pack never make one record, nor two documents one address, whatever their kinds. */
+function assertOneFileEach(pack: ResolvedPack, content: PackContent): void {
+  const by = new Map<string, string>();
+  for (const k of kindsOf(content)) {
+    for (const f of k.files) {
+      const { relFile, path } = f as { relFile: string; path?: string };
+      const claims = k.strategy.collection === Collections.Documents ? [`document ${path}`] : [];
+      claims.push(`record ${k.strategy.recordKeyOf(f)}`);
+      for (const claim of claims) {
+        const first = by.get(claim);
+        if (first !== undefined) {
+          throw new Error(`PackApi: pack '${pack.manifest.id}': ${first} and ${relFile} are both ${claim.slice(claim.indexOf(' ') + 1)}.`);
+        }
+        by.set(claim, relFile);
+      }
+    }
+  }
+}
+
+/** One row: a `class`, or a parent it `extends`, and its fields. */
+function readRow(pack: ResolvedPack, f: PlacedFile): DomainFile {
+  const doc = readYamlObject(pack, f.file, 'content');
+  // ⭐ A row states a `class` OR names a parent with `extends:` — a
+  // child states only what differs, and that is exactly the row a
+  // protowizard may author. Neither is still a throw.
+  if (typeof doc.class !== 'string' && typeof doc.extends !== 'string') {
+    throw new Error(
+      `PackApi: pack '${pack.manifest.id}': content at ${f.file} is missing ` +
+        `a string 'class' (or an 'extends' naming a parent row)`,
+    );
+  }
+  const data = doc.data ?? {};
+  if (typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error(`PackApi: pack '${pack.manifest.id}': ${f.relFile}: data is not a list of fields.`);
+  }
+  return {
+    path: f.place.address,
+    class: typeof doc.class === 'string' ? doc.class : undefined,
+    extends: typeof doc.extends === 'string' ? doc.extends : undefined,
+    ...(doc.abstract === true ? { abstract: true as const } : {}),
+    data: data as Record<string, unknown>,
+    relFile: f.relFile,
   };
 }
 
-/** Split `---\n<yaml>\n---\n<body>` into a validated frontmatter + the body verbatim. */
-function splitFrontmatter(
-  text: string,
-  packId: string,
-  file: string,
-): { front: WikiFront; body: string } {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
-  if (!m) {
-    throw new Error(`PackApi: pack '${packId}': wiki page at ${file} has no frontmatter block`);
+/** An address's last segment. */
+const leafOf = (address: string): string => address.slice(address.lastIndexOf('/') + 1);
+
+/** One settings file — `{ settings: [{ key, value }] }`; its folder is the author's own. */
+function readSettings(pack: ResolvedPack, f: PlacedFile): SettingsFile {
+  const doc = readYamlObject(pack, f.file, 'settings file');
+  if (!Array.isArray(doc.settings)) {
+    throw new Error(`PackApi: pack '${pack.manifest.id}': settings file at ${f.file} needs a 'settings' list`);
   }
-  const parsed = YAML.parse(m[1]!) as unknown;
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(`PackApi: pack '${packId}': malformed frontmatter at ${file}`);
+  const entries = (doc.settings as Array<Record<string, unknown> | null>).map((entry) => {
+    if (!entry || typeof entry.key !== 'string' || entry.key.length === 0) {
+      throw new Error(`PackApi: pack '${pack.manifest.id}': malformed entry in ${f.file}: missing 'key'`);
+    }
+    if (entry.value === undefined || entry.value === null) {
+      throw new Error(`PackApi: pack '${pack.manifest.id}': ${f.relFile}: ${entry.key} has no value.`);
+    }
+    return { key: entry.key, value: String(entry.value) };
+  });
+  return { key: `/settings/${leafOf(f.place.address)}`, entries, relFile: f.relFile };
+}
+
+/** One subject — it says its path, its name, and which surfaces it lights (the floor build, D20). */
+function readSubject(pack: ResolvedPack, f: PlacedFile): SubjectFile {
+  const doc = readYamlObject(pack, f.file, 'subject');
+  const where = `pack '${pack.manifest.id}': subject at ${f.file}`;
+  if (typeof doc.name !== 'string' || doc.name.trim().length === 0) {
+    throw new Error(`PackApi: ${where} is missing a string 'name'`);
   }
-  const raw = parsed as Record<string, unknown>;
-  if (typeof raw.title !== 'string' || raw.title.trim().length === 0) {
-    throw new Error(`PackApi: pack '${packId}': wiki page at ${file} needs a string 'title'`);
+  assertSaysPath(pack, f, doc);
+  if (doc.audience !== undefined) {
+    throw new Error(`PackApi: ${where}: a subject's readers are its path's (\`title readers\`), not an 'audience'`);
   }
+  const surfaces: Record<string, Record<string, unknown>> = {};
+  if (doc.board === true) surfaces['open-forum'] = {};
+  if (doc.ordered === true) surfaces['ordered-forum'] = {};
+  if (doc.channel === true) surfaces['open-chat'] = {};
+  // ⭐ A feed (the inbox build, D19): a channel only its holder posts on.
+  if (doc.posting !== undefined) {
+    if (doc.channel !== true || (doc.posting !== 'open' && doc.posting !== 'holder')) {
+      throw new Error(`PackApi: ${where}: 'posting' is a channel's, open or holder`);
+    }
+    surfaces['open-chat'] = { posting: doc.posting };
+  }
+  // …and one a reader hears only by joining it (D21).
+  if (doc.follow !== undefined) {
+    if (doc.channel !== true || (doc.follow !== 'everyone' && doc.follow !== 'joined')) {
+      throw new Error(`PackApi: ${where}: 'follow' is a channel's, everyone or joined`);
+    }
+    surfaces['open-chat'] = { ...surfaces['open-chat'], follow: doc.follow };
+  }
+  const description = typeof doc.description === 'string' ? doc.description.trim() : '';
+  // ⭐ A commons (`children: grant`) and a board's flairs (forums D16, D21).
+  if (doc.children !== undefined && doc.children !== 'holder' && doc.children !== 'grant') {
+    throw new Error(`PackApi: ${where}: 'children' is holder or grant`);
+  }
+  if (doc.flairs !== undefined && (!Array.isArray(doc.flairs) || doc.flairs.some((w) => typeof w !== 'string'))) {
+    throw new Error(`PackApi: ${where}: 'flairs' is a list of words`);
+  }
+  const children = doc.children as 'holder' | 'grant' | undefined;
+  const flairs = doc.flairs as string[] | undefined;
+  return {
+    key: `/subjects/${leafOf(f.place.address)}`,
+    path: f.place.address,
+    data: {
+      title: doc.name.trim(),
+      ...(description ? { description } : {}),
+      surfaces,
+      ...(children !== undefined ? { children } : {}),
+      ...(flairs !== undefined && flairs.length > 0 ? { flairs } : {}),
+    },
+    relFile: f.relFile,
+  };
+}
+
+/** The fields a wiki page's file may carry. */
+const WIKI_FIELDS: ReadonlySet<string> = new Set(['title', 'subject', 'tags', 'related', 'spoilerLevel', 'body']);
+
+/** One wiki page: `/wiki/<namespace>/<slug>`, its fields, and the article's text in `body:`. */
+function readWikiPage(pack: ResolvedPack, f: PlacedFile): WikiFile {
+  const at = /^\/wiki\/([^/]+)\/([^/]+)$/.exec(f.place.address);
+  const refuse = (why: string): never => {
+    throw new Error(`PackApi: pack '${pack.manifest.id}': wiki page at ${f.file}: ${why}`);
+  };
+  if (!at) return refuse('a page lives at /wiki/<namespace>/<slug>');
+  const raw = readYamlObject(pack, f.file, 'wiki page');
+  for (const k of Object.keys(raw)) if (!WIKI_FIELDS.has(k)) refuse(`unknown field '${k}' (known: ${[...WIKI_FIELDS].join(', ')})`);
+  if (typeof raw.title !== 'string' || raw.title.trim().length === 0) return refuse(`needs a string 'title'`);
+  if (typeof raw.body !== 'string') return refuse(`needs its text in 'body'`);
   const front: WikiFront = { title: raw.title.trim() };
-  if (raw.subject !== undefined) front.subject = subjectOf(raw.subject, packId, file);
-  if (Array.isArray(raw.tags)) front.tags = stringArray(raw.tags);
-  if (Array.isArray(raw.related)) front.related = stringArray(raw.related);
-  if (typeof raw.spoilerLevel === 'number' && [0, 1, 2, 3].includes(raw.spoilerLevel)) {
+  if (raw.subject !== undefined) front.subject = subjectOf(raw.subject, pack.manifest.id, f.file);
+  for (const k of ['tags', 'related'] as const) {
+    if (raw[k] === undefined) continue;
+    const words = raw[k];
+    if (!Array.isArray(words) || words.some((w) => typeof w !== 'string')) return refuse(`'${k}' is a list of words`);
+    front[k] = words as string[];
+  }
+  if (raw.spoilerLevel !== undefined) {
+    if (![0, 1, 2, 3].includes(raw.spoilerLevel as number)) return refuse(`'spoilerLevel' is 0, 1, 2 or 3`);
     front.spoilerLevel = raw.spoilerLevel as 0 | 1 | 2 | 3;
   }
-  return { front, body: m[2] ?? '' };
+  const [, namespace, slug] = at as unknown as [string, string, string];
+  return { key: f.place.address, namespace, slug, front, body: raw.body, relFile: f.relFile };
 }
 
 /**
@@ -1498,22 +1358,6 @@ function subjectOf(raw: unknown, packId: string, file: string): WikiSubject | nu
   return refuse(`unknown subject kind '${String(kind)}' (one of ${SUBJECT_KINDS.join(', ')})`);
 }
 
-/** The inverse of {@link splitFrontmatter} — what `--export` writes. */
-function renderFrontmatter(front: WikiFront, body: string): string {
-  const out: Record<string, unknown> = { title: front.title };
-  if (front.subject) out.subject = front.subject;
-  if (front.tags && front.tags.length > 0) out.tags = front.tags;
-  if (front.related && front.related.length > 0) out.related = front.related;
-  if (front.spoilerLevel) out.spoilerLevel = front.spoilerLevel;
-  return `---\n${YAML.stringify(out)}---\n${body}`;
-}
-
-/** Coerce a parsed YAML value to a string[] (non-strings dropped). */
-function stringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((v): v is string => typeof v === 'string');
-}
-
 // --- requires-kernel -------------------------------------------------------
 
 /** Does `classPath` lie under one of the pack's own namespace roots? */
@@ -1529,11 +1373,11 @@ function inOwnNamespace(classPath: string, pack: ResolvedPack): boolean {
  *   - a class does not resolve at all (the content-pack ↔ mod boundary:
  *     a pack assumes its classes exist);
  *   - a class in the pack's OWN namespace resolves nowhere and the pack
- *     ships no `src/` — it *claims data but ships code* (the mis-rung
+ *     ships no `source/` — it *claims data but ships code* (the mis-rung
  *     pack). Keyed on resolution origin, not path prefix: a pack whose
  *     rows name parked KERNEL classes under its own `/world/<x>` claim
  *     is a data pack and passes;
- *   - a class resolves into another pack's `src/` that this pack does
+ *   - a class resolves into another pack's `source/` that this pack does
  *     not depend on (the one graph: the `package.json` line that lets
  *     the code import it is the line that orders the install).
  *
@@ -1558,7 +1402,7 @@ async function assertClassesResolve(
       throw unresolvedClass(packId, classPath, relFile, cause);
     }
     // The mis-rung pack: a class in the pack's OWN namespace that the
-    // kernel tree does not hold, from a pack shipping no src/. Keyed on
+    // kernel tree does not hold, from a pack shipping no source/. Keyed on
     // what is on disk, never on a namespace list — a pack whose rows name
     // parked kernel classes under its own claim resolves and passes.
     if (
@@ -1571,9 +1415,9 @@ async function assertClassesResolve(
         `PackApi: pack '${packId}' claims data but ships code: ` +
           `'${classPath}' lies in its own namespace ` +
           `'${namespaceRootsOf(pack.manifest).find((ns) => underExtent(classPath, ns))}' ` +
-          `and the pack has no src/ (content file: ${relFile}). A pack ` +
+          `and the pack has no source/ (content file: ${relFile}). A pack ` +
           `whose classes are its own is a capability pack — ship them ` +
-          `under src/ (see content-packs.md § The capability rung).`,
+          `under source/ (see content-packs.md § The capability rung).`,
       );
     }
     if (res.origin !== 'kernel') {
@@ -1655,14 +1499,15 @@ function unresolvedClass(packId: string, classPath: string, relFile: string, cau
   );
 }
 
-/** The rung a pack sits at — a fact about its `src/`, never a claim. */
+/** The rung a pack sits at — a fact about its `source/`, never a claim. */
 function rungOf(pack: ResolvedPack): 'capability' | 'data' {
   return pack.srcRoot ? 'capability' : 'data';
 }
 
-/** Every module file under a pack's `src/` (tests excluded), `src/`-relative with forward slashes. */
+/** Every module file under a pack's `source/` (tests excluded), `source/`-relative with forward slashes. */
 function* srcFilesOf(srcRoot: string): Generator<string> {
-  for (const file of walkFiles(srcRoot, 'ts')) {
+  for (const file of filesUnder(srcRoot)) {
+    if (!file.endsWith('.ts')) continue;
     const rel = relative(srcRoot, file).split(/[\\/]/).join('/');
     if (rel.split('/').includes('__tests__')) continue;
     if (rel.endsWith('.d.ts')) continue;
@@ -1670,7 +1515,7 @@ function* srcFilesOf(srcRoot: string): Generator<string> {
   }
 }
 
-/** `src/`-relative file → sha256 of its source: what the record remembers as the code it installed against. */
+/** `source/`-relative file → sha256 of its source: what the record remembers as the code it installed against. */
 function codeVersionsOf(pack: ResolvedPack): Record<string, string> {
   const out: Record<string, string> = {};
   if (!pack.srcRoot) return out;
@@ -1680,7 +1525,7 @@ function codeVersionsOf(pack: ResolvedPack): Record<string, string> {
   return out;
 }
 
-/** The `src/`-relative files whose on-disk hash differs from `recorded` (new files included). */
+/** The `source/`-relative files whose on-disk hash differs from `recorded` (new files included). */
 function staleCodeOf(pack: ResolvedPack, recorded: Record<string, string> | undefined): string[] {
   const now = codeVersionsOf(pack);
   const was = recorded ?? {};
@@ -1709,14 +1554,14 @@ function brainsNamedBy(data: Record<string, unknown>): string[] {
   return out;
 }
 
-/** The class path a pack `src/` file backs: `<root>/<rel-without-ext>`. */
+/** The class path a pack `source/` file backs: `<root>/<rel-without-ext>`. */
 function classPathOfSrcFile(root: string, rel: string): string {
   return `${root}/${rel.replace(/\.ts$/, '')}`;
 }
 
 /**
  * The capability rung's third rule, after install: every class a pack's
- * `src/` exports that no row of any pack in the install set names is
+ * `source/` exports that no row of any pack in the install set names is
  * REPORTED — console + a diagnostic — never a failure. Dead code in a
  * pack is a review finding.
  */
@@ -1781,7 +1626,7 @@ function canonical(value: unknown): string {
  * ⚠ **Gate pack-declared topics before anything is written.**
  *
  * The topic vocabulary is deliberately **open** — a pack adds a topic
- * by shipping a `topic` document (`content/topics/<dotted.key>.yaml`), and no
+ * by shipping a `topic` document (`<dotted.key>.topic.yaml`), and no
  * mechanism was needed to allow it. Two things are *not* open:
  *
  *  - **Roots are closed.** A pack-minted root would mean a player's
@@ -1871,8 +1716,8 @@ interface KindStrategy<F> {
    * own vanished files.
    */
   stampedQuery?(): Record<string, unknown>;
-  /** The source-file extension `--export` writes (default `yaml`). */
-  ext?: string;
+  /** Which tree a row's file is in and the kind its name says: where `--export` writes one that has no file. */
+  filedAs: { tree: PackTree; kind?: string };
   /**
    * KEY + COLLISION CLASS for a file that claims SEVERAL flat keys (a
    * settings file claims every key it carries; a subject claims its
@@ -1936,6 +1781,7 @@ const domainStrategy: KindStrategy<DomainFile> = {
   kind: 'domain',
   collection: Collections.Content,
   noun: 'path',
+  filedAs: { tree: 'content' },
   recordKeyOf: (f) => f.path,
   recordKeyOfRow: (r) => String(r.path),
   dbKeyQuery: (f) => ({ path: f.path }),
@@ -1971,7 +1817,11 @@ const domainStrategy: KindStrategy<DomainFile> = {
   },
 };
 
-/** The record key of a document row: its path with the pack root stripped (command views: identity). */
+/**
+ * The record key of a document row: its address less the pack's root. An
+ * in-tree kind's (a command view's, a text's) is its whole address, and a kind
+ * whose files also say their path is keyed by its own word and the leaf.
+ */
 function rowKeyOf(kind: DocumentKind, root: string, r: Record<string, unknown>): string {
   const path = String(r.path ?? '');
   const shipped = kind.shipped();
@@ -1995,14 +1845,14 @@ function documentStrategy(kind: DocumentKind, root: string): KindStrategy<Docume
     documentKind: name,
     collection: Collections.Documents,
     noun: `${name} document`,
+    filedAs: { tree: 'documents', kind: name },
     policy: 'three-way',
     onVanish: shipped.vanish,
-    ext: shipped.ext,
     recordKeyOf: (f) => f.key,
     recordKeyOfRow: (r) => rowKeyOf(kind, root, r),
     // ⭐ A document's identity is its PATH — for every kind (the unique
     // path index says so). Nothing adopts a row at another path.
-    dbKeyQuery: (f) => ({ kind: name, path: f.path }),
+    dbKeyQuery: (f) => ({ path: f.path }),
     stampedQuery: () => ({ kind: name }),
     rowOf: (f, packId) => ({
       path: f.path,
@@ -2042,6 +1892,7 @@ const settingsStrategy: KindStrategy<SettingsFile> = {
   kind: 'settings',
   collection: Collections.AppSettings,
   noun: 'settings',
+  filedAs: { tree: 'documents', kind: 'settings' },
   policy: 'merge-missing',
   onVanish: 'keep',
   recordKeyOf: (f) => f.key,
@@ -2103,16 +1954,16 @@ const wikiStrategy: KindStrategy<WikiFile> = {
   kind: 'wiki',
   collection: Collections.Wiki,
   noun: 'wiki page',
+  filedAs: { tree: 'documents', kind: 'wiki' },
   policy: 'cas',
   onVanish: 'keep',
-  ext: 'md',
   recordKeyOf: (f) => f.key,
   recordKeyOfRow: (r) => String(r.key ?? ''),
   dbKeyQuery: (f) => ({ namespace: f.namespace, slug: f.slug }),
   rowOf: (f) => wikiFileBody(f),
   canonicalBody: (r) => canonical({ front: r.front ?? {}, body: r.body ?? '' }),
   flatKeysOf: (f) => [`${f.namespace}:${f.slug}`],
-  exportBody: (r) => ({ front: r.front ?? {}, body: r.body ?? '' }),
+  exportBody: (r) => ({ ...((r.front ?? {}) as Record<string, unknown>), body: r.body ?? '' }),
 };
 
 /**
@@ -2242,9 +2093,8 @@ function subjectKind(): DocumentKind {
 /**
  * Subjects — `subject` documents at the path each file names (D20), stamped
  * with the pack, the preimage `{ data }` like every document. Why not the
- * generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under
- * a directory of the kind's name, and the ruled paths
- * (`/compact/legislature/floor/<leaf>`, `/world/saxonberg/post/channels/help`) are neither.
+ * generic `shipped` trait: its file says which surfaces to light, in words of its
+ * own, and the document is made from them.
  * `onVanish: 'archive'`: a vanished file closes its subject, never deletes it
  * (its posts are its record).
  */
@@ -2254,6 +2104,7 @@ function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
     kind: 'subject',
     collection: Collections.Documents,
     noun: 'subject',
+    filedAs: { tree: 'documents', kind: 'subject' },
     policy: 'three-way',
     onVanish: 'archive',
     recordKeyOf: (f) => f.key,
@@ -2625,7 +2476,10 @@ async function computeKindPlan<F>(
 
     const existing = (await PersistApi.find(strategy.collection, strategy.dbKeyQuery(f))) as StampedRow[];
     const prior = existing[0];
-    if (prior) {
+    // ⭐ This pack's own document there, of another kind: its file's name says a new
+    // one. The old is vanishing in its own plan, and what vanishes goes first.
+    const renamedKind = prior?.sourcePack === packId && prior.kind !== undefined && prior.kind !== row.kind;
+    if (prior && !renamedKind) {
       // A row exists at this key that this pack did not stamp: another
       // pack's, or nobody's. The packs are the ONLY writer of these rows,
       // so an unstamped one is not "adopted" — it is refused, loudly.
@@ -2844,6 +2698,17 @@ async function rekeyRow<F>(strategy: KindStrategy<F>, a: PlannedAction): Promise
   await PersistApi.save(strategy.collection, { _id: a._id, ...a.rekey });
 }
 
+/** Nothing applied yet. */
+const noneApplied = (): AppliedKind => ({
+  changes: { inserted: [], updated: [], deleted: [] },
+  kept: [],
+  merged: [],
+  archived: [],
+  conflicts: [],
+  pinnedSkipped: 0,
+  normalized: 0,
+});
+
 /**
  * The write half: perform a plan's writes through the PersistApi
  * chokepoint and mutate `record.rows` to match. Never called by a dry
@@ -2852,18 +2717,10 @@ async function rekeyRow<F>(strategy: KindStrategy<F>, a: PlannedAction): Promise
 async function applyKindPlan<F>(
   plan: KindPlan<F>,
   record: StoredRecord,
-): Promise<AppliedKind> {
+  out: AppliedKind,
+): Promise<void> {
   const { strategy } = plan;
   const packId = record.packId;
-  const out: AppliedKind = {
-    changes: { inserted: [], updated: [], deleted: [] },
-    kept: [],
-    merged: [],
-    archived: [],
-    conflicts: [],
-    pinnedSkipped: 0,
-    normalized: 0,
-  };
   const baseline = (a: PlannedAction): void => {
     record.rows[a.key] = {
       kind: kindLabel(strategy as KindStrategy<unknown>),
@@ -2948,7 +2805,6 @@ async function applyKindPlan<F>(
         break;
     }
   }
-  return out;
 }
 
 /** Every kind's strategy + the files of a pack's content for it. */
@@ -2988,22 +2844,20 @@ interface KindPlanInput<F> {
   files: F[];
 }
 
-/** The strategy a record key belongs to, by its prefix. */
-function strategyForKey(key: string, content: PackContent): KindStrategy<unknown> {
-  const root = content.root;
-  if (key.startsWith('/settings/')) return settingsStrategy as KindStrategy<unknown>;
-  if (key.startsWith('/wiki/')) return wikiStrategy as KindStrategy<unknown>;
-  if (key.startsWith('/subjects/')) {
-    return subjectStrategy(content.subjects) as KindStrategy<unknown>;
-  }
-  // A document's key sits under its kind's dir, at the root or one folder down.
-  const dir = kindDirOfKey(key);
-  for (const kind of activeDocumentKinds()) {
-    if (dir !== null && kind.shipped()?.dir === dir) {
-      return documentStrategy(kind, root) as KindStrategy<unknown>;
-    }
-  }
-  return domainStrategy as KindStrategy<unknown>;
+/**
+ * The strategy a record key belongs to: the kind of the file that has it,
+ * else what the install record says it was. A key neither knows is refused.
+ */
+function strategyForKey(key: string, content: PackContent, record: StoredRecord | null): KindStrategy<unknown> {
+  const all = kindsOf(content);
+  const label = record?.rows[key]?.kind ?? record?.conflicts.find((c) => c.path === key)?.kind;
+  // A title conflict is about an extent, which no kind of file holds: it reads as the row there, if any.
+  if (label === 'title') return domainStrategy as KindStrategy<unknown>;
+  const found =
+    all.find((k) => k.files.some((f) => k.strategy.recordKeyOf(f) === key)) ??
+    all.find((k) => kindLabel(k.strategy) === label);
+  if (!found) throw new Error(`PackApi: this pack has nothing at '${key}'`);
+  return found.strategy;
 }
 
 /**
@@ -3090,7 +2944,7 @@ function kindDeclarerFailures(packs: ReadPack[]): Map<string, PackFailure> {
     const id = rp.pack.manifest.id;
     for (const [kind, files] of rp.content.documents) {
       if (files.length === 0) continue;
-      const declarer = kindDeclarers.get(kind);
+      const declarer = declaredKinds().declarers.get(kind);
       // The platform is pack zero — always installed — so its kinds are everyone's.
       if (declarer === undefined || declarer === PLATFORM_PACK || reaches(id, declarer)) continue;
       const relFile = (files[0] as { relFile?: string }).relFile;
@@ -3272,7 +3126,7 @@ function readPack(pack: ResolvedPack): ReadPack {
 interface InstallSet {
   manifests: ReadonlyMap<string, PackManifest>;
   shipped: ReadonlyMap<string, ReadonlySet<string>>;
-  /** Each capability pack's `src/` root → its pack id (the cross-pack class rule). */
+  /** Each capability pack's `source/` root → its pack id (the cross-pack class rule). */
   packOfSrcRoot: ReadonlyMap<string, string>;
 }
 
@@ -3525,6 +3379,15 @@ function gateRequires(
 ): void {
   const manifest = rp.pack.manifest;
   const hosts = hostChainOf(manifest, installSet);
+  // ⭐ The ground its manifest names is its own, or a register's. (A test-only
+  // pack stands rows wherever a test needs them, and is nobody's neighbor.)
+  if (!manifest.testOnly) {
+    const others = [...installSet.values()]
+      .filter((m) => m.id !== manifest.id && !m.testOnly)
+      .map((m) => ({ id: m.id, layout: layoutOf(m), dependsOnUs: hostChainOf(m, installSet).some((h) => h.id === manifest.id) }));
+    const wrong = rp.pack.layout.trespasses(others);
+    if (wrong.length > 0) throw new Error(`PackApi: pack '${manifest.id}': ${wrong.join('; ')}`);
+  }
   const declaredGroups = new Set<string>();
   for (const m of hosts) for (const g of m.requires.groups) declaredGroups.add(g.path);
   // Every pack's own maintainers group is filed by its install (the default included).
@@ -3950,7 +3813,7 @@ async function reconcilePack(
   for (const [cls, res] of origins) {
     result.classOrigins[cls] = res.origin === 'kernel' ? 'kernel' : res.file;
   }
-  // The code tail (capability packs). A live sync hot-swaps every src/
+  // The code tail (capability packs). A live sync hot-swaps every source/
   // file whose hash differs from what the record installed against —
   // the same `HotReloadApi.reload` a `reload <path>` runs — BEFORE the
   // rows re-hydrate, so a re-hydrated clone gets the new class. At boot
@@ -3979,8 +3842,15 @@ async function reconcilePack(
   );
   await assertNoSoldParent(rp, set, leftOut);
   const perKind = new Map<string, AppliedKind>();
-  for (const plan of plans) {
-    const applied = await applyKindPlan(plan, record);
+  // ⭐ What vanished goes first, every kind's: a document whose file now says
+  // another kind takes the address the old one leaves.
+  const gone = (a: PlannedAction): boolean => a.op === 'delete';
+  const applications = plans.map((plan) => ({ plan, applied: noneApplied() }));
+  for (const { plan, applied } of applications) {
+    await applyKindPlan({ ...plan, actions: plan.actions.filter(gone) }, record, applied);
+  }
+  for (const { plan, applied } of applications) {
+    await applyKindPlan({ ...plan, actions: plan.actions.filter((a) => !gone(a)) }, record, applied);
     perKind.set(kindLabel(plan.strategy), applied);
     result.inserted.push(...applied.changes.inserted);
     result.updated.push(...applied.changes.updated);
@@ -4044,20 +3914,12 @@ async function reconcilePack(
       // Live sync only: at boot the catalogues / the command preload run
       // after the install and read the rows themselves.
       const files = content.documents.get(kind) ?? [];
-      const shipped = activeDocumentKinds().find((k) => k.getName() === kind)?.shipped();
-      const pathOf = (key: string): string =>
-        files.find((f) => f.key === key)?.path ?? (shipped?.dir === undefined ? key : content.root + key);
-      // A deleted document of a kind whose files name their paths left no
-      // file to say where it lived: its catalogue forgets the whole kind.
-      if (shipped?.at === 'path' && c.deleted.some((key) => !files.some((f) => f.key === key))) {
-        await invalidateDocumentKind(kind);
-      } else {
-        await invalidateDocumentKind(
-          kind,
-          [...c.inserted, ...c.updated].map(pathOf),
-          c.deleted.map(pathOf),
-        );
-      }
+      const pathOf = (key: string): string => files.find((f) => f.key === key)?.path ?? key;
+      // A deleted document left no file to say where it lived, and its key says it
+      // only for a kind keyed by the whole address: any other kind is forgotten whole.
+      const keyIsPath = activeDocumentKinds().find((k) => k.getName() === kind)?.shipped()?.dir === undefined;
+      if (c.deleted.length > 0 && !keyIsPath) await invalidateDocumentKind(kind);
+      else await invalidateDocumentKind(kind, [...c.inserted, ...c.updated].map(pathOf), c.deleted);
     }
   }
 
@@ -4330,10 +4192,15 @@ export class PackLogic extends ApiLogic {
     return owner !== null && !installed.has(owner.id) ? owner.id : null;
   }
 
-  /** See {@link PackApi.contentRoots}. */
+  /** See {@link PackApi.shippedDocuments}. */
   @CallSecurity(PackApiCallers)
-  public contentRoots(): string[] {
-    return discover().map((p) => p.contentRoot);
+  public shippedDocuments(kind: string): Array<{ path: string; file: string }> {
+    beginKindRun();
+    return discover().flatMap((pack) =>
+      placedFiles(pack)
+        .filter((f) => f.place.kind === kind)
+        .map((f) => ({ path: f.place.address, file: f.file })),
+    );
   }
 
   /** See {@link PackApi.status}. */
@@ -4357,7 +4224,7 @@ export class PackLogic extends ApiLogic {
       const r = byId.get(id);
       const p = resolved.get(id);
       const maintainers = r?.maintainers ?? m?.maintainers ?? null;
-      // The rung is a fact about the shipped src/ (the record's copy is
+      // The rung is a fact about the shipped source/ (the record's copy is
       // what it was at install); `code` compares disk to the record —
       // an edit nobody has synced is a restart owed in prod.
       const rung = p ? rungOf(p) : (r?.rung ?? null);
@@ -4432,7 +4299,7 @@ export class PackLogic extends ApiLogic {
     const keys = path ? [path] : (record?.conflicts ?? []).map((c) => c.path);
     const entries: PackDiffEntry[] = [];
     for (const key of keys) {
-      const strategy = strategyForKey(key, content);
+      const strategy = strategyForKey(key, content, record);
       const baseline = record?.rows[key] ?? null;
       const file = fileForKey(content, key);
       const theirsBody = file ? strategy.canonicalBody(strategy.rowOf(file, packId)) : null;
@@ -4465,7 +4332,7 @@ export class PackLogic extends ApiLogic {
     const record = await loadRecord(packId);
     if (!record) throw new Error(`PackApi: pack '${packId}' has no install record`);
     const content = readContent(pack);
-    const strategy = strategyForKey(path, content);
+    const strategy = strategyForKey(path, content, record);
     const file = fileForKey(content, path);
     const dbRow = await dbRowForKey(strategy, packId, path, file);
 
@@ -4556,20 +4423,12 @@ export class PackLogic extends ApiLogic {
     // conflict stays open; the next sync observes file == DB (the
     // converged cell) and clears it.
     if (!dbRow) throw new Error(`PackApi: no database row at '${path}' for pack '${packId}'`);
-    const ext = strategy.ext ?? 'yaml';
-    const target = join(pack.contentRoot, ...path.replace(/^\//, '').split('/')) + `.${ext}`;
+    const { tree, kind } = strategy.filedAs;
+    const address = strategy.kind === 'wiki' || strategy.kind === 'settings' ? path : String(dbRow.path);
+    const relFile = (file as { relFile?: string } | null)?.relFile ?? pack.layout.fileOf(tree, address, kind);
+    const target = join(pack.root, relFile);
     mkdirSync(dirname(target), { recursive: true });
-    const body = strategy.exportBody(dbRow);
-    // A text kind exports its text verbatim, not YAML: `.msh` its source,
-    // `.md` its frontmatter + markdown body.
-    writeFileSync(
-      target,
-      ext === 'msh'
-        ? String(body.source ?? '')
-        : ext === 'md'
-          ? renderFrontmatter(body.front as WikiFront, String(body.body ?? ''))
-          : YAML.stringify(body),
-    );
+    writeFileSync(target, YAML.stringify(strategy.exportBody(dbRow)));
     return null;
   }
 
@@ -4639,6 +4498,8 @@ export class PackLogic extends ApiLogic {
         version: record.version,
         dependsOn: [],
         root: `/${record.packId}`,
+        grounds: {},
+        registers: [],
         requires: record.requires ?? { groups: [], title: [] },
         boot: record.boot ?? [],
         testOnly: false,

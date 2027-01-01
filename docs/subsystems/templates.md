@@ -109,8 +109,8 @@ never inherited — is a **kind**: rows extend it and nothing clones it
 (agent-taxonomy, 2026-11).
 
 ⭐ **Three kinds ship for creatures.** The person kind,
-`/stuff/agent/person` (generic-objects), is the one every NPC person
-row extends; the **animal kind**, `/stuff/agent/animal` (generic-objects,
+`/platform/agent/person`, is the one every NPC person
+row extends; the **animal kind**, `/platform/agent/animal` (the platform's,
 class `Beast`), is the one every authored animal extends; and the **fish
 kind**, `/trade/fishing/agent/fish` (trade-fishing, under the animal
 kind), states the feeding brain every fish shares. The person kind and
@@ -260,7 +260,7 @@ A row is the difference between a kind and one individual. Write that
 difference and nothing else.
 
 1. **Start from a kind.** Every creature row extends one:
-   `/stuff/agent/person`, `/stuff/agent/animal`, or a kind under them
+   `/platform/agent/person`, `/platform/agent/animal`, or a kind under them
    such as `/trade/fishing/agent/fish`. A named person also states
    `class: /platform/agent/Cast`, because the person kind is the unnamed
    rung ([identity.md](identity.md)).
@@ -288,11 +288,11 @@ difference and nothing else.
    known placeholder in that count.
 5. **Copy the structure of the reference rows, never their values.** The
    bar's five staff,
-   `packages/content/panterasbox-lounge/content/world/lounge/agent/`, are
+   `packages/content/panterasbox-lounge/content/agent/`, are
    the rows to read first.
 6. **A place starts from how it is built, or from its building.** A
    place row extends a **construction kind** — an abstract row in the
-   commons at `/stuff/place/<kind>` that states walls and roof and nothing
+   platform at `/platform/place/<kind>` that states walls and roof and nothing
    else (`open-ground`, `brick-and-slate`, `thick-brick-and-slate`,
    `timber-shed`, `stone-steading`, `sawdust-packed`, `granite-and-slate`;
    [construction.md](construction.md)) — or, when it is one room of a
@@ -314,7 +314,7 @@ difference and nothing else.
    stool is `Furniture`, an axe head is a `Part`, field stone is a
    `Lump`) and extends a **family kind** when one fits: an abstract row
    that states only the lines the family shares. The commons kinds sit at
-   `/stuff/thing/<family>` — the garments (`top`, `vest`, `long-coat`,
+   `/platform/thing/<family>` — the garments (`top`, `vest`, `long-coat`,
    `legwear`, `footwear`, `handwear`, `headwear`, `belt`, `apron`), `pack`,
    the tools and weapons (`edge-tool`, `pick`, `sledge`, `blade-weapon`,
    `bludgeon`, `firearm`), `wand`, `lantern`, `firewood`, `sack`,
@@ -366,16 +366,16 @@ difference and nothing else.
     branch's per-individual fields. Its family's lines go on a **kind**,
     an abstract row in a `kind/` folder beside its family's rows, never in
     the family folder itself (a row has no rows under it):
-    `/stuff/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
+    `/nature/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
     `dairy`, `fired-ceramic`, `glaze`, `muscle-cut`, …; a trade's or a pack of goods' under its
     root, `/trade/distilling/idea/material/kind/spirit`, `/goods/cuisine/idea/material/kind/…`),
-    `/stuff/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
+    `/nature/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
     sleep families under them), `/platform/idea/Condition/kind/{toxin,
     infection}`, `/platform/idea/Discipline/kind/knowledge`,
     `/system/arcana/idea/Discipline/kind/magic`,
     `/world/terminus/idea/crown-outfit` over `/platform/idea/kind/office-appointed`,
     `/corpo/goodkin/idea/kind/branch`, `/system/energy/idea/kind/grid-lit`,
-    `/system/tpa/thing/kind/city-gate`, `/stuff/place/open-ground`. A kind may carry the figure most
+    `/system/tpa/thing/kind/city-gate`, `/platform/place/open-ground`. A kind may carry the figure most
     of its members share (wood's ignition and heat); a member that differs
     states its own. ⚠ The seven constants a placeholder gets copied in
     (`specificHeat`, `thermalConductivity`, `electricalConductivity`,

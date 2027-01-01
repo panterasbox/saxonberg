@@ -46,7 +46,7 @@ function person(): Creature {
       key: 'body.head.brain',
       parent: 'body.head',
       governs: ['consciousness'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
     { key: 'body.torso.spine.upper', parent: 'body.torso', tissues: [] },
     { key: 'body.torso.spine.lower', parent: 'body.torso.spine.upper', tissues: [] },
@@ -91,10 +91,10 @@ function person(): Creature {
       tissues: [],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/fn-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/fn-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/fn-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/fn-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

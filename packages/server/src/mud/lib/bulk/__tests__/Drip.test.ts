@@ -38,8 +38,8 @@ class Pack extends ContainerMixin(Good) {
   static _mixinName = 'DripPack';
 }
 
-const WATER = '/stuff/idea/material/_drip/water';
-const OIL = '/stuff/idea/material/_drip/oil';
+const WATER = '/nature/idea/material/_drip/water';
+const OIL = '/nature/idea/material/_drip/oil';
 
 function liquid(path: string): Material {
   const found = StuffApi.findByTemplatePath<Material>(path);

@@ -1,0 +1,23 @@
+# A hop bine: it goes up twenty feet of string between April and midsummer, and you
+# can very nearly watch it.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: hop bine
+  keywords: [hop, hops, bine, vine, "hop bine", plant]
+  longDescription: |
+    Rough stems winding up and up one another, always the same way round, with leaves like a grapevine's. It catches at your sleeve.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/hops
+  harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/hops
+  profile:
+    moistureHappyAt: 0.35
+    moistureWiltAt: 0.1
+    litersPerGameDay: 0.3
+    luxHappyAt: 170
+    luxDarkAt: 20
+    coldStopK: 277
+    warmHappyK: 292
+    rootDemand: { seedling: 0.3, young: 1.5, established: 3.5, mature: 6.0 }
+    daysToStage: { young: 20, established: 60, mature: 120 }
+    fruitSetCount: 10
+    fruitFillDays: 30

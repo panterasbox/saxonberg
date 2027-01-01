@@ -60,11 +60,11 @@ import { parse as parseYaml } from 'yaml';
 
 const TERMINUS_ROW = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../../../content/cultures/content/terminus/cultures/terminus.yaml',
+  '../../../../../../../../content/cultures/documents/terminus/cultures/terminus.culture.yaml',
 );
 
 const SAPIENS =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
 
 describe('EmbodyController.commit → chronicle seeding', () => {
   let login: Login;

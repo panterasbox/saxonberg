@@ -8,8 +8,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import MaturationProfile from '../../maturation/MaturationProfile';
 import Material from '../../material/Material';
@@ -24,26 +23,13 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Room extends ContainerMixin(Idea) {}
 
-const CONTENT = join(__dirname, '..', '..', '..', '..', '..', '..', 'content');
-
 function profileRows(): Array<{ path: string; data: Record<string, unknown> }> {
-  const out: Array<{ path: string; data: Record<string, unknown> }> = [];
-  const walk = (dir: string): void => {
-    for (const e of readdirSync(dir)) {
-      if (e === 'node_modules') continue;
-      const full = join(dir, e);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (full.includes('/content/maturation-profiles/') && e.endsWith('.yaml')) {
-        // A DOCUMENT (load-on-use W4): the file IS the data.
-        out.push({ path: full, data: YAML.parse(readFileSync(full, 'utf8')) ?? {} });
-      }
-    }
-  };
-  walk(CONTENT);
-  return out;
+  // A DOCUMENT (load-on-use W4): the file IS the data.
+  return shippedDocuments('maturation-profile').map(({ file, path }) => ({ path, data: YAML.parse(readFileSync(file, 'utf8')) ?? {} }));
 }
 
 const atGameSeconds = (g: number): void => {
@@ -70,12 +56,12 @@ describe('what a ferment breathes (D22)', () => {
       if (r.data.offGas !== undefined) {
         // The rows that author it: the lye and urine works, a corked bottle (none
         // of its gas gets out) and a crock of pickle, which breathes less than beer.
-        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery|\/carbonated\/|\/lacto\.yaml$/);
+        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery|\/carbonated\/|\/lacto$/);
         continue;
       }
       const gas = p.getOffGas();
       if (p.mechanism === 'microbial') {
-        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
+        expect(gas).toEqual({ material: '/nature/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
       } else {
         expect(gas).toBeNull();
       }
@@ -84,8 +70,8 @@ describe('what a ferment breathes (D22)', () => {
 
   it('an authored gas replaces the default; an empty one is nothing', () => {
     const p = new MaturationProfile();
-    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litersPerDay: 200 };
-    expect(p.getOffGas()?.material).toBe('/stuff/idea/material/gas/ammonia');
+    p.offGas = { material: '/nature/idea/material/gas/ammonia', litersPerDay: 200 };
+    expect(p.getOffGas()?.material).toBe('/nature/idea/material/gas/ammonia');
     p.offGas = { material: '', litersPerDay: 0 };
     expect(p.getOffGas()).toBeNull();
   });
@@ -111,7 +97,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
       const x = new Material();
       x.setTags(tags);
       return x;
-    }, `/stuff/idea/material/_air/${tags.join('-')}`);
+    }, `/nature/idea/material/_air/${tags.join('-')}`);
     const g = makeStuff(() => new Garment());
     g.setMaterial(m);
     const room = makeStuff(() => new Room());
@@ -159,9 +145,9 @@ describe('the bleach ladder (D21, AC 10)', () => {
       const so2 = new Material();
       so2.setTags(['gas', 'sulfur-fume']);
       return so2;
-    }, '/stuff/idea/material/gas/_so2');
+    }, '/nature/idea/material/gas/_so2');
     day.mockResolvedValue(false);
-    contents.mockReturnValue([{ type: '/stuff/idea/material/gas/_so2', amount: 0.05 }] as never);
+    contents.mockReturnValue([{ type: '/nature/idea/material/gas/_so2', amount: 0.05 }] as never);
     atGameSeconds(1_000_000 + 5 * 86_400 + 6 * 3600);
     await g.reconcileAiring();
     expect(g.sunYellow).toBeLessThan(0.25);

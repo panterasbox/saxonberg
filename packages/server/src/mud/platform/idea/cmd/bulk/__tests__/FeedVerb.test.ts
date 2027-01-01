@@ -127,7 +127,7 @@ function compost(): Material {
     m.setSpecificHeat(Quantity.of(1400, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.2, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/compost')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/compost')) as unknown as Material;
 }
 
 /**
@@ -145,7 +145,7 @@ function boneMeal(): Material {
     m.setSpecificHeat(Quantity.of(1400, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.2, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/bone-meal')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/bone-meal')) as unknown as Material;
 }
 
 function tissue(): Material {
@@ -155,7 +155,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/feed-tissue')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/feed-tissue')) as unknown as Material;
 }
 
 function makePlant(): Plant {

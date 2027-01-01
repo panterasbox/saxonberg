@@ -42,7 +42,7 @@ not part of this ([livestream.md](./livestream.md)).
 | names | one live name per character: a name you hold is refused until you revoke it, and an expired token keeps its name until it is revoked |
 | dates | real dates told in UTC, with no year (*until 12 January*, *last used 3 minutes ago*) |
 
-The kind (`content/kinds/shell/access-token.yaml`) is `secret: true`.
+The kind (`documents/kinds/shell/access-token.kind.yaml`) is `secret: true`.
 `DocumentApi.findByKey` and `listOfKind` return nothing for a secret kind, so
 no command can enumerate tokens; the logic reads a person's own through the
 private implementation. The kind's transport is `filed: access-token`.
@@ -57,7 +57,7 @@ minute.
 
 ### The `token` verb
 
-`content/platform/cmd/shell/token.yaml`, contributed to every player by
+`documents/cmd/shell/token.command-view.yaml`, contributed to every player by
 `Avatar`'s `commandContributions.self`. Out of the fiction, like
 `client-layout`. The view carries `agents: refused`: a token cannot issue,
 list or revoke tokens.
@@ -71,7 +71,7 @@ token revoke <name>
 The issue line's secret is tagged **`record:never`**: the frame is delivered
 but never written to the frame store, so `recall` and scrollback reloads
 never show it ([record-layer.md](./record-layer.md)). Every refusal is a reason
-row under `content/reasons/token/`.
+row under `documents/reasons/token/`.
 
 ## The two doors
 
@@ -137,7 +137,7 @@ What reads it:
 - **The authorship record** (below).
 
 A code path's extent is its namespace path (`ModuleApi.moduleIdOfUrl`): a
-kernel file and a pack's `src/` file both read as `/world/x/Foo`. A file under
+kernel file and a pack's `source/` file both read as `/world/x/Foo`. A file under
 no namespace is outside every extent. `tree` outside the extent is refused;
 there is no browsing of ancestors.
 
@@ -201,7 +201,7 @@ A view, or one subcommand, declares `agents: refused | allowed` (absent means
 allowed). `CommandDefinition.agentRefusal` reads it, and the dispatcher asks
 it **before validators, binding and the controller** whenever a mark is
 acting, on the shape that claims the line. The refusal is the row
-`content/reasons/command/agent-refused.yaml`:
+`documents/reasons/command/agent-refused.reason.yaml`:
 *"`{{ verb }}` can't be run through an agent."*
 
 It reads the mark on the root, not the connection, so a refused verb is
@@ -251,7 +251,7 @@ refuses exits with one line on stderr.
 |---|---|---|
 | `tree <tree> <path>` | the folder listing (`name/` for a folder, `name  (version …)` for a file) | `read` |
 | `read <tree> <path>` | `Version ….`, a blank line, the file; a content row as the YAML an author writes | `read` |
-| `write <tree> <path> <content> <version>` | saves and goes live if the version still matches; `new` creates | the tree's write scope |
+| `write <tree> <path> <content> <version> [<kind>]` | saves and goes live if the version still matches; `new` creates, and a new document also names its `kind` (`msh`, `text`) or nothing is saved | the tree's write scope |
 | `diagnostics [<tree>] [<path>]` | what broke, as the CMS pane shows it | `read` |
 | `run <command>` | runs the command as the character and returns what it would have seen | `run` |
 | `illustrate <action> …` | images over REST (`commission` · `approve` · `label` · `pens` · `spend` · `set`) — media.md | `illustrate` to commission or approve; `read` to read |

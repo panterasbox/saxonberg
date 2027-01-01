@@ -46,14 +46,14 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'one-clock.soak.dirty.wire.test.ts',
-  packs: ['cuisine', 'platform', 'test-fixtures', 'generic-objects', 'species', 'trade-farming', 'base-library'],
+  packs: ['cuisine', 'platform', 'test-fixtures', 'nature', 'trade-farming'],
   dirtyReason: DIRTY_REASON,
 });
 
 const STARTER_POT = '/trade/farming/thing/pot/starter';
 const LARGE_POT = '/trade/farming/thing/pot/large';
 const CARROT_SEED = '/goods/cuisine/thing/seed/carrot';
-const POTTING_SOIL = '/stuff/idea/material/bulk/potting-soil';
+const POTTING_SOIL = '/nature/idea/material/bulk/potting-soil';
 
 let wiz: Session;
 const log = (label: string, text: string): void => console.info(`[one-clock soak] ${label}: ${text.slice(0, 900)}`);

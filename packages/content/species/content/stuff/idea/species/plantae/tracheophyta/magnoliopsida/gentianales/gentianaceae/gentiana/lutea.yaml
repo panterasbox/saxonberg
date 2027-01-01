@@ -1,8 +1,0 @@
-# The great yellow gentian. It takes ten years to flower, and the whole of it worth
-# having is under the ground.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana
-  binomial: Gentiana lutea
-  commonNames: [gentian, bitterwort]
-  lifespanMax: 60

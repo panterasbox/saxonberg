@@ -27,12 +27,12 @@ const stokes = { brain: '/lib/behavior/stokes', trigger: 'candidate' };
 const idles = { brain: '/lib/behavior/idles', trigger: 'candidate' };
 
 const before = index({
-  '/stuff/agent/person': {
+  '/platform/agent/person': {
     class: '/platform/agent/Extra',
     data: { costume: [{ template: '/shirt', as: 'shirt' }] },
   },
   '/w/agent/smith': {
-    extends: '/stuff/agent/person',
+    extends: '/platform/agent/person',
     data: { behaviors: [idles, stokes], costume: ['/jacket'] },
   },
   '/w/idea/works': {
@@ -45,12 +45,12 @@ const before = index({
 });
 
 const after = index({
-  '/stuff/agent/person': {
+  '/platform/agent/person': {
     class: '/platform/agent/Extra',
     data: { costume: [{ template: '/shirt', as: 'shirt' }] },
   },
   '/w/agent/smith': {
-    extends: '/stuff/agent/person',
+    extends: '/platform/agent/person',
     data: { behaviors: [idles] },
   },
   '/w/idea/works': {
@@ -90,7 +90,7 @@ describe('rows:dump --compose-seats', () => {
     const own = index({
       ...Object.fromEntries(after.rows.entries().map(([k, v]) => [k, v.raw])),
       '/w/agent/smith': {
-        extends: '/stuff/agent/person',
+        extends: '/platform/agent/person',
         data: { behaviors: [idles, stokes], costume: ['/jacket'] },
       },
     });
@@ -113,7 +113,7 @@ describe('rows:dump --compose-seats', () => {
   it('--agents-and-houses keeps people and charts, and nothing else', () => {
     const dump = dumpRows(after, { agentsAndHouses: true, ...business });
     expect(Object.keys(dump).sort()).toEqual([
-      '/stuff/agent/person',
+      '/platform/agent/person',
       '/w/agent/smith',
       '/w/idea/works',
     ]);

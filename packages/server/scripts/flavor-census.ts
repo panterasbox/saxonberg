@@ -46,14 +46,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
-import {
-  CONTENT,
-  effectiveRows,
-  kindDocumentFiles,
-  packManifests,
-  shippedKindDirs,
-  templateRows,
-} from './pack-roots';
+import { CONTENT, effectiveRows, packManifests, shippedDocuments, templateRows } from './pack-roots';
 import { makeStuff, makeStuffAtPath } from '../src/mud/lib/security/__tests__/test-setup';
 import { PersistenceManager } from '../src/backend/PersistenceManager';
 import { Collections } from '../src/mud/lib/persistence/Collections';
@@ -116,10 +109,10 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   'bitter-liqueur': { material: '/trade/distilling/idea/material/spirit/bitter-liqueur' },
   bitters: { material: '/trade/distilling/idea/material/spirit/bitters' },
   blackstrap: { material: '/trade/sugar/idea/material/blackstrap' },
-  blood: { material: '/stuff/idea/material/food/meat/blood' },
-  'bone-meal': { material: '/stuff/idea/material/mineral/bone-meal' },
-  bran: { material: '/stuff/idea/material/food/cereal/bran' },
-  brine: { material: '/stuff/idea/material/bulk/salt-water' },
+  blood: { material: '/nature/idea/material/food/meat/blood' },
+  'bone-meal': { material: '/nature/idea/material/mineral/bone-meal' },
+  bran: { material: '/trade/milling/idea/material/food/cereal/bran' },
+  brine: { material: '/nature/idea/material/bulk/salt-water' },
   'candle-stock': { material: '/trade/cooking/idea/material/tallow' },
   coffee: { material: '/goods/cuisine/idea/material/coffee' },
   cola: { material: '/trade/bottling/idea/material/cola' },
@@ -127,35 +120,35 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   'olive-oil': { material: '/trade/cooking/idea/material/olive-oil' },
   'cranberry-juice': { material: '/trade/bottling/idea/material/cranberry-juice' },
   'dark-rum': { material: '/trade/distilling/idea/material/spirit/rum-dark' },
-  dough: { material: '/stuff/idea/material/food/dough/dough', madeBy: 'dough' },
+  dough: { material: '/trade/baking/idea/material/food/dough/dough', madeBy: 'dough' },
   'dry-vermouth': { material: '/trade/winemaking/idea/material/dry-vermouth' },
   fat: { material: '/trade/cooking/idea/material/tallow' },
   'first-molasses': { material: '/trade/sugar/idea/material/molasses' },
-  flour: { material: '/stuff/idea/material/food/cereal/wheat-flour' },
+  flour: { material: '/trade/milling/idea/material/food/cereal/wheat-flour' },
   gin: { material: '/trade/distilling/idea/material/spirit/gin' },
   'ginger-beer': { material: '/trade/bottling/idea/material/ginger-beer' },
   'grain-whiskey': { material: '/trade/distilling/idea/material/spirit/grain-whiskey' },
   'grapefruit-soda': { material: '/trade/bottling/idea/material/grapefruit-soda' },
   'green-malt': { material: '/trade/malting/idea/material/green-malt' },
-  grist: { material: '/stuff/idea/material/food/cereal/grist' },
+  grist: { material: '/trade/milling/idea/material/food/cereal/grist' },
   'brined-vegetable': { material: '/trade/cooking/idea/material/salted-cabbage', madeBy: 'salted-cabbage' },
   butter: { material: '/trade/dairying/idea/material/butter' },
   honey: { material: '/trade/apiculture/idea/material/honey' },
-  ice: { material: '/stuff/idea/material/bulk/ice' },
+  ice: { material: '/nature/idea/material/bulk/ice' },
   'lemon-juice': { material: '/trade/hospitality/idea/material/lemon-juice' },
   'lime-juice': { material: '/trade/hospitality/idea/material/lime-juice' },
   'malt-whiskey': { material: '/trade/distilling/idea/material/spirit/whiskey' },
-  milk: { material: '/stuff/idea/material/food/milk' },
+  milk: { material: '/trade/ranching/idea/material/food/milk' },
   mixer: { material: '/trade/bottling/idea/material/cola' },
   'neutral-spirit': { material: '/trade/distilling/idea/material/spirit/neutral-spirit' },
   cream: { material: '/trade/dairying/idea/material/cream' },
   'orange-juice': { material: '/trade/hospitality/idea/material/orange-juice' },
   'orange-liqueur': { material: '/trade/distilling/idea/material/spirit/orange-liqueur' },
-  'proofed-dough': { material: '/stuff/idea/material/food/dough/proofed-dough', madeBy: 'dough' },
+  'proofed-dough': { material: '/trade/baking/idea/material/food/dough/proofed-dough', madeBy: 'dough' },
   red: { material: '/trade/winemaking/idea/material/red' },
   rum: { material: '/trade/distilling/idea/material/spirit/rum-light' },
-  salt: { material: '/stuff/idea/material/mineral/salt' },
-  sand: { material: '/stuff/idea/material/earth/sand' },
+  salt: { material: '/nature/idea/material/mineral/salt' },
+  sand: { material: '/nature/idea/material/earth/sand' },
   'soda-water': { material: '/trade/bottling/idea/material/soda-water' },
   sparkling: { material: '/trade/winemaking/idea/material/sparkling' },
   sugar: { material: '/trade/sugar/idea/material/sugar' },
@@ -165,8 +158,8 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   tequila: { material: '/trade/distilling/idea/material/spirit/tequila' },
   tonic: { material: '/trade/bottling/idea/material/tonic' },
   vodka: { material: '/trade/distilling/idea/material/spirit/vodka' },
-  water: { material: '/stuff/idea/material/bulk/water' },
-  'wheat-flour': { material: '/stuff/idea/material/food/cereal/wheat-flour' },
+  water: { material: '/nature/idea/material/bulk/water' },
+  'wheat-flour': { material: '/trade/milling/idea/material/food/cereal/wheat-flour' },
   whey: { material: '/trade/dairying/idea/material/whey' },
   whiskey: { material: '/trade/distilling/idea/material/spirit/blended-whiskey' },
   white: { material: '/trade/winemaking/idea/material/white' },
@@ -188,15 +181,15 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   grape: '/goods/cuisine/thing/produce/grape',
   grapefruit: '/goods/cuisine/thing/produce/grapefruit',
   honey: '/trade/apiculture/thing/comb',
-  ice: '/stuff/thing/casting/ice-block',
+  ice: '/nature/thing/ice-block',
   juniper: '/goods/cuisine/thing/produce/juniper-berries',
   lemon: '/goods/cuisine/thing/produce/lemon',
   lime: '/goods/cuisine/thing/produce/lime',
   'loaf-sugar': '/trade/sugar/thing/sugar-loaf',
-  meat: '/stuff/thing/items/stew-meat',
-  'meat of fine grade': '/stuff/thing/items/prime-cut',
+  meat: '/nature/thing/stew-meat',
+  'meat of fine grade': '/nature/thing/prime-cut',
   mint: '/goods/cuisine/thing/produce/mint',
-  offal: '/stuff/thing/items/offal',
+  offal: '/nature/thing/offal',
   olive: '/goods/cuisine/thing/produce/olive',
   orange: '/goods/cuisine/thing/produce/orange',
   preserved: '/goods/cuisine/thing/larder/ration-stock',
@@ -205,7 +198,7 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   fish: '/trade/fishing/thing/fillet',
   onion: '/goods/cuisine/thing/crop/onion',
   chicken: '/trade/cooking/thing/cut/cut-breast',
-  salt: '/stuff/thing/salt-crystals',
+  salt: '/nature/thing/salt-crystals',
   sand: '/trade/glass/thing/sand',
   suet: '/trade/ranching/thing/suet',
   'root-vegetable': '/goods/cuisine/thing/larder/root-vegetables',
@@ -275,21 +268,13 @@ function matches(doc: Doc, query: Doc): boolean {
 /** Every shipped template row and document, answered from memory by the store's own door. */
 function installShippedStore(): void {
   const content: Doc[] = [...templateRows().values()].map((r) => ({ ...r.raw, path: r.path }));
-  const documents: Doc[] = [];
-  const kindOfDir = shippedKindDirs();
-  for (const pack of packManifests()) {
-    for (const f of kindDocumentFiles(join(pack.dir, 'content'))) {
-      if (!f.file.endsWith('.yaml')) continue;
-      const kind = kindOfDir.get(f.dir)?.kind;
-      if (!kind) continue;
-      documents.push({
-        path: `${pack.root}/${f.rel}`,
-        owner: pack.root,
-        kind,
-        data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Doc,
-      });
-    }
-  }
+  const rootOf = new Map(packManifests().map((m) => [m.id, m.root]));
+  const documents: Doc[] = shippedDocuments().map(({ file, pack, kind, path }) => ({
+    path,
+    owner: rootOf.get(pack),
+    kind,
+    data: (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Doc,
+  }));
   const byPath = new Map(content.map((d) => [d.path as string, d]));
   const pm = PersistenceManager.get();
   const stand = pm as unknown as Record<string, unknown>;
@@ -330,7 +315,7 @@ class CensusLabel extends NutritionLabelMixin(Good) {}
 
 /** The pickling crock's profile: a vegetable in salt makes its own acid. */
 const LACTO = '/trade/cooking/maturation-profiles/lacto';
-const OAK = '/stuff/idea/material/wood/oak';
+const OAK = '/nature/idea/material/wood/oak';
 const FILL_L = 5;
 /** What everything is read at, K: a room's. */
 const ROOM_K = 293;
@@ -673,7 +658,7 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
   installV1QuantityMarshallers();
   installShippedStore();
   makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
-  await StuffApi.singleton('/stuff/idea/biome/universe');
+  await StuffApi.singleton('/nature/idea/biome/universe');
   for (const sense of ['taste', 'smell']) await StuffApi.singleton(`/platform/idea/modalities/${sense}`);
   taster = makeStuffAtPath(() => new Creature(), '/census/taster');
 

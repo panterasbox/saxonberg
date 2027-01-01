@@ -379,7 +379,7 @@ that completed it: *"why is it easy to know a troll is a troll … in this fanta
 knows who's a what, even if they can't tell a daisy from a rose or an owl from an eagle."*
 
 **What ships:** the living tree is **already in the data** — every species row sits on its Linnaean path
-(`/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/…`), kingdom rows and family kinds along it; nothing reads
+(`/nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/…`), kingdom rows and family kinds along it; nothing reads
 the rungs. Identification exists **for items only** and is binary (`IdentifiableMixin`; the belief store's `IDENTIFICATION` realm,
 which can hold a **false** belief — `believedName`; [belief.md](../../subsystems/belief.md)). For creatures the handle chain names the
 true species to everyone ([presentation.md](../../subsystems/presentation.md)). No Discipline covers it.
@@ -565,7 +565,7 @@ Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
 |---|---|---|
 | a kind of body, as a singleton Idea a body cites | `platform/idea/species/Species.ts` — one class, ~45 fields | **decompose**: the base moves to `lib/species/Species`, capabilities beside it, classes in `platform/idea/species/` |
 | capability = a noun mixin + `MixinApi.has<X>`; class = what it is; absent is absent | the material decomposition — `lib/material/*`, `platform/idea/material/*`, `lint:material-classes` arms a–d | **reuse the pattern whole**, gate included (`lint:species-classes`) |
-| family defaults rows inherit | the abstract kind rows (`/stuff/idea/species/kind/*`, `extends:`) | **reuse**; a kind names its class, a row may name a subclass |
+| family defaults rows inherit | the abstract kind rows (`/nature/idea/species/kind/*`, `extends:`) | **reuse**; a kind names its class, a row may name a subclass |
 | "is it a person" | `Species.sentient` + `SpeciesApi.isSentient` (11 callers, fails closed) | **replace** with `Personhood`; the flag and the static are deleted |
 | "does it have a mind" | `Species.mind` (`MindFeed[] \| null`, the `none` sentinel), `EquanimityMixin.hasMind` | **move** to `Mind` (`feeds`); `none` goes — a mindless kind's class composes no `Mind` |
 | "can it suffer" | nothing | **genuinely new** — `Sentience` (searched: sentien · suffer · welfare · cruel · pain) |

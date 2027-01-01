@@ -236,10 +236,10 @@ describe('TemplateApi.validateFolderLeafSave', () => {
 
   it('admits a non-spatial Zone (Clade) as a folder ancestor', async () => {
     await TemplateApi.saveTemplate(
-      '/stuff/idea/species/animalia', { class: '/platform/idea/species/Clade', data: { name: 'Animalia', rank: 'kingdom' } });
+      '/nature/idea/species/animalia', { class: '/platform/idea/species/Clade', data: { name: 'Animalia', rank: 'kingdom' } });
     await expect(
       TemplateApi.validateFolderLeafSave({
-        path: '/stuff/idea/species/animalia/foo',
+        path: '/nature/idea/species/animalia/foo',
         class: '/platform/place/Locale',
       })
     ).resolves.toBeUndefined();

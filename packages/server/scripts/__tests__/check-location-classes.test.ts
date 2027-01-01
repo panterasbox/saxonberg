@@ -32,11 +32,11 @@ const MINTED = '/platform/place/Location';
 const SINGLETON = '/platform/place/Locale';
 
 /** The real roster entries the script ships, used as the "listed" cases. */
-const A_FURNISHED = 'generic-objects/content/stuff/place/room/bedroom.yaml';
-const A_MINTED = 'platform/content/platform/place/venue.yaml';
+const A_FURNISHED = '/goods/furniture/place/room/bedroom';
+const A_MINTED = '/platform/place/venue';
 
-const r = (file: string, cls: string): Row => ({
-  file,
+const r = (path: string, cls: string): Row => ({
+  path,
   cls,
   coords: false,
   exits: [],
@@ -51,10 +51,10 @@ describe('check-location-classes.classify (PersistentLocation)', () => {
   it('an unrostered row on PersistentLocation is unexpected', () => {
     const out = classify([
       r(A_FURNISHED, FURNISHABLE),
-      r('trade-distilling/content/trade/distilling/place/warehouse.yaml', FURNISHABLE),
+      r('/trade/distilling/place/warehouse', FURNISHABLE),
     ]);
     expect(out.unexpected).toEqual([
-      'trade-distilling/content/trade/distilling/place/warehouse.yaml',
+      '/trade/distilling/place/warehouse',
     ]);
   });
 
@@ -64,7 +64,7 @@ describe('check-location-classes.classify (PersistentLocation)', () => {
   });
 
   it('ignores rows on every other class', () => {
-    const out = classify([r('x.yaml', SINGLETON), r('y.yaml', MINTED)]);
+    const out = classify([r('/x', SINGLETON), r('/y', MINTED)]);
     expect(out.unexpected).toEqual([]);
   });
 });
@@ -86,19 +86,19 @@ describe('check-location-classes.classifyMinted (the cross-branch trap)', () => 
       // hub, a smithy) arriving on the permissive class. Synthetic
       // rather than the real rows because a kernel test proves the
       // kernel over /test/** fixtures — lint:test-content enforces it.
-      r('p/content/test/village/hub.yaml', MINTED),
-      r('p/content/test/village/smithy.yaml', MINTED),
+      r('/test/village/hub', MINTED),
+      r('/test/village/smithy', MINTED),
     ]);
     expect(out.unexpected).toEqual([
-      'p/content/test/village/hub.yaml',
-      'p/content/test/village/smithy.yaml',
+      '/test/village/hub',
+      '/test/village/smithy',
     ]);
   });
 
   it('the same places on the SINGLETON class are fine', () => {
     const out = classifyMinted([
       r(A_MINTED, MINTED),
-      r('p/content/test/village/hub.yaml', SINGLETON),
+      r('/test/village/hub', SINGLETON),
     ]);
     expect(out.unexpected).toEqual([]);
   });
@@ -122,27 +122,27 @@ describe('check-location-classes.orphanedZones', () => {
   const ROOM = '/platform/place/PersistentLocation';
 
   it('a zone with rows under it is fine', () => {
-    const files = ['p/seznick-house/place.yaml', 'p/seznick-house/place/hall.yaml'];
-    const rows = [r('p/seznick-house/place.yaml', ZONE), r('p/seznick-house/place/hall.yaml', ROOM)];
+    const files = ['/p/seznick-house/place', '/p/seznick-house/place/hall'];
+    const rows = [r('/p/seznick-house/place', ZONE), r('/p/seznick-house/place/hall', ROOM)];
     expect(orphanedZones(rows, files)).toEqual([]);
   });
 
   it('⭐ a zone whose directory moved out from under it is caught', () => {
-    const files = ['p/seznick-house/rooms.yaml', 'p/seznick-house/place/hall.yaml'];
-    const rows = [r('p/seznick-house/rooms.yaml', ZONE), r('p/seznick-house/place/hall.yaml', ROOM)];
-    expect(orphanedZones(rows, files)).toEqual(['p/seznick-house/rooms']);
+    const files = ['/p/seznick-house/rooms', '/p/seznick-house/place/hall'];
+    const rows = [r('/p/seznick-house/rooms', ZONE), r('/p/seznick-house/place/hall', ROOM)];
+    expect(orphanedZones(rows, files)).toEqual(['/p/seznick-house/rooms']);
   });
 
   it('a zone governs its whole SUBTREE, not just direct children', () => {
     // The locality zones are all like this after the branch sort: no
     // .yaml sits directly in `duncan-hall/`, only in its branch dirs.
-    const files = ['p/w/duncan-hall.yaml', 'p/w/duncan-hall/place/lobby.yaml'];
-    const rows = [r('p/w/duncan-hall.yaml', ZONE), r('p/w/duncan-hall/place/lobby.yaml', ROOM)];
+    const files = ['/p/w/duncan-hall', '/p/w/duncan-hall/place/lobby'];
+    const rows = [r('/p/w/duncan-hall', ZONE), r('/p/w/duncan-hall/place/lobby', ROOM)];
     expect(orphanedZones(rows, files)).toEqual([]);
   });
 
   it('ignores rows that are not zones', () => {
-    expect(orphanedZones([r('p/x.yaml', ROOM)], ['p/x.yaml'])).toEqual([]);
+    expect(orphanedZones([r('/p/x', ROOM)], ['/p/x'])).toEqual([]);
   });
 });
 
@@ -165,21 +165,21 @@ describe('check-location-classes.orphanedZones', () => {
  *      "no zone anywhere".
  */
 describe('the coords/named-door gates, and the ancestry they derive', () => {
-  const ZONE = { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] as Array<[string, string]> };
+  const ZONE = { path: '/test/x', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] as Array<[string, string]> };
 
   it('⚠ a cartesian row with coords and NO covering zone is caught', () => {
     expect(
       unzonedCoords([
-        { file: 'p/content/trade/t/place/floor.yaml', cls: '/platform/place/Locale', coords: true, exits: [] },
+        { path: '/trade/t/place/floor', cls: '/platform/place/Locale', coords: true, exits: [] },
       ]),
-    ).toEqual(['p/content/trade/t/place/floor.yaml']);
+    ).toEqual(['/trade/t/place/floor']);
   });
 
   it('…and the same row IS fine once a zone covers it', () => {
     expect(
       unzonedCoords([
-        { file: 'p/content/trade/t/place.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
-        { file: 'p/content/trade/t/place/floor.yaml', cls: '/platform/place/Locale', coords: true, exits: [] },
+        { path: '/trade/t/place', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
+        { path: '/trade/t/place/floor', cls: '/platform/place/Locale', coords: true, exits: [] },
       ]),
     ).toEqual([]);
   });
@@ -187,8 +187,8 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
   it('⚠ a NON-CARDINAL exit between two rows one zone covers is caught', () => {
     const rows = [
       ZONE,
-      { file: 'p/content/test/x/a.yaml', cls: '/platform/place/Locale', coords: false, exits: [['out', '/test/x/b']] as Array<[string, string]> },
-      { file: 'p/content/test/x/b.yaml', cls: '/platform/place/Locale', coords: false, exits: [] as Array<[string, string]> },
+      { path: '/test/x/a', cls: '/platform/place/Locale', coords: false, exits: [['out', '/test/x/b']] as Array<[string, string]> },
+      { path: '/test/x/b', cls: '/platform/place/Locale', coords: false, exits: [] as Array<[string, string]> },
     ];
     expect(sameZoneNamedExits(rows)).toHaveLength(1);
     expect(sameZoneNamedExits(rows)[0]).toContain("'out'");
@@ -198,8 +198,8 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
     expect(
       sameZoneNamedExits([
         ZONE,
-        { file: 'p/content/test/x/a.yaml', cls: '/platform/place/Locale', coords: false, exits: [['north', '/test/x/b']] },
-        { file: 'p/content/test/x/b.yaml', cls: '/platform/place/Locale', coords: false, exits: [] },
+        { path: '/test/x/a', cls: '/platform/place/Locale', coords: false, exits: [['north', '/test/x/b']] },
+        { path: '/test/x/b', cls: '/platform/place/Locale', coords: false, exits: [] },
       ]),
     ).toEqual([]);
   });
@@ -211,8 +211,8 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
     // be resolved.
     const rows = [
       ZONE,
-      { file: 'p/content/test/x/a.yaml', cls: '/trade/mining/place/AuthoredWorking', coords: false, exits: [['out', '/test/x/b']] as Array<[string, string]> },
-      { file: 'p/content/test/x/b.yaml', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] as Array<[string, string]> },
+      { path: '/test/x/a', cls: '/trade/mining/place/AuthoredWorking', coords: false, exits: [['out', '/test/x/b']] as Array<[string, string]> },
+      { path: '/test/x/b', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] as Array<[string, string]> },
     ];
     expect(sameZoneNamedExits(rows)).toHaveLength(1);
   });
@@ -224,7 +224,7 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
      * `deposit:` field a pack could not add to a kernel one. `deposit`
      * moved onto `SpatialZone` and that class is deleted — so the
      * example is now a pack ROOM, which exercises exactly the same
-     * derivation (resolve the class file into the pack's `src/`, read
+     * derivation (resolve the class file into the pack's `source/`, read
      * what it extends, walk through the mixin call).
      *
      * ⭐ The rule is unchanged and still load-bearing: an enumerated
@@ -234,9 +234,9 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
      */
     expect(
       sameZoneNamedExits([
-        { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
-        { file: 'p/content/test/x/a.yaml', cls: '/trade/mining/place/AuthoredWorking', coords: false, exits: [['out', '/test/x/b']] },
-        { file: 'p/content/test/x/b.yaml', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] },
+        { path: '/test/x', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] },
+        { path: '/test/x/a', cls: '/trade/mining/place/AuthoredWorking', coords: false, exits: [['out', '/test/x/b']] },
+        { path: '/test/x/b', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] },
       ]),
     ).toHaveLength(1);
   });
@@ -248,7 +248,7 @@ describe('the coords/named-door gates, and the ancestry they derive', () => {
  */
 describe('check-location-classes.unplottedLocations', () => {
   const ZONE = {
-    file: 'p/content/test/x.yaml',
+    path: '/test/x',
     cls: '/platform/idea/zone/CartesianZone',
     coords: false,
     exits: [] as Array<[string, string]>,
@@ -257,22 +257,22 @@ describe('check-location-classes.unplottedLocations', () => {
   it('⭐ a cartesian room with no coords does not plot', () => {
     const rows = [
       ZONE,
-      { file: 'p/content/test/x/a.yaml', cls: '/platform/place/Locale', coords: false, exits: [] as Array<[string, string]> },
+      { path: '/test/x/a', cls: '/platform/place/Locale', coords: false, exits: [] as Array<[string, string]> },
     ];
-    expect(unplottedLocations(rows)).toEqual(['p/content/test/x/a.yaml']);
+    expect(unplottedLocations(rows)).toEqual(['/test/x/a']);
   });
 
   it('⚠ coords with NO covering zone does not plot either — it is not a grid', () => {
     const rows = [
-      { file: 'p/content/test/lone.yaml', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
+      { path: '/test/lone', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
     ];
-    expect(unplottedLocations(rows)).toEqual(['p/content/test/lone.yaml']);
+    expect(unplottedLocations(rows)).toEqual(['/test/lone']);
   });
 
   it('coords under a covering zone is the passing shape', () => {
     const rows = [
       ZONE,
-      { file: 'p/content/test/x/a.yaml', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
+      { path: '/test/x/a', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
     ];
     expect(unplottedLocations(rows)).toEqual([]);
   });
@@ -285,8 +285,8 @@ describe('check-location-classes.unplottedLocations', () => {
      * gate actually consults.
      */
     expect(WARREN_PLACED.length).toBeGreaterThan(0);
-    const rows = WARREN_PLACED.map((file) => ({
-      file,
+    const rows = WARREN_PLACED.map((path) => ({
+      path,
       cls: '/trade/mining/place/MineRoom',
       coords: false,
       exits: [] as Array<[string, string]>,
@@ -297,9 +297,9 @@ describe('check-location-classes.unplottedLocations', () => {
     expect(
       unplottedLocations([
         ...rows,
-        { file: 'p/content/test/x/unlisted.yaml', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] },
+        { path: '/test/x/unlisted', cls: '/trade/mining/place/MineRoom', coords: false, exits: [] },
       ]),
-    ).toEqual(['p/content/test/x/unlisted.yaml']);
+    ).toEqual(['/test/x/unlisted']);
   });
 
   it('⚠⚠ INLINE coords count — the detector is not anchored to end-of-line', () => {
@@ -310,17 +310,17 @@ describe('check-location-classes.unplottedLocations', () => {
     // it was written. This pins the shape at the row level.
     const rows = [
       ZONE,
-      { file: 'p/content/test/x/inline.yaml', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
+      { path: '/test/x/inline', cls: '/platform/place/Locale', coords: true, exits: [] as Array<[string, string]> },
     ];
     expect(unplottedLocations(rows)).toEqual([]);
   });
 });
 
 describe('check-location-classes.wayEdges — every way inside a zone is true to the grid', () => {
-  const ZONE: Row = { file: 'p/content/test/x.yaml', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] };
+  const ZONE: Row = { path: '/test/x', cls: '/platform/idea/zone/CartesianZone', coords: false, exits: [] };
   const TRACK = '/platform/idea/exits/track';
   const room = (name: string, xyz: [number, number, number], exits: Row['exits'] = []): Row => ({
-    file: `p/content/test/x/${name}.yaml`, cls: '/platform/place/Locale', coords: true, exits, xyz,
+    path: `/test/x/${name}`, cls: '/platform/place/Locale', coords: true, exits, xyz,
   });
 
   it('adjacent cells through opposite sides pass, door or none', () => {
@@ -370,7 +370,7 @@ describe('check-location-classes.wayEdges — every way inside a zone is true to
     expect(wayEdges([
       ZONE,
       room('a', [0, 0, 0], [['north', '/test/y/b']]),
-      { file: 'p/content/test/y/b.yaml', cls: '/platform/place/Locale', coords: true, exits: [], xyz: [5, 9, 0] },
+      { path: '/test/y/b', cls: '/platform/place/Locale', coords: true, exits: [], xyz: [5, 9, 0] },
     ])).toEqual([]);
   });
 });
@@ -382,21 +382,21 @@ describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => 
   const HW = '/system/residence/idea/HoldingWarren';
   const ROOM = '/platform/place/PersistentLocation';
   const zone = (mintedBy?: string): Row => ({
-    file: 'p/content/test/t/house.yaml',
+    path: '/test/t/house',
     cls: MZ,
     coords: false,
     exits: [],
     fields: mintedBy ? { mintedBy } : {},
   });
   const prog = (fields: Record<string, string>): Row => ({
-    file: 'p/content/test/t/idea/prog.yaml',
+    path: '/test/t/idea/prog',
     cls: HW,
     coords: false,
     exits: [],
     fields,
   });
   const room = (coords: boolean): Row => ({
-    file: 'p/content/test/t/house/hall.yaml',
+    path: '/test/t/house/hall',
     cls: ROOM,
     coords,
     exits: [],
@@ -413,7 +413,7 @@ describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => 
     expect(
       copyDeclarations([
         zone('/test/t/other'),
-        { file: 'p/content/test/t/other.yaml', cls: '/platform/place/Locale', coords: true, exits: [] },
+        { path: '/test/t/other', cls: '/platform/place/Locale', coords: true, exits: [] },
         room(true),
       ]).join('\n'),
     ).toMatch(/mints no zones/);
@@ -448,21 +448,21 @@ describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => 
     // no cell is counted; give it a cell and it is not.
     const room = A_FURNISHED;
     const kind: Row = {
-      file: 'p/content/test/kind.yaml',
+      path: '/test/kind',
       cls: '/platform/idea/Ship',
       coords: false,
       exits: [],
-      fields: { warren: '/test/warren', extent: '/stuff/place/room' },
+      fields: { warren: '/test/warren', extent: '/goods/furniture/place/room' },
     };
-    expect(unplottedPlanRows([kind, { file: room, cls: ROOM, coords: false, exits: [] }])).toEqual([room]);
-    expect(unplottedPlanRows([kind, { file: room, cls: ROOM, coords: true, exits: [] }])).toEqual([]);
+    expect(unplottedPlanRows([kind, { path: room, cls: ROOM, coords: false, exits: [] }])).toEqual([room]);
+    expect(unplottedPlanRows([kind, { path: room, cls: ROOM, coords: true, exits: [] }])).toEqual([]);
   });
 
   it('5: an authored ship names a serial, one word, unique to her warren', () => {
     const W = '/test/t/idea/ships';
-    const warren: Row = { file: 'p/content/test/t/idea/ships.yaml', cls: '/platform/idea/ShipWarren', coords: false, exits: [], fields: { zoneNaming: 'under-row', joins: 'berth' } };
+    const warren: Row = { path: '/test/t/idea/ships', cls: '/platform/idea/ShipWarren', coords: false, exits: [], fields: { zoneNaming: 'under-row', joins: 'berth' } };
     const ship = (name: string, serial?: string): Row => ({
-      file: `p/content/test/t/${name}/structure.yaml`,
+      path: `/test/t/${name}/structure`,
       cls: '/platform/idea/Ship',
       coords: false,
       exits: [],

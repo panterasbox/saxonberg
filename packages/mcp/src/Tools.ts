@@ -145,9 +145,9 @@ export class Agent {
     });
   }
 
-  async write(tree: Tree, path: string, content: string, version: string): Promise<ToolAnswer> {
+  async write(tree: Tree, path: string, content: string, version: string, kind?: string): Promise<ToolAnswer> {
     return this.rest('write', async () =>
-      answer([Prose.saved(await this.opts.rest.write(tree, path, content, version))])
+      answer([Prose.saved(await this.opts.rest.write(tree, path, content, version, kind))])
     );
   }
 
@@ -329,7 +329,8 @@ export const DESCRIPTIONS = {
   write:
     'Save a file and make it live, if the version you name is still the one stored. Name the version your read gave; ' +
     'to create a file that is not there yet, name the version "new". If it changed since you read it, nothing is saved — read it again. ' +
-    'A content row is written as YAML. Needs the token\'s write scope for the tree: write:content, write:document or write:source.',
+    'A new document also names its `kind` (msh for a script, text for a text): without one nothing is saved, and the answer lists the kinds you can make. ' +
+    'A document that exists keeps its kind. A content row is written as YAML. Needs the token\'s write scope for the tree: write:content, write:document or write:source.',
   diagnostics:
     'What broke, as the CMS\'s diagnostics pane shows it: newest first, under `path` if you give one.',
   run:
@@ -369,9 +370,10 @@ export class Tools {
           path,
           content: z.string().describe('the whole file'),
           version: z.string().describe('the version your read gave, or "new" to create'),
+          kind: z.string().optional().describe('a new document: what kind it is, as msh or text; leave it out for anything else'),
         },
       },
-      async (a) => toResult(await agent.write(a.tree, a.path, a.content, a.version))
+      async (a) => toResult(await agent.write(a.tree, a.path, a.content, a.version, a.kind))
     );
     server.registerTool(
       'diagnostics',
@@ -398,7 +400,7 @@ export class Tools {
         description: DESCRIPTIONS.illustrate,
         inputSchema: {
           action: z.enum(ILLUSTRATE_ACTIONS).describe('commission, approve, label, pens, spend or set'),
-          path: z.string().optional().describe('the subject\'s path (`/stuff/idea/species/lambret`), or for `set` the path above'),
+          path: z.string().optional().describe('the subject\'s path (`/nature/idea/species/lambret`), or for `set` the path above'),
           pen: z.string().optional().describe('commission: the pen\'s key (default: the subject\'s own pen)'),
           count: z.number().optional().describe('commission: how many drafts (default 1, at most 4)'),
           statement: z.string().optional().describe('commission: why this pen for this subject, for its label'),

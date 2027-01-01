@@ -132,7 +132,7 @@ shipped and incorrect.
 
 ## 4. The ideal can, as rows
 
-*Shipped — `packages/content/trade-bottling/content/trade/bottling/thing/can.yaml` + `can-of-cola.yaml`, tied by `category: can` ([bulk.md § `category`](../../subsystems/bulk.md)). Two authoring differences from the sketch: the material rides `_materialPath`, and the empty authors no `censusKey` — an emptied vessel derives `vessel:<category>`.*
+*Shipped — `packages/content/trade-bottling/content/thing/can.yaml` + `can-of-cola.yaml`, tied by `category: can` ([bulk.md § `category`](../../subsystems/bulk.md)). Two authoring differences from the sketch: the material rides `_materialPath`, and the empty authors no `censusKey` — an emptied vessel derives `vessel:<category>`.*
 
 ## 5. The wooden pallet (the other perfect object) — one row
 

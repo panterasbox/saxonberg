@@ -135,7 +135,7 @@ export default class Plant extends PlantBase {
   }
 
   /**
-   * The wood a FELLED one of these is made of — `/stuff/idea/material/wood/…`
+   * The wood a FELLED one of these is made of — `/nature/idea/material/wood/…`
    * — when no stand answers for it (a standard planted in a panel whose
    * room is not a wood). Null for anything that is not a standard: a
    * carrot is harvested, never felled. Read by the forestry trade's

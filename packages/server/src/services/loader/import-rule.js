@@ -6,8 +6,8 @@
  * — Node built-ins included — except the **Api tier** (`mud/api/**` and
  * `mud/platform/idea/api/**`), which may import an enumerated set of
  * built-ins and npm packages and reach `backend/`. A capability pack's
- * `src/` is held to the same: it may reach the kernel (`src/mud/**`, by
- * package specifier), any pack's `src/**` and `@saxonberg/types` —
+ * `source/` is held to the same: it may reach the kernel (`src/mud/**`, by
+ * package specifier), any pack's `source/**` and `@saxonberg/types` —
  * nothing else. `__tests__` are exempt everywhere.
  *
  * **Two readers.**
@@ -33,7 +33,7 @@
  *
  * **Tiers by path shape**, not by where this file sits: a kernel file is
  * one under a `/src/mud/` directory (its tier read from the path inside
- * it); a pack file one under `/packages/content/<pkg>/src/` (the shape
+ * it); a pack file one under `/packages/content/<pkg>/source/` (the shape
  * `transform.js` stamps). The guard's fixture tree (a spawned `tsx`, as
  * Vitest runs no loader hook) is a server-shaped tree in the test's own
  * folder, and nothing about the guard can be switched off. ⭐ What an
@@ -152,7 +152,7 @@ export function allowedKey(tier, key) {
 /* ------------------------------------------------------------------ */
 
 const MUD_DIR = '/src/mud/';
-const PACK_SRC = /^(.*\/packages\/content\/[^/]+)\/src\/(.*)$/;
+const PACK_SRC = /^(.*\/packages\/content\/[^/]+)\/source\/(.*)$/;
 
 /** This rule's own directory (`<server>/src/services/loader`), forward-slashed. */
 const LOADER_DIR = dirname(fileURLToPath(import.meta.url)).replace(/\\/g, '/');
@@ -247,7 +247,7 @@ function authorPathOf(place) {
   const root = packRootOf(place.root);
   if (root !== null) return posix.join(root, place.rel);
   const at = place.root.indexOf('/packages/content/');
-  return `${place.root.slice(at + 1)}/src/${place.rel}`;
+  return `${place.root.slice(at + 1)}/source/${place.rel}`;
 }
 
 /**
@@ -280,7 +280,7 @@ function isTypesPackage(path) {
  *
  * A guarded file — a kernel file of the `mudlib` tier, or a pack's
  * source, tests excluded — may resolve to the kernel's own `src/mud/**`,
- * any pack's `src/**` and `@saxonberg/types`. A Node built-in, a file of
+ * any pack's `source/**` and `@saxonberg/types`. A Node built-in, a file of
  * the server's `src/` outside `mud/` (`backend/`, `services/`, the
  * entry) and any other package — `mongodb` first among them — are
  * refused.

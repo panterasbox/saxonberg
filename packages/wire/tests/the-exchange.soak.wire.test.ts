@@ -24,7 +24,7 @@ import {
 
 declareFile({
   file: 'the-exchange.soak.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'exchange', 'generic-objects', 'corpo-hollis'],
+  packs: ['platform', 'test-fixtures', 'exchange', 'nature', 'corpo-hollis'],
 });
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();

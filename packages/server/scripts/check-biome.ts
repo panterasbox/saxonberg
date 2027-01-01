@@ -56,7 +56,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
 
 /** The root of the biome inheritance tree. */
-export const ROOT_BIOME_PATH = "/stuff/idea/biome/universe";
+export const ROOT_BIOME_PATH = "/nature/idea/biome/universe";
 
 /** The six fields every chain must be able to answer at its root. */
 export const MANDATORY_ROOT_FIELDS = [

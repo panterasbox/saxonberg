@@ -1,9 +1,0 @@
-# Oregano seed.
-extends: /goods/cuisine/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of oregano seed
-  keywords: [seed, seeds, packet, oregano, "oregano seed"]
-  longDescription: |
-    Fine round seeds that roll into the fold of the paper and stay there.
-  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/oregano
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare

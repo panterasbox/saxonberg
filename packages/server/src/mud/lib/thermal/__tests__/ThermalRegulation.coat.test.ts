@@ -21,15 +21,15 @@ import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials
 import { setFlatParts, setFlatTaps } from '../../species/__tests__/flat-body';
 import type { Integument } from '../../../platform/idea/species/BodyPlan';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
-const FUR = '/stuff/idea/material/tissue/_test-fur';
+const FLESH = '/nature/idea/material/tissue/flesh';
+const FUR = '/nature/idea/material/tissue/_test-fur';
 
 class TestBeast extends ProducingMixin(Creature) {}
 
 let seq = 0;
 function beast(coat: Integument | null, tap = false): TestBeast {
   const id = seq++;
-  const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-coat-${id}`);
+  const plan = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-coat-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.9 }], ...(coat ? { integument: coat } : {}) },
     { key: 'body.head', parent: 'body.torso', tissues: [{ tissuePath: FLESH, share: 0.1 }] },
@@ -38,7 +38,7 @@ function beast(coat: Integument | null, tap = false): TestBeast {
     const s = new Species();
     s._bodyPlanPath = plan.getTemplatePath();
     return s;
-  }, `/stuff/idea/species/_test/coated-${id}`);
+  }, `/nature/idea/species/_test/coated-${id}`);
   if (tap) setFlatTaps(species, [{ key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behavior: 'continuous', windowDays: 0, capUnits: 4 }]);
   const b = makeStuff(() => new TestBeast());
   b._speciesPath = species.getTemplatePath();

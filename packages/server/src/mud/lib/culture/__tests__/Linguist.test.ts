@@ -20,8 +20,6 @@ import '../../../../test-bootstrap';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import Cast from '../../../platform/agent/Cast';
 import Extra from '../../../platform/agent/Extra';
@@ -38,23 +36,23 @@ import { SecurityApi } from '../../../api/security';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
 import { CULTURE_SEED_ARCHETYPE } from '../../character/Persona';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
-const CULTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/cultures/content');
 const NINEFOLD = '/culture/ninefold-hold/cultures/ninefold-hold';
 const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
 const TALLY = '/culture/ninefold-hold/scripts/tally';
 const TERMINUS = '/culture/terminus/cultures/terminus';
 const TRADE = '/platform/languages/trade';
 
-function row(rel: string): Record<string, unknown> {
-  return parseYaml(readFileSync(join(CULTURES, rel), 'utf8')) as Record<string, unknown>;
+function row(path: string): Record<string, unknown> {
+  return parseYaml(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 }
 
 /** Stand the shipped rows up in the catalogues, as the store would serve them. */
 function rememberRows(): void {
-  CultureApi.cultures().remember(NINEFOLD, CultureApi.cultures().parse(row('ninefold-hold/cultures/ninefold-hold.yaml'), NINEFOLD));
-  CultureApi.cultures().remember(TERMINUS, CultureApi.cultures().parse(row('terminus/cultures/terminus.yaml'), TERMINUS));
-  CultureApi.languages().remember(HOLD, CultureApi.languages().parse(row('ninefold-hold/languages/hold-tongue.yaml'), HOLD));
+  CultureApi.cultures().remember(NINEFOLD, CultureApi.cultures().parse(row(NINEFOLD), NINEFOLD));
+  CultureApi.cultures().remember(TERMINUS, CultureApi.cultures().parse(row(TERMINUS), TERMINUS));
+  CultureApi.languages().remember(HOLD, CultureApi.languages().parse(row(HOLD), HOLD));
   CultureApi.languages().remember(
     TRADE,
     CultureApi.languages().parse({ name: 'the trade tongue', handle: 'trade', common: true }, TRADE),
@@ -70,7 +68,7 @@ function rows(col: string): Record<string, unknown>[] {
 }
 
 const applier = () => makeStuff(() => new TemplateApplier());
-const people = () => makeStuffAtPath(() => new Person(), `/stuff/idea/species/_test/people-${seq++}`);
+const people = () => makeStuffAtPath(() => new Person(), `/nature/idea/species/_test/people-${seq++}`);
 
 function cast(path: string): Cast {
   const c = makeStuffAtPath(() => new Cast(), path);

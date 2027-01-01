@@ -23,7 +23,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'vocabularies-to-rows.soak.dirty.wire.test.ts',
-  packs: ['cuisine', 'base-library', 'generic-objects', 'test-fixtures', 'trade-baking'],
+  packs: ['cuisine', 'nature', 'test-fixtures', 'trade-baking'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -87,7 +87,7 @@ suite('smell and taste, on the clock', () => {
 
   it('36. a corpse moves through its decay smell unstaged', async () => {
     const s = await Session.open(uniqueHandle('corpse'), { startLocation: LOBBY, ...WIZARD });
-    await hand(s, '/stuff/thing/Corpse', { mass: 70 });
+    await hand(s, '/platform/thing/issued/Corpse', { mass: 70 });
     await s.prose('eval --parcel /world/terminus --on me:i:corpse --all this.diedAtGameSec = 1');
     await s.cmd('drop me:i:corpse');
     s.close();

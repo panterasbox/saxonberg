@@ -4,7 +4,7 @@
 >
 > **Argue it in the game.** Sign in at [mud.panterasbox.com](https://mud.panterasbox.com) and type `forum The Constitution` — that forum is where changes are proposed and argued before ratification, and what is said there is the constitution's legislative record.
 >
-> The text below is generated from the official record, [`constitution.yaml`](../../packages/content/compact-law/content/law/constitution.yaml), and says nothing the record does not. Where the two ever differ, the record governs.
+> The text below is generated from the official record, [`constitution.yaml`](../../packages/content/compact-law/documents/law/constitution.law.yaml), and says nothing the record does not. Where the two ever differ, the record governs.
 
 ## Preamble
 

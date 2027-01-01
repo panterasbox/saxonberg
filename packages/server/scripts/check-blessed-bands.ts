@@ -40,11 +40,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
-import { packSources, packSrcFiles,
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from './pack-roots';
+import { packSources, packSrcFiles, effectiveDoc, inheritanceIndex, type InheritanceIndex, packYaml } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -57,24 +53,7 @@ function inheritIdx(): InheritanceIndex {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = join(here, '..', 'src');
-const CONTENT_ROOT = join(here, '..', '..', 'content');
-const SEEDS = join(SERVER_SRC, 'mud', 'seeds');
 const MUD = join(SERVER_SRC, 'mud');
-
-function walkYaml(root: string): string[] {
-  if (!existsSync(root)) return [];
-  const out: string[] = [];
-  const stack = [root];
-  while (stack.length > 0) {
-    const dir = stack.pop()!;
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) stack.push(full);
-      else if (entry.endsWith('.yaml')) out.push(full);
-    }
-  }
-  return out;
-}
 
 function walkTs(root: string): string[] {
   if (!existsSync(root)) return [];
@@ -93,12 +72,7 @@ function walkTs(root: string): string[] {
   return out;
 }
 
-function contentYaml(): string[] {
-  if (!existsSync(CONTENT_ROOT)) return [];
-  return readdirSync(CONTENT_ROOT).flatMap((pack) =>
-    walkYaml(join(CONTENT_ROOT, pack, 'content')),
-  );
-}
+const contentYaml = packYaml().map((f) => f.file);
 
 /**
  * Classes composing `BlessableMixin`, as `/platform/...` module paths — the
@@ -129,7 +103,7 @@ function blessableClasses(): Set<string> {
 /** Every spell template's path → whether it authors band variation. */
 function spellsWithBands(): Map<string, boolean> {
   const out = new Map<string, boolean>();
-  for (const file of [...walkYaml(SEEDS), ...contentYaml()]) {
+  for (const file of contentYaml) {
     let doc: Record<string, unknown>;
     try {
       doc = effectiveDoc(file, YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>, inheritIdx());
@@ -149,7 +123,7 @@ function spellsWithBands(): Map<string, boolean> {
         ([k, v]) => k === 'bands' || (Array.isArray(v) && v.length >= 2),
       );
     });
-    out.set(`/stuff/idea/magic/Spell/${spellId}`, varies);
+    out.set(`/system/arcana/idea/Spell/${spellId}`, varies);
   }
   return out;
 }
@@ -159,7 +133,7 @@ const spells = spellsWithBands();
 const findings: string[] = [];
 let checked = 0;
 
-for (const file of [...walkYaml(SEEDS), ...contentYaml()]) {
+for (const file of contentYaml) {
   let doc: Record<string, unknown>;
   try {
     doc = effectiveDoc(file, YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>, inheritIdx());
@@ -177,7 +151,7 @@ for (const file of [...walkYaml(SEEDS), ...contentYaml()]) {
   if (varies === undefined) {
     findings.push(
       `${file.slice(SERVER_SRC.length)}: carries '${spellPath}', which no ` +
-        `seed defines`,
+        `row defines`,
     );
   } else if (!varies) {
     findings.push(

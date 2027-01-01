@@ -14,20 +14,15 @@
  * `WeaponProfile.test.ts`); this script just walks the shipped roster.
  */
 
-import { readdirSync, statSync, readFileSync, existsSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
+import { relative } from "path";
 import YAML from "yaml";
 import {
   WeaponProfile,
   type WeaponProfileInputs,
 } from "../src/mud/lib/combat/WeaponProfile";
 import { Construction } from "../src/mud/lib/material/Construction";
-import {
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from './pack-roots';
+import { CONTENT, effectiveDoc, inheritanceIndex, type InheritanceIndex } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -41,28 +36,6 @@ function inheritIdx(): InheritanceIndex {
 const EXIT_ON_FINDINGS = true; // CI-gating
 const WEAPON_CLASS = "/platform/thing/equipment/Weapon";
 const DISCIPLINE_CLASS = "/platform/idea/Discipline";
-
-const SEEDS_DIR = fileURLToPath(new URL("../src/mud/seeds", import.meta.url));
-const CONTENT_DIR = fileURLToPath(new URL("../../content", import.meta.url));
-
-/** Every template root: each pack's `content/`, then the shrinking `seeds/`. */
-function templateRoots(): string[] {
-  const packs = existsSync(CONTENT_DIR)
-    ? readdirSync(CONTENT_DIR)
-        .map((p) => join(CONTENT_DIR, p, "content"))
-        .filter((d) => existsSync(d))
-    : [];
-  return [...packs, ...(existsSync(SEEDS_DIR) ? [SEEDS_DIR] : [])];
-}
-
-function* walkYaml(dir: string): Generator<string> {
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) yield* walkYaml(full);
-    else if (st.isFile() && entry.endsWith(".yaml")) yield full;
-  }
-}
 
 /** Build the profile inputs from a seed's `data` blob (shape only — the lint
  * never boots the world, so it reads dimensions + form + slot-claim count). */
@@ -105,13 +78,13 @@ function shippedDisciplineKeys(files: readonly string[]): Set<string> {
 }
 
 const rel = (f: string): string =>
-  f.replace(SEEDS_DIR, "seeds").replace(CONTENT_DIR, "content");
+  relative(CONTENT, f);
 
 function main(): void {
   const findings: string[] = [];
   let weapons = 0;
 
-  const files = templateRoots().flatMap((r) => [...walkYaml(r)]);
+  const files = [...inheritIdx().rows.values()].map((r) => r.file);
   // ⚠⚠ **The second silent failure a weapon row can have.** `exercises`
   // names the Disciplines fighting with this thing practices, and the
   // credit walk simply adds whatever it finds to the exercised set. A

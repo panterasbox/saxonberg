@@ -263,26 +263,26 @@ function anatomical(path: string): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.913242 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.913242 }],
     },
     {
       key: 'body.torso.liver',
       parent: 'body.torso',
       governs: ['clearance'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.068493 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.068493 }],
     },
     {
       key: 'body.arm.left.hand',
       parent: 'body.torso',
       serves: ['manipulation'],
       severable: true,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.018265 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.018265 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/assess-${path}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/assess-${path}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/assess-${path}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/assess-${path}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   stampTemplatePathForTest(c, `/platform/agent/Avatar/${path}`);

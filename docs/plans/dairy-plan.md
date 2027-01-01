@@ -128,7 +128,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
 
 - ⚠ **One `Producing.ts`, not two.** `packages/server/src/mud/lib/husbandry/Producing.ts`
   (1052 lines) is the only one in the tree; the rgo-unification slate's
-  `trade-ranching/src/lib/Producing.ts` is stale. `taps()` (l.238) reads
+  `trade-ranching/source/lib/Producing.ts` is stale. `taps()` (l.238) reads
   the species' `production[]` with **no sex check**; `productionFactor()`
   (l.254) scales by `flesh`; `freshen()` (l.476) has **no production
   caller**; the `expire` branch (l.531–576) dries a tap off when
@@ -140,20 +140,20 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   returns the liters kept — it stamps **no maker and no pathogen** on the
   vessel's slot. `TapState` (l.91) is `{standing, lastTaken, driedOff,
   worst, brooding, fullSince}` per key, persistent on the host.
-- `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml`
+- `packages/content/trade-ranching/documents/cmd/ranching/milk.command-view.yaml`
   — `target` `requires: HandlingMixin`; `vessel` optional, `default:
   "me:i:[mixin.BulkableMixin]"`, validator `mustHaveBulkSlot`.
   `src/idea/cmd/ranching/MilkController.ts` is `tapKey() = 'milk'` and
   nothing else over the kernel's `platform/idea/cmd/inventory/TapActController.ts`
   (completion is the module function `land`, l.204; the credit is the
   host's).
-- `packages/content/trade-ranching/src/agent/Livestock.ts` —
+- `packages/content/trade-ranching/source/agent/Livestock.ts` —
   `ProducingMixin(HandledMixin(HandlingMixin(ChattelMixin(BrandedMixin(Creature)))))`
   (l.94). `commandContributions.peers` carries the three tap views plus
   `return`/`slaughter`/`breed` (l.145). `tapRefusal`/`tapEmptyPhrase`/
   `tapBeginPhrase`/`tapTookPhrase` (l.209–283) are the cow's voice; the
   overflow line is l.263. `herdId`/`headIndex` persistent (l.166).
-- `packages/content/trade-ranching/src/lib/HeadSeed.ts` — `sample(shape,
+- `packages/content/trade-ranching/source/lib/HeadSeed.ts` — `sample(shape,
   index, overlay)` seeds `flesh`, `handling`, `ageDays`, **`sex`** (female
   iff `unit < femaleFraction`), `frame`. ⚠ `DraftController.ts` (l.112–145)
   passes `femaleFraction: 0.85` as a **literal** (l.127), sets species and
@@ -218,7 +218,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
 
 ### Milk, spoilage, contamination
 
-- `trade-ranching/content/stuff/idea/material/food/milk.yaml` — `fat
+- `trade-ranching/elsewhere/stuff/content/idea/material/food/milk.yaml` — `fat
   34000, protein 33000, sugar 48000, water 870000`, tags `[food, dairy,
   liquid, perishable, once-living]`, **no `spoilActivationEnergy`, no
   `waterActivity`**. `Material.ts:587` defaults `spoilActivationEnergy` to
@@ -538,7 +538,7 @@ species — is the list the requirements forbid.)
 REST gate.** A setting pan with a plug at the bottom drains skim first and
 leaves the cream: that is `separation: fractions` exactly (*you draw until
 the character changes*). `SettingPan = FractionatingMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good))))`
-in `trade-dairying/src/thing/`; schedule `milk-setting` (`inputCategory:
+in `trade-dairying/source/thing/`; schedule `milk-setting` (`inputCategory:
 milk`, `separation: fractions`, `requiresHeatK: 0`, fractions
 `[{key: skim, upTo: 1 − residueShare, material: skim-milk, character: …}]`,
 `residueMaterial: cream`, `residueShare: {nutrients: {fat: 2.5}}`,
@@ -704,7 +704,7 @@ freeze a block (D19, D20). The fill decides the size (mass from the pool,
 the shipped rule); an over-full hoop spills by the pour rule.
 
 *The hoop and the wheel.* `Hoop = PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`
-in `trade-dairying/src/thing/` — `CraftVessel` for food equipment
+in `trade-dairying/source/thing/` — `CraftVessel` for food equipment
 (washed, a surface load), `Durable` for the wear, `Placing` for the stone
 (a drain mold takes a press; an ingot mold does not, so `Placing` is the
 hoop's and not `Mold`'s), `MoldMixin` outermost; row `hoop`
@@ -943,7 +943,7 @@ wedge-shaped `Provision` the build may prefer; record which);
 shipped `lean-loaf` bakes it). Butter in the fried recipes is proved by
 a world test that fries roots in butter at the cookhouse.
 
-**D16 — `dairying` under `fermenting`.** `trade-dairying/content/trade/dairying/idea/Discipline/dairying.yaml`:
+**D16 — `dairying` under `fermenting`.** `trade-dairying/content/idea/Discipline/dairying.yaml`:
 `key: dairying`, `channel: skill`, ISCED 0721, `specializes: [fermenting]`,
 `requires: [recipe-knowledge]`. Credited by: the setting and churning
 schedules (`discipline: dairying`), the hoop (a fill into a mold credits
@@ -984,7 +984,7 @@ claim, and what it refuses.
 | `MaturationProfile.transforms[]`, `.scaldAboveK`, `.leesShare` | `MaturationProfile` (rows) | authored per process, read only by `Maturing`/`Ripening`. ⛔ No new mechanism word (the census). |
 | `CompositionShare` (value object, `lib/material/`) | read by `MaturationProfile.leesShare` and `FractionSchedule.residueShare` | *a share of a bulk derived from its material's composition.* Pure; constructed, never a static. |
 | `FractionSchedule.restDays`, `Fractionating.chargedAtS` | the schedule row; the mixin | *a charge may need to stand before it separates.* Default 0 — every shipped still is byte-identical. |
-| `RipeningMixin` (`lib/maturation/Ripening.ts`) | **`Wheel` only** (`trade-dairying/src/thing/Wheel.ts = RipeningMixin(Provision)`) | *this solid converts on a shelf by its own temperature.* ⛔ Not `Provision` (a ration does not ripen — the `Freshness off every Thing` shape), not `Thing`. Kernel rather than pack `lib/` because the requirements name it a kernel seam and its second composer (a cured ham) is cooking's, a pack dairying depends on — the kernel is the only honest common home. ⚠ `lint:instanceable`: `lib/maturation/` stays substrate; `Wheel` is instanceable in the pack. |
+| `RipeningMixin` (`lib/maturation/Ripening.ts`) | **`Wheel` only** (`trade-dairying/source/thing/Wheel.ts = RipeningMixin(Provision)`) | *this solid converts on a shelf by its own temperature.* ⛔ Not `Provision` (a ration does not ripen — the `Freshness off every Thing` shape), not `Thing`. Kernel rather than pack `lib/` because the requirements name it a kernel seam and its second composer (a cured ham) is cooking's, a pack dairying depends on — the kernel is the only honest common home. ⚠ `lint:instanceable`: `lib/maturation/` stays substrate; `Wheel` is instanceable in the pack. |
 | `TapSpec.sex`, `TapSpec.restDays` | `Species.production[]` (kernel, authored on species rows) | *which sex gives this; how long a dried-off tap rests.* ⛔ Not on `TapState` (a dry period is a species fact), not on `Livestock`. |
 | `Producing.dryOff(key)` | `ProducingMixin` | the reconcile's own write, exposed; a hive or a tree never calls it and loses nothing by having it. |
 | `HeadOverlay.driedOffAt`, `HerdRecord.femaleFraction`, `Herdbook.femaleFraction` (authorable) | ranching pack (`HerdRegistry.ts`, `Herdbook.ts`) | herd facts in the herd's record. ⛔ Not on `Livestock` (destructed at return). |
@@ -1179,10 +1179,10 @@ and changes nothing shipped: every default is today's behavior.
 - `packages/server/src/mud/platform/idea/cmd/bulk/PourController.ts` —
   a pour into a `Mold` with a `discipline` credits it (D22), beside the
   schedule credit.
-- `packages/content/generic-objects/content/stuff/thing/vessel/ice-pan.yaml`
+- `packages/content/generic-objects/elsewhere/stuff/content/thing/vessel/ice-pan.yaml`
   → `class: /platform/thing/Mold`, `castTemplate: /stuff/thing/ice-block`
   (D20); new `generic-objects/.../ice-lump.yaml` (a `Casting` of ice);
-  `packages/content/base-library/content/stuff/idea/material/bulk/water.yaml`
+  `packages/content/base-library/elsewhere/stuff/content/idea/material/bulk/water.yaml`
   `castTemplate: /stuff/thing/ice-lump`; `generic-objects/.../gear/press-stone.yaml`
   (D21).
 - `packages/server/src/mud/lib/maturation/Ripening.ts` — `RipeningMixin`
@@ -1210,12 +1210,12 @@ and changes nothing shipped: every default is today's behavior.
   takes; if `lint:imports` refuses it, the threshold moves to a `hygiene.*`
   dial in `AppSettings` read by both), `MILKING_INOCULUM = 0.3` module
   const.
-- `packages/content/trade-cooking/src/idea/cmd/crafting/ButcherController.ts`
+- `packages/content/trade-cooking/source/idea/cmd/crafting/ButcherController.ts`
   — passes the body's age to `dressOut` (the birthday accessor the mint
   stamps; locate it in `lib/mortality/Postmortem.ts` / `Organism` in this
   wave and name it in the commit).
 - `packages/server/src/mud/platform/idea/cmd/crafting/HeatController.ts` +
-  `packages/content/platform/content/platform/cmd/crafting/heat.yaml` —
+  `packages/content/platform/documents/cmd/crafting/heat.command-view.yaml` —
   the placing arm (D6): the view's `requires:` becomes **`any`** (the
   `split.yaml` shape — a build vessel and a cold vat share no mixin and a
   `CocktailShaker` is a build vessel that is not Thermal, so an alternation
@@ -1334,7 +1334,7 @@ and taps test unchanged.
 ### W1 — the animals, the milks, the vell, the pail (D3, D8, D11, D12, D13) ✅
 
 **Files.**
-- `packages/content/trade-ranching/content/stuff/idea/material/food/milk.yaml`
+- `packages/content/trade-ranching/elsewhere/stuff/content/idea/material/food/milk.yaml`
   (`spoilActivationEnergy: 60000`, `waterActivity: 0.99`, tags `+ milk,
   cow-milk`), `ewe-milk.yaml`, `goat-milk.yaml` (D3 numbers; same tag
   shape).
@@ -1343,7 +1343,7 @@ and taps test unchanged.
   with `maxAgeDays: 60`), `ovis/aries.yaml` (the milk tap, D13; the vell
   line at `maxAgeDays: 30`), `…/aves/galliformes/phasianidae/gallus/domesticus.yaml`
   (the egg tap `sex: female` — located by path in this wave).
-- `packages/content/trade-ranching/src/idea/HerdRegistry.ts`
+- `packages/content/trade-ranching/source/idea/HerdRegistry.ts`
   (`HeadOverlay.driedOffAt`, `HerdRecord.femaleFraction`),
   `src/thing/Herdbook.ts` (`femaleFraction` authorable, filed in
   `onCreate`), `src/idea/cmd/ranching/DraftController.ts` (`setSex`;
@@ -1358,11 +1358,11 @@ and taps test unchanged.
   (`Provision`, `_materialPath: /trade/cooking/idea/material/vell`,
   `mass 0.3`) + `…/idea/material/vell.yaml` (`Ea 50000`, `a_w 0.99`,
   tags `[food, offal, vell, perishable, once-living]`).
-- `packages/content/generic-objects/content/stuff/thing/vessel/pail.yaml`
+- `packages/content/generic-objects/elsewhere/stuff/content/thing/vessel/pail.yaml`
   — `class: /platform/thing/CraftVessel` (header comment rewritten: a
   pail is food equipment — washed, serviceable, a carrier).
 
-**Tests.** `trade-ranching/src/__tests__/lactation.test.ts` — a dairy
+**Tests.** `trade-ranching/source/__tests__/lactation.test.ts` — a dairy
 head drafted, left 0.7 game days, reads dried off; returned; redrafted at
 once still dry (`look` says so); advanced 3 game days and redrafted, in
 milk; a bull from the same book refuses `milk` with the voice; the ox
@@ -1370,7 +1370,7 @@ register's two heads are male. `herdbook.test.ts` gains the
 `femaleFraction` round-trip. `species-rows.test.ts` (new or extended) —
 the goat row warms, has a milk tap and a vell line; the ewe's milk window
 is closed at `daylight 0.3` and open at `0.5`; `dressOut` at 30 days
-yields a vell and at 400 does not. `trade-cooking/src/__tests__/` — the
+yields a vell and at 400 does not. `trade-cooking/source/__tests__/` — the
 vell row clones as a `Provision` and spoils. A world test
 (`lib/world/__tests__/` or the pack's) that `wash pail` is afforded and
 clears a surface load.
@@ -1510,7 +1510,7 @@ the pump W1 precedent).
 
 ### W2b — the other two molds (D19, D20) ✅
 
-**Files.** `packages/content/trade-smelting/src/idea/cmd/smelting/SmeltController.ts`
+**Files.** `packages/content/trade-smelting/source/idea/cmd/smelting/SmeltController.ts`
 (`runCharge`'s liquid branch: `crucibleIn(furnace)` — the first plain
 `Bulkable & Thermal` content of the furnace that is not a `Mold` and
 holds nothing or the same metal — else the hearth lump; the bulk run
@@ -1573,13 +1573,13 @@ green.
 ### W3 — the kitchen (D15) ✅
 
 **Files.** `packages/content/trade-cooking/content/recipes/{creamed-mash,
-toasted-cheese, baked-custard}.yaml`; `packages/content/trade-baking/content/recipes/milk-dough.yaml`;
+toasted-cheese, baked-custard}.yaml`; `packages/content/trade-baking/documents/recipes/milk-dough.recipe.yaml`;
 `trade-cooking` and `trade-baking` `package.json` gain
 `@saxonberg/content-trade-dairying` **only if a recipe names a dairying
 row** — they do not (they match by category tag), so no line; a world
 test in `trade-dairying` proves the cross-pack match instead.
 
-**Tests.** `trade-dairying/src/__tests__/kitchen.test.ts` — `pan-fried-roots`
+**Tests.** `trade-dairying/source/__tests__/kitchen.test.ts` — `pan-fried-roots`
 resolves with butter as its fat; `creamed-mash`, `toasted-cheese` (a
 wedge), `baked-custard` at 358 K mints `done` and at 380 K mints
 `scorched` with the grade `poor`; `milk-dough` → `lean-loaf`; `ricotta`
@@ -1615,7 +1615,7 @@ yard gate) and the plan is updated; record which.
 
 **Tests.** World tests per venue (`packages/content/hearts-delight` has no
 `src/` — its tests are the wire drive; the row checks live in
-`trade-dairying/src/__tests__/venues.test.ts`, which is the shipped
+`trade-dairying/source/__tests__/venues.test.ts`, which is the shipped
 pattern for a code-less venue): every propped template resolves; the
 dairy book's head 0 is female and head *n* (asserted by `HeadSeed`) is
 male — the index the drive uses for step 4 is **computed here and named
@@ -1747,7 +1747,7 @@ Nothing is unmapped.
   acceptance), and a test that the seam fires. ⚠ Every assertion must be
   able to fail: the hold test asserts the load is EQUAL before and after
   the held week and GREATER after release — never "is defined".
-- **World/content tests** in `trade-dairying/src/__tests__/` for the
+- **World/content tests** in `trade-dairying/source/__tests__/` for the
   rows (profiles, schedules, recipes, venues) — a content test proves the
   content, so the engine tests in W0 stay synthetic.
 - **The wire drive** is the only proof of: the binder on `heat vat`,
@@ -1903,7 +1903,7 @@ Read first, in this order:
    405–490, 660–760, 886–1049) and `Contaminable.ts` (l.255–345, 540–600,
    618–700).
 5. `packages/server/src/mud/lib/husbandry/Producing.ts` (l.230–300,
-   470–640, 655–830) and `packages/content/trade-ranching/src/idea/cmd/ranching/{DraftController,ReturnController}.ts`,
+   470–640, 655–830) and `packages/content/trade-ranching/source/idea/cmd/ranching/{DraftController,ReturnController}.ts`,
    `src/lib/HeadSeed.ts`, `src/idea/HerdRegistry.ts`.
 6. `packages/server/src/mud/platform/idea/species/Species.ts` (l.40–110,
    432–560, 1195–1260).
@@ -1915,11 +1915,11 @@ Read first, in this order:
    new `ice-lump`),
    `base-library/.../material/bulk/water.yaml`; `lib/spatial/Placing.ts`; `platform/idea/cmd/inventory/GetController.ts`
    (l.494–520, `burnOnGrab`) and `lib/perception/Touch.ts` (l.103);
-   `packages/content/trade-smelting/src/idea/cmd/smelting/SmeltController.ts`
+   `packages/content/trade-smelting/source/idea/cmd/smelting/SmeltController.ts`
    (l.280–360, 399–535, 700–725) and its `__tests__/SmeltController.test.ts`;
    `docs/slates/trades/glass-slate.md` §8.
 8. `packages/content/trade-tanning/` (the pack scaffold) and
-   `packages/content/trade-cooking/src/thing/{CookPot,KitchenTool}.ts`.
+   `packages/content/trade-cooking/source/thing/{CookPot,KitchenTool}.ts`.
 9. `packages/content/hearts-delight/` (every file) and
    `packages/content/rejection/content/world/terminus/rejection/{location/hillside,kestrel-road/yard-gate}.yaml`,
    `pack.yaml`.

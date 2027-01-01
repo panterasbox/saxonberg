@@ -1,0 +1,20 @@
+# The footpath — west of the cobbled yard: the rest of the footing a place can
+# list, one of each. A curb where the setts end, a root and a step down. ⚠ TEST-ONLY.
+extends: /world/testbed/place/street
+data:
+  shortDescription: testbed footpath
+  keywords: [path, footpath, testbed]
+  register: definite
+  longDescription: |
+    A narrow path between two walls, paved in slate and running out on to a gravel drive to the west. The yard is back to the east.
+  coords: { x: -3, y: -2, z: 0 }
+  floor: { material: /nature/idea/material/rock/slate, worked: true }
+  exits:
+    east:
+      destination: /world/testbed/place/setts
+    west:
+      destination: /world/testbed/place/gravel-drive
+  props:
+    - /platform/thing/footing/curb
+    - /platform/thing/footing/root
+    - /platform/thing/footing/step-down

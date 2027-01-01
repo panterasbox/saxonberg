@@ -1,0 +1,64 @@
+# Egg — the on-ramp's whole economy, and ⭐ the reason a hen teaches
+# photoperiod on day one.
+#
+# ⚠ It lives in the COMMONS. A bird lays whether or not anybody keeps it.
+class: /platform/idea/material/SolidFood
+data:
+  smells: [{ aroma: /nature/aromas/food/egg, strength: 3 }]
+  tastes: [{ type: umami, amount: 2 }]
+  name: egg
+  keywords: [eggs, egg]
+  appearance: a brown-shelled egg
+  density: 1031
+  specificHeat: 3200
+  thermalConductivity: 0.44
+  electricalConductivity: 0.3
+  hardness: 2
+  toughness: 1
+  nutrients: ["protein", "fat", "water"]
+  nutrientAmounts: { protein: 126000, fat: 106000, water: 750000 }
+  # ⭐ `egg` is what a RECIPE matches on (`category: egg`), and it was
+  # missing — which is half of why eggs shipped with no sink at all. A
+  # recipe slot matches a MATERIAL CLASSIFICATION tag, so a new consumer
+  # is a tag here and never an edit to the recipe.
+  # In the shell it is a liquid with a wall. What is said here is the white's
+  # and the yolk's, set: soft, springy, no grain to it.
+  elasticity: 20
+  cleavability: 0.02
+  thermalExpansion: 1.2e-4
+  waterAbsorptionCapacity: 2
+  wetStrength: 1
+  # The yolk is 6.4 and a fresh white near 8; whole, 7.4 or so.
+  ph: 7.4
+  # One egg out of its shell.
+  servingKg: 0.05
+  # What heat does to it: see the soft-tissue kind.
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
+      flavor:
+        fades: [smells]
+        gains:
+          - { taste: umami, amount: 1.5 }
+          - { aroma: /nature/aromas/food/egg/cooked-egg, amount: 150 }
+    - key: browning
+      order: 1
+      rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
+      flavor:
+        gains:
+          - { taste: umami, amount: 1 }
+          - { taste: bitter, amount: 0.01 }
+          - { aroma: /nature/aromas/food/egg/cooked-egg, amount: 500 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [umami]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
+  tags: ["food", "protein", "perishable", "once-living", "egg"]
+  biologicalSource: { speciesPath: /nature/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, tissueType: egg }

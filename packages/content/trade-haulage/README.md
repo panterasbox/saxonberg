@@ -1,6 +1,6 @@
 # trade-haulage
 
-Carriage as a **trade** — a capability pack (`src/` + `content/`).
+Carriage as a **trade** — a capability pack (`source/` + `content/`).
 Package `@saxonberg/content-trade-haulage`; namespace root
 **`/trade/haulage`** — the *who makes · who owns* axis.
 

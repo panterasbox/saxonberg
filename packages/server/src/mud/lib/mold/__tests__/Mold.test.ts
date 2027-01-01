@@ -89,10 +89,10 @@ const advanceTo = (s: number): void => {
 const BLOCK = '/stuff/thing/_test/block';
 const LUMP = '/stuff/thing/_test/lump';
 const WHEEL = '/stuff/thing/_test/wheel';
-const WATER = '/stuff/idea/material/_mold/water';
-const CURD = '/stuff/idea/material/_mold/curd';
-const CHEESE = '/stuff/idea/material/_mold/cheese';
-const MILK = '/stuff/idea/material/_mold/milk';
+const WATER = '/nature/idea/material/_mold/water';
+const CURD = '/nature/idea/material/_mold/curd';
+const CHEESE = '/nature/idea/material/_mold/cheese';
+const MILK = '/nature/idea/material/_mold/milk';
 
 let cloned: string[] = [];
 
@@ -361,9 +361,9 @@ describe('molds — the container decides the shape', () => {
   });
 
   describe('⭐ the drainings are kept — a drain set (whey off a curd; R1-D8)', () => {
-    const CURD = '/stuff/idea/material/_mold/drained-curd';
-    const CHEESE = '/stuff/idea/material/_mold/drained-cheese';
-    const WHEY = '/stuff/idea/material/_mold/whey';
+    const CURD = '/nature/idea/material/_mold/drained-curd';
+    const CHEESE = '/nature/idea/material/_mold/drained-cheese';
+    const WHEY = '/nature/idea/material/_mold/whey';
     function curd(): Syrup {
       material(CHEESE, () => {});
       material(WHEY, (m) => m.setDensity(Quantity.of(1400, 'kg/m³')));

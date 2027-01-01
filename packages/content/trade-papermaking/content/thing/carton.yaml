@@ -1,0 +1,10 @@
+# A carton — a box of pasteboard: a fifth of a crate's weight and
+# none of its strength in the wet. Soaked, it gives way and spills.
+extends: /platform/thing/paper
+class: /trade/papermaking/thing/Packet
+data:
+  shortDescription: carton
+  keywords: [carton, box, "paper box", cardboard]
+  longDescription: A box of gray pasteboard, its seams glued and its flaps folded in.
+  _materialPath: /nature/idea/material/organic/board
+  mass: 0.4

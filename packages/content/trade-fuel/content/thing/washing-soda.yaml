@@ -1,0 +1,9 @@
+# A bag of washing soda (cleanliness D25) — soften the water with it and the
+# soap lathers.
+class: /platform/thing/Good
+data:
+  shortDescription: bag of washing soda
+  keywords: [soda, bag, "washing soda", "bag of washing soda"]
+  longDescription: A small cloth bag of white crystals that crunch under the thumb.
+  _materialPath: /trade/fuel/idea/material/washing-soda
+  mass: 0.5

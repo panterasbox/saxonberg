@@ -271,7 +271,7 @@ export class ConditionApi {
 
   /**
    * ⭐ The operations — what a surgeon can do to a body (`extraction`,
-   * `bleed-control`, `amputation`), any pack's `content/operations/`,
+   * `bleed-control`, `amputation`), any pack's `*.operation.yaml`,
    * served by {@link OperationCatalogue}. `operate` reads `all()` the first
    * time a surgeon operates; a surgeon names one by its word.
    */

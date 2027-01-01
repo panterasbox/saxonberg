@@ -9,27 +9,23 @@
  */
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import AromaCatalogue from '../idea/catalogue/AromaCatalogue';
 import { DocumentApi } from '../../api/document';
 import { StoredDocument } from '../../lib/document/StoredDocument';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { shippedDocuments } from '../../../../scripts/pack-roots';
 
-const DIR = fileURLToPath(new URL('../../../../../content/base-library/content/aromas/', import.meta.url));
-const ROOT = '/base-library/aromas';
+const ROOT = '/nature/aromas';
 
 /** Every shipped aroma document, by its path. */
 function shipped(): Map<string, Record<string, unknown>> {
-  const out = new Map<string, Record<string, unknown>>();
-  for (const rel of readdirSync(DIR, { recursive: true }) as string[]) {
-    if (!rel.endsWith('.yaml')) continue;
-    const path = `${ROOT}/${rel.split('\\').join('/').slice(0, -'.yaml'.length)}`;
-    out.set(path, (YAML.parse(readFileSync(join(DIR, rel), 'utf8')) ?? {}) as Record<string, unknown>);
-  }
-  return out;
+  return new Map(
+    shippedDocuments('aroma')
+      .filter((d) => d.path.startsWith(`${ROOT}/`))
+      .map((d) => [d.path, (YAML.parse(readFileSync(d.file, 'utf8')) ?? {}) as Record<string, unknown>]),
+  );
 }
 
 let catalogue: AromaCatalogue;
@@ -52,7 +48,7 @@ afterEach(() => {
 
 describe('aromas under a grouping folder', () => {
   it('the commons groups its roots: no aroma sits directly under aromas/, and no group is an aroma', () => {
-    expect(existsSync(DIR)).toBe(true);
+    expect(docs.size).toBeGreaterThan(0);
     const top = [...docs.keys()].filter((p) => p.split('/').length === 4);
     expect(top).toEqual([]);
     for (const group of ['food', 'living', 'works']) expect(docs.has(`${ROOT}/${group}`)).toBe(false);

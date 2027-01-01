@@ -1,0 +1,11 @@
+id: furniture
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /goods/furniture
+description: >-
+  Furniture, fittings and lamps, and the rooms that come furnished with them:
+  the bath, bed, living room and kitchen, the warming hut, and the restroom
+  anybody may drop into.
+requires:
+  title:
+    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.
+    - { extent: /goods/furniture, holder: { organization: /compact/executive/organization/trade } }

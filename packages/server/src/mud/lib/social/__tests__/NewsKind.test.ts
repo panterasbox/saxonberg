@@ -5,31 +5,19 @@
  * so a broken one is found here.
  */
 
-import { existsSync, readdirSync, readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { NewsKind } from '../NewsKind';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
-const CONTENT = join(process.cwd(), '../content');
 const MUD = join(process.cwd(), 'src/mud');
 
-function yamlUnder(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml')).map((f) => f.slice(0, -5));
-}
-
-const kinds: NewsKind[] = [];
-for (const pack of readdirSync(CONTENT)) {
-  const manifest = join(CONTENT, pack, 'pack.yaml');
-  const dir = join(CONTENT, pack, 'content/news');
-  if (!existsSync(manifest) || !existsSync(dir)) continue;
-  const root = (parseYaml(readFileSync(manifest, 'utf8')) as { root: string }).root;
-  for (const at of yamlUnder(dir)) {
-    kinds.push(new NewsKind(`${root}/news/${at}`, parseYaml(readFileSync(join(dir, `${at}.yaml`), 'utf8')) as Record<string, unknown>));
-  }
-}
-const reasonWords = new Set(yamlUnder(join(CONTENT, 'platform/content/reasons')).map((r) => r.slice(r.lastIndexOf('/') + 1)));
+const kinds = shippedDocuments('news').map((d) => new NewsKind(d.path, parseYaml(readFileSync(d.file, 'utf8')) as Record<string, unknown>));
+const reasonWords = new Set(
+  shippedDocuments('reason').filter((d) => d.path.startsWith('/platform/reasons/')).map((d) => d.path.slice(d.path.lastIndexOf('/') + 1)),
+);
 
 describe('the shipped kinds of news', () => {
   it('are the platform’s eight, with the defaults `notify` prints', () => {

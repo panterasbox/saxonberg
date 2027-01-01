@@ -24,7 +24,7 @@ import { ShadowApi } from '../../../api/shadow';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const FOULED = '/stuff/idea/material/bulk/fouled-water';
+const FOULED = '/system/water/idea/material/bulk/fouled-water';
 
 function transfer(from: BulkSlot, to: BulkSlot | null, amount: TransferAmount): TransferResult {
   return ExecutionContextApi.run(null, BulkableApi, 'test-harness', undefined, () =>

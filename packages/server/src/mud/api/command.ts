@@ -1777,7 +1777,7 @@ export class CommandApi {
 
   /**
    * ⭐ The reasons — why an act can be refused (`locked`, `no-key`, any
-   * pack's `content/reasons/`), served by {@link ReasonCatalogue}. A code
+   * pack's `*.reason.yaml`), served by {@link ReasonCatalogue}. A code
    * is its row's address: a bare word is the platform's, a path any
    * pack's. Loaded on use, by path.
    */
@@ -2102,7 +2102,7 @@ export class CommandApi {
    * `requiresAnimateTarget` preload reads the bound Stuff's
    * `_speciesPath`).
    *
-   * MQL path-literal preloading (e.g. ensuring `/stuff/idea/species/...`
+   * MQL path-literal preloading (e.g. ensuring `/nature/idea/species/...`
    * referenced in a `:race(...)` filter is live) is NOT covered
    * here; it lands when a verb actually needs it. Today the only
    * preload consumer is `requiresAnimate`.

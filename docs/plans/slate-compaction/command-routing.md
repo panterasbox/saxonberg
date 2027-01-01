@@ -81,7 +81,7 @@ below, not re-derived.)
 - `## What this slate does NOT cover` (verified each bullet still true:
   no `ReceivingMixin` in the tree; `put.yaml` has only `in`/`on`
   prepositions — checked
-  `packages/content/platform/content/platform/cmd/inventory/put.yaml`)
+  `packages/content/platform/documents/cmd/inventory/put.command-view.yaml`)
 - `### Q2` `Q3` `Q4` `Q5` — all genuinely open; no code implements
   source-scoping so none of these can have resolved
 

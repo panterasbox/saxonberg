@@ -17,9 +17,7 @@
 import "../../../../test-bootstrap";
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MagicApi } from '../../../api/magic';
 import { AccountabilityApi } from '../../../api/accountability';
@@ -53,6 +51,7 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
 // Since paths W1 an item names its descriptor bank by path and setting it
 // LOADS the bank from the store. These kernel tests have no store and only
@@ -60,9 +59,9 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 beforeEach(() => {
   vi.spyOn(MagicApi.descriptorBanks(), 'ensure').mockResolvedValue(null as never);
 });
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 /** A magic item: `Thing` + the grid footprint + a tank to spend from. */
@@ -78,23 +77,18 @@ class TestCharacter extends Character {
   }
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 /** Warm a real SpellCatalogue from the authored roster seeds. */
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,
@@ -122,7 +116,7 @@ function makeActor(sentient = true): TestCharacter {
   const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
   if (MixinApi.hasPersonhood(species)) species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/ctx-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/ctx-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/ctx-actor-${n}`);
@@ -133,7 +127,7 @@ function makeActor(sentient = true): TestCharacter {
 function makeWand(spellId: string, maker: string): TestWand {
   const wand = makeStuff(() => new TestWand());
   stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-  wand.setCarriedSpellPath(`/stuff/idea/magic/Spell/${spellId}`);
+  wand.setCarriedSpellPath(`/system/arcana/idea/Spell/${spellId}`);
   wand.setMakerId(maker);
   return wand;
 }
@@ -375,7 +369,7 @@ describe('EffectContext — the four separated jobs', () => {
     // Same authored effect, same prose — the item duplicates nothing.
     expect(fired.reports).toEqual(cast.reports);
     // The wand stores an id, never a copy of the effects.
-    expect(wand.getCarriedSpellPath()).toBe('/stuff/idea/magic/Spell/glowlight');
+    expect(wand.getCarriedSpellPath()).toBe('/system/arcana/idea/Spell/glowlight');
     expect(wand.getDeclaredAddresses()).toEqual([]);
   });
 
@@ -465,7 +459,7 @@ describe('EffectContext — the four separated jobs', () => {
     expect(
       MagicEffects.everyEffectNeedsTarget([
         { kind: 'inject-channel', channel: 'heat', energy: 1 },
-        { kind: 'emit-field', field: 'light', locus: '/stuff/thing/magic/glowlight-mote' },
+        { kind: 'emit-field', field: 'light', locus: '/system/arcana/thing/magic/glowlight-mote' },
       ]),
     ).toBe(false);
   });
@@ -560,7 +554,7 @@ describe('EffectContext — the four separated jobs', () => {
     expect(wand.getArcaneFootprint()).toEqual([
       { verb: 'create', noun: 'fire' },
     ]);
-    wand.setCarriedSpellPath('/stuff/idea/magic/Spell/glowlight');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/glowlight');
     expect(wand.getArcaneFootprint()).toEqual([
       { verb: 'create', noun: 'light' },
     ]);
@@ -619,7 +613,7 @@ describe('EffectContext — the four separated jobs', () => {
     ]);
     // …and a carried spell that does not resolve does NOT fall back to
     // the stale declaration.
-    wand.setCarriedSpellPath('/stuff/idea/magic/Spell/no-such-spell');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/no-such-spell');
     expect(wand.getArcaneFootprint()).toEqual([]);
   });
 });

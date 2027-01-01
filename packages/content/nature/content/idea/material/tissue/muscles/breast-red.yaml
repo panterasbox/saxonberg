@@ -1,0 +1,14 @@
+# breast-red — work 0.7
+#
+# ⭐⭐ The flying bird's breast: worked constantly, so dark with myoglobin
+# and far richer than its flightless twin `breast-white`. The pair IS the
+# white-meat/dark-meat law, carried by which body plan names which row.
+#
+# ⚠ Texture is DERIVED from `work`, never authored on the cut.
+extends: /nature/idea/material/kind/muscle-cut
+data:
+  name: breast-red
+  keywords: [breast, red]
+  work: 0.7
+  composition:
+    - { materialPath: /trade/ranching/idea/material/organic/animal-fat, fraction: 0.08 }

@@ -31,7 +31,7 @@
  * `StuffApi.findByTemplatePath`. No instance caching, no marshaller —
  * HMR-safe by construction.
  *
- * Singleton-by-templatePath: every `/stuff/idea/species/.../<species>`
+ * Singleton-by-templatePath: every `/nature/idea/species/.../<species>`
  * template resolves to one instance via `StuffApi.singleton(path)`.
  */
 

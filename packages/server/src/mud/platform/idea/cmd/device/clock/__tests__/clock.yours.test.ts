@@ -6,7 +6,6 @@
 
 import '../../../../../../../test-bootstrap';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AlarmController from '../AlarmController';
 import AlarmCancelController from '../AlarmCancelController';
@@ -37,8 +36,8 @@ import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 import { makeStuff, stampTemplatePathForTest } from '../../../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { documentFile } from '../../../../../../../../scripts/pack-roots';
 
-const CMD = fileURLToPath(new URL('../../../../../../../../../content/platform/content/platform/cmd/', import.meta.url));
 const CONTROLLERS: Record<string, new () => unknown> = {
   alarm: AlarmController,
   'alarm cancel': AlarmCancelController,
@@ -76,7 +75,7 @@ const clockOf = (p: Person): ClockApp => p.getHostedApps()[0] as unknown as Cloc
 async function type(text: string): Promise<string | null> {
   const verb = text.split(' ')[0]!;
   const at = verb === 'wind' || verb === 'adjust' ? `device/${verb}` : `device/clock/${verb}`;
-  const def = CommandDefinition.fromYaml(readFileSync(`${CMD}${at}.yaml`, 'utf-8'), at);
+  const def = CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/${at}`), 'utf-8'), at);
   await CommandApi.resolveValidators(def);
   // Everybody here is awake and well: what a slot binds is the question.
   def._resolvedValidators = [];

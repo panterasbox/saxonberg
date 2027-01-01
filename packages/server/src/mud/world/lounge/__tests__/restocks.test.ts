@@ -124,7 +124,7 @@ const DISTRIBUTION = '/world/terminus/city/counting-houses/distributor/idea/busi
 const OUTFIT = '/world/terminus/city/goods-yards/veshko/idea/outfit';
 const FLOOR = '/world/terminus/city/goods-yards/veshko/place/distillery';
 const GIN = '/trade/distilling/idea/material/spirit/gin';
-const CARD = '/stuff/thing/PaymentCard';
+const CARD = '/platform/thing/issued/PaymentCard';
 // The two logistics fixtures the D11 keeper works off, at the paths the
 // shipped lounge row names.
 const BOARD = '/trade/haulage/thing/works-board';
@@ -847,13 +847,13 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       m.setTags(['solid', 'ice', 'frozen']);
       m.setDensity(Quantity.of(917, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/bulk/ice') as unknown as Material;
+    }, '/nature/idea/material/bulk/ice') as unknown as Material;
     const box = makeStuffAtPath(() => new TestIcebox(), ICEBOX);
     box.setKeywords(['icebox', 'box']);
     box.setPrimaryKeyword('icebox');
     box.setOpen(false);
     ContainmentApi.move(box as never, bar as never);
-    const block = makeStuffAtPath(() => new IceBlock(), '/stuff/thing/casting/ice-block');
+    const block = makeStuffAtPath(() => new IceBlock(), '/nature/thing/ice-block');
     block.setKeywords(['block', 'ice']);
     block.setPrimaryKeyword('block');
     block.setMaterial(ice);

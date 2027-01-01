@@ -214,7 +214,7 @@ Suspension comes only from an obligation **actual reach triggered** and was miss
 same ladder covers failing a mandate already owed (a community whose reports sit unanswered past the window).
 
 **Where it sits** — the openness rules and the reach thresholds, windows and response times are parameters of the
-**Moderation Act** ([moderation.yaml](../../../packages/content/compact-law/content/law/moderation.yaml)); its
+**Moderation Act** ([moderation.yaml](../../../packages/content/compact-law/documents/law/moderation.law.yaml)); its
 private-versus-public line becomes these four rungs, and the founder writes the first values as received law. Every
 rung lands in the moderation record ([moderation.md](../../subsystems/moderation.md)). The board owner holds the pen on
 their board (pin, lock, remove), per the Act's private-versus-public line. Lens 7: the criterion (claimed openness,

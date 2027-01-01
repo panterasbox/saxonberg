@@ -419,7 +419,7 @@ the wizard was attempting to break."* Three pieces:
 - **`lint:host-escapes`** (ruling 17) — `process`, `globalThis`,
   `Function(…)`/`new Function`, `eval` (direct and indirect) and the
   `.constructor(…)` escape in game code outside the Api tier (kernel
-  `src/mud` and every pack's `src/`), by AST. A legitimate use moves to the
+  `src/mud` and every pack's `source/`), by AST. A legitimate use moves to the
   Api tier or carries `// host-escape: <reason>`; the census was 4 (the
   `process.env` deploy seeds in `AccessRegistry` and `OfficeRegistry`, now
   marked) and the ceiling is **0** ([lint-family.md](../lint-family.md)).
@@ -790,13 +790,8 @@ against the template tree most-specific-first:
 - `lib/security/SecurityPolicies.ts` → walks up → no FolderZone
   match → returns `null` (the caller's title check then fails closed).
 
-The lounge holds **two** titles — `/stuff/idea/lounge` (the template
-namespace; `/lib/lounge` before the taxonomy refactor) and
-`/world/lounge` (the content). Only the `domain/` one has a matching
-*source* directory, so only that one is reachable by this walk. The
-namespace title is live and load-bearing as a `parcels` row; its
-source-tree half has always been vestigial, and no
-`src/mud/lib/lounge/` directory ever existed.
+The lounge holds one title, `/world/lounge`, which has a matching
+*source* directory and so is reachable by this walk.
 
 Workspace mutation controllers in source/mirror mode pass the
 resolved zone as the access resource; source paths inherit the
@@ -811,7 +806,7 @@ at, and the venues stopped being FolderZones (the lounge is a grid now), so
 `sourceWriteRefusal` said *you hold no title* to everyone, the Prime
 Minister included. `sourceWriteRefusal` now has a second rung: a file under
 a **namespace** is titled by its namespace path
-(`ModuleApi.moduleIdOfUrl` — a kernel file and a pack's `src/` file both
+(`ModuleApi.moduleIdOfUrl` — a kernel file and a pack's `source/` file both
 read as `/world/…`), asked as `canAtPath(actor, 'write-source', path)`, the
 covering parcel's title, as for the document tree. A file under no
 namespace (a pack's content YAML) keeps the walk alone. The wizard axis is

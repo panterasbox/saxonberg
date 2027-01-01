@@ -829,7 +829,7 @@ rubber build in a browser, 2026-10-18).
 
 ```yaml
 enclosure:
-  material: /stuff/idea/material/rock/granite
+  material: /nature/idea/material/rock/granite
   thicknessM: 0.45
 ```
 
@@ -1150,8 +1150,8 @@ cold-storage build made it the mirror: a pool at/below its melting point
 `BulkPayload.latentRemovedJ`, and only solidifies once the bank reaches
 `mass × latentHeatOfFusion` — real ice-tray time (a 4 L pan at 255 K is a
 few game-hours). The frozen pool clones the **material's cast template**
-(`Material.getCastTemplate()`: authored, else `/stuff/thing/casting/metal-casting`
-for a `metal`-tagged material, else `/stuff/thing/casting/Casting`; water authors
+(`Material.getCastTemplate()`: authored, else `/platform/thing/casting/metal-casting`
+for a `metal`-tagged material, else `/platform/thing/casting/Casting`; water authors
 `ice-lump`, an `IceBlock` that pools in a store — see
 [glass.md](./glass.md) for composition vs temper), mass stamped always,
 material/prose only when the clone authored none.
@@ -1207,7 +1207,7 @@ point has counted what is in it (the sea, a bought brine); a metal, a glass, and
 beer, wash, wine, soda), its latent heat by its share of water, and what it sets as. Milk sets near 272.7 K, juice a little under
 it, wine near 268.6.
 
-- **One frozen thing for all of them**, `/stuff/thing/items/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
+- **One frozen thing for all of them**, `/nature/thing/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
   `Provision`), named as it sets by what it is made of: *a block of frozen milk*. A material whose frozen form is a thing of
   its own names that row instead (ice cream), so ⭐ a sorbet is two rows and no code: the syrup, and what it sets as.
 - **The grain is the hand's, for a food meant to be eaten set** (one with a row of its own): `stir` while it is setting stamps
@@ -1273,7 +1273,7 @@ first: a **mold** keeps what set in it, in its own shape, inside it
 kept IN the vessel when it is a container (the temper pit's ice, which then
 thaws back into it — the ceramics finalize) and dropped beside it when it is
 not (a jug). Water's fallback is now
-`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mold and gives
+`/nature/thing/ice-lump` (*a lump of ice*); the ice pan is a mold and gives
 the squared `ice-block`. See [mold.md](./mold.md).
 
 ⭐ **A molten pool sets because it has cooled** — the same post-drift
@@ -1323,7 +1323,7 @@ passes under it.
   `reconcileMelt`); a material with no latent heat still flashes.
 - ⭐⭐ **The steam goes somewhere** (matter-model-overlaps D16–D17). What
   boils off leaves as the material's `vaporMaterial` row (water →
-  `/stuff/idea/material/gas/water-vapor`), liters = boiled kg ÷ the vapor's
+  `/nature/idea/material/gas/water-vapor`), liters = boiled kg ÷ the vapor's
   density, by the one vapor route (`BiomeApi.vent`): into the chamber the
   pot stands IN when it is a lit one, else the room's air — where, tagged
   `water-vapor`, it is HUMIDITY (`BiomeApi.resolveHumidityFor` /
@@ -1488,7 +1488,7 @@ rule) is gone.
   `alum-liquor` (0.6; 0.055 → 0.95) setting its `alum`. The `brine` profile's
   product is the brine itself taken to 3 % of its volume, and the salt is
   what that water could not keep; `food/salt`'s `castTemplate` is
-  `/stuff/thing/salt-crystals`.
+  `/nature/thing/salt-crystals`.
 - **Sugar and maple (D12).** `trade-sugar`'s `raw-liquor` authors sucrose's
   solubility in kg per liter of solution (by `s = w / (1 − 0.375 w)`, the
   kernel's `solidsMassFraction`): 0.89 at 293 K, 0.98 at 323, 1.10 at 353,

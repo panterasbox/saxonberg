@@ -1,0 +1,11 @@
+# clay cone (ceramics W4).
+class: /trade/ceramics/thing/Cone
+data:
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
+  gradeBand: fine
+  shortDescription: clay cone
+  keywords: [cone, mold]
+  longDescription: >-
+    A tall clay cone open at its tip — a sugar mold.
+  _materialPath: /nature/idea/material/earth/clay
+  mass: 2.0

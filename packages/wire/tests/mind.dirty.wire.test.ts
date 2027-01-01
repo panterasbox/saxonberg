@@ -48,7 +48,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'mind.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'base-library', 'arcana', 'trade-distilling', 'morality-commons', 'arcane-library'],
+  packs: ['platform', 'test-fixtures', 'furniture', 'nature', 'arcana', 'trade-distilling', 'morality-commons'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -425,7 +425,7 @@ suite('mind — one meter on every mind', () => {
   });
 
   it('15 · the circle: a fright there does not follow you out', async () => {
-    const DORM = '/stuff/place/room/bedroom';
+    const DORM = '/goods/furniture/place/room/bedroom';
     // A wizard, so it can name its own circle body from inside (`eval`'s
     // `this`, run in its own circle) — an MQL `me` from inside a circle trips #219.
     const c = await Session.open(`wire-mind-circle-${Date.now().toString(36)}`, { startLocation: DORM, wizard: true });

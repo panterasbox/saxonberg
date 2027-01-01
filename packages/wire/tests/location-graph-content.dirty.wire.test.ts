@@ -33,7 +33,7 @@ declareFile({
   packs: [
     'platform',
     'wiki-starter',
-    'generic-objects',
+    'nature',
     'test-fixtures',
     'panterasbox-lounge',
     'tpa',

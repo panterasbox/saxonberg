@@ -1,9 +1,0 @@
-# Quercus coccifera — the kermes oak. ⭐ A prickly evergreen scrub oak of
-# hot dry hillsides, grown for what LIVES on it: the kermes scale insect,
-# whose females swell into round red "grains" on the twigs each spring and
-# were the crimson of every Mediterranean court before cochineal.
-extends: /stuff/idea/species/kind/plant
-data:
-  binomial: Quercus coccifera
-  commonNames: ["kermes oak", "kermes", "scrub oak"]
-  lifespanMax: 300

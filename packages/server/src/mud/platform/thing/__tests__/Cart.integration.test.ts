@@ -55,7 +55,7 @@ function bearer<T extends Creature>(factory: () => T, baseMass: number): T {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 1.0 }],
     },
   ]);
   // W3: gaits ride a part of their own, given after the parts.
@@ -64,10 +64,10 @@ function bearer<T extends Creature>(factory: () => T, baseMass: number): T {
     { name: 'torso', accepts: 'WearableMixin', covers: ['body.torso'] },
     { name: 'back:1', accepts: 'SlottableMixin' },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/haul-int-${n}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/haul-int-${n}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/haul-int-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/haul-int-${n}`);
   const c = makeStuff(factory);
   c.setSpecies(species);
   return c;

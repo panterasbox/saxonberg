@@ -209,6 +209,14 @@ divergence is not an answer. *Evidence:* inbox !946. The plan named the record l
 player is sent, and argued itself into a `LogMixin` with a store of its own; the owner was asked only where to host it. In
 review: *"whats the difference between LoggedMixin and just SensorMixin"*. The mixin went, and `log` reads the stored lines.
 
+⭐ **A field, a type or a flag in a command definition is substrate too, and so is a new meaning for one that is there.**
+Every view may state it from then on, so it is the owner's question before it is built, with its users counted: one user
+is a method in the wrong place, and a second meaning is a new thing under an old name. An approved line of player syntax
+does not approve the field that parses it. *Evidence:* food and drink !936. `measures:` was added to every definition so
+that `season` could take *3 pinches of salt* (`3 salt` already worked), and `multiple`, a repeated option, was made to
+mean a list of names on an argument. The plan listed neither; the owner found both in the file list at the end (*"you
+created a new data type"*). One was cut, the other became a type with a name of its own, `object-list`.
+
 ### P2. Host placement: does every host on it *mean* it?
 The shipped test — *a guard that re-narrows the host set means the host is
 wrong* — catches guards. It does not catch the other form: **an honest
@@ -683,6 +691,17 @@ listed `gray` twice; a door test whose point was refusing the misspelled key beg
 key and its field were renamed differently, with every type check green; and a test that a longer word does not wake a
 sleeper by name went on passing after the name inside it had changed.
 
+### P41. For anything an NPC picks up, uses or gives away, what if it belongs to a player?
+
+A player can leave a thing of theirs anywhere they can walk. For every duty that takes up, uses, sells, clears or hands
+out goods, say in the plan what it does with one that is somebody's: leave it, use it, or see that it goes back. Then
+follow the title into what is **made** of it, because a dish takes its owner from its ingredients. And read the duties of
+one NPC, and of one place, **against each other**: what one sets out, another may tidy away. A test hands each duty a
+player's thing. *Evidence:* food and drink !936. Of a player's tomatoes Stew baked that player's pizza. His cook's duty set
+it out in the lounge, his cleaner's duty took it for lost property, and he brought it back, announcing it each time, for
+ever. An audit had already stopped him giving away a pizza a player left in his kitchen, and nobody asked about the
+ingredients; the drive met it by accident, on the last morning.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
@@ -708,6 +727,9 @@ that test — never map a step to a file by its subject. Every older drive the m
 **during the build**, not first at /finalize. *Evidence:* front page !927. Step 9 asked that `chat` post from a new
 player's phone and was mapped to `aether-devices`, which only ever types `dm` and had never been run on the branch;
 both came out in the last hour of /finalize, along with a step in that file that could not pass on master (#419).
+
+⭐ **And does a refused staging command fail the step?** A setup command that was refused has set nothing up, and the step
+goes on to test luck. See [testing.md § A staging command that was refused](./testing.md#a-staging-command-that-was-refused-fails-the-step).
 
 ### B3. Walk it in a browser — once, at code-complete, not first at /finalize
 The wire drive proves the flow; the browser walk proves a person can use it.

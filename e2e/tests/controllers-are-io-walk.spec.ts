@@ -31,10 +31,10 @@ const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
 const WATCH = '/world/testbed/thing/timepiece/pocket-watch';
 const DIP_POT = '/trade/chandlery/thing/dip-pot';
-const TABLE = '/stuff/thing/fixture/fitting/table';
+const TABLE = '/goods/furniture/thing/fixture/fitting/table';
 const SMALL_POT = '/trade/farming/thing/pot/small';
 const TURNIP_SEED = '/goods/cuisine/thing/seed/turnip';
-const MUSKET_BALL = '/stuff/thing/arms/musket-ball';
+const MUSKET_BALL = '/goods/arms/thing/musket-ball';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const SHOTS = 'test-results/controllers-are-io-walk';
 
@@ -163,7 +163,7 @@ test.describe('controllers are IO, in a browser', () => {
         `StuffApi.findById('${pot}').getContents().find(c => c.getGrowthStage)`;
       const stage = async (ripe: boolean): Promise<string> => {
         const pot = await hand(handle, SMALL_POT, {
-          interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
+          interiorMaterial: '/nature/idea/material/bulk/potting-soil',
           interiorAmount: 0.5,
         });
         const seed = await hand(handle, TURNIP_SEED);

@@ -45,8 +45,8 @@
  * (`DisguiseGarment` is the one shipped example, and it inherits all of
  * the above for free).
  *
- * Seeded as content (e.g. `/stuff/thing/clothes/white-coat`) with
- * `data.slotClaims: { /stuff/idea/species/BodyPlan/biped: [torso] }`,
+ * Seeded as content (e.g. `/goods/clothing/thing/white-coat`) with
+ * `data.slotClaims: { /nature/idea/species/BodyPlan/biped: [torso] }`,
  * `_materialPath`, `constructionForm`, `gradeBand` and `mass`.
  */
 
@@ -125,7 +125,7 @@ const GarmentBase = SoilableMixin(
 );
 
 /** The commons' clean rag a torn garment becomes. */
-const RAG_TEMPLATE = '/stuff/thing/rag';
+const RAG_TEMPLATE = '/platform/thing/issued/rag';
 /** A rag's mass, kg — the row's. */
 const RAG_KG = 0.05;
 

@@ -1,0 +1,14 @@
+# Pomace — skins, stems and pips off the press (P11: conservation makes
+# it; the economy consumes it). Tag `compost` is the `feed` verb's gate:
+# the growers buy it back for the nitrogen — and grappa distills from it.
+class: /platform/idea/material/Residue
+data:
+  smells: [{ aroma: /nature/aromas/food/fruit/grape, strength: 300 }]
+  name: pomace
+  keywords: [marc, pomace]
+  appearance: "a pressed cake of grape skins and stems"
+  density: 900
+  thermalConductivity: 0.4
+  specificHeat: 3000
+  tags: ["solid", "compost", "pomace"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

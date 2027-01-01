@@ -1,0 +1,62 @@
+# Wenna — the Goodkin teller (the hall, the transaction face). Brisk, warm,
+# "has counted a great deal of other people's money and judged none of it."
+# Salaried employee of the Goodkin branch Business (she draws a wage; the
+# counter loop closes on her). The one deepening: a faint tell that the warmth
+# is corporate-issued — a Goodkin script she's said ten thousand times, and
+# you can hear the seam if you listen. Human (canon).
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  # ⭐ The base three come from the parent; this row adds what is
+  # different about THIS person.
+  name: Wenna
+  keywords: [teller, wenna, brisk, goodkin]
+  pronouns: she
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames:
+    - wenna
+    - clerk
+  shortDescription: brisk Goodkin teller
+  longDescription: |
+    Neat in a gray Goodkin blazer with a small sunrise pin at the collar, with
+    a teller's unhurried efficiency and a pen she taps when she's waiting. She
+    has the look of someone who has counted a great deal of other people's
+    money and judged none of it. Her welcome is warm and lands a half-beat too
+    smoothly, the way a line does when it's been said ten thousand times — the
+    warmth is real, and it is also, unmistakably, issued.
+  dispositions:
+    - { disposition: diligence, valence: 65 }
+    - { disposition: patience, valence: 35 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: teller
+  competence:
+    - { discipline: business-administration, asserting: competent }
+  behaviors:
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Welcome to Goodkin. How can I help you today?"
+          - "Opening an account? Just say the word — Mr. Halloran's through the back if you'd like to get set up."
+          - "You're among friends here."
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "squares a stack of forms against the counter." }
+          - { kind: free, value: "taps her pen, waiting, the sunrise pin catching the light." }
+          - { kind: say, value: "Take your time. We're never in a hurry to see you go." }
+          - { kind: free, value: "tops up the coffee urn without being asked." }

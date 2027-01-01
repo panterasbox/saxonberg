@@ -11,7 +11,7 @@
  * (call-security pass D4).
  *
  * **What it counts** (every non-controller, non-brain, non-test source file
- * in the kernel and in every pack's `src/`, read as a syntax tree): a
+ * in the kernel and in every pack's `source/`, read as a syntax tree): a
  * function is
  * **deciding** for parameter `p` when it passes `p` as the ACTOR (the
  * first argument drawn from a parameter) to a permission predicate — {@link ACTOR_PREDICATES}, which is `lint:controller-gates`'

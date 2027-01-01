@@ -551,7 +551,7 @@ table's `reserve` is an open string — with a basal turnover). Each step
 is a no-op on a host lacking its reserve, and each rides THIS clock, so
 the linkdead freeze (and, for a player, the night that bills an absence)
 holds for all of them for free. Every rate is a per-read `dial()` under
-`body.*` (`platform/content/settings/body/body.yaml`); `METABOLIC_DEFAULTS`
+`body.*` (`platform/documents/settings/body/body.settings.yaml`); `METABOLIC_DEFAULTS`
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
 
@@ -654,7 +654,7 @@ runs close to linear where smell is compressive. A payload's `salinityPpt` outra
 row, so a well going salty can be tasted.
 
 **What a mouth feels is a list any pack extends.** Heat, cool, dryness and fizz are neither tastes nor smells, so each is
-a `sensation` document (`content/sensations/<word>.yaml`, named by path, served by `SensationCatalogue` as
+a `sensation` document (`documents/sensations/<word>.sensation.yaml`, named by path, served by `SensationCatalogue` as
 `PerceptionApi.sensations()`): a threshold, a curve, and the words it is said in at each strength, unsaid below the first.
 ⭐ Any food's row may say which it brings, in g/kg (`EdibilityMixin.sensations`), and most say nothing, which is an answer
 and no gap (`lint:material-classes`). ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`

@@ -34,9 +34,7 @@ declareFile({
     'trade-medicine',
     'panterasbox-lounge',
     'morality-commons',
-    'generic-objects',
-    'species',
-    'base-library',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

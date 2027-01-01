@@ -22,9 +22,7 @@ import { handsSpecies } from '../../slot/__tests__/carrying-fixture';
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MagicApi } from '../../../api/magic';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -34,7 +32,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
-import Wand from '../../../../../../content/arcana/src/thing/Wand';
+import Wand from '../../../../../../content/arcana/source/thing/Wand';
 import { Template } from '../../stuff/Template';
 import { Character } from '../../character/Character';
 import Species from '../../species/Species';
@@ -48,7 +46,8 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+import { packFiles } from '../../../../../scripts/pack-roots';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; this
@@ -64,19 +63,14 @@ let clockS = 0;
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,
@@ -106,7 +100,7 @@ function makeCaster(): TestCharacter {
   species.setInnateMixins(['CasterMixin']);
   // Hands to hold the charged item (size and carrying W8).
   species.setBodyPlan(handsSpecies().species.getBodyPlan()!);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/coupled-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/coupled-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/coupled-${n}`);
@@ -209,7 +203,7 @@ describe('AC10 — mana recovery spends satiation and hydration', () => {
   it('a NON-caster declares no mana consumer and is entirely unaffected', () => {
     const n = seq++;
     const species = makeStuff(() => new Person()); // no faculty profile, no innate mixin
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/mundane-${n}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/mundane-${n}`);
     const mundane = makeStuff(() => new TestCharacter());
     mundane.setSpecies(species);
     stampTemplatePathForTest(mundane, `/obj/test/mundane-${n}`);
@@ -272,7 +266,7 @@ describe('AC7 — the endpoint takes the reaction', () => {
 
     const wand = makeStuff(() => new Wand());
     stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-    wand.setCarriedSpellPath('/stuff/idea/magic/Spell/shove');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/shove');
     wand.setCapacityTau(1000);
     ContainmentApi.move(wand, user);
     actingAs(user);
@@ -292,7 +286,7 @@ describe('AC7 — the endpoint takes the reaction', () => {
     ContainmentApi.move(user, room);
     const wand = makeStuff(() => new Wand());
     stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-    wand.setCarriedSpellPath('/stuff/idea/magic/Spell/glowlight'); // costs 10
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/glowlight'); // costs 10
     wand.setCapacityTau(25);
     ContainmentApi.move(wand, user);
     vi.spyOn(StuffApi, 'clone').mockImplementation(async () =>

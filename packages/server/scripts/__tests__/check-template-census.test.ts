@@ -14,12 +14,12 @@ describe('refsOf — the template-path field grammar', () => {
   it('reads plain and {template, onto} props/cast', () => {
     const refs = refsOf({
       props: [
-        '/stuff/thing/fixture/furniture/bed',
+        '/goods/furniture/thing/fixture/furniture/bed',
         { template: '/trade/hospitality/thing/shaker', onto: '/trade/hospitality/thing/well' },
       ],
     });
     expect(refs.map((r) => r.path)).toEqual([
-      '/stuff/thing/fixture/furniture/bed',
+      '/goods/furniture/thing/fixture/furniture/bed',
       '/trade/hospitality/thing/shaker',
       '/trade/hospitality/thing/well',
     ]);
@@ -70,13 +70,13 @@ describe('refsOf — the template-path field grammar', () => {
     // claimed in its tags — because nothing checked composition at all.
     const refs = refsOf({
       composition: [
-        { materialPath: '/stuff/idea/material/element/copper', fraction: 0.88 },
-        { materialPath: '/stuff/idea/material/element/tin', fraction: 0.12 },
+        { materialPath: '/nature/idea/material/element/copper', fraction: 0.88 },
+        { materialPath: '/nature/idea/material/element/tin', fraction: 0.12 },
       ],
     });
     expect(refs).toEqual([
-      { field: 'composition.materialPath', path: '/stuff/idea/material/element/copper' },
-      { field: 'composition.materialPath', path: '/stuff/idea/material/element/tin' },
+      { field: 'composition.materialPath', path: '/nature/idea/material/element/copper' },
+      { field: 'composition.materialPath', path: '/nature/idea/material/element/tin' },
     ]);
   });
 
@@ -122,8 +122,8 @@ describe('refsOf reads the fields content actually uses', () => {
 
   it('censuses the reference-Idea citations', () => {
     const refs = refsOf({
-      _materialPath: '/stuff/idea/material/alloy/bronze',
-      _speciesPath: '/stuff/idea/species/human',
+      _materialPath: '/nature/idea/material/alloy/bronze',
+      _speciesPath: '/nature/idea/species/human',
     });
     expect(refs.map((r) => r.field).sort()).toEqual([
       '_materialPath',
@@ -141,9 +141,9 @@ describe('refsOf reads the fields content actually uses', () => {
 describe('refsOf reads the mining and deposit citations', () => {
   it('the deposit is references all the way down', () => {
     const refs = refsOf({
-      stratigraphy: [{ toZ: -60, host: '/stuff/idea/material/rock/slate' }],
-      zones: [{ toZ: -45, mineral: '/stuff/idea/material/mineral/malachite' }],
-      lode: { strike: 41, gangue: '/stuff/idea/material/mineral/quartz' },
+      stratigraphy: [{ toZ: -60, host: '/nature/idea/material/rock/slate' }],
+      zones: [{ toZ: -45, mineral: '/nature/idea/material/mineral/malachite' }],
+      lode: { strike: 41, gangue: '/nature/idea/material/mineral/quartz' },
     });
     expect(refs.map((r) => r.field).sort()).toEqual([
       'lode.gangue',

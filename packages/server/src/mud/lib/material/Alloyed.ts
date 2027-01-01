@@ -26,7 +26,7 @@
  * `alloying` and it speaks the same `{materialPath, fraction}`
  * vocabulary `Material.composition` already does, so the tin in a bronze
  * (Stage C) is this field and not a second one. Carbon is simply
- * `fractionOf('/stuff/idea/material/element/carbon')`.
+ * `fractionOf('/nature/idea/material/element/carbon')`.
  *
  * ## Where it composes, and what that claims
  *

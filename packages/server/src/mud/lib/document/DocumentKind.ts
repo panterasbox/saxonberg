@@ -3,7 +3,7 @@
  * declaration document at `<root>/kinds/<kind>`.
  *
  * ⭐ Kinds are FREE TEXT. Nothing in code lists them; whoever owns a kind
- * ships its declaration (a pack's `content/kinds/<kind>.yaml`, or an author
+ * ships its declaration (a pack's `documents/kinds/<kind>.kind.yaml`, or an author
  * saving one under their own extent), and the leaf is the kind's name. Title
  * on the declaration's path governs who may change it — the ordinary path
  * rule. The one kind code knows by name is **`kind`** itself
@@ -14,7 +14,7 @@
  *
  * | trait | says |
  * |---|---|
- * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at?, authored? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf; `authored: true` — a new document a person saves inside such a dir is one, as a pack's file there is (unsaid, only a pack, a transport or an instrument makes one) |
+ * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at?, authored? }`, or `{ in-tree: cmd }` — the word our packs file it under, which keys its records and never makes a file one (its name does: `PackLayout`); `at: path` — each file also says the path it is filed at (`path:`); `authored: true` — a person may make one, naming the kind (unsaid, only a pack, a transport or an instrument makes one) |
  * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked; `readers: path` — a read of one still asks its path's readers (unsaid, the service serves it to the whole game) |
  * | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` |
  * | `titled` | what one is called: `{ field }` |
@@ -112,22 +112,24 @@ export interface FieldSpec {
 }
 
 export interface ShippedTrait {
-  /** A top-level dir of a pack's `content/` — or absent for an in-tree kind. */
+  /**
+   * The word our packs file this kind under, or absent for an in-tree kind: how
+   * its records are keyed (`PackLogic.rowKeyOf`). Never what makes a file one.
+   */
   dir?: string;
   /**
    * `path`: each file names the path its document lives at (a `path:` key,
    * stripped from the data), and the file's name is that path's leaf — a
-   * body at `/compact/legislature` from `content/bodies/legislature.yaml`.
-   * Absent: the file lands under the pack root at `<root>/<dir>/<key>`.
+   * body at `/compact/legislature` from `legislature.body.yaml`.
    */
   at?: 'path';
-  /** Any dir of this name anywhere in a tree (command views' `cmd`). */
+  /** The same for a kind filed anywhere in a tree (command views' `cmd`): its records are keyed by the whole address. */
   inTree?: string;
   ext: DocumentExt;
   vanish: DocumentVanishPolicy;
   /**
-   * ⭐ A new document a person saves inside a `<dir>/` they may write is one
-   * of these, as the installer reads a pack's file there. ⛔ Say it only for a
+   * ⭐ A person may make one: they name this kind when they save a new
+   * document, in any folder they may write. ⛔ Say it only for a
    * kind that does nothing outside the path it is saved at: a law, a reason or
    * an emote is read by the whole game wherever it lies, and a person's own
    * home is somewhere they may write.
@@ -181,7 +183,7 @@ export interface DocumentTraits {
 export class DocumentKind {
   /**
    * ⭐ The one kind code knows by name: `kind`, the declaration of every
-   * other kind. Shipped from every pack's `content/kinds/`, served by the
+   * other kind. Shipped from every pack's `documents/`, served by the
    * kind catalogue (resident — every write asks its kind), named by leaf
    * and unique (a kind's name is global), titled.
    */
@@ -256,14 +258,9 @@ export class DocumentKind {
     return this.traits.shipped ?? null;
   }
 
-  /**
-   * ⭐ Whether a new document a person saves at `path` is one of these: the kind
-   * says a person may make one, and the path is inside a folder of its name.
-   */
-  madeAt(path: string): boolean {
-    const shipped = this.traits.shipped;
-    if (shipped?.authored !== true) return false;
-    return path.split('/').slice(1, -1).includes((shipped.dir ?? shipped.inTree)!);
+  /** Whether a person may make one of these by saving it, wherever they may write. */
+  isAuthored(): boolean {
+    return this.traits.shipped?.authored === true;
   }
 
   /** The singleton path of the service that reads it, or null. */
@@ -507,7 +504,7 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
       if (at !== undefined && ext !== 'yaml') bad('at: path reads each file\'s path: key, so its files are yaml');
       const authored = optBool(v.authored, 'authored', bad) === true;
       if (authored && (at !== undefined || ext !== 'yaml')) {
-        bad('authored: a person makes one inside its dir, so its files are yaml and name no path');
+        bad('authored: a person makes one by saving its data, so its files are yaml and name no path');
       }
       out.shipped = {
         ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish,

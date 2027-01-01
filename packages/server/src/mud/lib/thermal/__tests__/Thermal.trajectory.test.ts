@@ -40,7 +40,7 @@ import { standRootBiome } from "../../biome/__tests__/root-biome";
 beforeEach(() => void standRootBiome());
 
 const BIOME_K = 283;
-const INDOOR = "/stuff/idea/biome/_traj/indoor";
+const INDOOR = "/nature/idea/biome/_traj/indoor";
 let counter = 0;
 let clockS = 12;
 
@@ -59,7 +59,7 @@ function breadMaterial(): Material {
     m.setThermalConductivity(Quantity.of(0.3, "W/(m·K)"));
     m.setDensity(Quantity.of(400, "kg/m³"));
     return m;
-  }, `/stuff/idea/material/_traj/bread-${counter}`) as unknown as Material;
+  }, `/nature/idea/material/_traj/bread-${counter}`) as unknown as Material;
 }
 
 function loaf(k: number): Loaf {
@@ -81,7 +81,7 @@ function room(): Location {
   zone.addLocation(r, 0, 0, 0);
   (r as unknown as Record<string, unknown>)._biomePath = INDOOR;
   (r as unknown as { setEnclosure(f: unknown): void }).setEnclosure({
-    material: "/stuff/idea/material/_traj/oak",
+    material: "/nature/idea/material/_traj/oak",
     thicknessM: 0.02,
   });
   (r as unknown as { envelopeOutsideK: number }).envelopeOutsideK = 290;
@@ -114,7 +114,7 @@ describe("the temperature trajectory contract", () => {
       m.setDensity(Quantity.of(700, "kg/m³"));
       m.setSpecificHeat(Quantity.of(1600, "J/(kg·K)"));
       return m;
-    }, "/stuff/idea/material/_traj/oak");
+    }, "/nature/idea/material/_traj/oak");
     makeStuffAtPath(() => {
       const b = new Biome();
       b.setDefaultTemperature(Quantity.of(BIOME_K, "K"));

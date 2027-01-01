@@ -32,7 +32,7 @@ Handoff below, never written to a doc.
 - `Surfaced` bullet — code: `lib/spatial/Surfaced.ts`; doc: `spatial.md`.
 - `Searchable`/`Concealing`/`Hideable` bullets — code: `lib/concealment/Concealable.ts`, `lib/concealment/Hiding.ts`; doc: `concealment.md`, `stealth.md`.
 - `Portable` bullet — doc: `encumbrance.md` (over-carry is a post-hoc consequence via `LoadBearing`, not a pre-gate on `get`; `GetController.ts` has no mass ceiling). Design reversal, logged below too.
-- `Throwable` bullet — verb: `packages/content/platform/content/platform/cmd/inventory/throw.yaml`; doc: `ranged.md § throw` (mass-gated, not mixin-gated).
+- `Throwable` bullet — verb: `packages/content/platform/documents/cmd/inventory/throw.command-view.yaml`; doc: `ranged.md § throw` (mass-gated, not mixin-gated).
 - `Tieable` bullet — code: `HaulerMixin` (`hitch`/`unhitch`); doc: `conveyance.md`.
 - `Hangable` bullet — doc: `furnishing.md` (`place`/`hang`, `mounted: { slot }`).
 - `### Light family` (full subsection, 20 lines) — code: `lib/fire/Combustible.ts`, `lib/fire/Burning.ts`; doc: `light.md`, `light.md § Boundary Substrate`, `fire.md`.

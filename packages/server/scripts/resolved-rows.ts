@@ -72,7 +72,7 @@ export type RowDump = Record<string, ResolvedRow>;
 export interface DumpOptions {
   /** Keep only rows whose path starts with one of these. */
   under?: readonly string[];
-  /** Keep person rows (any `/agent/` path, or a chain through `/stuff/agent/`) and house rows. */
+  /** Keep person rows (any `/agent/` path, or a chain through `/platform/agent/`) and house rows. */
   agentsAndHouses?: boolean;
   /** Fold each person's Business seats into the person. */
   composeSeats?: boolean;
@@ -94,7 +94,7 @@ function isHouse(data: Record<string, unknown>): boolean {
 
 function isPerson(path: string, row: ResolvedRow): boolean {
   if (/\/agent\//.test(path)) return true;
-  return row.chain.some((p) => p.startsWith("/stuff/agent/"));
+  return row.chain.some((p) => p.startsWith("/platform/agent/"));
 }
 
 /** A behavior entry, as the diff should see it: no `while`, no `as`. */

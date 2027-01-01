@@ -18,7 +18,7 @@ import type Place from '../../stuff/Place';
 import type { CommandGiver } from '../../command/CommandGiver';
 import { WikiPage } from '../WikiPage';
 
-const SOURCE = readFileSync(join(CONTENT, 'platform/content/platform/cmd/system/wiki.yaml'), 'utf8');
+const SOURCE = readFileSync(join(CONTENT, 'platform/documents/cmd/system/wiki.command-view.yaml'), 'utf8');
 const VIEW = CommandDefinition.fromYaml(SOURCE, 'wiki.yaml');
 const RAW = YAML.parse(SOURCE) as { subcommands: Record<string, { args?: Array<{ name: string; required?: boolean; values?: string[] }>; examples?: Array<{ cmd: string }> }> };
 const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };

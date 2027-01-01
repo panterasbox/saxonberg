@@ -24,7 +24,7 @@ retired. All of them extend `Zone`.
 
 `Biome` deliberately does NOT extend `Zone` ([biome.md](./biome.md))
 — biomes are leaf Ideas whose ROWS name their parent with `extends:`
-refs. The folder structure under `/stuff/idea/biome/` uses `FolderZone`
+refs. The folder structure under `/nature/idea/biome/` uses `FolderZone`
 templates for the biome team's admin/ownership scoping; the actual
 biome inheritance lives independently in the leaf data.
 
@@ -144,7 +144,7 @@ CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
   zone holding no rooms.
 - **`FolderZone`** — generic organizational scope, no spatial
   topology. Use for templatePath folders like `/world/narnia/`
-  or `/stuff/idea/biome/outdoor/` that organize a content team's tree
+  or `/nature/idea/biome/outdoor/` that organize a content team's tree
   without anchoring a coordinate grid. Sub-folders that DO need
   a coordinate frame extend `CartesianZone` / `SphericalZone`
   instead.
@@ -428,7 +428,7 @@ both through `lookupField`, so they inherit down the zone tree and a child
 narrows. ⚠ They were read before libations but never **declared** — the
 Hydrator reflects only `fieldMeta` fields, so an authored `stocks:` was
 silently dropped (the reference-ideas-inert-at-boot pattern). Veshko's
-yard (`terminus/content/world/terminus/city/goods-yards/veshko.yaml`) is the first zone to
+yard (`/world/terminus/city/goods-yards/veshko`) is the first zone to
 author one (`spirit:vodka: 24`, whiskey/rum/gin 12). `blessingOdds` is
 still undeclared. See [residency.md](./residency.md).
 

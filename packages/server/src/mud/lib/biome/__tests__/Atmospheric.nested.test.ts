@@ -36,7 +36,7 @@ import {
 import { standRootBiome } from "./root-biome";
 
 const BIOME_K = 283;
-const INDOOR = "/stuff/idea/biome/_nested/indoor";
+const INDOOR = "/nature/idea/biome/_nested/indoor";
 
 /**
  * An Atmospheric THING — a box with its own air (the fridge / coach
@@ -67,7 +67,7 @@ function room(envelopeK: number): Location {
   zone.addLocation(r, 0, 0, 0);
   (r as unknown as Record<string, unknown>)._biomePath = INDOOR;
   (r as unknown as { setEnclosure(f: unknown): void }).setEnclosure({
-    material: "/stuff/idea/material/_nested/oak",
+    material: "/nature/idea/material/_nested/oak",
     thicknessM: 0.02,
   });
   (r as unknown as { envelopeOutsideK: number }).envelopeOutsideK = envelopeK;
@@ -88,7 +88,7 @@ describe("F1 — the nested-envelope outside", () => {
       m.setDensity(Quantity.of(700, "kg/m³"));
       m.setSpecificHeat(Quantity.of(1600, "J/(kg·K)"));
       return m;
-    }, "/stuff/idea/material/_nested/oak");
+    }, "/nature/idea/material/_nested/oak");
     makeStuffAtPath(() => {
       const b = new Biome();
       b.setDefaultTemperature(Quantity.of(BIOME_K, "K"));
@@ -105,7 +105,7 @@ describe("F1 — the nested-envelope outside", () => {
     const shop = room(275); // a cold store — well below the 283 biome
     const box = makeStuff(() => new Box());
     (box as unknown as { setEnclosure(f: unknown): void }).setEnclosure({
-      material: "/stuff/idea/material/_nested/oak",
+      material: "/nature/idea/material/_nested/oak",
       thicknessM: 0.02,
     });
     ContainmentApi.move(box, shop);

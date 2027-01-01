@@ -63,8 +63,8 @@ class TestCandle extends CraftedMixin(TangibleMixin(ContainableMixin(Good))) {
   static _mixinName = 'TestCandleDipped';
 }
 
-const WAX_MAT = '/stuff/idea/material/organic/beeswax';
-const TALLOW_MAT = '/stuff/idea/material/food/tallow';
+const WAX_MAT = '/nature/idea/material/organic/beeswax';
+const TALLOW_MAT = '/nature/idea/material/food/tallow';
 const CANDLE = '/trade/chandlery/thing/candle';
 const POT = '/trade/chandlery/thing/dip-pot';
 const CHANDLER = '/test/chandler-dipped';
@@ -115,8 +115,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

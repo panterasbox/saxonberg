@@ -50,7 +50,7 @@ function sleeperANightBehind(): Avatar {
   const a = makeStuff(() => new Avatar());
   (a as unknown as { playerId: string }).playerId = `settle-${seq}`;
   const species = makeStuff(() => new Fauna());
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/settle-${seq++}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/settle-${seq++}`);
   a.setSpecies(species);
   a.setLifecycleState('alive');
   heat(a).setEffectiveAmbientK(268);

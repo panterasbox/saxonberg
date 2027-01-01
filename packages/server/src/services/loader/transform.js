@@ -28,7 +28,7 @@
  *   - Any file with zero class exports.
  *
  * Two trees are stamped: the kernel's `mud/**`, and every capability
- * pack's `packages/content/<pkg>/src/**` (tests excluded). A pack file's
+ * pack's `packages/content/<pkg>/source/**` (tests excluded). A pack file's
  * stamp imports the registry by package specifier — see
  * `computeRegistryImportPath`.
  */
@@ -37,7 +37,7 @@ import * as ts from 'typescript';
 import * as path from 'node:path';
 
 /**
- * A capability pack's source file: `…/packages/content/<pkg>/src/…`.
+ * A capability pack's source file: `…/packages/content/<pkg>/source/…`.
  * The one path shape outside `/mud/` the loader stamps (content-packs,
  * the capability rung). The match is on the directory shape rather than
  * a registered table because the transform runs in a loader worker
@@ -45,7 +45,7 @@ import * as path from 'node:path';
  * table; `ModuleApi.#normalizeUrl` turns the stamped URL into the
  * `/<root>/<rel>` id from the table at stamp time.
  */
-const PACK_SRC_RE = /\/packages\/content\/[^/]+\/src\//;
+const PACK_SRC_RE = /\/packages\/content\/[^/]+\/source\//;
 
 /**
  * Is `filePath` (forward-slashed) a capability pack's source file?
@@ -121,7 +121,7 @@ export function shouldTransform(fileUrl) {
   // load-time cycle since the auto-injected `ModuleApi.stamp(...)`
   // imports back into module.ts.
   if (/\/mud\/api\/(execution-context|module|security|proxy)\.ts$/.test(filePath)) return false;
-  // A capability pack's src/ is stamped like the kernel tree; its tests
+  // A capability pack's source/ is stamped like the kernel tree; its tests
   // are not (they are not runtime modules, exactly as a kernel test
   // under __tests__ is skipped by having no class exports worth a gate).
   if (isPackSourcePath(filePath)) return !filePath.includes('/__tests__/');

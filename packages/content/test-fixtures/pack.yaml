@@ -89,6 +89,7 @@ requires:
     - { extent: /world/testbed/place/cottage, holder: { group: /world/terminus/groups/testbed }, powerBand: domestic, powerSource: /world/testbed/thing/mana-converter/cottage-converter }
     - { extent: /world/testbed/place/clinic, holder: { group: /world/terminus/groups/testbed }, powerBand: commercial, feeder: "testbed-line:lane", powerSource: /world/testbed/thing/mana-converter/generator }
     # Folded from newbie-wilds (launch-world-fold W1).
+    - { extent: /corpo/greywater-line, holder: { group: /world/terminus/groups/terminus } }   # the shipping line's own row
     - { extent: /world/newbie-wilds, holder: { group: /world/terminus/groups/newbie-wilds } }
     # Folded from rejection (launch-world-fold W1). Under the realm root
     # (economic bootstrap D5): the title tree IS the situs tree, so a dead

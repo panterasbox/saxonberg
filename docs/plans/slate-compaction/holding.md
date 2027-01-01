@@ -128,7 +128,7 @@ reference incentive (batch finding 2) and the structure/contents split.
 
 ### Cut (SHIPPED · DOCUMENTED)
 - the second status blockquote *"Status: design, planner-ready, captured 2026-08-11…"* + *"It turns out to be nearly free"* (11–21, 11) — history; Part 0 states the gap and Part 2 the nearly-free claim in full
-- `## Part 1 — The split already exists in the persistence model` → intro + the who-is-answerable table + *"The estate slice is the tenant's; the room is the landlord's"* (63–76, 14) — code: `UPKEEP_TERMS` (`residence/src/idea/HoldingWarren.ts:76`), owner-side placement (`furnishing`); doc: `holding.md § Terms — who OWES the upkeep` (`landlord-shell`: *the landlord keeps the shell; what you put in it is yours*), `§ Owned goods in a holding`. Pointer left; the *Habitability* paragraph KEPT
+- `## Part 1 — The split already exists in the persistence model` → intro + the who-is-answerable table + *"The estate slice is the tenant's; the room is the landlord's"* (63–76, 14) — code: `UPKEEP_TERMS` (`residence/source/idea/HoldingWarren.ts:76`), owner-side placement (`furnishing`); doc: `holding.md § Terms — who OWES the upkeep` (`landlord-shell`: *the landlord keeps the shell; what you put in it is yours*), `§ Owned goods in a holding`. Pointer left; the *Habitability* paragraph KEPT
 - `## Open questions` → Q1 *Does the ladder read a rented place's condition at all?* (283–286, 4) — resolved YES by code: `heldUnitsOf` = every live use-grant (`ParcelRegistry.ts:539-551`), read by `TitleController.ascentRefusal` (:475-503); doc: `holding.md § The ascent gate` (now, via batch finding 2). One-line pointer left
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
@@ -163,7 +163,7 @@ reference incentive (batch finding 2) and the structure/contents split.
 
 The GATE shipped; the CONDITION the pack designed did not. Shipped
 condition is `shellCondition` + `shellStamp` on the programme instance,
-reconciled on read against game-days (`residence/src/idea/HoldingWarren.ts`,
+reconciled on read against game-days (`residence/source/idea/HoldingWarren.ts`,
 `CirculationWarren.conditionOf`; `holding.md § Condition`) — a stored clock, not
 a derived aggregate over room condition / Durable wear / spoilage, none of
 which feed it. No `StewardshipApi`, no `propertyCondition` symbol anywhere.
@@ -185,7 +185,7 @@ Discipline row (`platform/idea/Discipline/agriculture.yaml` only mentions
 
 ### Superseded — cut
 - `## Part 2` → *"The frontier path is unblocked; the city middle is not… build the frontier rungs first"* (121–127, 7) — by the code: the let rung (Seznick House, `BuildingWarren`) shipped with neither a region parcel nor the allowance meter (stewardship-slate's own 2026-08-31 re-verification says so; `holding.md` ladder table). Note left; dense suburbia remains blocked
-- `## Critical files for implementation` (346–367, 22) — by the code: no `api/possession.ts` (it is `ChattelApi`), no `world/.../apartments/ApartmentBuilding` (it is `residence/src/idea/BuildingWarren.ts` + `HoldingWarren` + `FrontDoorExit`), no `ClaimController`/`GiveController`; the plan-tier artifact this was salvaged from is retired. Heading + pointer left → `holding.md § The four roles`, `§ The packaging`
+- `## Critical files for implementation` (346–367, 22) — by the code: no `api/possession.ts` (it is `ChattelApi`), no `world/.../apartments/ApartmentBuilding` (it is `residence/source/idea/BuildingWarren.ts` + `HoldingWarren` + `FrontDoorExit`), no `ClaimController`/`GiveController`; the plan-tier artifact this was salvaged from is retired. Heading + pointer left → `holding.md § The four roles`, `§ The packaging`
 
 ### Kept (UNBUILT)
 - `## Part 0` → intro + bullet 3
@@ -236,7 +236,7 @@ only (rungs 4–5's *zoning available* / *stewardship band* gates absent).
 - the *"Two things here are genuinely new. Land use… does not exist anywhere in the corpus today"* paragraph (27–32, 6) — false now: `LandUse.ts`, `smallholding.md § Land use`; the allowance half is restated in `## The allowance cascade`
 - `## The three layers` → *"No new Api. Land use is a field on `ParcelRecord` and reads go through `ParcelApi`, on the same longest-prefix coverage walk"* (100–102, 3) — code: `api/parcel.ts` `landUseOf`, `ParcelRecord.ts:73,141`; doc: `parcel.md § Land use and area`. Pointer left (shared with the Superseded note)
 - `### The vocabulary is closed` body (125–141, 17) — code: `LandUse.ts` `LAND_USES`; doc: `smallholding.md § Land use — the closed six, and it refuses` (carries the Module-Categories / Material-library analogy). Heading + pointer left
-- `### A farm is ONE parcel` body (171–177, 7) — code: `trade-farming/src/idea/cmd/farming/PlotController.ts` (Σ areas against the parcel's yard; hung on the holding through `admitPlot`), `residence/src/idea/HoldingWarren.ts`; doc: `soil.md § plot`, `holding.md § The floorplan is the INITIAL mint`. Heading + pointer left
+- `### A farm is ONE parcel` body (171–177, 7) — code: `trade-farming/source/idea/cmd/farming/PlotController.ts` (Σ areas against the parcel's yard; hung on the holding through `admitPlot`), `residence/source/idea/HoldingWarren.ts`; doc: `soil.md § plot`, `holding.md § The floorplan is the INITIAL mint`. Heading + pointer left
 - `## The residence ladder` → the ✅ *"The residences build shipped rungs 1–3 and their gate"* paragraph (287–296, 10) — restates the canonical block; the *Still proposal* paragraph KEPT
 - `## The residence ladder` → *"The property slate states the ladder twice and inconsistently… §L is the real one"* (301–304, 4) — history; `holding.md`'s ladder table is the real one now
 - `## Where to start` → the two argument paragraphs *Land use is the smallest piece…* / *the blockers point at a build order* (423–434, 12) — history of an order that has since been executed (items 1–4)

@@ -282,7 +282,7 @@ boot — and it fails just as closed and just as silently.
 sentence somebody can act on.
 
 ⭐ **The test that catches this checks the YAML against the CLASSES and
-never touches a controller** — `trade-smithing/src/__tests__/verb-gates.test.ts`
+never touches a controller** — `trade-smithing/source/__tests__/verb-gates.test.ts`
 is the shape: read the view, resolve `requires`, assert every class the
 verb is for composes it. A `lint:` gate for *"a `requires:` no
 instanceable class composes"* would hold the whole family; it is

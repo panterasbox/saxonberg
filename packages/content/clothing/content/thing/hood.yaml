@@ -1,0 +1,19 @@
+class: /platform/thing/equipment/DisguiseGarment
+data:
+  shortDescription: deep gray hood
+  keywords: [hood, deep, gray]
+  longDescription: >
+    A plain gray hood of coarse wool, cut deep enough to throw a face
+    into shadow. Drawn up, it leaves little to recognize but a shape.
+  slotClaims:
+    "/nature/idea/species/BodyPlan/biped": [head]
+  # Disguise data (DisguiseBearingMixin). Drawn up, the hood presents
+  # "a hooded figure" and masks identity — a known wearer reads as that
+  # to others until it comes off, when recognition re-fires for free.
+  appearsAs: hooded figure
+  masksIdentity: true
+  covers: [face]
+  # Coarse wool, as the prose already said.
+  _materialPath: /nature/idea/material/textile/wool
+  constructionForm: /platform/fabrics/woven
+  mass: 0.3

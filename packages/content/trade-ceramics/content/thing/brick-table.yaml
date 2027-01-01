@@ -1,0 +1,19 @@
+# The molder's bench (ceramics W4): a sanded mold, a strike, a pallet. At
+# the table `shape` is a game-day's work and the molder's band sets how many.
+class: /trade/ceramics/thing/BrickTable
+data:
+  shortDescription: molding table
+  keywords: [table, "brick table", "molding table", bench]
+  longDescription: >-
+    A stout bench with a wooden brick mold on it, a heap of sand to dust the
+    mold and a strike to cut the clay off level.
+  _materialPath: /nature/idea/material/wood/oak
+  mass: 80
+  fixedInPlace: true
+  capabilities: [brick-table]
+  forms:
+    - /trade/ceramics/forms/brick
+    - /trade/ceramics/forms/tile
+    - /trade/ceramics/forms/firebrick
+  formTemplates:
+    block: /trade/ceramics/thing/brick/block

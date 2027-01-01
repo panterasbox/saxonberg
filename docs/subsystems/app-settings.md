@@ -17,7 +17,7 @@ Three small pieces, modeled on the `WorldClockState` (Document) ↔
 | Piece | File | Role |
 |---|---|---|
 | `AppSettings` | `lib/config/AppSettings.ts` | Singleton `Document` (`app_settings` collection) + the `AppSettingKeys` key vocabulary. Pure persistence + the warmed cache. |
-| the platform pack's settings | `packages/content/platform/content/settings/<section>.yaml` | The single source of the settings' **values** — split by key prefix (`combat.yaml`, `banking.yaml`, …; un-dotted keys in `core.yaml`). |
+| the platform pack's settings | `packages/content/platform/documents/settings/<area>/<section>.settings.yaml` | The single source of the settings' **values** — split by key prefix (`combat.settings.yaml`, `banking.settings.yaml`, …; un-dotted keys in `core.settings.yaml`). |
 | the `settings` content kind | `PackLogic` (`settingsStrategy`) | Merges the pack's defaults into `app_settings` at boot — **merge-missing** ([content-packs.md](./content-packs.md)). |
 | `AppApi` | `api/app.ts` | The runtime read/write surface (and the future home for app-level ops). |
 | `config` verb | `cmd/system/config.yaml` + `config-show.yaml` + `config-set.yaml` (three shapes by arity) + `platform/idea/cmd/system/Config{List,Show,Set}Controller.ts` | Developer-gated in-app editing. |
@@ -50,7 +50,7 @@ export const AppSettingKeys = {
 ```
 
 ```yaml
-# packages/content/platform/content/settings/platform/core.yaml — the single source of the values
+# packages/content/platform/documents/settings/platform/core.settings.yaml — the single source of the values
 settings:
   - key: defaultStartLocation
     value: /world/lounge/idea/warren
@@ -101,7 +101,7 @@ AppApi.localLawAt(placePath): Promise<LocalLaw[]>   // what differs from the rea
 **Install.** The `platform` content pack ships the values as the
 **`settings` content kind** (content-packs wave 2 — the former
 `AppSettingsSeeder` + `mud/config/app-settings.yaml` are gone):
-`content/settings/<section>.yaml`, each `{ settings: [{key, value}] }`,
+`documents/settings/<area>/<section>.settings.yaml`, each `{ settings: [{key, value}] }`,
 split by key prefix so a subsystem's dials sit together. `PackApi.install`
 reconciles them **merge-missing**: a fresh DB gets every key; on later
 boots a key *new* to a file is merged into the existing row (reported
@@ -187,11 +187,11 @@ regard bump is a flagged-replaceable demo, so it stays put).
 | `chat.historyCap` | `200` | `ChannelCatalogue.recordHistory` — per-channel in-memory history ring cap. |
 | `chargen.nameMinLength` / `chargen.nameMaxLength` | `2` / `24` | `EmbodyController.validateNameToken` — inclusive name-length bounds. |
 | `status.maxLength` | `100` | `StatusMixin` `sanitizeStatus` — max rendered status one-liner length. |
-| `stream.featuredProgram` | `""` (`content/settings/platform/stream.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
-| `front.discordUrl` / `front.publicRecordUrl` | `""` (`content/settings/social/front.yaml`) | `FrontRoutes` — the front page's footer links *Discord* and *the public record* (`front.privacyUrl` retired: *Privacy* is the page's own, front-page D27), each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
-| `press.frontPage` | `/compact/executive/organization/prime-minister` (`content/settings/social/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive/organization/prime-minister`. |
+| `stream.featuredProgram` | `""` (`documents/settings/platform/stream.settings.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
+| `front.discordUrl` / `front.publicRecordUrl` | `""` (`documents/settings/social/front.settings.yaml`) | `FrontRoutes` — the front page's footer links *Discord* and *the public record* (`front.privacyUrl` retired: *Privacy* is the page's own, front-page D27), each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
+| `press.frontPage` | `/compact/executive/organization/prime-minister` (`documents/settings/social/press.settings.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive/organization/prime-minister`. |
 | `court.juryTenure` | unset (not seeded) | `CompactLogic.inJuryPool` — the Court Act's jury tenure in days (Schedule S.1): a member sits on a jury when their account is at least this old; **unset means as old as the oldest account**. A whole number ≥ 0, else `config-bad-value`; set, it has no way back to unset (archive D14, D31). `config court.juryTenure <days>` says what it now means (the row `config-set-court.juryTenure`). Tier `B` until the legislature sits ([court.md](./court.md)). |
-| `archive.copyHour` | `4` (`content/settings/platform/archive.yaml`) | the archive's nightly copy — the hour, 0–23 on the server's local clock, independent of the wipe's `world.reset.*` dials; a value outside 0–23 or not a whole number is `config-bad-value` (archive D30). Tier `B`. |
+| `archive.copyHour` | `4` (`documents/settings/platform/archive.settings.yaml`) | the archive's nightly copy — the hour, 0–23 on the server's local clock, independent of the wipe's `world.reset.*` dials; a value outside 0–23 or not a whole number is `config-bad-value` (archive D30). Tier `B`. |
 
 Each consumer reads through a local try/catch helper that falls back to the
 historical literal when the cache is unread (pre-warm / tests), so the
@@ -200,7 +200,7 @@ migration is behavior-preserving and safe on the hydrate-at-boot path.
 ## Adding a setting
 
 1. Add a `key`/`value` entry to the platform pack's
-   `content/settings/<prefix>.yaml` (the file named by the key's prefix;
+   `documents/settings/<area>/<prefix>.settings.yaml` (the file named by the key's prefix;
    a new prefix is a new file).
 2. Add the key constant to `AppSettingKeys` (`lib/config/AppSettings.ts`).
 3. Read it where it's consumed: `AppApi.setting(AppSettingKeys.yourKey)`.
@@ -337,7 +337,7 @@ clause may let a place hold its own value of a key: `parameter: { …, local:
 tighten-only | range | free }` (with parallel keys, one bound per key, `null`
 where the key is the realm's alone — `LawParameter.getLocal()`). The value is
 a `local-law` document at `<place>/<key>`, kept by the settings logic alone
-(`filed: kept`, shipped from a pack's `content/local-law/`). The place is a
+(`filed: kept`, shipped as `<key>.local-law.yaml`). The place is a
 **locality** — the tree that decides whose law covers ground — so a sale is
 read at the locality covering its venue (`AddressApi.resolveLocalityFor`).
 

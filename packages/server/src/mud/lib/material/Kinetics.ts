@@ -11,13 +11,13 @@
  * kinetic record), integrated over the good's OWN temperature trajectory:
  *
  * ```yaml
- * # on /stuff/idea/material/rock/limestone — a dose to completion
+ * # on /nature/idea/material/rock/limestone — a dose to completion
  * kinetics:
  *   - key: calcine
  *     rate: { referenceK: 1170, zK: 60, fullDoseS: 3600 }
  *     massRetained: 0.56     # CO₂ leaves; the stone keeps 56 % of its mass
  *     ladder:
- *       - { atDegree: 1, becomes: /stuff/idea/material/caustic/quicklime }
+ *       - { atDegree: 1, becomes: /nature/idea/material/caustic/quicklime }
  *     discipline: quarrying
  *
  * # on a cane stalk — a point curve
@@ -81,7 +81,7 @@
  *       fades: [smells]                        # the raw smell goes
  *       gains:
  *         - { taste: umami, amount: 3 }
- *         - { aroma: /base-library/aromas/food/roast-meat, amount: 900 }
+ *         - { aroma: /nature/aromas/food/roast-meat, amount: 900 }
  * ```
  *
  * ⚠ There is no knowledge gate anywhere near this: nothing reads who fired

@@ -62,7 +62,7 @@ function material(name: string, tags: string[], corrosiveTo: string[] = []): Mat
   m.setName(name);
   m.setTags(tags);
   (m as unknown as { corrosiveTo: string[] }).corrosiveTo = corrosiveTo;
-  stampTemplatePathForTest(m, `/stuff/idea/material/_test/${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/_test/${name}-${seq++}`);
   return m;
 }
 

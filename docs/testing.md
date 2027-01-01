@@ -635,13 +635,10 @@ With `core` gone an untitled path is *untitled*: `ownerOf` answers
 row nobody can edit, broadcast over or teleport within — silently.
 `pnpm lint:untitled` (`scripts/check-untitled-paths.ts`, CI-gating)
 reads every shipped `pack.yaml`, collects the claims
-(`requires.title[].extent`) and every path the packs ship (the
-installer's template walk mirrored — every `content/**/*.yaml` outside
-the kind dirs, `cmd/` skipped at any depth — plus every document path
-and command view), and reports any path under one of the eight title
-roots (`/obj /domain /cmd /compact /studio /wiki /home /corpo`) with no
-claim as a prefix. Zero is green. It does not import the mudlib, so
-the walk rule is duplicated minimally.
+(`requires.title[].extent`) and every address the packs ship, rows and
+documents alike (`pack-roots.ts`'s `packFiles`, which reads a file by the
+installer's own rule), and reports any address under a title root (the
+first segment of any claim) with no claim as a prefix. Zero is green.
 
 ### Rejected — `pool: 'threads'`, ~7%
 
@@ -1593,6 +1590,20 @@ only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
 - **Never edit source while a drive runs**: the world hot-reloads mid-run and
   the result is garbage. Probe a kept world instead (`WIRE_KEEP_WORLD=1`, then
   `WIRE_REUSE=1` with a throwaway test file) — seconds, not a re-drive.
+
+### A staging command that was refused fails the step
+
+Every command a drive sends to set something up is checked: `expectOk(await founder.cmd(…))`, or the state it was to leave
+is read back. Never `.catch(() => undefined)` on one, and never an unread status. A timeout that may be ignored is caught
+by itself, not with the refusals.
+
+- *Evidence:* food and drink !936. `testharness beat stew caters` names **players** only and was refused every time, for
+  days, under a `.catch`. Steps 23 and 32 passed whenever a natural beat happened to come, and were written down as flakes
+  when one did not. The refusal was found by printing the command's own answer, once.
+- **To nudge an NPC**, call its own `fireBeat` from `eval`, for one duty, and wait for that errand to end. Forced on top of its
+  natural beats it does two errands at once, which nothing in the game does, and one of them can hang (#475). Where the
+  step can wait, let its own beats come.
+- **A step edited after its green run has not been run.** Run it again before the record says so.
 
 ## Open: test seams a drive would want
 

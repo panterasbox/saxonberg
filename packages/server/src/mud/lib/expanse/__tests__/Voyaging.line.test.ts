@@ -213,8 +213,8 @@ describe('a ship on a river (river D18)', () => {
       getMaterial: () => ({ getTemplatePath: () => mat }),
       getMass: () => Quantity.of(3.2, 'kg'),
     });
-    const hazel = billet('/stuff/idea/material/wood/hazel');
-    const stone = billet('/stuff/idea/material/stone');
+    const hazel = billet('/nature/idea/material/wood/hazel');
+    const stone = billet('/nature/idea/material/stone');
     const contents = [hazel, stone];
     live.set('/test/bunker', { stuffId: 'bunker', getContents: () => contents } as unknown as Stuff);
     vi.spyOn(MixinApi, 'isContainer').mockImplementation(((x: unknown) => x === live.get('/test/bunker')) as never);
@@ -223,7 +223,7 @@ describe('a ship on a river (river D18)', () => {
     vi.spyOn(StuffApi, 'destruct').mockImplementation(((x: unknown) => { burnt.push(x); contents.splice(contents.indexOf(x as never), 1); }) as never);
     // A steamer — a sailing ship has no firebox (W14).
     const steamer = makeStuffAtPath(() => new Steamer(), '/test/river/steamer/structure');
-    steamer.setFuel({ material: '/stuff/idea/material/wood', kgPerKm: 3 });
+    steamer.setFuel({ material: '/nature/idea/material/wood', kgPerKm: 3 });
     steamer.setBunker('/test/bunker');
     expect(await steamer.burnFor(1)).toBe(true);
     expect(burnt).toEqual([hazel]);

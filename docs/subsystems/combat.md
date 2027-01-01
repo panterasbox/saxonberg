@@ -672,7 +672,7 @@ here on `WieldableMixin` (arming yourself is a combat prerequisite;
 
 ## The demonstrator — the treeline cull
 
-`attack` a brain-driven **wolf** (`/stuff/idea/species/wolf` quadruped +
+`attack` a brain-driven **wolf** (`/nature/idea/species/wolf` quadruped +
 `/world/newbie-wilds/agent/wolf`, a `wolfshead` bounty) in **the treeline**
 (`/world/newbie-wilds/crossroads/treeline`, off the crossroads hub, reached
 via the char-gen `startLocation` override, no inbound exit wired — content-
@@ -1129,7 +1129,7 @@ world — a session is deterministic, but a matrix must not accumulate the prior
 fight's objects). All tunables are `combat.weapon.*` / `combat.reach.*` /
 `combat.switch.*`/`combat.draw.*`/`combat.reach.seconds`/`combat.unfasten.seconds`/`combat.offhand.*`/`combat.dualWield.*`
 AppSettings. Content: the `steel-spear`/`steel-warhammer`/`steel-flail`/
-`steel-sword`/`steel-shield`/`leather-whip` arms (in `/stuff/thing/arms/`) + the
+`steel-sword`/`steel-shield`/`leather-whip` arms (in `/goods/arms/thing/`) + the
 `sidearm` biped slot.
 
 ## The mind's edge (mind build, 2026-12)

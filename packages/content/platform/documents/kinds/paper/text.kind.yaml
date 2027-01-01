@@ -1,0 +1,36 @@
+# A text: the words, however long, and how they are divided — a pamphlet, a
+# novel, a directory, scripture. A paper copy and a phone are two forms of one.
+# A document of this kind is a text's HEAD (it has a `title`, and names every
+# part in order) or one written PART of it (`lines` and nothing else, at the
+# head's path plus the part's ids). What each means: `lib/document/Text.ts`.
+#
+# ⭐ `readers: path`: anybody may write one at home, so a read of one asks its
+# path's readers as an uncatalogued document's does.
+# A pack's text is a file named `<name>.text.yaml`, in any folder of its
+# `documents/`: `documents/texts/jeruel.text.yaml` in the pack whose ground is
+# `/religion/jeruelism` is `/religion/jeruelism/texts/jeruel`.
+# ⭐ `authored: true`: a person may make one, in any folder they may write, by
+# saying that it is a text. It does nothing anywhere but where it is saved.
+# ⭐ `leaf: false`: a text is found by its title and its own keywords. A part's
+# leaf is a number, and would answer to `7` for every book there is.
+title: Text
+traits:
+  shipped: { in-tree: texts, authored: true }
+  catalogued: { by: /platform/idea/catalogue/TextCatalogue, load: per-path, readers: path }
+  keyworded: { leaf: false }
+  titled: { field: title }
+fields:
+  title: { type: string, index: title, words: true }
+  short: { type: string }
+  genre: { type: string }
+  author: { type: string, index: author, words: true }
+  language: { type: string }
+  complete: { type: boolean }
+  divisions: { type: list }
+  keywords: { type: list }
+  subjects: { type: list, index: subject, words: true }
+  tells: { type: list, index: tells }
+  translates: { type: string, index: translates }
+  presents: { type: map }
+  parts: { type: list }
+  lines: { type: list }

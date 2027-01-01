@@ -87,7 +87,7 @@ read from its opaque outermost coat over its dyed fiber over its body, and one
 coat stack shared with construction's wall layers so a wall and a cart weather
 by one rule.
 
-The glazes are rows: `/stuff/idea/material/glaze/{lead,ash,salt,tin}` (commons rows in base-library — R4: the crocks that wear them live in packs that do not depend on trade-ceramics).
+The glazes are rows: `/nature/idea/material/glaze/{lead,ash,salt,tin}` (commons rows in nature — R4: the crocks that wear them live in packs that do not depend on trade-ceramics).
 
 | glaze | fuses | runs above | expansion /K | notes |
 |---|---|---|---|---|

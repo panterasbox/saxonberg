@@ -48,7 +48,7 @@ import {
 } from '../../../../api/command';
 import type Interactive from '../../Interactive';
 
-const SMOKE = '/stuff/idea/material/gas/smoke';
+const SMOKE = '/nature/idea/material/gas/smoke';
 
 const FakeAvatarBase = CommandGiverMixin(
   NamedMixin(MobileMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),
@@ -94,7 +94,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 /** The smoke row, as content ships it — the reading names it by NAME. */

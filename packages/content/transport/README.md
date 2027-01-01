@@ -1,6 +1,6 @@
 # transport
 
-The ways pack — a **capability pack** (it ships classes in `src/`
+The ways pack — a **capability pack** (it ships classes in `source/`
 alongside content in `content/`). Package
 `@saxonberg/content-transport`; namespace root **`/system/transport`** —
 the *how the world works* axis, beside `/system/water`, `/system/arcana`,

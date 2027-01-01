@@ -9,11 +9,11 @@ import { checkBills } from '../check-bills';
 import type { TemplateRow } from '../pack-roots';
 
 function row(path: string, raw: Record<string, unknown>): [string, TemplateRow] {
-  return [path, { path, file: `/content/x/content${path}.yaml`, pack: 'x', raw }];
+  return [path, { path, file: `/packs/x${path}.yaml`, pack: 'x', raw }];
 }
 
 const SOUND: [string, TemplateRow][] = [
-  row('/stuff/idea/material/wood/ash', { class: '/platform/idea/material/Residue', data: {} }),
+  row('/nature/idea/material/wood/ash', { class: '/platform/idea/material/Residue', data: {} }),
   row('/x/idea/Discipline/mining', { class: '/platform/idea/Discipline', data: { key: 'mining' } }),
   row('/platform/joints/wedged', {
     data: { portability: 'hand', competence: null },
@@ -27,7 +27,7 @@ const SOUND: [string, TemplateRow][] = [
       bill: {
         parts: [
           { part: 'head', template: '/x/thing/head', count: 1, role: 'structural' },
-          { part: 'haft', template: '/x/thing/haft', count: 1, role: 'structural', material: '/stuff/idea/material/wood/ash' },
+          { part: 'haft', template: '/x/thing/haft', count: 1, role: 'structural', material: '/nature/idea/material/wood/ash' },
         ],
         joints: [{ key: 'hafting', method: '/platform/joints/wedged', members: ['head', 'haft'] }],
       },
@@ -36,7 +36,7 @@ const SOUND: [string, TemplateRow][] = [
 ];
 
 const PICK_RECIPE = {
-  file: '/content/x/content/recipes/pick.yaml',
+  file: '/packs/x/recipes/pick.yaml',
   recipeId: 'pick',
   outputTemplate: '/x/thing/pick',
   application: 'tangible',

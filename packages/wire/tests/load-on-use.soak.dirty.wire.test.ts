@@ -27,7 +27,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'load-on-use.soak.dirty.wire.test.ts',
-  packs: ['base-library', 'generic-objects', 'test-fixtures', 'trade-distilling', 'trade-sugar'],
+  packs: ['nature', 'test-fixtures', 'trade-distilling', 'trade-sugar'],
   dirtyReason: DIRTY_REASON,
 });
 

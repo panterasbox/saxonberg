@@ -59,10 +59,9 @@ declareFile({
     'trade-glass',
     'trade-fuel',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -600,7 +599,7 @@ function liningWords(read: string): string {
 /**
  * The `relines` brain's threshold: a keeper relines only below
  * `ceramics.lining.relineBelow` (0.4 —
- * packages/content/trade-ceramics/src/behavior/relines.ts `wornThin`).
+ * packages/content/trade-ceramics/source/behavior/relines.ts `wornThin`).
  */
 const RELINE_BELOW = 0.4;
 

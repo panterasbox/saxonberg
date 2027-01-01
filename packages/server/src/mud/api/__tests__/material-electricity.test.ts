@@ -24,7 +24,7 @@ function mkMat(conductivity: number): Material {
   return m;
 }
 
-// Roster magnitudes (see base-library material content).
+// Roster magnitudes (see nature material content).
 const copper = () => mkMat(6.0e7);
 const flesh = () => mkMat(0.2);
 const rubber = () => mkMat(1.0e-13);

@@ -11,7 +11,7 @@ and dowels the carpenter makes, and a cask is raised with the kernel's
 | dry cask | `hooped` | competent | granular bulk (flour, meal) |
 | cask | `tight-hooped` | proficient | liquor |
 
-The commons casks live in `generic-objects` (`/stuff/thing/vessel/…`), so
+The commons casks live in the platform and here (`/platform/thing/issued/cask`, `/trade/coopering/thing/…`), so
 brewing and distilling name them without depending on this pack.
 
 `measure capacity <cask>` (this pack's Reading row + `CapacityReading`)

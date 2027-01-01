@@ -30,7 +30,7 @@ function bloodMaterial(): Blood {
     m.setSpoilActivationEnergy(Quantity.of(BLOOD_EA, 'J/mol'));
     m.setWaterActivity(BLOOD_AW);
     return m;
-  }, `/stuff/idea/material/_test/blood-${seq}`) as unknown as Blood;
+  }, `/nature/idea/material/_test/blood-${seq}`) as unknown as Blood;
 }
 
 /** Game-hours until a unit at `tempK` first reads spoiled (load ≥ 0.6). */

@@ -24,7 +24,7 @@
  * ```yaml
  * class: /platform/thing/CompoundingVessel
  * data:
- *   productMaterial: /stuff/idea/material/organic/compounded-rubber
+ *   productMaterial: /nature/idea/material/organic/compounded-rubber
  *   productTemplate: /trade/rubber/thing/compounded-stock   # absent = bulk
  * ```
  *

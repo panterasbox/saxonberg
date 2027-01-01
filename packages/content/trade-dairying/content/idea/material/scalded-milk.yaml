@@ -1,0 +1,17 @@
+# Scalded milk — milk taken to near the boil in a pot (dairy D7, the
+# `scald-milk` recipe), which is what a yogurt maker does first. The
+# `yogurt` profile keys on it.
+extends: /nature/idea/material/kind/dairy
+data:
+  smells: [{ aroma: /nature/aromas/food/milk, strength: 60 }]
+  tastes: [{ type: sweet, amount: 45 }]
+  name: "scalded milk"
+  keywords: [milk, "scalded milk"]
+  appearance: scalded milk with a skin on it
+  density: 1030
+  nutrientAmounts: { fat: 34000, protein: 33000, sugar: 48000, water: 870000 }
+  spoilActivationEnergy: 60000
+  waterActivity: 0.99
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 6.7
+  tags: ["food", "dairy", "liquid", "perishable", "scalded-milk"]

@@ -19,8 +19,6 @@
 import '../../../../test-bootstrap';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync } from 'fs';
-import { join } from 'path';
 import Place from '../Place';
 import Location from '../../place/Location';
 import Locale from '../../place/Locale';
@@ -40,6 +38,7 @@ import {
   Collections,
 } from '../../../../backend/PersistenceManager';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 type Doc = {
   _id?: string;
@@ -150,7 +149,7 @@ describe('ensureFloor — the default', () => {
     expect(floor.isWorked()).toBe(true);
     expect(floor.getUnderfootRung()).toBe(4);
     expect(floor.getUnderfootMaterialPath()).toBe(
-      '/stuff/idea/material/wood/oak'
+      '/nature/idea/material/wood/oak'
     );
   });
 });
@@ -400,15 +399,9 @@ describe('the default-floor row this all depends on', () => {
     // nothing else would notice `TemplatePaths.defaultFloor` going stale —
     // and the symptom would be a warned-not-thrown floorless world.
     expect(TemplatePaths.defaultFloor).toBe(
-      '/stuff/thing/surface/default-floor'
+      '/platform/thing/surface/default-floor'
     );
-    const row = join(
-      __dirname,
-      '..', '..', '..', '..', '..', '..',
-      'content', 'generic-objects', 'content',
-      'stuff', 'thing', 'surface', 'default-floor.yaml'
-    );
-    expect(existsSync(row)).toBe(true);
+    expect(() => rowFile(TemplatePaths.defaultFloor)).not.toThrow();
   });
 });
 

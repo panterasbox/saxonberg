@@ -25,11 +25,11 @@ function creatureWithBaseMass(baseMass: number | undefined): Creature {
   const plan = makeStuff(() => new BodyPlan());
   plan.setName(`mass-plan-${n}`);
   if (baseMass !== undefined) plan.setBaseMass(baseMass);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/mass-${n}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/mass-${n}`);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/mass-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/mass-${n}`);
 
   const creature = makeStuff(() => new Creature());
   creature.setSpecies(species);
@@ -122,13 +122,13 @@ describe('Species size — own, else the plan, else zero', () => {
     if (plan.baseStature !== undefined) {
       bodyPlan.setBaseStature(plan.baseStature);
     }
-    stampTemplatePathForTest(bodyPlan, `/stuff/idea/species/BodyPlan/sized-${n}`);
+    stampTemplatePathForTest(bodyPlan, `/nature/idea/species/BodyPlan/sized-${n}`);
 
     const species = makeStuff(() => new Species());
     species.setBodyPlan(bodyPlan);
     if (own.baseMass !== undefined) species.setAdultMass(own.baseMass);
     if (own.stature !== undefined) species.setStature(own.stature);
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/sized-${n}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/sized-${n}`);
 
     const creature = makeStuff(() => new Creature());
     creature.setSpecies(species);

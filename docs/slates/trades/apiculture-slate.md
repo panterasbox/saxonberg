@@ -167,7 +167,7 @@ and `getProduction()` / `setProduction()` on `Species`. So **honey is a
 cheaper than this slate first assumed.
 
 ⚠ What is still pack-side is **`ProducingMixin`** (the host face, in
-`trade-ranching/src/lib/`), and its promotion is now tracked by
+`trade-ranching/source/lib/`), and its promotion is now tracked by
 [tapping-slate](./tapping-slate.md), which lists it under Left. Bees is the
 third consumer, not the owner of that move — see
 [rgo-unification-slate](../tech-debt/rgo-unification-slate.md).

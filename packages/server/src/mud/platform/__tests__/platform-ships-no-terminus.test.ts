@@ -20,34 +20,32 @@
  * Terminus counters, the constabulary's lines and two kernel defaults.
  */
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { packFiles } from '../../../../scripts/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const at = (pack: string, rel: string) => join(CONTENT, pack, 'content', rel);
+/** Whether a pack ships a row at an address. */
+const ships = (pack: string, address: string): boolean => ROWS.some((f) => f.pack === pack && f.address === address);
+const ROWS = packFiles().filter((f) => f.tree === 'content');
 
 const MOVED = [
-  'address/terminus.yaml',
-  'address/terminus/city.yaml',
-  'platform/idea/Government/terminus-realm.yaml',
-  'platform/idea/Government/terminus-city.yaml',
+  '/address/terminus',
+  '/address/terminus/city',
+  '/platform/idea/Government/terminus-realm',
+  '/platform/idea/Government/terminus-city',
 ];
 
 describe('Terminus ships with the test-fixtures pack', () => {
   it('the platform pack ships no Terminus locality or government', () => {
-    for (const rel of MOVED) expect(existsSync(at('platform', rel)), rel).toBe(false);
-    for (const dir of ['address', 'platform/idea/Government']) {
-      const d = at('platform', dir);
-      const rows = existsSync(d) ? readdirSync(d).filter((f) => /terminus/.test(f)) : [];
-      expect(rows, dir).toEqual([]);
+    for (const rel of MOVED) expect(ships('platform', rel), rel).toBe(false);
+    for (const dir of ['/address', '/platform/idea/Government']) {
+      const rows = ROWS.filter((f) => f.pack === 'platform' && f.address.startsWith(`${dir}/`) && /terminus/.test(f.address));
+      expect(rows.map((f) => f.address), dir).toEqual([]);
     }
   });
 
   it('the cultures pack ships the realm locality; test-fixtures ships the other three', () => {
     const [realm, ...rest] = MOVED;
-    expect(existsSync(at('cultures', realm!))).toBe(true);
-    expect(existsSync(at('test-fixtures', realm!))).toBe(false);
-    for (const rel of rest) expect(existsSync(at('test-fixtures', rel)), rel).toBe(true);
+    expect(ships('cultures', realm!)).toBe(true);
+    expect(ships('test-fixtures', realm!)).toBe(false);
+    for (const rel of rest) expect(ships('test-fixtures', rel), rel).toBe(true);
   });
 });

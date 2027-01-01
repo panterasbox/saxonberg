@@ -8,8 +8,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import LawCatalogue from "../idea/catalogue/LawCatalogue";
 import { makeStuff, withRootContext } from "../../lib/security/__tests__/test-setup";
@@ -27,18 +26,14 @@ import type { StoredDocument } from "../../lib/document/StoredDocument";
 import ConfigSetController from "../idea/cmd/system/config/ConfigSetController";
 import { TestHarnessApi } from "../../api/test-harness";
 import { PackLogic } from "../idea/api/PackLogic";
+import { rowFile, documentFile, shippedDocuments } from "../../../../scripts/pack-roots";
 
-const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
-const LAWS = `${CONTENT}compact-law/content/law/`;
 
 /** Every shipped law of the Compact, as the store would hold it. */
 function shippedLaws(): Array<{ path: string; data: Record<string, unknown> }> {
-  return (readdirSync(LAWS, { recursive: true }) as string[])
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => ({
-      path: `/compact/law/${f.slice(0, -".yaml".length)}`,
-      data: YAML.parse(readFileSync(LAWS + f, "utf8")) as Record<string, unknown>,
-    }));
+  return shippedDocuments("law")
+    .filter((d) => d.path.startsWith("/compact/law/"))
+    .map((d) => ({ path: d.path, data: YAML.parse(readFileSync(d.file, "utf8")) as Record<string, unknown> }));
 }
 
 /** A stored document as the catalogue reads it. */
@@ -183,13 +178,13 @@ describe("LawCatalogue.parse", () => {
       .find((x) => x.getKey() === "legislature.floorDeputySeats")!;
     expect(seats.getCitation()).toBe("offices-act/S.10");
     const row = YAML.parse(
-      readFileSync(`${CONTENT}platform/content/compact/legislature/organization/sergeant-at-arms.yaml`, "utf8"),
+      readFileSync(rowFile("/compact/legislature/organization/sergeant-at-arms"), "utf8"),
     ) as { data: { positions: Array<{ key: string; headcount: number }> } };
     expect(String(row.data.positions.find((p) => p.key === "floor-deputy")!.headcount)).toBe(seats.getSetting());
   });
 
   it("the Compact's root is the legislature body's laws root", () => {
-    const body = YAML.parse(readFileSync(`${CONTENT}platform/content/bodies/legislature.yaml`, "utf8")) as { laws: string };
+    const body = YAML.parse(readFileSync(documentFile("/compact/legislature"), "utf8")) as { laws: string };
     expect(cat().getCompactRoot()).toBe(body.laws);
   });
 });
@@ -261,10 +256,9 @@ describe("the law made live — projection and the config refusal", () => {
     // The controller words it by its row — the requirements' line, exactly.
     const said: string[] = [];
     vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, facts: Record<string, unknown>) => {
-      const root = `${CONTENT}platform/content/reasons/`;
-      const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`));
-      if (!rel) return null;
-      const row = YAML.parse(readFileSync(root + rel, "utf8")) as { says: string; topic: string };
+      const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+      if (!shipped) return null;
+      const row = YAML.parse(readFileSync(shipped.file, "utf8")) as { says: string; topic: string };
       const line = row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(facts[k] ?? ""));
       said.push(line);
       return { line: Mml.text(line), topic: row.topic };
@@ -314,10 +308,9 @@ describe("the law made live — projection and the config refusal", () => {
     // `config` words it by its row — the owner's line, exactly.
     const said: string[] = [];
     vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, f: Record<string, unknown>) => {
-      const root = `${CONTENT}platform/content/reasons/`;
-      const rel = (readdirSync(root, { recursive: true }) as string[]).find((x) => x.endsWith(`/${code}.yaml`));
-      if (!rel) return null;
-      const row = YAML.parse(readFileSync(root + rel, "utf8")) as { says: string; topic: string };
+      const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+      if (!shipped) return null;
+      const row = YAML.parse(readFileSync(shipped.file, "utf8")) as { says: string; topic: string };
       const line = row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(f[k] ?? ""));
       said.push(line);
       return { line: Mml.text(line), topic: row.topic };

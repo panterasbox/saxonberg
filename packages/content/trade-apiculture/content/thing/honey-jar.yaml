@@ -1,0 +1,18 @@
+# A jar of honey — ⭐ and it is a `Vat`, which is the honest choice.
+#
+# Bulk honey needs something that holds liquid, SEALS, and matures: honey
+# left open ferments by itself (AC 15), and a sealed jar keeps forever.
+# That is one object and one mechanism, and the jar's lid is the whole of
+# the difference.
+extends: /platform/thing/kind/glazed-ware
+class: /platform/thing/Vat
+data:
+  keywords: [jar, honey, pot]
+  shortDescription: jar of honey
+  longDescription: >-
+    A squat glazed jar with a waxed cloth over the mouth, tied down at the
+    neck.
+  _materialPath: /nature/idea/material/ceramic/earthenware
+  interiorCapacity: 1
+  mass: 0.8
+  open: false

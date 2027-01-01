@@ -76,10 +76,10 @@ function installStore(): void {
 function species(): Species {
   seq += 1;
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/pid-${seq}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/pid-${seq}`);
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
-  stampTemplatePathForTest(s, `/stuff/idea/species/animalia/pid-${seq}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/animalia/pid-${seq}`);
   s.setBodyPlan(plan);
   return s;
 }

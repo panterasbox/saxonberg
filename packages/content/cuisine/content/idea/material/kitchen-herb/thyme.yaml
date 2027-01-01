@@ -1,0 +1,12 @@
+# Thyme. Thymol keeps things as well as flavoring them: it is in the surgeon's
+# wash and the embalmer's jar.
+extends: /goods/cuisine/idea/material/kind/woody-herb
+data:
+  name: thyme
+  keywords: [thyme]
+  appearance: "gray-green leaves the size of a grain of rice, on wiry stems"
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/thyme, strength: 900 }]
+  tastes: [{ type: sweet, amount: 1 }, { type: bitter, amount: 0.03 }]
+  nutrientAmounts: { water: 651000, fiber: 140000, carb: 104500, protein: 55600, fat: 16800, vitamin-c: 1600 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris, tissueType: leaf }
+  tags: [food, produce, herb, thyme]

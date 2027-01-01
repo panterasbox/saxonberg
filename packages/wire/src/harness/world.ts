@@ -627,7 +627,7 @@ export async function awaitLeft(identity: string, who: string): Promise<void> {
 }
 
 /** The commons' warmest honest garment — the coat the dorm footlocker offers. */
-export const WINTER_COAT = '/stuff/thing/clothes/greatcoat';
+export const WINTER_COAT = '/goods/clothing/thing/greatcoat';
 
 /**
  * ⭐ Dress a drive character for the season: the garment is handed over

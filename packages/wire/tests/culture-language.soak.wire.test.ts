@@ -44,7 +44,7 @@ import {
 
 declareFile({
   file: 'culture-language.soak.wire.test.ts',
-  packs: ['platform', 'cultures', 'panterasbox-lounge', 'species'],
+  packs: ['platform', 'cultures', 'panterasbox-lounge', 'nature'],
 });
 
 const BAR = '/world/lounge/place/bar';

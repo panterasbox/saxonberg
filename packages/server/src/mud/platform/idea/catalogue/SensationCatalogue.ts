@@ -1,7 +1,7 @@
 /**
  * SensationCatalogue — the singleton that serves the `sensation` documents
  * (what a mouth feels: heat, cool, dryness, fizz; any pack's
- * `content/sensations/`), reached as `PerceptionApi.sensations()`. What one
+ * `*.sensation.yaml`), reached as `PerceptionApi.sensations()`. What one
  * IS: `lib/perception/Sensation.ts`.
  *
  * ⭐ Named by path and loaded on use, beside the aromas and never in their

@@ -3,11 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The textile trade \u2014 retting, scutching, spinning, weaving; the bottleneck and the tool ladder that moves it.",
+  "description": "The textile trade — retting, scutching, spinning, weaving; the bottleneck and the tool ladder that moves it.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-farming": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",

@@ -187,12 +187,12 @@ describe('the water a read names (soak lane census, 2026-12-06)', () => {
     const ensure = vi.spyOn(MaterialApi.materials(), 'ensure').mockResolvedValue(undefined as never);
     vi.spyOn(source, 'readWater').mockImplementation(async (citation, _place, nowS) => ({
       ref: citation, atS: nowS, name: 'the Kestrel', frozen: false,
-      draw: { materialPath: '/stuff/idea/material/river-water', temperatureK: 285 },
+      draw: { materialPath: '/nature/idea/material/river-water', temperatureK: 285 },
       opaque: { line: 'This is the Kestrel.' },
     }));
     const bank = shore('/test/bank', [[['river'], 'Brown.']], { river: 'kestrel:confluence' });
     await bank.settleWater('river');
-    expect(ensure).toHaveBeenCalledWith('/stuff/idea/material/river-water');
+    expect(ensure).toHaveBeenCalledWith('/nature/idea/material/river-water');
   });
 
   it('a read with no draw loads nothing', async () => {

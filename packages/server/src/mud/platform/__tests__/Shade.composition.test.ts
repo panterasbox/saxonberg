@@ -47,21 +47,21 @@ let seq = 0;
  */
 function species(): Species {
   seq += 1;
-  if (!StuffApi.findByTemplatePath('/stuff/idea/species/animalia')) {
+  if (!StuffApi.findByTemplatePath('/nature/idea/species/animalia')) {
     const animalia = makeStuff(() => new Clade());
-    stampTemplatePathForTest(animalia, '/stuff/idea/species/animalia');
+    stampTemplatePathForTest(animalia, '/nature/idea/species/animalia');
     animalia.setName('Animalia');
     animalia.setRank('kingdom');
   }
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/shade-${seq}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/shade-${seq}`);
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
-  stampTemplatePathForTest(s, `/stuff/idea/species/shade-${seq}`);
-  s.setClade('/stuff/idea/species/animalia');
+  stampTemplatePathForTest(s, `/nature/idea/species/shade-${seq}`);
+  s.setClade('/nature/idea/species/animalia');
   s.setBodyPlan(plan);
   // The shade species is tuned by nature (aether-devices): `AetherMixin`
-  // is innate, as on the shipped `/stuff/idea/species/shade` row.
+  // is innate, as on the shipped `/nature/idea/species/shade` row.
   s.setInnateMixins(['AetherMixin']);
   return s;
 }

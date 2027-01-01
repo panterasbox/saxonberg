@@ -34,7 +34,7 @@ declareFile({
   // actually touch. A narrower world than this cannot run the file, and
   // now says so instead of failing on "I don't understand". It stands in
   // the testbed (test-world-lifecycle D8), so it names no locality.
-  packs: ['platform', 'wiki-starter', 'generic-objects', 'test-fixtures'],
+  packs: ['platform', 'wiki-starter', 'nature', 'test-fixtures'],
 });
 
 let player: Session;
@@ -102,7 +102,7 @@ suite('the shipped world answers', () => {
     // is an operator report with no projected field behind it.
     const said = await founder.prose('pack status');
     const { packs } = installedPacks();
-    for (const id of ['platform', 'wiki-starter', 'generic-objects']) {
+    for (const id of ['platform', 'wiki-starter', 'furniture']) {
       expect(packs.has(id), `${id} should be a workspace pack`).toBe(true);
       expect(said, `pack status should name ${id}`).toContain(id);
     }

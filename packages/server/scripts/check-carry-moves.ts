@@ -20,7 +20,7 @@
  *
  * ## What it counts (the TypeScript AST, syntax only)
  *
- * Over every mud module (kernel `src/mud/**` and every pack's `src/**`,
+ * Over every mud module (kernel `src/mud/**` and every pack's `source/**`,
  * `__tests__` excluded):
  *
  *   1. **the retired bypass** — any identifier or member named `directMove`;
@@ -146,7 +146,7 @@ export function scanCarryMoves(text: string, file: string): CarryMoveFinding[] {
   return out;
 }
 
-/** The whole corpus: kernel and every pack's `src/`. */
+/** The whole corpus: kernel and every pack's `source/`. */
 export function collectLiveFindings(contentDir: string = CONTENT, mudDir: string = MUD): CarryMoveFinding[] {
   const out: CarryMoveFinding[] = [];
   for (const { file } of mudSourceFiles(contentDir, mudDir)) {

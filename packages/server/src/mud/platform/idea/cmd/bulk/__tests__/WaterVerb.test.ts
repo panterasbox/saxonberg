@@ -20,7 +20,6 @@ import { Reserve, ReservedMixin } from '../../../../../lib/reserve/Reserved';
 import { SoilMixin } from '../../../../../lib/husbandry/Soil';
 import { Mixins } from '../../../../../lib/mixin';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
 import { type GrowthProfileData } from '../../../../../lib/husbandry/Growing';
 import { SOIL_MOISTURE_RESERVE_KEY } from '../../../../../lib/husbandry/Cultivable';
@@ -57,6 +56,7 @@ import {
 import { buildAllModalities } from '../../../../../lib/perception/modalities/__tests__/test-helpers';
 import '../../../registry/WorldClockRegistry';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 class TestGiver extends AdvancementMixin(
   SensorMixin(
@@ -129,7 +129,7 @@ function water(): Material {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/water')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/water')) as unknown as Material;
 }
 
 function tissue(): Material {
@@ -139,7 +139,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/tissue')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/tissue')) as unknown as Material;
 }
 
 function makePlant(): Plant {
@@ -578,11 +578,7 @@ describe('water <plant>', () => {
  * plant never bound — `water the lily` worked only as `water the pot`.
  */
 describe('water.yaml — a plant, a bed, a patch or a field', () => {
-  const VIEW = join(
-    __dirname,
-    '..', '..', '..', '..', '..', '..', '..', '..',
-    'content', 'platform', 'content', 'platform', 'cmd', 'bulk', 'water.yaml',
-  );
+  const VIEW = documentFile('/platform/cmd/bulk/water');
   interface ArgSpec {
     name: string;
     requires?: string | string[];

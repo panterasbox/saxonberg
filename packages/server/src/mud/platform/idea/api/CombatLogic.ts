@@ -4522,7 +4522,7 @@ function speciesKeyOf(stuff: Stuff): string | undefined {
   const sp = stuff.getSpecies();
   if (!sp) return undefined;
   // Species has no display name; the durable templatePath basename is a
-  // stable flavor key (e.g. `/stuff/idea/species/wolf` → `wolf`).
+  // stable flavor key (e.g. `/nature/idea/species/wolf` → `wolf`).
   const path = sp.getTemplatePath();
   return path ? path.split("/").pop()?.toLowerCase() : undefined;
 }

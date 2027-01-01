@@ -26,8 +26,6 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import Vat from '../../platform/thing/Vat';
 import MaturationProfile from '../../lib/maturation/MaturationProfile';
@@ -50,50 +48,33 @@ import {
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
-
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const MALTING = join(PACKS, 'trade-malting');
-const CUISINE = join(PACKS, 'cuisine');
-const BASE = join(PACKS, 'base-library');
-const DISTILLING = join(PACKS, 'trade-distilling');
+import { rowFile, documentFile } from '../../../../scripts/pack-roots';
 
 let clockS = 0;
 
-function row(pack: string, rel: string): Record<string, unknown> {
-  const raw = parse(readFileSync(join(pack, rel), 'utf8')) as {
-    data: Record<string, unknown>;
-  };
-  // A document (load-on-use W4) has no `data:` wrapper.
-  return raw.data ?? (raw as unknown as Record<string, unknown>);
+function row(path: string): Record<string, unknown> {
+  return (parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
+}
+/** A document's data: the file IS the data, with no `data:` wrapper. */
+function doc(path: string): Record<string, unknown> {
+  return parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 }
 
-function recipeOf(pack: string, id: string): Recipe {
-  return Recipe.fromData(
-    parse(
-      readFileSync(join(pack, 'content', 'recipes', `${id}.yaml`), 'utf8'),
-    ) as Record<string, unknown>,
-    `/test/recipes/${id}`,
-  );
+function recipeOf(path: string): Recipe {
+  return Recipe.fromData(parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>, path);
 }
 
 /** Every tag on every material row this chain touches. */
 function tagsAcrossChain(): Set<string> {
-  const rows: [string, string][] = [
-    [CUISINE, 'content/goods/cuisine/idea/material/cereal/barley-grain.yaml'],
-    [MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml'],
-    [MALTING, 'content/trade/malting/idea/material/green-malt.yaml'],
-    [BASE, 'content/stuff/idea/material/food/malt.yaml'],
-    [join(PACKS, 'trade-milling'), 'content/stuff/idea/material/food/cereal/grist.yaml'],
+  const rows = [
+    '/goods/cuisine/idea/material/cereal/barley-grain',
+    '/trade/malting/idea/material/steeped-barley',
+    '/trade/malting/idea/material/green-malt',
+    '/nature/idea/material/food/malt',
+    '/trade/milling/idea/material/food/cereal/grist',
   ];
   const out = new Set<string>();
-  for (const [pack, rel] of rows) {
-    try {
-      for (const tag of (row(pack, rel).tags as string[]) ?? []) out.add(tag);
-    } catch {
-      // A row that has moved is a finding the join assertion will surface
-      // by failing; swallowing the read keeps the message useful.
-    }
-  }
+  for (const path of rows) for (const tag of (row(path).tags as string[]) ?? []) out.add(tag);
   return out;
 }
 
@@ -123,11 +104,11 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // else's content with a path this file has to keep up to date.
     const tags = tagsAcrossChain();
     const shipped = new Set(
-      recipeOf(DISTILLING, 'wash-mash')
+      recipeOf('/trade/distilling/recipes/wash-mash')
         .getInputSlots()
         .map((s2) => s2.category),
     );
-    const steep = recipeOf(MALTING, 'steep-barley');
+    const steep = recipeOf('/trade/malting/recipes/steep-barley');
     for (const slot of steep.getInputSlots()) {
       expect(
         tags.has(slot.category) || shipped.has(slot.category),
@@ -139,10 +120,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // ⭐ And specifically: `barley`, which this build added to
     // `barley-grain` because its sibling `wheat-grain` carries `wheat`
     // and this row carried only the purpose tag `brewing`.
-    const barley = row(
-      CUISINE,
-      'content/goods/cuisine/idea/material/cereal/barley-grain.yaml',
-    );
+    const barley = row('/goods/cuisine/idea/material/cereal/barley-grain');
     expect(barley.tags as string[]).toContain('barley');
     // ⭐ …and in the shape barley comes in: a sack you carry. Asked for as a
     // pour, the slot could never fill, and nobody in the world malted any.
@@ -151,62 +129,44 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
   });
 
   it('kiln-malt consumes what the floor produces, and produces what the mill wants', () => {
-    const profile = row(
-      MALTING,
-      'content/maturation-profiles/malting.yaml',
-    );
-    const kiln = recipeOf(MALTING, 'kiln-malt');
-    const greenMalt = row(
-      MALTING,
-      'content/trade/malting/idea/material/green-malt.yaml',
-    );
+    const profile = doc('/trade/malting/maturation-profiles/malting');
+    const kiln = recipeOf('/trade/malting/recipes/kiln-malt');
+    const greenMalt = row('/trade/malting/idea/material/green-malt');
 
     // The floor's product is the kilning's input.
-    expect(profile.productMaterial).toBe(
-      '/trade/malting/idea/material/green-malt',
-    );
+    expect(profile.productMaterial).toBe('/trade/malting/idea/material/green-malt');
     const slot = kiln.getInputSlots()[0]!;
     expect(greenMalt.tags as string[]).toContain(slot.category);
 
     // ⭐ And the kilning's output is the material the SHIPPED mash recipes
     // already wanted — which is what makes this an arrow between two
     // things that existed rather than a new chain.
-    expect(kiln.getOutputMaterial()).toBe('/stuff/idea/material/food/malt');
+    expect(kiln.getOutputMaterial()).toBe('/nature/idea/material/food/malt');
   });
 
   it('⭐ and the steep\'s product is the floor profile\'s input', () => {
-    const steep = recipeOf(MALTING, 'steep-barley');
-    const profile = row(
-      MALTING,
-      'content/maturation-profiles/malting.yaml',
-    );
-    const steeped = row(
-      MALTING,
-      'content/trade/malting/idea/material/steeped-barley.yaml',
-    );
-    expect(steep.getOutputMaterial()).toBe(
-      '/trade/malting/idea/material/steeped-barley',
-    );
+    const steep = recipeOf('/trade/malting/recipes/steep-barley');
+    const profile = doc('/trade/malting/maturation-profiles/malting');
+    const steeped = row('/trade/malting/idea/material/steeped-barley');
+    expect(steep.getOutputMaterial()).toBe('/trade/malting/idea/material/steeped-barley');
     expect(steeped.tags as string[]).toContain(profile.inputCategory);
     // The steep lands IN the floor, so the clock has something to tick.
-    expect(steep.getOutputTemplate()).toBe(
-      '/trade/malting/thing/malting-floor',
-    );
+    expect(steep.getOutputTemplate()).toBe('/trade/malting/thing/malting-floor');
   });
 
   it('⭐ roasted malt is another substance than the malt it is roasted from, and tastes of it', () => {
-    const roast = recipeOf(MALTING, 'roast-malt');
-    const made = 'content/trade/malting/idea/material/roasted-malt.yaml';
-    expect(roast.getOutputMaterial()).toBe('/trade/malting/idea/material/roasted-malt');
+    const roast = recipeOf('/trade/malting/recipes/roast-malt');
+    const made = '/trade/malting/idea/material/roasted-malt';
+    expect(roast.getOutputMaterial()).toBe(made);
     // Its own words and its own bitterness: topping up the sack it came out of renamed the pale corn in it.
-    const [black, brown] = [row(MALTING, made), row(BASE, 'content/stuff/idea/material/food/malt.yaml')];
+    const [black, brown] = [row(made), row('/nature/idea/material/food/malt')];
     const taste = (m: Record<string, unknown>, type: string): number =>
       (m.tastes as { type: string; amount: number }[]).find((t) => t.type === type)?.amount ?? 0;
     expect([taste(black, 'bitter') > taste(brown, 'bitter'), taste(black, 'sweet') < taste(brown, 'sweet')]).toEqual([true, true]);
     // …and no miller, kiln or oven takes it for malt.
     expect(black.tags).not.toContain('malt');
     // The one mash that wants it asks for it by the roasting.
-    const brakk = row(join(PACKS, 'cultures'), 'content/ninefold-hold/recipes/brakk-mash.yaml');
+    const brakk = doc('/culture/ninefold-hold/recipes/brakk-mash');
     expect((brakk.inputSlots as { category: string }[]).map((s) => s.category)).toContain('recipe:roast-malt');
   });
 
@@ -214,8 +174,8 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // malt -> (mill) -> grist -> wash-mash. The mill is trade-milling's
     // and shipped; what matters here is that the malt we make is the malt
     // it grinds.
-    const mash = recipeOf(DISTILLING, 'wash-mash');
-    const malt = row(BASE, 'content/stuff/idea/material/food/malt.yaml');
+    const mash = recipeOf('/trade/distilling/recipes/wash-mash');
+    const malt = row('/nature/idea/material/food/malt');
     expect(malt.tags as string[]).toContain('malt');
     // The mash wants GRIST, not malt — the grain chain's D16, unchanged.
     expect(mash.getInputSlots().map((s) => s.category)).toContain('grist');
@@ -224,8 +184,8 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
 
 describe('⭐ the kiln can hold the band the kilning asks for', () => {
   it('the recipe\'s window brackets the kiln row\'s burn temperature', () => {
-    const kiln = recipeOf(MALTING, 'kiln-malt');
-    const kilnRow = row(MALTING, 'content/trade/malting/thing/malt-kiln.yaml');
+    const kiln = recipeOf('/trade/malting/recipes/kiln-malt');
+    const kilnRow = row('/trade/malting/thing/malt-kiln');
     const burn = Number(kilnRow.burnTemperatureK);
     expect(burn).toBeGreaterThanOrEqual(kiln.getRequiresHeatK());
     expect(burn).toBeLessThanOrEqual(kiln.getMaxHeatK() ?? Infinity);
@@ -237,7 +197,7 @@ describe('⭐ the kiln can hold the band the kilning asks for', () => {
   });
 
   it('⭐ the kiln ships COLD and EMPTY, and `stoke` is how it gets fuel', () => {
-    const kilnRow = row(MALTING, 'content/trade/malting/thing/malt-kiln.yaml');
+    const kilnRow = row('/trade/malting/thing/malt-kiln');
     // ⚠ This used to assert a `%` `'fuel'` Reserve, because a burner that
     // did not author one could not be lit AT ALL and the still shipped
     // that way for the life of its pack with nothing visible about the
@@ -281,17 +241,11 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
   });
 
   it('⭐ a steeped bed on the real profile becomes green malt', () => {
-    const data = row(
-      MALTING,
-      'content/maturation-profiles/malting.yaml',
-    );
+    const data = doc('/trade/malting/maturation-profiles/malting');
     const STEEPED = '/trade/malting/idea/material/steeped-barley';
     const GREEN = '/trade/malting/idea/material/green-malt';
-    for (const [path, rel] of [
-      [STEEPED, 'content/trade/malting/idea/material/steeped-barley.yaml'],
-      [GREEN, 'content/trade/malting/idea/material/green-malt.yaml'],
-    ] as const) {
-      const m = row(MALTING, rel);
+    for (const path of [STEEPED, GREEN]) {
+      const m = row(path);
       makeStuffAtPath(() => {
         const mat = new Material();
         mat.setName(String(m.name));
@@ -312,10 +266,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
       return p;
     }, '/trade/malting/maturation-profiles/malting');
 
-    const floorRow = row(
-      MALTING,
-      'content/trade/malting/thing/malting-floor.yaml',
-    );
+    const floorRow = row('/trade/malting/thing/malting-floor');
     const bed = makeStuff(() => new Vat());
     (bed as unknown as { interiorBulk: boolean }).interiorBulk = true;
     bed.setInteriorCapacity(
@@ -351,10 +302,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
   });
 
   it('⚠ a WARM floor kills the bed — the maltster\'s one real trade-off', () => {
-    const data = row(
-      MALTING,
-      'content/maturation-profiles/malting.yaml',
-    );
+    const data = doc('/trade/malting/maturation-profiles/malting');
     // A warm floor runs faster, and past `killK` it cooks the bed: slack,
     // sour, and no malt. That is the choice the trade is built on — speed
     // against the batch — and it is two authored numbers, not a dial.
@@ -378,7 +326,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
  */
 describe('⭐⭐ the peated kiln — one choice, and the whole product changes', () => {
   it('⚠ peat carries its own NAME as a tag — still true, and still for the slot', () => {
-    const peat = row(BASE, 'content/stuff/idea/material/organic/peat.yaml');
+    const peat = row('/nature/idea/material/organic/peat');
     expect(peat.tags as string[]).toContain('peat');
   });
 
@@ -392,13 +340,13 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // refuses on its own moisture at the `stoke`, because the turf is a
     // thing in the world and not a line in an input list; and a mixed
     // bed is weighted by mass.
-    expect(() => recipeOf(MALTING, 'kiln-malt-peated')).toThrow();
-    const clean = recipeOf(MALTING, 'kiln-malt');
+    expect(() => recipeOf('/trade/malting/recipes/kiln-malt-peated')).toThrow();
+    const clean = recipeOf('/trade/malting/recipes/kiln-malt');
     // ⚠ No fuel slot anywhere: the fuel is in the firebox, not the recipe.
     expect(clean.getInputSlots().find((s) => s.slot === 'fuel')).toBeUndefined();
     expect(clean.getImparts()).toEqual([]);
 
-    const peat = row(BASE, 'content/stuff/idea/material/organic/peat.yaml');
+    const peat = row('/nature/idea/material/organic/peat');
     const imparts = peat.combustionImparts as {
       type: string;
       amount: number;
@@ -408,27 +356,24 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
       expect(DissolvedAromatics.isAromaPath(tag.type), tag.type).toBe(true);
       expect(tag.amount).toBeGreaterThan(0);
     }
-    expect(imparts.find((t) => t.type === '/base-library/aromas/works/smoke')).toBeDefined();
+    expect(imparts.find((t) => t.type === '/nature/aromas/works/smoke')).toBeDefined();
 
     // ⚠ And the turf THING resolves to that material, or there is
     // nothing in the world to stoke the kiln WITH.
-    const turf = row(
-      join(PACKS, 'trade-quarrying'),
-      'content/trade/quarrying/thing/turf.yaml',
-    );
-    expect(turf._materialPath).toBe('/stuff/idea/material/organic/peat');
+    const turf = row('/trade/quarrying/thing/turf');
+    expect(turf._materialPath).toBe('/nature/idea/material/organic/peat');
   });
 
   it('⭐ 25 of the 26 fuels author nothing — only peat is smoky', () => {
     // The fact belongs to the SUBSTANCE, so it had better be sparse: a
     // world where every fuel imparted something would mean the choice
     // of fuel was noise rather than a decision.
-    for (const rel of [
-      'content/stuff/idea/material/wood/oak.yaml',
-      'content/stuff/idea/material/wood/pine.yaml',
-      'content/stuff/idea/material/organic/coal.yaml',
+    for (const path of [
+      '/nature/idea/material/wood/oak',
+      '/nature/idea/material/wood/pine',
+      '/nature/idea/material/organic/coal',
     ]) {
-      expect(row(BASE, rel).combustionImparts, rel).toBeUndefined();
+      expect(row(path).combustionImparts, path).toBeUndefined();
     }
   });
 
@@ -438,8 +383,8 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // smoldering peat fire is exactly the gentle heat this needs — and
     // since the fire build that is ARITHMETIC: peat's 15 MJ/kg derives a
     // ~1275 K flame, which the kiln's own 340 K ceiling caps hard.
-    const clean = recipeOf(MALTING, 'kiln-malt');
-    const kiln = row(MALTING, 'content/trade/malting/thing/malt-kiln.yaml');
+    const clean = recipeOf('/trade/malting/recipes/kiln-malt');
+    const kiln = row('/trade/malting/thing/malt-kiln');
     expect(Number(kiln.burnTemperatureK)).toBeGreaterThanOrEqual(
       clean.getRequiresHeatK(),
     );
@@ -454,10 +399,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // the TAILS at more than that — so a peated wash and a clean one do
     // not want the same cut, and the maltster has rewritten the
     // distiller's correct answer.
-    const wash = row(
-      DISTILLING,
-      'content/fraction-schedules/wash.yaml',
-    );
+    const wash = doc('/trade/distilling/fraction-schedules/wash');
     const fractions = wash.fractions as {
       key: string;
       upTo: number;
@@ -484,10 +426,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // honest, asserted here because the gate is a ceiling and a ceiling
     // cannot say WHICH lines are covered. The predecessor shipped with
     // these lines off the board and a wire drive that asserted them on.
-    const book = row(
-      DISTILLING,
-      'content/trade/distilling/thing/still-book.yaml',
-    );
+    const book = row('/trade/distilling/thing/still-book');
     // Offered by PATH; read here by word (the path's leaf).
     const offered = (book.offeredRecipes as string[]).map((p) => p.slice(p.lastIndexOf('/') + 1));
     // ⭐ ONE kiln line now. `kiln-malt-peated` is retired — what the
@@ -496,10 +435,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     expect(offered).toContain('kiln-malt');
     expect(offered).toContain('steep-barley');
 
-    const outfit = row(
-      join(PACKS, 'test-fixtures'),
-      'content/world/terminus/city/goods-yards/crowsfoot/idea/outfit.yaml',
-    );
+    const outfit = row('/world/terminus/city/goods-yards/crowsfoot/idea/outfit');
     const seats = outfit.positions as { key: string; fulfills?: string[] }[];
     const hand = seats.find((s) => s.key === 'hand');
     expect(hand?.fulfills, 'no seat fulfills malting').toContain('malting');
@@ -507,10 +443,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // ⚠ And the band, not just the trade: both kiln lines are STANDARD,
     // and only `proficient` licenses standard work. A seat that fulfills
     // the trade at `competent` refuses with the seat reading as staffed.
-    const hands = row(
-      join(PACKS, 'test-fixtures'),
-      'content/world/terminus/city/goods-yards/crowsfoot/agent/hand.yaml',
-    );
+    const hands = row('/world/terminus/city/goods-yards/crowsfoot/agent/hand');
     const claims = hands.competence as {
       discipline: string;
       asserting: string;
@@ -518,6 +451,6 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     expect(
       claims.find((c) => c.discipline === 'malting')?.asserting,
     ).toBe('proficient');
-    expect(recipeOf(MALTING, 'kiln-malt').getDifficulty()).toBe('standard');
+    expect(recipeOf('/trade/malting/recipes/kiln-malt').getDifficulty()).toBe('standard');
   });
 });

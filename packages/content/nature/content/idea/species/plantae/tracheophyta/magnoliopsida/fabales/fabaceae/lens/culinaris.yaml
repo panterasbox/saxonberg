@@ -1,0 +1,8 @@
+# The lentil, among the oldest things anybody planted on purpose: a knee-high
+# vetch with two flat seeds to a pod.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens
+  binomial: Lens culinaris
+  commonNames: [lentil, lentils]
+  lifespanMax: 1

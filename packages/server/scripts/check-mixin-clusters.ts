@@ -11,7 +11,7 @@
  * The gate began on mixins only (`Slotted → Attired`, slot.md: a rack is
  * slotted and wears nothing), under one global number, so an improvement in
  * one mixin paid for a new split in another. Since sweep-2 W11 (G3) it
- * reads **every class** in the kernel and in each pack's `src/`, and each
+ * reads **every class** in the kernel and in each pack's `source/`, and each
  * class has its own line.
  *
  * ## The heuristic (syntax only)

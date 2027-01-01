@@ -661,7 +661,7 @@ export class CraftingApi {
 
   /**
    * ⭐ The joints — every way two parts are joined, any pack's
-   * `content/joints/`, served by {@link JointCatalogue}: `ensure(path)`
+   * `*.joint.yaml`, served by {@link JointCatalogue}: `ensure(path)`
    * loads one, `need(path)` reads a resident one (a miss throws — whatever
    * cites a joint loads it). Stood up on first reach, never at boot.
    */
@@ -672,7 +672,7 @@ export class CraftingApi {
 
   /**
    * ⭐ The recipes — every way a thing is made, any pack's
-   * `content/recipes/`, served by {@link RecipeCatalogue} (word → recipe,
+   * `*.recipe.yaml`, served by {@link RecipeCatalogue} (word → recipe,
    * path → recipe). Loaded on reach, never at boot: whatever holds a recipe
    * reference loaded it when the reference was set, and a craft has its
    * recipe in hand — so a cold read throws, never "no recipe".
@@ -685,7 +685,7 @@ export class CraftingApi {
 
   /**
    * ⭐ The form words — what an instrument makes (`mug`, `jar`, `brick`),
-   * any pack's `content/forms/`, served by {@link FormCatalogue}. An
+   * any pack's `*.form.yaml`, served by {@link FormCatalogue}. An
    * instrument's `forms` setter loads the words it lists; `shape` reads
    * them resident.
    */
@@ -695,7 +695,7 @@ export class CraftingApi {
 
   /**
    * ⭐ The place settings — the patterns a surface is laid to (`plain`, `bar`,
-   * a shop window's), any pack's `content/place-settings/`, served by
+   * a shop window's), any pack's `*.place-setting.yaml`, served by
    * {@link PlaceSettingCatalogue}. `Public`: a shared vocabulary that answers
    * everybody the same.
    */

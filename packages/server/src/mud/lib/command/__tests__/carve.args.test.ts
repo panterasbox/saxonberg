@@ -8,17 +8,15 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
 import { CommandDefinition } from '../CommandDefinition';
 import type { Stuff } from '../../stuff/Stuff';
 import type Place from '../../stuff/Place';
 import type { CommandGiver } from '../CommandGiver';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CARVE = join(here, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'crafting', 'carve.yaml');
+const CARVE = documentFile('/platform/cmd/crafting/carve');
 
 describe('carve — the documented pattern line', () => {
   it('⭐ `… from board --of sword --for pewter` binds the stock AND the metal', () => {

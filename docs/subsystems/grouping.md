@@ -160,7 +160,7 @@ The class ends with `SecurityApi.decorateApiClass(GroupApi)`.
 
 ### Groups kept at paths (a ref that starts `/`)
 
-A `group` document (the platform kind `content/kinds/group.yaml`,
+A `group` document (the platform kind `documents/kinds/group.kind.yaml`,
 `filed: kept`, kept by `GroupLogic`): `members` (identity paths), `admins`
 (absent, not empty — people the pen holder trusted to add and remove),
 `title` (what a line calls it: *the Moderators' Guild*), `purpose`. Card
@@ -287,7 +287,7 @@ throws inside the provider.
 
 ## The `group` verb suite
 
-`content/platform/cmd/social/gathering/group.yaml`; each subcommand its own
+`documents/cmd/social/gathering/group.command-view.yaml`; each subcommand its own
 controller over `GroupControllerBase` (which only names the group through
 `GroupApi.named`). Input and output only: one `GroupApi` act, then its row.
 
@@ -302,7 +302,7 @@ group show <group>          → the roster, to the path's readers and its own pe
 group list                  → your groups by path, each with your role (holder · admin · member)
 ```
 
-Every line is a row under `content/reasons/group/` (refusals in
+Every line is a row under `documents/reasons/group/` (refusals in
 `group/refused/`); the transcript's lines verbatim (*You made the group
 ~/groups/stargazers. You hold it.* · *Alice is now a member of the
 Moderators' Guild.* · *You do not hold the pen at …* · *A group has no

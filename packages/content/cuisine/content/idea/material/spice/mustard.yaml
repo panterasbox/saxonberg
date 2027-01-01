@@ -1,0 +1,31 @@
+# Mustard seed. Whole, it is only bitter. ⭐ Broken and wetted it makes its own
+# fire, which is why the sting is in the mouth and not in the sack; and heat
+# undoes it, so a mustard sauce is never boiled.
+extends: /goods/cuisine/idea/material/kind/spice
+data:
+  name: mustard seed
+  keywords: [mustard, "mustard seed"]
+  appearance: "round yellow seeds as small as shot"
+  density: 750
+  smells: [{ aroma: /nature/aromas/food/spice/mustard, strength: 40 }]
+  tastes: [{ type: bitter, amount: 0.1 }, { type: sweet, amount: 3 }]
+  sensations: [{ type: /nature/sensations/heat, amount: 0.012 }]
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 3], [373, 6], [420, 10], [600, 30]]
+      flavor:
+        fades: [smells, /nature/sensations/heat]
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [smells, sweet]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
+  nutrientAmounts: { water: 53000, carb: 91000, fiber: 122000, sugar: 68000, protein: 261000, fat: 362000, vitamin-c: 71 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba, tissueType: seed }
+  tags: [food, spice, mustard]

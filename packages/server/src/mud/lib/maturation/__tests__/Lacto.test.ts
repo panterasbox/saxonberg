@@ -24,9 +24,9 @@ import { forgetProfiles, rememberShipped } from './profiles';
 
 const DAY = 86_400;
 const BASE = 10_000_000;
-const ACID = '/stuff/idea/material/food/lactic-acid';
-const CABBAGE = '/stuff/idea/material/_lacto/cabbage';
-const CHILI = '/stuff/idea/material/_lacto/chili';
+const ACID = '/nature/idea/material/food/lactic-acid';
+const CABBAGE = '/nature/idea/material/_lacto/cabbage';
+const CHILI = '/nature/idea/material/_lacto/chili';
 let now = BASE;
 
 function crock(tempK: number): Vat {

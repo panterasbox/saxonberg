@@ -134,10 +134,10 @@ beforeEach(() => {
   });
   n++;
   trapCounter = 0;
-  bodyplanPath = `/stuff/idea/species/BodyPlan/carespeed-biped-${n}`;
+  bodyplanPath = `/nature/idea/species/BodyPlan/carespeed-biped-${n}`;
   sharedSpecies = makeStuff(() => new Species());
   sharedSpecies.setBodyPlan(footedBodyPlan());
-  stampTemplatePathForTest(sharedSpecies, `/stuff/idea/species/carespeed/biped-${n}`);
+  stampTemplatePathForTest(sharedSpecies, `/nature/idea/species/carespeed/biped-${n}`);
 });
 
 afterEach(() => {

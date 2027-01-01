@@ -1,0 +1,10 @@
+# clay block (ceramics W4).
+class: /platform/thing/Brick
+data:
+  shortDescription: clay block
+  keywords: [block, brick]
+  longDescription: >-
+    A squared block of clay.
+  _materialPath: /nature/idea/material/earth/clay
+  mass: 3.6
+  quantity: 1

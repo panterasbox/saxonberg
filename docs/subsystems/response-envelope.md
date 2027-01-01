@@ -380,7 +380,7 @@ interface RefusedNote {
 
 and keeps the live refusal for a script (`getRefusal()`). It sends
 nothing. **The words are the reason's ROW** — a `reason` document at
-`<pack root>/reasons/<code>` (`content/reasons/boundary/locked.yaml` →
+`<pack root>/reasons/<code>` (`documents/reasons/boundary/locked.reason.yaml` →
 `/platform/reasons/boundary/locked`) declaring its facts and a Liquid `says`. The
 emit sweep (`emitDispatchResponse`, async since this build) loads the row
 on use, renders it for the facts and sends the line on the row's topic,

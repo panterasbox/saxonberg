@@ -76,8 +76,8 @@ distinguishes your candidate from an existing leaf is *who is talking*,
 
 ### ⚠ The vocabulary is open; the roots are closed
 
-Content packs **may** add topics — they ship `topic` documents under
-`content/topics/` exactly as the platform pack does, and the dictionary
+Content packs **may** add topics — they ship `<dotted.key>.topic.yaml`
+documents exactly as the platform pack does, and the dictionary
 reads every document of the kind, not a bundled file list. Nothing
 special is needed.
 
@@ -152,7 +152,7 @@ but it must not be silent either.
 | File | Role |
 |---|---|
 | `lib/message/Topic.ts` | The value class owning the dictionary: `warm`, `warming`, `install`, `invalidate`, `descriptor`, `snapshot`, `isCommunicative`. Static, never instanced; no catalogue singleton. |
-| `content/platform/content/topics/<dotted.key>.yaml` | One `topic` document per leaf or family, stored at `/platform/topics/<dotted.key>`. Flat file names, no nested directories; the dotted key is the path's leaf. |
+| `documents/topics/<family>/<dotted.key>.topic.yaml` (the platform pack's) | One `topic` document per leaf or family, stored at `/platform/topics/<family>/<dotted.key>`. The dotted key is the path's leaf; the folder is its family's. |
 | `@saxonberg/types` `TopicDescriptor` | Wire-safe shape: `{ topic, family, label, description }` + the six facets. `TopicRoot` / `TOPIC_ROOTS` live here too. Shared between the server snapshot and the client cache. |
 
 Nothing is on any pack's `boot:` list: the dictionary is never booted
@@ -181,7 +181,7 @@ A topic is a `topic` document ([document-store.md](./document-store.md))
 (2026-11); both are gone.
 
 ```yaml
-# packages/content/platform/content/topics/act/act.combat.yaml
+# packages/content/platform/documents/topics/act/act.combat.topic.yaml
 family: "act"
 label: "Fighting"
 description: "Blows, gambits, and the turns of a fight."
@@ -367,7 +367,7 @@ broadcast both ride `'verbal-esp'`. See
 ## History
 
 - 2026-11-09 — documents path identity: topics became `topic` documents
-  at `content/topics/`; `TopicCatalogue`, the `Topic` Idea, its boot line
+  at `documents/topics/`; `TopicCatalogue`, the `Topic` Idea, its boot line
   and `pruneRetiredRoots` were deleted, and the vocabulary loads on the
   first scene behind an ordered dispatch queue. See git log for the
   `reqs/documents-path-identity` branch. (The "facets need a reseed"

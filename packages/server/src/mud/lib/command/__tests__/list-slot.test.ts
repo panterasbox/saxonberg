@@ -24,10 +24,10 @@ import Good from '../../stuff/Good';
 import type { Stuff } from '../../stuff/Stuff';
 
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-const COOK = 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml';
-const BAKE = 'trade-baking/content/trade/baking/cmd/baking/bake.yaml';
-const SEASON = 'platform/content/platform/cmd/crafting/season.yaml';
-const ARRANGE = 'platform/content/platform/cmd/inventory/arrange.yaml';
+const COOK = 'trade-cooking/documents/cmd/crafting/cook.command-view.yaml';
+const BAKE = 'trade-baking/documents/cmd/baking/bake.command-view.yaml';
+const SEASON = 'platform/documents/cmd/crafting/season.command-view.yaml';
+const ARRANGE = 'platform/documents/cmd/inventory/arrange.command-view.yaml';
 const viewAt = (view: string): CommandDefinition => CommandDefinition.fromYaml(readFileSync(CONTENT + view, 'utf8'), view);
 
 class Food extends Good {}

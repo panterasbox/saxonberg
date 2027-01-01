@@ -1,0 +1,13 @@
+# Saccharomyces cerevisiae — brewer's and vintner's yeast. D13: a
+# species is a CLASSIFICATION; the embodiment of a microbe follows its
+# scale — a population of microbes IS bulk matter, so the living thing
+# in the world is the culture MATERIAL (wine-lees, ale-lees), whose
+# `biologicalSource` bridges back to this row. Shallow clade link, the
+# plantae precedent (the directory carries the taxonomy). The body plan
+# is the least-wrong sessile — a yeast has no body the simulation
+# resolves.
+extends: /nature/idea/species/kind/fungus
+data:
+  binomial: Saccharomyces cerevisiae
+  commonNames: ["yeast", "wine yeast", "ale yeast", "brewer's yeast"]
+  lifespanMax: 1
