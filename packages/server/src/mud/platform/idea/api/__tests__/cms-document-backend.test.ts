@@ -226,11 +226,11 @@ describe("⭐ a new document is of the kind its writer names", () => {
   });
 
   it("where no readers' rule names a holder, the owner is the title's; a person's title is never named", async () => {
-    const owner = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/world/shed/groups/keepers" } as never);
+    const owner = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/shed/groups/keepers" } as never);
     vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the shed's keepers");
-    expect(await runAs(() => CmsApi.stat("document", "/world/shed/none"))).toMatchObject({ owner: "the shed's keepers" });
+    expect(await runAs(() => CmsApi.stat("document", "/test/shed/none"))).toMatchObject({ owner: "the shed's keepers" });
     owner.mockResolvedValue({ kind: "player", templatePath: "/platform/agent/Avatar/wren" } as never);
-    expect(await runAs(() => CmsApi.stat("document", "/world/shed/none"))).not.toHaveProperty("owner");
+    expect(await runAs(() => CmsApi.stat("document", "/test/shed/none"))).not.toHaveProperty("owner");
   });
 
   it("⛔ nobody makes one where they may not write, however it reads", async () => {

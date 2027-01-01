@@ -20,7 +20,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { FloorLogic } from '../FloorLogic';
 import BodyCatalogue from '../../catalogue/BodyCatalogue';
@@ -43,7 +42,7 @@ import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/t
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 import { documentFile } from '../../../../../../scripts/pack-roots';
 
-const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
+const FIXTURE_FILE = documentFile('/world/testbed/assembly');
 const ASSEMBLY = '/world/testbed/assembly';
 const RULES = `${ASSEMBLY}/rules`;
 const AVATAR = '/platform/agent/Avatar/';

@@ -41,7 +41,7 @@ import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/t
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 import { documentFile } from '../../../../../../scripts/pack-roots';
 
-const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
+const FIXTURE_FILE = documentFile('/world/testbed/assembly');
 const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/elsewhere/compact/documents/legislature.body.yaml', import.meta.url));
 const WREN = '/platform/agent/Avatar/wren-1';
 

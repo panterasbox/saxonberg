@@ -29,8 +29,8 @@ describe("placeholderIn", () => {
   });
 
   it("reads a pack file on other ground as the address it holds", () => {
-    expect(placeholderIn("const F = 'elsewhere/world/content/testbed/place/plaza.yaml';")).toBeNull();
-    expect(placeholderIn("const F = 'elsewhere/world/content/terminus/market/square.yaml';")).toMatch(/terminus/);
+    expect(placeholderIn(`const F = 'elsewhere${W}/content/testbed/place/plaza.yaml';`)).toBeNull();
+    expect(placeholderIn(`const F = 'elsewhere${W}/content/terminus/market/square.yaml';`)).toMatch(/terminus/);
   });
 
   it("⭐ the testbed is the suite's own and is not placeholder", () => {

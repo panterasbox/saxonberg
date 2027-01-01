@@ -356,6 +356,9 @@ moved; they are a reported update on an installed world. *Decided:*
 composed paths of group G onto pack-roots lookups, each hand running only the files it touched.
 *Accept:* oracle (a) and (b) equal; `tsc` clean; `--dangling` empty.
 
+✅ **W3 (2026-12-31).** `lint:family` 158 of 161 on its one run; `silent-catch` fell (950 → 946) and five tests named places, both fixed and green since; `soak-drives` is red on
+master (two agreed requirements whose soak files are not written). ⚠ Four gates and the `elsewhere/` list wait for the owner's words (`ceiling-rises`).
+
 **W3 — the gates** *(about 1.5 h)*. Commit the five list files alone with the owner's words (gap 6). `lint:family` under the read
 census: green, each gate's read set equal through the map, the pack-roots view equal. *Accept:* that.
 
@@ -443,5 +446,7 @@ running world. **Drive paces** — all blocking, none span, no soak drive:
 | 1 | ✅ the lists before and after: equal but the two laws |
 | 2 | ✅ a world of the old layout booted on an empty database, then the new code on that database: 73 packs, 0 inserted, 0 deleted, 2 updated (the laws), no conflict, no failure; 15,667 stored lines, 4 differ |
 | 3 | ✅ the new code on an empty database: the same 15,667 lines |
+| 4, 5, 6, 6b | ✅ `packages/wire/tests/pack-folders.dirty.wire.test.ts`, 8 of 8 on a live world: places, help, a wiki page, an emote and a script by address; a row and a document edited on disk and live after `pack sync`; a nameless document and a row in `documents/` each stop the pack by name; a recipe in `desserts/summer/`; the editor refuses a document with no kind and makes one in the folder asked |
+| 4, 5 in a browser | ✅ `e2e/tests/pack-folders-walk.spec.ts`, 2 of 2. Found: Owner was blank where no readers were set, and the form opened below the fold (both fixed) |
 | 7 | ✅ a running world of the old layout reads the merge as **restart** (`table:manifest`), holds it as waiting, and plays on; coming back on the new code is step 2 |
 
