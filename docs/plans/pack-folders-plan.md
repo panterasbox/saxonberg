@@ -318,6 +318,12 @@ with new files only while it runs. Write the census lists of group D and G with 
 `git grep -lE "@saxonberg/content-[a-z-]+/(content|src)/"`. Artifacts go in `tools/pack-folders/before/`. *Accept:* the oracle runs
 the whole set and writes 4,907 rows and 3,046 documents; the family is green. Commit `build(pack-folders): the list of every address, before`.
 
+✅ **W0 done (2026-12-31).** The whole-set install runs to the end in the harness in **40 s**, not 10 min, so the one unproven assumption holds and the oracle is cheap
+enough to run after every change. 4,907 rows, 2,736 documents, 214 wiki pages, 73 records; two runs are equal and an install on top of the first reports nothing. The
+oracle sits beside its harness (`idea/api/__tests__/pack-addresses.oracle.test.ts`, skipped without its variable) and goes with `tools/pack-folders/`. *Decided:*
+the "before" half of the read census runs at W3, in a worktree at this commit, beside the "after" half: `lint:family` is refused in this phase, and nothing is lost by
+taking both together. One conflict predates the build (`expression`, `/compact/committees/soul`), and the comparison holds it to staying the same one.
+
 **W1 — the reader and the script** *(about 4 h; three hands in parallel after `PackLayout` lands)*.
 1. `PackLayout` + its unit tests (every row of D3, every refusal, `fileOf(read(x)) == x`).
 2. In parallel: **(a)** `PackLogic` over it — `resolvePack`, `declaredKinds`, `readContent`, `readDocumentKind`, the wiki and settings
