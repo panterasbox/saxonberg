@@ -10,6 +10,7 @@
  * source/thing/BackBar.ts                      code        <root>/thing/BackBar
  * elsewhere/stuff/content/thing/cup.yaml       a row       /stuff/thing/cup
  * elsewhere/home/content.yaml                  a row       /home
+ * elsewhere/forum/documents.subject.yaml       a subject   /forum
  * ```
  *
  * The folder is the address and no folder's name means anything more. A
@@ -28,6 +29,12 @@ export const PackTrees = {
   source: 'source',
   elsewhere: 'elsewhere',
 } as const;
+
+/**
+ * The words a document's name may say beside the declared kinds: the kind that
+ * declares kinds, and the two the installer files by a rule of their own.
+ */
+export const InstallerKinds = ['kind', 'settings', 'wiki'] as const;
 
 /** The tree a file is in: the three the game has (`elsewhere/` holds two of them). */
 export type PackTree = 'content' | 'documents' | 'source';
@@ -67,8 +74,7 @@ export class PackLayout {
   read(rel: string, kinds: ReadonlySet<string>): PackPlace | null {
     const parts = rel.split('/');
     const top = parts[0]!;
-    if (rel === `${PackTrees.content}.yaml`) return { tree: 'content', address: this.root, offGround: false };
-    if (parts.length === 1) return null;
+    if (parts.length === 1) return this.atGround(top, this.root, kinds, false);
     if (OF_TREE.has(top)) return this.place(rel, top as PackTree, this.root, parts.slice(1), kinds, false);
     if (top !== PackTrees.elsewhere) {
       if (top.startsWith('.') || BESIDE.has(top)) return null;
@@ -76,7 +82,8 @@ export class PackLayout {
     }
     const [, ground, tree, ...rest] = parts;
     const on = `/${ground}`;
-    if (tree === `${PackTrees.content}.yaml` && rest.length === 0) return this.offGround(rel, { tree: 'content', address: on, offGround: true });
+    const itself = rest.length === 0 && tree !== undefined ? this.atGround(tree, on, kinds, true) : null;
+    if (itself) return this.offGround(rel, itself);
     if (tree === PackTrees.source) {
       throw new Error(`${PackTrees.elsewhere}/${ground}/source/ — a pack's code is on its own ground.`);
     }
@@ -90,16 +97,22 @@ export class PackLayout {
   fileOf(tree: PackTree, address: string, kind?: string): string {
     const end = tree === 'content' ? '.yaml' : tree === 'documents' ? `.${kind}.yaml` : '.ts';
     if (tree === 'documents' && kind === undefined) throw new Error(`a document's file says its kind: ${address}`);
-    if (address === this.root && tree === 'content') return `${PackTrees.content}.yaml`;
+    if (address === this.root && tree !== 'source') return `${tree}${end}`;
     if (address.startsWith(`${this.root}/`)) return `${tree}${address.slice(this.root.length)}${end}`;
     const [, ground, ...rest] = address.split('/');
     if (!ground) throw new Error(`'${address}' is not an absolute address`);
     if (tree === 'source') throw new Error(`${address}: a pack's code is on its own ground, ${this.root}.`);
-    if (rest.length === 0) {
-      if (tree === 'content') return `${PackTrees.elsewhere}/${ground}/content.yaml`;
-      throw new Error(`${address}: a document needs a name under '/${ground}'`);
-    }
+    if (rest.length === 0) return `${PackTrees.elsewhere}/${ground}/${tree}${end}`;
     return `${PackTrees.elsewhere}/${ground}/${tree}/${rest.join('/')}${end}`;
+  }
+
+  /** What lies at the ground itself is filed beside its tree: `content.yaml`, `documents.<kind>.yaml`. */
+  private atGround(name: string, ground: string, kinds: ReadonlySet<string>, offGround: boolean): PackPlace | null {
+    if (name === `${PackTrees.content}.yaml`) return { tree: 'content', address: ground, offGround };
+    const says = /^documents\.(.+)\.yaml$/.exec(name)?.[1];
+    if (says === undefined) return null;
+    if (!kinds.has(says)) throw new Error(`${name} says it is a '${says}', and no pack declares that kind.`);
+    return { tree: 'documents', address: ground, kind: says, offGround };
   }
 
   private place(

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PackLayout, type PackTree } from '../PackLayout';
 
-const KINDS = new Set(['recipe', 'reason', 'msh', 'command-view', 'topic', 'emote', 'kind', 'wiki', 'settings', 'body']);
+const KINDS = new Set(['recipe', 'reason', 'msh', 'command-view', 'topic', 'emote', 'kind', 'wiki', 'settings', 'body', 'subject']);
 const pack = new PackLayout('/trade/hospitality');
 
 describe('PackLayout: a file to its address, and back', () => {
@@ -21,6 +21,8 @@ describe('PackLayout: a file to its address, and back', () => {
     ['documents/topics/act/act.emote.topic.yaml', 'documents', '/trade/hospitality/topics/act/act.emote', 'topic'],
     ['elsewhere/wiki/documents/guide/scrolls.wiki.yaml', 'documents', '/wiki/guide/scrolls', 'wiki'],
     ['elsewhere/compact/documents/legislature.body.yaml', 'documents', '/compact/legislature', 'body'],
+    ['elsewhere/forum/documents.subject.yaml', 'documents', '/forum', 'subject'],
+    ['documents.subject.yaml', 'documents', '/trade/hospitality', 'subject'],
     ['source/idea/cmd/crafting/MixController.ts', 'source', '/trade/hospitality/idea/cmd/crafting/MixController'],
   ];
   it.each(cases)('%s', (file, tree, address, kind) => {

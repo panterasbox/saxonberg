@@ -24,7 +24,7 @@ LISTS = {f'packages/server/scripts/{n}' for n in (
 
 
 def git(*a):
-    return subprocess.run(['git', *a], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(['git', '-c', 'core.quotepath=off', *a], capture_output=True, text=True, check=True).stdout
 
 
 def show(rev, path):
@@ -62,12 +62,12 @@ def kinds_of(rev):
 def place(root, tree, address, kind=None):
     """PackLayout.fileOf, in Python: the address's file in the pack rooted at `root`."""
     end = f'.{kind}.yaml' if tree == 'documents' else '.yaml'
-    if address == root and tree == 'content':
-        return 'content.yaml'
+    if address == root:
+        return f'{tree}{end}'
     if address.startswith(root + '/'):
         return f'{tree}{address[len(root):]}{end}'
     _, ground, *rest = address.split('/')
-    return f"elsewhere/{ground}/{tree}/{'/'.join(rest)}{end}" if rest else f'elsewhere/{ground}/content.yaml'
+    return f"elsewhere/{ground}/{tree}/{'/'.join(rest)}{end}" if rest else f'elsewhere/{ground}/{tree}{end}'
 
 
 def build_map(rev, files):
