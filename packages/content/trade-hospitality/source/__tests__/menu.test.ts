@@ -99,7 +99,7 @@ function cuisineRows(): Row[] {
     .filter((f) => f.pack === 'cuisine' && f.tree === 'content' && f.address.startsWith('/goods/'))
     .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }))
     // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
-    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/nature/idea/material/${d}`)))
+    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/trade/baking/idea/material/${d}`)))
     .concat(rowsIn('trade-sugar', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
     .concat(rowsIn('trade-sugar', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }
@@ -244,7 +244,7 @@ beforeAll(async () => {
 
   installRecordTestDb().seed(Collections.Content, contentRows());
   // The aromas the materials name, read from the shipped documents by the path
-  // each is stored at (nature has no `root:`, so `/nature`): a
+  // each is stored at: a
   // material's setter loads each one, and this test has no document store.
   const pending = shippedDocuments('aroma')
     .filter((d) => d.pack === 'nature')

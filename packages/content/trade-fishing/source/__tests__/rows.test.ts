@@ -40,10 +40,10 @@ function effective(row: { class?: string; extends?: string; data?: Record<string
   return { class: row.class ?? up.class, data: { ...up.data, ...own } };
 }
 
-/** Every row this pack ships under a folder. */
-function rowsUnder(folder: string): Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> {
+/** Every row under a folder: this pack's, or the one that ships `pack`'s. */
+function rowsUnder(folder: string, pack = 'trade-fishing'): Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> {
   const out = packFiles()
-    .filter((f) => f.pack === 'trade-fishing' && f.tree === 'content' && f.address.startsWith(`${folder}/`))
+    .filter((f) => f.pack === pack && f.tree === 'content' && f.address.startsWith(`${folder}/`))
     .map(({ file }) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
   if (out.length === 0) throw new Error(`no rows under ${folder}`);
   return out;
@@ -52,12 +52,12 @@ function rowsUnder(folder: string): Array<{ file: string; row: { class: string; 
 const SPECIES_DIR = '/nature/idea/species';
 /**
  * The FISHERY's species — what a water holds and a line takes: the gilled
- * ones. ⭐ The pack also ships the sperm whale (organism-biology D13),
+ * ones. ⭐ Nature also has the sperm whale (organism-biology D13),
  * which breathes air and is no fishery's; it is checked on its own below.
  */
 const GILLED = new Set(['/nature/idea/species/BodyPlan/fish', '/nature/idea/species/BodyPlan/crustacean']);
 const species = () =>
-  rowsUnder(SPECIES_DIR).map((r) => ({ file: r.file, row: effective(r.row) })).filter(
+  rowsUnder(SPECIES_DIR, 'nature').map((r) => ({ file: r.file, row: effective(r.row) })).filter(
     (r) =>
       // Read through its kinds (organism-sleep D13, idea-rows D8).
       r.row.class === '/platform/idea/species/AquaticAnimal' &&
@@ -65,7 +65,7 @@ const species = () =>
   );
 
 describe('the species rows', () => {
-  it('ships six, in the commons, each naming a body plan, a material and cuts that exist', () => {
+  it('there are six, in nature, each naming a body plan, a material and cuts that exist', () => {
     const rows = species();
     expect(rows).toHaveLength(6);
     for (const { file, row } of rows) {
@@ -153,7 +153,7 @@ describe('the agent rows', () => {
 
 describe('the whale (organism-biology D13)', () => {
   it('⭐ the sperm whale is rows: its own plan, a Beast that surfaces to breathe, and the render recipe', () => {
-    const whale = rowsUnder(SPECIES_DIR).find((r) => r.file.endsWith('sperm-whale.yaml'))!;
+    const whale = rowsUnder(SPECIES_DIR, 'nature').find((r) => r.file.endsWith('sperm-whale.yaml'))!;
     expect(whale.row.data._bodyPlanPath).toBe('/nature/idea/species/BodyPlan/cetacean');
     expect(rowExists(whale.row.data._bodyPlanPath as string)).toBe(true);
     const agent = YAML.parse(readFileSync(rowFile('/trade/fishing/agent/sperm-whale'), 'utf8'));

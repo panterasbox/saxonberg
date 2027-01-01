@@ -31,7 +31,7 @@ function data(address: string): Record<string, never> {
 }
 
 const F = '/trade/forestry';
-const SAP = (t: string): string => `/nature/idea/material/food/${t}-sap`;
+const SAP = (t: string): string => `/trade/forestry/idea/material/food/${t}-sap`;
 const SYRUP = (t: string): string => `${F}/idea/material/${t}-syrup`;
 const PAN = `${F}/thing/sap-pan`;
 const ARCH = `${F}/thing/evaporator`;
@@ -48,7 +48,7 @@ describe('the sap chain — the rows agree', () => {
       const arrows = sap.concentratesTo as unknown as Array<{ fromW: number; becomes: string }>;
       expect(arrows[0]?.becomes).toBe(`/trade/forestry/idea/material/${t}-syrup`);
       expect(data(SYRUP(t)).name).toBe(`${t} syrup`);
-      expect(row(SYRUP(t)).extends).toBe(`/nature/idea/material/food/${t}-sap`);
+      expect(row(SYRUP(t)).extends).toBe(`/trade/forestry/idea/material/food/${t}-sap`);
     });
 
     it(`⭐⭐ ${t} syrup is tagged \`syrup\` — and ⛔ NOT \`sugar\``, () => {

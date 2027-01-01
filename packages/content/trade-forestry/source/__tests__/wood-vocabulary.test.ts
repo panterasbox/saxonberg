@@ -130,7 +130,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     expect(cleave.get('ash')!).toBeGreaterThanOrEqual(CLEAN_CLEAVE);
   });
 
-  it('the eight species are distinct trees in this pack', () => {
+  it('the eight species are distinct trees, all in nature', () => {
     const paths = new Set<string>();
     for (const wood of TEN) {
       const doc = readWood(rowFile(`/nature/idea/material/wood/${wood}`)) as {
@@ -139,7 +139,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       const p = doc.data.biologicalSource.speciesPath;
       expect(paths.has(p), `${wood} shares a species`).toBe(false);
       paths.add(p);
-      expect(fileFor(p)!.pack).toBe('trade-forestry');
+      expect(fileFor(p)!.pack).toBe('nature');
     }
   });
 

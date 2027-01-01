@@ -337,7 +337,8 @@ describe('the bite', () => {
 
   it('⭐ two reels inside a tick snap the line: the rod stays, the fish is gone, the wait ends', async () => {
     const angler = makeStuff(() => new Angler());
-    const reg = registry({ reachRef: 'kestrel:confluence', species: [species({ fightRating: 1 })], water: WATER, contamination: null });
+    // A full fighter whatever its seeded length, which scales the rating by 0.6 and up.
+    const reg = registry({ reachRef: 'kestrel:confluence', species: [species({ fightRating: 2 })], water: WATER, contamination: null });
     const e = engagement(angler, reg, makeStuff(() => new Bait()));
     for (let i = 0; i < 12 && !e.isFighting(); i++) await minute(e);
     const first = await e.reel();

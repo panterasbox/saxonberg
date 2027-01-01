@@ -48,7 +48,7 @@ function row(address: string): Record<string, unknown> {
 function baseRow(address: string): Record<string, unknown> {
   const raw = YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
   const parent = raw.extends;
-  if (typeof parent !== 'string' || !parent.startsWith('/stuff/')) return raw;
+  if (typeof parent !== 'string' || !parent.startsWith('/nature/')) return raw;
   const up = baseRow(parent);
   return {
     ...raw,

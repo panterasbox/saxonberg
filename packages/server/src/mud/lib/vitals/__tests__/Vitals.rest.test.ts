@@ -64,7 +64,7 @@ describe('the rest read — what you wear (sleep D9, S11)', () => {
   });
 
   it('the shipped breastplate is rigid, and rests worst', async () => {
-    const plate = shipped('armor/breastplate');
+    const plate = shipped('/goods/arms/thing/armor/breastplate');
     const g = garment(plate.mass);
     await g.setConstructionForm(plate.form);
     const r = wearing(g).restRead();

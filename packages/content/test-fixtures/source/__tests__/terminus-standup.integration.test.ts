@@ -126,7 +126,7 @@ describe("Terminus content standup (real seeds)", () => {
     const seeds = loadUnder("/world/terminus").filter(
       (d) => !stubbed.has(d.path as string),
     );
-    const kinds = loadUnder("/stuff/place");
+    const kinds = loadUnder("/platform/place");
     installStore([{ path: PH, class: PH, data: {} }, CITY_GATE, ...kinds, ...seeds, ...STUBS]);
     await AppSettings.warm();
   });

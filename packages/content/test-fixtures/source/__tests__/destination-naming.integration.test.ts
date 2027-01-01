@@ -108,7 +108,7 @@ describe("destination naming + crossroads (real seeds)", () => {
       { path: PH, class: PH, data: {} },
       CITY_GATE,
       { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
-      ...loadUnder("/stuff/place"),
+      ...loadUnder("/platform/place"),
       ...loadUnder("/system/tpa/thing/kind"),
       ...loadUnder("/system/energy/idea/kind"),
       ...loadUnder("/world/terminus"),

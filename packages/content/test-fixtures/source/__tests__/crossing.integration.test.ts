@@ -39,7 +39,7 @@ import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tes
 const PH = TemplateApplier.templatePath;
 // The rows this stand-up reads live across the packs (content-packs
 // wave 3): the locality rows in the locality packs, the species in
-// species, the rest in the platform / generic-objects packs.
+// nature, the rest in the platform and the goods.
 
 /** Read one real row (from whichever pack ships it) → a template Doc. */
 function seed(path: string): Doc {
@@ -57,7 +57,7 @@ function seed(path: string): Doc {
   if (typeof parsed.extends === "string") {
     const parentRaw = YAML.parse(readFileSync(rowFile(parsed.extends), "utf-8")) as Record<string, unknown>;
     // (A thing kind only: the person kind's costume names rows this store lacks.)
-    const kind = parentRaw.abstract === true && parsed.extends.startsWith("/stuff/thing/");
+    const kind = parentRaw.abstract === true && /^\/(?:platform|goods\/\w+)\/thing\//.test(parsed.extends);
     if (typeof parsed.class === "string" && !kind) return { path, class: parsed.class, data: own };
     const parent = seed(parsed.extends);
     const data = kind ? { ...parent.data, ...own } : own;
