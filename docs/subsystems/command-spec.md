@@ -25,9 +25,9 @@ A command lives in five places:
 
 | Artifact | Where | Sets |
 |---|---|---|
-| **YAML view** | `content/platform/cmd/<category>/<verb>.yaml` in the **`platform` content pack** (`packages/content/platform/`) | verbs, args, options, scope, validators |
+| **YAML view** | `documents/cmd/<category>/<verb>.command-view.yaml` in the **`platform` content pack** (`packages/content/platform/`) | verbs, args, options, scope, validators |
 | **Controller** | `mud/platform/idea/cmd/<category>/<Name>Controller.ts` | execution body |
-| **Controller template** | `content/platform/idea/cmd/<category>/<Name>Controller.yaml` in the platform pack | template doc for `StuffApi.clone` |
+| **Controller template** | `content/idea/cmd/<category>/<Name>Controller.yaml` in the platform pack | template doc for `StuffApi.clone` |
 | **Discovery** | `static commandContributions` on a class or mixin | which givers see this verb on their recency stack |
 | **Validators (optional)** | `mud/lib/command/validators/<name>.ts` | per-field validators referenced by path |
 
@@ -53,14 +53,13 @@ The schema for the YAML lives at `mud/lib/command/command.schema.json`
 ### Views are content — the `command-view` document kind
 
 Since content-packs wave 2 the engine verbs' views are **content**: the
-former `mud/cmd/` tree is the platform pack's `content/platform/cmd/` (195 views,
+former `mud/cmd/` tree is the platform pack's `documents/cmd/` (195 views,
 24 categories), installed as `documents` rows of `kind: 'command-view'`
-at the view key's document path (`perception/look.yaml` →
-`/platform/cmd/perception/look`; a content tree's own views by ONE rule — a
-locality's `world/<…>/cmd/<verb>.yaml` → `/world/<…>/cmd/<verb>`, an
-industry's `trade/<industry>/cmd/<verb>.yaml` → `/trade/<industry>/cmd/<verb>`
-(reserved; none ship yet): a key whose first segment is not `cmd` and
-that carries a `cmd` segment is a content-tree key at `/<key>`). `CommandApi.preloadAll` serves the **store
+at their own addresses: `documents/cmd/perception/look.command-view.yaml`
+is `/platform/cmd/perception/look`, and a trade's or a place's view is at
+its pack's ground the same way (`/trade/<industry>/cmd/<category>/<verb>`,
+`/world/<…>/cmd/<verb>`). The view key `commandContributions` uses is that
+address with no leading slash and a `.yaml` ending. `CommandApi.preloadAll` serves the **store
 first**, then the on-disk command trees for whatever the store did not
 and **nothing else**: once a store has been served, a view the store
 lacks is a miss, not a file (content-packs wave 3 deleted the disk
@@ -73,14 +72,14 @@ changed. A CMS edit of a view's help goes live through
 `controller:` or its validator set is **wizard code trust**
 ([document-store.md](./document-store.md)). **Offline** — no store was
 ever preloaded (a unit test, a stripped boot) — a view is read from the
-packs' own files (`PackApi.contentRoots()`, cached until `clearCache`),
+packs' own files (`PackApi.shippedDocuments('command-view')`, cached until `clearCache`),
 so a bare `CommandApi.getCommand` still works; a checkout with no
 resolvable packs reads nothing.
 
 ## Domain-local commands — verbs that live with their content
 
 Most verbs are **general engine/capability verbs** and live in the
-platform pack's `content/platform/cmd/<category>/` tree above. But a verb can be **bespoke to one
+platform pack's `documents/cmd/<category>/` tree above. But a verb can be **bespoke to one
 locality's object** — a real command with no reuse anywhere else, whose
 only home is a single piece of authored content. Filing such a verb in a
 global engine category is dishonest: it isn't a capability the engine
@@ -93,9 +92,9 @@ tree): the spec goes in a `cmd/` segment, the controller in a sibling
 
 | Artifact | Global engine verb | Domain-local verb |
 |---|---|---|
-| **YAML view** | the platform pack's `content/platform/cmd/<category>/<verb>.yaml` | the locality's pack: `content/world/<sphere>/<locality>/cmd/<verb>.yaml` (`world-seed` for the eternal localities today) |
+| **YAML view** | the platform pack's `documents/cmd/<category>/<verb>.command-view.yaml` | the locality's pack: `documents/<…>/cmd/<verb>.command-view.yaml`, at `/world/<sphere>/<locality>/cmd/<verb>` |
 | **Controller** | `mud/platform/idea/cmd/<category>/<Name>Controller.ts` | `mud/world/<sphere>/<locality>/idea/cmd/<Name>Controller.ts` |
-| **Controller template** | the platform pack's `content/platform/idea/cmd/<category>/<Name>Controller.yaml` | the locality's pack: `content/world/<sphere>/<locality>/idea/cmd/<Name>Controller.yaml` |
+| **Controller template** | the platform pack's `content/idea/cmd/<category>/<Name>Controller.yaml` | the locality's pack: `content/<…>/idea/cmd/<Name>Controller.yaml`, at `/world/<sphere>/<locality>/idea/cmd/<Name>Controller` |
 | **`controller:` field** | absolute `/platform/idea/cmd/<category>/<Name>Controller` | relative `../command/<Name>Controller` (sibling of the spec) |
 | **`commandContributions`** | `<category>/<verb>.yaml` | `world/<sphere>/<locality>/cmd/<verb>.yaml` |
 
@@ -105,7 +104,7 @@ with `/` **is** the `/`-rooted template path; otherwise it resolves
 **relative to the spec file's own directory**. So a domain-local spec in
 `.../cmd/` names its controller `../command/<Name>Controller`, resolving
 to `/world/<sphere>/<locality>/idea/cmd/<Name>Controller` — which both
-names the pack's template row (`content/<that path>.yaml`) and is the
+names the pack's template row and is the
 `class:` that row declares (guarded by the `controller-seeds.integrity`
 test, which resolves specs against the pack content).
 
@@ -158,8 +157,8 @@ instrument can confer (`pour`, `stir`, `heat`, `repair`, `salvage`,
 a trade's own steps ship in the trade's capability pack — hospitality's
 `muddle`/`strain`/`garnish`/`mix`/`serve`, cooking's
 `cook`/`plate`, smithing's `forge`/`hammer`/`quench`/`sharpen` — as
-`content/<root>/cmd/<category>/<verb>.yaml` + `src/idea/cmd/<category>/`
-controllers + `content/<root>/idea/cmd/<category>/<Name>Controller.yaml`
+`documents/cmd/<category>/<verb>.command-view.yaml` + `source/idea/cmd/<category>/`
+controllers + `content/idea/cmd/<category>/<Name>Controller.yaml`
 seeds (arcana's shape), named from that pack's own classes by the
 `<root-sans-slash>/cmd/<category>/<verb>.yaml` key
 (`trade/smithing/cmd/crafting/hammer.yaml`). ⭐ Because a pack's classes
@@ -279,7 +278,7 @@ is not a player-specific concern. An app's verbs are declared by its class,
 and a kernel class may name a platform view, so the shape is `BankApp`'s: a
 kernel app class (`PowerApp`, `self: ['platform/cmd/energy/power.yaml']`)
 and the pack's two rows — an App row on that class (`appName`) and a store
-listing (`content/apps/<key>.yaml`). The pack names the kernel class; the
+listing (`documents/apps/<key>.app-listing.yaml`). The pack names the kernel class; the
 kernel names no pack. No new substrate kind: an app class, a row and a
 listing are the Exchange's shipped shapes.
 
@@ -1534,7 +1533,7 @@ pack cannot edit, so `trade-haulage` shipped `ShipmentDeskMixin`,
 composed it, matched it from MQL — and had to hunt for the desk with a
 hand-rolled `resolveOne` in its controller, because the declaration it
 wanted would not load. The namespace is federated now: `PackApi`
-registers every `_mixinName` under a discovered pack's `src/`, and the
+registers every `_mixinName` under a discovered pack's `source/`, and the
 pack's own `static _mixinRefusal` carries the phrase (it cannot edit
 `MixinRefusals` either). `pnpm lint:mixin-names` holds the one flat
 namespace collision-free.
@@ -2247,7 +2246,7 @@ needs richer-than-string structure.
 A controller is a templated `Idea` (Stuff). One file per controller
 under `mud/platform/idea/cmd/<category>/<Name>Controller.ts`, with a matching
 template row in the platform pack
-(`content/platform/idea/cmd/<category>/<Name>Controller.yaml`) that produces a
+(`content/idea/cmd/<category>/<Name>Controller.yaml`) that produces a
 Template doc at `/platform/idea/cmd/<category>/<Name>Controller` in the
 `content` collection. The YAML view's `controller:` field is that **template
 name**, including the category prefix — the dispatcher does
@@ -2548,7 +2547,7 @@ is one act, in the gate's header.
 ## Controller template row
 
 For every controller class, drop a one-liner template in the platform
-pack at `content/platform/idea/cmd/<category>/<Name>Controller.yaml` with the
+pack at `content/idea/cmd/<category>/<Name>Controller.yaml` with the
 correct class path. `PackApi.install` writes the Template doc into
 `content` at boot; `StuffApi.clone` picks it up on dispatch.
 

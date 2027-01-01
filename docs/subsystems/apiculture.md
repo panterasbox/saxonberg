@@ -56,7 +56,7 @@ The mechanism is [taps.md](./taps.md).
 
 ## The two hosts, and why there are exactly two
 
-`ColonyMixin` (`src/lib/Colony.ts`) carries the population. It is composed
+`ColonyMixin` (`source/lib/Colony.ts`) carries the population. It is composed
 by:
 
 | host | what it is | what it has | what it has NOT |

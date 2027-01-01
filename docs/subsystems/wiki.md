@@ -55,7 +55,7 @@ none of which survive on an external host.
 | Page state + mutations | `obj/WikiRegistry.ts` (`extends Idea`) |
 | Render pipeline | `obj/WikiRenderer.ts` (`extends Idea`) |
 | Verb | `cmd/system/wiki.yaml` + one controller per subcommand, `platform/idea/cmd/system/Wiki<Sub>Controller.ts`, over `WikiControllerBase.ts` (bare `wiki <page>` → `WikiReadController`; controllers-are-io D9) |
-| Starter articles | the `wiki-starter` content pack (`packages/content/wiki-starter/content/wiki/<ns>/<slug>.md`) — the installer's `wiki` kind |
+| Starter articles | the `wiki-starter` content pack (`packages/content/wiki-starter/documents/<ns>/<slug>.wiki.yaml`) — the installer's `wiki` kind |
 | Client card | `client/components/WikiCard.tsx`, fed by `publication.wiki` |
 
 **No `*Api` was added**, by constraint. `obj/<Name>Registry.ts` is the
@@ -127,12 +127,12 @@ a map of template path → the reference `wiki <ref>` opens its article by
 (the bare slug in `main`, `<namespace>:<slug>` elsewhere), warmed when the
 registry is stood and kept current by every write that can move a page's
 subject, slug or liveness (create · move · delete · undelete · purge ·
-frontmatter). `WikiApi.pageAbout(path)` reads it **synchronously** — the
+the page's fields). `WikiApi.pageAbout(path)` reads it **synchronously** — the
 creature card's species chip asks it from a projection, which cannot
 await. A cold index answers `null` and warms.
 
 ⭐ **The species pages** (species N19, `species`,
-`content/wiki/main/`): one per people of the kit (slug = the common name:
+`elsewhere/wiki/documents/main/`): one per people of the kit (slug = the common name:
 `troll`, `human`, `constructed-person`, …), one each for the lambret and
 the ringtail, and one per rung of the tree with a folk name (slug = the
 clade's own name, lowercased — a clade has no common name: `mammalia`,
@@ -309,7 +309,7 @@ showed through the cover, clickable, until the religion build.
 
 ### The MAXIMUM rule
 
-Four things can assign a level: the page's frontmatter default, an
+Four things can assign a level: the page's own `spoilerLevel`, an
 inline tag, a component's declared floor, and a derived field's
 `spoiler`. **The effective level is the MAXIMUM of all of them** — never
 the nearest, never the innermost.
@@ -1169,9 +1169,11 @@ documents `` `[[Oak]]` ``, so this is not hypothetical: it put a
 
 ## The installer as a writer — the `wiki` content kind
 
-A pack ships pages as `content/wiki/<namespace>/<slug>.md` — YAML
-frontmatter (`title`, `subject`, `tags`, `related`, `spoilerLevel`)
-over a **markdown** body, the article dialect. The installer never
+A pack ships pages as `<slug>.wiki.yaml` — its fields (`title`,
+`subject`, `tags`, `related`, `spoilerLevel`) and the article's
+**markdown** in `body: |`. The file sits at
+`elsewhere/wiki/documents/<namespace>/`, or `documents/<namespace>/` in
+`wiki-starter`, whose own ground is `/wiki`. The installer never
 writes rows: it **submits** through `createPage` / `editPage` **as the
 pack** (`asInstaller: <packId>` — the gate on exactly those two methods
 admits `PackLogic` beside the `wiki` controllers; the revision author is

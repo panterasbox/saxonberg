@@ -560,18 +560,18 @@ Law and player-facing text:
 - `packages/server/src/mud/lib/banking/Terms.ts` l.119–128 *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
 - `packages/server/src/mud/platform/idea/api/ContractLogic.ts:1149` *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
 - `packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts:57` — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
-- ⚠ `packages/content/terminus/content/world/terminus/city/counting-houses/banking-hall.yaml:48` the rate board, *"A GAME-YEAR (A REAL MONTH)"* — W2 ✅ (the parenthesis dropped).
+- ⚠ `/world/terminus/city/counting-houses/banking-hall` the rate board, *"A GAME-YEAR (A REAL MONTH)"* — W2 ✅ (the parenthesis dropped).
 - `packages/content/compact-law/documents/law/interpretation-act.law.yaml:102`, `estate-act.yaml:5` — real (estate clocks in real days).
 
 Content comments:
 - `packages/content/trade-farming/content/thing/plant/peace-lily.yaml` l.3–7, l.39 — W3 ✅ (reworded, corrected to its 0.35 L pot).
 - `packages/content/trade-forestry/content/thing/plant/oak-standard.yaml:8`, `ash-standard.yaml:8` — W3 ✅ (reworded).
 - `packages/content/trade-forestry/content/thing/plant/hazel-stool.yaml:9` — W3 ✅ (reworded).
-- `packages/content/rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml:19` — W3 ✅ (reworded).
-- `packages/content/rejection/content/world/terminus/hills/rejection/place/fuel-yard.yaml:58` — W3 ✅ (reworded).
+- `/world/terminus/hills/rejection/thing/fuel-yard-panel` — W3 ✅ (reworded).
+- `/world/terminus/hills/rejection/place/fuel-yard` — W3 ✅ (reworded).
 - `packages/content/trade-distilling/documents/maturation-profiles/whiskey-aging.maturation-profile.yaml:13` — W3 ✅ (reworded).
 - `packages/content/generic-objects/elsewhere/stuff/content/thing/gear/hollis-pal.yaml:27` — W3 ✅ (reworded).
-- `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3 ✅ (reworded).
+- `/world/terminus/city/counting-houses/bank-counter` — W3 ✅ (reworded).
 - `packages/content/transport/documents/archetypes/passenger-conveyance.archetype.yaml:6` *"five real minutes"* — W3 ✅ (reworded).
 - Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — **game hours; no change.** *"Real"* there means *realistic*, not
   wall-clock: the envelope build (S8, `277dc0584d`) moved 22 houses off `[0, 24]` onto a trade's hours of the game

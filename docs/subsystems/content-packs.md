@@ -1,10 +1,10 @@
 # Content packs
 
 The **content-pack** substrate: game content lives in standalone,
-git-versioned packages — `content/` (YAML, the installer's jurisdiction)
-and, at the **capability rung**, `src/` (the TypeScript classes that
-content names) — and a single **installer** reconciles the content into
-MongoDB at boot and on demand while the kernel's class-path resolver
+git-versioned packages — `content/` (rows) and `documents/` (documents),
+the installer's jurisdiction, and, at the **capability rung**, `source/`
+(the TypeScript classes that content names) — and a single **installer**
+reconciles the first two into MongoDB at boot and on demand while the kernel's class-path resolver
 serves the code. The pack files are the **source of truth**; the database is a
 *derived install* of them. It replaced `SeederManager` outright (wave
 3) — it gives content real version control (git, on the files) and a
@@ -58,10 +58,10 @@ executive.
 > Framework 13: Content / Capability / Full; the content-packs slate's
 > *data pack · capability pack · mod*). A **data pack** ships content and
 > assumes the kernel already provides the classes its rows name. A
-> **capability pack** ships those classes too, under `src/`, imported by
+> **capability pack** ships those classes too, under `source/`, imported by
 > the kernel's class-path resolver exactly as the kernel's own — and
 > **most packs will be capability packs**: the rung is a fact about a
-> `src/` directory, not a pack's identity. What neither may do is add an
+> `source/` directory, not a pack's identity. What neither may do is add an
 > Api or reach past the kernel's author surface; that is the *mod* rung,
 > a kernel MR. The `requires-kernel` check enforces the line — a pack's
 > classes must resolve, and it records *where* (§ The capability rung).
@@ -69,39 +69,108 @@ executive.
 ## The shape of a pack
 
 A pack is a monorepo package (`packages/content/<pack>/`, its own repo
-once the monorepo is broken up) named `@saxonberg/content-<id>`:
+once the monorepo is broken up) named `@saxonberg/content-<id>`. Its
+files sit in three folders, one for each tree the game has:
 
 ```
-packages/content/base-library/
-├── package.json          # workspace member; `dependencies` name the packs it depends on
-├── pack.yaml             # the manifest the installer reads
-├── src/                  # CAPABILITY packs only: the classes its rows name, <root>/<branch>/…
-└── content/              # content root; MIRRORS the template-path namespace
-    └── lib/
-        ├── material/spirit/gin.yaml   →  template path /trade/distilling/idea/material/spirit/gin
-        └── biome/…
+packages/content/trade-hospitality/        root: /trade/hospitality
+├── package.json                           # `dependencies` name the packs it depends on
+├── pack.yaml                              # the manifest
+├── content/thing/back-bar.yaml            # a row        /trade/hospitality/thing/back-bar
+├── documents/cmd/crafting/mix.command-view.yaml
+│                                          # a document   /trade/hospitality/cmd/crafting/mix
+└── source/thing/IceBin.ts                 # code         /trade/hospitality/thing/IceBin
 ```
 
-The `content/` root mirrors the template-path namespace: a file's path
-relative to `content/`, minus `.yaml`, prefixed with `/`, **is** its
-template path (`content/trade/distilling/idea/material/spirit/gin.yaml` →
-`/trade/distilling/idea/material/spirit/gin`; `content/world/newbie-wilds/crossroads/hub.yaml`
-→ `/world/newbie-wilds/crossroads/hub`; `content/corpo/aevex/organization.yaml` →
-`/corpo/aevex/organization`; `content/home.yaml` → `/home`) — the rule the retired
-`SeederManager` used. So the path is a pure namespace identifier,
-decoupled from where the file physically sits, and moving a tree between
-packs is a `git mv` (newbie-wilds out of `seeds/` was exactly that: 21
-files, bytes and paths unchanged; wave 3's 439-file move of the engine's
-own rows into the platform pack was the same act at scale).
+- **`content/`** holds template rows, **`documents/`** holds documents,
+  and **`source/`** holds TypeScript (a *capability pack* is one that has
+  it).
+- ⭐ **The folder is the address.** A file's place inside its tree is its
+  address on the pack's own ground, the manifest's `root:`. An author
+  arranges the folders as they like: no folder's name means anything more
+  than the path it makes.
+- ⭐ **The name says the kind.** A document is `<name>.<kind>.yaml`, and
+  the kind is the last part before `.yaml`, never part of the address:
+  `act.emote.topic.yaml` is the topic `act.emote`. The kind must be one a
+  pack declares (§ *Document kinds*), or `settings` or `wiki`, which the
+  installer files by rules of their own.
+- **The file holds the data.** Every document is YAML. A script is
+  `<name>.msh.yaml` with its text in `source: |`; a wiki page is
+  `<slug>.wiki.yaml`, its fields at the top and its markdown in
+  `body: |`. A script's errors count lines from the script, not from the
+  file.
+- **What lies at the ground itself** is filed beside the tree's folder:
+  `content.yaml` is the row at the root (`/trade/hospitality`), and
+  `documents.<kind>.yaml` is a document there.
+- **`quantity-tags.yaml`** beside the manifest holds the unit and scale
+  tag tables (base-library's). It has no address.
+- **Data a class reads beside itself** may sit in `source/` as YAML or
+  JSON (`SourceTreeApi.readYamlResource`). It has no address either. A
+  file there that states `class:` or `extends:` is a misplaced row, and is
+  refused.
+- `readme/`, `__tests__/`, `wire/` and loose files such as `README.md` lie
+  beside the trees, and the game does not read them.
 
-The same rule names every row in the install record — the **record
-key**: the content-root-relative path with a leading slash and no
-extension. For the template kind that *is* the template path; for a document kind
-`/<contentDir>/<name>` (`/emotes/grin`, `/msh/martini`,
-`/name-banks/common`, `/descriptor-banks/wand`); for a settings section `/settings/<section>`; for
-a subject `/subjects/<name>`; for a wiki page `/wiki/<ns>/<slug>`; for a
-command view its document path (`/platform/cmd/perception/look`). One uniform
-address for every kind (`pack diff <id> <path>`).
+#### `elsewhere/` — what a pack puts on other ground
+
+Some packs still ship rows and documents that are not on their own
+ground. Those go under `elsewhere/<first segment of the address>/`, with
+the same folders inside:
+
+```
+elsewhere/stuff/content/idea/material/wood/oak.yaml     /stuff/idea/material/wood/oak
+elsewhere/compact/documents/legislature.body.yaml       /compact/legislature
+elsewhere/home/content.yaml                             /home
+elsewhere/forum/documents.subject.yaml                  /forum
+```
+
+Code is never off its own ground, so there is no
+`elsewhere/<ground>/source/`. A file whose address is on the pack's own
+root does not belong there either, and is refused. The folder is a debt
+being paid down: `scripts/elsewhere-baseline.txt` has one line a pack, its
+number may only fall, and a pack with no line may not have the folder. (A
+test-only pack is not counted.)
+
+#### One place says the rule
+
+**`PackLayout`** (`mud/lib/pack/PackLayout.ts`) is the whole rule, in both
+directions: `read` turns a file into its tree, address and kind, and
+`fileOf` turns an address back into the file. The installer and the lint
+scripts both ask it. Scripts and tests reach the packs through
+`packages/server/scripts/pack-roots.ts` (`packFiles`, `shippedDocuments`,
+`templateRows`, and `rowFile` / `documentFile` / `sourceFile` for one file
+by address); the game asks `PackApi.shippedDocuments(kind)`. Nothing else
+joins a pack's folder names into a path. **`pnpm lint:pack-layout`** holds
+all of it at build time: every file reads, the `elsewhere/` counts, and
+nobody else spells the folders ([lint-family.md](../lint-family.md)).
+
+#### What is refused
+
+Nothing is guessed and nothing is skipped. A file in the wrong place
+**stops its own pack**, named in the install log and on the pack's record
+(`failed` at step `read`); every other pack installs and the world boots.
+The sentences say what to do:
+
+- `documents/recipes/martini.yaml does not say its kind. Name it martini.<kind>.yaml.`
+- `content/recipes/martini.recipe.yaml is a recipe document. Documents go in documents/.`
+- `content/notes.md is not a row. Only .yaml files go in content/.`
+- `'src/' is not one of content/, documents/, source/ or elsewhere/.`
+
+Refused the same way: a kind no pack declares, two files that make one
+record, a row whose `data:` is not a mapping, a setting with no `value:`,
+a document that states a `path:` other than where it is filed, and a
+manifest with no `root:`.
+
+#### Record keys
+
+The install record names every file by a **record key**. For a row it is
+the template path. For a document it is the address less the pack's root
+(`/recipes/cocktail/martini`, `/emotes/face/grin`); a document off the
+pack's ground, and a kind declared `in-tree:` (a command view:
+`/platform/cmd/perception/look`), keeps its whole address. A kind whose
+files also state their `path:` is keyed `/<dir>/<leaf>`. A settings file
+is `/settings/<name>`, a subject `/subjects/<name>`, a wiki page
+`/wiki/<ns>/<slug>`. `pack diff <id> <path>` takes the key.
 
 ### ⭐ A trade, and a pack of goods
 
@@ -124,7 +193,7 @@ documents at `/goods/<pack>/<kind>/…`, under one title claim. `cuisine` is the
 id: panterasbox-lounge      # the sourcePack stamp value; stable
 version: 0.2.0            # reserved release label — nothing reads/enforces it
 description: …
-root: /world/lounge      # the DOCUMENT root (optional; defaults to /<id>; must start with /)
+root: /world/lounge      # the pack's own ground (required; absolute)
 maintainers: /world/lounge/groups/lounge   # a group's path, { group: </path> } or { organization: </path> };
                           # default `<root>/groups/maintainers`
 requires:                 # what the rows need — see § The requires phase
@@ -150,20 +219,15 @@ classes is the line that orders its install and names its hosts. Any other key �
 `reason` / `dependsOn`). A manifest that parses is a manifest the
 installer understands in full.
 
-`root:` is where the pack's **document-kind** rows land — every
-`documents` row a pack ships has `path = root + recordKey` and `owner =
-root` (`/expression/emotes/face/grin`, owned by `/expression`). It is the
-pack's branch in the document tree; the template kind ignores it
-(template paths are their own namespace). `panterasbox-lounge` declares
-`root: /world/lounge` so its scripts land under the lounge's branch.
-⭐ So a **template** row may ship from any pack at any path (the terminus
-pack ships the Terminus localities and governments at their
-`/platform/idea/…` paths, idea-rows D16 — a path is an identity, and the
-treasury is keyed by it), but a **document** cannot leave its pack's
-root: the `terminus-city` ship register's four filed entries live at
-`/platform/ships/terminus-city`, which the terminus pack (root
-`/world/terminus`) cannot reach, and a register's owner must prefix its
-book — so the register and its entries stay in the platform pack.
+**`root:` is the pack's own ground**, and it is required: every address
+in `content/`, `documents/` and `source/` starts there. A manifest
+without one stops its pack (*pack.yaml does not say its root.*).
+`expression` is rooted at `/expression`, so its emote is
+`/expression/emotes/face/grin`; `panterasbox-lounge` at `/world/lounge`,
+so its scripts land under the lounge's branch. A document's `owner` is its
+pack's root wherever it is filed. Ground that is not the pack's own is
+written out under `elsewhere/`, rows and documents alike, and needs a
+title claim that covers it like any other path.
 
 Still deliberately minimal about *rows*: the pack's kernel requirement
 is **derived**, not declared (*requires-kernel* is the install-time
@@ -189,8 +253,8 @@ deployment, and when the packs are their own repos that manifest is the
 only file that changes. Each name resolves to its on-disk root via Node
 module resolution from that manifest (`createRequire(<root>/package.json)
 .resolve('<pkg>/package.json')`), layout-robust across dev (`tsx`) and
-prod (also `tsx`). A pack with a `src/` dir is a **capability pack**:
-discovery registers its `src/` against every namespace root it holds
+prod (also `tsx`). A pack with a `source/` dir is a **capability pack**:
+discovery registers its `source/` against every namespace root it holds
 (the manifest `root` + each `requires.title` extent) in the class-source
 table (`ModuleApi.registerPackSource`) before anything imports —
 `PackApi.registerSources()` is that half alone, which `test-bootstrap`
@@ -277,28 +341,40 @@ writes by construction, not by a flag threaded through write sites.
 
 ### Content-kind dispatch
 
-Content is classified by subdir convention and dispatched to the right
-backend — the per-row stamp makes this work identically across backends,
-which a path-prefix notion of ownership could not:
+What a file is comes from its tree and its name (*§ The shape of a
+pack*), and each kind goes to its own backend. The per-row stamp makes
+this work identically across backends, which a path-prefix notion of
+ownership could not:
 
-| Subdir | Kind | Backend |
+| File | Kind | Backend |
 |---|---|---|
-| every `content/**/*.yaml` **outside the kind dirs below** | **domain** (the template kind) | reconciled into the `content` collection (stamped). Wave 3 widened the walk from the two enumerated roots (`obj/`, `domain/`) to *everything that is not another kind's directory*: a pack ships a row at the path its file mirrors, wherever in the tree that path lives — `content/corpo/aevex/organization.yaml` → `/corpo/aevex/organization`, `content/home.yaml` → `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE rows; the wiki *pages* beside them are `.md`, a different extension, read by the wiki kind). The non-template dirs are **enumerated by kind** (`nonTemplateDirs()`: `settings`, `subjects`, `quantity`, and every declared kind's `shipped.dir`), never guessed. `cmd/` is skipped at **any** depth — a command view has no `class:` and is the command-view document kind |
-| `content/quantity/quantity-tags.yaml` | **quantity** | loaded into the in-memory tag table via `QuantityApi.loadTagTables(path)` |
-| `content/<contentDir>/<name>.<ext>` — and **one folder down**, `content/<folder>/<contentDir>/<name>.<ext>` → `<root>/<folder>/<contentDir>/<name>` (D13, culture-language: one folder per culture, `content/ninefold-hold/languages/hold-tongue.yaml`; deeper, a kind-named folder is a template folder, and `lint:folders` arm K refuses a template row in a kind-named folder one level down) — per **declared kind** (`<root>/kinds/<kind>.yaml`, its `shipped` trait) — `emotes/*.yaml`, `recipes/*.yaml`, `name-banks/*.yaml`, `blueprints/*.yaml`, `aromas/**/*.yaml`, the metadata families (`dirt/`, `pump-mechanisms/`, `joints/`, `forms/`, `operations/`, `concepts/`, `formations/`, `placements/`, `shapes/`, `reasons/` (failure-model: a refusal's words — a pack names its own by `<root>/reasons/<code>` with no kernel change), `topics/`, and since load-on-use round two `cleansers/`, `fabrics/`, `maturation-profiles/`, `fraction-schedules/`, `dyestuffs/` — each file IS the data, no `class:`/`data:` wrapper; [document-store.md](./document-store.md)), `archetypes/*.yaml` (the venue archetype — libations D11: `{ label, industry, capabilities: [{ key, needs, default? }] }`, `needs` one of `tool`/`heatK`/`bulkSource`/`surface`/`seating`/`coldStorage`; validated by `Archetype.fromData`, warmed into `ArchetypeCatalogue`; an archetype then describes and materializes **itself** — `archetype.describe()` is the effective floor (the authored residue + the rows derived from the industry's recipes) and `archetype.materialize()` is the derived test venue (a `PersistentLocation` + each default binding). ⭐ **There is no `ArchetypeApi`**: the first cut shipped one whose every caller was a test, while the two production paths — this validator and the go-live re-warm — reached the value-object and the catalogue directly. A `checklist(venue)` reporting surface was deleted with it: D11 said *no runtime enforcement*, and nothing read it), `msh/*.msh`, `cmd/**/*.yaml` (+ every template tree's own `<tree>/**/cmd/*.yaml` — `world/…/cmd/`, `trade/…/cmd/`) | **document** (one strategy per declared kind) | reconciled into `documents` (stamped) at `root + key` — each kind's own declaration ([document-store.md](./document-store.md) § *Kinds are declared*); a `.yaml` file's object is `data`, an `.msh` file is `data: { source }`; the row's `keys` card is derived on the way in (`StoredDocument.cardOf`); ⭐ no kind carries a second name — an emote's verb, a recipe's or archetype's word, a blueprint's id is the path's LEAF, and the files carry no key line; per-kind read validation (what the retired seeders validated) |
-| `content/settings/<section>.yaml` | **settings** | merged into the `app_settings` singleton (**merge-missing**, below) |
-| `content/subjects/<name>.yaml` | **subject** | a `subject` document at the `path:` the file names (`name` → its title, `description`, `board` / `ordered` / `channel` → its surfaces), stamped — the floor build, D20; a vanished file closes its subject (**archive-never-reap**) |
-| `content/wiki/<ns>/<slug>.md` | **wiki** | submitted through `WikiRegistry` AS the pack (**CAS**, below) — never rows |
+| `content/**/*.yaml` | **domain** (the template kind) | reconciled into the `content` collection (stamped). Every row states `class:` or `extends:`. The namespace ZONE rows are rows like any other (`elsewhere/home/content.yaml` → `/home`, `elsewhere/wiki/content/main.yaml` → `/wiki/main`) |
+| `quantity-tags.yaml`, beside the manifest | **quantity** | loaded into the in-memory tag table via `QuantityApi.loadTagTables(path)` |
+| `documents/**/<name>.<kind>.yaml`, for every **declared kind** | **document** (one strategy per declared kind) | reconciled into `documents` (stamped) at the file's address. The file's object is `data`, with no `class:`/`data:` wrapper; the row's `keys` card is derived on the way in (`StoredDocument.cardOf`). ⭐ No kind carries a second name: an emote's verb, a recipe's or archetype's word, a blueprint's id is the address's LEAF, and the files carry no key line. Each file is checked against its kind's `fields:` and, for a catalogued kind, its catalogue's `parse` |
+| `documents/**/<section>.settings.yaml` | **settings** | merged into the `app_settings` singleton (**merge-missing**, below). The folder is the author's own; the record key is the file's name, which may not repeat within a pack |
+| `documents/**/<name>.subject.yaml` | **subject** | a `subject` document at its address, which the file's `path:` must agree with (`name` → its title, `description`, `board` / `ordered` / `channel` → its surfaces), stamped — the floor build, D20; a vanished file closes its subject (**archive-never-reap**) |
+| `documents/<ns>/<slug>.wiki.yaml` in a pack rooted at `/wiki`, `elsewhere/wiki/documents/<ns>/<slug>.wiki.yaml` in any other | **wiki** | submitted through `WikiRegistry` AS the pack (**CAS**, below) — never rows |
+
+An **archetype** document (`.archetype.yaml`, libations D11) is `{ label,
+industry, capabilities: [{ key, needs, default? }] }`, `needs` one of
+`tool`/`heatK`/`bulkSource`/`surface`/`seating`/`coldStorage`, validated by
+`Archetype.fromData` and warmed into `ArchetypeCatalogue`. It describes and
+materializes **itself**: `archetype.describe()` is the effective floor (the
+authored residue plus the rows derived from the industry's recipes) and
+`archetype.materialize()` is the derived test venue (a
+`PersistentLocation` and each default binding). ⭐ **There is no
+`ArchetypeApi`**: both production paths reach the value object and the
+catalogue directly.
 
 #### Document kinds — declared, not listed
 
-⛔ The closed `DocumentKinds` table is gone (naming overhaul, 2026-11). A
-kind is a **declaration** a pack ships at `<root>/kinds/<kind>.yaml` —
-free text composing traits (`shipped` names the pack subdir and extension,
-`dated`, `titled`, `filed`, `paper`, …) plus a `fields:` schema — and the
-installer reads the declarations, so a pack may add a kind with no kernel
-change. What each trait does, and the write funnel every kind goes
-through: [document-store.md](./document-store.md) § *Kinds are declared*.
+A kind is a **declaration** a pack ships as `<kind>.kind.yaml`, by
+convention under `documents/kinds/` — free text composing traits
+(`shipped`, `dated`, `titled`, `filed`, `paper`, …) plus a `fields:`
+schema. The installer reads every discoverable pack's declarations first
+and the other files after, so a pack may add a kind with no kernel change.
+What each trait does, and the write funnel every kind goes through:
+[document-store.md](./document-store.md) § *Kinds are declared*.
 `wiki` is still not a document (a page has a revision log and a CAS edit
 path); `settings` and `subject` are contribution kinds with their own
 targets.
@@ -326,22 +402,17 @@ carry the label `document:<kind>` so `pack diff` output names it. The
 preimage is `{ data }` only — `path`/`owner`/`kind`/`sourcePack` are
 bookkeeping.
 
-> **The template trees are `content/<root>/<branch>/…`** — `platform/`
-> for the platform pack, `stuff/` for every other pack, `trade/<industry>/`
-> for an industry — because a pack ships content and
-> content is instanceable — nothing a pack installs may live under
-> `/lib/`, which is substrate-only. This is a **breaking format change**
-> the second segment is the Stuff branch the row's class descends from.
-> repoint every `class:` value. Shipped packs needed no data migration
-> because the installer **reconciles** (unlike `SeederManager`, which is
-> insert-only) — the old rows are stamped, their files vanished, so
-> the reconcile deletes them and inserts the new paths on the next
-> boot. `PackLogic.readContent` reads the subdir names.
+> **A row's address is `<ground>/<branch>/…`**: the second part is the
+> Stuff branch its class descends from. Nothing a pack installs may live
+> under `/lib/`, which is substrate-only. Moving a row to another address
+> needs no data migration, because the installer **reconciles**: the old
+> row is stamped and its file is gone, so the next boot deletes it and
+> inserts the new one.
 
 **Descriptor banks** were the last *side-collection* kind — a flat
 `Document` keyed on the item class in `descriptor_banks` — until paths W1
-made them the `descriptor-bank` document kind (the same
-`content/descriptor-banks/<class>.yaml` files, at
+made them the `descriptor-bank` document kind
+(`documents/descriptor-banks/<class>.descriptor-bank.yaml`, at
 `<root>/descriptor-banks/<class>`). Name banks were the first such kind
 and now ride the `name-bank` document kind. Since culture-language
 (2026-12-23) a bank belongs to a culture, not a species: the nine
@@ -375,18 +446,18 @@ runs *before* `BootstrapManager` clones the catalogues, so the rows are
 written as Documents through `PersistApi` and the resident catalogues
 are invalidated only on a live sync.
 
-**Command views** (D8) are the `command-view` document kind at the view
-key's document path — `content/platform/cmd/perception/look.yaml` →
-`/platform/cmd/perception/look`, and a **content tree's own** views — a
-locality's `content/world/<…>/cmd/<verb>.yaml` → `/world/<…>/cmd/<verb>`,
-an industry's `content/trade/<industry>/cmd/<verb>.yaml` →
-`/trade/<industry>/cmd/<verb>` — by **one rule** (wave 4a): a view key
-whose first segment is not `cmd` and that carries a `cmd` segment is a
-content-tree key at `/<key>`; `cmd/<rel>` is an engine key at
-`/platform/cmd/<rel>`. The installer walks every top-level `content/` dir that is
-not a kind dir for `cmd/` at any depth; no tree is special-cased (no
-`root` join: the dispatcher's key is the same string, so
-`CommandApi.reload(path)` finds it). Every view is
+**Command views** (D8) are the `command-view` document kind, and the
+dispatcher's key is the view's address:
+`documents/cmd/perception/look.command-view.yaml` in the platform pack is
+`/platform/cmd/perception/look`, a trade's
+`documents/cmd/<category>/<verb>.command-view.yaml` is
+`/trade/<industry>/cmd/<category>/<verb>`, and a place's own verb sits in a
+`cmd/` folder beside what affords it
+(`documents/city/university-avenue/cmd/blow.command-view.yaml` in
+test-fixtures). The spelling `commandContributions` uses is the same
+address with no leading slash and a `.yaml` ending
+(`platform/cmd/perception/look.yaml`), and `CommandApi.reload(path)` finds
+it. Every view is
 validated against the command schema at `read`. **There is no disk
 fallback** (wave 3): once `CommandApi.preloadAll` has served the views
 from a document store, the store is the *only* source and a miss is a
@@ -394,9 +465,8 @@ miss (`getCommand` returns null and says so). The wave-2 counted residue
 (*N command view(s) still served from disk*) is gone with the last seven
 domain-local views, which moved into `world-seed`. **Offline** — a unit
 test, a stripped boot, anything with no store ever preloaded — the views
-are read straight from the packs' own files (`PackApi.contentRoots()`,
-cached; `cmd/<key>` for an engine key, `<key>` for a content-tree key —
-the same rule: the same files the installer reads), so the kernel tests
+are read straight from the packs' own files
+(`PackApi.shippedDocuments('command-view')`, cached), so the kernel tests
 keep working with zero seeding. The module-level `servedFromStore` flag
 is what tells the two apart; `clearCache` resets it. A CMS save of a
 view that changes its `controller:` or its validator set is **wizard
@@ -700,7 +770,7 @@ pack was the moved class drops the dependency (`trade-painting` no
 longer needs `trade-quarrying`).
 
 
-A pack's `src/` has the kernel's taxonomy and nothing else: instanceable
+A pack's `source/` has the kernel's taxonomy and nothing else: instanceable
 classes under the four branches (`thing/`, `idea/`, `agent/`,
 `location/`), controllers at `idea/cmd/<category>/`, brains under
 `behavior/` (the Brain category's home inside a pack, mirroring the
@@ -762,7 +832,7 @@ construction. Two mechanisms close that, decided 2026-09-14:
 
 - ⭐⭐ **The mixin namespace is FEDERATED.** A pack's `requires:` may name
   the pack's own mixin. `PackApi` registers every `static _mixinName`
-  under a discovered pack's `src/` (at **discovery**, not install — the
+  under a discovered pack's `source/` (at **discovery**, not install — the
   offline command preload parses pack views with nothing installed), and
   the pack carries its refusal sentence as `static _mixinRefusal` beside
   the name, because `MixinRefusals` is a kernel const it cannot edit.
@@ -780,7 +850,7 @@ construction. Two mechanisms close that, decided 2026-09-14:
 > will talk to, and let whatever answers that shape answer.**
 
 The import boundary runs one way (`lint:imports`, and `classFileOf`
-resolves a pack root into that pack's `src/` and *never* falls back to
+resolves a pack root into that pack's `source/` and *never* falls back to
 the kernel), so a kernel controller cannot name a pack class. But a verb
 often needs to *reach* one: `analyze water` needs the water pack's
 conduit, `teleport` needs the tpa pack's terminal. The answer is a
@@ -810,8 +880,9 @@ The `tpa`-less kernel still teleports the people entitled to.
 thing". It works here because the *capability* is the kernel's (movement)
 and only an *implementation* is the pack's. When the capability itself
 belongs to the pack, the verb belongs to the pack too — that is the
-ordinary case, and `content/<root>/cmd/` is where it goes.
-`packages/content/<pkg>/src/<rel>.ts` backs `<root>/<rel>` for every
+ordinary case, and the pack's `documents/cmd/` is where it goes.
+
+`packages/content/<pkg>/source/<rel>.ts` backs `<root>/<rel>` for every
 namespace root the pack holds — source mirrors path, inside a pack as in
 the kernel — so `packages/content/arcana/source/thing/Wand.ts` IS
 `/system/arcana/thing/Wand`, and a pack controller's `FromModule` gate reads the
@@ -819,18 +890,18 @@ same string as its template path.
 
 **The loader.** `StuffApi.resolveClassFile(classPath)` is the one place
 a class path becomes a file: a path whose namespace root a capability
-pack registered resolves into that pack's `src/` (longest root first,
-`<srcRoot>/<rel>.ts`; a missing file is an error naming the pack —
+pack registered resolves into that pack's `source/` (longest root first,
+`source/<rel>.ts`; a missing file is an error naming the pack —
 **never a fallback to the kernel**); every other path resolves from the
 kernel tree as before. The clone pipeline, `loadClassByPath` and the
 brain resolver (`resolveExport`) import the file by absolute `file://`
 URL — the shape `HotReloadApi` already used — so Node's cache and the
 `?hmr=` override both hold, and `reload /system/arcana/thing/Wand` reloads the
 pack file. Prod and dev are both `tsx` from source; the server's
-`tsconfig.json` `include`s `../content/*/src/**/*` so tsx applies
+`tsconfig.json` `include`s `../content/*/source/**/*` so tsx applies
 `experimentalDecorators` to pack files (tsx honors a tsconfig only for
 files it includes), and `pnpm build` typechecks them. The call-security
-loader transform stamps `packages/content/<pkg>/src/**` like `mud/**`,
+loader transform stamps `packages/content/<pkg>/source/**` like `mud/**`,
 importing the registry by **package specifier**
 (`@saxonberg/server/mud/api/module`); `ModuleApi` normalizes a pack file's
 URL through the class-source table to `/<root>/<rel>` before the kernel
@@ -852,7 +923,7 @@ tsx, vitest and tsc all refuse a subpath the map does not list, so the
 boundary is enforced by the package, not by a script's opinion; widening
 it is a deliberate, reviewable edit to one file. `lint:imports`' **pack
 tier** checks what the map cannot see: a relative escape out of the
-pack's `src/`, a pack-to-pack import without the dependency line, any
+pack's `source/`, a pack-to-pack import without the dependency line, any
 other package or Node built-in.
 
 **The rung check** (`requires-kernel`, before any write). The installer
@@ -861,10 +932,10 @@ resolves every class a pack's rows name and records where it resolved
 pack's). Keyed on **resolution origin, not path prefix**:
 
 1. a class in the pack's own namespace that resolves nowhere, from a
-   pack with no `src/`, fails — *"claims data but ships code"* — while a
+   pack with no `source/`, fails — *"claims data but ships code"* — while a
    data pack whose rows name parked **kernel** classes under its own
    `/world/<x>` claim (`panterasbox-lounge`, `hearthworks`) passes;
-2. a class that resolves into another pack's `src/` requires that pack
+2. a class that resolves into another pack's `source/` requires that pack
    in the importer's derived `dependsOn`, else fails naming both;
 2b. ⭐ the same rule for **`extends:`** — `assertParentsResolve`: every
    parent row must be one this pack ships, or one shipped by a pack it
@@ -875,16 +946,16 @@ pack's). Keyed on **resolution origin, not path prefix**:
    in topological order, so a parent row is in the DB before its
    children's rows are written; a pack row may not extend an unshipped
    DB row.
-3. a pack with `src/` records `rung: 'capability'` (else `'data'`), and
-   after the install every `src/` class no row of any installed pack
+3. a pack with `source/` records `rung: 'capability'` (else `'data'`), and
+   after the install every `source/` class no row of any installed pack
    names is **reported** (console + a diagnostic) — dead code in a pack
    is a review finding, never a failure.
 
-**Code and the record.** The record stores `codeVersions` (`src/`-relative
+**Code and the record.** The record stores `codeVersions` (`source/`-relative
 file → sha256 at install). `pack status` prints `capability | data`,
 the derived `dependsOn`, and `code: current | stale — restart owed` by
 comparing disk to the record; `pack sync <id>` first hot-swaps every
-changed `src/` file (`HotReloadApi.reload`, the same machinery as
+changed `source/` file (`HotReloadApi.reload`, the same machinery as
 `reload`) — skipping a file `HotReloadApi.isCurrent` already reports
 loaded, so it never re-evaluates singly, against stale imports, a class
 the box's follower just reloaded with its importers — and then
@@ -908,17 +979,17 @@ that declares a capability names that capability's command view
 — the view's key is its document path, and the affordance belongs where
 the capability is declared.
 
-**Tests travel with the code.** A pack's `src/**/__tests__/` runs under
+**Tests travel with the code.** A pack's `source/**/__tests__/` runs under
 its own `vitest.config.ts` (`pnpm -r test` picks it up; `pnpm test:near`
 routes a changed pack file to the pack's suite), imports
 `@saxonberg/server/test-bootstrap`, and is held by `lint:test-bootstrap`;
 `lint:test-content` treats it as a content test beside its content. The
-lint family walks pack `src/` throughout (`scripts/pack-roots.ts` is the
+lint family walks pack `source/` throughout (`scripts/pack-roots.ts` is the
 scripts' shared table): `instanceable` (invariant 3 through the table,
 invariant 8 — every module under a branch, `behavior/` or `lib/`, and a
 `lib/` module that is only inherited substrate), `gates`,
 `imports`, `module-scope`, `field-meta`, `blessed-bands`, `arg-kinds`
-(every `cmd/` under a pack's content), `untitled` (`/system/arcana` is a title
+(every command view a pack ships), `untitled` (`/system/arcana` is a title
 root because arcana claims it — the roots derive from the claims).
 
 ## The two entry points
@@ -982,7 +1053,7 @@ serially and bulk-writing after, which is a change to the hook contract.
 `platform/idea/cmd/author/Pack<Sub>Controller.ts` — one controller per
 subcommand over `PackControllerBase` (controllers-are-io D9; bare `pack`
 is the framework's `missing-subcommand`) — + the platform pack's
-`content/platform/cmd/author/pack.yaml` (declarative `subcommands:` + `options:`;
+`documents/cmd/author/pack.command-view.yaml` (declarative `subcommands:` + `options:`;
 afforded on `AuthorMixin`'s operator surface, **authorized by
 `requiresPackInstaller`** — `AccessApi.canAtPath(giver, 'install',
 '/compact/executive/organization/prime-minister')`, title over the executive, never the wizard axis;
@@ -1046,9 +1117,9 @@ see below):
   left unstaffed, `status` says so. `PackApi.staff` adds the
   member to the maintainers **group**; an organization-maintained pack
   refuses (*appoint through the organization, not the pack*). `--export` writes are workspace-only by construction;
-  in a dist deployment the write fails loudly. A text kind exports its
-  text verbatim — an `.msh` its source, a `.md` its frontmatter + body —
-  not YAML.
+  in a dist deployment the write fails loudly. The file it writes is the
+  one `PackLayout.fileOf` names, in the shape a pack ships: a script's text
+  under `source:`, a wiki page's under `body:`.
 - `pack pin` / `pack unpin <packId> <path>` — direct pin management. A
   pin outside a conflict is a legitimate proactive claim; an unpin
   re-compares on the next reconcile and may immediately surface the
@@ -1340,8 +1411,8 @@ material-adjacent row still booted is base-library's root
 member of any of these families with no boot line**: a material or
 condition row under its own root's `idea/material/` · `idea/Condition/`
 (the roster selects by infix and class), or a document under
-`content/cleansers/`, `content/maturation-profiles/`,
-`content/fraction-schedules/`, `content/fabrics/` or `content/dyestuffs/`.
+`documents/cleansers/`, `documents/maturation-profiles/`,
+`documents/fraction-schedules/`, `documents/fabrics/` or `documents/dyestuffs/`.
 
 ## Pack zero — the platform-only boot
 
@@ -1403,42 +1474,42 @@ A default maintainers group is `<root>/groups/maintainers`.
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11, and since launch-world-fold 2026-12-11 the **reference world**: Terminus and every placeholder locality — eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds, world-seed — folded in at their old paths; root `/world/terminus`) | platform, trade-shopkeeping, and the union of the folded packs' dependencies | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back); plus every claim the folded packs made (`/world/terminus` → group `terminus`, the localities under it) | `testbed`, `testbed-annex`, and the folded packs' groups | the folded packs' entries (the testbed's Businesses stand up on use off `operatingLocations`) |
 | **base-library** | platform | `/base-library/groups/maintainers` (default) | — (rides `/obj`) | — | — |
 | **species** | platform | default | — (rides `/obj`) | — | — |
-| **arcana** (CAPABILITY — magic's substrate) | platform | default | `/system/arcana` → group `arcana` (PM-owned): `src/` ships Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion, PotionMaterial and the five casting controllers; rows: the 18 `magic-*` disciplines, the five controller templates, the five views, `settings/magic.yaml`, the six descriptor banks | `arcana` | — |
-| **arcane-library** (CAPABILITY — magic's catalog) | platform, arcana | default | — (rides `/stuff`): the 12 spells, the 13 items at `/stuff/thing/magic/` (wands, scrolls, books, a conduit, the bench, three potions, a ring, an amulet), the two loci `glowlight-mote`/`spark-locus` whose classes `src/` ships, the three draughts | — | — |
+| **arcana** (CAPABILITY — magic's substrate) | platform | default | `/system/arcana` → group `arcana` (PM-owned): `source/` ships Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion, PotionMaterial and the five casting controllers; rows: the 18 `magic-*` disciplines, the five controller templates, the five views, `magic.settings.yaml`, the six descriptor banks | `arcana` | — |
+| **arcane-library** (CAPABILITY — magic's catalog) | platform, arcana | default | — (rides `/stuff`): the 12 spells, the 13 items at `/stuff/thing/magic/` (wands, scrolls, books, a conduit, the bench, three potions, a ring, an amulet), the two loci `glowlight-mote`/`spark-locus` whose classes `source/` ships, the three draughts | — | — |
 | **generic-objects** | platform | default | twelve `/stuff/<branch>/<cluster>` branches (the magic items left for the arcane library): `items`, `arms`, `armor`, `clothes`, `gear`, `vessel`, `fixture`, `instrument`, `traps`, `surface`, `exits`, `room` (wave 4a: the hearthworks commons — cuts, roots, rations, hide, logs — moved into `/stuff/thing/items`; wave 4b: it ships **no recipes** — every recipe is a trade's) | — | — |
-| **trade-smithing** (CAPABILITY — libations) | platform, generic-objects, trade-cooking (the cook-pot recipe's output row) | default | `/trade/smithing` → group `smithing` (PM-owned); `src/idea/cmd/crafting/` ships `forge`/`hammer`/`quench`/`sharpen` (views under `content/trade/smithing/cmd/crafting/`); the anvil and whetstone rows author the verbs they confer | `smithing` | — |
-| **trade-cooking** (CAPABILITY) | platform, generic-objects, base-library, distribution, trade-farming | default | `/trade/cooking` → group `cooking` (PM-owned); `src/idea/cmd/crafting/` ships `cook`/`plate`; the `cook-pot` row (over `CookPot extends CraftVessel` — the pot is a member of the dish pool, which is what makes pot-as-last-resort a claim) and the `kitchen` bundle; the cuts; the recipes for what a kitchen does to matter before it is a dish (`render-tallow`, `render-lard`, `salt-cure`, `smoke-cure`, `press-olive-oil` …); the two fats (`tallow` 478 K · `olive-oil` 463 K) with their crock and bottle; the kitchen sieve and fruit press; the `sack` preset and the `syrup-bottle`. The dishes and the pantry's goods are `cuisine`'s | `cooking` | — |
-| **trade-medicine** (CAPABILITY — the medical trade: how a body is READ, and the instruments that treat it) | platform | default | `/trade/medicine` → group `medicine` (PM-owned); `src/idea/cmd/perception/` ships the `analyze patient`/`postmortem` controllers (the reading), `src/idea/cmd/medical/` the `splint`/`operate` controllers over `src/thing/` `Splint`/`SurgicalKit` (the Whetstone carried-affordance shape), `src/behavior/nurses.ts` (the physician who practices), and rows for an `antivenin` Material + vial the kernel's `dose` reads; ⭐ competence buys what you SEE and how CLEANLY you treat (careQuality), never the diagnosis; ships **no venue** — a clinic is rows in whatever locality wants one; ships no condition rows (`wound-sepsis` is the platform's; since load-on-use round two a pack MAY ship one — `ConditionCatalogue.warm()` selects by the `/idea/Condition/` infix and class) | `medicine` | — |
-| **trade-distilling** (CAPABILITY — libations) | platform, base-library, generic-objects, corpo-veshko, corpo-hollis, distribution | default | `/trade/distilling` → group `distilling` (PM-owned): `src/` ships `SpiritBottle` (a `Package` preset in code) and `Still` (the furnace-family station, capability `still` — the distill/compound/brandy/grappa recipes run it daily since fermentation W6); ten spirit materials tagged by category; the washes, infusions and cuts (the filled bottles are `cuisine`'s, and the producers' yards are rows of the place they stand in); the `warehouse` bundle; the `distilling` Discipline; the working still-house (tun, standpipe, wash vats, the still book) + the small still (the homebrew kit's) | `distilling` | the four rooms + the four Businesses (producer — the cash-and-carry's pair moved to `distribution`) |
+| **trade-smithing** (CAPABILITY — libations) | platform, generic-objects, trade-cooking (the cook-pot recipe's output row) | default | `/trade/smithing` → group `smithing` (PM-owned); `source/idea/cmd/crafting/` ships `forge`/`hammer`/`quench`/`sharpen` (views under `documents/cmd/crafting/`); the anvil and whetstone rows author the verbs they confer | `smithing` | — |
+| **trade-cooking** (CAPABILITY) | platform, generic-objects, base-library, distribution, trade-farming | default | `/trade/cooking` → group `cooking` (PM-owned); `source/idea/cmd/crafting/` ships `cook`/`plate`; the `cook-pot` row (over `CookPot extends CraftVessel` — the pot is a member of the dish pool, which is what makes pot-as-last-resort a claim) and the `kitchen` bundle; the cuts; the recipes for what a kitchen does to matter before it is a dish (`render-tallow`, `render-lard`, `salt-cure`, `smoke-cure`, `press-olive-oil` …); the two fats (`tallow` 478 K · `olive-oil` 463 K) with their crock and bottle; the kitchen sieve and fruit press; the `sack` preset and the `syrup-bottle`. The dishes and the pantry's goods are `cuisine`'s | `cooking` | — |
+| **trade-medicine** (CAPABILITY — the medical trade: how a body is READ, and the instruments that treat it) | platform | default | `/trade/medicine` → group `medicine` (PM-owned); `source/idea/cmd/perception/` ships the `analyze patient`/`postmortem` controllers (the reading), `source/idea/cmd/medical/` the `splint`/`operate` controllers over `source/thing/` `Splint`/`SurgicalKit` (the Whetstone carried-affordance shape), `source/behavior/nurses.ts` (the physician who practices), and rows for an `antivenin` Material + vial the kernel's `dose` reads; ⭐ competence buys what you SEE and how CLEANLY you treat (careQuality), never the diagnosis; ships **no venue** — a clinic is rows in whatever locality wants one; ships no condition rows (`wound-sepsis` is the platform's; since load-on-use round two a pack MAY ship one — `ConditionCatalogue.warm()` selects by the `/idea/Condition/` infix and class) | `medicine` | — |
+| **trade-distilling** (CAPABILITY — libations) | platform, base-library, generic-objects, corpo-veshko, corpo-hollis, distribution | default | `/trade/distilling` → group `distilling` (PM-owned): `source/` ships `SpiritBottle` (a `Package` preset in code) and `Still` (the furnace-family station, capability `still` — the distill/compound/brandy/grappa recipes run it daily since fermentation W6); ten spirit materials tagged by category; the washes, infusions and cuts (the filled bottles are `cuisine`'s, and the producers' yards are rows of the place they stand in); the `warehouse` bundle; the `distilling` Discipline; the working still-house (tun, standpipe, wash vats, the still book) + the small still (the homebrew kit's) | `distilling` | the four rooms + the four Businesses (producer — the cash-and-carry's pair moved to `distribution`) |
 | **distribution** (fermentation D10 — the decoupler) | platform, base-library | default | `/trade/distribution` → group `distribution` (PM-owned): the cash-and-carry (hall, racking, counter, Tam Ferrier, the independent Business) moved out of trade-distilling — a distributor is distribution infrastructure, so every producing trade and venue points HERE and the sibling trades share no edges; plus the **malt line** — malt the material is base-library's (the commons — a shared input whose owning trade does not exist yet), the sack row + its par on the counter the honestly-labeled imported-input faucet | `distribution` | the hall + the Business (producer) |
 | **trade-winemaking** · **trade-brewing** (DE-STUBBED — fermentation W4/W5/W8) | platform, base-library, distribution | default | `/trade/<x>` → group `<x>` (PM-owned): the WORKING venues over the kernel ferment — winemaking: the 285 K winery (press, vats, conditioning bottles, the cellar book), crush recipes + pomace, wine/must/vinegar/lees materials, the red/white/sparkling-conditioning/wine-culture profiles, the vermouth fortifications (bought spirit — the B2B); brewing: the 288 K brewhouse + the 279 K cold store (the lager line), mash recipes + spent grain, the ale/lager/cask-conditioning + culture profiles, the cask as a Vat-family conditioning vessel (real ale). Floor faucets RETIRED (the switchover): vessel faucets (`wine-bottle`, `keg`) supply empties and the `cellars` beats make every drop; the wines by the glass and the pint are `cuisine`'s, and brakk is its own culture's (`cultures`). | `<x>` | the floor(s) + outfit (producer) |
 | **trade-bottling** (libations) | platform, base-library, distribution | default | `/trade/bottling` → group `bottling` (PM-owned): the sodas' materials (`carbonated`; ⚠ `ice` moved to base-library's `/stuff/idea/material/bulk/ice` beside water — storage-and-ice), vessel presets (`can`, `mixer-bottle`, `ice-bag`), the recipes that carbonate the sodas (D11). The filled bottles and `soft-drink` are `cuisine`'s | `bottling` | the floor + outfit (producer) |
-| **trade-farming** (libations) | platform, base-library, distribution | default | `/trade/farming` → group `farming` (PM-owned). ⭐ **A trade is a PROCESS**: the growing apparatus the husbandry/smallholding substrate drives (the tract, `thing/{pot,bed}/`, the tools), the `crate`/`basket` presets over `/platform/thing/Crate`, and the crops nobody eats (flax, hemp, madder, woad, weld, kermes, clover, hay, the house plants). What is grown to be eaten is `cuisine`'s, seed to crate, and every crop's species is `species`'. ⚠ The reference world's farm hand runs the kernel's `consigns` brain, NOT the pack's own `farms` brain: `src/behavior/farms.ts` (`/trade/farming/behavior/farms`, the first pack brain — tends, picks, consigns) exists and is tested, but **no content row names it** (verified 2026-09 by the slate-compaction pass; the automation ladder is unwired, not unbuilt). | `farming` | the farm + outfit (producer) |
-| **trade-hospitality** (CAPABILITY — libations) | platform, base-library, generic-objects, the five stubs, cooking | default | `/trade/hospitality` → group `hospitality` (PM-owned): `src/` ships `IceBin` (a vacuum-insulated Flask of ice) and `Tap` (a `Placing` fixture that is a `tap` tool); the bar tools (muddler, bar-spoon, strainer, juicer), the stations (tap, ice-bin, water-tap, basin, glass-rack, well, house-tablet), the nine pool glasses over `CraftVessel` (coupe = cocktail-glass renamed) + the juice bottle, the four house-made juices; four presses (the drinks and their recipes are `cuisine`'s); the `bar` and `cellar` bundles; `archetypes/hospitality.yaml`; `src/idea/cmd/crafting/` ships the bar's own steps `muddle`/`strain`/`garnish`/`mix`/`serve` (the shaker/mixing-glass/muddler rows author the verbs they confer); `menu.test.ts` materializes a venue from the archetype and orders every line | `hospitality` | — |
-| **cuisine** (the first pack of GOODS, rows only, no `src/`; the food build, 2026-12-29) | platform, base-library, generic-objects, species, trade-baking, trade-bottling, trade-cooking, trade-distilling, trade-farming, trade-fishing, trade-hospitality, trade-milling, trade-sugar | default | `/goods/cuisine` → organization `/compact/executive/organization/trade`, content and documents both. **What is grown to be eaten or drunk**, seed to crate: `idea/material/{cereal,fruit,vegetable,pulse,oilseed,spice,kitchen-herb}`, `thing/{plant,seed,crop,produce,crate}`. **What is bought, ordered or served**: `thing/food` (loaves, cakes, pizza, ham), `thing/drink` (the filled bottles, the can of cola, coffee and tea), `thing/larder` (salt, syrup, rations). **The recipes** for all of it: `recipes/{baking,breakfast,butchery,grinding,hearth,larder,supper,cocktail,hot,poured}`. See [food.md](./food.md) | — | — |
+| **trade-farming** (libations) | platform, base-library, distribution | default | `/trade/farming` → group `farming` (PM-owned). ⭐ **A trade is a PROCESS**: the growing apparatus the husbandry/smallholding substrate drives (the tract, `thing/{pot,bed}/`, the tools), the `crate`/`basket` presets over `/platform/thing/Crate`, and the crops nobody eats (flax, hemp, madder, woad, weld, kermes, clover, hay, the house plants). What is grown to be eaten is `cuisine`'s, seed to crate, and every crop's species is `species`'. ⚠ The reference world's farm hand runs the kernel's `consigns` brain, NOT the pack's own `farms` brain: `source/behavior/farms.ts` (`/trade/farming/behavior/farms`, the first pack brain — tends, picks, consigns) exists and is tested, but **no content row names it** (verified 2026-09 by the slate-compaction pass; the automation ladder is unwired, not unbuilt). | `farming` | the farm + outfit (producer) |
+| **trade-hospitality** (CAPABILITY — libations) | platform, base-library, generic-objects, the five stubs, cooking | default | `/trade/hospitality` → group `hospitality` (PM-owned): `source/` ships `IceBin` (a vacuum-insulated Flask of ice) and `Tap` (a `Placing` fixture that is a `tap` tool); the bar tools (muddler, bar-spoon, strainer, juicer), the stations (tap, ice-bin, water-tap, basin, glass-rack, well, house-tablet), the nine pool glasses over `CraftVessel` (coupe = cocktail-glass renamed) + the juice bottle, the four house-made juices; four presses (the drinks and their recipes are `cuisine`'s); the `bar` and `cellar` bundles; `archetypes/hospitality.yaml`; `source/idea/cmd/crafting/` ships the bar's own steps `muddle`/`strain`/`garnish`/`mix`/`serve` (the shaker/mixing-glass/muddler rows author the verbs they confer); `menu.test.ts` materializes a venue from the archetype and orders every line | `hospitality` | — |
+| **cuisine** (the first pack of GOODS, rows only, no `source/`; the food build, 2026-12-29) | platform, base-library, generic-objects, species, trade-baking, trade-bottling, trade-cooking, trade-distilling, trade-farming, trade-fishing, trade-hospitality, trade-milling, trade-sugar | default | `/goods/cuisine` → organization `/compact/executive/organization/trade`, content and documents both. **What is grown to be eaten or drunk**, seed to crate: `idea/material/{cereal,fruit,vegetable,pulse,oilseed,spice,kitchen-herb}`, `thing/{plant,seed,crop,produce,crate}`. **What is bought, ordered or served**: `thing/food` (loaves, cakes, pizza, ham), `thing/drink` (the filled bottles, the can of cola, coffee and tea), `thing/larder` (salt, syrup, rations). **The recipes** for all of it: `recipes/{baking,breakfast,butchery,grinding,hearth,larder,supper,cocktail,hot,poured}`. See [food.md](./food.md) | — | — |
 | **expression** | platform | group `soul` | `/expression` → group `soul` (held by the Minister of Culture's office since culture-language) | — | — |
-| **cultures** (rows only, no `src/`; culture-language, 2026-12) | platform, base-library, cuisine, trade-brewing, trade-malting | default | `/culture` → organization `/compact/executive/organization/culture` (the Ministry of Culture): one folder per culture — `ninefold-hold/` (the culture, the hold tongue, tally script, its bank, two help concepts, and brakk, from the mash to the glass, with the Hold's place setting) and `terminus/` (the culture and its bank) — plus `/address/ninefold-hold` and `/address/terminus` (moved from test-fixtures) and two help concepts at `/culture/concepts/`; see [culture.md](./culture.md) | — | — |
+| **cultures** (rows only, no `source/`; culture-language, 2026-12) | platform, base-library, cuisine, trade-brewing, trade-malting | default | `/culture` → organization `/compact/executive/organization/culture` (the Ministry of Culture): one folder per culture — `ninefold-hold/` (the culture, the hold tongue, tally script, its bank, two help concepts, and brakk, from the mash to the glass, with the Hold's place setting) and `terminus/` (the culture and its bank) — plus `/address/ninefold-hold` and `/address/terminus` (moved from test-fixtures) and two help concepts at `/culture/concepts/`; see [culture.md](./culture.md) | — | — |
 | **morality-commons** (rows only; optional, and nothing may depend on it) | platform | default | `/morality` → organization `/compact/executive/organization/tropes` (one seat, `keeper`): the tropes by act, each with its endings, the manners, three asserted beats, and the wiki's page for each trope and for the kit. See [narrative.md](./narrative.md) | — | — |
 | **wiki-starter** | platform | default | — (rides `/wiki`) | — | — |
 | **corpo-{aevex,goodkin,vionne}** | platform | organization `/corpo/<key>/organization` | `/corpo/<key>` (the firm's folder: its organization + its marks at `/corpo/<key>/brands/<mark>`; holder = the committee group) | — | — |
 | **corpo-veshko** (libations: the one corpo that MAKES — in the TRADE pack) | platform | organization `/corpo/veshko/organization` | `/corpo/veshko` only — capital + the mark (Volk's Brand row at `/corpo/veshko/brands/volk`, the chart); Veshko's yard is `trade-distilling`'s `location/veshko-yard/` locality, owned via `parentOrganization` | — | — |
 | **corpo-hollis** (libations: PRIVATE-LABELS Veshko's liquid — in the TRADE pack) | platform | organization `/corpo/hollis/organization` | `/corpo/hollis` only — capital + the mark (Old Hollis, Hollis Cane at `/corpo/hollis/brands/…`; the chart); the bottling floor is `trade-distilling`'s flat `hollis-*` rows, owned via `parentOrganization` | — | — |
-| **eternal-city** (Market Street — a LIVE world pack, rows only, no `src/`; eternal-city build, 2026-12) | platform, tpa, energy, trade-shopkeeping, trade-haulage, corpo-goodkin, and the trade packs whose rows its imports extend | organization `/compact/executive/organization/prime-minister` (maintainers) | `/world/eternal-city` (title: the executive's — the Compact owns the ground, the Prime Minister's office appoints): ten places (three street rooms, the Greengrocer, the Grocer, the Wine and Spirits Merchant, Restaurant Supply, Goodkin's machine branch, the Trade Court, an Alley) + the TPA booth on the corner with its console, and the free-standing freight console on the dock; four self-service **trade-only** `Stock` counters over office-appointed Businesses (`/platform/idea/kind/office-appointed`; the `state-outfit` kind folded into it at the alpha-places merge); ⭐ **by venue** (alpha-places, at the !861 merge — the Saxonberg precedent): each shop, Goodkin's and the Trade Court is a folder `/world/eternal-city/<venue>/{place,thing,idea,agent}` holding its room, its counter, the import rows it sells (`thing/<family>/`, each extending its trade row) and its Business (`<venue>/idea/<venue>`; the carrier and the carter in `trade-court/`), while the streets, the alley, the booth, the grid and the shared kinds stay at the city level; Goodkin's `BankCounter` + branch; the intertie, feeder and Compact Utility; Market Street Carriers + the carter (the `hauls` gate leg); the shops' and the court's lights a property of each place (`lighting:`, alpha-places W10); the `market-street` Locality. **No `boot:` entry** — every row loads by reference (the lounge terminal's routes, a par line's supplier). See [fasttravel.md](./fasttravel.md), [retail.md](./retail.md), [logistics.md](./logistics.md) | — | the two street consoles (routes back to the lounge) |
-| **panterasbox-lounge** (the lounge, whole, since wave 4b; **stays a DATA pack** — its classes are parked kernel classes under `mud/world/lounge/`) | platform, corpo-goodkin, corpo-vionne, corpo-aevex, corpo-veshko, distribution | group `lounge` | `/stuff/idea/lounge`, `/world/lounge` → group `lounge`; ⭐ `/religion/jeruelism` → group `/religion/jeruelism/groups/committee`, and its `texts/` → organization `/religion/jeruelism` (one seat, `scribe`): Jeruelism, carried here until there is a realm for it: the Book of Jeruel (a document to each written chapter), a paper copy and ten wiki pages ([texts.md](./texts.md)). The venue rows under `/world/lounge/{location,thing,idea,agent}` + the FolderZone, the library root, the three `msh`, the landing setting. Libations: the `Bar` populates **no bottle** (the four `*-bottle` rows deleted) — it lists the hospitality `bar` bundle's fixtures + the house tablet (`principal: /world/lounge/idea/business`); the sports **booth**, which ships no screen row (the `Screen`/`Remote` classes were retired unrowed — see [display.md](./display.md)); `business.yaml` gains the `keeper` position (`purchases: true`) and 45 `parLines`; the head bartender runs `restocks`; Dave's dialogue appoints the keeper; the menu offers 26 lines; the TPA's agency for Dave's Bar (`content/system/tpa/agencies/…` — a `tpa-agency` document under the Authority's pen) | `lounge` | `/world/lounge/thing/terminal` (producer — the TPA network's eager root) |
-| **saxonberg** (the CAPITAL's locality, alpha-places) | platform, compact-law, tpa, arcana, energy, residence, corpo-goodkin, generic-objects, trade-shopkeeping, trade-hospitality, cuisine | group `saxonberg` | rides the platform's `/world/saxonberg` line (the Office of the Prime Minister); each premises is a title extent held by the office whose pen it is: the Square and its booth, the Buttonwood, the Post, Court Street (courthouse, watch-house, Archive, Central Bank), B Street (the Moderators' Guild and Pantera's Box Studios, moved here from `terminus` and the commons), the Mall, the Residence Gate, the Prime Minister's office, three lots; the TPA's agency for the Moderators' Guild (`content/system/tpa/agencies/…`, `to: { seat: member }` — a new member is handed a ticket to Saxonberg). Tests-only `src/` | `saxonberg` | — |
+| **eternal-city** (Market Street — a LIVE world pack, rows only, no `source/`; eternal-city build, 2026-12) | platform, tpa, energy, trade-shopkeeping, trade-haulage, corpo-goodkin, and the trade packs whose rows its imports extend | organization `/compact/executive/organization/prime-minister` (maintainers) | `/world/eternal-city` (title: the executive's — the Compact owns the ground, the Prime Minister's office appoints): ten places (three street rooms, the Greengrocer, the Grocer, the Wine and Spirits Merchant, Restaurant Supply, Goodkin's machine branch, the Trade Court, an Alley) + the TPA booth on the corner with its console, and the free-standing freight console on the dock; four self-service **trade-only** `Stock` counters over office-appointed Businesses (`/platform/idea/kind/office-appointed`; the `state-outfit` kind folded into it at the alpha-places merge); ⭐ **by venue** (alpha-places, at the !861 merge — the Saxonberg precedent): each shop, Goodkin's and the Trade Court is a folder `/world/eternal-city/<venue>/{place,thing,idea,agent}` holding its room, its counter, the import rows it sells (`thing/<family>/`, each extending its trade row) and its Business (`<venue>/idea/<venue>`; the carrier and the carter in `trade-court/`), while the streets, the alley, the booth, the grid and the shared kinds stay at the city level; Goodkin's `BankCounter` + branch; the intertie, feeder and Compact Utility; Market Street Carriers + the carter (the `hauls` gate leg); the shops' and the court's lights a property of each place (`lighting:`, alpha-places W10); the `market-street` Locality. **No `boot:` entry** — every row loads by reference (the lounge terminal's routes, a par line's supplier). See [fasttravel.md](./fasttravel.md), [retail.md](./retail.md), [logistics.md](./logistics.md) | — | the two street consoles (routes back to the lounge) |
+| **panterasbox-lounge** (the lounge, whole, since wave 4b; **stays a DATA pack** — its classes are parked kernel classes under `mud/world/lounge/`) | platform, corpo-goodkin, corpo-vionne, corpo-aevex, corpo-veshko, distribution | group `lounge` | `/stuff/idea/lounge`, `/world/lounge` → group `lounge`; ⭐ `/religion/jeruelism` → group `/religion/jeruelism/groups/committee`, and its `texts/` → organization `/religion/jeruelism` (one seat, `scribe`): Jeruelism, carried here until there is a realm for it: the Book of Jeruel (a document to each written chapter), a paper copy and ten wiki pages ([texts.md](./texts.md)). The venue rows under `/world/lounge/{location,thing,idea,agent}` + the FolderZone, the library root, the three `msh`, the landing setting. Libations: the `Bar` populates **no bottle** (the four `*-bottle` rows deleted) — it lists the hospitality `bar` bundle's fixtures + the house tablet (`principal: /world/lounge/idea/business`); the sports **booth**, which ships no screen row (the `Screen`/`Remote` classes were retired unrowed — see [display.md](./display.md)); `business.yaml` gains the `keeper` position (`purchases: true`) and 45 `parLines`; the head bartender runs `restocks`; Dave's dialogue appoints the keeper; the menu offers 26 lines; the TPA's agency for Dave's Bar (`elsewhere/system/documents/tpa/agencies/…` — a `tpa-agency` document under the Authority's pen) | `lounge` | `/world/lounge/thing/terminal` (producer — the TPA network's eager root) |
+| **saxonberg** (the CAPITAL's locality, alpha-places) | platform, compact-law, tpa, arcana, energy, residence, corpo-goodkin, generic-objects, trade-shopkeeping, trade-hospitality, cuisine | group `saxonberg` | rides the platform's `/world/saxonberg` line (the Office of the Prime Minister); each premises is a title extent held by the office whose pen it is: the Square and its booth, the Buttonwood, the Post, Court Street (courthouse, watch-house, Archive, Central Bank), B Street (the Moderators' Guild and Pantera's Box Studios, moved here from `terminus` and the commons), the Mall, the Residence Gate, the Prime Minister's office, three lots; the TPA's agency for the Moderators' Guild (`elsewhere/system/documents/tpa/agencies/…`, `to: { seat: member }` — a new member is handed a ticket to Saxonberg). Tests-only `source/` | `saxonberg` | — |
 | **residence** (CAPABILITY — title becomes a place, D18) | platform | default | `/system/residence`: the substrate classes the locality packs' residential rows name — PlatBook, PlatWarren, LotGateExit, HoldingWarren, the householder's kit — moved out of the kernel platform tree | — | — |
-| **trade-textiles** (CAPABILITY — the textile chain, textiles B2) | platform, base-library, generic-objects, trade-farming, terminus, distribution | default | `/trade/textiles` → group `textiles` (PM-owned): `src/` ships `RettingPit` + `BleachingGreen` (both `Vat` presets — retting is a real slow bacterial ferment, so `MaturingMixin` models it unchanged and PREPARATION SHIPS WITH ZERO VERBS), `ClothBolt` (⭐⭐ `canMergeWith` narrowed to grade + form + **dye application stack**, so two dye lots do not merge and a dyer's repeatability is visible in the inventory), `TextileStock`, the three tool classes and the three controllers. Rows: the `textiles` Discipline, `rotted-flax` + `bleached-linen`, the retting and bleaching maturation-profile documents, ⭐ **its own fabric documents** (`/trade/textiles/fabrics/sackcloth`, `…/fine-woven`) which the kernel never learned exist, line/tow/shive/yarn/bolt, the tool ladder (spindle → wheel at `rate: 3`; hand → broad loom), and the Wharfside mill that **consigns rather than retails** | `textiles` | the mill floor + the Business (producer) |
-| **trade-dyeing** (CAPABILITY — color, textiles B3) | platform, base-library, trade-farming, trade-textiles, terminus | default | `/trade/dyeing` → group `dyeing` (PM-owned): `src/` ships `lib/Dyestuff` (the value class) + `DyestuffCatalogue` (a `DocumentCatalogue` over the `dyestuff` kind, found by the derived `material` card — four documents in `content/dyestuffs/`; a chemical-industry pack ships its own with no edit here), `DyeVat` and `WoadVat` (⭐⭐ **a living thing** — fermentation-shaped, fed, killable), and the `mordant`/`dye` controllers. ⚠⚠ **Two chemistries, not one**: madder and weld are mordant dyes (2 × 4 = eight outcomes, one of which is the un-mordanted FAILURE at fastness 0.02) and woad is a vat dye taking no mordant, its refusal falling out of the shade table rather than a special case | `dyeing` | the dyehouse + its Business (producer) |
-| **trade-tailoring** (CAPABILITY — fit, textiles B4) | platform, base-library, generic-objects, trade-textiles, terminus | default | `/trade/tailoring` → group `tailoring` (PM-owned): `src/` ships `CutPieces` (Wearable *before* it is wearable, so the `cutTo` stamp survives cut-today-sew-tomorrow), `CuttingTool` (shears + the cutting table as two rows) and `SewingTool` (a needle-case; extends `MendingTool` so it mends too) — ⚠ the verbs are on the INSTRUMENT, not on the furniture they were wrongly declared on for a whole build — `MeasureBook` (⚠ an OBJECT, not a document — a ledger on the counter is the better fit for "it transfers with the shop"), the `sew`/`alter` controllers (⚠ `cut` is the platform's since storage-and-ice — `CuttingTool` is a `CutPlanner` that plans any cloth; see crafting.md § One `cut`) and the `measure figure` stanza controller, plus the `tailors` demonstrator brain. It receives the `leather-jerkin` recipe from `trade-smithing`, ⚠ still unmakeable — its hide has no producer and inventing a faucet is forbidden | `tailoring` | the shop + the Business (producer) |
-| **trade-tanning** (CAPABILITY — the carcass chain's hide leg) | platform, base-library, generic-objects | default | `/trade/tanning` → claims its own extent for the Ministry of Trade: `src/lib/Tanning.ts` is a pack-owned mixin (the hide's tannage clock, reconciled on read against whatever liquor it is standing in), `src/thing/` the `Hide` that composes it and the `Tanpit` that answers `tanLiquorFor`, and `src/idea/cmd/tanning/` the one controller. ⭐⭐ **One verb, and it is a JUDGMENT rather than a transform** — `tan <hide>` puts a skin in and `get` takes it out; the decision is *when to pull it*, and the pit says so in words rather than a number. It exists because the chain had a **sinkless source**: every butchered animal gave a hide, the hide's own prose said *"it wants to be in a tanpit within the week"*, and there was no tanpit. A second tannery needs zero pack code | `leatherwork` | — |
-| **trade-chandlery** (CAPABILITY — the carcass chain's fat leg) | platform, base-library, generic-objects | default | `/trade/chandlery` → claims its own extent for the Ministry of Trade: `src/thing/Candle.ts` (a `Lamp` that smells of what it is made of) and ⭐ **one controller for one verb** — `dip`, because filling the pot is the first STEP of the only act the pack has and the verb-collision ladder's first rung is *unify* (the `melt` alias that once said so is deleted by controllers-are-io's one view, one word; the view itself is the platform's since ceramics D14). ⭐⭐ The pack IS one empty field: `recipes/candle.yaml` authors **no** `outputMaterial`, so the engine's own *empty ⇒ take the matched input's material* rule dips a honey-smelling taper out of beeswax and a mutton-smelling one out of tallow from the same command. ⚠ **It mints no Discipline deliberately** — the dipping is trivial and what is hard is the *buying*, which is a market judgment; the skill in the chain is upstream (`butchery` got the suet, `apiculture` the wax, `cooking` rendered the tallow). ⚠ Not half of `trade-tanning`: the two noxious trades share a supplier and a LULU zone and nothing else, and their unity is PLACEMENT, never package membership | — | — |
-| **trade-rubber** (rows only — the first technology) | platform, base-library, generic-objects, trade-forestry, trade-tailoring | default | `/trade/rubber` → claims its own extent for the Ministry of Trade (the glass precedent: a placeless trade). No `src/` classes: the cure is DATA on the raw-rubber material (`Crosslinking`), the molds are kernel `Mold` rows, latex is a Hevea tap on forestry's `SapStandard`; rows: 23 things (the molds, the coagulating pan and latex cups, boots, gloves, apron, coat, elastic trousers, the dandelion), the `vulcanize` and `dandelion-latex` recipes. The works itself is `terminus` rows. See [rubber.md](./rubber.md) | — | — |
-| **tpa** (CAPABILITY — the teleport network's WORKS, TPA reform) | platform, arcana | default | `/system/tpa` → group `tpa` (PM-owned): `src/lib/` ships `FastTravelMixin` (the node — routes, board, timetable) and the pack's paths; `src/thing/` the `TpaTerminal` that composes it over arcana's `ManaPoweredMixin`, plus the `TravelCard`; `src/idea/cmd/tpa/` the `tpa` controllers (the board, `register`, `ticket`) and the card clerk's; `src/thing/` also the `TravelTicket` and the `TicketWindow`; rows: the two views (`tpa`, `procure card`) + controller templates, `settings/fasttravel.yaml`, the travel card, the travel ticket, and the **self-governing Teleport Authority** (`{kind: committee, parcel: /system/tpa}` — it names no realm, which is what lets it ship here), whose class is the pack's `src/idea/TeleportAuthority` (a `Business` composing the kernel's `SeatIssuerMixin` — it issues a seat's ticket on joining); `kinds/tpa-agency` (`in-tree: agencies`) — the Authority's agencies, one document per agent that a REALM pack ships into `/system/tpa/agencies/…` (the lounge's for Dave's Bar, Saxonberg's for the Moderators' Guild), read by `src/lib/AgencyGrant`. ⭐ The classes are the MECHANISM and are the pack's; a **terminal** is the realm's, so every gate keeps its `/world/**` row in the locality it stands in | `tpa` | — |
-| **water** (CAPABILITY — the watershed's WORKS, D1–D27) | platform | default | `/system/water` → group `water` (PM-owned): `src/` ships `Watercourse` + `WatercourseCatalogue` (topology authored, direction **derived**, compiled to a reachability set), `WaterRightRegistry` (prior appropriation recorded, riparian derived over the same records) and the three works — `Conduit` (the conveyance ladder, a sewer being the same object reversed), `ControlStructure`, `StorageNode`; ⭐ the catalogue finds the works by the **content rows naming them** (`WATERWORK_CLASSES`), not by walking the world and not by a mixin they compose — two composers in one pack do not earn an interface; rows: the two singletons, `settings/water.yaml`, and `fouled-water` in the commons. ⭐ The classes are the MECHANISM and are the pack's; a **river** is the realm's, so every reach ships at `/stuff/idea/Watercourse/<name>` in world-seed | `water` | — |
-| **trade-ice** (CAPABILITY — natural ice, storage-and-ice) | platform, base-library, generic-objects, water, trade-carpentry, trade-shopkeeping, transport | default | `/trade/ice` (holder: `/compact/executive/organization/trade`): `src/thing/` the tools `IceSaw` (affords the kernel `cut`), `Scraper`, `IceMarker` (hand marker, horse-drawn ice plow); `src/idea/cmd/ice/` `scrape`/`groove` (was `mark` until the tracts build) over a shared `src/lib/IceActController`, each handing the act to the water pack's `IceSheet` (the authority); `IceReading` (`measure`/`analyze ice` with a spud); three brains (`harvests`, `bosses`, `keeps-house`); rows: the tools, the `ice-harvesting` Discipline, a HelpConcept, and the icehouse KIND — `thing/stack` (a kernel `Stockpile`) and `thing/book` (a `StoreBook`). Mechanism only: a pool, a house and a company are a venue's rows | — | — |
-| **trade-ceramics** (CAPABILITY — brick, tile, firebrick, pottery; the ceramics build) | platform, base-library, generic-objects, trade-quarrying, trade-fuel | default | `/trade/ceramics` (holder: `/compact/executive/organization/trade`): `src/thing/TemperPit` (the kernel's `CompoundingMixin` over a `Thing`, tempering clay with the pit's water), `src/idea/reading/ClayReading` (`analyze clay`); rows: the three Disciplines (`brickmaking`, `pottery`, `masonry`), `clay-mineral`'s pack siblings `breeze` and `slip`, grog and its millstone recipe, the temper pit, `settings/ceramics.yaml`. ⭐ Fires nothing: firing is the kernel's one rule (`Material.kinetics`). The clay CLASS is `trade-quarrying`'s (`dig` mints it); the fired bodies, the glazes and `clay-mineral` are base-library commons (R4). See [ceramics.md](./ceramics.md) | — | — |
-| **trade-sericulture** (CAPABILITY — silk) | platform, base-library, generic-objects, trade-farming (the mulberry and kermes rows), trade-textiles, trade-shopkeeping (the `trade-fishing` dependency for a shared `reel` view's `Reelable` shape was a false unification, undone by controllers-are-io D19) | default | `/trade/sericulture` (holder: `/compact/executive/organization/trade`): `src/lib/Rearing.ts` (`RearingMixin` — the rearing as a tray's state), `src/thing/` `RearingTray`/`KeptRearingTray`/`EggLot`/`Cocoons`/`RawSilk`/`ReelingTool`, `src/idea/Strain.ts`, two brains (`tends`, `reels`); rows: the strains, egg lots, the stifling oven, the degumming profile, the `sericulture` Discipline. Ships **one verb**, `unwind` (the reel's act, afforded by `ReelingTool`; controllers-are-io D19); the rest is `put`/`get`/`spin`/`weave`/`heat`. The silk house is `hearts-delight` rows, the reeler `terminus`'s. See [sericulture.md](./sericulture.md) | — | — |
-| **trade-sugar** (CAPABILITY — sugar) | platform, base-library, generic-objects, trade-fuel, trade-milling (the edge-runner is a `GristMill`; `mill` pounds a piece), trade-quarrying (lime, clay) | default | `/trade/sugar` (holder: `/compact/executive/organization/trade`): `src/thing/` `SugarCopper` (`Copper` until thing-rows W3; dissolve · temper · skim → the liquor's purity, which grades it and decides whether it grains — matter-model-overlaps D12), `SugarLoaf` (one loaf, three grades; `clay`, `cut`), `Train` (an assembled fire over the kernel `Hearth`: sound kettles → heat share; the curing pot is a kernel `Vat` row since thing-rows W4), `Cane` (bagasse is a kernel `Fuel` row since thing-rows W5); `src/lib/Inverting.ts` (cut cane inverts on a clock — grade); `src/idea/reading/BoilReading` (the thread test); `src/idea/cmd/sugar/` `temper`/`skim`/`clay`; three brains (`refines`, `cuts`, `mills` — each does its own work with `executeCommand`); rows: the staged materials (raw liquor → syrup → strike → caramel, `elseBecomes` blackstrap), sugar and its sack, the copper, cone, hogshead, kettle, juice tub, recipes. Mechanism only: the Terminus Sugar House and the island estate are localities' rows | — | — |
+| **trade-textiles** (CAPABILITY — the textile chain, textiles B2) | platform, base-library, generic-objects, trade-farming, terminus, distribution | default | `/trade/textiles` → group `textiles` (PM-owned): `source/` ships `RettingPit` + `BleachingGreen` (both `Vat` presets — retting is a real slow bacterial ferment, so `MaturingMixin` models it unchanged and PREPARATION SHIPS WITH ZERO VERBS), `ClothBolt` (⭐⭐ `canMergeWith` narrowed to grade + form + **dye application stack**, so two dye lots do not merge and a dyer's repeatability is visible in the inventory), `TextileStock`, the three tool classes and the three controllers. Rows: the `textiles` Discipline, `rotted-flax` + `bleached-linen`, the retting and bleaching maturation-profile documents, ⭐ **its own fabric documents** (`/trade/textiles/fabrics/sackcloth`, `…/fine-woven`) which the kernel never learned exist, line/tow/shive/yarn/bolt, the tool ladder (spindle → wheel at `rate: 3`; hand → broad loom), and the Wharfside mill that **consigns rather than retails** | `textiles` | the mill floor + the Business (producer) |
+| **trade-dyeing** (CAPABILITY — color, textiles B3) | platform, base-library, trade-farming, trade-textiles, terminus | default | `/trade/dyeing` → group `dyeing` (PM-owned): `source/` ships `lib/Dyestuff` (the value class) + `DyestuffCatalogue` (a `DocumentCatalogue` over the `dyestuff` kind, found by the derived `material` card — four documents in `documents/dyestuffs/`; a chemical-industry pack ships its own with no edit here), `DyeVat` and `WoadVat` (⭐⭐ **a living thing** — fermentation-shaped, fed, killable), and the `mordant`/`dye` controllers. ⚠⚠ **Two chemistries, not one**: madder and weld are mordant dyes (2 × 4 = eight outcomes, one of which is the un-mordanted FAILURE at fastness 0.02) and woad is a vat dye taking no mordant, its refusal falling out of the shade table rather than a special case | `dyeing` | the dyehouse + its Business (producer) |
+| **trade-tailoring** (CAPABILITY — fit, textiles B4) | platform, base-library, generic-objects, trade-textiles, terminus | default | `/trade/tailoring` → group `tailoring` (PM-owned): `source/` ships `CutPieces` (Wearable *before* it is wearable, so the `cutTo` stamp survives cut-today-sew-tomorrow), `CuttingTool` (shears + the cutting table as two rows) and `SewingTool` (a needle-case; extends `MendingTool` so it mends too) — ⚠ the verbs are on the INSTRUMENT, not on the furniture they were wrongly declared on for a whole build — `MeasureBook` (⚠ an OBJECT, not a document — a ledger on the counter is the better fit for "it transfers with the shop"), the `sew`/`alter` controllers (⚠ `cut` is the platform's since storage-and-ice — `CuttingTool` is a `CutPlanner` that plans any cloth; see crafting.md § One `cut`) and the `measure figure` stanza controller, plus the `tailors` demonstrator brain. It receives the `leather-jerkin` recipe from `trade-smithing`, ⚠ still unmakeable — its hide has no producer and inventing a faucet is forbidden | `tailoring` | the shop + the Business (producer) |
+| **trade-tanning** (CAPABILITY — the carcass chain's hide leg) | platform, base-library, generic-objects | default | `/trade/tanning` → claims its own extent for the Ministry of Trade: `source/lib/Tanning.ts` is a pack-owned mixin (the hide's tannage clock, reconciled on read against whatever liquor it is standing in), `source/thing/` the `Hide` that composes it and the `Tanpit` that answers `tanLiquorFor`, and `source/idea/cmd/tanning/` the one controller. ⭐⭐ **One verb, and it is a JUDGMENT rather than a transform** — `tan <hide>` puts a skin in and `get` takes it out; the decision is *when to pull it*, and the pit says so in words rather than a number. It exists because the chain had a **sinkless source**: every butchered animal gave a hide, the hide's own prose said *"it wants to be in a tanpit within the week"*, and there was no tanpit. A second tannery needs zero pack code | `leatherwork` | — |
+| **trade-chandlery** (CAPABILITY — the carcass chain's fat leg) | platform, base-library, generic-objects | default | `/trade/chandlery` → claims its own extent for the Ministry of Trade: `source/thing/Candle.ts` (a `Lamp` that smells of what it is made of) and ⭐ **one controller for one verb** — `dip`, because filling the pot is the first STEP of the only act the pack has and the verb-collision ladder's first rung is *unify* (the `melt` alias that once said so is deleted by controllers-are-io's one view, one word; the view itself is the platform's since ceramics D14). ⭐⭐ The pack IS one empty field: `recipes/candle.yaml` authors **no** `outputMaterial`, so the engine's own *empty ⇒ take the matched input's material* rule dips a honey-smelling taper out of beeswax and a mutton-smelling one out of tallow from the same command. ⚠ **It mints no Discipline deliberately** — the dipping is trivial and what is hard is the *buying*, which is a market judgment; the skill in the chain is upstream (`butchery` got the suet, `apiculture` the wax, `cooking` rendered the tallow). ⚠ Not half of `trade-tanning`: the two noxious trades share a supplier and a LULU zone and nothing else, and their unity is PLACEMENT, never package membership | — | — |
+| **trade-rubber** (rows only — the first technology) | platform, base-library, generic-objects, trade-forestry, trade-tailoring | default | `/trade/rubber` → claims its own extent for the Ministry of Trade (the glass precedent: a placeless trade). No `source/` classes: the cure is DATA on the raw-rubber material (`Crosslinking`), the molds are kernel `Mold` rows, latex is a Hevea tap on forestry's `SapStandard`; rows: 23 things (the molds, the coagulating pan and latex cups, boots, gloves, apron, coat, elastic trousers, the dandelion), the `vulcanize` and `dandelion-latex` recipes. The works itself is `terminus` rows. See [rubber.md](./rubber.md) | — | — |
+| **tpa** (CAPABILITY — the teleport network's WORKS, TPA reform) | platform, arcana | default | `/system/tpa` → group `tpa` (PM-owned): `source/lib/` ships `FastTravelMixin` (the node — routes, board, timetable) and the pack's paths; `source/thing/` the `TpaTerminal` that composes it over arcana's `ManaPoweredMixin`, plus the `TravelCard`; `source/idea/cmd/tpa/` the `tpa` controllers (the board, `register`, `ticket`) and the card clerk's; `source/thing/` also the `TravelTicket` and the `TicketWindow`; rows: the two views (`tpa`, `procure card`) + controller templates, `settings/fasttravel.yaml`, the travel card, the travel ticket, and the **self-governing Teleport Authority** (`{kind: committee, parcel: /system/tpa}` — it names no realm, which is what lets it ship here), whose class is the pack's `source/idea/TeleportAuthority` (a `Business` composing the kernel's `SeatIssuerMixin` — it issues a seat's ticket on joining); `kinds/tpa-agency` (`in-tree: agencies`) — the Authority's agencies, one document per agent that a REALM pack ships into `/system/tpa/agencies/…` (the lounge's for Dave's Bar, Saxonberg's for the Moderators' Guild), read by `source/lib/AgencyGrant`. ⭐ The classes are the MECHANISM and are the pack's; a **terminal** is the realm's, so every gate keeps its `/world/**` row in the locality it stands in | `tpa` | — |
+| **water** (CAPABILITY — the watershed's WORKS, D1–D27) | platform | default | `/system/water` → group `water` (PM-owned): `source/` ships `Watercourse` + `WatercourseCatalogue` (topology authored, direction **derived**, compiled to a reachability set), `WaterRightRegistry` (prior appropriation recorded, riparian derived over the same records) and the three works — `Conduit` (the conveyance ladder, a sewer being the same object reversed), `ControlStructure`, `StorageNode`; ⭐ the catalogue finds the works by the **content rows naming them** (`WATERWORK_CLASSES`), not by walking the world and not by a mixin they compose — two composers in one pack do not earn an interface; rows: the two singletons, `settings/water.yaml`, and `fouled-water` in the commons. ⭐ The classes are the MECHANISM and are the pack's; a **river** is the realm's, so every reach ships at `/stuff/idea/Watercourse/<name>` in world-seed | `water` | — |
+| **trade-ice** (CAPABILITY — natural ice, storage-and-ice) | platform, base-library, generic-objects, water, trade-carpentry, trade-shopkeeping, transport | default | `/trade/ice` (holder: `/compact/executive/organization/trade`): `source/thing/` the tools `IceSaw` (affords the kernel `cut`), `Scraper`, `IceMarker` (hand marker, horse-drawn ice plow); `source/idea/cmd/ice/` `scrape`/`groove` (was `mark` until the tracts build) over a shared `source/lib/IceActController`, each handing the act to the water pack's `IceSheet` (the authority); `IceReading` (`measure`/`analyze ice` with a spud); three brains (`harvests`, `bosses`, `keeps-house`); rows: the tools, the `ice-harvesting` Discipline, a HelpConcept, and the icehouse KIND — `thing/stack` (a kernel `Stockpile`) and `thing/book` (a `StoreBook`). Mechanism only: a pool, a house and a company are a venue's rows | — | — |
+| **trade-ceramics** (CAPABILITY — brick, tile, firebrick, pottery; the ceramics build) | platform, base-library, generic-objects, trade-quarrying, trade-fuel | default | `/trade/ceramics` (holder: `/compact/executive/organization/trade`): `source/thing/TemperPit` (the kernel's `CompoundingMixin` over a `Thing`, tempering clay with the pit's water), `source/idea/reading/ClayReading` (`analyze clay`); rows: the three Disciplines (`brickmaking`, `pottery`, `masonry`), `clay-mineral`'s pack siblings `breeze` and `slip`, grog and its millstone recipe, the temper pit, `settings/ceramics.yaml`. ⭐ Fires nothing: firing is the kernel's one rule (`Material.kinetics`). The clay CLASS is `trade-quarrying`'s (`dig` mints it); the fired bodies, the glazes and `clay-mineral` are base-library commons (R4). See [ceramics.md](./ceramics.md) | — | — |
+| **trade-sericulture** (CAPABILITY — silk) | platform, base-library, generic-objects, trade-farming (the mulberry and kermes rows), trade-textiles, trade-shopkeeping (the `trade-fishing` dependency for a shared `reel` view's `Reelable` shape was a false unification, undone by controllers-are-io D19) | default | `/trade/sericulture` (holder: `/compact/executive/organization/trade`): `source/lib/Rearing.ts` (`RearingMixin` — the rearing as a tray's state), `source/thing/` `RearingTray`/`KeptRearingTray`/`EggLot`/`Cocoons`/`RawSilk`/`ReelingTool`, `source/idea/Strain.ts`, two brains (`tends`, `reels`); rows: the strains, egg lots, the stifling oven, the degumming profile, the `sericulture` Discipline. Ships **one verb**, `unwind` (the reel's act, afforded by `ReelingTool`; controllers-are-io D19); the rest is `put`/`get`/`spin`/`weave`/`heat`. The silk house is `hearts-delight` rows, the reeler `terminus`'s. See [sericulture.md](./sericulture.md) | — | — |
+| **trade-sugar** (CAPABILITY — sugar) | platform, base-library, generic-objects, trade-fuel, trade-milling (the edge-runner is a `GristMill`; `mill` pounds a piece), trade-quarrying (lime, clay) | default | `/trade/sugar` (holder: `/compact/executive/organization/trade`): `source/thing/` `SugarCopper` (`Copper` until thing-rows W3; dissolve · temper · skim → the liquor's purity, which grades it and decides whether it grains — matter-model-overlaps D12), `SugarLoaf` (one loaf, three grades; `clay`, `cut`), `Train` (an assembled fire over the kernel `Hearth`: sound kettles → heat share; the curing pot is a kernel `Vat` row since thing-rows W4), `Cane` (bagasse is a kernel `Fuel` row since thing-rows W5); `source/lib/Inverting.ts` (cut cane inverts on a clock — grade); `source/idea/reading/BoilReading` (the thread test); `source/idea/cmd/sugar/` `temper`/`skim`/`clay`; three brains (`refines`, `cuts`, `mills` — each does its own work with `executeCommand`); rows: the staged materials (raw liquor → syrup → strike → caramel, `elseBecomes` blackstrap), sugar and its sack, the copper, cone, hogshead, kettle, juice tub, recipes. Mechanism only: the Terminus Sugar House and the island estate are localities' rows | — | — |
 
 The table's rows cover a subset of the **seventy-three** packs (the food build, 2026-12-29, added `cuisine`; culture-language, 2026-12-23, added `cultures`; alpha-places, 2026-12-13, added `saxonberg`; eternal-city, 2026-12-12, added `eternal-city`; launch-world-fold, 2026-12-11, folded ten placeholder packs into `test-fixtures` — sixty-nine; before it, seventy-nine; cordage added `trade-cordage`, 2026-10-30)
 (`PackLogic.discover.test.ts` asserts the count — the one place it
@@ -1449,11 +1520,11 @@ belongs; assembly added `trade-carpentry` and `trade-coopering`, dairy
 `arcana` — the pack that ships the class ships the bank; libations added trade-distilling,
 trade-brewing, trade-winemaking, trade-bottling, trade-farming and made
 hospitality a capability pack; the TPA reform added **tpa**, the first pack
-to ship a `src/lib/`; textiles added trade-textiles, trade-dyeing and
+to ship a `source/lib/`; textiles added trade-textiles, trade-dyeing and
 trade-tailoring; the world-scan build gave **residence** the `maintains` brain in its own
-`src/behavior/` (and a `ResidenceCatalogue` the scan sweep retired — the
+`source/behavior/` (and a `ResidenceCatalogue` the scan sweep retired — the
 zone names its institution now); forestry added **trade-forestry** — a capability pack
-whose `src/lib/Stand.ts` is a pack-owned mixin composed by a pack-owned
+whose `source/lib/Stand.ts` is a pack-owned mixin composed by a pack-owned
 LOCATION class, `Wood`, that a venue's rows name with no code of their
 own — see [forestry.md](./forestry.md)); trades-and-labor added
 **trade-shopkeeping** — ⭐ the first pack carved out of the KERNEL rather
@@ -1470,7 +1541,7 @@ import a pack — so the pack ships the instanceable twin, and
 reasoned. See [retail.md](./retail.md) § The kernel/pack line); extraction
 added **trade-quarrying** — ⭐ the pack that ships **no verbs and no
 controllers at all**, because `dig` and `split` are the platform's and the
-GROUND answers them over the `Workable` protocol. Its `src/` is one
+GROUND answers them over the `Workable` protocol. Its `source/` is one
 pack-owned mixin (`lib/OpenWorking.ts`, `OpenWorkingMixin`; it was `lib/Working.ts` until controllers-are-io W3), two LOCATION classes (`OpenWorking`,
 `Turbary`) and one thing (`Block`; its `Lump` is the kernel's since thing-rows W3, and turf a kernel `Fuel` row since W5); three localities on
 three different geological columns — a quarry, a saltern and a peat moss —
@@ -1506,7 +1577,7 @@ recipe — so the bar's demand is met today while the ferment/still is the
 distillery build's. **The generic drain rule:** a row lives in the pack
 whose PROCESS makes it; `generic-objects` is the junk drawer, slimming
 (no brand, no demo bottle, no crop since libations). The corpo packs became **organizations** in wave 3: each ships
-`content/corpo/<key>.yaml` (its chart — since paths W5 `content/corpo/<key>/organization.yaml`, with its marks at `content/corpo/<key>/brands/` — authority the PM office, because
+`content/organization.yaml` (its chart, at `/corpo/<key>/organization`, with its marks in `content/brands/` — authority the PM office, because
 a chart whose authority is *the committee over `/corpo/<key>`* recurses
 once the organization holds that very title) beside its mark and
 brands, and the wave-2 board *groups* are the retired holders `grant`
@@ -1600,66 +1671,61 @@ a manifest declares which, so the script still says).
 
 ## Key files
 
-- `packages/content/platform/` — pack zero: `content/platform/<branch>/` (the
-  controllers, registries, catalogues, marshallers, vocabularies, the
-  Avatar seed), `content/compact/` (the executive, the press),
-  `content/platform/place/void.yaml`, the namespace roots (`home.yaml`,
-  `studio.yaml`, `wiki.yaml`, `content/wiki/*.yaml`), `content/settings/`,
-  `content/subjects/`, `content/blueprints/`, `content/platform/cmd/` (every
+- `mud/lib/pack/PackLayout.ts` — where a pack's file sits says which tree
+  it is in and what its address is, both ways (§ *The shape of a pack*).
+- `packages/server/scripts/pack-roots.ts` — the scripts' and tests' reader
+  of the packs: every file at its address, which packs ship `source/` and
+  which roots each backs. `check-pack-layout.ts` +
+  `elsewhere-baseline.txt` — `lint:pack-layout`.
+- `packages/content/platform/` — pack zero: `content/idea/` (the
+  controllers, registries, catalogues, marshallers, vocabularies),
+  `content/place/void.yaml`, `elsewhere/compact/` (the executive, the
+  press, the offices), the namespace roots (`elsewhere/home/content.yaml`,
+  `elsewhere/studio/content.yaml`, `elsewhere/wiki/content.yaml`),
+  `documents/settings/`, `documents/blueprints/`, `documents/cmd/` (every
   engine verb's view).
-- `packages/content/base-library/` — materials, biomes, quantity-units.
+- `packages/content/base-library/` — materials and biomes
+  (`elsewhere/stuff/content/idea/`) and the quantity tags.
 - `packages/content/species/` — the species/clade tree
-  (`content/stuff/idea/species/**`); its name banks left for the
-  `cultures` pack (culture-language — names follow culture).
+  (`elsewhere/stuff/content/idea/species/`). Names follow culture, so the
+  name banks are in `cultures`.
 - `packages/content/cultures/` — the canonical cultures, one folder per
   culture under `/culture` ([culture.md](./culture.md)).
-- `packages/content/arcana/` — the first capability pack: `src/thing/`
+- `packages/content/arcana/` — the first capability pack: `source/thing/`
   (Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion),
-  `src/idea/material/PotionMaterial.ts`, `src/idea/cmd/magic/` (the five
-  casting controllers), `content/system/arcana/idea/Discipline/` (the 18
-  `magic-*` rows), `content/system/arcana/cmd/magic/` (the views),
-  `content/settings/magic.yaml`, `content/descriptor-banks/`.
-- `packages/content/arcane-library/` — `src/thing/{GlowlightMote,SparkLocus}.ts`,
-  `content/stuff/idea/magic/Spell/**`, `content/stuff/thing/magic/**`
-  (every clonable magic item), `content/stuff/idea/material/potion/`.
-- `packages/server/scripts/pack-roots.ts` — the lint family's shared
-  reader of which packs ship `src/` and which roots each backs.
+  `source/idea/material/PotionMaterial.ts`, `source/idea/cmd/magic/` (the
+  casting controllers), `content/idea/Discipline/` (the 18 `magic-*`
+  rows), `documents/cmd/magic/` (the views),
+  `documents/settings/magic.settings.yaml`, `documents/descriptor-banks/`.
+- `packages/content/arcane-library/` —
+  `source/thing/{GlowlightMote,SparkLocus}.ts`, and under
+  `elsewhere/stuff/content/` the spells (`idea/magic/Spell/`), every
+  clonable magic item (`thing/magic/`) and the draughts
+  (`idea/material/potion/`).
 - `packages/content/generic-objects/` — the object clusters under
-  `content/stuff/<branch>/<cluster>/` and the loose objects; no recipes
-  (every recipe is a trade's since wave 4b).
-- `packages/content/trade-smithing/` — `root: /trade/smithing`:
-  `content/trade/smithing/thing/` (anvil, whetstone, workbench, the ingots — a template row sits at the path its FILE mirrors; only documents derive from `root`) +
-  `content/recipes/` (fire-poker, smiths-hammer, belt-knife, cook-pot,
-  leather-jerkin).
-- `packages/content/trade-cooking/` — `root: /trade/cooking`:
-  `content/recipes/` (toasted-ration, root-mash, fine-roast, hearty-stew).
-- `packages/content/trade-hospitality/` — `root: /trade/hospitality`:
-  `content/trade/hospitality/thing/` (shaker, mixing-glass,
-  cocktail-glass, back-bar, tip-jar — the templates a bar populates by
-  reference) + `content/recipes/` (daiquiri, martini).
-- `packages/content/expression/` — the emote roster (`content/emotes/`).
-- `packages/content/wiki-starter/` — `content/wiki/<ns>/<slug>.md`.
-- `packages/content/corpo-<key>/` × 5 — `content/corpo/<key>/organization.yaml`
-  (the organization), `content/corpo/<key>/brands/` (its marks) +
-  `content/stuff/idea/corpo/Corpo/<key>.yaml` (the corpo mark).
-- `packages/content/newbie-wilds/` — `content/world/newbie-wilds/**`.
+  `elsewhere/stuff/content/<branch>/<cluster>/` and the loose objects; no
+  recipes (every recipe is a trade's or a pack of goods').
+- `packages/content/trade-smithing/` — `content/thing/` (anvil, whetstone,
+  workbench, the ingots) and `documents/recipes/`.
+- `packages/content/cuisine/` — `documents/recipes/` (every dish and
+  drink) over `content/thing/`.
+- `packages/content/trade-hospitality/` — `content/thing/` (the bar's
+  stations, tools and glasses).
+- `packages/content/expression/` — the emote roster (`documents/emotes/`).
+- `packages/content/wiki-starter/` — `documents/<ns>/<slug>.wiki.yaml`
+  (its root is `/wiki`).
+- `packages/content/corpo-<key>/` × 5 — `content/organization.yaml`
+  (the organization), `content/brands/` (its marks) and
+  `elsewhere/stuff/content/idea/corpo/Corpo/<key>.yaml` (the corpo mark).
 - `packages/content/panterasbox-lounge/` — the lounge whole:
-  `content/world/lounge.yaml` (the FolderZone) +
-  `content/world/lounge/{location,thing,idea,agent}/` (the 22 venue
-  rows, sorted by branch), `content/stuff/idea/lounge.yaml`,
-  `content/msh/`, `content/settings/lounge.yaml` (`root: /world/lounge`);
-  source under `src/mud/world/lounge/{location,thing,idea}/` + the
-  locality-root `Lounge.ts` / `paths.ts`.
-- `packages/content/hearthworks/` — the venue pack:
-  `content/world/terminus/city/hearthworks.yaml` (the CartesianZone — a Room's coords
-  resolve against it, so the venue's zone row ships WITH the venue) +
-  `content/world/terminus/city/hearthworks/{location,thing,idea,agent}/` (12 rows
-  whose `props:` name the trade packs' and commons rows); source
-  `src/mud/world/terminus/city/hearthworks/SealedCellar.ts` (flat).
-- `packages/content/world-seed/` — the remaining locality rows under
-  `content/world/**` (eternal, terminus, moor, practicum, substation,
-  common), including the domain-local command views
-  (`content/world/<…>/cmd/`) and their controllers.
+  `content.yaml` (the FolderZone), `content/{place,thing,idea,agent}/`
+  (the venue's rows, sorted by branch), `documents/msh/`,
+  `documents/settings/lounge.settings.yaml`; its classes are kernel ones
+  under `packages/server/src/mud/world/lounge/`.
+- `packages/content/test-fixtures/` — the test world: the reference
+  localities under `/world/terminus` in `content/` and `documents/`, their
+  classes in `source/`, and the testbed and the practicum in
+  `elsewhere/world/`.
 - `mud/lib/employment/Offstage.ts` (`OffstageMixin`, the off-shift
   parking role) + `mud/platform/place/Offstage.ts` (the clonable every
   venue's `offstage` row names — both retired 2026-11-24,
@@ -1667,10 +1733,6 @@ a manifest declares which, so the script still says).
   `mud/lib/time/{ClockDrifting,Windable}.ts`);
   the commons classes `mud/platform/thing/{CraftVessel,GradedReceptacle,
   NeonSign,CocktailShaker,TipJar,Menu}.ts` — the wave-4b graduations.
-- `mud/lib/paths.ts` — `NON_TEMPLATE_DIRS` (the fixed dirs; the
-  declared kinds' `shipped` dirs join them at install), the one list the installer, `CommandLogic`'s
-  offline reader, `lint:untitled` and `lint:instanceable` share. (The
-  title roots are not a list — they derive from the claims.)
 - `mud/lib/document/DocumentKind.ts` — a declared kind (its traits and
   `fields:`), read from `<root>/kinds/<kind>.yaml` through
   `DocumentKindCatalogue`.
@@ -1682,7 +1744,7 @@ a manifest declares which, so the script still says).
   re-hydrate tail.
 - `mud/platform/idea/cmd/author/Pack{Status,Install,Sync,Provision,Diff,Resolve,Pin,Unpin}Controller.ts`
   over `PackControllerBase.ts` + the platform pack's
-  `content/platform/cmd/author/pack.yaml` — the `pack` verb suite;
+  `documents/cmd/author/pack.command-view.yaml` — the `pack` verb suite;
   `lib/command/validators/requiresPackInstaller.ts` — its gate (title
   over `/compact/executive/organization/prime-minister`).
 - `mud/platform/idea/registry/ParcelRegistry.ts` — `grant` (the three outcomes);
@@ -1690,7 +1752,7 @@ a manifest declares which, so the script still says).
   `ensureMember(path, key, role)`.
 - `backend/BootstrapManager.ts` — `run()` over `PackApi.bootManifest()`.
 - `mud/platform/idea/api/CommandLogic.ts` — the store-only rule (`servedFromStore`)
-  + the offline read over `PackApi.contentRoots()`.
+  + the offline read over `PackApi.shippedDocuments('command-view')`.
 - `mud/platform/idea/api/DiagnosticLogic.ts` — `packRecipients`, the maintainer
   routing.
 - `packages/server/scripts/check-untitled-paths.ts` — `lint:untitled`.
@@ -1725,13 +1787,13 @@ a manifest declares which, so the script still says).
   Registrar's office.
 - ⭐ **The trade premises rule**: a trade's VENUE rows — the floor, the
   outfit, the hand, the stock, the counter — live with the LOCALITY
-  (`terminus/content/world/terminus/<district>/<venue>/…`), and their
+  (`/world/terminus/<district>/<venue>/…`), and their
   `boot:` entries with them; the trade pack ships the mechanism (classes,
   goods, verbs) and never a room. Forty-seven venue rows and twenty-four
   boot entries moved into terminus; the trade packs no longer depend on
   it. A second venue for a trade is rows in another locality and zero
   pack code.
-- A pack's `src/lib/` base for a family of controllers carries any
+- A pack's `source/lib/` base for a family of controllers carries any
   shared read as a **protected** static — `lint:lib-statics` is a ratchet.
   ⚠ The two exemplars that stood here (terminus's `LettingController`, the
   University's `HallController`) are gone (controller-liquidity W13): who
@@ -1900,7 +1962,7 @@ bodies, three surface showings and four `surfaceWorkings` entries live in
 **`rejection`**, which still ships **no TypeScript at all.** A second well
 town is rows and a place.
 
-Its `src/` is six things and nothing else: two things (`Wellhead`,
+Its `source/` is six things and nothing else: two things (`Wellhead`,
 `Derrick`) plus `Bailer`, two Ideas (`DrillingOutfit`, `BoreRegistry`),
 two readings, five controllers over a shared base, and one `lib/` file
 holding the trade's own channel base. No Api, no logic singleton, no free
@@ -1954,10 +2016,10 @@ lines removed. See git log for the branch.
 ## A pack's file goes in its family's folder (row-folders, 2026-12)
 
 Packs merge into one path tree, so a pack that adds to a family puts its file in that family's folder — a recipe
-in `recipes/<family>/`, a reason in its subsystem's `reasons/<area>/`, a thing in `<root>/thing/<family>/` — and
-needs no code. `lint:folders` counts the **merged** folder (25 at most) and names the folder a row belongs in
-([templates.md § A folder is a family](templates.md)). Settings files are grouped by subsystem area in a pack's
-source; the record key stays the basename, which may not repeat within a pack.
+in `recipes/<family>/`, a reason in its subsystem's `reasons/<area>/`, a thing in `thing/<family>/`. The layout asks
+for none of this: it is a convention for people, and a document filed anywhere else still works. `lint:folders` counts the **merged** folder (25 at most) and names the folder a row belongs in
+([templates.md § A folder is a family](templates.md)). Settings files are grouped by subsystem area
+(`documents/settings/<area>/`); the record key stays the basename, which may not repeat within a pack.
 
 ## History — launch-world fold (2026-12-11)
 
@@ -1967,3 +2029,11 @@ folded into `test-fixtures` (W1); Terminus and its six dependents followed,
 the root became `/world/terminus` and eight documents were re-pathed with
 nested keys (W2); the narrowed live world booted with no crash and the
 break list was confirmed against it (W3). The pack count fell 79 → 69.
+
+## History — three folders in every pack (2026-12-31)
+
+Every pack's files moved into `content/`, `documents/`, `source/` and
+`elsewhere/` at unchanged addresses (`build/pack-folders`). Until then code
+was in `src/`, a folder's name decided a document's kind, and scripts and
+wiki pages were `.msh` and `.md` files; older entries above name those
+paths.

@@ -9,7 +9,7 @@ the boundary acts, handling, the taps, and what happens at the end.
 
 ## Where it is proved — the campus farm
 
-`packages/content/eternal-university/content/world/eternal/campus-farm.yaml`
+`/world/terminus/eternal/campus-farm`
 (D103) is **small, real, and working**: modeled on Davis and Cal Poly,
 which teach agriculture with an actual production unit on campus — small
 enough to walk, real enough to sell; students do the work; the unit is a

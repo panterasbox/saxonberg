@@ -33,12 +33,11 @@ only *engine* change was the spine's **multi-instance-host** generalization
 (D1). This doc is the source of truth for that model, the elastic building,
 provisioning, and the theme overlay.
 
-Homed in the **`eternal-university`** pack
-(`packages/content/eternal-university/`) — content under
-`content/world/terminus/eternal/duncan-hall/`, classes under
-`src/duncan-hall/`. That pack is the CAMPUS: University Avenue, the
-street the campus gate opens onto, is a Terminus street and ships in the
-`terminus` pack (`/world/terminus/city/university-avenue`).
+Homed in the **`test-fixtures`** pack at
+`/world/terminus/eternal/duncan-hall`: rows in
+`content/eternal/duncan-hall/`, classes in `source/eternal/duncan-hall/`.
+That is the CAMPUS: University Avenue, the street the campus gate opens
+onto, is a Terminus street (`/world/terminus/city/university-avenue`).
 
 ## D1 — the multi-instance persistence model
 
@@ -311,7 +310,7 @@ play, not a grounded first home. **Near-future**: derived from your char-gen
 major — Katie just *knows*, no move-in menu — with `remodel` staying the
 pick.)
 
-- **The core — `DormThemes` (`src/duncan-hall/idea/DormThemes.ts`)**, a
+- **The core — `DormThemes` (`source/eternal/duncan-hall/idea/DormThemes.ts`)**, a
   ⭐ **singleton `Idea`** since the 2026-09 statics sweep — declared with
   `SingletonMixin`, seeded at `/world/terminus/eternal/duncan-hall/idea/dorm-themes`
   and reached with `StuffApi.singleton`. It was a class of public statics,

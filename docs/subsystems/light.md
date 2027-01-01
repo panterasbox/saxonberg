@@ -150,7 +150,7 @@ table (lux):
 | `>= 60`, `< 200`   | bright       |
 | `>= 200`           | blinding     |
 
-These thresholds are authored in `mud/config/quantity-tags.yaml`
+These thresholds are authored in `packages/content/base-library/quantity-tags.yaml`
 under `lux/default` and load at boot via `QuantityApi.loadTagTables`.
 `light.intensity.tag()` and `bandAt(loc)` agree by construction —
 `bandFor` is a thin typed adapter that calls `Quantity.tag()` and
@@ -923,7 +923,7 @@ prop at **that** spot and every other place keeps the property.
 
 - [quantities.md](./quantities.md) — `Quantity<U>` substrate;
   the lux / lumen / Kelvin tag tables authored in
-  `mud/config/quantity-tags.yaml` and loaded via
+  `packages/content/base-library/quantity-tags.yaml` and loaded via
   `QuantityApi.loadTagTables`.
 - [perception.md](./perception.md) — viewer-aware-query pattern.
 - [spatial.md](./spatial.md) — Exit, Sealable, Vessel,

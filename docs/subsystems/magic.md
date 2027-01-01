@@ -116,8 +116,8 @@ verbs is no working.
 | The pair | `api/magic.ts` + `platform/idea/api/MagicLogic.ts` | the gated cast pipeline + all effect executors |
 | Cast activity | `lib/magic/CastActivity.ts` | `hands`+`voice`, interruptible, **everything at completion** |
 | Verbs | `cmd/magic/{cast,spells}.yaml` | the `magic` command category |
-| Loci | the arcane library's `src/thing/GlowlightMote.ts` / `SparkLocus.ts` | glowlight's held mote / spark's transient energized locus — named by the spell row's required `locus:`; the executor clones what it is told (capability packs, D3) |
-| Demonstrator | `world-seed/content/world/practicum*` | casting yard / conductive gallery / warded cell |
+| Loci | the arcane library's `source/thing/GlowlightMote.ts` / `SparkLocus.ts` | glowlight's held mote / spark's transient energized locus — named by the spell row's required `locus:`; the executor clones what it is told (capability packs, D3) |
+| Demonstrator | `/world/practicum` | casting yard / conductive gallery / warded cell |
 
 ### The grid is a lens, never an effect-builder
 
@@ -357,7 +357,7 @@ twice it, and the substance-contact seam scales the burn by the liters —
 
 ## The demonstrator — the Practicum
 
-`world-seed/content/world/practicum*`: a teleport-reachable `CartesianZone` (the
+`/world/practicum`: a teleport-reachable `CartesianZone` (the
 hearthworks precedent, no inbound exit) — the **casting yard** (a
 combustible straw dummy, a **tinder bundle**, and a stone basin), the
 **conductive gallery**

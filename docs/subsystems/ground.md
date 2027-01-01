@@ -458,7 +458,7 @@ kind) holds each body's withdrawal **per straw**, because a reservoir
 spans holdings and two bores into one are two straws in one glass.
 Capacity is never stored; recharge is **zero**.
 
-⭐ `GroundQueryMixin` (`src/lib/GroundQuery.ts`) is the place-based
+⭐ `GroundQueryMixin` (`source/lib/GroundQuery.ts`) is the place-based
 position trio — resolve the deposit, convert the cell, derive the seed —
 promoted here after being written three times privately.
 `GroundPointMixin` composes it and supplies the place from its container,

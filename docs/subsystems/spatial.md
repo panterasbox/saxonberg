@@ -51,7 +51,7 @@ substrate in `lib/spatial/`:
 | `ContainableMixin` | mixin | Lives-inside side: `environment`, `setContainer`. |
 | `ShapedMixin` | mixin | ⭐ A thing's SIZE, composed beside Containable on every host of it (`Thing`, `Creature`) — size is what fitting asks, but it is its own concept: `shape`/`dimensions` (authorable), `getShape`/`setShape` (the shape a `shape` document — `lib/spatial/Shape.ts`, `ContainmentApi.shapes()`; W10j), `getDimensions`/`setDimensions`/`hasAuthoredSize`, `getVolumeM3` (from `Tangible.getMatterVolumeM3` where the host is matter), `getPackedVolumeM3`, `foldPackingFactor` (`@hook`), `getFitBox`, the class `defaultShape`; `MixinApi.isShaped`. See [size.md](./size.md) (size and carrying W10g). |
 | `PlacingMixin` | mixin | **Placement**: the members this host offers (`placements`), the lazy `getPlaced` read, and the `canPlace` veto. Was `SurfacedMixin` until 2026-09-28. |
-| `Placement` | document value class | A **way of sitting**, as a `placement` document: `on` · `in` · `from`. Any pack ships one under `content/placements/`; a host cites it by path. |
+| `Placement` | document value class | A **way of sitting**, as a `placement` document: `on` · `in` · `from`. Any pack ships one under `documents/placements/`; a host cites it by path. |
 | `MobileMixin` | mixin | A thing that moves: `traverse` (async — the bare crossing through a way) and `teleport` (the jump to a place). Neither says who is acting; a body's own act is `LocomotionApi.go`. |
 | `SealableMixin` | mixin | Binary `open` state (predicate `isOpen()`). Used by `Door` and `Window`; reusable for chests, trapdoors, envelopes. Generic, stays in `lib/spatial/`. |
 | `ContainmentApi` | static API | The single public surface for moving Stuff between containers. |
@@ -456,7 +456,7 @@ the throw, with a control class that must register cleanly.
 `lib/spatial/Placement.ts`, a value class over the `placement` document
 kind (a document since the path-identity build, 2026-11 — it was a
 singleton Idea warmed at boot by `PlacementCatalogue`, which is deleted).
-Any pack ships one at `content/placements/<name>.yaml`, stored at
+Any pack ships one at `documents/placements/<name>.placement.yaml`, stored at
 `<pack root>/placements/<name>`, so a capability pack ships a way of
 sitting with no kernel edit. ⭐ **The path is its only name**: a host
 cites the ways it offers by path (`placements: [/platform/placements/from]`),
@@ -519,7 +519,7 @@ hook` reaches a `from`-only host and gets told *"You hang the ham from
 the hook"* — the world teaching the word without a tutorial. A
 member's PRIMARY word always wins its own key
 (`lint:placement-words` refuses two members claiming one primary, over
-every pack's `content/placements/`; and because `placement` declares its
+every pack's `documents/placements/`; and because `placement` declares its
 primary preposition as a typed word, the installer refuses a second pack
 claiming one, naming both — [content-packs.md](./content-packs.md)).
 
@@ -990,7 +990,7 @@ hand](../antipatterns.md).
 
 ### ⭐ `arrange`: a surface laid to a pattern
 
-A `place-setting` document (`content/place-settings/`, `PlaceSetting`, `lib/craft/PlaceSetting.ts`, served by `CraftingApi.placeSettings()`)
+A `place-setting` document (`documents/place-settings/`, `PlaceSetting`, `lib/craft/PlaceSetting.ts`, served by `CraftingApi.placeSettings()`)
 is a recipe that uses nothing up. It lists pieces `perPlace:` and `shared:`, each `{ piece, kinds, where }`: what a sentence calls it, what will do for it (a vessel's
 `category`, a `utensilKind`, a tool capability, or a thing's row by path) and the placement it takes (`on` unless said). `order:` is its
 place in the list a player is told, `occasion:` what it is laid *for* (*tea*). Shipped: plain, bar, shared, hold; tea in the testbed. A

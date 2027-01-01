@@ -673,7 +673,7 @@ Sealable so the crafting gather walk finds the limes; the fruit are
 ## Content: the store on the new-player path
 
 Authored off the counting-houses avenue block
-(`world-seed/content/world/terminus/city/general-store/`), NORTH from the street, on the
+(`/world/terminus/city/general-store`), NORTH from the street, on the
 arrival→campus path. Its own zone + parcel (terminus-titled), addressed
 under the counting-houses Locality. A shop floor `props` the counter,
 the consignment shelf, and the cast (Pemby the clerk on the roster, Odell

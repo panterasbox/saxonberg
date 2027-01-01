@@ -310,8 +310,8 @@ a **`Document`** managed by a catalogue singleton — the
   are ungated** (the topic vocabulary's "public knowledge" precedent — a
   catalogued recipe is openly resolvable; v1 has no minting verb, so no
   `RecipeApi` and no dangling gate string).
-- **The `generic-objects` pack** (`packages/content/generic-objects/
-  content/recipes/<word>.yaml`, one file per recipe; the basename IS the
+- **The trades' packs and `cuisine`** (a pack's
+  `documents/recipes/<family>/<word>.recipe.yaml`, one file per recipe; the basename IS the
   word, and the file carries no `recipeId:` line) — installed by `PackApi.install` and reconciled
   three-way; a file with an empty `inputSlots` or no `outputTemplate`
   fails the pack at `read`. The former `RecipeSeeder` +
@@ -830,7 +830,7 @@ heats; a basin washes; mending is any trade's); `menu`/`order` are platform
 `garnish`, `mix`, `serve` are `trade-hospitality`'s; `cook`, `plate`
 are `trade-cooking`'s; `forge`, `hammer`, `quench`, `sharpen`
 are `trade-smithing`'s — each a capability pack with its controllers in
-`src/idea/cmd/crafting/` and the tests beside them. The kitchen bundle
+`source/idea/cmd/crafting/` and the tests beside them. The kitchen bundle
 and the cook-pot row are cooking's too (the bundle collects the
 trade's instruments).
 
@@ -860,7 +860,7 @@ venue-generic: a smithy with a menu and an on-shift maker just works.
 
 ## Verbs (the `crafting` command category)
 
-`content/platform/cmd/crafting/*.yaml` views + `mud/platform/idea/cmd/crafting/*Controller.ts`.
+`documents/cmd/crafting/*.command-view.yaml` views + `mud/platform/idea/cmd/crafting/*Controller.ts`.
 A `CraftController` base centralizes decline rendering
 (`declineToScene`) **and the can-make deed gate** (`requireDeed` — the
 one gate `forge`/`cook`/`mix`/`serve`/`bake` share; a non-catalogue ref
@@ -995,7 +995,7 @@ standing near a saucepan the power to take a hog apart, and stopped that
 class's name from predicting its own surface. It is the
 `wash`-on-`UnboundedReceptacle` mistake exactly — *an urn is not a
 degraded basin*, and a pot is not a degraded butcher's block. Pinned by
-`src/__tests__/kitchen-affordances.test.ts`, because **affordance is
+`source/__tests__/kitchen-affordances.test.ts`, because **affordance is
 wiring and wiring needs its own assertion**.
 
 ⭐ Each keeps the fixture/instrument split `wash` documents: the station
@@ -1436,12 +1436,12 @@ homed by what they *are*:
   which pack its recipe came from.
 
 **Seeds:** the station templates are the hospitality trade's
-(`trade-hospitality/content/trade/hospitality/thing/` — back-bar, well,
+(`trade-hospitality/content/thing/` — back-bar, well,
 shaker, mixing-glass, muddler, bar-spoon, strainer, juicer, tap, ice-bin,
 water-tap, basin, glass-rack, house-tablet, tip-jar, the nine pool
-glasses + the juice bottle; `src/thing/{IceBin,Tap}.ts` — hospitality is
+glasses + the juice bottle; `source/thing/{IceBin,Tap}.ts` — hospitality is
 a capability pack since libations); the venue's own rows sit in
-`panterasbox-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
+`panterasbox-lounge/content/thing/` (bar-menu, house-tablet,
 tv, remote) and `agent/` (dave and the five bartenders). **The `Bar` populates NO bottle**
 — the rail is stocked by the head bartender's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).
@@ -1671,7 +1671,7 @@ kit: whetstone, iron ingots, sewing kit.
 **The Business wiring is load-bearing, not decoration** (learned in
 this build): `order` resolves its maker off the SHIFT, so a venue with no
 rostered on-shift position has **nobody to serve it** —
-`hearthworks/content/world/terminus/city/hearthworks/idea/business.yaml` rosters
+`/world/terminus/city/hearthworks/idea/business` rosters
 the smith + cook 24/7, and since trades-and-labor each names the
 discipline it serves (`fulfills: [smithing]` / `[cooking]`) rather than a
 bare flag, because this house is precisely the one that runs two trades
@@ -1733,7 +1733,7 @@ never a free lunch.
 
 ### The roster — one ingredient, four outcomes
 
-`cuisine/content/recipes/` fills the method × difficulty grid the
+`cuisine/documents/recipes/` fills the method × difficulty grid the
 medium rule implies, and every rung teaches one thing. **Wet** —
 `boiled-roots` (trivial: you cannot ruin it, and it never browns),
 `root-mash` · `stewed-orchard-fruit` · `simple-syrup` (easy),

@@ -239,14 +239,14 @@ controller `clone-per-execution` HMR pattern (see
 because resolution is a map lookup, where a `Stuff` singleton would need
 an explicit `dest` to swap the cached instance.
 
-## Brains in packs — `src/behavior/` is the Brain category's home
+## Brains in packs — `source/behavior/` is the Brain category's home
 
 A capability pack may ship a brain (libations 1g): `packages/content/
-<pkg>/src/behavior/<name>.ts` backs `/<root>/behavior/<name>` for every
+<pack>/source/behavior/<name>.ts` backs `/<root>/behavior/<name>` for every
 namespace root the pack holds — the pack-side mirror of the kernel's
 `lib/behavior/`. Nothing in the resolver changed: `resolveExport` rides
 the same pack source table `resolveClassFile` reads, so a pack brain
-resolves into the pack's `src/` and never the kernel tree, and the CMS
+resolves into the pack's `source/` and never the kernel tree, and the CMS
 save-gate's brain-path check accepts any root that table resolves.
 `lint:instanceable` invariant 8 admits `behavior/*.ts` (flat — one file
 per brain) and checks the brain shape on those files (sole export
@@ -268,7 +268,7 @@ them.
 The first shipped pack brain is
 trade-farming's `farms` (`/trade/farming/behavior/farms` — its tends,
 picks and consigns are named only by that pack's grounds and stalls),
-whose suite travels with it under `src/behavior/__tests__/`. Substrate
+whose suite travels with it under `source/behavior/__tests__/`. Substrate
 proof: `lib/behavior/__tests__/pack-brain.test.ts`.
 
 ## ⭐⭐⭐ The deliberation beat — one timer per agent, one decision, one act

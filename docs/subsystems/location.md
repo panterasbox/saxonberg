@@ -436,9 +436,8 @@ The composition-only classes the lounge used to carry (`Menu`,
 mirroring its template namespace. The generic Warren substrate stays in
 `/lib/`.
 
-Content rows: `panterasbox-lounge/content/{idea/warren,place/lounge,place/side-room,place/bar}.yaml`
-(templates at `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`,
-leaves under the `/world/lounge` FolderZone the same pack ships), plus
+Content rows: `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`
+(the `panterasbox-lounge` pack's `content/`, leaves under the `/world/lounge` FolderZone the same pack ships), plus
 the venue's stock the `Bar` self-stocks via `props:` (the four
 bottles, `bar-menu`, `dave` — venue rows; `back-bar`, `shaker`,
 `mixing-glass`, `cocktail-glass`, `tip-jar` — the hospitality trade's

@@ -168,7 +168,7 @@ is on their record; any issued shoe turns it. The testbed's cobbled yard is wher
 
 ## Dials
 
-`footing.*`, in the platform pack's `content/settings/body/footing.yaml`, each with what it comes to in meters or
+`footing.*`, in the platform pack's `documents/settings/body/footing.settings.yaml`, each with what it comes to in meters or
 steps, and read at use.
 
 ## Cost

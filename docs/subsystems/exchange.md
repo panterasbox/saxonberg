@@ -77,7 +77,7 @@ plus the carried goods on its recency stack (every good lends `ring` outward).
 
 ## Installing is buying
 
-A listing (`content/apps/<key>.yaml`, kind `app-listing`) names its App row,
+A listing (`documents/apps/<key>.app-listing.yaml`, kind `app-listing`) names its App row,
 and — for a paid one — its `price` (z), `license` (`owned` · `subscription`,
 default `free`), `termDays` and `publisher` (a Business row).
 

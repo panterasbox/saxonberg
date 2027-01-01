@@ -705,7 +705,7 @@ floor. A puddle is the floor's attribute, not a Stuff. The default-floor
 seed (`generic-objects/elsewhere/stuff/content/thing/surface/default-floor.yaml`) carries an uncapped
 surface slot, so any room with a floor can pool.
 
-## Verbs (`content/platform/cmd/bulk/`, `platform/idea/cmd/bulk/`)
+## Verbs (`documents/cmd/bulk/`, `platform/idea/cmd/bulk/`)
 
 A `bulk/` command category — `fill` / `pour` / `spill` / `drink` /
 `sip` — each a thin direction over `transfer` (`void` + envelope, no
@@ -768,7 +768,7 @@ from an air source — no new bulk machinery.
 - Holders: one `Receptacle` class (`obj/Receptacle.ts` =
   `BulkableMixin(Good)`, fluid-only — not a discrete `Container`, and
   named to stay clear of the existing enterable-`Vessel`) backing four
-  rows (`generic-objects/content/stuff/thing/vessel/`): the unbounded coffee `urn`, the portable
+  rows (`/stuff/thing/vessel/`): the unbounded coffee `urn`, the portable
   `thermos`, the destination `mug`, and the `open`-closure `colander`.
 
 ## Deferred tails
@@ -804,9 +804,9 @@ Each lands in a named home later; none is in this slice.
 | `api/quantity.ts` | `resolveUnitToken` / `isUnitToken` |
 | `api/mql/{lexer,parser,resolver,desugar,scope-walk,types}.ts` | `:b`, material-keyword, `:{N unit}`, measure variant |
 | `obj/Floor.ts` | surface-bulk on the floor |
-| `content/platform/cmd/bulk/`, `platform/idea/cmd/bulk/` | the verb roster |
+| `documents/cmd/bulk/`, `platform/idea/cmd/bulk/` | the verb roster |
 | `lib/creature/Creature.ts` | the `ingest` seam |
-| `base-library/content/stuff/idea/material/bulk/`, `generic-objects/content/stuff/thing/vessel/` | demo content |
+| `/stuff/idea/material/bulk/`, `/stuff/thing/vessel/` | demo content |
 
 ## Cross-references
 

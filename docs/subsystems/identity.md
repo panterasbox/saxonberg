@@ -187,7 +187,7 @@ and animals are not the person kind.
 
 ⭐ **Writing a new one?** Read [templates.md § A row states only what is
 its own](templates.md) and the bar's five staff rows
-(`packages/content/panterasbox-lounge/content/world/lounge/agent/`) first.
+(`packages/content/panterasbox-lounge/content/agent/`) first.
 A person row extends the kind and states only who this one is — name,
 pronouns, species, words and dossier, chosen for this person — plus
 `class: /platform/agent/Cast` when it has a name, or an `institution`

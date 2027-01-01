@@ -214,7 +214,7 @@ a verb with **several forks, only some of which the pack services**.
 
 ```
 packages/content/tpa/source/idea/cmd/movement/TeleportController.ts
-packages/content/tpa/content/system/tpa/cmd/movement/teleport.yaml
+packages/content/tpa/documents/cmd/movement/teleport.command-view.yaml
 ```
 
 `teleport` had four forks. Two were the *network's* (the departures

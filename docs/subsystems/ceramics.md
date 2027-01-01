@@ -138,7 +138,7 @@ YIELDS the piece (`Clay.yieldPieces`).
 
 - **A form** (`lib/craft/FormSpec.ts`) is a class (open · closed · flat ·
   block · cone) × a capacity × a proportion (tall · squat · wide · narrow).
-  Words are `form` documents (a pack's `content/forms/<word>.yaml`, stored
+  Words are `form` documents (a pack's `documents/forms/<word>.form.yaml`, stored
   at `<pack root>/forms/<word>` — `/trade/ceramics/forms/mug`: `formClass`,
   `capacityL`, `proportion`, `product`, `seats`, `greenScale`,
   `discipline`; the word is the path's leaf unless a `key:` says
@@ -291,7 +291,7 @@ heat-work decides what it comes out as, by the clay's three transitions**
 
 The lining is a part line on a chamber furnace, worn per firing and relined
 with `fit lining to <furnace>` — see [fire.md § Linings](./fire.md). The
-keeper's brain `relines` lives in this pack (`src/behavior/relines.ts`). The
+keeper's brain `relines` lives in this pack (`source/behavior/relines.ts`). The
 Rejection store sells firebrick (an import until the brickfield supplies it),
 the smelting pack's fired crucible (the potter's `/trade/ceramics/thing/
 crucible` row is GREEN ware — a crucible for sale is fired), a pig of lead
@@ -315,7 +315,7 @@ can blur a 6 % oversize brick back to *true*. A seated gauger's measure is
 ### The Delight brickfield-and-pottery (S20)
 
 One works, two trades, on the river flats southeast of the valley gate —
-`hearts-delight/content/world/terminus/country/hearts-delight/brickfield/**`, a
+`/world/terminus/country/hearts-delight/brickfield/`, a
 `CartesianZone` of its own (20 m cells) carrying its **own `deposit:`**,
 `idea/deposit/valley-alluvium`: an honest column — loam 0…−0.3 m, the
 Delight's alluvial clay to −0.9, a lens of river sand to −1.2, gravel
@@ -595,7 +595,7 @@ shell weathering (only if wall spalling is built).
   span steps' outcomes, and its `.soak.dirty` twin keeps the spans —
   [testing.md § The soak lane](../testing.md).
 - **2026-11-09 (documents path identity):** the forms became `form` documents
-  at `content/forms/`, cited by path. See git log for the
+  at `documents/forms/`, cited by path. See git log for the
   `reqs/documents-path-identity` branch.
 
 - **2026-11-20 — matter-model overlaps (MR !644).** Salt glazing shipped:

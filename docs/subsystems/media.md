@@ -132,7 +132,7 @@ breaks the no-crop rule.
 
 ## The record: the `illustration` document (images W1)
 
-`content/platform/documents/kinds/media/illustration.kind.yaml` — one image of
+`packages/content/platform/documents/kinds/media/illustration.kind.yaml` — one image of
 one subject and its **label** (image-provenance-slate § 3): `title`,
 `key`, `depicts`, `draft` (its number on the subject), `status`, the
 `pen` and its `grade`/`author` as drawn, `model`/`size`/`quality`,

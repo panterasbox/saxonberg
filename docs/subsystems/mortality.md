@@ -255,7 +255,7 @@ chest-compressions · warmth · cooling · water · food`) names the first.
   them time, not a life.
 
 The words are reason rows in the platform pack
-(`content/reasons/medicine/first-aid-*`, `warm-dying`, `no-wound`) — the
+(`documents/reasons/medicine/first-aid-*`, `warm-dying`, `no-wound`) — the
 kernel's innate verb words a rescue in a copy of the game without
 trade-medicine.
 

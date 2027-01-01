@@ -215,7 +215,7 @@ or price reads it.
 
 ## Profiles are the whole authoring surface (D1/D4)
 
-`maturation-profile` **documents** (any pack's `content/maturation-profiles/<key>.yaml`,
+`maturation-profile` **documents** (any pack's `documents/maturation-profiles/<key>.maturation-profile.yaml`,
 at `<root>/maturation-profiles/<key>`; the leaf is the key, no `class:`, no
 `key:` line; matched by
 the must's material TAGS against `inputCategory`; a double match is a
@@ -381,7 +381,7 @@ the general store (carboy + culture jar in the commons, small
 press/tun/still with their trades, all stipend-priced): verbs ride the
 instrument, never the venue — the same profiles, physics being fair.
 
-**The venue archetypes** (`content/archetypes/` — winery, brewhouse,
+**The venue archetypes** (`documents/archetypes/` — winery, brewhouse,
 still-house): each trade's needs as capability slots, the hospitality
 shape, over a new `vesselKind` need (the vat is capital that is
 neither a tool nor a bulk source; the need reads the kernel's own
@@ -466,7 +466,7 @@ the analysis instead of rediscovering it:
 - `lib/maturation/MaturationProfile.ts` — the value class (no statics)
 - `platform/idea/catalogue/MaturationProfileCatalogue.ts` — the `maturation-profile`
   `DocumentCatalogue` (`ensureAll`, `forMaterial`, `cultureForStrain`);
-  rows in each pack's `content/maturation-profiles/`
+  rows in each pack's `documents/maturation-profiles/`
 - `platform/thing/Vat.ts` — the concrete; seal/move window events
   (+ ⭐ an emptying `debitBulk` ends the batch NOW, not at the next read —
   a cask spilled and refilled unread kept its batch; assembly drive 17)
@@ -628,7 +628,7 @@ plateau, not to an `evaporative` profile. The lye hopper still runs
 
 - **2026-11-11 — load-on-use round two (MR !575).** Maturation profiles
   became `maturation-profile` documents (37 rows across 12 packs moved to
-  `content/maturation-profiles/`); the instanceable twin, the statics and
+  `documents/maturation-profiles/`); the instanceable twin, the statics and
   the boot line went; vessels store the profile's path behind a restore
   door and load the kind in `onCreate` (§ Profiles are the whole authoring
   surface). ⭐ W10 (same review): the kind became `BulkableApi`'s `needs`,

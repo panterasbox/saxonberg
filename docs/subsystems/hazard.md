@@ -228,7 +228,7 @@ poisoned dart, and a pressure-blade are all one `Hazard` with different
   `traverseConsequence: trip`.
 
 The **demonstrator is the "Sunken Delve"** — a **sub-area of the
-newbie-wilds locality** (`newbie-wilds/content/world/newbie-wilds/delve/`), its own
+newbie-wilds locality** (`/world/newbie-wilds/delve`), its own
 `CartesianZone`, hung off the newbie-wilds treeline by a **single ordinary
 ground exit** (vestibule → trapped corridor → vault; the traps clone in via
 `props`, plus a concealed shortcut `Exit` and a `hidden-cache` concealed

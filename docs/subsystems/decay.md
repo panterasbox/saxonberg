@@ -200,7 +200,7 @@ silver), and the bog sword in the Weeping Moor turf bank (fifty years of
 peat: whole and soaked). ⭐ The turf bank KEEPS, so the sword is found once
 per world. Testbed twins under `test-fixtures/.../testbed/thing/decay/`
 (`unreachable: exemplar`, scaffold `DECAY`). Player page:
-base-library `wiki/guide/decay.md`.
+base-library's wiki page `guide/decay`.
 
 ## Drives
 

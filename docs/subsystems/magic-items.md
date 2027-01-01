@@ -913,7 +913,7 @@ never invalidated; only its applicability fades.
 ### Descriptor banks — two decorative axes, never material
 
 ⭐ **Where a bank lives** (paths W1). A bank is a `descriptor-bank`
-document: a pack ships `content/descriptor-banks/<class>.yaml` and it
+document: a pack ships `documents/descriptor-banks/<class>.descriptor-bank.yaml` and it
 installs at the pack's root — arcana's six at
 `/system/arcana/descriptor-banks/{amulet,potion,ring,scroll,spellbook,wand}`,
 browsable and editable in the CMS like a name bank. An identifiable item
@@ -1341,7 +1341,7 @@ The demand itself is the shared targeting floor
 **Item classes** — kernel: `lib/magic/Charged.ts` (+ the wear wiring) ·
 `Consumable.ts` · `Potable.ts` · `Charge.ts` · `Dose.ts` · `Conduit.ts`;
 the **arcana** pack: `packages/content/arcana/source/thing/{Wand,Scroll,
-Spellbook,Conduit,Ring,Amulet,Potion}.ts` · `src/idea/material/PotionMaterial.ts`;
+Spellbook,Conduit,Ring,Amulet,Potion}.ts` · `source/idea/material/PotionMaterial.ts`;
 the **arcane library**: `packages/content/arcane-library/source/thing/{GlowlightMote,SparkLocus}.ts`
 
 **BUC** — `lib/magic/Blessing.ts` (`draw`/`hasOdds`) · `Blessable.ts`
@@ -1356,8 +1356,8 @@ the **arcane library**: `packages/content/arcane-library/source/thing/{Glowlight
 **Identification** — `lib/identification/Appearance.ts` ·
 `DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labeled.ts` ·
 `Marked.ts` · `platform/idea/catalogue/DescriptorBankCatalogue.ts` ·
-`content/kinds/craft/descriptor-bank.yaml` (platform) ·
-`packages/content/arcana/content/descriptor-banks/` ·
+`documents/kinds/craft/descriptor-bank.kind.yaml` (platform) ·
+`packages/content/arcana/documents/descriptor-banks/` ·
 `lib/bulk/Bulkable.ts` (`getContentsDescriptionFor` — the reach past the
 glass, shared by `look` and the identify effect)
 

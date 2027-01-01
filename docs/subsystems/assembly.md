@@ -117,7 +117,7 @@ wrought bar is never taken as a froe's blade.
 `lib/craft/Joint.ts` — the value class over the `joint` document kind
 ([document-store.md](./document-store.md); an Idea until the documents
 path identity build, 2026-11). Any pack ships one at
-`content/joints/<word>.yaml`, stored at `<pack root>/joints/<word>`
+`documents/joints/<word>.joint.yaml`, stored at `<pack root>/joints/<word>`
 (`/platform/joints/wedged`); the file IS the data. ⭐ **A bill names a
 joint by PATH** (`method: /platform/joints/wedged`), and a made
 assembly's `JointState.method` records the path.
@@ -624,7 +624,7 @@ is cast there. A second sawmill is rows.
 
 - **`lint:bills`** (`scripts/check-bills.ts`) — (1) every bill part's
   `template` resolves; (2) every joint `method` is the path of a joint
-  document (`check-bills` indexes every pack's `content/joints/`),
+  document (`check-bills` indexes every pack's `documents/joints/`),
   members/fastener name parts, a fastener is `role: fastener`;
   (3) ⭐ every recipe whose output has a bill covers each structural and
   fastener part by an item slot of the same name and count — *one
@@ -787,7 +787,7 @@ go at, and whether `salvage` gets the parts back. See
 
 Documents path identity: `Joint` moved from a leaf Idea read by
 `JointCatalogue` (deleted) to the `joint` document kind at
-`content/joints/`; every bill's `joints[].method` and every
+`documents/joints/`; every bill's `joints[].method` and every
 `JointState.method` is a path, and a cited joint is resident whenever its
 bill or record is. See git log for the `reqs/documents-path-identity`
 branch.

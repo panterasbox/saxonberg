@@ -346,11 +346,11 @@ have **sunk** a neglected smack rather than settling her on the mud.
 ## Files
 
 - Transport pack (`packages/content/transport/`):
-  `src/idea/Harbor.ts`, `src/thing/HarborBook.ts`,
-  `src/place/HarborQuay.ts`, `src/place/HarborOffice.ts`,
-  `src/idea/cmd/harbor/BerthAtController.ts` + `BerthRoadsController.ts` (over `BerthControllerBase`),
-  `content/system/transport/cmd/harbor/berth.yaml`; tests
-  `src/__tests__/Harbor.test.ts`.
+  `source/idea/Harbor.ts`, `source/thing/HarborBook.ts`,
+  `source/place/HarborQuay.ts`, `source/place/HarborOffice.ts`,
+  `source/idea/cmd/harbor/BerthAtController.ts` + `BerthRoadsController.ts` (over `BerthControllerBase`),
+  `documents/cmd/harbor/berth.command-view.yaml`; tests
+  `source/__tests__/Harbor.test.ts`.
 - Kernel (`packages/server/src/mud/`): `lib/expanse/Berthing.ts`,
   `lib/expanse/Hailable.ts`, `lib/expanse/FrameSited.ts` (`lyingHere`, the
   alongside line, the restart re-wire), `lib/banking/Payable.ts`,
@@ -360,15 +360,15 @@ have **sunk** a neglected smack rather than settling her on the mud.
   `platform/idea/cmd/social/speech/HailController.ts`, `platform/idea/ExpanseNode.ts`
   (`hail`), the `berth-roll` kind declaration (`<root>/kinds/berth-roll.yaml`),
   `platform/idea/api/DocumentLogic.ts` (`saveBerth`, `berthRollOf`).
-- Content: `packages/content/terminus/content/world/terminus/city/harbor/`
+- Content: `/world/terminus/city/harbor`
   (district, quays, office, line desk, yard, chandler, regulars,
   `idea/harbor.yaml`, `thing/{berth-book,charter-book,register}.yaml`,
   `agent/harbormaster.yaml`), `…/wharfside/idea/harbor-works.yaml` (the
-  seat), `packages/content/waponi-woo/content/world/terminus/country/waponi-woo/`
+  seat), `/world/terminus/country/waponi-woo`
   (`idea/harbor.yaml`, `thing/berth-book.yaml`,
   `location/{landing,store}.yaml`),
-  `packages/content/world-seed/content/stuff/idea/WaterExpanse/greywater/waponi-woo.yaml`
-  (`hail:`); `packages/content/terminus/src/__tests__/harbor-content.test.ts`.
+  `/stuff/idea/WaterExpanse/greywater/waponi-woo`
+  (`hail:`); `packages/content/test-fixtures/source/__tests__/harbor-content.test.ts`.
 
 ## Deferred
 

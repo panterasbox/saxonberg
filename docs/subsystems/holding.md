@@ -545,7 +545,7 @@ config set hinkley-hills.lotCap 60
 ```
 
 Shipped defaults live in the residence pack's own settings contribution
-(`content/settings/residence.yaml`): the plat cap, `dorm.roomsPerFloor`,
+(`documents/settings/residence.settings.yaml`): the plat cap, `dorm.roomsPerFloor`,
 `mayfield.unitCap`, the weathering rate and the ascent threshold.
 
 Refuse → raise → admit is the whole loop, and it needs no rebuild:
@@ -657,7 +657,7 @@ arcana's — *a capability pack holds what other packs' content names*:
   `HoldingWarren`, `BuildingWarren`, `FrontDoorExit`, `KeyedDoorExit`
   (deleted by the boundary build, 2026-11), `DeedDesk`, `HouseholdersKit`, `maintain`.
 - **`eternal-university`**, **`terminus`**, **`hinkley-hills`** — the
-  three localities, each homed whole (content + its own `src/`).
+  three localities, each homed whole (content + its own `source/`).
 
 `world-seed` kept the four remaining localities and the commons.
 

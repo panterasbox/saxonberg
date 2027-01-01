@@ -80,7 +80,7 @@ PersistableMixin(StandMixin(SoilMixin(ReservedMixin(Locale))))
 - **`SoilMixin(ReservedMixin(…))`** — the ground half, named first as an
   intermediate (inference through nested mixin factories collapses to
   `never`). The DERIVED half of soil only: the seeded `GroundCharacter`
-  is `trade-farming`'s and a pack may not import another's `src/`. A
+  is `trade-farming`'s and a pack may not import another's `source/`. A
   Wood **installs its reserves from its area at registration**
   (`installWoodReserves`, idempotent — a restored Wood keeps what its
   record says; an authored `reserves:` block wins): moisture
@@ -421,7 +421,7 @@ plain rooms), `props:` naming panel rows on `/trade/forestry/thing/Panel`
 (one row per panel, shipped full of earth), a `_biomePath`, an
 `ambientIntensity` each, cardinal exits, and a title entry whose land use
 admits cultivation. The `rejection` pack ships exactly that
-(`hanging-wood.yaml` + four rooms + two panels) and no `src/`;
+(`hanging-wood.yaml` + four rooms + two panels) and no `source/`;
 `second-wood.test.ts` hydrates two clearings from literal rows and fells
 one. `lint:census` reads a Wood's `mix[]` citations and the saplings'
 `standardMaterialPath` (a rowless one is a tree that comes down as
@@ -529,17 +529,17 @@ when they write a farm where the wood used to be, not a verb.
 | file | what |
 |---|---|
 | `packages/content/trade-forestry/source/lib/Stand.ts` | `StandMixin` — the cover; `STAND_MIXIN` |
-| `…/src/place/Wood.ts` | the place that is ground |
-| `…/src/thing/Panel.ts` | the kernel `KeptGardenBed` + the ready line, `fell` and the deed hook |
-| `…/src/thing/Bole.ts` | the felled trunk; `lengthsLeft`, `takeLength()`; affords its cut |
-| `…/src/idea/cmd/forestry/FellController.ts` | `fell` — the standard, the bole, the planted tree |
-| `…/content/trade/forestry/cmd/forestry/fell.yaml` | the view: `target` `requires: any`, `axe` on the felling atom |
-| `…/content/trade/forestry/thing/*` | bole, timber, log, felled-tree, cordwood, hazel-stool, felling-axe, billhook, `plant/{oak,ash}-standard`, `seed/{acorn,ash-key}` |
-| `…/content/trade/forestry/idea/Discipline/silviculture.yaml` | 0821 |
-| `…/content/stuff/idea/species/plantae/…` | the eight trees |
-| `…/content/stuff/idea/biome/outdoor/woodland.yaml` | the woodland biome (at the commons path; the base library's biome directory is a pinned demonstrative set) |
-| `packages/content/base-library/content/stuff/idea/material/wood/*` | the eight woods |
-| `packages/content/rejection/content/world/terminus/hills/rejection/hanging-wood{.yaml,/}` | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
+| `…/source/place/Wood.ts` | the place that is ground |
+| `…/source/thing/Panel.ts` | the kernel `KeptGardenBed` + the ready line, `fell` and the deed hook |
+| `…/source/thing/Bole.ts` | the felled trunk; `lengthsLeft`, `takeLength()`; affords its cut |
+| `…/source/idea/cmd/forestry/FellController.ts` | `fell` — the standard, the bole, the planted tree |
+| `…/documents/cmd/forestry/fell.command-view.yaml` | the view: `target` `requires: any`, `axe` on the felling atom |
+| `…/content/thing/*` | bole, timber, log, felled-tree, cordwood, hazel-stool, felling-axe, billhook, `plant/{oak,ash}-standard`, `seed/{acorn,ash-key}` |
+| `…/content/idea/Discipline/silviculture.yaml` | 0821 |
+| `…/elsewhere/stuff/content/idea/species/plantae/…` | the eight trees |
+| `…/elsewhere/stuff/content/idea/biome/outdoor/woodland.yaml` | the woodland biome (at the commons path; the base library's biome directory is a pinned demonstrative set) |
+| `/stuff/idea/material/wood/*` (base-library) | the eight woods |
+| `/world/terminus/hills/rejection/hanging-wood` and below | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
 | `packages/server/src/mud/lib/husbandry/Growing.ts` | `harvestTool`, `discipline` |
 | `packages/server/src/mud/platform/thing/Plant.ts` | `standardMaterialPath` |
 | `packages/server/src/mud/lib/craft/Tool.ts` | `epoch` |

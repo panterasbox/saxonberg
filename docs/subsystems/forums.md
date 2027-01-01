@@ -59,7 +59,7 @@ its PATH. Everything a subject used to carry on three records
 | `closed: { continuesAt? }` | read-only, pointing where it continues (the merge, for now) |
 | `wipedWithAccounts` | the nightly reset takes it with the accounts (a bill's subject) |
 
-Declared at `content/kinds/subject.yaml` (`titled`, `keyworded`, `tree: {
+Declared at `documents/kinds/subject.kind.yaml` (`titled`, `keyworded`, `tree: {
 parent: folder }`, `catalogued` per path by `SubjectCatalogue`). Read into
 the value class `lib/forum/Subject.ts` — what the subject IS, no store.
 
@@ -240,7 +240,7 @@ person forwarding to `ForumsLogic`):
 | `react <expression> --post <entry> [--remove]` | anyone who reads it | *"You react ;thank to #6b29."* / *"You take back your ;thank on #6b29."*; refused on an argument board (*"Reactions are not available on an argument board."*); the projection ships counts and whether you are among them, never the ids; not wired to renown |
 
 The replies and refusals are the requirements' G7 lines, word for word
-(reason rows under `content/reasons/`). ⭐ **Every write of an existing
+(reason rows under `documents/reasons/`). ⭐ **Every write of an existing
 entry runs in the entry's turn** — reactions, saves, `editBody`, the seal
 (retract, remove), pin, lock, move, the vote tally and promotion all go
 through the entry's own turn (`Document.amend`: read fresh in the turn,
@@ -264,7 +264,7 @@ replies after each read mark (one query, `thread` + `createdAt > mark`).
 
 ### ⭐ The `/forum` commons and `~/subjects`
 
-- `/forum` is a pack-shipped `subject` row (`content/subjects/forum.yaml`)
+- `/forum` is a pack-shipped `subject` row (`elsewhere/forum/documents.subject.yaml`)
   with **`children: grant`** and no surface lit, on a `/forum` title claim
   in the platform manifest held by the executive (the Prime Minister's
   office pins and locks in `/forum/general` until moderators are seated —
@@ -815,10 +815,10 @@ A subject is made by `subject`, and its surfaces light separately
   list` — the subjects you may read, by path and readers, with their lit
   surfaces. (`platform/idea/cmd/social/gathering/subject/` + the platform
   pack's `subject.yaml`.)
-- Packs ship subjects as `content/subjects/<name>.yaml` — `path`, `name`
+- Packs ship subjects as `<name>.subject.yaml`, filed at the subject's own path — `path`, `name`
   (the title), `description`, and `board` / `ordered` / `channel` à la
   carte — written by `PackLogic`'s subject strategy as `subject` documents
-  at the path the file names (Help at `/world/saxonberg/post/channels/help`, the floor and the
+  at that path (Help at `/world/saxonberg/post/channels/help`, the floor and the
   law's subjects under `/compact/legislature/floor`). A vanished file
   closes its subject; nothing is deleted. A subject's readers are its
   path's — a file has no `audience`. See

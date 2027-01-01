@@ -39,7 +39,7 @@ combat-tactics slate, 2026-09.)*
 ## The `formation` document
 
 A formation is a **`formation` document** — one file per preset at
-`content/formations/<name>.yaml`, stored at `/platform/formations/<name>`
+`documents/formations/<name>.formation.yaml`, stored at `/platform/formations/<name>`
 — with its value class `lib/combat/Formation.ts` (a document since the
 documents path identity build, 2026-11; it was the `CombatFormation`
 Idea). The document carries only **declared shape** — role vocabulary,

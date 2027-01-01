@@ -23,22 +23,23 @@ import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { PLAZA, SERVER_URL, Session, TESTBED, declareFile, expectOk, plain, standIn } from '../src/harness';
+import { PLAZA, SERVER_URL, Session, TESTBED, declareFile, expectOk, hand, plain, standIn } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 declareFile({
   file: 'pack-folders.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'wiki-starter', 'expression'],
-  dirtyReason: 'syncs edited files of test-fixtures into the world (put back after) and leaves one text a person wrote',
+  packs: ['platform', 'test-fixtures', 'trade-hospitality', 'wiki-starter', 'expression'],
+  dirtyReason: 'syncs edited files of trade-hospitality into the world (put back after, and synced again) and leaves one text a person wrote',
 });
 
-const PACK = fileURLToPath(new URL('../../content/test-fixtures/', import.meta.url));
+const PACK = fileURLToPath(new URL('../../content/trade-hospitality/', import.meta.url));
 const RUN = Date.now().toString(36);
-/** The test pack's own ground, as its manifest says it. */
+/** ⭐ A pack whose ground the Prime Minister's seat holds: whoever syncs a pack holds what it claims. Its ground, as its manifest says it. */
 const ROOT = /^root: *(\S+)/m.exec(readFileSync(join(PACK, 'pack.yaml'), 'utf8'))![1]!;
-const PLAZA_FILE = join(PACK, 'elsewhere/world/content/testbed/place/plaza.yaml');
+const SHAKER = 'content/thing/shaker.yaml';
 
-const said = async (r: CommandResult): Promise<string> => plain(await r.said()).replace(/\s+/g, ' ');
+const said = async (r: CommandResult): Promise<string> =>
+  plain(await r.said()).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ');
 
 /** Files this drive changed or made, and what was in them: put back whatever happens. */
 const before = new Map<string, string | null>();
@@ -83,15 +84,25 @@ function editor(s: Session) {
 }
 
 let w: Session;
+/** Installing is the executive's work: the founder holds the Prime Minister's seat. */
+let pm: Session;
 beforeAll(async () => {
+  pm = await Session.open('founder', { startLocation: PLAZA });
   w = await standIn(PLAZA, 'pf', { wizard: true, committees: [TESTBED] });
 }, 300_000);
 afterAll(async () => {
   putBack();
-  await w.close();
+  await synced();
+  w.close();
+  pm.close();
 });
 
-const sync = (): Promise<CommandResult> => w.cmd('pack sync test-fixtures');
+const sync = (): Promise<CommandResult> => pm.cmd('pack sync trade-hospitality');
+/** A sync that lands, or what it said. */
+async function synced(): Promise<void> {
+  const r = await sync();
+  expect(r.status, await said(r)).toBe('ok');
+}
 
 suite('step 4 — what a player reaches by an address is where it was', () => {
   it('the place, a verb and its help, a wiki page and an emote', async () => {
@@ -103,7 +114,7 @@ suite('step 4 — what a player reaches by an address is where it was', () => {
 
   it('a script\'s file is YAML, and the script in it comes out as it was written', async () => {
     put(`documents/msh/hello-${RUN}.msh.yaml`, 'source: |\n  # Hello.\n  def hello {\n    look\n  }\n');
-    expectOk(await sync());
+    await synced();
     const script = await editor(w).read('document', `${ROOT}/msh/hello-${RUN}`);
     expect([script.status, script.body.body]).toEqual([200, '# Hello.\ndef hello {\n  look\n}\n']);
   });
@@ -111,21 +122,22 @@ suite('step 4 — what a player reaches by an address is where it was', () => {
 
 suite('step 5 — an edited file goes live from its new place', () => {
   it('a row', async () => {
-    const line = `Somebody has chalked ${RUN} on the flags.`;
-    const was = readFileSync(PLAZA_FILE, 'utf8');
-    put('elsewhere/world/content/testbed/place/plaza.yaml', was.replace('    A small paved square.', `    A small paved square. ${line}`));
-    expect(readFileSync(PLAZA_FILE, 'utf8'), 'the row was edited').toContain(line);
-    expectOk(await sync());
-    expect(await said(await w.cmd('look'))).toContain(line);
+    const line = `Somebody has scratched ${RUN} on its lid.`;
+    const was = readFileSync(join(PACK, SHAKER), 'utf8');
+    put(SHAKER, was.replace('cold to the touch.', `cold to the touch. ${line}`));
+    expect(readFileSync(join(PACK, SHAKER), 'utf8'), 'the row was edited').toContain(line);
+    await synced();
+    await hand(w, `${ROOT}/thing/shaker`);
+    expect(await said(await w.cmd('look shaker'))).toContain(line);
   });
 
   it('a document', async () => {
-    const title = `Low water ${RUN}`;
-    const was = readFileSync(join(PACK, 'documents/texts/low-water.text.yaml'), 'utf8');
-    put('documents/texts/low-water.text.yaml', was.replace(/^title:.*$/m, `title: ${title}`));
-    expectOk(await sync());
-    const now = await editor(w).read('document', `${ROOT}/texts/low-water`);
-    expect(JSON.parse(String(now.body.body))).toMatchObject({ title });
+    const rel = 'documents/recipes/press-lemon.recipe.yaml';
+    const name = `Pressed lemon ${RUN}`;
+    put(rel, readFileSync(join(PACK, rel), 'utf8').replace(/^name:.*$/m, `name: ${name}`));
+    await synced();
+    const now = await editor(w).read('document', `${ROOT}/recipes/press-lemon`);
+    expect(JSON.parse(String(now.body.body))).toMatchObject({ name });
   });
 });
 
@@ -142,17 +154,17 @@ suite('step 6 — a file that is wrong stops the pack, by name', () => {
     before.delete(join(PACK, rel));
     // What was installed stands, and the pack syncs again once the file is gone.
     expectOk(await w.cmd('look'));
-    expectOk(await sync());
+    await synced();
   });
 });
 
 suite('step 6b — the folder is the author’s, the kind is said', () => {
   it('a recipe in a folder of its author’s own is a recipe, at that address', async () => {
-    const some = readFileSync(join(PACK, 'documents/recipes/lantern.recipe.yaml'), 'utf8')
+    const some = readFileSync(join(PACK, 'documents/recipes/press-lemon.recipe.yaml'), 'utf8')
       .replace(/^name:.*$/m, `name: Tart ${RUN}`)
       .replace(/^keywords:.*$/m, `keywords: [tart-${RUN}]`);
     put(`documents/desserts/summer/tart-${RUN}.recipe.yaml`, some);
-    expectOk(await sync());
+    await synced();
     const tart = await editor(w).read('document', `${ROOT}/desserts/summer/tart-${RUN}`);
     expect([tart.status, (tart.body.documentKind as { name: string }).name]).toEqual([200, 'recipe']);
   });

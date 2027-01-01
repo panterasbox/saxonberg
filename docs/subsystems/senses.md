@@ -504,7 +504,7 @@ player sees what is there now. See
 Seven concrete subclasses under `lib/perception/modalities/`:
 `VisionModality`, `SmellModality`, `HearingModality`, `TouchModality`,
 `TasteModality`, `VerbalESPModality`, `EmotiveESPModality`. Each
-has a row at `platform/content/platform/idea/modalities/<name>.yaml`;
+has a row at `platform/content/idea/modalities/<name>.yaml`;
 `PerceptionLogic.preloadModalities` walks the seven by name
 (`MODALITY_NAMES`) — no boot-manifest entry.
 
@@ -613,7 +613,7 @@ changes.
 and not an Idea: an aroma is authored metadata. Nothing writes one after it loads,
 nothing acts on one, and nothing should find one with MQL. ⭐⭐ **An aroma is named
 by its PATH**, a document's only identity (owner, 2026-11-08): a pack ships
-`content/aromas/<word>.yaml` and the installer stores it under the pack's root, so
+`documents/aromas/<word>.aroma.yaml` and the installer stores it under the pack's root, so
 base-library's `smoke` is `/base-library/aromas/works/smoke` and every reference names
 that — `smells: [{ aroma: /base-library/aromas/works/smoke, strength: 300 }]`, a dirt's
 `odor: { aroma, ouPerLoad }`, an impart's `type:`, another pack's aroma `parent:`. Two
@@ -858,7 +858,7 @@ seeds/lib/perception/modalities/   Seven seed YAMLs
 ⚠ The layout above predates the `platform/<branch>/` rule: the seven
 concrete modalities are instanceable and now live at
 `platform/idea/modalities/<Name>Modality.ts`, their rows at
-`packages/content/platform/content/platform/idea/modalities/<name>.yaml`;
+`packages/content/platform/content/idea/modalities/<name>.yaml`;
 only `__tests__/test-helpers.ts` remains under `lib/perception/modalities/`.
 
 ## What's NOT in this build (Wave 2+)

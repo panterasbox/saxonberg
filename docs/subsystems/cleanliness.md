@@ -38,7 +38,7 @@ twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
 ### Two authored families (no code to add one)
 
 - **`dirt`** documents (value class `lib/cleanliness/DirtKind.ts`; any
-  pack's `content/dirt/<word>.yaml`, stored at `<pack root>/dirt/<word>` —
+  pack's `documents/dirt/<word>.dirt.yaml`, stored at `<pack root>/dirt/<word>` —
   the platform's ten at `/platform/dirt/*`, `trade-mining`'s
   `/trade/mining/dirt/dust`): the adjective, the `form` (`film` washed,
   `debris` swept, `stain` a film that can set), what cleanser `answersTo`,
@@ -46,7 +46,7 @@ twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
   `waterLifts` (what plain water takes — mud 0.7, grease 0.05),
   `contaminates`, `odor` (an aroma path and OU per unit of load).
 - **`cleanser`** documents (value `lib/cleanliness/Cleanser.ts`,
-  `CleanserDescriptor`; any pack's `content/cleansers/<word>.yaml`, stored
+  `CleanserDescriptor`; any pack's `documents/cleansers/<word>.cleanser.yaml`, stored
   at `<pack root>/cleansers/<word>` — the platform's fifteen at
   `/platform/cleansers/*`, `trade-potash`'s
   `/trade/potash/cleansers/potash`; the leaf is the key): the material `agent` tag
@@ -504,7 +504,7 @@ a floor and a flue with one result shape. `survey`'s floor line became
 ## History — cleansers became documents (MR !575, 2026-11-11)
 
 Load-on-use round two: the sixteen `Cleanser` Idea rows moved to
-`cleanser` documents under each pack's `content/cleansers/`; the material
+`cleanser` documents under each pack's `documents/cleansers/`; the material
 rows re-cite them by path (`/platform/cleansers/<word>`), the setter
 returns the load, and `cleanser` joined census clause (g). `sunlight` and
 `sulfur-fume` remain documents no material cites and no code reads, as

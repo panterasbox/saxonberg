@@ -104,7 +104,7 @@ A padded gambeson *is* quilted cloth, so a shirt is not armor but it
 | | where | may a pack add one? |
 |---|---|---|
 | **resist-bearing** — `plate` `mail` `padded` `quilted` `hide` | a closed kernel `as const` | **no** |
-| **non-resisting textile** — `woven` `knit` `felted`, lace or netting later | `fabric` **documents**, cited by PATH — the kernel's three at `/platform/fabrics/{woven,knit,felted}`, `trade-textiles`' `/trade/textiles/fabrics/{sackcloth,fine-woven}` | **yes** — a pack ships `content/fabrics/<word>.yaml` |
+| **non-resisting textile** — `woven` `knit` `felted`, lace or netting later | `fabric` **documents**, cited by PATH — the kernel's three at `/platform/fabrics/{woven,knit,felted}`, `trade-textiles`' `/trade/textiles/fabrics/{sackcloth,fine-woven}` | **yes** — a pack ships `documents/fabrics/<word>.fabric.yaml` |
 
 ⭐ **Content never authors a resist profile.** One kernel constant —
 `TEXTILE_RESIST_PROFILE`, `poor` on all three mechanical channels —
@@ -286,7 +286,7 @@ fade rate of its own; an authored `fade` band is a bleach dose
 `[{dyestuff, mordant, strength, transmitR/G/B}]` — and a `fastness`,
 never a color word. Overdyeing is arithmetic, fading is desaturation,
 and authors author dyes rather than colors. ⭐ A **dyestuff** is a
-`dyestuff` document of `trade-dyeing`'s (`content/dyestuffs/<word>.yaml`,
+`dyestuff` document of `trade-dyeing`'s (`documents/dyestuffs/<word>.dyestuff.yaml`,
 at `/trade/dyeing/dyestuffs/<word>` — woad, weld, madder, kermes): its
 `material`, its `chemistry` and a shade per mordant. It is found by its
 material — the kind's derived card key `material`, read by the dye act
@@ -869,9 +869,9 @@ is told to go to the pit. Rope yarn is the cordage pack's.
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Fabrics and dyestuffs
-  became documents: the five fabric rows moved to `content/fabrics/` (the
+  became documents: the five fabric rows moved to `documents/fabrics/` (the
   kernel's three into the platform pack) and the 20 garment rows that
   named a fabric word now cite its path; `Construction`'s fabric registry
   (`registerFabric`, the `FABRICS` map) and the `Fabric` Idea went; the
-  four dyestuffs moved to `trade-dyeing`'s `content/dyestuffs/`, found by
+  four dyestuffs moved to `trade-dyeing`'s `documents/dyestuffs/`, found by
   their material card (§ The covering vocabulary, § Dye, wash and fade).

@@ -85,7 +85,7 @@ and structurally the kernel's. Three things moved:
 | `packages/content/tpa/source/thing/TravelCard.ts` | the carryable instrument |
 | `packages/content/tpa/source/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
 | `packages/content/tpa/source/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
-| `packages/content/tpa/content/system/tpa/` | `tpa` (bare · `register` · `ticket`) + `procure card`, the card, the ticket, the Authority |
+| `packages/content/tpa/content/` | `tpa` (bare · `register` · `ticket`) + `procure card`, the card, the ticket, the Authority |
 | `packages/content/arcana/source/lib/ManaPowered.ts` | the socket every mana-powered device draws from |
 | `packages/server/src/mud/api/magic.ts` | `relocationCost` — the kernel's `m·g·Δh` |
 
@@ -590,7 +590,7 @@ people. ⭐ **Agencies are documents** (alpha-places W11 — lens 2: a second
 agency is one file, no code). The `tpa` pack declares the kind `tpa-agency`
 (`shipped: { in-tree: agencies }`); a realm pack that wants an agency ships
 **one document per agent** at `/system/tpa/agencies<agent's identity path>`
-(`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
+(`elsewhere/system/documents/tpa/agencies/world/lounge/idea/business.tpa-agency.yaml` →
 `/system/tpa/agencies/world/lounge/idea/business`):
 
 ```yaml

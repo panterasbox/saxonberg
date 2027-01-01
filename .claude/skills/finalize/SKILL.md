@@ -358,7 +358,7 @@ For each subsystem the build touched:
   search the whole `docs/` tree for the old name and update.
 
 - ⭐ **The player-facing version — the pack's wiki pages.** Each pack ships
-  the wiki pages for what it adds (`content/wiki/<namespace>/<slug>.md`);
+  the wiki pages for what it adds (`<slug>.wiki.yaml`, in `elsewhere/wiki/documents/<namespace>/`);
   write or update them for what this build added. Explain processes
   openly (the anti-wiki rule: knowing never substitutes for doing); put
   discovery content behind spoiler levels; **transclude live values,

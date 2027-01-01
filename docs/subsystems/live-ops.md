@@ -66,7 +66,7 @@ unarmed one with `planned: false`, so a harness stop never reads as a crash.
 
 ⭐ **Only those three write it** (#366). `UpdateEventsHook` (`platform/idea/hooks/`) sits on the collection's
 save and delete and admits a write made at the process edge (the boot row) or directly under a `boot`, `stop`
-or `update` root; a write from inside any other frame — a controller, a brain, a script, a pack's `src/` — or
+or `update` root; a write from inside any other frame — a controller, a brain, a script, a pack's `source/` — or
 under another system's root is a `SecurityError`. It reads *where* the write was made because the writers are
 backend code with no module id, and `@CallSecurity` is inert on a `Document`. A hooked collection also refuses
 the batch forms — `saveMany` and `deleteMany` — before anything is sent, so no write goes around the hook.
@@ -214,7 +214,7 @@ admit, and one world code can neither plant nor borrow.
 3. it changes the client and its bundle cannot be fetched yet → it waits (below);
 4. `GitApi.advanceTo(merge)` (fast-forward), then apply: `HotReloadApi.reloadSet(set)` all or nothing; each
    logic singleton in the set re-found (its `/platform/idea/api/<feature>` destructed if resident) and the hook
-   manifest reloaded once if a hook is in it; `PackApi.sync` for each pack whose `content/**` changed, and
+   manifest reloaded once if a hook is in it; `PackApi.sync` for each pack whose rows or documents changed, and
    only those; the client bundle swapped in; the version re-read and `BuildSource` poked; an `apply` row.
 
 **Rollback.** A reload that throws leaves the registry untouched, so the old code still runs. The follower
@@ -250,12 +250,12 @@ edit would let content lower a need. Tried in this order:
 | what the box never runs: `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, `vitest*.config.*`, `typedoc.json`, `.env.example`, lint/format/spelling config, `LICENSE` | live, nothing to apply |
 | a pack's `pack.yaml` | restart — *a pack's manifest*; added or removed, *a new pack* |
 | any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | restart — *a new dependency* |
-| a pack's `content/**` | content, that pack |
+| a pack's `content/`, `documents/` and `elsewhere/` | content, that pack |
 | `packages/client/**` | client |
 | `packages/types/**` | client, and restart — the server imports it |
 | `packages/server/src/schema/**` | restart — *a schema change* |
 | `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | restart — *the server's core* |
-| any other source under `src/mud/**` or a pack's `src/**` | by its reload set (below) |
+| any other source under `src/mud/**` or a pack's `source/**` | by its reload set (below) |
 | any `tsconfig*.json` | restart — *how the server is built* |
 | anything else | restart — fail closed |
 

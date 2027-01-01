@@ -301,6 +301,8 @@ says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 ove
 
 ### ⭐⭐ A pack says plainly what is what (2026-12-31)
 
+✅ **Built** (the pack-folders build). The live rule: [content-packs.md § The shape of a pack](../../subsystems/content-packs.md).
+
 The owner: *"I don't think I want our entire content pack structure based on naming conventions. we should be explicit about
 what gets filed where. Looking at this I would have no idea what's what."*
 

@@ -5,7 +5,7 @@ and the venue pattern `rejection` is the reference implementation of.
 
 Four packs:
 
-| Pack | Ships `src/`? | Root | What it is |
+| Pack | Ships `source/`? | Root | What it is |
 |---|---|---|---|
 | `trade-mining` | yes | `/trade/mining` | how a mine WORKS |
 | `trade-fuel` | yes | `/trade/fuel` | the coppice, the burn, the charcoal |
@@ -19,7 +19,7 @@ Four packs:
 > **Reads go to the space. Mutation goes to the warren.**
 
 Every read a mine needs lives on **`WorkingMixin`**
-(`trade-mining/source/place/Working.ts`) and derives from the room and
+(`trade-mining/source/lib/Working.ts`) and derives from the room and
 its zone:
 
 | Read | Derived from |
@@ -546,7 +546,7 @@ cast, its zones and spine rooms.
 The check a reviewer can run:
 
 ```bash
-find packages/content/rejection -name '*.ts' | wc -l   # 0
+find packages/content/test-fixtures/source -path '*/rejection/*' -name '*.ts' | wc -l   # 0
 ```
 
 ⭐ **The demonstration is the archetype's `light` slot, which ships with

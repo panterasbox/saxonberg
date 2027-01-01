@@ -199,5 +199,5 @@ grades by color). See [potash.md](potash.md).
 ## History
 
 - 2026-11-09 — documents path identity: the glass forms became `form`
-  documents at `content/forms/`, cited by path. See git log for the
+  documents at `documents/forms/`, cited by path. See git log for the
   `reqs/documents-path-identity` branch.

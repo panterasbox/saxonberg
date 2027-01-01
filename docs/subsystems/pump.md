@@ -30,7 +30,7 @@ law and becomes a lie. So:
 - a pump row names its **mechanism** (`mechanism:
   /platform/pump-mechanisms/suction`) and never whether it has a
   ceiling;
-- a mechanism is a **document** (`content/pump-mechanisms/<word>.yaml`, `lib/pump/PumpMechanism`, `pulls:
+- a mechanism is a **document** (`documents/pump-mechanisms/<word>.pump-mechanism.yaml`, `lib/pump/PumpMechanism`, `pulls:
   true|false`) — `suction` and `force` ship; a third (`centrifugal`,
   `sucker-rod`) is a file with `pulls:` set honestly and no code. It is
   resident whenever its pump is: the `mechanism` setter awaits
@@ -256,5 +256,5 @@ tests/drilling.dirty.wire.test.ts tests/pump.dirty.wire.test.ts` from
 `packages/wire` — the two share one world without taking each other's kit.
 
 Documents path identity, 2026-11-09: pump mechanisms moved from Idea
-rows to `pump-mechanism` documents at `content/pump-mechanisms/`, cited
+rows to `pump-mechanism` documents at `documents/pump-mechanisms/`, cited
 by path. See git log for the `reqs/documents-path-identity` branch.

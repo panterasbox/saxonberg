@@ -428,7 +428,7 @@ both through `lookupField`, so they inherit down the zone tree and a child
 narrows. ⚠ They were read before libations but never **declared** — the
 Hydrator reflects only `fieldMeta` fields, so an authored `stocks:` was
 silently dropped (the reference-ideas-inert-at-boot pattern). Veshko's
-yard (`terminus/content/world/terminus/city/goods-yards/veshko.yaml`) is the first zone to
+yard (`/world/terminus/city/goods-yards/veshko`) is the first zone to
 author one (`spirit:vodka: 24`, whiskey/rum/gin 12). `blessingOdds` is
 still undeclared. See [residency.md](./residency.md).
 

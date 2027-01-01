@@ -320,7 +320,7 @@ garment cut for you, or cut generous, adds nothing
 ## Demo content
 
 Real templates, each exercising one axis (three under
-`generic-objects/content/stuff/thing/gear/`):
+`/stuff/thing/gear/`):
 
 - **`backpack`** (`/lib/equipment/Pack`, a wearable `Vessel`) — placement
   coupling: a stowed load counts at the worn floor, hands free.

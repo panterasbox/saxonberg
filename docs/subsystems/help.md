@@ -192,9 +192,8 @@ which is why the index could never explain *what nitrogen is*. A **help
 concept** is a player-facing topic about a CONCEPT — `title`, `summary`,
 `body` (MML), `keywords`, `seeAlso` — authored as a **`help-concept`
 document** ([document-store.md](./document-store.md)) at a pack's
-`content/concepts/<word>.yaml`, stored at `<pack root>/concepts/<word>` —
-or one folder down, `content/<folder>/concepts/<word>.yaml` (the
-installer's kind dirs, D13: the cultures pack's
+`documents/concepts/<word>.help-concept.yaml`, stored at `<pack root>/concepts/<word>` —
+or in any other folder of `documents/` (the cultures pack's
 `/culture/ninefold-hold/concepts/hold-tongue`).
 The catalogue reads the kind (`DocumentApi.listOfKind('help-concept')`)
 at `warm` and emits `concept.<word>` topics; there is no value class —
@@ -250,7 +249,7 @@ The artifact is a **gitignored build artifact**
 it now** (cms W3, `3189b4bbbf`…`2f833cafa9`):
 
 - **`pnpm docs` = `scripts/build-reference.ts`** — TypeDoc over the kernel,
-  then the capability packs' `src/` (not `test-fixtures` or `testOnly`
+  then the capability packs' `source/` (not `test-fixtures` or `testOnly`
   packs) in groups of 13, one process at a time at a 6 GB heap (one run
   with every pack does not fit: it OOMs at 6 GB and was unfinished after 44
   min at 8 GB). It writes `model/run.json` first and **the projection
@@ -450,7 +449,7 @@ the thing it documents, where the wiki is the community's.
 | Directory read for them | `SourceTreeApi.listResource` + `readYamlResource` |
 | Read chokepoint + capability filter | `mud/api/help.ts` |
 | REST surface | `backend/HelpRoutes.ts` (mounted in `services/Server.ts`) |
-| Verb | `content/platform/cmd/system/help.yaml` + `mud/platform/idea/cmd/system/Help*Controller.ts` |
+| Verb | `documents/cmd/system/help.command-view.yaml` + `mud/platform/idea/cmd/system/Help*Controller.ts` |
 | Warm wiring | `HelpApi.needs`, stood by `AppBootstrap` (no pack `boot:` entry since the scan sweep), `mud/lib/paths.ts`, `platform/content/idea/catalogue/HelpCatalogue.yaml` |
 
 ## ⭐ The help card exists now — and it is the wiki card
@@ -495,7 +494,7 @@ its reply points at `help <verb>` instead.
   retired at the sweep.
 - **Documents path identity (2026-11-09)** — help concepts moved from
   `HelpConcept` Idea rows to `help-concept` documents at
-  `content/concepts/`, named by their leaf, with `seeAlso:` as paths. See
+  `documents/concepts/`, named by their leaf, with `seeAlso:` as paths. See
   git log for the `reqs/documents-path-identity` branch.
 - **The cms build (2026-12-21/22, `3189b4bbbf`…`9f32799fe8`, `6eb905ccbf`)** —
   packs in the roster; the reference built in CI and fetched by the box

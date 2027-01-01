@@ -171,7 +171,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   and indirect) and a `.constructor(…)` call (the vm escape — widened from
   `.constructor.constructor` at the cms /finalize, census still 0), in game code
   outside the Api tier (kernel `src/mud` less the Api tier, every pack's
-  `src/`, tests excluded), read from the AST. A legitimate use moves to
+  `source/`, tests excluded), read from the AST. A legitimate use moves to
   the Api tier or carries `// host-escape: <reason>` on its line or the
   line above. Census 4 at its arrival (cms W1b, owner ruling 17) — the
   deploy-time seat seeds in `AccessRegistry` and `OfficeRegistry` — all
@@ -310,7 +310,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   belongs on a `platform/idea/api/<X>Logic.ts` logic singleton with the
   subsystem's Api forwarding — the split `CLAUDE.md` already calls
   mandatory. Census-then-ratchet, `LIB_STATICS_CEILING` in the script (464 on 2026-12-29: 320, and the 144 tagged ones W11 began to count; opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above) across the kernel's
-  `lib/` and `platform/` plus every pack's `src/`: the population may not
+  `lib/` and `platform/` plus every pack's `source/`: the population may not
   grow while the sweep moves the world-level half out. ⚠ Statics inside a
   mixin factory's returned class expression are out of scope by
   definition — they are reached through the composed host, which is a
@@ -340,7 +340,7 @@ dossier, 2026-09).
 
 - ⭐⭐ **`lint:on-create`** — **the census of what happens when a thing
   is born.** Two counts against two ceilings: every `onCreate` METHOD
-  declaration in the kernel and every pack `src/`, and the subset whose
+  declaration in the kernel and every pack `source/`, and the subset whose
   body looks like **state loading**. Each may fall, never rise.
 
   `Stuff.onCreate` is the one async seam at birth, so it collected four
@@ -378,10 +378,10 @@ classifier has a positive fixture beside its test (lie 3).
 
 **`pack-roots.controllerFiles()`** — the one enumerator: the kernel's
 `platform/idea/cmd/**`, `lib/**/*Controller.ts` bases and
-`world/**/idea/cmd/**`; every pack's `src/**/idea/cmd/**` at any depth
+`world/**/idea/cmd/**`; every pack's `source/**/idea/cmd/**` at any depth
 (⚠ which is what reaches the ten domain-local controllers at
-`<pack>/src/<locality>/idea/cmd/` — `lint:instrument-args` read only
-`src/idea/cmd/`) and `src/lib/**/*Controller.ts` bases. 390 modules.
+`<pack>/source/<locality>/idea/cmd/` — `lint:instrument-args` read only
+`source/idea/cmd/`) and `source/lib/**/*Controller.ts` bases. 390 modules.
 ⚠ A noun's shared `*ControllerBase.ts` qualifies too (W7): the four
 shipped bases (`BankingControllerBase`, `RecordControllerBase`,
 `LocomotionControllerBase`, `SingleSenseControllerBase`) were invisible
@@ -396,14 +396,14 @@ are its view-side twins (moved out of `check-verb-collisions`).
 | gate | what it counts | W0 ceiling | falls in | at merge |
 |---|---|---|---|---|
 | ⭐ `lint:command-views` | every view validates against `command.schema.json` (compiled as `CommandLogic` compiles it — ajv, `allErrors`, `strict: false` — plus the `opens_card` ∈ `CARD_IDS` rule); and `category:` = its `cmd/<category>/` dir; and ⛔ **depth** — no subcommand stanza declares `subcommands:` (a command is `verb subcommand target`, never deeper; owner rule 2026-11-10, controller-liquidity W16) | schema **0, hard**; category 361 + 10 in no category dir, **warning** (`CATEGORY_REQUIRED` flips at W6) | — / W6 / W16 | schema 0; category **0, hard** (`CATEGORY_REQUIRED`); nested **0, hard** (a structural zero — no ceiling) |
-| `lint:contribution-keys` | every string key in a class's `static commandContributions` (a same-file `const` list, bare or spread, is read where it is declared) names a view under some pack's `content/` — `commandViews()`; a list held in an imported const is counted as unreadable | added at `/finalize` (2026-11-07): **0** of 645 keys over 364 views (the audit had deleted the retired `scrub.yaml` keys) | — | **0** |
+| `lint:contribution-keys` | every string key in a class's `static commandContributions` (a same-file `const` list, bare or spread, is read where it is declared) names a view some pack ships — `commandViews()`; a list held in an imported const is counted as unreadable | added at `/finalize` (2026-11-07): **0** of 645 keys over 364 views (the audit had deleted the retired `scrub.yaml` keys) | — | **0** |
 | `lint:duck-typing` | AST: `typeof x.m === "function"`, `x.m?.()`, `"m" in x` over all mud code (the thenable `then`/`catch` and V8 `getFileName` excluded); ⛔ sub-count: a method probe on a name no class member or object-literal member defines | **544**; undefined **0** | W3 | **483**; undefined **0** (W14) |
 | `lint:controller-mutations` | AST: a mutator-shaped call (`set*`, `add*`, `record*`, … or the slate's bare `soil`/`recordHeat`) on a receiver that is not `this`, an `*Api`, or the envelope | **359** (W7 re-measure with bases: 361; unchanged by the split) | W5 | **138** (W14) |
 | `lint:controller-decisions` | AST: `Math.*`, arithmetic (`* / % ** -`), numeric thresholds (not an emptiness test — `xs.length > 0`; size-and-carrying W7), UPPER_SNAKE numeric consts; ⭐ sub-count: duration/effort consts (`*_MS`, `*_W`, …) and `durationMs:`/`effortW:` literals (D5) | **1286**; durations **113** (W7 re-measure with bases: 1295; 114; after the split 1294 — appoint's and dismiss's duplicated house derivation became one base method) | W5 | **633**; durations **38** (W14); **508** (size-and-carrying W7 — the emptiness-test rule fix, −106) |
 | `lint:controller-functions` | AST: top-level `function` / arrow `const` in a controller module | **273** (W7 re-measure with bases: 278; after the split **259** — the switch controllers' module functions became methods) | W5 | **63** (W14) |
 | `lint:controller-resolution` | the instrument hunt (absorbed `lint:instrument-args`) + self-resolution: `MqlApi.*`, `StuffApi.find*`/`singleton`, `.getContents()` in a controller | hunts **4**; self **117** (W7 re-measure with bases: 120; after **118** — the job board is a view arg, and consign's and reclaim's duplicated `activeHouse` is one base method) | W2 | hunts **1**; self **80** (W14) |
 | `lint:mixin-clusters` | a mixin factory's class whose co-use graph (`this.X` reads; a field and its accessors folded to one node by stem) has ≥ 2 components of ≥ 2 nodes | **44** (sees all five D6 splits) | W3 | **41** (W14; a stated +1 at W7c for `CombatantMixin`); every class, a line each, since sweep-2 W11 |
-| `lint:mixin-files` | `export function FooMixin` not in `Foo.ts` (kernel `lib/**`, `world/**`, pack `src/lib/**`) | **12** (the plan's twelve moves) | W3 | **0** |
+| `lint:mixin-files` | `export function FooMixin` not in `Foo.ts` (kernel `lib/**`, `world/**`, pack `source/lib/**`) | **12** (the plan's twelve moves) | W3 | **0** |
 | `lint:one-word` | (a) a view with > 1 `verbs:` entry; (b) a controller named by views of different verbs; (c) a `defaultAliases:` name declared twice / equal to a verb / a builtin | (a) **65** views, 77 extra words (W7: 62 — `hire`, `handoff`, `unconsign` went with the flat views); (b) **4** (Equip, Unequip, Descend, Profile); (c) **0** | W6 | (a) **0**; (b) **0**; (c) **0** |
 | `lint:subcommand-words` | a subcommand word that is also a flat verb with a DIFFERENT controller (informational — D9 scopes it by noun); ⛔ a subcommand word equal to a script builtin | pairs **47** (W7: 46 — `fight defend` → `DefendController`); builtin **6** (`reserve`/`treasury`/`equip`/`alias`/`settings`/`var set`) | W7 | pairs **42**; builtin **6** |
 | `lint:institution-verbs` | a FLAT view whose operand is a book — a book-named arg requiring a book mixin, or (the implicit operand) a controller writing a book (`.appoint`/`.dismiss`/`.quitJob`/`payDraw`/`recordListing`/`removeHolding`/`recordHolding`/`ContractApi.fulfill`/`ParcelApi.transfer`·`subdivide`); `stake`, `stall`, `lease`, `provision` named as acts with a reason | **11** — exactly D9's set (W7: **2** — `house`/`job`/`shelf`/`rack` took nine; W8: **0** — `title transfer`/`title subdivide`) | W7 / W8 | **0** |
@@ -715,7 +715,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   the three retired settings keys (`banking.onboardingStipend`,
   `banking.openingCapital`, `banking.openingFloat`) wherever a
   `settings/*.yaml` still declares them; and every code line in the
-  kernel or a pack `src/` that posts a `mint` or issues coin, attributed
+  kernel or a pack `source/` that posts a `mint` or issues coin, attributed
   to its enclosing function and matched against a `file#function`
   allowlist naming exactly the sites the requirements permit — the two
   rules (`reconcilePerpetualImpl`, `windowAdvanceImpl`), the recorded
@@ -780,7 +780,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   survived only because that namespace was the kernel's alone. It stopped
   being so when `requires:` was federated, so this checks three things:
   **no duplicate `_mixinName`** across the kernel tree and every pack's
-  `src/` (ceiling 0); **no declaration the reader cannot resolve** — a
+  `source/` (ceiling 0); **no declaration the reader cannot resolve** — a
   literal, a same-file const or `Mixins.<Key>`, because the runtime's own
   reader resolves exactly those three and a fourth form would be a mixin
   nothing could name; and **every KERNEL name present in the `Mixins`
@@ -916,7 +916,7 @@ a build *added* when it found a dead field. This one counts the dead
 fields, so the next build has the number in front of it rather than
 having to notice.
 
-It counts two shapes across the kernel **and every pack's `src/`**:
+It counts two shapes across the kernel **and every pack's `source/`**:
 
 1. **An unread authored field** — a `static fieldMeta` key on a data Idea
    under `platform/idea/**` (not `cmd/`, not `api/`) that no other file
@@ -965,7 +965,7 @@ reads every controller through the shared `pack-roots.controllerFiles()`
 and carries a second, census-then-ratchet count — **self-resolution**
 (see § *The controllers-are-io gates* below). Everything in this section
 is the instrument-hunt half, unchanged in what it asserts; its ceiling
-went **1 → 4** because the old reader walked only `<pack>/src/idea/cmd/`
+went **1 → 4** because the old reader walked only `<pack>/source/idea/cmd/`
 and never saw the domain-local controllers or the bases (`Unprovision`,
 `Unlease`, the kernel `CommandController`). A census widening, not a
 population rise.
@@ -1491,7 +1491,7 @@ the old way unwriteable.
 
 | gate | what it counts | at landing | ceiling |
 |---|---|---|---|
-| `lint:characterization` | AST, kernel + pack `src/`: `.imprintFromTrope(` outside `NarrativeLogic`; `RenownApi.append(` outside `NarrativeLogic`/`RenownLogic`/`TestHarnessLogic`; `.adjustRegard(`/`.setRegard(` outside `NarrativeLogic` and the belief store; and, as data, `verb: regard` dialogue effects in content rows | 0 · 0 · **2** (the named residuals: `DialogueConversation`'s `regard` effect — the lounge and Katie, until the cast's motives; `Bonded`'s hand-fed bond — mechanics, not a reading) · **16** rows (the lounge's 15, Katie's 1) | the same — may only fall |
+| `lint:characterization` | AST, kernel + pack `source/`: `.imprintFromTrope(` outside `NarrativeLogic`; `RenownApi.append(` outside `NarrativeLogic`/`RenownLogic`/`TestHarnessLogic`; `.adjustRegard(`/`.setRegard(` outside `NarrativeLogic` and the belief store; and, as data, `verb: regard` dialogue effects in content rows | 0 · 0 · **2** (the named residuals: `DialogueConversation`'s `regard` effect — the lounge and Katie, until the cast's motives; `Bonded`'s hand-fed bond — mechanics, not a reading) · **16** rows (the lounge's 15, Katie's 1) | the same — may only fall |
 | `lint:discipline-by-name` | AST: `.creditDeed(`/`.creditSignature(` calls (the legacy door); `new Exercise(` outside `Exercise.from`; an `Exercise.from` whose source names its Discipline in code (a literal, or an object literal with a literal `discipline`, or the in-file initializer of one); the files building an Exercise from a definition | **91** · 0 · 0 · **13** files | the first falls with the build-2 sweep; a new `Exercise.from` file is a new definition family, said in its commit |
 | `lint:tropes` | every `trope` and `beat` document parses through the catalogues' own `parse`; every plot step on a non-detected beat names a shipped beat; every `assert` effect names a shipped beat; no `pack.yaml` or `package.json` depends on `morality-commons`; every law's schedule entry names an ending by its key and pins its current digest; ⭐ every trope has endings, is filed under one of its two acts and has its wiki page (titled as it is, reading it live, folding nothing above level 1), or says `manners: true` and is under none; an ending with a plot has a key, and no two endings have one key; every `tells:` in a shipped text names a shipped trope | 28 tropes, 32 endings the game can see, 3 beats | — (a hard gate) |
 
@@ -1747,7 +1747,7 @@ five rows, right after the documents build had converted that pattern
 away (document-store.md § *Idea or document*), and it cost a
 `lint:boundary-roles` rise and a load-on-use workaround before W10j
 retired it. The gate counts every class on an `idea/` branch (the kernel's
-`platform/idea/**` and `world/**/idea/**`, every pack's `src/**/idea/**`)
+`platform/idea/**` and `world/**/idea/**`, every pack's `source/**/idea/**`)
 that reaches `lib/stuff/Idea` and is **data-only**: neither its own body
 nor any class or mixin factory it composes on the way to `Idea` has a
 lifecycle hook (`on*`/`can*`/`pre*`/`post*`/`around*`, a static block), an
@@ -1792,12 +1792,12 @@ unseen.
 Five gates from the failure-model build (ceilings measured on the tree it merges into, master's navigation-server and call-security-performance included; [response-envelope.md §
 `refused`](./subsystems/response-envelope.md)). Four are censuses at
 today's count; one is clean at zero. Each reads syntax only (the TypeScript
-AST) over the kernel and every pack `src/`, tests excluded.
+AST) over the kernel and every pack `source/`, tests excluded.
 
 | gate | counts | first ceiling |
 |---|---|---|
 | `lint:reason-rows` | ⛔ hard at 0: a literal `new Refusal('<code>'` with no row, or a literal fact its row does not declare · (i) distinct `reason: '<code>'` literals with no row · (ii) legacy wordings — `controller-rejected` literals plus worded `refuse(context, topic, line, reason)` calls | 0 · 969 · 579 |
-| `lint:content-refs` | across every pack at once: a recipe band that is not a band, an `outputMaterial` no pack ships, an `on <reason>` in a shipped `.msh` with no row | 0 |
+| `lint:content-refs` | across every pack at once: a recipe band that is not a band, an `outputMaterial` no pack ships, an `on <reason>` in a shipped script with no row | 0 |
 | `lint:silent-catch` | a `catch` whose block neither throws, reports (`reportFailure`, `DiagnosticApi.record`, `.refuse(`), answers a refusal, nor says `@quiet <why>` | 1022 |
 | `lint:floating-promises` | a `void <call>` whose promise has no rejection handler (`.catch`, a two-argument `.then`, `runRootGuarded`) | 182 |
 | `lint:act-nulls` | a `return null` from a function returning `…Refusal`/`…Plan`/`…Answer`/`…Outcome`/`…Choices` or `null`, or from a `resolve<X>` method outside `api/mql`, whose TSDoc does not say `@nothing <why>` | 172 |
@@ -1823,7 +1823,7 @@ that needs types, and a typed lint is a deferred seam.
   read)` (privacy-holes D4), the logic tier's one door for running a gated
   read as the named system. Each is a reviewed change: the closure is the
   read and nothing else, and only a derived fact (a count, a boolean, a
-  band in a contest) leaves it, never the rows. Kernel and pack `src/`,
+  band in a contest) leaves it, never the rows. Kernel and pack `source/`,
   tests excluded. Opened at **0** (W0); each later site raises the ceiling
   in the wave that adds it, by name. **11** at merge: the papers append,
   the house's ledger probe, a borrower's purchase count, a recovered note,
@@ -1834,7 +1834,7 @@ that needs types, and a typed lint is a deferred seam.
   own swim bands, warmed inside a stranger's act). The roster with each
   site's audit is the gate's own header.
 - **`lint:record-reads`** — a pack does not read the private records
-  around the gate (privacy-holes D10). Across every pack `src/`, counts
+  around the gate (privacy-holes D10). Across every pack `source/`, counts
   value uses of `PersistApi` and `X.find…` on the fourteen private record
   modules the gate lists itself (ledger, balances, contracts and their
   events, the four standing logs, stakes, chronicles, transcripts, ballots,
@@ -1861,7 +1861,7 @@ disagrees somewhere — `the` stripped here and not there, `plant` finding
 
 `check-hand-matchers.ts` counts four shapes per named function, over the
 kernel's `lib/` and `platform/` (controllers included) and every pack's
-`src/` — never `api/grammar.ts` or `api/mql/**`: **article strips**,
+`source/` — never `api/grammar.ts` or `api/mql/**`: **article strips**,
 **hand compares** (a lowered word compared against names, keywords,
 labels), **duration parses** (a unit-word regex or word table outside
 `CommandDefinition`), and **word-keyed indexes** (`map.set(word.toLowerCase(), …)`).
@@ -1955,7 +1955,7 @@ where it ends (the `check-drive-scripts` precedent).
 ⭐⭐ **Deliberately a literal, not a classifier.** It matches one written
 shape — a `kind: 'player'` owner whose `templatePath` is fed by
 `getTemplatePath()`, in either key order, comments stripped — across the
-kernel and every pack `src/`. A gate that tried to decide in general
+kernel and every pack `source/`. A gate that tried to decide in general
 whether a given `getTemplatePath()` names a person would be wrong in both
 directions and teach nobody anything; see *Three ways a census lies*
 above. The broader disease, and the one open half the literal cannot see
@@ -2010,7 +2010,7 @@ the corpse (`ConditionLogic.ts`, being retooled by the carcass chain).
 reading "unjustified" as *go and fix it* is the mistake to avoid —
 unminting is per-site work for whoever owns the site, and each marker
 names its destination. ⚠ `src/backend/TestHooks.ts` mints through the
-same formula and is outside the scan root (the mudlib + pack `src/`,
+same formula and is outside the scan root (the mudlib + pack `source/`,
 the `check-person-keys` root); it carries a marker for the reader and is
 uncounted.
 
@@ -2355,7 +2355,7 @@ configured**.
   not.
 - **`lint:wizard-axis`** — **the wizard axis is AUTHORING TypeScript and
   nothing else** (owner, 2026-11-05). Every non-test file under the server
-  `src/` and every pack's `src/`/`content/` that names `isWizard`,
+  `src/` and every file of every pack that names `isWizard`,
   `requiresWizard`, `isArchwizard` or `requiresArchwizard` — in code OR
   prose — is listed in `scripts/wizard-axis-allowlist.txt` with its count
   and a reason from a closed set (`axis` · `subject` · `definition` · `ux`
@@ -2435,7 +2435,7 @@ configured**.
   but the clock may assume its value. Everything runs on the world clock
   unless it reads the scale to get off it, so the readers of the scale
   **are** the census of what runs on real seconds. Three rules, comments
-  stripped: (1) production code (kernel and every pack's `src/`) reads
+  stripped: (1) production code (kernel and every pack's `source/`) reads
   `getScale()` only in the clock's three files and `TimeReading` —
   ceiling **0** elsewhere; (2) the production callers of
   `toRealSeconds`/`toGameSeconds` are a **list in the gate**, each file
@@ -2486,7 +2486,7 @@ Two clauses paid for the gate on their first runs:
   `fuelRemaining() > 0` — which is exactly why it survived the whole of
   the distilling build's life.
 - **(e)** — ⭐⭐ **no lamp OBJECT anywhere**, in the kernel or any pack
-  `src/`. The town's lamps are a property of the street; the gate is
+  `source/`. The town's lamps are a property of the street; the gate is
   what keeps that decision from quietly eroding into forty-one minted
   fuel reserves.
 - **(h)** — ⛔⛔ a burner row must carry **a fuel path and a power**
@@ -2603,7 +2603,7 @@ written down and holds.** Two gates hold the two ways round it.
   not is its own burn-down to zero. `--list` prints the roster.
 - **`lint:template-scans`** censuses every
   `Template.findByClass|findByPathInfix|findWhereDataHas|findDescendants|findByPathGlob`
-  call in the kernel and every pack's `src/`. Each surviving site is an
+  call in the kernel and every pack's `source/`. Each surviving site is an
   `ALLOWLIST` entry with its reason (the location graph, author tooling,
   the installer, a dictionary's own lazy warm, a system compiling its
   own index); a new one fails, and an allowance above what a file holds
@@ -2781,7 +2781,7 @@ nobody in the Terminus infirmary had ever been nursed.
 rooted at `packages/content`, which descends into every pack's
 `node_modules`, where the workspace symlinks make it unbounded — **the gate
 hung rather than failing**, which is the worst way for a gate to be wrong.
-Walk each pack's `content/` subtree only.
+Walk `pack-roots.ts`'s `packFiles()`, never the directory.
 
 ### `lint:menu-staff` — can the house make what the house offers?
 
@@ -3070,7 +3070,7 @@ capability the site counts again by itself.
   catalogues are commons, each with its caller audit in the gate),
   `ON_CREATE_CEILING` 80 → 78, `MASS_CEILING` 224 → 210,
   `SELF_RESOLUTION_CEILING` (controller-resolution) 80 → 79.
-  `lint:fraction-schedules` reads `content/fraction-schedules/`.
+  `lint:fraction-schedules` reads the packs' `fraction-schedule` documents.
   In its review (W10, every Api's `static needs` stood at boot) seven
   hosts stopped readying an Api's dictionary in `onCreate`:
   `ON_CREATE_CEILING` 78 → 71, `ON_CREATE_LOADING_CEILING` 32 → 25.

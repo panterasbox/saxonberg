@@ -247,7 +247,7 @@ ShipEntry { name, kind, key, flag, registeredAtS, owner }
   under her name, checked to name her handle. Nothing walks every
   register, and there is no `ShipRegisterApi`.
 - The authored ships' entries ship in the platform pack
-  (`content/ships/terminus-city/{hesper,ostrander,kittiwake,corrigan}.yaml`).
+  (`documents/ships/terminus-city/{hesper,ostrander,kittiwake,corrigan}.ship.yaml`).
 - `read register` on the harbor office desk (`RegisterBook`,
   `Marked(Good)`, `registerPrefix: /platform/ships/terminus-city` — the
   same view class as paper's ledger; a ship entry's line is rendered by
@@ -614,19 +614,19 @@ file's header.
   `cmd/device/BailController`, `cmd/civics/TitleTransferController` (the shares
   form), `cmd/system/TestHarnessShipController` (`ship`), the `course`/`anchor`
   helm gate (the readout too).
-- Transport pack: `src/thing/{HullBook,Boat}.ts`; tests `HullBook.test`,
+- Transport pack: `source/thing/{HullBook,Boat}.ts`; tests `HullBook.test`,
   `Boat.float.test`, `Boat.leak.test`.
-- Water pack: `src/lib/WreckSite.ts`, `src/place/{SeaStop,ReachStop}.ts`.
-- Residence pack: `src/idea/cmd/crafting/MaintainController.ts` (the hull's
+- Water pack: `source/lib/WreckSite.ts`, `source/place/{SeaStop,ReachStop}.ts`.
+- Residence pack: `source/idea/cmd/crafting/MaintainController.ts` (the hull's
   words).
-- Content: the smack kind (`packages/content/terminus/content/stuff/idea/Ship/smack.yaml`,
+- Content: the smack kind (`/stuff/idea/Ship/smack`,
   `…/ShipWarren/smack.yaml`, `…/stuff/place/ship/smack{,/deck,/cabin,/hold}.yaml`);
   `packages/content/platform/content/idea/ShipWarren/authored.yaml`;
   the register (`…/platform/idea/ShipRegister/terminus-city.yaml`,
-  `content/ships/terminus-city/*.yaml`, `Government/terminus-city.yaml`
+  `documents/ships/terminus-city/*.ship.yaml`, `Government/terminus-city.yaml`
   `shipRegister:`); the yard's hull book
   (`…/world/terminus/city/harbor/yard/thing/hull-book.yaml`); the put-in
-  (`packages/content/rejection/content/world/terminus/hills/rejection/put-in/`);
+  (`/world/terminus/hills/rejection/put-in`);
   `settings/world/ship.yaml`.
 
 ## Deferred
@@ -694,5 +694,5 @@ still lists `ashore` among its exits.
 `PersistentBusiness` → `Company`, whose cap table is a `cap-table` paper
 (D6); the hull book's `sold` is a `hull-sale` paper (D7). Neither keeps a
 `holder_snapshots` record. Both kinds are rows in the platform pack's
-`content/kinds/`. A ship is still a body that keeps itself
+`documents/kinds/`. A ship is still a body that keeps itself
 (`lint:instanceable` invariant 15's roster).
