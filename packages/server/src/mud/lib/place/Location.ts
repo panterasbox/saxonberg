@@ -31,7 +31,6 @@ import { ZoneApi } from '../../api/zone';
 import { MixinApi } from '../../api/mixin';
 import { Quantity } from '../quantity';
 import type CartesianZone from '../../platform/idea/zone/CartesianZone';
-import type { SpatialZone } from '../zone/SpatialZone';
 import type Exit from '../boundary/Exit';
 import type { Boundary } from '../boundary/Boundary';
 import type { Container } from '../spatial/Container';
@@ -45,7 +44,7 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 //
 // A class WITHOUT `SingletonMixin` still backs singleton templates
 // perfectly well: `StuffApi.singleton(path)` get-or-creates, which is
-// how an eager exit resolves its destination. A class WITH the mixin can
+// how a way resolves its destination. A class WITH the mixin can
 // back ONLY singleton templates — `clone()` throws after the first. The
 // mixin subtracts, so the permissive class is the default and
 // {@link Locale} is the one that opts into the
@@ -137,19 +136,16 @@ export default class Location extends LocationBase {
    *   - Cardinal direction (n/s/e/w/diagonals/up/down): always allowed.
    *   - Non-cardinal direction: only allowed when the destination's
    *     templatePath resolves to a *different* zone than the source's.
-   *     The check is **path-based** via `ZoneApi.resolveZoneForPath`
-   *     (walks template ancestry in Mongo, no need to load the
-   *     destination room as a Stuff). Zones materialize lazily —
-   *     first reference triggers a clone, subsequent references hit
-   *     the singleton cache.
+   *     The check is **path-based** via `ZoneApi.zonePathFor` (walks the
+   *     path's ancestor rows; neither the destination room nor its zone
+   *     is made).
    *
    * Result: a freely-authored CartesianZone can have semantic exits
    * (`portal`, `office`) that cross into a SphericalZone or another
    * CartesianZone, but never inside its own grid.
    *
-   * The override is async because zone resolution may clone the
-   * zone Stuff on first reference. The base interface already
-   * carries `Promise<boolean>` so the override is type-safe.
+   * The override is async because the walk reads rows. The base interface
+   * already carries `Promise<boolean>` so the override is type-safe.
    */
   public override async addExit(exit: Exit): Promise<boolean> {
     const direction = exit.getDirection();
@@ -157,8 +153,8 @@ export default class Location extends LocationBase {
       return super.addExit(exit);
     }
     // Non-cardinal direction — must be cross-zone. Path-based check:
-    // ZoneApi.resolveZoneForPath walks template ancestry in Mongo
-    // without loading the destination Place as a Stuff.
+    // ZoneApi.zonePathFor walks the path's ancestor rows without loading
+    // the destination Place as a Stuff.
     const destPath = exit.getDestinationTemplatePath();
     const sourcePath = (this as unknown as Stuff).getTemplatePath();
     if (!destPath || !sourcePath) {
@@ -168,25 +164,21 @@ export default class Location extends LocationBase {
     }
     // ⭐ The zones that STAND (zone-instancing D6): each copy of a plan is
     // a zone of its own, so a dorm room's `out` and the corridor's `unit-3`
-    // join two zones. A side not standing yet is resolved from its path —
-    // and every plan lies under a zone row of its own, so a way into a
-    // sleeping copy is still a way between zones.
-    const sourceZone =
-      ((this as unknown as Stuff).getZone() as SpatialZone | null) ??
-      (await ZoneApi.resolveZoneForPath(sourcePath));
-    const far = exit.peekDestination();
-    const destZone =
-      (far !== null ? (far.getZone() as SpatialZone | null) : null) ??
-      (await ZoneApi.resolveZoneForPath(destPath));
-    if (sourceZone && destZone && sourceZone === destZone) {
+    // join two zones. A side not standing is asked by path, and its zone is
+    // not made — every plan lies under a zone row of its own, so a way into
+    // a sleeping copy is still a way between zones.
+    const zoneOf = async (standing: Stuff | null, path: string): Promise<string | null> => {
+      const zone = standing?.getZone() ?? null;
+      return zone !== null ? (zone.getIdentityPath() ?? zone.stuffId) : ZoneApi.zonePathFor(path);
+    };
+    const sourceZone = await zoneOf(this as unknown as Stuff, sourcePath);
+    const destZone = await zoneOf(exit.peekDestination(), destPath);
+    if (sourceZone !== null && sourceZone === destZone) {
       throw new Error(
         `Location.addExit: non-cardinal direction '${direction}' ` +
           `requires the destination to be in a different zone; both ` +
           `source '${sourcePath}' and destination '${destPath}' resolve ` +
-          `to zone '${
-            (sourceZone as unknown as Stuff).getTemplatePath() ??
-            (sourceZone as unknown as Stuff).stuffId
-          }'.`
+          `to zone '${sourceZone}'.`
       );
     }
     return super.addExit(exit);
@@ -329,10 +321,10 @@ export default class Location extends LocationBase {
    * between, and nothing can hang in it — a boundary needs a shared face.
    *
    * Across zones (each copy of a plan is a zone of its own) a way is a
-   * THRESHOLD: the grids share no face and nothing is checked. Only places
-   * that stand plotted are judged; a room not yet loaded is not seen
-   * between, which `lint:locations` checks from the rows. Returns the
-   * reason, or null.
+   * THRESHOLD: the grids share no face and nothing is checked. ⭐ The far
+   * place need not stand: a way an author wrote is judged from the far ROW
+   * ({@link FarSide}). A third room not loaded is not seen between, which
+   * `lint:locations` checks from the rows. Returns the reason, or null.
    *
    * @hook
    */
@@ -340,9 +332,15 @@ export default class Location extends LocationBase {
     const here = this as unknown as Stuff;
     const zone = this.getZone();
     const far = exit.peekDestination();
-    if (zone === null || far === null || far.getZone() !== zone) return null;
+    const row = exit.getFar();
+    if (zone === null) return null;
+    const sameZone = far !== null
+      ? far.getZone() === zone
+      : row !== null && row.zone !== null && row.zone === zone.getIdentityPath();
+    if (!sameZone) return null;
     const a = this.getCoords();
-    const b = far instanceof Location ? far.getCoords() : null;
+    // A far place still being made has no cell yet; its row does.
+    const b = (far instanceof Location ? far.getCoords() : null) ?? row?.coords ?? null;
     if (a === null || b === null) return null;
     const direction = exit.getDirection();
     const off = NavigationApi.directionOffset(direction);
@@ -369,13 +367,12 @@ export default class Location extends LocationBase {
       return `the far place (${b.x},${b.y},${b.z}) is not the cell ${direction} of (${a.x},${a.y},${a.z}) — a way joins adjacent cells (a long walk over open ground is a \`track\`)`;
     }
     const backDir = NavigationApi.invertDirection(direction);
-    if (MixinApi.isExitable(far)) {
-      const backs = [...far.getExits().entries()].filter(
-        ([, x]) => x.peekDestination() === here,
-      );
-      if (backs.length > 0 && !backs.some(([d]) => d === backDir)) {
-        return `the far side's way back is '${backs.map(([d]) => d).join("', '")}', and it must be '${backDir}' — the two sides are opposite`;
-      }
+    const live = far !== null && MixinApi.isExitable(far)
+      ? [...far.getExits().entries()].filter(([, x]) => x.peekDestination() === here).map(([d]) => d)
+      : [];
+    const backs = live.length > 0 ? live : (row?.backs ?? []).map((w) => w.direction);
+    if (backs.length > 0 && !backs.some((d) => d === backDir)) {
+      return `the far side's way back is '${backs.join("', '")}', and it must be '${backDir}' — the two sides are opposite`;
     }
     const face = this.getLinearExtent();
     const opening = exit.getOpening();

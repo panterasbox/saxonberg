@@ -489,9 +489,12 @@ export class LocomotionLogic extends ApiLogic {
     if (!mixinName || mode.getPassthrough()) return null;
     let dest: Stuff | null;
     if (opts?.probe) {
-      // ⭐ A probe asks only a far side that stands (navigation-server D8).
+      // ⭐ A probe makes nothing (navigation-server D8): a far side that does
+      // not stand is read off its row, which says whether it is a water.
       dest = exit.peekDestination();
-      if (dest === null) return null;
+      if (dest === null) {
+        return mode.getMedium() === 'water' && exit.getFar()?.water === true ? { ok: true } : null;
+      }
     } else {
       try {
         dest = await exit.resolveDestination();

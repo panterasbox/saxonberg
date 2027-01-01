@@ -265,8 +265,6 @@ export function wayDoc(
   if (way?.take && !way.take.ok) {
     doc.prose = way.take.reason;
     if (way.take.works?.command) doc.hint = `${way.take.works.command} would get you through — click tries ${command}.`;
-  } else if (way?.take?.ok && way.take.unseen) {
-    doc.prose = "You cannot see the far side from here.";
   }
   if (known.zoneThumb) doc.zoneThumb = known.zoneThumb;
   return doc;

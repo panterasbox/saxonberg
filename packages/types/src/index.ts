@@ -1945,13 +1945,13 @@ export interface WayWorks {
 
 /**
  * ⭐ Can you take it now — the check `go` runs, asked without moving
- * (navigation-server D8). Three honest forms: *no*, in trying's words;
- * *yes*; *yes, as far as you know* (`unseen`). Only what differs from way
- * to way: a fact about you whichever way you leave (a fight) is
+ * (navigation-server D8). Two forms: *no*, in trying's words; *yes*. A way
+ * you can see reads by what you see; what only its far side could refuse is
+ * found out by trying. Only what differs from way to way: a fact about you whichever way you leave (a fight) is
  * `YouSection.fighting`.
  */
 export type WayTake =
-  | { ok: true; unseen?: true }
+  | { ok: true }
   | { ok: false; gate: string; reason: string; works?: WayWorks };
 
 /** One way out, as the ways section carries it. */

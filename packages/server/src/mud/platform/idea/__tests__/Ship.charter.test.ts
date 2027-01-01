@@ -167,7 +167,7 @@ beforeEach(() => {
   }) as never);
   // The ship's rooms and the quay are in zones of their own (a way named
   // for her crosses between them).
-  vi.spyOn(ZoneApi, 'resolveZoneForPath').mockImplementation((async (p: string) => ({ zone: p.split('/')[2] })) as never);
+  vi.spyOn(ZoneApi, 'zonePathFor').mockImplementation(async (p: string) => p.split('/')[2] ?? null);
   vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined as never);
   vi.spyOn(NavigationApi, 'attachedTo').mockResolvedValue([]);
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {

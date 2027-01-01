@@ -71,6 +71,11 @@ describe('the light in the lounge', () => {
   it('⭐⭐ print can be read in the main room and in a side room; both have the cushions and the table', async () => {
     const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
     const main = (await warren.getHost()) as unknown as Room;
+    // The kitchen is two places away and nobody has gone there: its 10 are not
+    // here yet, and a page can be read without them.
+    expect(Math.round(luxIn(main))).toBe(65);
+    expect(Light.bandFor(luxIn(main))).toBe(REQUIRED_BAND_FOR_DETAIL.fine);
+    await StuffApi.singleton(KITCHEN);
     const alone = luxIn(main);
     const side = (await (warren as unknown as { spawnMember(): Promise<Room> }).spawnMember()) as Room;
     // 25 of its own, 40 of the bar's and 10 of the kitchen's; a side room has its own and the main room's 65.

@@ -17,30 +17,22 @@ import Exit from '../Exit';
 import { StuffApi } from '../../../api/stuff';
 import { Template } from '../../stuff/Template';
 import { LeafTemplate } from '../../stuff/LeafTemplate';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 const ARCHWAY = '/stuff/idea/exits/archway';
 const STAIR = '/stuff/idea/exits/stair';
-
-/**
- * Path-aware destination stub: `/test/loc-b` resolves to the live room;
- * every other path (the clone pipeline resolves its hydrator through
- * `singleton` too) falls through to the real implementation.
- */
-function stubDestination(locB: unknown): () => void {
-  const real = StuffApi.singleton.bind(StuffApi);
-  const spy = vi
-    .spyOn(StuffApi, 'singleton')
-    .mockImplementation(((path: string) =>
-      path === '/test/loc-b'
-        ? Promise.resolve(locB)
-        : real(path)) as typeof StuffApi.singleton);
-  return () => spy.mockRestore();
-}
+const LOC_A = '/test/loc-a';
+const LOC_B = '/test/loc-b';
 
 function mockKindTemplates(): void {
   vi.spyOn(Template, 'findByPath').mockImplementation(
     async (path: string) => {
+      if (path === LOC_A || path === LOC_B) {
+        const t = new LeafTemplate();
+        t.path = path;
+        t.setOwn({ class: '/platform/place/Location', data: {} });
+        return t;
+      }
       if (path === ARCHWAY) {
         const t = new LeafTemplate();
         t.path = path;
@@ -89,8 +81,8 @@ describe('exit-kind templates', () => {
   beforeEach(() => {
     StuffApi.clearAll();
     zone = makeStuff(() => new CartesianZone());
-    locA = makeStuff(() => new Location());
-    locB = makeStuff(() => new Location());
+    locA = makeStuffAtPath(() => new Location(), LOC_A);
+    locB = makeStuffAtPath(() => new Location(), LOC_B);
     zone.addLocation(locA, 0, 0, 0);
     zone.addLocation(locB, 0, 1, 0);
     mockKindTemplates();
@@ -102,14 +94,13 @@ describe('exit-kind templates', () => {
   });
 
   it('a kind-cloned one-way exit hydrates the kind defaults and binds', async () => {
-    const restore = stubDestination(locB);
     await locA.applyExits({
-      north: { destination: '/test/loc-b', kind: ARCHWAY },
+      north: { destination: LOC_B, kind: ARCHWAY },
     });
-    restore();
 
     const exit = locA.getExits().get('north')!;
     expect(exit).toBeDefined();
+    expect(exit.isUnbuilt()).toBe(false);
     expect(exit.getTemplatePath()).toBe(ARCHWAY);
     expect(exit.isBound()).toBe(true);
     expect(exit.getDirection()).toBe('north');
@@ -122,15 +113,13 @@ describe('exit-kind templates', () => {
   });
 
   it('per-entry fields override the kind defaults (delta-aware bind)', async () => {
-    const restore = stubDestination(locB);
     await locA.applyExits({
       up: {
-        destination: '/test/loc-b',
+        destination: LOC_B,
         kind: STAIR,
         messageOut: '{{ mover }} clatters up the rickety steps.',
       },
     });
-    restore();
 
     const exit = locA.getExits().get('up')!;
     // Site override wins…
@@ -143,45 +132,33 @@ describe('exit-kind templates', () => {
   });
 
   it('a per-site edgeMinutes overrides the kind default', async () => {
-    const restore = stubDestination(locB);
     await locA.applyExits({
-      up: { destination: '/test/loc-b', kind: STAIR, edgeMinutes: 2 },
+      up: { destination: LOC_B, kind: STAIR, edgeMinutes: 2 },
     });
-    restore();
 
     // The lonely-stretch dial: the kind says how a stair usually reads,
     // the SITE says how long this particular one is.
     expect(locA.getExits().get('up')!.getEdgeMinutes()).toBe(2);
   });
 
-  it('a bidirectional kind entry clones one instance per edge', async () => {
-    const restore = stubDestination(locB);
-    await locA.applyExits({
-      north: {
-        destination: '/test/loc-b',
-        kind: ARCHWAY,
-        bidirectional: true,
-      },
-    });
-    restore();
+  it('a kind named on both sides clones one instance per side', async () => {
+    await locA.applyExits({ north: { destination: LOC_B, kind: ARCHWAY } });
+    await locB.applyExits({ south: { destination: LOC_A, kind: ARCHWAY } });
 
     const forward = locA.getExits().get('north')!;
     const back = locB.getExits().get('south')!;
     expect(forward.getTemplatePath()).toBe(ARCHWAY);
     expect(back.getTemplatePath()).toBe(ARCHWAY);
     expect(forward).not.toBe(back);
-    expect(forward.getInverse()).toBe(back);
     expect(back.getMessageIn()).toBe(
       '{{ mover }} steps in through the archway.',
     );
   });
 
   it('a bound exit refuses re-binding (gate first, identity intact)', async () => {
-    const restore = stubDestination(locB);
     await locA.applyExits({
-      north: { destination: '/test/loc-b', kind: ARCHWAY },
+      north: { destination: LOC_B, kind: ARCHWAY },
     });
-    restore();
     const exit = locA.getExits().get('north')!;
     // From outside a party room the participant gate denies before the
     // already-bound invariant is even consulted; either way identity

@@ -78,7 +78,7 @@ function hasPrototype(value: unknown): value is ClassWithPrototype {
 
 // `AnyOf(FromModule, SelfOnly)`: `FromModule` admits the `ZoneApi`
 // facade forwarders; `SelfOnly` admits the intra-singleton self-calls
-// (`getEnclosingZone` → `this.isFolderClass`, `resolveZoneForPath` →
+// (`getEnclosingZone` → `this.isFolderClass`, `nearestSpatial` →
 // `this.isSpatialZoneClass`).
 const ZoneApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/api/zone#ZoneApi'),
@@ -251,23 +251,38 @@ export class ZoneLogic extends ApiLogic {
   public async resolveZoneForPath(
     templatePath: string
   ): Promise<SpatialZone | null> {
+    const found = await this.nearestSpatial(templatePath);
+    if (found === null) return null;
+    return found.copy ?? (await StuffApi.singleton<SpatialZone>(found.path));
+  }
+
+  /** See {@link ZoneApi.zonePathFor}. */
+  @CallSecurity(ZoneApiCallers)
+  public async zonePathFor(path: string): Promise<string | null> {
+    return (await this.nearestSpatial(path))?.path ?? null;
+  }
+
+  /**
+   * The one walk behind {@link resolveZoneForPath} and {@link zonePathFor}:
+   * the nearest spatial zone over `path`, by where it is filed, and the
+   * live copy when one answers. Makes nothing.
+   */
+  private async nearestSpatial(
+    path: string,
+  ): Promise<{ path: string; copy: SpatialZone | null } | null> {
     // A zone is not inside itself — a live copy at this exact path, or a
     // spatial zone row, answers null.
-    if ((await liveCopyAt(templatePath)) !== null) return null;
-    const selfTemplate = await Template.findByPath(templatePath);
-    if (selfTemplate && (await this.isSpatialZoneClass(selfTemplate.class))) {
-      return null;
-    }
-
-    for (const ancestor of Template.ancestorPaths(templatePath)) {
+    if ((await liveCopyAt(path)) !== null) return null;
+    const own = await Template.findByPath(path);
+    if (own && (await this.isSpatialZoneClass(own.class))) return null;
+    for (const ancestor of Template.ancestorPaths(path)) {
       // ⭐ A live copy filed at this ancestor wins over any row (D2): a
       // room keyed under a standing house is stamped into the house.
       const copy = await liveCopyAt(ancestor);
-      if (copy !== null) return copy as SpatialZone;
-      const ancestorTpl = await Template.findByPath(ancestor);
-      if (!ancestorTpl) continue;
-      if (!(await this.isSpatialZoneClass(ancestorTpl.class))) continue;
-      return await StuffApi.singleton<SpatialZone>(ancestor);
+      if (copy !== null) return { path: ancestor, copy: copy as SpatialZone };
+      const row = await Template.findByPath(ancestor);
+      if (!row || !(await this.isSpatialZoneClass(row.class))) continue;
+      return { path: ancestor, copy: null };
     }
     return null;
   }

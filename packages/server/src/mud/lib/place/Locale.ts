@@ -6,7 +6,7 @@
  * The mixin SUBTRACTS, which is why this is the marked name and the
  * plain one is the default: a class without `SingletonMixin` backs
  * singleton templates perfectly well (`StuffApi.singleton(path)`
- * get-or-creates, which is how an eager exit resolves its destination),
+ * get-or-creates, which is how a way resolves its destination),
  * while a class WITH it can back only singleton templates — `clone()`
  * throws after the first.
  *

@@ -21,7 +21,7 @@ making one place makes everything it connects to. Measured in `spike/test-load`,
 | does the row exist, without making it | the resident `content` cache (a miss is an answer) | reuse |
 | the zone speaking for a room as it loads | `LocationZoneMixin.addLocation` → `standUpAttached`, `lookOutFrom` (kicked, not awaited) | keep; beside it, one declared field on the zone for what it keeps, awaited with the zone chain |
 | who is around a zone | `ZoneApi.getEnclosingZone`, which loads the parent only when a field is looked up | generalize: the chain to the root stands with the place |
-| which neighbors stand | `getObviousNeighbours` skips one that is not loaded | keep; only a light read may fetch, and it must be awaited before the sync walk |
+| which neighbors stand | `getObviousNeighbors` skips one that is not loaded | keep; only a light read may fetch, and it must be awaited before the sync walk |
 | how far a sense reaches | `MAX_HOPS` in `lib/perception/Modality` | reuse as the one bound |
 | the world's shape without loading it | `location_graph`, `Traversal` | reuse for the map, routes and edge truth |
 | do not fill what will be restored | `clearSeededContents` (fills, then destroys) | replace |
@@ -38,7 +38,7 @@ without waiting because waiting deadlocked a ship on her sea.
 Reads that throw or go quiet when the far side is not loaded, counted 2026-12-31 outside tests:
 `getDestination()` in 21 files (`Expanse`, `Exitable`, `Ship`, `FerryExit`, `Working`, `VisionModality`, `CallController`,
 `CourseController`, `LocomotionLogic`, `FireLogic`, `CommandLogic`, `KeptDoor`, `AshoreExit`, `Beast`, `Location`, `Cartographer`,
-`homes`, `follows`, `ColumnExit`, `MineWarren`, `Hive`); `peekDestination()` in 13; `getObviousNeighbours` in `Atmospheric`,
+`homes`, `follows`, `ColumnExit`, `MineWarren`, `Hive`); `peekDestination()` in 13; `getObviousNeighbors` in `Atmospheric`,
 `AudienceGather`, `Line`, `ModerationLogic`, `PullController` and the hearing, smell and vision modalities. Not yet looked at: the
 inverse wiring and the edge check at install, shared doors, travel consoles, and whatever reads `findByTemplatePath(place)`.
 

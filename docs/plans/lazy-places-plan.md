@@ -69,7 +69,7 @@ The planner raised two. Both are closed by rulings already taken, and the plan b
 | `Zone.standChain()` + `Zone.getStoodMs()` | Ledger *who is around a zone*: *"the chain to the root stands with the place"* |
 | `@hook stagedHome(entry)` on `Propped` — where this host puts what it stages, or why it will not | Ledger *the zone speaking for a room*, by the owner's ruling: a zone uses `StagedMixin`. Two implementers: every container host (itself), a zone (nowhere: a place joins by `addLocation`) |
 | `LocationZone.standSet()`, `stages(location)`, `attachedStood(location)` | Same row. `standSet` is `seedBornWith`'s shape on a zone; `attachedStood` is the promise of the kick `addLocation` already starts |
-| `FarSide` — a plain record a way holds of its far ROW (`zone, water, enclosed, holdsAir, seenAcross, words`), read once at install | Ledger *does the row exist* + *the world's shape without loading it*. Genuinely new as a record; searched `PlaceNode` (async Mongo), `GraphEdge` (no class facts) |
+| `FarSide` — a plain record a way holds of its far ROW (W-A1: `zone, coords, backs, water`; W-A2 adds `enclosed, holdsAir, seenAcross, words`), read once at install | Ledger *does the row exist* + *the world's shape without loading it*. Genuinely new as a record; searched `PlaceNode` (async Mongo), `GraphEdge` (no class facts) |
 | `static seenAcrossWays` on `Place` (false) | Genuinely new; `isSeenAcrossExit()` is an instance hook and cannot be asked of a row |
 | `VisionModality.hasOwnLight(loc)` | Ledger *which neighbors stand*: *"only a light read may fetch"* |
 | `pack_installs.fingerprint` (Stage B) | Ledger *has a pack changed*: generalize |
@@ -94,7 +94,7 @@ No new Api, mixin, event, document kind, instanceable class, attachment kind, ro
 | `Zone.standChain(): Promise<void>` (memoized), `getStoodMs` | `lib/zone/Zone.ts` (every zone class) | the ancestor walk is `lookupAncestorField`'s own step, run once |
 | `stagedHome(entry: { path, cls, kind }): (Stuff & Container) \| null \| { refuse: string }` — default: this host | `PropsMixin`, `StagedMixin` (24 composers; all answer *myself*) | the walk asks the host where the thing goes instead of assuming a container |
 | `applyProps`/`applyCast` overrides (retain), `standSet()`, `stages(location)`, `stagedHome` override, `attachedStood(location)` | `LocationZoneMixin`, which now composes `StagedMixin` | it is *the half of a zone that holds rooms*; its set is rooms of its own |
-| `Exit.getFar(): FarSide \| null`, `setFar` (gated as `bind` is) | `lib/boundary/Exit.ts` | a way's record of its far row |
+| `Exit.getFar(): FarSide \| null`; written as `bind`'s `far` option, so there is no `setFar` | `lib/boundary/Exit.ts` | a way's record of its far row |
 | `Exitable._farSide(path)` private | `lib/boundary/Exitable.ts` | builds the record at install |
 | `Place.canEvict` override: not while `getZone()?.stages(this)` | `lib/stuff/Place.ts` | a staged place is in memory whenever its zone is |
 | `VisionModality.hasOwnLight(loc): boolean` | `platform/idea/modalities/VisionModality.ts` | owns `ownFlux` |
@@ -187,7 +187,7 @@ Host: `Tract` (pack `trade-farming`). Absent → the word is not found.
 | `Exit.wayRecord().crossesZone` `Exit.ts:492` | false | `getFar().zone` |
 | `Exit.wayFor().destination` `:533` | dropped | `TemplateApi.presentationOf(path)` |
 | `Exit.takeFor` `:562-568` | `unseen: true` | never says it (D5) |
-| `LocomotionLogic.farSideEnablement` on a probe `:487-491` | null → the near side's *you can't swim here* stands | the far ROW's class composes the mode's medium (`StuffApi.classForRef` + `hasMixin`) → the way works by that mode, as the card shows today |
+| `LocomotionLogic.farSideEnablement` on a probe `:487-491` | null → the near side's *you can't swim here* stands | a water mode into a way whose `getFar().water` is true → the way works by that mode, as the card shows today. (The only places that are a mode's medium are waters, so no class is loaded to ask) |
 | `LocomotionLogic.overYourHead`, `Exit.floodedFor` on a probe | not asked | not asked: present state, found by trying |
 | `Exit.leadsIntoWater` `:1651`; `Shore.exitIntoWater` `lib/place/Shore.ts:437` | false → *no water here*; a bare `swim` finds no way | answers `getFar().water` when the far side does not stand; `swim`'s go stands it (D9). `Shore.depthWords` `:486` is read after the look stands the water (D10) |
 | `Cartographer` `lib/place/Cartographer.ts:261,369` | `to: null`, `toLabel: path` | on a walk the far side has just been stood: unchanged |
@@ -260,6 +260,8 @@ Nothing here was run; each is listed by the reader it exercises.
 | *No bell on the hoist*; a second far bell | `underwater.dirty/.soak`; `river-a…e.soak.dirty` (the Nesbit ferry) | W-B1 |
 | A field not found from its gate; a shore with no depth line | `tracts.dirty/.soak`, `farming.dirty`, `farmstead.dirty`; `underwater`, `river-*` where a shore is looked at | W-B1 (`Tract.seenAcrossWays`; zones stage their water) |
 | A machine's power source, a keeper's bank counter, a hand's second room in a room nobody stood | `economic-bootstrap.dirty`, and the drives of `trade-milling`, `-papermaking`, `-printing`, `-textiles`, `-sericulture`, `-ceramics`, `-sugar`, `-potash`, `-medicine` that read a fixture by path | W-B1 (a zone's `props:`, or the reader stands what it names) |
+| ⭐ Found in W-A1: a pack's own unit test stands one room and reads the rest of the cascade | `test-fixtures/src/__tests__/terminus-standup.integration.test.ts` (three) and `crossing.integration.test.ts` (two) | W-B1: the test stands each room it reads |
+| Found in W-A1: `check-soak-drives` counts this build's requirements (two span steps, no soak file yet) and two other docs' | `scripts/__tests__/check-soak-drives.test.ts`, `lint:soak-drives` — red before W-A1 | when this build's soak drive is written; the other two are their builds' |
 | A drive reads a Terminus place, cast or fixture nobody walked to | `mind`, `eternal-city`, `repair`, `sanitation.soak`, `ceramics-d:459`, `decomposition-content`, `matter-model-overlaps:1514`, `images`, `wearables(.soak)`, `field-population`, `organism-sleep`, `standing-make-play`, `species.soak`, every file with a `byPath`/`at`/`placeAt` helper | W-B1, or the drive `stage()`s it |
 | The console chain still stands four places; the lounge row does not stage its bar yet (the booted Business still does, through `ensureOperatorAt`) | the gate test's console case; AC *no other place* | W-B2 |
 
@@ -291,10 +293,11 @@ Nothing here was run; each is listed by the reader it exercises.
 **D2 — The door does not wait (question g).** `spec.door` is `singleton`ed with whichever side installs first: `look` prints its
 state and `canTraverse` reads its lock. A `Boundary` holds its sides as weak refs and loads no place (`Boundary.ts:19`).
 
-**D3 — Pair truths are judged from the two ROWS when each side installs (question a).** `_farSide` reads, from the standing
-instance when there is one, else from the row (`extends:` resolved): the far zone (`zonePathFor`), `coords`, the far row's ways
-back to here (`dir`, `door`), and the class facts of D5/D13/D14. `edgeRefusal(exit, boundary, far)` uses it when
-`peekDestination()` is null; messages unchanged. `_reconcileBoundaryPair`: **only the doorless side walls itself and reports**.
+**D3 — Pair truths are judged from the two ROWS when each side installs (question a).** `_farSide` reads, from the row
+(`extends:` resolved), or from the standing instance when a place has no row — the row FIRST, because a place still being made has not
+installed its own ways yet, and two sides made at once would each find the other silent: the far zone (`zonePathFor`), `coords`, the far row's ways
+back to here (`dir`, `door`), and the class facts of D5/D13/D14. `edgeRefusal(exit, boundary)` reads it
+through `exit.getFar()` when the far place does not stand or has no cell yet; messages unchanged. `_reconcileBoundaryPair`: **only the doorless side walls itself and reports**.
 `Location.addExit` compares `zonePathFor` of both ends.
 
 **D4 — The authored `bidirectional:` key is retired (the owner, 2026-12-31).** Every way is stated on both rows, sharing one
@@ -520,8 +523,8 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 
 | Wave | Goal | Decisions | Files | Acceptance | Commit |
 |---|---|---|---|---|---|
-| **W-A0** | Freeze today's words; count rows that cannot say whether they are enclosed | D5, D13 | new `lib/boundary/__tests__/ways.characterization.test.ts` (bar: `look`, `NavWay[]`, `WayRecord[]`, a locked door, an unbuilt way, a one-way way; a room's `exposure()` with both neighbors standing) + golden; a one-off census of place rows with no `enclosure:`/`roof:` and no biome on row or zone rows, into the Drive record | golden recorded on master's behavior | `test(lazy): the ways' words, frozen` |
-| **W-A1** | Ways wait and read by what you see | D1–D6 | `lib/boundary/Exitable.ts`, `Exit.ts`, `lib/place/Location.ts`, `api/zone.ts`, `platform/idea/api/ZoneLogic.ts`, `platform/idea/registry/LocationGraphRegistry.ts`, `platform/idea/BerthExit.ts`, `packages/types/src/index.ts`, the three client files of D5; tests in the census | one place stands alone; golden byte-equal; no way says *as far as you know*; a row stating `bidirectional:` gets one side and the refusal | `fix(boundary): a way waits for its far side, and reads by its near one` |
+| **W-A0** ✔ | Freeze today's words; count rows that cannot say whether they are enclosed | D5, D13 | new `world/lounge/__tests__/ways.characterization.test.ts` (bar: `look`, `NavWay[]`, `WayRecord[]`, a locked door, an unbuilt way, a one-way way; a room's `exposure()` with both neighbors standing) + golden; a one-off census of place rows with no `enclosure:`/`roof:` and no biome on row or zone rows, into the Drive record | golden recorded on master's behavior | `test(lazy): the ways' words, frozen` |
+| **W-A1** ✔ | Ways wait and read by what you see | D1–D6 | `lib/boundary/Exitable.ts`, `Exit.ts`, `lib/place/Location.ts`, `api/zone.ts`, `platform/idea/api/ZoneLogic.ts`, `platform/idea/registry/LocationGraphRegistry.ts`, `platform/idea/BerthExit.ts`, `packages/types/src/index.ts`, the three client files of D5; tests in the census | one place stands alone; golden byte-equal; no way says *as far as you know*; a row stating `bidirectional:` gets one side and the refusal | `fix(boundary): a way waits for its far side, and reads by its near one` |
 | **W-A2** | Acts, looks and the envelope read what they need | D9, D10, D13, D14 | `platform/idea/api/LocomotionLogic.ts`, `platform/idea/KeptDoor.ts`, `platform/idea/cmd/social/speech/CallController.ts`, `lib/behavior/follows.ts`, `homes.ts`, `platform/idea/api/PerceptionLogic.ts`, `platform/idea/modalities/VisionModality.ts`, `lib/place/Shore.ts`, `lib/biome/Atmospheric.ts`, `lib/stuff/Place.ts` (the static), `platform/idea/api/CommandLogic.ts` | unit: each K2 row with an absent far side; a lampless room lit from its street; `exposure()` equal with the neighbor standing and not; a seen-across far place found by name and stood | `fix(locomotion,perception,biome): read the far row, stand what an act needs` |
 | **W-A3** | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
 | **W-A4** | Gate (launch rows), restore, imports, harness | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case; Stage A's three package suites green; the *Expected red* list matches what is red | `test(lazy): one place makes one place` |
@@ -624,7 +627,7 @@ share the box: one world at a time. The blocking drive runs after W-B2; Stage A 
 
 ### W-A0 — done
 
-The golden is `lib/boundary/__tests__/__snapshots__/ways.characterization.test.ts.snap`, recorded before anything changed: Dave's Bar and
+The golden is `world/lounge/__tests__/__snapshots__/ways.characterization.test.ts.snap`, recorded before anything changed: Dave's Bar and
 its two neighbors from the shipped rows (less what stands in them), and a fixture hall with a locked door, an unbuilt way, a one-way
 way, a threshold into another zone and a plain way; a way whose far side was let go; a way into a place not open yet; and the hall's
 `exposure()` with its neighbors standing. **One thing today's words already do:** when a neighbor has been let go, its way loses its name and
@@ -647,3 +650,25 @@ answer, and read today as enclosed, by default:
 
 All are among the rows `lint:biome-sky` already lists. None is a launch place. W-B1 writes their `enclosure:` and `roof:` (both: that gate
 counts a row until it states both); a yard, a meadow, a graveyard and a field are `none`, a working and a cistern their rock.
+
+### W-A1 — done
+
+A row's way is bound by path; making a room makes that room, its zone and the doors in its ways. **The golden:** every entry is byte-equal —
+the bar and the hall with nothing standing beyond their ways — but *a way whose far side was let go*, which loses `"unseen": true` and
+gains `"destination": "the store"` (its name, off the row).
+
+Decided on meeting the code:
+- **The row first** (D3, above), and no `setFar`: the record travels in `bind`'s options.
+- **`FarSide.water`** is the row's own `water:` (`of`), not the class: every water row states it, and a ship's dry compartment composes
+  the same mixin. A tidal water that is dry just now still says it is a water; trying tells.
+- **Stating the retired key at all is reported**, `false` too (four rows). `opposite:` left `ExitInstruction` now; no row states it.
+- **The *not open yet* refusal** names the place off its row (`presentationOf`), or it would have read *Chute is not open* where it says
+  *The coal chute is not open*. `farSideName()` (the sync ban notice) still falls to the path's leaf until D9 stands the far side first.
+- **A far row that cannot be read** (its parent is gone, the store fails) still throws from the making of this place, as before. One that is
+  `abstract` no longer does: it was refused when the room was made and is now refused when somebody takes the way;
+  `lint:location-graph`'s `destination-is-a-kind` tells the author.
+- **No K2 reader had to be pulled forward.** `isTransientEngagement` runs after the crossing, when the far side stands.
+
+Surprises: light from TWO places away goes with the cascade. The lounge reads 65 lux until somebody has stood the kitchen beyond the bar, where
+it read 75: the same band, a page still readable (D10: *one way out, never two*). `verifyOutboundExits` is idle for authored ways, as it was. `lint:location-graph` stays green through Stage A
+(its own rule still credits the key); it goes red only when W-B1 changes the rule, in the commit that changes the rows.

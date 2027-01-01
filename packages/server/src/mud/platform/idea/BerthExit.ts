@@ -213,10 +213,10 @@ export default class BerthExit extends LockableMixin(DeferredDestinationExit) {
   }
 
   public override async canTraverse(mover: Stuff & Containable, mode?: string, opts?: TraverseOptions): Promise<TraversalGuard> {
-    // ⭐ A probe never stands a sleeping ship up (navigation-server D8): a
-    // ship that is not standing answers *as far as you know*.
+    // ⭐ A probe never stands a sleeping ship up (navigation-server D8): her
+    // gangway is there to be seen, and {@link isLocked} says when it is shut.
     const ship = opts?.probe ? this.ship() : await this.standing();
-    if (opts?.probe && ship === null) return { ok: true, unseen: true };
+    if (opts?.probe && ship === null) return { ok: true };
     const here = this.getSource().getTemplatePath();
     if (ship === null || ship.getBerth() !== here) {
       return { ok: false, gate: 'blocked', reason: 'She is not alongside.' };

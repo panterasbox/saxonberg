@@ -2,8 +2,8 @@
  * The Sunken Delve — the concealment/traps demonstrator, driven end-to-end
  * over the REAL authored seed YAMLs (loaded from disk, so a seed typo in a
  * class path / delivery / concealment is caught here). Stands up the whole
- * sphere fresh per test from a single anchor (`singleton(vestibule)` cascades
- * every room + clones every trap + secret), then drives the real seams:
+ * sphere fresh per test, room by room (a room does not make the next), then
+ * drives the real seams:
  *
  *   - CONTENT DISCIPLINE (the required check): a zero-awareness mover walks
  *     the plainly-visible exit chain to the far vault — the real traps wound
@@ -276,6 +276,7 @@ function wound(m: Creature): Trauma | undefined {
 }
 
 // --- room / trap / secret accessors over the stood-up real zone -----------
+const ROOMS = ['vestibule', 'corridor-1', 'corridor-2', 'corridor-3', 'vault', 'pit-below'];
 function room(leaf: string): Stuff & Place {
   return StuffApi.findByTemplatePath(
     `/world/newbie-wilds/delve/${leaf}`,
@@ -354,9 +355,8 @@ beforeEach(async () => {
   sharedSpecies = makeStuff(() => new Species());
   sharedSpecies.setBodyPlan(footedBodyPlan());
   stampTemplatePathForTest(sharedSpecies, `/stuff/idea/species/traps/biped-${n}`);
-  // Stand the whole sphere up from a single anchor (cascades every room +
-  // clones every trap + secret).
-  await StuffApi.singleton('/world/newbie-wilds/delve/vestibule');
+  // Every room of the sphere, with its traps and its secrets.
+  for (const leaf of ROOMS) await StuffApi.singleton(`/world/newbie-wilds/delve/${leaf}`);
 });
 
 afterEach(() => {
@@ -366,14 +366,7 @@ afterEach(() => {
 
 describe('The Sunken Delve — real-seed standup', () => {
   it('stands up the whole sphere: rooms, traps, secrets, obvious reward', () => {
-    for (const leaf of [
-      'vestibule',
-      'corridor-1',
-      'corridor-2',
-      'corridor-3',
-      'vault',
-      'pit-below',
-    ]) {
+    for (const leaf of ROOMS) {
       expect(room(leaf)).toBeTruthy();
     }
     // Three distinct authored trap points (zero new classes — field combos).

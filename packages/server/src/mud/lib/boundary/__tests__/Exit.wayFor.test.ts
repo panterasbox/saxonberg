@@ -3,8 +3,8 @@
  *
  * - a refusal is THE refusal — `wayFor`'s reason is the sentence `go`
  *   prints, through the same cascade, asked as a probe;
- * - a plain yes is kept; a yes that depends on something says what —
- *   `unseen` (the far side is not standing);
+ * - a way you can see reads by what you see: a far side that does not
+ *   stand changes nothing, and is not stood to be asked;
  * - a fight is a fact about YOU, never copied onto a way — only a fight you
  *   cannot break away from refuses (every way, in trying's words);
  * - a boundary's facts appear by composition (`aspect: 'way'`).
@@ -85,11 +85,11 @@ describe('Exit.wayFor — the verdict is the check moving runs', () => {
     expect(typeof way.facts?.opening).toBe('string');
   });
 
-  it('⭐ unseen: the far side is not standing — yes, as far as you know — and the probe stands nothing up', async () => {
+  it('⭐ the far side is not standing: a plain yes, and the probe stands nothing up', async () => {
     vi.spyOn(north, 'peekDestination').mockReturnValue(null);
     const resolve = vi.spyOn(north, 'resolveDestination');
     const way = await north.wayFor(walker);
-    expect(way.take).toEqual({ ok: true, unseen: true });
+    expect(way.take).toEqual({ ok: true });
     expect(resolve).not.toHaveBeenCalled();
   });
 

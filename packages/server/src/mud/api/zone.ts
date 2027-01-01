@@ -13,6 +13,9 @@
  *    filed at that identity (a `MintedZone` its warren stood up — a
  *    house, a ship's decks) wins over the row (zone-instancing D2).
  *
+ *    **`zonePathFor`** is the same walk answering the zone's PATH: for a
+ *    question about where a path lies, which must make nothing.
+ *
  * 2. **`getEnclosingZone`** — nearest Zone ancestor of where a zone
  *    instance is FILED (its identity; an authored zone's is its row),
  *    so a copy inherits from where it stands. The orchestration step that
@@ -40,6 +43,8 @@ import { HotReloadApi } from './hot-reload';
 import { ZoneLogic } from '../platform/idea/api/ZoneLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = '/platform/idea/api/zone';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -185,6 +190,19 @@ export class ZoneApi {
     templatePath: string
   ): Promise<SpatialZone | null> {
     return logic().resolveZoneForPath(templatePath);
+  }
+
+  /**
+   * ⭐ The PATH of the nearest spatial zone over `path` — {@link
+   * resolveZoneForPath}'s walk and its answers (a live copy's is the
+   * identity it is filed under), with no zone made. For a reader that asks
+   * where a path lies: which zone a way leads into, which zone a row's
+   * place is drawn in. Derived per call from the ancestor rows. Anyone's
+   * to ask: it is the path tree's own shape, and it answers no instance.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async zonePathFor(path: string): Promise<string | null> {
+    return logic().zonePathFor(path);
   }
 
   /**

@@ -23,7 +23,6 @@ describe("wayLook — first match wins", () => {
     [way("east", { state: "shut" }), "shut"],
     [way("down", { take: { ok: false, gate: "exitMode", reason: "climb", works: { mode: "climb", command: "climb down" } } }), "mode"],
     [way("east", { take: { ok: false, gate: "clearance", reason: "too low" } }), "refuses"],
-    [way("south", { take: { ok: true, unseen: true } }), "unseen"],
     [way("south", { take: { ok: true } }), "open"],
   ] as const)("%o → %s", (w, look) => {
     expect(wayLook(w)).toBe(look);

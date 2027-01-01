@@ -5,7 +5,7 @@
  * ⭐ **Not singleton, and that is the default on purpose.** The mixin
  * SUBTRACTS: a class without `SingletonMixin` backs singleton templates
  * perfectly well (`StuffApi.singleton(path)` get-or-creates, which is how
- * an eager exit resolves its destination), while a class WITH it can back
+ * a way resolves its destination), while a class WITH it can back
  * ONLY singleton templates, because `clone()` throws after the first. So
  * the permissive class holds the unmarked name and
  * {@link Locale} is the one that opts in.

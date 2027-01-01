@@ -25,14 +25,13 @@ import { useRadialGestures } from "../ui/useRadialGestures";
 import { ROSE_DIRECTIONS, longDirection } from "../../store/navSelectors";
 
 /** What an arm shows, first match wins (D6). */
-export type WayLook = "window" | "locked" | "shut" | "mode" | "refuses" | "unseen" | "open";
+export type WayLook = "window" | "locked" | "shut" | "mode" | "refuses" | "open";
 
 export function wayLook(way: NavWay): WayLook {
   if (way.state === "window") return "window";
   if (way.state === "locked") return "locked";
   if (way.state === "shut") return "shut";
   if (way.take && !way.take.ok) return way.needs || way.take.works?.mode ? "mode" : "refuses";
-  if (way.take?.ok && way.take.unseen) return "unseen";
   return "open";
 }
 
@@ -48,7 +47,6 @@ const LOOK_COLOR: Record<WayLook, string> = {
   shut: tokens.color.fgEmphasis,
   mode: tokens.color.warning,
   refuses: tokens.color.warning,
-  unseen: tokens.color.fgDim,
   open: tokens.color.accentHover,
 };
 
@@ -58,7 +56,6 @@ const STATE_WORDS: Record<WayLook, string> = {
   shut: "shut",
   mode: "not for you as you stand",
   refuses: "not for you as you stand",
-  unseen: "open, as far as you know",
   open: "open",
 };
 
@@ -230,7 +227,6 @@ function WayEntry({
     : look === "window" ? "way.window"
     : look === "mode" ? `mode.${mode ?? "walk"}`
     : look === "refuses" ? "way.refuses"
-    : look === "unseen" ? "way.unseen"
     : null;
   const dir = longDirection(way.direction);
   const bearing = (ROSE_DIRECTIONS as readonly string[]).includes(dir) ? `dir.${dir}` : "dir.named";

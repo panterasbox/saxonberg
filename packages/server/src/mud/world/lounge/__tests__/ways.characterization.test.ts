@@ -29,23 +29,23 @@ import { CardApi } from '../../../api/card';
 import { CommandApi } from '../../../api/command';
 import { TestHarnessApi } from '../../../api/test-harness';
 import type { Mml } from '../../../api/mml';
-import { CommandDefinition } from '../../command/CommandDefinition';
+import { CommandDefinition } from '../../../lib/command/CommandDefinition';
 import LookController from '../../../platform/idea/cmd/perception/LookController';
 import Structure from '../../../platform/idea/Structure';
-import { CommandGiverMixin } from '../../command/CommandGiver';
-import { SensorMixin } from '../../message/Sensor';
-import { PerceiverMixin } from '../../description/Perceiver';
-import { AppSettings } from '../../config/AppSettings';
-import { ContainableMixin } from '../../spatial/Containable';
-import { NamedMixin } from '../../description/Named';
-import { MobileMixin } from '../../spatial/Mobile';
-import { Idea } from '../../stuff/Idea';
-import type Location from '../../place/Location';
-import { installStore, type Doc } from '../../persistence/__tests__/backend-store';
-import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import { makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
-import { buildMode } from '../../locomotion/__tests__/test-helpers';
-import { attachGraph } from '../../place/__tests__/attachments-fixture';
+import { CommandGiverMixin } from '../../../lib/command/CommandGiver';
+import { SensorMixin } from '../../../lib/message/Sensor';
+import { PerceiverMixin } from '../../../lib/description/Perceiver';
+import { AppSettings } from '../../../lib/config/AppSettings';
+import { ContainableMixin } from '../../../lib/spatial/Containable';
+import { NamedMixin } from '../../../lib/description/Named';
+import { MobileMixin } from '../../../lib/spatial/Mobile';
+import { Idea } from '../../../lib/stuff/Idea';
+import type Location from '../../../lib/place/Location';
+import { installStore, type Doc } from '../../../lib/persistence/__tests__/backend-store';
+import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { makeStuff, makeStuffAtPath, withRootContext } from '../../../lib/security/__tests__/test-setup';
+import { buildMode } from '../../../lib/locomotion/__tests__/test-helpers';
+import { attachGraph } from '../../../lib/place/__tests__/attachments-fixture';
 
 const PACKS = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content');
 
@@ -223,6 +223,10 @@ describe('the words of a way', () => {
     ContainmentApi.move(looker, hall);
     expect(await words(looker, hall)).toMatchSnapshot();
     expect(told).toMatchSnapshot();
+    // ⭐ …and every word of it was said with the hall standing alone.
+    for (const p of [`${HOUSE}/vault`, `${HOUSE}/store`, `${HOUSE}/chute`, `${STREET}/pavement`, STREET]) {
+      expect(StuffApi.findAllByTemplatePath(p), p).toEqual([]);
+    }
   });
 
   it('a way whose far side was let go', async () => {

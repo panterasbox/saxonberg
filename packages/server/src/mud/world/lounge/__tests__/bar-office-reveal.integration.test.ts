@@ -82,7 +82,6 @@ function installStore(): void {
             destination: '/world/lounge/place/office',
             concealment: 'hidden',
             hint: HINT,
-            bidirectional: false,
           },
         },
       },

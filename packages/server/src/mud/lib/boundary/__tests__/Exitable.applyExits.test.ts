@@ -92,14 +92,11 @@ describe('Exitable.applyExits', () => {
     expect(b.getExit('south')).toBeUndefined();
   });
 
-  it('bidirectional: true installs the reciprocal too (explicit opt-in)', async () => {
+  it('⭐ the retired `bidirectional:` key installs the one side the row states, and tells its author how to say the other', async () => {
     installInMemoryStore([
-      {
-        path: '/zone',
-        class: '/platform/idea/zone/CartesianZone',
-        data: {},
-      },
+      { path: '/zone', class: '/platform/idea/zone/CartesianZone', data: {} },
     ]);
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
     const a = makeStuffAtPath(() => new Location(), '/zone/a');
     const b = makeStuffAtPath(() => new Location(), '/zone/b');
 
@@ -108,33 +105,16 @@ describe('Exitable.applyExits', () => {
     });
 
     expect(a.getExit('north')?.getDestination()).toBe(b);
-    expect(b.getExit('south')?.getDestination()).toBe(a);
-  });
-
-  it('installs a door transitively via door: path', async () => {
-    installInMemoryStore([
-      {
-        path: '/zone',
-        class: '/platform/idea/zone/CartesianZone',
-        data: {},
-      },
-    ]);
-    const a = makeStuffAtPath(() => new Location(), '/zone/a');
-    const b = makeStuffAtPath(() => new Location(), '/zone/b');
-    const door = await makeStuffAtPathAsync(() => new Door(), '/door1');
-    door.setShortDescription('oak door');
-
-    await a.applyExits({
-      // A doored connection is authored once with `bidirectional: true` — the
-      // door is one physical boundary spanning both rooms.
-      north: { destination: '/zone/b', door: '/door1', bidirectional: true },
+    expect(b.getExit('south')).toBeUndefined();
+    expect(record).toHaveBeenCalledWith({
+      path: '/zone/a',
+      severity: 'error',
+      message:
+        'exit north on /zone/a states `bidirectional:`, which is retired. ' +
+        'State the way on both rows: north here and south on /zone/b, ' +
+        'with the same `door:` if there is one.',
+      channel: 'location-graph',
     });
-
-    const exitN = a.getExit('north');
-    const exitS = b.getExit('south');
-    expect(exitN?.getBoundary()).toBe(door);
-    expect(exitS?.getBoundary()).toBe(door);
-    expect(door.getSides()).toEqual([exitN, exitS]);
   });
 
   it('⭐ each side authoring the same door: attaches to the ONE singleton', async () => {

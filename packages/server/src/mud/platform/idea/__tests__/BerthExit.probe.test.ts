@@ -1,7 +1,7 @@
 /**
  * ⭐ A probe never stands a sleeping ship up (navigation-server D8): her
- * way aboard answers *as far as you know* (`unseen`) and nothing is
- * materialized; the real crossing still stands her up.
+ * gangway is there to be seen, so it answers yes, and nothing is
+ * materialized; the real crossing stands her up and asks her.
  */
 
 import '../../../../test-bootstrap';
@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('BerthExit under a probe', () => {
-  it('a sleeping ship is not stood up: the way is unseen', async () => {
+  it('a sleeping ship is not stood up: her gangway reads by what you see', async () => {
     const way = makeStuffAtPath(() => new BerthExit(), '/platform/idea/exits/berth');
     way.configureBerth({
       getDurableHandle: () => '/test/ship/smack/k1',
@@ -29,7 +29,7 @@ describe('BerthExit under a probe', () => {
     } as never);
     const standUp = vi.spyOn(ExpanseApi, 'standUpCraft').mockResolvedValue(null as never);
     const verdict = await way.canTraverse({} as Stuff as never, 'walk', { probe: true });
-    expect(verdict).toEqual({ ok: true, unseen: true });
+    expect(verdict).toEqual({ ok: true });
     expect(standUp).not.toHaveBeenCalled();
   });
 });

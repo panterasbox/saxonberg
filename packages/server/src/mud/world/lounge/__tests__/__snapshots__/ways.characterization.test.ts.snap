@@ -181,12 +181,12 @@ exports[`the words of a way > a way whose far side was let go 1`] = `
   },
   "way": {
     "crossesZone": false,
+    "destination": "the store",
     "direction": "south",
     "oneWay": true,
     "state": "open",
     "take": {
       "ok": true,
-      "unseen": true,
     },
   },
 }

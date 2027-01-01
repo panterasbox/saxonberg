@@ -17,9 +17,10 @@ import { StuffApi } from '../../../api/stuff';
  * `Location` rooms (each with `coords` + `exits`) and one
  * `Window` standing in the way between them (each side's exit authors
  * `door:` naming it — one boundary, two sides). Hydrates lazily on
- * first `StuffApi.singleton` access; verifies the entire wiring graph
- * comes out correct end-to-end without TypeScript glue, without
- * content YAML in `bootstrap.ts`, and without any helper class.
+ * `StuffApi.singleton` access: a room makes itself, its zone and what
+ * stands in its ways, and ⭐ not the room next door; once each has been
+ * asked for, the wiring graph comes out correct end-to-end without
+ * TypeScript glue and without any helper class.
  *
  * Per declarative-content-slate § Acceptance criteria, requirements
  * § Acceptance criteria, plan § 4.11.
@@ -77,7 +78,7 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
     StuffApi.clearAll();
   });
 
-  it('cascade from singleton(/test/declarative/roomA) wires the whole graph', async () => {
+  it('⭐ a room stands alone, and the graph is whole when its neighbor is asked for', async () => {
     installInMemoryStore([
       // The applier's own row (no data — terminates the recursion).
       {
@@ -106,8 +107,7 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
         },
       },
       // Location B — declares its OWN exit back (exits are explicit on both
-      // sides; no auto-reciprocal). roomA's `north` still triggers roomB's
-      // clone when the applier resolves the destination via singleton.
+      // sides; no auto-reciprocal).
       {
         path: '/test/declarative/zone/roomB',
         class: '/platform/place/Locale',
@@ -131,7 +131,7 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
       },
     ]);
 
-    // ── Step 1. Trigger cascade by resolving roomA.
+    // ── Step 1. Ask for roomA.
     const roomA = await StuffApi.singleton<Location>(
       '/test/declarative/zone/roomA'
     );
@@ -152,20 +152,21 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
     expect((zone as CartesianZone).contains(roomA)).toBe(true);
     expect((zone as CartesianZone).hasRoomAt(0, 0, 0, roomA)).toBe(true);
 
-    // ── Step 2. Lazy-cascade through applyExits.
-    // The applyExits applier resolved roomB via singleton when wiring
-    // the north exit, which triggered roomB's clone.
-    const roomB = StuffApi.findByTemplatePath(
-      '/test/declarative/zone/roomB'
-    ) as Location | null;
-    expect(roomB).toBeTruthy();
-    expect(roomB!.getCoords()).toEqual({ x: 0, y: 1, z: 0 });
+    // ── Step 2. Its way north is whole, and the room it leads to is not made.
+    expect(StuffApi.findByTemplatePath('/test/declarative/zone/roomB')).toBeUndefined();
+    expect(roomA.getExit('north')!.getDestinationTemplatePath()).toBe(
+      '/test/declarative/zone/roomB',
+    );
+    expect(roomA.getExit('north')!.wayState()).toBe('window');
+
+    const roomB = await StuffApi.singleton<Location>('/test/declarative/zone/roomB');
+    expect(roomB.getCoords()).toEqual({ x: 0, y: 1, z: 0 });
 
     // Both explicit exits installed (each room declares its own edge).
     const north = roomA.getExit('north');
     expect(north).toBeDefined();
     expect(north!.getDestination()).toBe(roomB);
-    const south = roomB!.getExit('south');
+    const south = roomB.getExit('south');
     expect(south).toBeDefined();
     expect(south!.getDestination()).toBe(roomA);
 
@@ -193,7 +194,7 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
     expect(roomAAgain).toBe(roomA);
   });
 
-  it('back-edge idempotency: applyExits on roomB sees south already wired and no-ops', async () => {
+  it('each room installs its own side of a way, once', async () => {
     installInMemoryStore([
       {
         path: TemplateApplier.templatePath,
@@ -213,9 +214,6 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
           exits: { north: { destination: '/back/zone/b' } },
         },
       },
-      // roomB ALSO declares the back-edge — applyExits should see the
-      // existing south (wired by addBidirectionalExit on roomA's apply)
-      // and no-op.
       {
         path: '/back/zone/b',
         class: '/platform/place/Locale',
@@ -227,9 +225,7 @@ describe('Declarative content lazy hydrate — CartesianZone + rooms + Window', 
     ]);
 
     const a = await StuffApi.singleton<Location>('/back/zone/a');
-    const b = StuffApi.findByTemplatePath(
-      '/back/zone/b'
-    ) as Location;
+    const b = await StuffApi.singleton<Location>('/back/zone/b');
 
     // Both rooms wired, each with a single exit on its declared
     // direction (no duplicates from the redundant declaration).

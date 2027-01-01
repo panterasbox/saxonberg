@@ -108,6 +108,7 @@ describe('MintedZone — a copy is a zone of its own (zone-instancing A0)', () =
     const b = await mintCopy('/realm/plat/lot-8');
     expect(a).not.toBe(b);
     expect(await ZoneApi.resolveZoneForPath('/realm/plat/lot-7/yard')).toBe(a);
+    expect(await ZoneApi.zonePathFor('/realm/plat/lot-7/yard')).toBe('/realm/plat/lot-7');
     expect(await ZoneApi.resolveZoneForPath('/realm/plat/lot-8/yard')).toBe(b);
   });
 

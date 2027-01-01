@@ -25,10 +25,12 @@ import type { Mobile } from '../spatial/Mobile';
 import Exit from './Exit';
 import DeferredDestinationExit from './DeferredDestinationExit';
 import type { ConcealmentLevel } from '../concealment/ConcealmentLevel';
-import type { ExitOptions } from './Exit';
+import type { ExitOptions, FarSide } from './Exit';
 import { NavigationApi } from '../../api/navigation';
 import { TemplatePaths } from '../paths';
 import { StuffApi } from '../../api/stuff';
+import { ZoneApi } from '../../api/zone';
+import { Template } from '../stuff/Template';
 import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
 
@@ -74,21 +76,6 @@ export interface ObviousNeighborOptions {
 import { BoundaryApi } from '../../api/boundary';
 import { DiagnosticApi } from '../../api/diagnostics';
 
-/**
- * Is this the one error `StuffApi.clone` throws for a row that is not
- * there (`Template not found: <path>`)?
- *
- * ⚠ Deliberately narrow, and matched against the path we asked for:
- * anything else — a throw from the destination's own `onCreate`, a
- * circular-template guard, a store failure — is a different fault and
- * is rethrown. A broad catch here would turn a broken room into a
- * mysteriously unreachable one.
- */
-function isTemplateNotFound(err: unknown, path: string): boolean {
-  return (
-    err instanceof Error && err.message === `Template not found: ${path}`
-  );
-}
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 
 /**
@@ -162,11 +149,11 @@ export interface Exitable {
   ): Promise<void>;
   /**
    * Declarative-content applier. Iterates the YAML-shape exits map
-   * and installs each entry, lazily cloning destination Locations
-   * (and doors) via `StuffApi.singleton`. Per-direction idempotency:
-   * matching existing exit → no-op; mismatching exit → throws with a
-   * diagnostic naming both seed paths. Per declarative-content-slate
-   * § exits on ExitableMixin.
+   * and installs each entry bound to its destination's PATH: the far
+   * place is not made (its row is read), the door standing in the way is.
+   * Per-direction idempotency: matching existing exit → no-op;
+   * mismatching exit → throws with a diagnostic naming both seed paths.
+   * Per declarative-content-slate § exits on ExitableMixin.
    *
    * @hook Invoked by the `TemplateApplier`'s Phase-2 instruction dispatch from
    *   a template's `exits` field. **Instruction applier** — consumes a
@@ -289,24 +276,21 @@ export interface BidirectionalExitOptions {
  * exits:
  *   north:                                   # one edge; the neighbor's
  *     destination: /narnia/castle/library    # template declares `south` back
- *   portal:
- *     destination: /narnia/dark-wood/clearing
- *     bidirectional: true                    # one boundary, both sides
- *     opposite: portal
+ *   east:
+ *     destination: /narnia/castle/vault
+ *     door: /narnia/castle/thing/vault-door  # the same `door:` on the vault's `west`
  * ```
  *
- * `destination` is the template path of the destination Location;
- * the applier resolves it lazily via `StuffApi.singleton` (clones on
- * first need). Exits are authored **explicitly on both sides** — an entry
- * installs only its own edge; the return trip is a separate entry on the
- * destination's template (every template self-describes). `bidirectional`
- * defaults to **false**; set it `true` to also install the reciprocal (the
- * inverse is inferred via `NavigationApi.invertDirection` for cardinals, or
- * `opposite` for labels). `door` is the template path of a BOUNDARY row (a door,
- * a window, a curtain) standing in the way; each side that authors it attaches
- * to the one row singleton, so ⭐ a way with a boundary is authored either as
- * `bidirectional: true` on one side or as the same `door:` on both — a pair
- * whose sides disagree is walled off with a diagnostic (boundary build).
+ * `destination` is the template path of the destination Location. ⭐ The way
+ * is bound to the PATH: making this place does not make that one, which
+ * stands when somebody takes the way (`Exit.resolveDestination`). Exits are
+ * authored **explicitly on both sides** — an entry installs only its own
+ * edge; the return trip is a separate entry on the destination's template,
+ * so a room's row says everything it connects to. `door` is the template
+ * path of a BOUNDARY row (a door, a window, a curtain) standing in the way;
+ * each side that authors it attaches to the one row singleton, so ⭐ a way
+ * with a boundary is authored as the same `door:` on both — the side that
+ * leaves it out is walled off with a diagnostic (boundary build).
  *
  * Per declarative-content-slate § exits on ExitableMixin.
  */
@@ -328,8 +312,11 @@ export interface ExitInstruction {
    */
   kind?: string;
   door?: string;
+  /**
+   * ⛔ Retired: a way is stated on both rows. A row that still says it gets
+   * the one side it states, and its author the two-sided form.
+   */
   bidirectional?: boolean;
-  opposite?: string;
   hidden?: boolean;
   /**
    * Explicit concealment band (D1 — subsumes `hidden`). Authored form of a
@@ -349,9 +336,8 @@ export interface ExitInstruction {
   media?: string[];
   /**
    * Whether a wheeled hauled cart may pass (default true). Set false on a
-   * stairs / stile / narrow exit that admits walking but not wheels. Wired
-   * through the one-way path (alongside `media`); a bidirectional exit
-   * inherits the default. See `Exit.wheelPassable`.
+   * stairs / stile / narrow exit that admits walking but not wheels. Each
+   * side carries its own. See `Exit.wheelPassable`.
    */
   wheelPassable?: boolean;
   /**
@@ -368,11 +354,9 @@ export interface ExitInstruction {
    * Game minutes for one baseline (unloaded, walk-mode) traverse of this
    * edge. Omitted → the `transport.defaultEdgeMinutes` corridor default.
    * ⚠ Nothing in the kernel reads it — ordinary movement stays
-   * instantaneous; only the transport system's Journey spends it. Wired
-   * through the one-way path (alongside `media` / `wheelPassable`),
-   * which is the path corridors use: both sides of a road edge are
-   * authored explicitly, so each side carries its own budget. See
-   * `Exit.edgeMinutes`.
+   * instantaneous; only the transport system's Journey spends it. Both
+   * sides of a road edge are authored explicitly, so each side carries its
+   * own budget. See `Exit.edgeMinutes`.
    */
   edgeMinutes?: number | null;
   /**
@@ -793,12 +777,12 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
 
     /**
      * Declarative-content applier. The instruction field is consumed
-     * here: each `ExitInstruction` is translated into an explicit `Exit` (or
-     * `addBidirectionalExit` for cardinal / explicit-bidirectional
-     * entries). Destinations and doors lazy-clone via
-     * `StuffApi.singleton`, so a depended-on Location is materialized
-     * on first need; further `singleton(x)` calls during a cascade
-     * hit the registered proxy and short-circuit cycle scenarios.
+     * here: each `ExitInstruction` becomes one `Exit`, this side of its way
+     * and no other. ⭐ The destination is a PATH: its row is read, and the
+     * place waits until somebody takes the way. The door standing in the way
+     * does not wait (`look` prints its state and the crossing reads its
+     * lock) — it is a `StuffApi.singleton`, made by whichever side installs
+     * first, and it makes no place.
      *
      * Per-direction idempotency: a matching existing exit (same
      * destination, same door) is a no-op; a mismatch throws with a
@@ -819,49 +803,24 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         return;
       }
       const destination = spec.destination;
+      if (spec.bidirectional !== undefined) {
+        await this._reportRetiredKey(direction, destination);
+      }
       const existing = this.exits.get(direction);
 
       /*
        * ⭐⭐ **A destination that does not exist is a DIAGNOSTIC, not a
-       * boot crash.**
-       *
-       * `StuffApi.singleton` throws *Template not found* for a missing
-       * row, and eager rooms come from each pack's `boot:` list — so one
-       * mistyped destination anywhere in content took the whole world
-       * down, wrapped as *"failed to clone"*, from a stack trace naming
-       * the framework rather than the row. An author could not see it
-       * coming and could not read it when it arrived.
-       *
-       * So a missing row installs the exit **unbuilt** instead: the
-       * direction still exists (so `look` names it and the room reads
-       * as authored), the destination path is kept (so creating the row
-       * later heals it on the next hydrate), `canTraverse` refuses with
+       * crash.** A missing row installs the exit **unbuilt**: the
+       * direction still exists (so `look` names it and the room reads as
+       * authored), the destination path is kept (so creating the row later
+       * heals it on the next hydrate), `canTraverse` refuses with
        * `gate: 'unbuilt'`, and the author is told which row and which
-       * direction through `DiagnosticApi` — their own channel, on the
-       * live stream and in `errors`.
-       *
-       * ⚠⚠ Caught NARROWLY, by the one message `StuffApi.clone` throws
-       * for a missing row, and everything else is RETHROWN. A genuine
-       * failure inside a destination's own `onCreate` is a different
-       * fault and must stay loud — swallowing it would turn a broken
-       * room into a mysteriously unreachable one.
-       *
-       * ⚠ And by a catch rather than a pre-check, which the first
-       * version of this did: a `Template.findByPath` before every
-       * `singleton` adds a store round-trip per authored exit on the
-       * hydration hot path (199 edges at boot), and it made exit
-       * installation depend on a reachable store — six suites with a
-       * partial PM stub went red on `isConnected is not a function`,
-       * which is the same hazard a live server hits during early boot.
-       * The happy path now costs nothing.
+       * direction through `DiagnosticApi` — their own channel, on the live
+       * stream and in `errors`. Only an absent row is unbuilt: a store that
+       * fails, or a row that cannot be read, throws from here.
        */
-      let destStuff: Stuff & Container & Exitable;
-      try {
-        destStuff = await StuffApi.singleton<Stuff & Container & Exitable>(
-          destination,
-        );
-      } catch (err) {
-        if (!isTemplateNotFound(err, destination)) throw err;
+      const far = await this._farSide(destination);
+      if (far === null) {
         await this._installUnbuiltExit(direction, spec);
         return;
       }
@@ -873,16 +832,15 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         /*
          * ⭐⭐ An UNBUILT stub is REPLACEABLE, and this is the half that
          * makes the defect self-healing. We are here because the
-         * destination row now resolves, so the author created the room
+         * destination row now exists, so the author created the room
          * they meant: destruct the stub and install the real exit
          * below.
          *
          * ⚠ Without this the idempotency check one branch down would
-         * compare the stub's now-resolvable destination against the
-         * incoming one, find them EQUAL, and return a no-op — leaving
-         * the stub (and its refusal) in place forever. The fix would
-         * look like it had not worked, which is worse than the
-         * original defect.
+         * compare the stub's destination against the incoming one, find
+         * them EQUAL, and return a no-op — leaving the stub (and its
+         * refusal) in place forever. The fix would look like it had not
+         * worked, which is worse than the original defect.
          */
         // ⚠ Unhook it from the map FIRST: `destruct` does not, so the
         // map would keep handing out an inert stub and every read of it
@@ -890,61 +848,30 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         this.removeExit(direction);
         await StuffApi.destruct(existing as unknown as Stuff);
       } else if (existing) {
-        // Idempotency vs conflict. Compare by reference — `singleton`
-        // is the canonical resolver, so equal templatePaths yield the
-        // same proxy.
-        let existingDest: Stuff | null = null;
-        try {
-          existingDest = existing.getDestination() as unknown as Stuff;
-        } catch {
-          existingDest = null;
-        }
-        const sameDest = existingDest === (destStuff as unknown as Stuff);
+        // Idempotency vs conflict, by path: the far side need not stand.
+        const existingPath = existing.getDestinationTemplatePath();
         const sameBoundary =
           (existing.getBoundary() ?? null) === (boundary ?? null);
-        if (sameDest && sameBoundary) return;
+        if (existingPath === destination && sameBoundary) return;
         const here = this as unknown as Stuff;
         const tag = here.getTemplatePath() ?? here.stuffId;
         throw new Error(
           `Exitable.applyExits: direction '${direction}' on ${tag} ` +
             `already wired to a different exit; refusing to overwrite. ` +
-            `(existing destination: ${
-              existing.getDestination().getTemplatePath() ?? '<no-path>'
-            }, incoming destination: ${destination})`
+            `(existing destination: ${existingPath ?? '<no-path>'}, ` +
+            `incoming destination: ${destination})`
         );
       }
       // Exits are authored explicitly on BOTH sides — an exit creates only
       // its OWN edge; the return trip is a separate declaration on the
-      // destination's template. `bidirectional: true` is an explicit opt-in
-      // that also installs the reciprocal, both sides sharing the boundary.
-      // No cardinal auto-reciprocity.
-      // Exit-kind path: clone the kind template (authored defaults
-      // hydrate; `class:` may name an Exit subclass), then bind below.
-      // A bidirectional entry clones one instance per edge.
-      const kindPath = spec.kind ?? TemplatePaths.defaultExitKind;
-      const bidirectional = spec.bidirectional ?? false;
-      if (bidirectional) {
-        const opts: BidirectionalExitOptions = {
-          kind: kindPath,
-          boundary,
-          opening: spec.opening,
-          turn: spec.turn,
-          opposite: spec.opposite,
-          hidden: spec.hidden,
-          blocked: spec.blocked,
-          muffled: spec.muffled,
-          noFollow: spec.noFollow,
-          messageInForward: spec.messageIn,
-          messageOutForward: spec.messageOut,
-        };
-        await this.addBidirectionalExit(destStuff, direction, opts);
-        await this._refuseIfUntrue(direction, spec, boundary ?? null);
-        return;
-      }
-      const oneWayOpts = {
+      // destination's template. Clone the kind (authored defaults hydrate;
+      // `class:` may name an Exit subclass), then bind.
+      const exit = await StuffApi.clone<Exit>(spec.kind ?? TemplatePaths.defaultExitKind);
+      exit.bind({
         direction,
         source: this as unknown as Stuff & Container,
-        destination: destStuff,
+        destinationPath: destination,
+        far,
         hidden: spec.hidden,
         concealment: spec.concealment,
         concealmentHint: spec.hint,
@@ -960,13 +887,77 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         turn: spec.turn,
         edgeMinutes: spec.edgeMinutes,
         conditional: spec.conditional,
-      };
-      const exit = await StuffApi.clone<Exit>(kindPath);
-      exit.bind(oneWayOpts);
+      });
       await this.addExit(exit);
       if (boundary) BoundaryApi.attach(boundary, exit);
       if (await this._refuseIfUntrue(direction, spec, boundary ?? null)) return;
       await this._reconcileBoundaryPair(exit);
+    }
+
+    /**
+     * ⭐ What this side reads of the place at `path` without making it: its
+     * ROW (`extends:` resolved), or — for a place that stands with no row —
+     * the place itself. `null` when there is neither: nothing lies there.
+     *
+     * The row first, even when the place stands: one that is still being
+     * made has not installed its own ways yet, and its row already says
+     * them.
+     */
+    private async _farSide(path: string): Promise<FarSide | null> {
+      const here = (this as unknown as Stuff).getTemplatePath();
+      const row = await Template.findByPath(path);
+      if (row === null) {
+        const live = StuffApi.findByTemplatePath<Stuff>(path);
+        if (live === undefined) return null;
+        const ways = MixinApi.isExitable(live) ? [...live.getExits().values()] : [];
+        return {
+          zone: live.getZone()?.getIdentityPath() ?? null,
+          coords: null,
+          backs: ways
+            .filter((w) => !w.isUnbuilt() && here !== null && w.getDestinationTemplatePath() === here)
+            .map((w) => {
+              const boundary = w.getBoundary();
+              return {
+                direction: w.getDirection(),
+                door: boundary ? (boundary.getTemplatePath() ?? boundary.getPresentation()) : null,
+              };
+            }),
+          water: MixinApi.isWaterPlace(live),
+        };
+      }
+      const data = row.data as {
+        coords?: { x: number; y: number; z: number };
+        exits?: Record<string, ExitInstruction>;
+        water?: { of?: string };
+      };
+      return {
+        zone: await ZoneApi.zonePathFor(path),
+        coords: data.coords ?? null,
+        backs: Object.entries(data.exits ?? {})
+          .filter(([, way]) => here !== null && way.destination === here)
+          .map(([direction, way]) => ({ direction, door: way.door ?? null })),
+        water: typeof data.water?.of === 'string',
+      };
+    }
+
+    /**
+     * ⭐ `bidirectional:` is retired (the owner: *"I like exits to be
+     * explicit"*): the one side the row states is installed, and its author
+     * is told how to say the other.
+     */
+    private async _reportRetiredKey(direction: string, destination: string): Promise<void> {
+      const here = this as unknown as Stuff;
+      const row = here.getTemplatePath() ?? here.stuffId;
+      const back = NavigationApi.invertDirection(direction) ?? 'the way back';
+      await DiagnosticApi.record({
+        path: row,
+        severity: 'error',
+        message:
+          `exit ${direction} on ${row} states \`bidirectional:\`, which is retired. ` +
+          `State the way on both rows: ${direction} here and ${back} on ${destination}, ` +
+          `with the same \`door:\` if there is one.`,
+        channel: 'location-graph',
+      });
     }
 
     /**
@@ -1041,59 +1032,41 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       if (!exit) return false;
       const why = this.edgeRefusal(exit, boundary);
       if (!why) return false;
-      const inverse = exit.getInverse();
       this.removeExit(direction);
       await StuffApi.destruct(exit as unknown as Stuff);
-      if (inverse && spec.bidirectional) {
-        const far = inverse.getSource() as unknown as Stuff & Exitable;
-        far.removeExit(inverse.getDirection());
-        await StuffApi.destruct(inverse as unknown as Stuff);
-      }
       await this._installUnbuiltExit(direction, spec, why);
       return true;
     }
 
     /**
      * ⭐ D4 (boundary build): **both sides of a way agree on what stands in
-     * it, or the boundary-less side is a wall.** An authored pair installs
-     * one side at a time; whichever installs second checks the other. If one
-     * side carries a boundary and the far place's way back carries none (the
-     * pump house's `out` with no `door:` while the bank's way in has one),
-     * the boundary-less side is BLOCKED and the author is told — never a
-     * silent half-lock where leaving ignores the bolt.
+     * it, or the boundary-less side is a wall.** If this side carries none
+     * and the far row's way back here carries one (the pump house's `out`
+     * with no `door:` while the bank's way in has one), this side is BLOCKED
+     * and the author is told — never a silent half-lock where leaving
+     * ignores the bolt. Each side judges itself as it installs, from the two
+     * rows, so it does not matter which is made first or whether the other
+     * ever is.
      *
-     * Runs only when the far place is already live and has exactly ONE way
-     * back here; anything else is ambiguous and left alone.
+     * Runs only when the far row has exactly ONE way back here; anything
+     * else is ambiguous and left alone.
      */
     private async _reconcileBoundaryPair(exit: Exit): Promise<void> {
-      const far = exit.peekDestination() as (Stuff & Container) | null;
-      if (!far || !MixinApi.isExitable(far)) return;
-      const here = this as unknown as Stuff;
-      const backs = [...far.getExits().values()].filter((x) => {
-        if (x.isUnbuilt()) return false;
-        const d = x.peekDestination() as Stuff | null;
-        return d === here;
-      });
-      if (backs.length !== 1) return;
+      if (exit.getBoundary() !== null) return;
+      const backs = exit.getFar()?.backs ?? [];
+      if (backs.length !== 1 || backs[0]!.door === null) return;
       const back = backs[0]!;
-      const mine = exit.getBoundary();
-      const theirs = back.getBoundary();
-      if ((mine === null) === (theirs === null)) return;
-      const walled = mine === null ? exit : back;
-      const doored = mine === null ? back : exit;
-      walled.setBlocked(true);
-      const walledHost = walled.getSource();
-      const dooredHost = doored.getSource();
-      const row = (s: Stuff) => s.getTemplatePath() ?? s.stuffId;
+      exit.setBlocked(true);
+      const here = this as unknown as Stuff;
+      const row = here.getTemplatePath() ?? here.stuffId;
       await DiagnosticApi.record({
-        path: row(walledHost),
+        path: row,
         severity: 'error',
         message:
-          `exit ${walled.getDirection()} on ${row(walledHost)} has no door, but the ` +
-          `way back (${doored.getDirection()} on ${row(dooredHost)}) has ` +
-          `${doored.getBoundary()?.getTemplatePath() ?? 'one'}. A way is one ` +
-          `boundary with two sides: author the same door: on both, or ` +
-          `bidirectional: true on one. The doorless side is walled until then.`,
+          `exit ${exit.getDirection()} on ${row} has no door, but the ` +
+          `way back (${back.direction} on ${exit.getDestinationTemplatePath()}) has ` +
+          `${back.door}. A way is one boundary with two sides: author the same ` +
+          `door: on both. The doorless side is walled until then.`,
         channel: 'location-graph',
       });
     }

@@ -1039,12 +1039,6 @@ export default class LocationGraphRegistry extends Idea {
     return stale.length;
   }
 
-  /** The zone's own template path, or `''` when nothing zones this. */
-  private async zonePathOf(path: string): Promise<string> {
-    const zone = await ZoneApi.resolveZoneForPath(path);
-    return zone?.getTemplatePath() ?? '';
-  }
-
   private async writeTemplateNode(row: Template, generation: number): Promise<void> {
     const data = (row.data ?? {}) as Record<string, unknown>;
     const node =
@@ -1052,7 +1046,7 @@ export default class LocationGraphRegistry extends Idea {
     node.identity = row.path;
     node.template = row.path;
     node.origin = 'template';
-    node.zone = await this.zonePathOf(row.path);
+    node.zone = (await ZoneApi.zonePathFor(row.path)) ?? '';
     node.address = typeof data._address === 'string' ? data._address : '';
     node.coords = this.coordsOf(data);
     node.edges = await this.edgesOf(data);
@@ -1114,7 +1108,7 @@ export default class LocationGraphRegistry extends Idea {
       node.identity = identity;
       node.template = row.path;
       node.origin = 'plan';
-      node.zone = await this.zonePathOf(parentExtent);
+      node.zone = (await ZoneApi.zonePathFor(parentExtent)) ?? '';
       node.address = '';
       node.coords = null;
       node.edges = this.planEdges(plan, nodeId, parentExtent);
@@ -1329,8 +1323,8 @@ export default class LocationGraphRegistry extends Idea {
     for (const edge of node.edges) {
       const target = edge.to ?? edge.toPath;
       if (!target) continue;
-      const farZone = await this.zonePathOf(target);
-      if (farZone !== '' && farZone !== node.zone) return true;
+      const farZone = await ZoneApi.zonePathFor(target);
+      if (farZone !== null && farZone !== node.zone) return true;
     }
     return false;
   }

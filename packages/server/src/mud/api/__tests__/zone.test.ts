@@ -13,6 +13,7 @@ import { makeStuff,
   EXIT_KIND_TEST_ROWS,
 } from '../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../lib/stuff/Stuff';
+import { templateRows } from '../../../../scripts/pack-roots';
 
 type Doc = Record<string, unknown> & {
   _id?: string;
@@ -56,6 +57,31 @@ function installInMemoryStore(initial: Doc[] = []): Doc[] {
 
   return store;
 }
+
+describe('ZoneApi.zonePathFor', () => {
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('⭐ answers the path of the zone resolveZoneForPath would stand, and stands none', async () => {
+    const all = templateRows();
+    const classOf = (path: string): string => {
+      const raw = all.get(path)!.raw as { class?: string; extends?: string };
+      return raw.class ?? classOf(raw.extends!);
+    };
+    const shipped: Doc[] = [...all.keys()]
+      .filter((p) => /^\/world(\/(lounge|eternal-city|saxonberg)(\/|$)|$)/.test(p))
+      .map((path) => ({ path, class: classOf(path), data: {} }));
+    expect(shipped.length).toBeGreaterThan(20);
+    installInMemoryStore(shipped);
+    const said = new Map<string, string | null>();
+    for (const { path } of shipped) said.set(path, await ZoneApi.zonePathFor(path));
+    expect([...new Set(said.values())].filter((z) => z !== null && StuffApi.findByTemplatePath(z))).toEqual([]);
+    expect(new Set(said.values()).size).toBeGreaterThan(2);
+    for (const [path, zone] of said) {
+      expect((await ZoneApi.resolveZoneForPath(path))?.getTemplatePath() ?? null, path).toBe(zone);
+    }
+  });
+});
 
 describe('ZoneApi.resolveZoneForPath', () => {
   beforeEach(() => {

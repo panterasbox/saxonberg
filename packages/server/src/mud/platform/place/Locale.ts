@@ -16,7 +16,7 @@
  * ⚠ The mixin SUBTRACTS, which is why this is the marked name and
  * `Location` is the default: a class without `SingletonMixin`
  * backs singleton templates perfectly well (`StuffApi.singleton(path)`
- * get-or-creates, which is how an eager exit resolves its destination),
+ * get-or-creates, which is how a way resolves its destination),
  * while a class with it can back ONLY singleton templates. Reach for
  * plain `Location` when a row describes a KIND of place minted
  * many times — a reach of road, a landing per floor.

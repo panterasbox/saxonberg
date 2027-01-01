@@ -67,7 +67,6 @@ import {
   Bird,
   ChevronsDown,
   ChevronsUp,
-  CircleDashed,
   DoorClosed,
   Eye,
   Footprints,
@@ -158,8 +157,6 @@ export const ICONS = {
   "way.window": Eye,
   /** Not for you as you stand — trying says why. */
   "way.refuses": TriangleAlert,
-  /** Open as far as you know: you cannot see the far side. */
-  "way.unseen": CircleDashed,
   /** It leaves this zone. */
   "way.leaves": LogOut,
   // ── the ways a body moves, when a way needs one ───────────────
