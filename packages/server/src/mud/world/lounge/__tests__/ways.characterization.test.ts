@@ -15,9 +15,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import type { NavWay, WayRecord } from '@saxonberg/types';
 import { StuffApi } from '../../../api/stuff';
@@ -46,31 +44,25 @@ import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__
 import { makeStuff, makeStuffAtPath, withRootContext } from '../../../lib/security/__tests__/test-setup';
 import { buildMode } from '../../../lib/locomotion/__tests__/test-helpers';
 import { attachGraph } from '../../../lib/place/__tests__/attachments-fixture';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
-const PACKS = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content');
-
-/** Every shipped row at or under `path` in `pack`, less what stands in a place. */
-function shipped(pack: string, path: string): Doc[] {
-  const base = join(PACKS, pack, 'content');
-  const files: string[] = [];
-  const own = join(base, `${path}.yaml`);
-  if (existsSync(own)) files.push(`${path}.yaml`);
-  if (existsSync(join(base, path))) {
-    for (const f of readdirSync(join(base, path), { recursive: true }) as string[]) {
-      if (f.endsWith('.yaml')) files.push(`${path}/${f.split('\\').join('/')}`);
-    }
-  }
+/** Every shipped row at or under `path`, less what stands in a place. */
+function shipped(path: string): Doc[] {
+  const files = packFiles().filter(
+    (f) => f.tree === 'content' && (f.address === path || f.address.startsWith(`${path}/`)),
+  );
+  if (files.length === 0) throw new Error(`no pack ships a row at or under '${path}'`);
   return files.map((f) => {
-    const row = YAML.parse(readFileSync(join(base, f), 'utf8')) as Doc;
+    const row = YAML.parse(readFileSync(f.file, 'utf8')) as Doc;
     const data: Record<string, unknown> = { ...(row.data ?? {}) };
     for (const key of ['props', 'cast', 'adornments']) delete data[key];
-    return { ...row, data, path: f.slice(0, -'.yaml'.length) };
+    return { ...row, data, path: f.address };
   });
 }
 
 const HOUSE = '/world/_ways/house';
 const STREET = '/world/_ways/street';
-const wall = { material: '/stuff/idea/material/rock/granite', thicknessM: 0.3 };
+const wall = { material: '/nature/idea/material/rock/granite', thicknessM: 0.3 };
 
 const row = (path: string, cls: string, data: Record<string, unknown>): Doc => ({ path, class: cls, data });
 const room = (leaf: string, name: string, at: [number, number, number], data: Record<string, unknown>): Doc =>
@@ -185,12 +177,11 @@ describe('the words of a way', () => {
     StuffApi.clearAll();
     installV1QuantityMarshallers();
     installStore([
-      ...shipped('panterasbox-lounge', '/world/lounge'),
-      ...shipped('trade-hospitality', '/trade/hospitality/place/bar'),
-      ...shipped('platform', '/stuff/idea/biome'),
-      ...shipped('base-library', '/stuff/idea/biome'),
-      ...shipped('base-library', '/stuff/idea/material'),
-      ...shipped('platform', '/platform/idea/persistence'),
+      ...shipped('/world/lounge'),
+      ...shipped('/trade/hospitality/place/bar'),
+      ...shipped('/nature/idea/biome'),
+      ...shipped('/nature/idea/material'),
+      ...shipped('/platform/idea/persistence'),
       ...FIXTURE,
     ]);
     await AppSettings.warm();
