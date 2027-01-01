@@ -30,7 +30,7 @@ Code was read on `origin/master` at `7cc9f93113`. Line numbers are that commit's
 | 8 | does new ground have coffers | ground somebody is given has its own, empty; a part of it uses those around it | coordinator, *vetoable* | **one line** in `ParcelApi.coffersOf` |
 | 9 | the bar's people and supper | nothing of theirs: out of the coffers and straight back | coordinator, *vetoable* | ⚠ **more than a line:** W2 deletes `Patron`'s own-account and card path (`lib/npc/Patron.ts:217–280`); reversing brings back accounts for people who are not players, which D6, the three sums and Money Act 1.4's new words all rest on |
 | 10b | a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | coordinator, *vetoable* | `pay`: a line in `payeeAccount`. Coin by `give`: ⚠ a hook on coin arriving in a body (see *Not verified*) |
-| 11 | a till, loose coin | a fourth figure, *elsewhere* | coordinator, *vetoable* | one classification line per kind in `fourSums` |
+| 11 | a till, loose coin | a fourth figure, *elsewhere*; the drawer may refill itself from the bank's own money | **owner** (*"yes both are okay"*) | one classification line per kind in `fourSums` |
 | 13 | what the Minister types (step 13) | `treasury appropriate`, naming another place's coffers as the source | coordinator, *vetoable* | one view argument and its controller line |
 | 14 | an agent's token taking money out | refused | coordinator, *vetoable* | one line in `actingParty`'s `holder` rule + `agents:` on the view |
 | 16 | the opening orders | still posted at first opening, out of the coffers | coordinator, *vetoable* | one call site |
@@ -46,7 +46,7 @@ Code was read on `origin/master` at `7cc9f93113`. Line numbers are that commit's
   with the coffers empty the shift has to stop, or the hand works unpaid. **Then the hand must read something, and the
   approved table says they read nothing.** The plan sets aside one span, renews it while the coffers allow, and ends the
   shift at the end of the last span paid for. Two answers owed: the span, and the line at that moment (and whether an
-  ordinary shift that simply reaches its span ends or renews).
+  ordinary shift that simply reaches its span ends or renews). *Since decided; see the table below.*
 - **N2. A week of which clock?** *"Lapses in 6 days"* is read by real people; the game's clock runs 4.25 times faster and
   stops while the world is down. The code makes the two equally easy (the ask stores both, as a ledger row does). The plan
   uses **real** time because members are people who sign in by the week; a game week is about 40 real hours.
@@ -70,7 +70,7 @@ All can be produced. These need the owner to know something:
 
 | line | the conflict |
 |---|---|
-| *they empty while somebody works → nothing* | **Cannot be true as written** with no length to a shift — N1 |
+| *The coffers cannot cover another hour, so your shift ends here. You are paid for what you worked.* | Replaces *they empty while somebody works → nothing*, which could not be true with no length to a shift (N1, decided) |
 | *The Land Bank keeps money for ground and not for people. Goodkin, on Market Street, will have you.* | Today the only way to ask is `bank open at land bank`, and `bankForImpl` (`BankingLogic.ts:1754`) answers any bank you are not standing in and have no app for with the shipped **`bank-unknown`**. W9 special-cases the Land Bank's name ahead of it. *"Goodkin"* is every institution with a live branch (data); *"on Market Street"* must be derived from the branch's address, and with two banks the sentence needs a list form |
 | *Dave's Bar now banks with Goodkin. It holds 780, as before.* | True going to Goodkin. **Coming back, Goodkin's posted Terms charge a cross-corporation fee** on money moved to another institution (`transferFeeFor`, `:1688`; the review slate's *"2 to pay somebody who banks with another corporation"*; Money Act 2.4 lets a bank charge for moving money). The plan's `coffersMove` is its own door and charges nothing, so the line holds and step 12 loses nothing — but that is an exemption from a shipped rule, and the owner should know it is one |
 | *Coffers 5,953 · with players 47 · held for jobs 0 · elsewhere 0. Put in: 6,000. They agree.* | The arithmetic is right for step 3. *Put in* is the supply: minted **less** what was retired, destroyed or drained to the intertie, so after a power bill it reads below what anybody put in. And *with players* for somebody signed out can only be read from their saved record (D12) |
@@ -83,13 +83,13 @@ All can be produced. These need the owner to know something:
 
 | | stands | by |
 |---|---|---|
-| N1 how long is a shift that is set aside | ⛔ **with the owner.** Proposed: an hour at a time, and a line when the next hour cannot be covered. Blocks W7 only | — |
+| N1 how long is a shift that is set aside | **decided:** an hour at a time, the next hour set aside before it starts; when it cannot be covered the shift ends, with the approved line. W7 is not blocked | **owner**, 2026-12-31: *"yes both are okay"* |
 | N2 a week of which clock | real time: an ask waits on a person, and a person's week is real | build-4, vetoable |
 | N3 `coffers` on ground that pays from the treasury | it reads *The treasury holds …*; anybody may `put` into it, as into any | build-4, vetoable |
 | N4 the source in `treasury appropriate` | `--from <place>`, which exists to be refused with the approved line | build-4, vetoable |
 | N5, N6, N8 words | written in the approved style and shown to the owner with W6, before it ships. None is invented in a wave | owed |
 | N7 the two settings | the Governor's, in the Schedule, changed as its other rows are | build-4, vetoable |
-| the till that refills itself | money moves from the bank's coffers to its own drawer, and back to coffers it does not go. **With the owner** | — |
+| the till that refills itself | money moves from the bank's coffers to its own drawer, and back to coffers it does not go. **Decided:** it may, so that people can always take their money out; it makes no new money, and `reserve` shows it under *elsewhere* | **owner**, 2026-12-31: *"yes both are okay"* |
 
 Stage A waits on none of these.
 
@@ -513,15 +513,16 @@ one account carries no tax legs (answer 17).
 house on coffers:
 - **`clock on`** (`clockImpl`, `:~3697`): `escrowHold` `rate × S` from the coffers into
   `escrow:contract:shift:<house>:<worker>`; stamp `heldThrough`. Cannot → the approved line; no shift.
-- **While it runs:** `S` is N1's. Pending that answer the build renews the span at the roster tick (`:~3260`) while the
-  coffers allow and ends the shift at `heldThrough` when they do not. A shift never runs past what is set aside.
+- **While it runs:** `S` is one hour (the owner, N1). The roster tick (`:~3260`) sets the next hour aside before it starts
+  and moves `heldThrough` on by it. When the coffers cannot cover it the shift ends at `heldThrough`, with the approved
+  line. A shift never runs past what is set aside.
 - **At its end:** `offTime = min(now, heldThrough)`; `escrow-release` the hours worked to the worker (their account, or
   coin from the hold account); `escrow-revert` the rest; `escrowClose`.
 - **A restart mid-shift** loses nothing: the hold is a `bank_accounts` row and ledger legs; `onShiftSince` and
   `heldThrough` are the worker's record; the game clock does not run while the server is down (verified).
 - **Somebody who is not a player** sets nothing aside: a returned line at shift end, which clears at zero.
 - **On the board:** the openings read (`:~3861`, `:~3994`) and the help-wanted sign ask one predicate — *can these
-  coffers set aside one span at this seat's rate* — and print the requirements' line when not.
+  coffers set aside one hour at this seat's rate* — and print the requirements' line when not.
 - **A gig** already holds its reward at posting (`ContractLogic.ts:1177`). Both count as *held for jobs*.
 
 **D10 — The clocks are off by their own switch**, read in one place, `PlayerLogic.estateStateOf` (`:477`): off →
@@ -558,7 +559,7 @@ coin kept at capture — a new tracker this plan does not build. → N8.
    (`banking.tillFloatQuantum`) from the branch's house account to `till:<branch>` (`floatTillImpl`, `:837`) — and the
    branch's house is on the treasury's coffers. So *elsewhere* jumps to 500 and the treasury falls by 500, with nobody
    choosing it. It will not *read nearly nothing*. Counting a `till:` account with the coffers its branch pays from
-   would keep the figure near zero; that is the owner's to say;
+   would keep the figure near zero; the owner has ruled it stands under *elsewhere*;
 2. coin in a tip jar; coin dropped, given to somebody who is not a player, or left in a kept room;
 3. a corporation's share of a bank fee (`corpo:`), if any fee is charged (see *Not verified*);
 4. a company's own account — none in the launch world.
@@ -687,7 +688,8 @@ inbox notices. ⛔ Needs the owner's P1 answer on the kind; N2, N5, N6 for words
 *Commit:* `feat(coffers): a second member's yes; moving to another bank`.
 
 **W7 — The shift's wage, set aside.** D9. `lib/employment/Employment.ts`, `Employed.ts`, `EmploymentLogic.ts`
-(`clockImpl`, the tick, `settleShiftWageImpl`, the openings predicate), the two reasons. ⛔ N1.
+(`clockImpl`, the tick, `settleShiftWageImpl`, the openings predicate), the two reasons and the approved line for a shift that ends unfunded. An hour at a
+time, the next set aside before it starts (N1, decided; no longer blocked).
 *Commit:* `feat(employment): a shift's wage is set aside before it starts`.
 
 **W8 — The newcomer.** D11. ⛔ **After build-2's W5 is on master.** `EmbodyController.ts` step 5c and its told line
@@ -734,7 +736,7 @@ running world even so: the bar's people stop keeping accounts as soon as it land
 |---|---|---|---|---|---|
 | coffers exist | — | — | the claim (W9); the default needs none | the seam, on first use | `PackLogic` checks the two keys |
 | `coffers …` | view W5, W6 | the person's commands, with `bank` | — | — | amount a decimal; `why` required, greedy; `<n>` an integer; `<bank>` by `bankFor`'s name rule over institutions with a live branch, plus the Land Bank |
-| the set-aside | `clock on` (ships) | ships | the seat's `wageRate`; N1's span | the house, by `singleton` (ships) | — |
+| the set-aside | `clock on` (ships) | ships | the seat's `wageRate`; one hour | the house, by `singleton` (ships) | — |
 | the 50 | `embody` commit | — | the Schedule's setting (W10) | — | — |
 | the clocks off | — | — | the setting (W10) | `AppApi.setting` | a missing key reads **off** |
 | money to a place | `reserve override` (ships) | ships | — | — | ⚠ `target` is `type: string` and required: a two-word place needs quotes or the binder's greedy rule — W9 checks the view |
@@ -776,8 +778,9 @@ step that withdraws coin past the vault; the drive withdraws none, and a unit te
 
 ## Risks & opens
 
-1. **N1** decides whether an approved row stands. Nothing else in the new gaps blocks a wave from starting.
+1. N1 is decided (an hour at a time). Nothing in the new gaps blocks a wave from starting.
 2. **A till float takes 500 from the treasury** on a player's withdrawal — the one movement out of coffers nobody chose.
+   The owner has allowed it.
 3. **36 posting sites** change signature in W3; one that debits coffers with no right throws at run time, not at compile.
 4. **A returned row is a new shape on the ledger.** W2 greps every reader of `fromAccount` / `toAccount`
    (`rebuildBalance`, `recomputeSupply`, `profitAndLoss`, the boot audit's repair).

@@ -168,7 +168,7 @@ Act (ground may have coffers, and they pass with it).
 |---|---|---|
 | what the bar's people pay for supper with | nothing of theirs: it goes out of the coffers and straight back | *"a purse moves only when a player is at one end"* (review slate § 0) |
 | a tip, a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | the same; **confirmed by the owner, 2026-12-31** |
-| a shift and the coffers running dry | the shift's wage is set aside before it starts, so nobody works one and goes unpaid | **confirmed by the owner, 2026-12-31** |
+| a shift and the coffers running dry | a shift has no set length, so its wage is set aside an hour at a time, each hour before it is worked. When the next hour cannot be covered the shift ends. Nobody works an hour and goes unpaid | **DECIDED — the owner, 2026-12-31: "yes both are okay"** |
 | Market Street and the travel network, which other people hold | each says on its own page whose coffers it uses, and those coffers' page says so too. No command | *"Market Street pays from the same coffers"* |
 | does new ground have coffers | ground somebody is given has its own, empty. A part of it uses those around it | § 0: *"an outside author's ground comes with an empty purse"* |
 | sales tax between Dave and the grocer | none: nothing changed hands | § 0, and step 2 of the drive |
@@ -176,7 +176,7 @@ Act (ground may have coffers, and they pass with it).
 | what the Minister of Finance types to be refused (step 13) | `treasury appropriate`, naming another place's coffers as the source | ruling 1 |
 | an agent's token taking money out | refused | a person is asked, never a script |
 | a job that can spend | buys stock and posts orders for the place. It never pays a person: that is `coffers pay` | the same |
-| a bank's till, and coin lying about | a fourth line in `reserve`, *elsewhere*, so that the sum is always whole | engineering. ⚠ Nothing on the first morning; a bank that runs short of coin then fills its drawer with 500 of its own, and that stands here |
+| a bank's till, and coin lying about | the drawer may refill itself from the bank's own money when it runs short of coin, so that people can always take their money out. It makes no new money. `reserve` shows it, and coin lying about, under a fourth figure, *elsewhere*, so that the sum is always whole | **DECIDED — the owner, 2026-12-31: "yes both are okay"**. Nothing on the first morning; 500 at a time after that |
 
 ## The lines nobody had written **[APPROVED — the owner, 2026-12-31: "yes the messages are fine and both are right"]**
 
@@ -203,7 +203,7 @@ the same style and were pointed to here.
 | `coffers move goodkin` | *Dave's Bar now banks with Goodkin. It holds 780, as before.* |
 | a seat tries to pay a person | *That is the place's money. Only whoever holds Dave's Bar can pay a person with it.* |
 | `clock on` and the coffers cannot cover it | *The coffers cannot cover your shift, so there is no work today.* |
-| they empty while somebody works | nothing: the shift's wage was set aside before it began |
+| the next hour of a shift cannot be covered | *The coffers cannot cover another hour, so your shift ends here. You are paid for what you worked.* (approved word for word, 2026-12-31) |
 | the Land Bank, asked for an account | *The Land Bank keeps money for ground and not for people. Goodkin, on Market Street, will have you.* |
 | spending another place's coffers from the treasury | *That is Dave's Bar's money, and not the Compact's. Money Act 1.3.* |
 | `house draw`, `house book` at the bar | *Dave's Bar is paid from its coffers. Type `coffers`.* |
