@@ -64,7 +64,7 @@ const SRC_DIR = join(SERVER_DIR, "src");
 const TEST_ROOTS = [
   SRC_DIR,
   join(SERVER_DIR, "scripts", "__tests__"),
-  // Every capability pack's src/ — its tests travel with its code and
+  // Every capability pack's source/ — its tests travel with its code and
   // import the bootstrap by package specifier (below).
   ...packSources().map((p) => p.srcDir),
 ];
@@ -271,7 +271,7 @@ if (argv.includes("--verify")) {
   // ships its own `vitest.config.ts` and `test` script, and root
   // `pnpm -r test` runs them — so a pack's tests are real, running tests
   // that the server's configs have never listed. TEST_ROOTS above has
-  // always walked pack `src/`; the verify side did not, so all 80 pack
+  // always walked pack `source/`; the verify side did not, so all 80 pack
   // test files were reported as phantoms and this gate failed on master
   // while four packs' suites (water, trade-mining, trade-smelting,
   // trade-smithing — 26 files, 279 tests) were passing perfectly well.

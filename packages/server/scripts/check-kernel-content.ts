@@ -25,7 +25,7 @@
  *     rows at lint time, so a tag a pack adds tomorrow is counted the day it
  *     lands; the same word in any other position (`'water'` the channel) is
  *     not the material's tag;
- *   - a `trade-*` pack's name (a directory under `packages/content/`);
+ *   - a `trade-*` pack's id;
  *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
  *
  * A tag held in a file's own const is read by its name (`const LIMING_TAG =
@@ -45,11 +45,11 @@
  *   tsx scripts/check-kernel-content.ts --census   # `file count` lines
  */
 
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
-import { CONTENT, MUD, packSrcFiles, templateRows } from "./pack-roots";
+import { CONTENT, MUD, packSrcFiles, templateRows, packManifests } from "./pack-roots";
 import { judge, parseBaseline } from "./check-logic-state";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -80,8 +80,7 @@ export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary 
     const rowTags = data && typeof data === "object" ? (data as Record<string, unknown>)["tags"] : undefined;
     if (Array.isArray(rowTags)) for (const t of rowTags) if (typeof t === "string" && t) tags.add(t);
   }
-  const trades = new Set<string>();
-  if (existsSync(contentDir)) for (const d of readdirSync(contentDir)) if (d.startsWith("trade-")) trades.add(d);
+  const trades = new Set(packManifests(contentDir).map((m) => m.id).filter((id) => id.startsWith("trade-")));
   return { tags, trades };
 }
 

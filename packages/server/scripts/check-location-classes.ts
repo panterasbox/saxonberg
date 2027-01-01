@@ -33,14 +33,10 @@
  * record; the singleton opt-in) is unit-tested beside the classes.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
-import { composesMixin, extendsAny, packSources, MUD } from "./pack-roots";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { CONTENT, MUD, composesMixin, extendsAny, packFiles, packSources, packYaml } from "./pack-roots";
 import { reaches } from "./check-mass";
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, "..", "..", "content");
 
 const FURNISHABLE = "/platform/place/PersistentLocation";
 const MINTED = "/platform/place/Location";
@@ -76,7 +72,7 @@ const ZONE_ROOTS = [
  *
  * "A pack must never require a kernel list edit" is the rule, and this is
  * what honoring it looks like in a gate: resolve the class file (the
- * pack's `src/` when the path is under a pack root, else the kernel
+ * pack's `source/` when the path is under a pack root, else the kernel
  * tree), read what it extends, and walk. Bounded, and the answer is a
  * fact about the code rather than a fact about this file.
  */
@@ -139,12 +135,12 @@ function isCartesianClass(classPath: string): boolean {
  * hollow, a cookhouse — belongs on `Locale`.
  */
 const MINTED_ROWS = [
-  "test-fixtures/content/hills/hinkley-hills/lots/road-segment.yaml",
-  "platform/content/place/venue.yaml",
-  "test-fixtures/content/city/mayfield-row/seznick-house/corridor.yaml",
+  "/world/terminus/hills/hinkley-hills/lots/road-segment",
+  "/platform/place/venue",
+  "/world/terminus/city/mayfield-row/seznick-house/corridor",
   // A valley farmstead's yard (tracts build): a plain kind, one copy per
   // holding, keeping nothing.
-  "test-fixtures/content/country/hearts-delight/farmstead/place/yard.yaml",
+  "/world/terminus/country/hearts-delight/farmstead/place/yard",
 ];
 
 /**
@@ -159,23 +155,23 @@ const FURNISHED = [
   // builds that *"`DormRoom` IS a room archetype … and it has been
   // carrying the correct composition all along"*. The warren assigns
   // its position at runtime, which is exactly what this list is for.
-  "test-fixtures/content/eternal/duncan-hall/unit/room.yaml",
-  "generic-objects/elsewhere/stuff/content/place/room/bathroom.yaml",
-  "generic-objects/elsewhere/stuff/content/place/room/bedroom.yaml",
-  "generic-objects/elsewhere/stuff/content/place/room/living.yaml",
-  "test-fixtures/content/hills/hinkley-hills/house/indoors/bathroom.yaml",
-  "test-fixtures/content/hills/hinkley-hills/house/indoors/hall.yaml",
-  "test-fixtures/content/hills/hinkley-hills/house/indoors/kitchen.yaml",
+  "/world/terminus/eternal/duncan-hall/unit/room",
+  "/stuff/place/room/bathroom",
+  "/stuff/place/room/bedroom",
+  "/stuff/place/room/living",
+  "/world/terminus/hills/hinkley-hills/house/indoors/bathroom",
+  "/world/terminus/hills/hinkley-hills/house/indoors/hall",
+  "/world/terminus/hills/hinkley-hills/house/indoors/kitchen",
   // ⭐ The scullery (water-supply W4): a bought house's room like its
   // kitchen — the washing, the sink, and the pipe that freezes.
-  "test-fixtures/content/hills/hinkley-hills/house/indoors/scullery.yaml",
-  "test-fixtures/content/hills/hinkley-hills/house/yard.yaml",
+  "/world/terminus/hills/hinkley-hills/house/indoors/scullery",
+  "/world/terminus/hills/hinkley-hills/house/yard",
   // ⭐ The valley farmstead's barn (tracts build): the farm's store, where a
   // holder's goods are laid back down; its holding places every copy.
-  "test-fixtures/content/country/hearts-delight/farmstead/place/barn.yaml",
-  "test-fixtures/content/city/mayfield-row/seznick-house/place/bedroom.yaml",
-  "test-fixtures/content/city/mayfield-row/seznick-house/place/hall.yaml",
-  "test-fixtures/content/city/mayfield-row/seznick-house/place/main.yaml",
+  "/world/terminus/country/hearts-delight/farmstead/place/barn",
+  "/world/terminus/city/mayfield-row/seznick-house/place/bedroom",
+  "/world/terminus/city/mayfield-row/seznick-house/place/hall",
+  "/world/terminus/city/mayfield-row/seznick-house/place/main",
   // ⚠ The KITCHEN archetype, and its pack is misleading: it ships in
   // trade-cooking but it is one of the four D6 furnishing
   // archetypes — a HOME kitchen, whose whole point is the errand
@@ -183,11 +179,12 @@ const FURNISHED = [
   // landlord's and the cook pot is the tenant's. It is not a trade
   // floor, and a sweep by pack name took it for one until
   // `room-archetypes.test.ts` said otherwise.
-  "trade-cooking/content/place/kitchen.yaml",
+  "/trade/cooking/place/kitchen",
 ];
 
 export interface Row {
-  file: string;
+  /** The row's address. */
+  path: string;
   cls: string;
   /** Does the row author a `coords:` block? */
   coords: boolean;
@@ -199,74 +196,66 @@ export interface Row {
   fields?: Record<string, string>;
 }
 
-/** Every shipped row's `class:`, keyed by its pack-relative path. */
+/** Every shipped row's `class:`, with the address it sits at. */
 export function shippedRows(contentDir: string = CONTENT): Row[] {
   const out: Row[] = [];
-  if (!existsSync(contentDir)) return out;
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      if (name === "node_modules") continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith(".yaml")) {
-        const text = readFileSync(full, "utf8");
-        const m = /^class:\s*(\S+)\s*$/m.exec(text);
-        if (!m) continue;
-        // ⭐ An ABSTRACT row is a kind, never a place (agent-taxonomy D4): it
-        // plots nowhere and carries no persistence record of its own — its
-        // instances do, and they are checked (cast-in-winter W8's warming hut).
-        if (/^abstract:\s*true\s*$/m.test(text)) continue;
-        // ⚠ Matched over the WHOLE file rather than a sliced `exits:`
-        // block. A block regex has to say where the block ENDS, and JS
-        // has no `\Z` — so a lookahead for the next top-level key
-        // silently dropped every exit set that was the LAST field in its
-        // row. `hush-mouth` parsed as having no exits at all, which is
-        // exactly the row whose cross-zone pair this gate exists to
-        // check. The shape below (four-space key, `destination:` on the
-        // next line) is unambiguous on its own.
-        const exits: Array<[string, string, string?, string?]> = [];
-        const re = /^ {4}([A-Za-z0-9_-]+):[^\S\n]*\n[^\S\n]+destination:[^\S\n]*(\S+)/gm;
-        let hit: RegExpExecArray | null;
-        while ((hit = re.exec(text)) !== null) {
-          // The exit's own block runs to the next 4-space key (or a
-          // top-level/2-space key); its `door:` is in there if anywhere.
-          const rest = text.slice(re.lastIndex);
-          const end = rest.search(/^ {0,4}[A-Za-z0-9_-]+:/m);
-          const block = end < 0 ? rest : rest.slice(0, end);
-          const door = /^ {6}door:[^\S\n]*(\S+)/m.exec(block)?.[1];
-          const kind = /^ {6}kind:[^\S\n]*(\S+)/m.exec(block)?.[1];
-          exits.push([hit[1]!, hit[2]!, door, kind]);
-        }
-        const inline = /^ {2}coords:\s*\{([^}]*)\}/m.exec(text)?.[1];
-        const block = /^ {2}coords:\s*\n((?: {4}[xyz]:.*\n?)+)/m.exec(text)?.[1];
-        const src = inline ?? block ?? '';
-        const num = (k: string): number | null => {
-          const m = new RegExp(`\\b${k}:\\s*(-?\\d+(?:\\.\\d+)?)`).exec(src);
-          return m ? Number(m[1]) : null;
-        };
-        const [cx, cy, cz] = [num('x'), num('y'), num('z')];
-        out.push({
-          file: full.slice(contentDir.length + 1),
-          cls: m[1]!,
-          /*
-           * ⚠⚠ NO `$` anchor. `coords:` is authored BOTH ways — block
-           * (`coords:\n    x: 0`) and inline (`coords: { x: 0, y: 0, z: 0 }`)
-           * — and an end-of-line anchor sees only the first. Every
-           * Rejection room is inline, so this check reported the whole
-           * venue as unplotted while `unzonedCoords` had been silently
-           * skipping every inline row since it was written. A detector
-           * that matches one of two authored spellings is a detector
-           * that is wrong half the time and never says so.
-           */
-          coords: /^ {2}coords:/m.test(text),
-          exits,
-          fields: scalarFields(text),
-          ...(cx !== null && cy !== null ? { xyz: [cx, cy, cz ?? 0] as [number, number, number] } : {}),
-        });
-      }
+  for (const { file, tree, address } of packFiles(contentDir)) {
+    if (tree !== "content") continue;
+    const text = readFileSync(file, "utf8");
+    const m = /^class:\s*(\S+)\s*$/m.exec(text);
+    if (!m) continue;
+    // ⭐ An ABSTRACT row is a kind, never a place (agent-taxonomy D4): it
+    // plots nowhere and carries no persistence record of its own — its
+    // instances do, and they are checked (cast-in-winter W8's warming hut).
+    if (/^abstract:\s*true\s*$/m.test(text)) continue;
+    // ⚠ Matched over the WHOLE file rather than a sliced `exits:`
+    // block. A block regex has to say where the block ENDS, and JS
+    // has no `\Z` — so a lookahead for the next top-level key
+    // silently dropped every exit set that was the LAST field in its
+    // row. `hush-mouth` parsed as having no exits at all, which is
+    // exactly the row whose cross-zone pair this gate exists to
+    // check. The shape below (four-space key, `destination:` on the
+    // next line) is unambiguous on its own.
+    const exits: Array<[string, string, string?, string?]> = [];
+    const re = /^ {4}([A-Za-z0-9_-]+):[^\S\n]*\n[^\S\n]+destination:[^\S\n]*(\S+)/gm;
+    let hit: RegExpExecArray | null;
+    while ((hit = re.exec(text)) !== null) {
+      // The exit's own block runs to the next 4-space key (or a
+      // top-level/2-space key); its `door:` is in there if anywhere.
+      const rest = text.slice(re.lastIndex);
+      const end = rest.search(/^ {0,4}[A-Za-z0-9_-]+:/m);
+      const block = end < 0 ? rest : rest.slice(0, end);
+      const door = /^ {6}door:[^\S\n]*(\S+)/m.exec(block)?.[1];
+      const kind = /^ {6}kind:[^\S\n]*(\S+)/m.exec(block)?.[1];
+      exits.push([hit[1]!, hit[2]!, door, kind]);
     }
-  };
-  walk(contentDir);
+    const inline = /^ {2}coords:\s*\{([^}]*)\}/m.exec(text)?.[1];
+    const block = /^ {2}coords:\s*\n((?: {4}[xyz]:.*\n?)+)/m.exec(text)?.[1];
+    const src = inline ?? block ?? '';
+    const num = (k: string): number | null => {
+      const m = new RegExp(`\\b${k}:\\s*(-?\\d+(?:\\.\\d+)?)`).exec(src);
+      return m ? Number(m[1]) : null;
+    };
+    const [cx, cy, cz] = [num('x'), num('y'), num('z')];
+    out.push({
+      path: address,
+      cls: m[1]!,
+      /*
+       * ⚠⚠ NO `$` anchor. `coords:` is authored BOTH ways — block
+       * (`coords:\n    x: 0`) and inline (`coords: { x: 0, y: 0, z: 0 }`)
+       * — and an end-of-line anchor sees only the first. Every
+       * Rejection room is inline, so this check reported the whole
+       * venue as unplotted while `unzonedCoords` had been silently
+       * skipping every inline row since it was written. A detector
+       * that matches one of two authored spellings is a detector
+       * that is wrong half the time and never says so.
+       */
+      coords: /^ {2}coords:/m.test(text),
+      exits,
+      fields: scalarFields(text),
+      ...(cx !== null && cy !== null ? { xyz: [cx, cy, cz ?? 0] as [number, number, number] } : {}),
+    });
+  }
   return out;
 }
 
@@ -313,7 +302,7 @@ function against(
     rowClass === cls ||
     (subclassesCount &&
       reaches(rowClass, `class ${cls.split("/").pop()!}`, sources));
-  const on = rows.filter((r) => isA(r.cls)).map((r) => r.file);
+  const on = rows.filter((r) => isA(r.cls)).map((r) => r.path);
   const listed = new Set(roster);
   return {
     unexpected: on.filter((f) => !listed.has(f)).sort(),
@@ -321,21 +310,10 @@ function against(
   };
 }
 
-/** Every shipped `.yaml`, pack-relative — the directory census the
+/** Every address the packs ship a row or a document at — what the
  *  orphaned-zone check reads. */
-export function allYamlFiles(contentDir: string = CONTENT): string[] {
-  const out: string[] = [];
-  if (!existsSync(contentDir)) return out;
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      if (name === "node_modules") continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith(".yaml")) out.push(full.slice(contentDir.length + 1));
-    }
-  };
-  walk(contentDir);
-  return out;
+export function shippedAddresses(contentDir: string = CONTENT): string[] {
+  return packYaml(contentDir).map((f) => f.address);
 }
 
 /** The findings: rows on `PersistentLocation` that are not in the roster. */
@@ -378,7 +356,7 @@ export function orphanedZones(rows: readonly Row[], files: readonly string[]): s
   }
   return rows
     .filter((r) => isZoneClass(r.cls))
-    .map((r) => r.file.replace(/\.yaml$/, ""))
+    .map((r) => r.path)
     .filter((stem) => !dirs.has(stem))
     .sort();
 }
@@ -411,12 +389,12 @@ export function orphanedZones(rows: readonly Row[], files: readonly string[]): s
  */
 export function unzonedCoords(rows: readonly Row[]): string[] {
   const zones = new Set(
-    rows.filter((r) => isZoneClass(r.cls)).map((r) => stemOf(r.file)),
+    rows.filter((r) => isZoneClass(r.cls)).map((r) => r.path),
   );
   return rows
     .filter((r) => isCartesianClass(r.cls) && r.coords)
-    .filter((r) => !ancestorsOf(stemOf(r.file)).some((a) => zones.has(a)))
-    .map((r) => r.file)
+    .filter((r) => !ancestorsOf(r.path).some((a) => zones.has(a)))
+    .map((r) => r.path)
     .sort();
 }
 
@@ -489,16 +467,16 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  * rule 4 judges them; zone-instancing.)
  */
 export const WARREN_PLACED = [
-  "test-fixtures/content/hills/rejection/ferrow/face.yaml",
-  "test-fixtures/content/hills/rejection/ferrow/fall.yaml",
-  "test-fixtures/content/hills/rejection/ferrow/junction.yaml",
-  "test-fixtures/content/hills/rejection/ferrow/stope.yaml",
-  "trade-farming/content/place/tract.yaml",
-  "water/content/place/band/bed.yaml",
-  "water/content/place/band/dark.yaml",
-  "water/content/place/band/lit.yaml",
-  "test-fixtures/content/eternal/duncan-hall/place/corridor.yaml",
-  "panterasbox-lounge/content/place/lounge.yaml",
+  "/world/terminus/hills/rejection/ferrow/face",
+  "/world/terminus/hills/rejection/ferrow/fall",
+  "/world/terminus/hills/rejection/ferrow/junction",
+  "/world/terminus/hills/rejection/ferrow/stope",
+  "/trade/farming/place/tract",
+  "/system/water/place/band/bed",
+  "/system/water/place/band/dark",
+  "/system/water/place/band/lit",
+  "/world/terminus/eternal/duncan-hall/place/corridor",
+  "/world/lounge/place/lounge",
 ];
 
 /**
@@ -509,32 +487,32 @@ export const WARREN_PLACED = [
  * one exit out. Nothing assigns a cell because there is no other cell.
  */
 export const OWN_FRAME = [
-  "platform/content/place/sandbox/CircleFloor.yaml",
-  "platform/content/place/tombstone.yaml",
+  "/platform/place/sandbox/CircleFloor",
+  "/platform/place/tombstone",
   // ⭐ The river build (D5, D38): a reach patch and a stop are each the one
   // place in a zone of their own, minted with them at a position on the
   // line — the origin of their own frame, as a circle's floor is.
-  "water/content/place/reach/patch/water.yaml",
-  "water/content/place/reach/stop/water.yaml",
-  "water/content/place/reach/bank/ground.yaml",
+  "/system/water/place/reach/patch/water",
+  "/system/water/place/reach/stop/water",
+  "/system/water/place/reach/bank/ground",
 ];
 
 export function unplottedLocations(rows: readonly Row[]): string[] {
   const exempt = new Set<string>([...MINTED_ROWS, ...FURNISHED, ...WARREN_PLACED, ...OWN_FRAME]);
   const zones = new Set(
-    rows.filter((r) => isZoneClass(r.cls)).map((r) => stemOf(r.file)),
+    rows.filter((r) => isZoneClass(r.cls)).map((r) => r.path),
   );
   // ⭐ A plan's rows are judged by `copyDeclarations` rule 4, with NO
   // roster: every copy is a zone of its own, so its rows author their cells.
   const underCopy = copiedRowFiles(rows);
   return rows
-    .filter((r) => isCartesianClass(r.cls) && !exempt.has(r.file) && !underCopy.has(r.file))
+    .filter((r) => isCartesianClass(r.cls) && !exempt.has(r.path) && !underCopy.has(r.path))
     .filter(
       (r) =>
         !r.coords ||
-        !ancestorsOf(stemOf(r.file)).some((a) => zones.has(a)),
+        !ancestorsOf(r.path).some((a) => zones.has(a)),
     )
-    .map((r) => r.file)
+    .map((r) => r.path)
     .sort();
 }
 
@@ -573,14 +551,14 @@ function vocabulary(name: "ZONE_NAMINGS" | "COPY_JOINS"): string[] {
 /** Every row file that lies under a COPIED zone row (a MintedZone). */
 function copiedRowFiles(rows: readonly Row[]): Set<string> {
   const minted = new Set(
-    rows.filter((r) => isMintedZoneClass(r.cls)).map((r) => templatePathOf(r.file)),
+    rows.filter((r) => isMintedZoneClass(r.cls)).map((r) => r.path),
   );
-  const zones = new Set(rows.filter((r) => isZoneClass(r.cls)).map((r) => templatePathOf(r.file)));
+  const zones = new Set(rows.filter((r) => isZoneClass(r.cls)).map((r) => r.path));
   const out = new Set<string>();
   for (const r of rows) {
     if (!isCartesianClass(r.cls)) continue;
-    const nearest = ancestorsOf(templatePathOf(r.file)).find((a) => zones.has(a));
-    if (nearest !== undefined && minted.has(nearest)) out.add(r.file);
+    const nearest = ancestorsOf(r.path).find((a) => zones.has(a));
+    if (nearest !== undefined && minted.has(nearest)) out.add(r.path);
   }
   return out;
 }
@@ -611,7 +589,7 @@ function copiedRowFiles(rows: readonly Row[]): Set<string> {
 export function copyDeclarations(rows: readonly Row[]): string[] {
   const out: string[] = [];
   const byPath = new Map<string, Row>();
-  for (const r of rows) byPath.set(templatePathOf(r.file), r);
+  for (const r of rows) byPath.set(r.path, r);
   const namings = vocabulary("ZONE_NAMINGS");
   const joins = vocabulary("COPY_JOINS");
   const minters = rows.filter((r) => isZoneMintingClass(r.cls));
@@ -622,32 +600,32 @@ export function copyDeclarations(rows: readonly Row[]): string[] {
   for (const z of mintedZones) {
     const by = z.fields?.mintedBy;
     if (!by) {
-      out.push(`${z.file}: a copied zone (MintedZone) names the warren that copies it (mintedBy)`);
+      out.push(`${z.path}: a copied zone (MintedZone) names the warren that copies it (mintedBy)`);
       continue;
     }
     const w = byPath.get(by);
-    if (!w) out.push(`${z.file}: mintedBy '${by}' is no row`);
+    if (!w) out.push(`${z.path}: mintedBy '${by}' is no row`);
     else if (!isZoneMintingClass(w.cls)) {
-      out.push(`${z.file}: mintedBy '${by}' is ${w.cls}, which mints no zones (no ${ZONE_MINTING})`);
+      out.push(`${z.path}: mintedBy '${by}' is ${w.cls}, which mints no zones (no ${ZONE_MINTING})`);
     }
   }
   // 2. and 3. (the warren's own plan)
   for (const w of minters) {
-    const path = templatePathOf(w.file);
+    const path = w.path;
     const f = w.fields ?? {};
     if (!namings.includes(f.zoneNaming ?? "")) {
-      out.push(`${w.file}: zoneNaming '${f.zoneNaming ?? ""}' is not one of ${namings.join(", ")}`);
+      out.push(`${w.path}: zoneNaming '${f.zoneNaming ?? ""}' is not one of ${namings.join(", ")}`);
     }
     if (!joins.includes(f.joins ?? "")) {
-      out.push(`${w.file}: joins '${f.joins ?? ""}' is not one of ${joins.join(", ")}`);
+      out.push(`${w.path}: joins '${f.joins ?? ""}' is not one of ${joins.join(", ")}`);
     }
     // A warren with a plan — its own `extent`, or a row whose `warren:`
     // names it — copies a zone, and that zone row says so.
     const hasPlan = Boolean(f.extent) || rows.some((r) => r.fields?.warren === path && r.fields?.extent);
     if (hasPlan && !namedBy.has(path)) {
-      out.push(`${w.file}: copies a plan and no zone row names it (mintedBy)`);
+      out.push(`${w.path}: copies a plan and no zone row names it (mintedBy)`);
     }
-    if (f.extent) planExtentFinding(w.file, path, f.extent, byPath, out);
+    if (f.extent) planExtentFinding(w.path, path, f.extent, byPath, out);
   }
   // 3. (a plan on a row that names its warren — a ship kind)
   for (const r of rows) {
@@ -655,7 +633,7 @@ export function copyDeclarations(rows: readonly Row[]): string[] {
     if (!f.warren || !f.extent) continue;
     const w = byPath.get(f.warren);
     if (!w || !isZoneMintingClass(w.cls)) continue;
-    planExtentFinding(r.file, f.warren, f.extent, byPath, out);
+    planExtentFinding(r.path, f.warren, f.extent, byPath, out);
   }
   // 5. An authored ship — a row that names a minting warren and lies
   //    somewhere (`expanse`, `line` or `berth`) — is keyed by her serial.
@@ -667,24 +645,24 @@ export function copyDeclarations(rows: readonly Row[]): string[] {
     if (!w || !isZoneMintingClass(w.cls)) continue;
     const serial = f.serial ?? "";
     if (!/^[a-z0-9][a-z0-9-]*$/.test(serial)) {
-      out.push(`${r.file}: an authored ship names her serial — one lower-case word her copy is named by (serial:), got '${serial}'`);
+      out.push(`${r.path}: an authored ship names her serial — one lower-case word her copy is named by (serial:), got '${serial}'`);
       continue;
     }
     const seen = serials.get(f.warren) ?? new Map<string, string>();
     serials.set(f.warren, seen);
     const other = seen.get(serial);
-    if (other !== undefined) out.push(`${r.file}: serial '${serial}' is ${other}'s too — two ships of one warren cannot share a name`);
-    else seen.set(serial, r.file);
+    if (other !== undefined) out.push(`${r.path}: serial '${serial}' is ${other}'s too — two ships of one warren cannot share a name`);
+    else seen.set(serial, r.path);
     const extent = (f.extent ?? "").replace(/\/+$/, "");
     if (extent && byPath.has(`${extent}/${serial}`)) {
-      out.push(`${r.file}: serial '${serial}' names a row under her extent ('${extent}/${serial}') — her copy would shadow it`);
+      out.push(`${r.path}: serial '${serial}' names a row under her extent ('${extent}/${serial}') — her copy would shadow it`);
     }
   }
 
   // 4.
   const ownFrame = new Set(OWN_FRAME);
   for (const file of copiedRowFiles(rows)) {
-    const r = rows.find((x) => x.file === file)!;
+    const r = rows.find((x) => x.path === file)!;
     if (!r.coords && !ownFrame.has(file)) {
       out.push(`${file}: a room of a copied plan authors its cell on the copy's grid (coords:)`);
     }
@@ -723,12 +701,12 @@ export function unplottedPlanRows(rows: readonly Row[]): string[] {
   }
   const exempt = new Set<string>([...MINTED_ROWS, ...FURNISHED, ...WARREN_PLACED]);
   return rows
-    .filter((r) => exempt.has(r.file) && !r.coords)
+    .filter((r) => exempt.has(r.path) && !r.coords)
     .filter((r) => {
-      const p = templatePathOf(r.file);
+      const p = r.path;
       return [...extents].some((e) => p === e || p.startsWith(`${e}/`));
     })
-    .map((r) => r.file)
+    .map((r) => r.path)
     .sort();
 }
 
@@ -749,29 +727,24 @@ export function unplottedPlanRows(rows: readonly Row[]): string[] {
  * as a compass point it does not mean.
  */
 export function sameZoneNamedExits(rows: readonly Row[]): string[] {
-  // ⚠ Zones keyed by TEMPLATE path, not by the pack-relative file stem —
-  // the two differ by the `<pack>/content` prefix, and comparing one
-  // against the other made this check answer "no zone anywhere" for
-  // every row in the repo. A gate that never fires reads exactly like a
-  // gate that passes.
   const zones = new Set(
-    rows.filter((r) => isZoneClass(r.cls)).map((r) => templatePathOf(r.file)),
+    rows.filter((r) => isZoneClass(r.cls)).map((r) => r.path),
   );
   const byPath = new Map<string, Row>();
-  for (const r of rows) byPath.set(templatePathOf(r.file), r);
+  for (const r of rows) byPath.set(r.path, r);
   const zoneOf = (templatePath: string): string | null =>
     ancestorsOf(templatePath).find((a) => zones.has(a)) ?? null;
   const out: string[] = [];
   for (const r of rows) {
     if (!isCartesianClass(r.cls)) continue;
-    const here = zoneOf(templatePathOf(r.file));
+    const here = zoneOf(r.path);
     if (here === null) continue;
     for (const [dir, dest] of r.exits) {
       if (CARDINALS.has(dir)) continue;
       const target = byPath.get(dest);
       if (!target || !isCartesianClass(target.cls)) continue;
       if (zoneOf(dest) === here) {
-        out.push(`${r.file}  '${dir}' → ${dest}  (both in ${here})`);
+        out.push(`${r.path}  '${dir}' → ${dest}  (both in ${here})`);
       }
     }
   }
@@ -784,17 +757,6 @@ const CARDINALS = new Set([
   "northeast", "northwest", "southeast", "southwest",
   "up", "down",
 ]);
-
-/** `pack/content/world/x/y.yaml` → `pack/content/world/x/y`. */
-function stemOf(file: string): string {
-  return file.replace(/\.yaml$/, "");
-}
-
-/** `pack/content/world/x/y.yaml` → `/world/x/y` (the template path). */
-function templatePathOf(file: string): string {
-  const i = file.indexOf("/content/");
-  return i < 0 ? "/" + stemOf(file) : stemOf(file.slice(i + "/content".length));
-}
 
 /** Every ancestor stem of a path, nearest first. */
 function ancestorsOf(path: string): string[] {
@@ -846,17 +808,17 @@ const OPPOSITE: Readonly<Record<string, string>> = {
  */
 export function wayEdges(rows: readonly Row[]): string[] {
   const zones = new Set(
-    rows.filter((r) => isZoneClass(r.cls)).map((r) => templatePathOf(r.file)),
+    rows.filter((r) => isZoneClass(r.cls)).map((r) => r.path),
   );
   const byPath = new Map<string, Row>();
-  for (const r of rows) byPath.set(templatePathOf(r.file), r);
+  for (const r of rows) byPath.set(r.path, r);
   const zoneOf = (templatePath: string): string | null =>
     ancestorsOf(templatePath).find((a) => zones.has(a)) ?? null;
   // Every plotted room's cell, by zone — what a track may not cross.
   const cells = new Map<string, Set<string>>();
   for (const r of rows) {
     if (!isCartesianClass(r.cls) || !r.xyz) continue;
-    const z = zoneOf(templatePathOf(r.file));
+    const z = zoneOf(r.path);
     if (z === null) continue;
     if (!cells.has(z)) cells.set(z, new Set());
     cells.get(z)!.add(r.xyz.join(','));
@@ -864,7 +826,7 @@ export function wayEdges(rows: readonly Row[]): string[] {
   const out: string[] = [];
   for (const r of rows) {
     if (!isCartesianClass(r.cls) || !r.xyz) continue;
-    const herePath = templatePathOf(r.file);
+    const herePath = r.path;
     const here = zoneOf(herePath);
     if (here === null) continue;
     for (const [dir, dest, door, kind] of r.exits) {
@@ -876,7 +838,7 @@ export function wayEdges(rows: readonly Row[]): string[] {
       const [x, y, z] = r.xyz;
       const [tx, ty, tz] = target.xyz;
       const [dx, dy, dz] = [tx - x, ty - y, tz - z];
-      const where = `${r.file}  '${dir}' → ${dest}`;
+      const where = `${r.path}  '${dir}' → ${dest}`;
       if (kind === TRACK_KIND) {
         if (door) {
           out.push(`${where}: a track crosses open ground, and nothing can hang in it (${door})`);
@@ -932,7 +894,7 @@ const TRACK_KIND = '/platform/idea/exits/track';
 
 function main(): void {
   const rows = shippedRows();
-  const orphans = orphanedZones(rows, allYamlFiles());
+  const orphans = orphanedZones(rows, shippedAddresses());
   const unzoned = unzonedCoords(rows);
   const unplotted = unplottedLocations(rows);
   const namedSameZone = sameZoneNamedExits(rows);
@@ -1054,7 +1016,7 @@ function main(): void {
         `back to the enclosing zone. Rename the zone row to match the ` +
         `directory, or delete it:`,
     );
-    for (const f of orphans) console.error(`  ✗ ${f}.yaml`);
+    for (const f of orphans) console.error(`  ✗ ${f}`);
   }
   if (mint.unexpected.length > 0) {
     console.error(

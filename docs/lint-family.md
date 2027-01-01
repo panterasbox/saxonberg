@@ -526,17 +526,24 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   gate cheerfully reported that file as minting nothing. **A stripper
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
+- ⭐⭐ **`lint:pack-layout`** — **a pack's file says where the game finds it, and one rule reads it**
+  (`PackLayout`; [content-packs.md](subsystems/content-packs.md)). Three arms. *Every file reads*: each file of every
+  pack is a row, a document of a declared kind, or code, and one that is none fails with `PackLayout`'s own sentence,
+  as it stops the install. *The count*: `elsewhere/` holds what a pack still puts on ground that is not its own, one
+  line a pack in `elsewhere-baseline.txt`; a number may fall and never rise, a fall asks for its line to be lowered,
+  a new pack has none, and a test-only pack is not read. *Nobody else spells the folders*: a reader that joins
+  `content` to a pack's directory does not crash when the layout moves — it keys every row wrong, or reads nothing,
+  and passes — so no script, tool or server module names a pack's folder as a piece of a path; a script asks
+  `pack-roots.ts` (`packFiles`, `shippedDocuments`, `rowFile`), a tool that is not TypeScript asks
+  `scripts/pack-files.ts`. The whole path of one file that is there is a name and passes. The loader, the import guard
+  and `tools/source-fingerprint` cannot import the rule; the gate's own test holds them to it. Tests are a ceiling.
 - ⭐ **`lint:folders`** — **a folder is a family, and holds at most 25 files** (row-folders, 2026-12; the rule
   is [templates.md § A folder is a family](subsystems/templates.md)). Arm C, the cap: hard at 0 (it began as a
   census of 37). Arm F, one family: every row directly in a family folder is that family, and a row whose
   nearest family has a folder in its own root and branch sits under it — hard at 0 (it began as 259 reported
   findings; the residue was rows in the wrong folder, moved, and two over-claims in the gate itself, fixed by
   rule: a folder is a family folder only when at least half its rows are that family, and only the nearest
-  family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). Arm K
-  (culture-language D13): a folder named like a shipped document kind's dir holds that kind's documents at a
-  pack's content root and one folder down — the installer's rule, one folder per culture — so a file there that
-  states `class:` or `extends:` (a template row the installer would read as a document) fails; deeper, a
-  kind-named folder is a template folder (`world/terminus/ships/`) and is not judged. The
+  family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). The
   subject-folder count is a ratchet. ⚠ An ADDRESS folder — a pack root and the namespaces above it, a branch, a
   zone's own folder — is named by the path convention, not an author, and is counted apart (alpha-places: it
   was counted as a subject, so every new locality was a ratchet rise; 841 → 292 with no folder moved). ⭐ **One reader**: every gate that reads template rows iterates

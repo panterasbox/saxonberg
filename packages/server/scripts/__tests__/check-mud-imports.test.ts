@@ -62,7 +62,7 @@ describe('check-mud-imports.packImportRefusal', () => {
     expect(packImportRefusal(FILE, '@saxonberg/server/backend/Application', CTX)).toMatch(/exports map/);
   });
 
-  it('a relative escape out of the pack src/ is refused', () => {
+  it('a relative escape out of the pack source/ is refused', () => {
     expect(packImportRefusal(FILE, '../../../../server/src/mud/lib/stuff/Thing', CTX)).toMatch(/escapes the pack/);
   });
 

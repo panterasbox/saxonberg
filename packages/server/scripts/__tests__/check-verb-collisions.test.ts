@@ -9,18 +9,14 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import { claimsIn, collisionsIn, allViews } from "../check-verb-collisions";
 
-/** A throwaway tree of full view bodies: `<pack>/content/platform/cmd/x/v<i>.yaml`. */
+/** A throwaway tree of full view bodies, at `/platform/cmd/x/v<i>`. */
 function shapes(bodies: string[]): string {
-  const root = mkdtempSync(join(tmpdir(), "shapes-"));
-  const dir = join(root, "p", "content", "platform", "cmd", "x");
-  mkdirSync(dir, { recursive: true });
-  for (const [i, body] of bodies.entries()) writeFileSync(join(dir, `v${i}.yaml`), body);
-  return root;
+  const packs = new PackFixture().pack("p", "/platform");
+  for (const [i, body] of bodies.entries()) packs.document("p", `/platform/cmd/x/v${i}`, "command-view", body);
+  return packs.contentDir;
 }
 
 const THROW = `verbs: [throw]
@@ -41,20 +37,16 @@ args:
   - { name: at, type: object, required: true, prepositions: [at], prepositionRequired: true }
 `;
 
-/** A throwaway content tree: `<pack>/content/<where>/<verb>.yaml`. */
+/** A throwaway content tree: each view at `/<where>/v<i>`, its pack's ground what is above `cmd/`. */
 function tree(views: Array<{ pack: string; where: string; verbs: string[] }>): string {
-  const root = mkdtempSync(join(tmpdir(), "verbs-"));
+  const packs = new PackFixture();
   for (const [i, v] of views.entries()) {
-    const dir = join(root, v.pack, "content", v.where);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(
-      join(dir, `v${i}.yaml`),
-      // A distinct controller per view: two views of ONE controller are one
-      // act's shapes, which the gate passes.
-      `verbs: [${v.verbs.join(", ")}]\ncontroller: /x/Y${i}\n`,
-    );
+    packs.pack(v.pack, `/${v.where.replace(/\/cmd(\/.*)?$/, "")}`);
+    // A distinct controller per view: two views of ONE controller are one
+    // act's shapes, which the gate passes.
+    packs.document(v.pack, `/${v.where}/v${i}`, "command-view", `verbs: [${v.verbs.join(", ")}]\ncontroller: /x/Y${i}\n`);
   }
-  return root;
+  return packs.contentDir;
 }
 
 describe("the census", () => {
@@ -70,11 +62,10 @@ describe("the census", () => {
     // The shipped path rule: `<root>/idea/cmd/**` holds controllers,
     // whose rows carry `class:` and no `verbs:`. Counting them would
     // double every verb in the tree.
-    const root = tree([
-      { pack: "p", where: "platform/cmd/work", verbs: ["job"] },
-      { pack: "p", where: "platform/idea/cmd/work", verbs: ["job"] },
-    ]);
-    expect(allViews(root)).toHaveLength(1);
+    const packs = new PackFixture().pack("p", "/platform");
+    packs.document("p", "/platform/cmd/work/job", "command-view", "verbs: [job]\ncontroller: /x/Y\n");
+    packs.row("p", "/platform/idea/cmd/work/JobController", "class: /platform/idea/cmd/work/JobController\n");
+    expect(allViews(packs.contentDir)).toHaveLength(1);
   });
 
   it("⚠ walks content-only packs too — a locality ships verbs as well", () => {

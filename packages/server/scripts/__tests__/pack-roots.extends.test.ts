@@ -8,11 +8,9 @@
  * class-less child without a word.
  */
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { join, dirname } from 'path';
-import YAML from 'yaml';
+import { PackFixture } from './pack-fixture';
 import {
+  SERVER_SRC,
   templateRows,
   effectiveRow,
   effectiveDoc,
@@ -20,32 +18,18 @@ import {
   inheritanceIndex,
   fieldMetaKeys,
   fieldMetaEntries,
-  isTemplateRelPath,
 } from '../pack-roots';
 
-/** A throwaway content tree: `<tmp>/packages/content/<pack>/content/…`. */
+/** A throwaway content tree: one pack at `/a`, each row by its address and `.yaml`. */
 function tree(files: Record<string, Record<string, unknown>>): {
   serverSrc: string;
   contentDir: string;
   fileOf: (rel: string) => string;
 } {
-  const root = mkdtempSync(join(tmpdir(), 'pack-roots-'));
-  const contentDir = join(root, 'content');
-  const packContent = join(contentDir, 'p', 'content');
-  for (const [rel, body] of Object.entries(files)) {
-    const file = join(packContent, rel);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, YAML.stringify(body));
-  }
-  // An empty server src — no seeds; no pack ships a kind declaration, so
-  // the kind-dir derivation is its five literals, which is enough here.
-  const serverSrc = join(root, 'src');
-  mkdirSync(join(serverSrc, 'mud', 'seeds'), { recursive: true });
-  return {
-    serverSrc,
-    contentDir,
-    fileOf: (rel) => join(packContent, rel),
-  };
+  const packs = new PackFixture().pack('p', '/a');
+  const at = (rel: string): string => `/${rel.replace(/\.yaml$/, '')}`;
+  for (const [rel, body] of Object.entries(files)) packs.row('p', at(rel), body);
+  return { serverSrc: SERVER_SRC, contentDir: packs.contentDir, fileOf: (rel) => packs.fileOf('p', 'content', at(rel)) };
 }
 
 describe('effectiveRow', () => {
@@ -174,13 +158,15 @@ describe('fieldMetaKeys', () => {
   });
 });
 
-describe('isTemplateRelPath', () => {
-  const kinds = new Set(['emotes', 'recipes', 'settings']);
-  it('skips a kind dir and skips cmd/ at ANY depth', () => {
-    expect(isTemplateRelPath('emotes/body/bow.yaml', kinds)).toBe(false);
-    expect(isTemplateRelPath('platform/cmd/shell/edit.yaml', kinds)).toBe(false);
-    expect(isTemplateRelPath('platform/thing/can.yaml', kinds)).toBe(true);
-    expect(isTemplateRelPath('home.yaml', kinds)).toBe(true);
+describe('templateRows', () => {
+  it('reads every row at its address, a folder named like a kind included, and no controller row or document', () => {
+    const packs = new PackFixture().pack('p', '/a');
+    packs.row('p', '/a', { class: '/x/Root' });
+    packs.row('p', '/a/recipes/shelf', { class: '/x/Shelf' });
+    packs.row('p', '/stuff/thing/cup', { class: '/x/Cup' });
+    packs.row('p', '/a/idea/cmd/x/LookController', { class: '/x/Look' });
+    packs.document('p', '/a/recipes/stew', 'recipe', { name: 'Stew' });
+    expect([...templateRows(SERVER_SRC, packs.contentDir).keys()].sort()).toEqual(['/a', '/a/recipes/shelf', '/stuff/thing/cup']);
   });
 });
 

@@ -46,14 +46,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
-import {
-  CONTENT,
-  effectiveRows,
-  kindDocumentFiles,
-  packManifests,
-  shippedKindDirs,
-  templateRows,
-} from './pack-roots';
+import { CONTENT, effectiveRows, packManifests, shippedDocuments, templateRows } from './pack-roots';
 import { makeStuff, makeStuffAtPath } from '../src/mud/lib/security/__tests__/test-setup';
 import { PersistenceManager } from '../src/backend/PersistenceManager';
 import { Collections } from '../src/mud/lib/persistence/Collections';
@@ -275,21 +268,13 @@ function matches(doc: Doc, query: Doc): boolean {
 /** Every shipped template row and document, answered from memory by the store's own door. */
 function installShippedStore(): void {
   const content: Doc[] = [...templateRows().values()].map((r) => ({ ...r.raw, path: r.path }));
-  const documents: Doc[] = [];
-  const kindOfDir = shippedKindDirs();
-  for (const pack of packManifests()) {
-    for (const f of kindDocumentFiles(join(pack.dir, 'content'))) {
-      if (!f.file.endsWith('.yaml')) continue;
-      const kind = kindOfDir.get(f.dir)?.kind;
-      if (!kind) continue;
-      documents.push({
-        path: `${pack.root}/${f.rel}`,
-        owner: pack.root,
-        kind,
-        data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Doc,
-      });
-    }
-  }
+  const rootOf = new Map(packManifests().map((m) => [m.id, m.root]));
+  const documents: Doc[] = shippedDocuments().map(({ file, pack, kind, path }) => ({
+    path,
+    owner: rootOf.get(pack),
+    kind,
+    data: (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Doc,
+  }));
   const byPath = new Map(content.map((d) => [d.path as string, d]));
   const pm = PersistenceManager.get();
   const stand = pm as unknown as Record<string, unknown>;

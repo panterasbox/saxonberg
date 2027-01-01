@@ -1039,8 +1039,8 @@ function placedFiles(pack: ResolvedPack): PlacedFile[] {
 /** A data file a class reads beside itself (`SourceTreeApi.readYamlResource`): it has no address. A row there is misfiled. */
 function isCodesOwnData(file: string, relFile: string): boolean {
   if (!relFile.startsWith(`${PackTrees.source}/`) || !/\.(ya?ml|json)$/.test(relFile)) return false;
-  const doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown> | null;
-  return !(doc !== null && typeof doc === 'object' && ('class' in doc || 'extends' in doc));
+  const row = YAML.parse(readFileSync(file, 'utf-8')) as { class?: unknown; extends?: unknown } | null;
+  return row?.class === undefined && row?.extends === undefined;
 }
 
 /** Parse one YAML file to a plain object, or throw a pack-labeled error. */

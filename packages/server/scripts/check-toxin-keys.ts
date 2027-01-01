@@ -23,54 +23,28 @@
  * build's, not this gate's.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { join, resolve, dirname, basename, relative } from 'path';
+import { readFileSync } from 'fs';
+import { resolve, dirname, basename, relative } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { packYaml } from './pack-roots';
 
 export const TOXIN_KEYS_CEILING = 0;
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
-function walk(dir: string, out: string[]): void {
-  for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name.startsWith('.')) continue;
-    const full = join(dir, name);
-    const st = statSync(full);
-    if (st.isDirectory()) walk(full, out);
-    else if (name.endsWith('.yaml')) out.push(full);
-  }
-}
-
-/** Every content yaml across every pack's `content/` tree. */
-function contentFiles(): string[] {
-  const out: string[] = [];
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, 'content');
-    if (existsSync(dir)) walk(dir, out);
-  }
-  return out;
-}
-
-const CONDITION_ROW = /\/idea\/Condition\/(metabolism|pathogen)\/[^/]+\.yaml$/;
+const CONDITION_ROW = /\/idea\/Condition\/(metabolism|pathogen)\/[^/]+$/;
 
 function main(): void {
-  const files = contentFiles();
+  const files = packYaml();
   const leaves = new Set<string>();
-  for (const f of files) {
-    if (CONDITION_ROW.test(f.replace(/\\/g, '/'))) leaves.add(basename(f, '.yaml'));
+  for (const { address } of files) {
+    if (CONDITION_ROW.test(address)) leaves.add(basename(address));
   }
   const findings: string[] = [];
-  for (const f of files) {
-    let doc: unknown;
-    try {
-      doc = YAML.parse(readFileSync(f, 'utf8'));
-    } catch {
-      continue;
-    }
+  for (const { file: f } of files) {
+    const doc: unknown = YAML.parse(readFileSync(f, 'utf8'));
     const data = (doc as { data?: Record<string, unknown> } | null)?.data;
     if (!data) continue;
     const rel = relative(REPO_ROOT, f);

@@ -12,10 +12,10 @@
  *
  * ## What it reads
  *
- * Every tracked `.yaml` under `packages/content/<pack>/content/` at HEAD,
- * keyed by the template path the installer gives it
- * (`content/world/lounge/agent/dave.yaml` → `/world/lounge/agent/dave`), is
- * blamed with `git blame -M -C -w --porcelain --ignore-revs-file` — moves,
+ * Every row the packs ship at HEAD, and every document of the
+ * {@link CREDITED_KINDS}, keyed by its address (`PackLayout`, the installer's
+ * own rule: the lounge pack's `content/agent/dave.yaml` is
+ * `/world/lounge/agent/dave`), is blamed with `git blame -M -C -w --porcelain --ignore-revs-file` — moves,
  * copies and whitespace do not move credit. A row's shares are its
  * surviving lines per identity, **unweighted** (recency and a creator's
  * floor are off at alpha). Deletion earns nothing: a deleted line survives
@@ -63,6 +63,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { cpus, tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import YAML from 'yaml';
+import { InstallerKinds, PackLayout, PackTrees, type PackPlace } from '../src/mud/lib/pack/PackLayout';
 import { bindingsIn, isVerified, lawClauses, readVerification, type LawBindingSite } from './law-bindings';
 
 /** One identity's surviving lines in a row. */
@@ -75,7 +77,7 @@ export interface AuthorshipShare {
 export interface AuthorshipFile {
   /** The commit the projection was read at. */
   commit: string;
-  /** Template path → its identities, most lines first. */
+  /** A row's or a document's address → its identities, most lines first. */
   rows: Record<string, AuthorshipShare[]>;
   /** A clause's citation → the code bound to it, and who wrote it (W8). */
   bindings: Record<string, BindingCredit[]>;
@@ -123,7 +125,25 @@ export interface GenAuthorshipResult {
 /** Bump when the cache's shape or the blame flags change. */
 const CACHE_VERSION = 1;
 
-const ROW_FILE = /^packages\/content\/([^/]+)\/content\/(.+)\.yaml$/;
+/**
+ * The document kinds whose writers are credited beside the rows': the ones a
+ * place or an institution is made of. A recipe, a reason, a law or a wiki page
+ * is not in the projection.
+ */
+export const CREDITED_KINDS: ReadonlySet<string> = new Set([
+  'capital-split',
+  'capital-terms',
+  'command-view',
+  'illustration',
+  'illustration-pen',
+  'office',
+  'pen',
+  'provider',
+  'text',
+  'tpa-agency',
+]);
+
+const PACK_FILE = /^packages\/content\/([^/]+)\/(.+)$/;
 const SHA = /^[0-9a-f]{40}$/;
 const EMAIL_IN = /<([^<>\s]+@[^<>\s]+)>/;
 
@@ -315,15 +335,35 @@ export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<Ge
   const packs = opts.packs ? new Set(opts.packs) : null;
 
   const rowFiles: Array<{ path: string; blob: string; templatePath: string }> = [];
-  for (const line of (await git(repo, ['ls-tree', '-r', '--full-tree', 'HEAD', '--', 'packages/content'])).split('\n')) {
+  const shipped: Array<{ path: string; blob: string; pack: string; rel: string }> = [];
+  for (const line of (await git(repo, ['ls-tree', '-r', '-z', '--full-tree', 'HEAD', '--', 'packages/content'])).split('\0')) {
     const tab = line.indexOf('\t');
     if (tab < 0) continue;
     const [, type, blob] = line.slice(0, tab).split(' ');
     const path = line.slice(tab + 1);
-    const m = ROW_FILE.exec(path);
-    if (type !== 'blob' || !blob || !m || path.includes('/__tests__/')) continue;
-    if (packs && !packs.has(m[1]!)) continue;
-    rowFiles.push({ path, blob, templatePath: `/${m[2]}` });
+    const m = PACK_FILE.exec(path);
+    if (type === 'blob' && blob && m) shipped.push({ path, blob, pack: m[1]!, rel: m[2]! });
+  }
+  const kinds = new Set<string>([
+    ...InstallerKinds,
+    ...shipped.flatMap(({ rel }) => /([^/]+)\.kind\.yaml$/.exec(rel)?.[1] ?? []),
+  ]);
+  for (const manifest of shipped.filter((f) => f.rel === 'pack.yaml')) {
+    if (packs && !packs.has(manifest.pack)) continue;
+    const { root } = YAML.parse(await git(repo, ['show', `HEAD:${manifest.path}`])) as { root?: unknown };
+    if (typeof root !== 'string') throw new Error(`${manifest.path} does not say its root.`);
+    const layout = new PackLayout(root);
+    for (const { path, blob, pack, rel } of shipped) {
+      // Code is credited by its bindings, and data beside it has no address.
+      if (pack !== manifest.pack || rel.startsWith(`${PackTrees.source}/`)) continue;
+      let place: PackPlace | null;
+      try {
+        place = layout.read(rel, kinds);
+      } catch (err) {
+        throw new Error(`pack '${pack}': ${(err as Error).message}`);
+      }
+      if (place && (place.tree === 'content' || CREDITED_KINDS.has(place.kind!))) rowFiles.push({ path, blob, templatePath: place.address });
+    }
   }
 
   const revs = await ignoredRevs(repo);

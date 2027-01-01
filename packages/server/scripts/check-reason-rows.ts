@@ -28,11 +28,11 @@
  *   tsx scripts/check-reason-rows.ts --report   # the rosters
  */
 
-import { existsSync, readdirSync, readFileSync } from "fs";
-import { join, relative, sep } from "path";
+import { readFileSync } from "fs";
+import { join, relative } from "path";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
-import { shippedDirOf, CONTENT, MUD, mudSourceFiles, parseTs, ratchet, walkYamlFiles } from "./pack-roots";
+import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet, shippedDocuments } from "./pack-roots";
 
 const REPO_ROOT = join(MUD, "../../../..");
 
@@ -47,18 +47,9 @@ const PLATFORM_REASONS = "/platform/reasons/";
 /** Every shipped reason row, at any depth, by path → its declared fact names. */
 export function reasonRows(contentDir: string = CONTENT): Map<string, Set<string>> {
   const rows = new Map<string, Set<string>>();
-  for (const pack of readdirSync(contentDir)) {
-    const manifest = join(contentDir, pack, "pack.yaml");
-    if (!existsSync(manifest)) continue;
-    const root = /^root:\s*(\S+)/m.exec(readFileSync(manifest, "utf8"))?.[1];
-    const dir = join(contentDir, pack, "content", shippedDirOf("reason"));
-    if (!root || !existsSync(dir)) continue;
-    const prefix = root === "/" ? "" : root;
-    for (const file of walkYamlFiles(dir)) {
-      const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as { facts?: Record<string, unknown> };
-      const rel = relative(dir, file).split(sep).join("/").slice(0, -".yaml".length);
-      rows.set(`${prefix}/reasons/${rel}`, new Set(Object.keys(data.facts ?? {})));
-    }
+  for (const { file, path } of shippedDocuments("reason", contentDir)) {
+    const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as { facts?: Record<string, unknown> };
+    rows.set(path, new Set(Object.keys(data.facts ?? {})));
   }
   return rows;
 }
@@ -179,13 +170,13 @@ function main(): void {
     console.error(`lint:reason-rows: ✗ ${hard.length} refusal(s) with no row or an undeclared fact:\n`);
     for (const h of hard) console.error(`  ✗ ${h}`);
     console.error(
-      `\nShip the row — <pack>/content/reasons/<code>.yaml with its facts and its says — ` +
+      `\nShip the row — <pack>/documents/reasons/<code>.reason.yaml with its facts and its says — ` +
         `or name the code its row already has (a pack's code is its row's full path).`,
     );
     ok = false;
   }
   const advice =
-    "Give the code a row (content/reasons/<code>.yaml) and pass the refusal on with the " +
+    "Give the code a row (documents/reasons/<code>.reason.yaml) and pass the refusal on with the " +
     "wordless this.refuse(context, answer) — the row words it. The ceiling may fall; it may never rise.";
   ok = ratchet("lint:reason-rows", "unrowed reason codes", unrowed.size, UNROWED_CODES_CEILING,
     [...unrowed.keys()], advice) && ok;

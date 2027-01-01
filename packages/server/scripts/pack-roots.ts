@@ -602,7 +602,7 @@ export interface MixinDeclaration {
 
 /**
  * Every `static _mixinName` declared in the kernel tree and in every
- * pack's `src/` — the flat mixin namespace, read from its one
+ * pack's `source/` — the flat mixin namespace, read from its one
  * declaration site.
  *
  * ⭐ This is the build-time twin of `MixinApi.registerComposedMixins`,
@@ -823,6 +823,16 @@ function filesUnder(dir: string): string[] {
 export function kindNames(contentDir: string = CONTENT): ReadonlySet<string> {
   const declared = [...kindDeclarations(contentDir), ...(contentDir === CONTENT ? [] : kindDeclarations(CONTENT))];
   return new Set([...InstallerKinds, ...declared.map((d) => d.name)]);
+}
+
+/** ⭐ Every row and document the packs ship — all the YAML with an address. What a gate that reads both walks. */
+export function packYaml(contentDir: string = CONTENT): PackFile[] {
+  return packFiles(contentDir).filter((f) => f.tree !== "source");
+}
+
+/** Every module the packs ship, their `__tests__` included ({@link packSrcFiles} leaves those out). */
+export function packCode(contentDir: string = CONTENT): PackFile[] {
+  return packFiles(contentDir).filter((f) => f.tree === "source");
 }
 
 /** One shipped document: its file, its pack, its kind, and the path it is stored at. */
@@ -1685,6 +1695,8 @@ export interface PackManifestSummary {
   dir: string;
   /** Pack ids this pack depends on (`@saxonberg/content-<id>`). */
   depends: string[];
+  /** A test-only pack (`testOnly: true` — refused outside a test world). */
+  testOnly: boolean;
 }
 
 /** Every pack's manifest summary (root, dependencies). */
@@ -1704,7 +1716,7 @@ export function packManifests(contentDir: string = CONTENT): PackManifestSummary
         if (d.startsWith("@saxonberg/content-")) depends.push(d.slice("@saxonberg/content-".length));
       }
     }
-    out.push({ id: m.id, root: rootOf(m, manifestFile), dir, depends });
+    out.push({ id: m.id, root: rootOf(m, manifestFile), dir, depends, testOnly: m.testOnly === true });
   }
   return out;
 }

@@ -69,8 +69,8 @@
  *    `portability: hand` row.
  */
 
-import { readFileSync, existsSync, readdirSync } from "fs";
-import { join, relative } from "path";
+import { readFileSync } from "fs";
+import { relative } from "path";
 import YAML from "yaml";
 import {
   CONTENT,
@@ -79,7 +79,7 @@ import {
   effectiveRow,
   packSources,
   inheritanceIndex,
-  shippedDocumentFiles,
+  shippedDocuments,
   type TemplateRow,
 } from "./pack-roots";
 
@@ -168,29 +168,12 @@ interface RecipeDoc {
  * the document's data — what arm 5 reads.
  */
 function jointDocuments(): Map<string, TemplateRow> {
-  const out = new Map<string, TemplateRow>();
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, "content", "joints");
-    if (!existsSync(dir)) continue;
-    const manifest = join(CONTENT, pack, "pack.yaml");
-    const m = existsSync(manifest)
-      ? ((YAML.parse(readFileSync(manifest, "utf8")) ?? {}) as { id?: string; root?: string })
-      : {};
-    const root = typeof m.root === "string" ? m.root : `/${m.id ?? pack}`;
-    const walk = (d: string, rel: string): void => {
-      for (const e of readdirSync(d, { withFileTypes: true })) {
-        if (e.isDirectory()) walk(join(d, e.name), `${rel}${e.name}/`);
-        else if (e.name.endsWith(".yaml")) {
-          const file = join(d, e.name);
-          const path = `${root}/joints/${rel}${e.name.slice(0, -5)}`;
-          const data = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
-          out.set(path, { file, path, pack, raw: { data } });
-        }
-      }
-    };
-    walk(dir, "");
-  }
-  return out;
+  return new Map(
+    shippedDocuments("joint").map(({ file, path, pack }) => {
+      const data = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
+      return [path, { file, path, pack, raw: { data } }];
+    }),
+  );
 }
 
 export function checkBills(
@@ -497,35 +480,25 @@ export function checkBills(
 /** Every pack-shipped recipe document, read. */
 export function readRecipes(contentDir: string = CONTENT): RecipeDoc[] {
   const out: RecipeDoc[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of shippedDocumentFiles(root, "recipe")) {
-      let doc: Record<string, unknown>;
-      try {
-        doc = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
-      } catch {
-        continue;
-      }
-      const slots = Array.isArray(doc.inputSlots)
-        ? (doc.inputSlots as Record<string, unknown>[]).map((s) => ({
-            slot: String(s.slot ?? ""),
-            count: typeof s.count === "number" ? s.count : 1,
-            kind: String(s.kind ?? "bulk"),
-          }))
-        : [];
-      out.push({
-        file,
-        recipeId: String(doc.recipeId ?? ""),
-        outputTemplate: String(doc.outputTemplate ?? ""),
-        application:
-          doc.outputApplication === "tangible" || doc.outputApplication === "edible"
-            ? String(doc.outputApplication)
-            : "bulk",
-        slots,
-      });
-    }
+  for (const { file } of shippedDocuments("recipe", contentDir)) {
+    const doc = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
+    const slots = Array.isArray(doc.inputSlots)
+      ? (doc.inputSlots as Record<string, unknown>[]).map((s) => ({
+          slot: String(s.slot ?? ""),
+          count: typeof s.count === "number" ? s.count : 1,
+          kind: String(s.kind ?? "bulk"),
+        }))
+      : [];
+    out.push({
+      file,
+      recipeId: String(doc.recipeId ?? ""),
+      outputTemplate: String(doc.outputTemplate ?? ""),
+      application:
+        doc.outputApplication === "tangible" || doc.outputApplication === "edible"
+          ? String(doc.outputApplication)
+          : "bulk",
+      slots,
+    });
   }
   return out;
 }

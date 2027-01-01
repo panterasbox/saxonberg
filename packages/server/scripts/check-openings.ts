@@ -61,10 +61,11 @@
  * package.json.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT,
+import {
+  CONTENT,
   classFileOf,
   composesMixin,
   effectiveDoc,
@@ -73,12 +74,14 @@ import { CONTENT,
   packSources,
   type InheritanceIndex,
   type PackSource,
+  packYaml,
+  shippedDocuments,
 } from './pack-roots';
 import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
 import { POSITION_REQUIREMENT_KEYS, Position } from '../src/mud/lib/employment/Position';
 import { Ad } from '../src/mud/lib/employment/Ad';
 import { Authority } from '../src/mud/lib/employment/Authority';
-import { packManifests, shippedDirOf } from './pack-roots';
+import { packYaml, shippedDocuments } from './pack-roots';
 
 /** One organization row, as the hiring arms (6, 7) read it. */
 export interface HiringOrgRow {
@@ -246,22 +249,11 @@ export function hiringFindings(orgRows: readonly HiringOrgRow[], adRows: readonl
 
 /** Every `ad` document every pack ships, at the path it installs at. */
 function shippedAds(): HiringAdRow[] {
-  const dir = shippedDirOf('ad');
-  const out: HiringAdRow[] = [];
-  for (const m of packManifests()) {
-    const base = join(m.dir, 'content', dir);
-    for (const file of walk(base)) {
-      const leaf = relative(base, file).replace(/\.yaml$/, '').split(/[\\/]/).join('/');
-      let data: Record<string, unknown>;
-      try {
-        data = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
-      } catch {
-        continue; // a malformed file is the installer's finding
-      }
-      out.push({ path: `${m.root}/${dir}/${leaf}`, file: relative(join(CONTENT, '..', '..'), file), data });
-    }
-  }
-  return out;
+  return shippedDocuments('ad').map(({ file, path }) => ({
+    path,
+    file: relative(join(CONTENT, '..', '..'), file),
+    data: (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>,
+  }));
 }
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
@@ -287,33 +279,13 @@ interface Row {
   doc: Record<string, unknown>;
 }
 
-function walk(dir: string, out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const e of entries) {
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (e.endsWith('.yaml')) out.push(full);
-  }
-  return out;
-}
-
 function main(): void {
-const packs = readdirSync(CONTENT).filter((p) =>
-  existsSync(join(CONTENT, p, 'pack.yaml')),
-);
+const shipped = packYaml();
 
 /** Every Discipline key any pack ships — the vocabulary a `requires` may name. */
 const disciplines = new Set<string>();
-for (const pack of packs) {
-  for (const file of walk(join(CONTENT, pack, 'content'))) {
-    if (!file.includes(`${'/'}idea${'/'}Discipline${'/'}`)) continue;
-    disciplines.add(file.split('/').pop()!.replace(/\.yaml$/, ''));
-  }
+for (const { address } of shipped) {
+  if (address.includes('/idea/Discipline/')) disciplines.add(address.slice(address.lastIndexOf('/') + 1));
 }
 
 /** Every row that carries `positions:`, with the template path it installs at. */
@@ -342,59 +314,47 @@ const operatingByPath = new Map<string, string[]>();
 /** Every row carrying `parLines:` — the houses that order their shortfall. */
 const parRows: Row[] = [];
 
-for (const pack of packs) {
-  const contentDir = join(CONTENT, pack, 'content');
-  for (const file of walk(contentDir)) {
-    let doc: Record<string, unknown>;
-    try {
-      doc = effectiveDoc(file, (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>, inheritIdx()) as Record<
-        string,
-        unknown
-      >;
-    } catch {
-      continue; // a malformed row is another gate's finding
+for (const { file, pack, address: here } of shipped) {
+  const doc = effectiveDoc(file, (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>, inheritIdx());
+  const data = doc.data as Record<string, unknown> | undefined;
+  if (!data) continue;
+  if (typeof data.seatIn === 'string') containerOf.set(here, data.seatIn);
+  for (const key of ['cast', 'props'] as const) {
+    const list = data[key];
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      const path =
+        typeof entry === 'string'
+          ? entry
+          : typeof (entry as { template?: unknown })?.template === 'string'
+            ? (entry as { template: string }).template
+            : '';
+      if (path) roomOf.set(path, here);
     }
-    const data = doc.data as Record<string, unknown> | undefined;
-    if (!data) continue;
-    const here = `/${relative(contentDir, file).replace(/\.yaml$/, '')}`;
-    if (typeof data.seatIn === 'string') containerOf.set(here, data.seatIn);
-    for (const key of ['cast', 'props'] as const) {
-      const list = data[key];
-      if (!Array.isArray(list)) continue;
-      for (const entry of list) {
-        const path =
-          typeof entry === 'string'
-            ? entry
-            : typeof (entry as { template?: unknown })?.template === 'string'
-              ? (entry as { template: string }).template
-              : '';
-        if (path) roomOf.set(path, here);
-      }
-    }
-    // ⭐ Every counter row, by the path it installs at — a `Stock` or a
-    // `ConsignmentShelf` is what makes a room a place you can BUY at.
-    if (COUNTER_CLASSES.has(String(doc.class ?? ''))) counters.add(here);
-    // Every house that keeps a par sheet, and the operating locations of
-    // every house at all — arm 5 needs both sides.
-    if (Array.isArray(data.operatingLocations)) {
-      operatingByPath.set(here, data.operatingLocations as string[]);
-    }
-    if (Array.isArray(data.parLines)) {
-      parRows.push({
-        file: relative(join(CONTENT, '..', '..'), file),
-        pack,
-        path: here,
-        doc,
-      });
-    }
-    if (!Array.isArray(data.positions)) continue;
-    rows.push({
+  }
+  // ⭐ Every counter row, by the path it installs at — a `Stock` or a
+  // `ConsignmentShelf` is what makes a room a place you can BUY at.
+  if (COUNTER_CLASSES.has(String(doc.class ?? ''))) counters.add(here);
+  // Every house that keeps a par sheet, and the operating locations of
+  // every house at all — arm 5 needs both sides.
+  if (Array.isArray(data.operatingLocations)) {
+    operatingByPath.set(here, data.operatingLocations as string[]);
+  }
+  if (Array.isArray(data.parLines)) {
+    parRows.push({
       file: relative(join(CONTENT, '..', '..'), file),
       pack,
-      path: `/${relative(contentDir, file).replace(/\.yaml$/, '')}`,
+      path: here,
       doc,
     });
   }
+  if (!Array.isArray(data.positions)) continue;
+  rows.push({
+    file: relative(join(CONTENT, '..', '..'), file),
+    pack,
+    path: here,
+    doc,
+  });
 }
 
 const findings: string[] = [];
@@ -700,17 +660,7 @@ function checkSeatTerms(row: Row, positions: Array<Record<string, unknown>>): vo
  * a path that never loads, and nothing would ever stand it up.
  */
 const rowData = new Map<string, Record<string, unknown>>();
-for (const pack of packs) {
-  const contentDir = join(CONTENT, pack, 'content');
-  for (const file of walk(contentDir)) {
-    try {
-      const doc = YAML.parse(readFileSync(file, 'utf8')) as { data?: Record<string, unknown> } | null;
-      rowData.set(`/${relative(contentDir, file).replace(/\.yaml$/, '')}`, doc?.data ?? {});
-    } catch {
-      /* another gate's finding */
-    }
-  }
-}
+for (const [path, { raw }] of inheritIdx().rows) rowData.set(path, (raw.data ?? {}) as Record<string, unknown>);
 const isRoom = (path: string): boolean => {
   const d = rowData.get(path);
   return d !== undefined && ('exits' in d || 'coords' in d);

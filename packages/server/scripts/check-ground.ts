@@ -478,7 +478,7 @@ function onGradeGuess(row: Row): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Every Location class in every pack `src/` (and the kernel's world tree)
+ * Every Location class in every pack `source/` (and the kernel's world tree)
  * that overrides `onCreate` without calling `super.onCreate`.
  *
  * ⭐ The failure it prevents: `Location.onCreate` — which is what gives the

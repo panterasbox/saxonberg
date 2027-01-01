@@ -25,7 +25,7 @@ const ARCANA: PackSource = {
 const MUD = '/proj/packages/server/src/mud';
 
 describe('check-gate-strings.gateFileOf', () => {
-  it('a pack-root gate resolves into the pack src/', () => {
+  it('a pack-root gate resolves into the pack source/', () => {
     const r = gateFileOf('/system/arcana/idea/cmd/magic/CastController', `${MUD}/lib/magic/Caster.ts`, [ARCANA], MUD);
     expect(r).toEqual({ base: '/proj/packages/content/arcana/source/idea/cmd/magic/CastController' });
   });
@@ -72,7 +72,7 @@ describe('check-gate-strings.templateFileOf', () => {
     ).toBe(`${MUD}/platform/idea/cmd/civics/TitlePublishController.ts`);
   });
 
-  it('resolves a pack template into the pack src/', () => {
+  it('resolves a pack template into the pack source/', () => {
     expect(templateFileOf('/system/arcana/idea/Grimoire', [ARCANA], MUD)).toBe(
       `${ARCANA.srcDir}/idea/Grimoire.ts`,
     );

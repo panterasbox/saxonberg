@@ -1,21 +1,19 @@
 /** `lint:contribution-keys` seen to FAIL: a key naming no view is FOUND. */
 
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
+import { mkdtempSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import { census, contributionKeysIn, type ContributionKey } from "../check-contribution-keys";
 
-/** A content tree with one platform view and one pack src module. */
+/** A content tree with one platform view and one kernel module. */
 function tree(module: string): { content: string; mud: string } {
-  const root = mkdtempSync(join(tmpdir(), "contrib-"));
-  const views = join(root, "content", "platform", "content", "platform", "cmd", "x");
-  mkdirSync(views, { recursive: true });
-  writeFileSync(join(views, "look.yaml"), "verbs: [look]\ncontroller: /x/Look\n");
-  const mud = join(root, "mud");
-  mkdirSync(mud, { recursive: true });
+  const packs = new PackFixture().pack("platform", "/platform");
+  packs.document("platform", "/platform/cmd/x/look", "command-view", "verbs: [look]\ncontroller: /x/Look\n");
+  const mud = mkdtempSync(join(tmpdir(), "contrib-"));
   writeFileSync(join(mud, "Thing.ts"), module);
-  return { content: join(root, "content"), mud };
+  return { content: packs.contentDir, mud };
 }
 
 describe("contribution keys", () => {

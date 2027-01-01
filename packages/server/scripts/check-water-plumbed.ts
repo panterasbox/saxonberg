@@ -27,17 +27,16 @@
  * quietly reads unplumbed.
  */
 
-import { readFileSync, existsSync } from 'fs';
-import { join, resolve, dirname, relative } from 'path';
+import { readFileSync } from 'fs';
+import { resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { composesMixin, effectiveRows, extendsAny, inheritanceIndex, packSources } from './pack-roots';
+import { composesMixin, effectiveRows, extendsAny, inheritanceIndex, packSources, documentFile } from './pack-roots';
 
 export const WATER_PLUMBED_CEILING = 0;
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 interface Row {
   file: string;
@@ -75,8 +74,7 @@ const PRELAID = /^\/stuff\/thing\/fixture\/[a-z0-9-]+-run$/;
 
 /** The shipped default word, read from the platform pack's settings. */
 function defaultRunWord(): string | null {
-  const f = join(CONTENT, 'platform/documents/settings/world/water.settings.yaml');
-  if (!existsSync(f)) return null;
+  const f = documentFile('/platform/settings/world/water');
   const doc = YAML.parse(readFileSync(f, 'utf8')) as { settings?: { key?: string; value?: unknown }[] };
   const row = (doc?.settings ?? []).find((r) => r?.key === 'plumbing.defaultRun');
   return typeof row?.value === 'string' ? row.value : null;

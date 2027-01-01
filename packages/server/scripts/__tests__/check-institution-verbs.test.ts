@@ -5,26 +5,15 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import { INSTITUTION_VERBS_CEILING, census } from "../check-institution-verbs";
 
-/**
- * A throwaway pack tree: views under `p/content/trade/x/cmd/x/`, the pack's
- * controllers under `p/src/idea/cmd/x/` (the pack root is `/trade/x`).
- */
+/** A throwaway pack at `/trade/x`: views at `cmd/x/<name>`, controllers at `idea/cmd/x/<name>`. */
 function tree(views: Record<string, string>, controllers: Record<string, string> = {}): string {
-  const root = mkdtempSync(join(tmpdir(), "inst-"));
-  const pack = join(root, "p");
-  const vdir = join(pack, "content", "trade", "x", "cmd", "x");
-  const cdir = join(pack, "src", "idea", "cmd", "x");
-  mkdirSync(vdir, { recursive: true });
-  mkdirSync(cdir, { recursive: true });
-  writeFileSync(join(pack, "pack.yaml"), "id: p\nroot: /trade/x\n");
-  for (const [name, body] of Object.entries(views)) writeFileSync(join(vdir, `${name}.yaml`), body);
-  for (const [name, body] of Object.entries(controllers)) writeFileSync(join(cdir, `${name}.ts`), body);
-  return root;
+  const packs = new PackFixture().pack("p", "/trade/x");
+  for (const [name, body] of Object.entries(views)) packs.document("p", `/trade/x/cmd/x/${name}`, "command-view", body);
+  for (const [name, body] of Object.entries(controllers)) packs.code("p", `/trade/x/idea/cmd/x/${name}`, body);
+  return packs.contentDir;
 }
 
 const SHELF_ARG = `args:

@@ -9,7 +9,7 @@ import { checkBills } from '../check-bills';
 import type { TemplateRow } from '../pack-roots';
 
 function row(path: string, raw: Record<string, unknown>): [string, TemplateRow] {
-  return [path, { path, file: `/content/x/content${path}.yaml`, pack: 'x', raw }];
+  return [path, { path, file: `/packs/x${path}.yaml`, pack: 'x', raw }];
 }
 
 const SOUND: [string, TemplateRow][] = [
@@ -36,7 +36,7 @@ const SOUND: [string, TemplateRow][] = [
 ];
 
 const PICK_RECIPE = {
-  file: '/content/x/content/recipes/pick.yaml',
+  file: '/packs/x/recipes/pick.yaml',
   recipeId: 'pick',
   outputTemplate: '/x/thing/pick',
   application: 'tangible',

@@ -71,15 +71,9 @@
  *   pnpm lint:envelope --report   # every room and how its heat is decided
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
-import { parse as parseYaml } from "yaml";
-import { composesMixin, packSources, type PackSource,
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from "./pack-roots";
+import { composesMixin, packSources, type PackSource, effectiveDoc, inheritanceIndex, type InheritanceIndex } from "./pack-roots";
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -92,7 +86,6 @@ function inheritIdx(): InheritanceIndex {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..");
-const CONTENT = join(SERVER, "..", "content");
 const REPO = join(SERVER, "..", "..");
 
 /** The admin folder whose rows describe an ENCLOSURE rather than a climate. */
@@ -200,41 +193,12 @@ interface Row {
   data: Record<string, unknown>;
 }
 
-function* walkYaml(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir)) {
-    if (e.startsWith(".")) continue;
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* walkYaml(full);
-    else if (e.endsWith(".yaml")) yield full;
-  }
-}
-
 function contentRows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const contentRoot = join(CONTENT, pack, "content");
-    if (!existsSync(contentRoot)) continue;
-    for (const file of walkYaml(contentRoot)) {
-      let doc: unknown;
-      try {
-        doc = parseYaml(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!doc || typeof doc !== "object") continue;
-      const d = effectiveDoc(file, doc as Record<string, unknown>, inheritIdx());
-      if (typeof d.class !== "string") continue;
-      const rel = relative(contentRoot, file).replace(/\.yaml$/, "");
-      const path = "/" + rel.split(/[\\/]/).join("/");
-      out.set(path, {
-        path,
-        file: relative(REPO, file),
-        class: d.class,
-        data: (d.data as Record<string, unknown>) ?? {},
-      });
-    }
+  for (const { path, file, raw } of inheritIdx().rows.values()) {
+    const d = effectiveDoc(file, raw, inheritIdx());
+    if (typeof d.class !== "string") continue;
+    out.set(path, { path, file: relative(REPO, file), class: d.class, data: (d.data as Record<string, unknown>) ?? {} });
   }
   return out;
 }

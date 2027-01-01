@@ -26,7 +26,7 @@
  *    are controllers and logic singletons rather than authored data),
  *    where no file outside the declaring one reads it: no
  *    `get<Field>(` call, no `.<field>` property access, anywhere in the
- *    kernel or in any pack `src/`. **A write is not a consumer** — the
+ *    kernel or in any pack `source/`. **A write is not a consumer** — the
  *    applier writes every persistent field by reflection, and a YAML row
  *    authoring a value is the *supply* side. What makes a seam real is
  *    somebody reading it.
@@ -153,7 +153,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 /**
  * Every non-test TypeScript file the consumer search may read: the whole
- * kernel mudlib plus every capability pack's `src/`. A pack is as
+ * kernel mudlib plus every capability pack's `source/`. A pack is as
  * legitimate a consumer as the kernel — that is the whole point of a
  * pack — so a seam read only by `trade-mining` is consumed.
  */

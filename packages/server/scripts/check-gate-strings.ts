@@ -6,7 +6,7 @@
  * '<method>')` PAIR, and every `*_MODULE_ID`-style const that holds one,
  * must resolve to a real module + export under
  * `packages/server/src/` — or, for a path under a capability pack's
- * namespace root, under that pack's `src/` (content-packs, the
+ * namespace root, under that pack's `source/` (content-packs, the
  * capability rung; `scripts/pack-roots.ts` is the table). This catches stale gates after a rename (the
  * refactor couples a logic singleton's gate to its Api's module-id *as
  * a string*, with no compiler help on rename — slate Thread 8
@@ -120,7 +120,7 @@ function exportsName(source: string, name: string | null): boolean {
  * — except in a capability pack's file, where the transform leaves it
  * alone, so a relative gate there is unresolvable by rule: pack code
  * writes absolute gates. An absolute module id under a registered pack
- * root (`/system/arcana/idea/cmd/…`) resolves into that pack's `src/`; any
+ * root (`/system/arcana/idea/cmd/…`) resolves into that pack's `source/`; any
  * other is `mud`-rooted, leading-slash (`/platform/…`) — drop the slash
  * and resolve under src/mud/. Exported for the test beside this script.
  */
@@ -351,7 +351,7 @@ function main(): void {
   const files: string[] = [];
   walk(MUD_ROOT, files);
   const sources = packSources();
-  // A capability pack's src/ carries gates too (`/system/arcana/idea/cmd/…`).
+  // A capability pack's source/ carries gates too (`/system/arcana/idea/cmd/…`).
   for (const pack of sources) walk(pack.srcDir, files);
 
   const findings: Finding[] = [];

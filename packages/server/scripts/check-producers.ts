@@ -52,17 +52,9 @@
  * CAN be made, never whether anybody does — that is the soak's question.
  */
 
-import { existsSync, readFileSync, readdirSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
-import {
-  CONTENT,
-  composesMixin,
-  effectiveRows,
-  inheritanceIndex,
-  packSources,
-  shippedDocumentFiles,
-} from "./pack-roots";
+import { CONTENT, composesMixin, effectiveRows, inheritanceIndex, packSources, packFiles, shippedDocuments } from "./pack-roots";
 
 const GATE = "lint:producers";
 
@@ -332,21 +324,21 @@ const MATERIAL_TURNS: Readonly<Record<string, Shape | "same">> = {
 const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; makes: readonly string[]; shape: Shape }[] = [
   {
     by: "the tanpit",
-    source: "trade-tanning/source/lib/Tanning.ts",
+    source: "/trade/tanning/lib/Tanning",
     needs: [{ tag: "rawhide", shape: "item" }],
     makes: ["/stuff/idea/material/organic/leather"],
     shape: "item",
   },
   {
     by: "the first cut of a carcass",
-    source: "species/elsewhere/stuff/content/idea/species/kind/animal.yaml",
+    source: "/stuff/idea/species/kind/animal",
     needs: [],
     makes: ["/stuff/idea/material/food/meat/blood"],
     shape: "bulk",
   },
   {
     by: "the smelting furnace",
-    source: "trade-smelting/source/thing/SmeltingFurnace.ts",
+    source: "/trade/smelting/thing/SmeltingFurnace",
     needs: [{ tag: "ore", shape: "item" }, { tag: "fuel", shape: "item" }],
     makes: [
       "/stuff/idea/material/alloy/bloom-iron",
@@ -358,7 +350,7 @@ const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; 
   },
   {
     by: "the charcoal clamp",
-    source: "trade-fuel/source/thing/CharcoalPit.ts",
+    source: "/trade/fuel/thing/CharcoalPit",
     needs: [{ tag: "wood", shape: "item" }],
     makes: ["/stuff/idea/material/organic/charcoal"],
     shape: "item",
@@ -486,8 +478,9 @@ export function readWorld(contentDir: string = CONTENT): World {
   }
 
   for (const act of CODE_ACTS) {
-    const file = join(contentDir, act.source);
-    const src = existsSync(file) ? readFileSync(file, "utf8") : "";
+    const at = packFiles(contentDir).find((f) => f.tree !== "documents" && f.address === act.source);
+    if (!at) throw new Error(`${GATE}: no pack ships ${act.source}, which ${act.by} is said to be`);
+    const src = readFileSync(at.file, "utf8");
     for (const material of act.makes) {
       if (!src.includes(material)) throw new Error(`${GATE}: ${act.by} is said to make ${material} in ${act.source}, which does not name it`);
     }
@@ -497,15 +490,10 @@ export function readWorld(contentDir: string = CONTENT): World {
   const recipes: RecipeFacts[] = [];
   /** Every shipped document of a kind, by its word. */
   const documents = (kind: string): { by: string; data: Data }[] =>
-    readdirSync(contentDir)
-      .sort()
-      .map((pack) => join(contentDir, pack, "content"))
-      .filter((root) => existsSync(root))
-      .flatMap((root) => shippedDocumentFiles(root, kind, contentDir))
-      .map((file) => ({
-        by: leaf(file).replace(/\.yaml$/, ""),
-        data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Data,
-      }));
+    shippedDocuments(kind, contentDir).map(({ file, path }) => ({
+      by: leaf(path),
+      data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Data,
+    }));
 
   for (const { by, data } of documents("recipe")) readRecipe(data, by);
   for (const { by, data } of documents("body-module")) readRoots(by, data);

@@ -2,7 +2,7 @@
  * check-silent-catch — ⭐ **a catch that says nothing is a refusal nobody
  * hears** (failure-model D7; the catch half of the silent-write census).
  *
- * Counts every `catch` clause in the kernel and every pack `src/` (tests
+ * Counts every `catch` clause in the kernel and every pack `source/` (tests
  * excluded) whose block does none of:
  *  - `throw` (rethrow, or throw something truer);
  *  - report it — `reportFailure`, `DiagnosticApi.record`, `.refuse(`;

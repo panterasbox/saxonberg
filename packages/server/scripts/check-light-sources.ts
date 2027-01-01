@@ -65,7 +65,7 @@
  *   (e) ⭐⭐ **no lamp object anywhere** (acceptance 6). A STREET declaring
  *       `lighting` (the town's service — a row whose class composes
  *       `PublicLightingMixin`) places nothing that emits light, and no class in
- *       the kernel or any pack `src/` is named `*Lamppost*` / `*StreetLamp*`
+ *       the kernel or any pack `source/` is named `*Lamppost*` / `*StreetLamp*`
  *       / `*StreetLight*`. The town's lamps are a PROPERTY of the street
  *       and prose beside it; minting one identical fueled object per
  *       street would be 41 fuel reserves reconciling to produce a number
@@ -521,7 +521,7 @@ function seed(): void {
 
 /**
  * Clause (e)'s source half: no class anywhere IS a street lamp. Walks the
- * kernel tree AND every pack's `src/`, because a pack can ship classes.
+ * kernel tree AND every pack's `source/`, because a pack can ship classes.
  */
 function lampObjectClasses(sources: readonly PackSource[]): string[] {
   const found: string[] = [];

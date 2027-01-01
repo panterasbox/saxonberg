@@ -46,11 +46,11 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
+import { CONTENT, packSources, packSrcFiles } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = join(HERE, "..");
 const MUD_DIR = join(SERVER_DIR, "src", "mud");
-const CONTENT_DIR = join(SERVER_DIR, "..", "content");
 
 export type Arm = "a" | "b" | "c";
 
@@ -59,7 +59,7 @@ export const READERS = ["enroll", "raiseIn", "seedUpbringing", "calendar", "obse
 export type Reader = (typeof READERS)[number];
 
 export interface Allowed {
-  /** Mud-relative path (`lib/npc/Cast.ts`), or `<pack>/src/...` for a pack. */
+  /** Mud-relative path (`lib/npc/Cast.ts`), or the path under `packages/content` for a pack. */
   file: string;
   arm: Arm;
   count: number;
@@ -215,18 +215,15 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** Every kernel mud file and every pack's `src/`, with mud-relative (or `<pack>/src/…`) paths. */
+/** Every kernel mud file and every pack's `source/`, a pack's by its path under `packages/content`. */
 export function scan(): Array<{ file: string; text: string }> {
   const out: Array<{ file: string; text: string }> = [];
   for (const full of walk(MUD_DIR)) {
     out.push({ file: relative(MUD_DIR, full).split("\\").join("/"), text: readFileSync(full, "utf8") });
   }
-  if (existsSync(CONTENT_DIR)) {
-    for (const pack of readdirSync(CONTENT_DIR).sort()) {
-      const src = join(CONTENT_DIR, pack, "src");
-      for (const full of walk(src)) {
-        out.push({ file: `${pack}/src/${relative(src, full).split("\\").join("/")}`, text: readFileSync(full, "utf8") });
-      }
+  for (const { srcDir } of packSources()) {
+    for (const full of packSrcFiles(srcDir)) {
+      if (!full.endsWith(".test.ts")) out.push({ file: relative(CONTENT, full).split("\\").join("/"), text: readFileSync(full, "utf8") });
     }
   }
   return out;

@@ -13,7 +13,7 @@
  * ## What it counts — per named function or method
  *
  * Over the kernel's `lib/` and `platform/` (controllers included) and every
- * capability pack's `src/` — never `api/grammar.ts` or `api/mql/**` (the
+ * capability pack's `source/` — never `api/grammar.ts` or `api/mql/**` (the
  * rule's home), never tests:
  *
  *   1. **article strips** — a regex that removes a leading `the` / `a` /
@@ -305,12 +305,11 @@ function containsLower(n: ts.Node): boolean {
   return hit;
 }
 
-/** The files the census reads: lib/, platform/ and every pack's src/. */
+/** The files the census reads: lib/, platform/ and every pack's source/. */
 function corpus(contentDir: string, mudDir: string): string[] {
   return mudSourceFiles(contentDir, mudDir)
     .map(({ file }) => file)
-    .filter((f) => !/\/api\/(grammar\.ts|mql\/)/.test(f))
-    .filter((f) => !f.includes(`${mudDir}/api/`) || f.includes("/content/"));
+    .filter((f) => !f.startsWith(`${mudDir}/api/`));
 }
 
 export function census(contentDir: string = CONTENT, mudDir: string = MUD): MatcherSite[] {

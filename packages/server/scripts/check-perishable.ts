@@ -39,15 +39,10 @@
  * matter on an inert class is a design conversation, not a list edit.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
-import { packSources, classFileOf,
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from './pack-roots';
+import { packSources, classFileOf, inheritanceIndex, type InheritanceIndex, effectiveRows } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -60,9 +55,7 @@ function inheritIdx(): InheritanceIndex {
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 const MUD = join(SERVER_ROOT, 'src', 'mud');
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
 
 /** The mixin a perishable row's class must reach. */
 const REQUIRED_MIXIN = 'FreshnessMixin';
@@ -105,44 +98,11 @@ interface Row {
   klass: string;
 }
 
-function walk(dir: string, ext: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (SKIP.has(entry)) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full, ext));
-    else if (entry.endsWith(ext)) out.push(full);
-  }
-  return out;
-}
-
 /** Every shipped template row that declares a class. */
-function templateRows(): Row[] {
-  const rows: Row[] = [];
-  if (!existsSync(CONTENT)) return rows;
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const file of walk(root, '.yaml')) {
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf8'));
-      } catch {
-        continue; // a malformed row is another gate's finding
-      }
-      if (!parsed || typeof parsed !== 'object') continue;
-      const r = effectiveDoc(file, parsed as Record<string, unknown>, inheritIdx()) as { class?: unknown; data?: unknown };
-      if (typeof r.class !== 'string') continue;
-      rows.push({
-        path:
-          '/' + relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'),
-        file: relative(REPO_ROOT, file),
-        data: (r.data ?? {}) as Record<string, unknown>,
-        klass: r.class,
-      });
-    }
-  }
-  return rows;
+function classedRows(): Row[] {
+  return effectiveRows(inheritIdx(), { includeAbstract: true, controllers: true }).flatMap((r) =>
+    r.class === null ? [] : [{ path: r.path, file: relative(REPO_ROOT, r.file), data: r.data, klass: r.class }],
+  );
 }
 
 /**
@@ -253,8 +213,8 @@ function reachesFreshness(
 }
 
 function main(): void {
-  const sources = packSources(CONTENT);
-  const rows = templateRows();
+  const sources = packSources();
+  const rows = classedRows();
 
   // Which Material rows can actually rot.
   const perishable = new Set<string>();

@@ -5,7 +5,7 @@
  * Five clauses (the fourth has two halves — see below):
  *
  *   (a) The string `asTemplatePath` appears nowhere in the kernel's
- *       `src/` or any pack's `src/` — the channel is RETIRED; minted
+ *       `src/` or any pack's `source/` — the channel is RETIRED; minted
  *       instance identity rides `asIdentityPath` (the identity axis).
  *   (b) Every template-path-valued FIELD in every pack's domain rows
  *       resolves to a real row: `props:`/`cast:` entries (plain and
@@ -32,7 +32,7 @@
  *       {@link DOCUMENT_ROW_CITATIONS}) is a row some pack ships.
  *   (f) ⭐⭐ Every field a `fieldMeta` DECLARES on the identity axis
  *       (`ref: 'identity:constituent' | 'identity:relation' |
- *       'identity:kind'`), in the kernel or any pack's `src/`, resolves
+ *       'identity:kind'`), in the kernel or any pack's `source/`, resolves
  *       on every row that authors it — read by its declaration, not by a
  *       hand-kept list (the scan sweep, 2026-10-14). `identity:provenance`
  *       is a historical claim and is not checked. The constituent graph
@@ -47,37 +47,22 @@
  * content bug, not a candidate for a list.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { packSources,
-  packManifests,
-  shippedDocuments,
-  inTreeDirNames,
-  nonTemplateDirs,
-  shippedDirNames,
-  effectiveRow,
-  inheritanceIndex,
-  fieldMetaEntries,
-  kindDocumentFiles,
-  MUD,
-} from './pack-roots';
+import { packSources, packFiles, shippedDocuments, effectiveRow, inheritanceIndex, fieldMetaEntries, MUD } from './pack-roots';
 
 const EXIT_ON_FINDINGS = true;
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
-
-/** Kind dirs the template walk never enters — the shared reader's, from the kind declarations. */
-const NON_TEMPLATE_DIRS = new Set([...nonTemplateDirs(CONTENT), 'wiki']);
 
 interface Finding { clause: string; file: string; detail: string }
 const findings: Finding[] = [];
 
-function* walk(dir: string, ext: string, parent = ''): Generator<string> {
+function* walk(dir: string, ext: string): Generator<string> {
   let entries: string[];
   try { entries = readdirSync(dir); } catch { return; }
   for (const e of entries) {
@@ -85,30 +70,14 @@ function* walk(dir: string, ext: string, parent = ''): Generator<string> {
     const p = join(dir, e);
     const st = statSync(p);
     if (st.isDirectory()) {
-      // A `cmd` dir holds views unless its parent is `idea` (the one
-      // walk rule); kind dirs are enumerated, never guessed.
-      if (inTreeDirNames().has(e) && parent !== 'idea') continue;
-      if (NON_TEMPLATE_DIRS.has(e) && dir.endsWith('content')) continue;
-      // A shipped kind's dir one folder down holds documents (one folder per culture).
-      if (shippedDirNames().has(e) && dirname(dir).endsWith('content')) continue;
-      yield* walk(p, ext, e);
+      yield* walk(p, ext);
     } else if (e.endsWith(ext)) yield p;
   }
 }
 
 /** Every domain template row shipped by any pack: path -> file. */
 function templateRows(): Map<string, string> {
-  const rows = new Map<string, string>();
-  if (!existsSync(CONTENT)) return rows;
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const f of walk(root, '.yaml')) {
-      const path = '/' + relative(root, f).replace(/\.yaml$/, '').split('\\').join('/');
-      rows.set(path, f);
-    }
-  }
-  return rows;
+  return new Map(packFiles().filter((f) => f.tree === 'content').map((f) => [f.address, f.file]));
 }
 
 // ── clause (a): the retired channel ─────────────────────────────────
@@ -565,11 +534,11 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
    */
   // ⭐ A species' taps moved onto its glands (organism-biology W3): a
   // body-module part's `produces[].yieldRow`, read with the module's other
-  // citations in DOCUMENT_ROW_CITATIONS['body-modules'] below.
+  // citations in DOCUMENT_ROW_CITATIONS['body-module'] below.
 
   // ⭐ A carcass's rows moved onto the body modules (organism-biology W5):
   // each `comesOffAs[].cut`, read with the module's other citations in
-  // DOCUMENT_ROW_CITATIONS['body-modules'] below.
+  // DOCUMENT_ROW_CITATIONS['body-module'] below.
 
   /*
    * ⭐ `materialPath` — a reference Idea naming the MATERIAL it is
@@ -1192,50 +1161,48 @@ const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', '
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // The text a printed book is a copy of (`/world/lounge/texts/constitution`):
   // a `text` document, printed as the book is made.
-  text: 'texts',
+  text: 'text',
   // A menu's offered recipes (`/goods/cuisine/recipes/cocktail/martini`).
-  offeredRecipes: 'recipes',
+  offeredRecipes: 'recipe',
   // ⭐ A person's favorites: dishes by recipe. One named by
   // its material is a row, and `refsOf` reads it.
-  favorites: 'recipes',
-  patterns: 'recipes',
+  favorites: 'recipe',
+  patterns: 'recipe',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one
   // is a pump with no law: it would lift from any depth.
-  mechanism: 'pump-mechanisms',
+  mechanism: 'pump-mechanism',
   // An instrument's form words (`/trade/ceramics/forms/mug`); a potter
   // brain's `forms:` are WORDS, so only path-shaped values are checked.
-  forms: 'forms',
+  forms: 'form',
   // A help concept's further reading (`/trade/farming/concepts/nitrogen`).
-  seeAlso: 'concepts',
+  seeAlso: 'help-concept',
   // A host's ways of sitting (`/platform/placements/from`).
-  placements: 'placements',
+  placements: 'placement',
   // ⭐ An enclosure's *somebody is in here* (sanitation D13, D61) — the
   // reason row a drop-in room or a booth words its refusal with.
-  occupiedReason: 'reasons',
+  occupiedReason: 'reason',
   // A cleansing material's cleanser (`/platform/cleansers/soap`) — load-on-use W1.
-  cleanser: 'cleansers',
+  cleanser: 'cleanser',
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a
   // kernel form (`plate`) is a word, so only path-shaped values are checked.
-  constructionForm: 'fabrics',
+  constructionForm: 'fabric',
   // ⭐ A body plan's modules (`/species/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
-  modules: 'body-modules',
+  modules: 'body-module',
   // …and the sizes its stock clothes and shoes come in.
-  sizeChart: 'size-charts',
+  sizeChart: 'size-chart',
   // ⭐ A durable row's history (decomposition D3, D5) — each stay's `in`
   // is a decay-environment document; a rowless one fails the clone at mint.
-  history: 'decay-environments',
+  history: 'decay-environment',
   // An identifiable item's descriptor bank (`/system/arcana/descriptor-banks/wand`,
   // paths W1) — a rowless one fails the cite, and the item shows no look.
-  descriptorClass: 'descriptor-banks',
+  descriptorClass: 'descriptor-bank',
 };
 
-/** Every document path the packs ship, by the kind's folder it is in. */
+/** Every document path the packs ship, by kind. */
 function documentPaths(): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
-  for (const m of packManifests(CONTENT)) {
-    for (const d of shippedDocuments(m)) out.set(d.dir, (out.get(d.dir) ?? new Set()).add(d.path));
-  }
+  for (const d of shippedDocuments()) out.set(d.kind, (out.get(d.kind) ?? new Set()).add(d.path));
   return out;
 }
 
@@ -1248,10 +1215,10 @@ function checkDocumentRefs(rows: Map<string, string>): number {
     catch { continue; }
     const data = parsed?.data as Record<string, unknown> | undefined;
     if (!data || typeof data !== 'object') continue;
-    for (const [field, contentDir] of Object.entries(DOCUMENT_PATH_FIELDS)) {
+    for (const [field, kind] of Object.entries(DOCUMENT_PATH_FIELDS)) {
       const value = data[field];
       if (value === undefined) continue;
-      const docs = shipped.get(contentDir) ?? new Set<string>();
+      const docs = shipped.get(kind) ?? new Set<string>();
       for (const entry of Array.isArray(value) ? value : [value]) {
         // ⭐ A named placement region (size and carrying D26) is an object
         // `{ member, name, … }` — its document path is the `member`.
@@ -1278,7 +1245,7 @@ function checkDocumentRefs(rows: Map<string, string>): number {
         if (typeof path !== 'string' || !docs.has(path)) {
           findings.push({
             clause: 'g', file,
-            detail: `${field}: ${String(path)} is not the path of a document any pack ships under content/${contentDir}/`,
+            detail: `${field}: ${String(path)} is not the path of a '${kind}' document any pack ships`,
           });
         }
       }
@@ -1296,26 +1263,26 @@ function checkDocumentRefs(rows: Map<string, string>): number {
  * fails at first reach — caught here, before merge.
  */
 const DOCUMENT_ROW_CITATIONS: Readonly<Record<string, (d: Record<string, unknown>) => unknown[]>> = {
-  'maturation-profiles': (d) => [
+  'maturation-profile': (d) => [
     d.productMaterial, d.turnedMaterial, d.leesMaterial,
     ...(Array.isArray(d.transforms) ? d.transforms.map((t) => (t as Record<string, unknown>)?.becomes) : []),
     (d.offGas as Record<string, unknown> | undefined)?.material,
     (d.makes as Record<string, unknown> | undefined)?.material,
   ],
-  'fraction-schedules': (d) => [
+  'fraction-schedule': (d) => [
     d.productMaterial, d.residueMaterial,
     ...(Array.isArray(d.fractions) ? d.fractions.map((f) => (f as Record<string, unknown>)?.material) : []),
   ],
-  dyestuffs: (d) => [d.material],
+  dyestuff: (d) => [d.material],
   // The people a size chart's unsized stock is cut for.
-  'size-charts': (d) => [((d.stock ?? {}) as Record<string, unknown>).people],
+  'size-chart': (d) => [((d.stock ?? {}) as Record<string, unknown>).people],
   // ⭐ A body module's tissues (organism-biology D1): the material rows a
   // plan's parts are made of moved off the plan row into its modules, so
   // the census reads them here or goes blind on every one.
   // …and its glands' taps (W3): each `produces[].yieldRow` names the row
   // a take mints, resolved live at the milking — a rowless one is an
   // animal that produces nothing for a reason no author could find.
-  'body-modules': (d) => (Array.isArray(d.parts) ? d.parts : []).flatMap((p) => {
+  'body-module': (d) => (Array.isArray(d.parts) ? d.parts : []).flatMap((p) => {
     const part = (p ?? {}) as Record<string, unknown>;
     const tissues = (Array.isArray(part.tissues) ? (part.tissues as unknown[]) : []).map((t) => (t as Record<string, unknown>)?.tissue);
     const yields = (Array.isArray(part.produces) ? (part.produces as unknown[]) : []).map((t) => (t as Record<string, unknown>)?.yieldRow);
@@ -1334,23 +1301,14 @@ const DOCUMENT_ROW_CITATIONS: Readonly<Record<string, (d: Record<string, unknown
 
 function checkDocumentCitations(rows: Map<string, string>): number {
   let checked = 0;
-  if (!existsSync(CONTENT)) return checked;
-  for (const [contentDir, cites] of Object.entries(DOCUMENT_ROW_CITATIONS)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const content = join(CONTENT, pack, 'content');
-      if (!existsSync(content)) continue;
-      for (const { dir, file } of kindDocumentFiles(content)) {
-        if (dir !== contentDir || !file.endsWith('.yaml')) continue;
-        let data: Record<string, unknown> | null;
-        try { data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null; }
-        catch { continue; }
-        if (!data || typeof data !== 'object') continue;
-        for (const path of cites(data)) {
-          if (typeof path !== 'string' || path === '') continue;
-          checked += 1;
-          if (!rows.has(path)) {
-            findings.push({ clause: 'h', file, detail: `cites ${path}, which no pack ships as a row` });
-          }
+  for (const [kind, cites] of Object.entries(DOCUMENT_ROW_CITATIONS)) {
+    for (const { file } of shippedDocuments(kind)) {
+      const data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      for (const path of cites(data)) {
+        if (typeof path !== 'string' || path === '') continue;
+        checked += 1;
+        if (!rows.has(path)) {
+          findings.push({ clause: 'h', file, detail: `cites ${path}, which no pack ships as a row` });
         }
       }
     }
@@ -1369,7 +1327,7 @@ function* sourceFiles(root: string): Generator<string> {
 
 /**
  * Field name → the identity kinds `fieldMeta` declares it with, across
- * the kernel and every pack's `src/`.
+ * the kernel and every pack's `source/`.
  */
 export function declaredIdentityFields(): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();

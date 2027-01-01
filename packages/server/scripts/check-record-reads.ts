@@ -9,7 +9,7 @@
  * anyone. Kernel code is held by review and by `PersistApi`'s class policy
  * (eval is refused); a pack's code is held here.
  *
- * Counted, across every pack's `src/` (tests excluded):
+ * Counted, across every pack's `source/` (tests excluded):
  *   - every value use of `PersistApi` (an identifier outside an import or
  *     a type position);
  *   - every `X.find…` property access where `X` is imported from one of

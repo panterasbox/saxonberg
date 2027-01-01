@@ -1152,7 +1152,7 @@ export class CmsLogic extends ApiLogic {
 
   /** The names of the kinds a person may make: a script's, then each declared `authored`. */
   private makeable(): string[] {
-    return [SCRIPT_KIND, ...DocumentApi.kinds().authored().map((k) => k.getName()).sort()];
+    return [SCRIPT_KIND, ...DocumentApi.kinds().declared().filter((k) => k.isAuthored()).map((k) => k.getName()).sort()];
   }
 
   /**

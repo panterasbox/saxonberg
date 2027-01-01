@@ -24,25 +24,19 @@
  * Ceiling zero, from the day of the first goods pack (`cuisine`).
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { basename, join, relative } from "path";
-import { CONTENT, packManifests, shippedDocumentFiles, stripComments, type PackManifestSummary } from "./pack-roots";
+import { CONTENT, packFiles, packManifests, shippedDocuments, stripComments, type PackManifestSummary } from "./pack-roots";
 
 export interface GoodsFinding {
   where: string;
   detail: string;
 }
 
-/** Every `.ts` and `.yaml` file a pack ships under `dir` (a test is not shipped). */
-function filesUnder(dir: string, out: string[] = []): string[] {
-  if (!existsSync(dir)) return out;
-  for (const e of readdirSync(dir)) {
-    if (e === "node_modules" || e === "__tests__" || e.startsWith(".")) continue;
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) filesUnder(p, out);
-    else if (/\.(ts|ya?ml)$/.test(e)) out.push(p);
-  }
-  return out;
+/** What a pack ships, its manifest included: its rows, documents and code (a test is not shipped). */
+function shippedFiles(pack: PackManifestSummary, contentDir: string): string[] {
+  const own = packFiles(contentDir).filter((f) => f.pack === pack.id && !f.rel.includes("/__tests__/"));
+  return [join(pack.dir, "pack.yaml"), ...own.map((f) => f.file)];
 }
 
 /** The same file with its comments blanked, line for line. */
@@ -54,9 +48,8 @@ function codeOf(file: string): string {
 }
 
 /** The recipe words a pack ships (`dog-loaf`). */
-function recipeWords(packDir: string, contentDir: string): string[] {
-  const root = join(packDir, "content");
-  return existsSync(root) ? shippedDocumentFiles(root, "recipe", contentDir).map((f) => basename(f, ".yaml")) : [];
+function recipeWords(pack: string, contentDir: string): string[] {
+  return shippedDocuments("recipe", contentDir).filter((d) => d.pack === pack).map((d) => basename(d.path));
 }
 
 /** The shortest chain of dependencies from `from` to a pack of goods, both ends named; empty when there is none. */
@@ -80,8 +73,8 @@ export function checkGoodsPacks(contentDir: string = CONTENT): { trades: number;
   const trades = packs.filter((p) => p.root.startsWith("/trade/"));
   const findings: GoodsFinding[] = [];
 
-  const elsewhere = new Set(packs.filter((p) => !goods.includes(p)).flatMap((p) => recipeWords(p.dir, contentDir)));
-  const goodsRecipes = new Set(goods.flatMap((p) => recipeWords(p.dir, contentDir)).filter((w) => !elsewhere.has(w)));
+  const elsewhere = new Set(packs.filter((p) => !goods.includes(p)).flatMap((p) => recipeWords(p.id, contentDir)));
+  const goodsRecipes = new Set(goods.flatMap((p) => recipeWords(p.id, contentDir)).filter((w) => !elsewhere.has(w)));
   const ids = goods.map((p) => p.id).join("|");
   // A path under `/goods/`, or a goods pack's id as one whole step of a file path.
   const named = new RegExp(`(?<![\\w./-])/goods/[\\w/-]+${ids ? `|(?<=["'/])(?:${ids})(?=["'/])|@saxonberg/content-(?:${ids})\\b` : ""}`, "g");
@@ -97,7 +90,7 @@ export function checkGoodsPacks(contentDir: string = CONTENT): { trades: number;
     }
     const via = pathToGoods(trade.id, packs, new Set(goods.map((g) => g.id)));
     if (via.length > 2) findings.push({ where: relative(contentDir, manifest), detail: `depends on a pack of goods through ${via.join(" → ")}` });
-    for (const file of filesUnder(trade.dir)) {
+    for (const file of shippedFiles(trade, contentDir)) {
       codeOf(file)
         .split("\n")
         .forEach((line, i) => {

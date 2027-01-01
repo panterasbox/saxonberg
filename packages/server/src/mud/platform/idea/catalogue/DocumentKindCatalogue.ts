@@ -74,11 +74,6 @@ export default class DocumentKindCatalogue extends DocumentCatalogue<DocumentKin
     return out;
   }
 
-  /** Every kind whose declaration says a person may make one. */
-  public authored(): DocumentKind[] {
-    return this.declared().filter((k) => k.isAuthored());
-  }
-
   /** Forget edited declarations — the next read re-reads them. */
   public override forget(paths?: readonly string[]): void {
     super.forget(paths);

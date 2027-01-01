@@ -97,17 +97,9 @@
  *   tsx scripts/check-identity.ts --report   # the roster, by rung
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
-import { dirname, join, relative, resolve } from 'path';
+import { dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
-import { composesMixin, packSources,
-  effectiveDoc,
-  inheritanceIndex,
-  isAbstractRow,
-  seatDutyHolders,
-  type InheritanceIndex,
-} from './pack-roots';
+import { composesMixin, packSources, effectiveDoc, inheritanceIndex, isAbstractRow, seatDutyHolders, type InheritanceIndex } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -125,7 +117,6 @@ function dutyHolders(): Set<string> {
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 const SOURCES = packSources();
 
@@ -141,42 +132,13 @@ export interface Row {
 
 function contentRows(): Row[] {
   const out: Row[] = [];
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const abs = join(dir, entry);
-        if (statSync(abs).isDirectory()) {
-          walk(abs);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        let parsed: unknown;
-        try {
-          parsed = YAML.parse(readFileSync(abs, 'utf8'));
-        } catch {
-          continue; // a malformed row is another gate's finding
-        }
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          continue;
-        }
-        // ⭐ A KIND (`abstract: true`) is nobody: it answers to no one and
-        // carries no dossier — the rows that extend it do (D3).
-        if (isAbstractRow('/' + relative(root, abs).replace(/\.yaml$/, ''), inheritIdx().rows)) {
-          continue;
-        }
-        const raw = effectiveDoc(abs, parsed as Record<string, unknown>, inheritIdx());
-        out.push({
-          path: '/' + relative(root, abs).replace(/\.yaml$/, ''),
-          file: relative(REPO_ROOT, abs),
-          raw,
-          data: (raw.data ?? {}) as Record<string, unknown>,
-        });
-      }
-    };
-    walk(root);
+  const { rows } = inheritIdx();
+  for (const { path, file, raw: own } of rows.values()) {
+    // ⭐ A KIND (`abstract: true`) is nobody: it answers to no one and
+    // carries no dossier — the rows that extend it do (D3).
+    if (isAbstractRow(path, rows)) continue;
+    const raw = effectiveDoc(file, own, inheritIdx());
+    out.push({ path, file: relative(REPO_ROOT, file), raw, data: (raw.data ?? {}) as Record<string, unknown> });
   }
   return out;
 }

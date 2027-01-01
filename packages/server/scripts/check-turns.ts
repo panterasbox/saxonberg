@@ -20,7 +20,7 @@
  *
  * ## What counts
  *
- * Over the server's `src/**` and every pack's `src/**`, tests excluded:
+ * Over the server's `src/**` and every pack's `source/**`, tests excluded:
  *   1. a queue made: `new SerialQueue()`, by whatever name it was imported or
  *      rebound, and a class that extends it, here or in another file;
  *   2. a chain by hand: a field, a variable or a map entry given a promise that

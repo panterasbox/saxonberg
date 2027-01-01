@@ -34,7 +34,8 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT, packManifests, shippedDocuments, walkYamlFiles } from './pack-roots';
+import { CONTENT, packManifests, packYaml, shippedDocuments } from './pack-roots';
+import { PackLayout } from '../src/mud/lib/pack/PackLayout';
 import BeatCatalogue from '../src/mud/platform/idea/catalogue/BeatCatalogue';
 import { DETECTED_BEATS } from '../src/mud/lib/narrative/Beat';
 import { Trope } from '../src/mud/lib/narrative/Trope';
@@ -44,7 +45,7 @@ const ROSTER = 'morality-commons';
 
 type Data = Record<string, unknown>;
 
-/** A shipped document: its file, its pack, and where in the pack's `content/` it is. */
+/** A shipped document: its file, its pack, and where under the pack's root it is. */
 interface Shipped {
   file: string;
   pack: string;
@@ -84,20 +85,20 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
   const problems: string[] = [];
   const say = (file: string, why: string): void => void problems.push(`${relative(content, file)}: ${why}`);
   const manifests = packManifests(content);
+  const rootOf = new Map(manifests.map((m) => [m.id, m.root]));
 
-  /** Every document the packs ship, by the kind dir it is in — read as the installer finds them. */
-  const byDir = new Map<string, Shipped[]>();
-  for (const m of manifests) {
-    for (const f of shippedDocuments(m, content)) {
-      if (!f.file.endsWith('.yaml')) continue;
-      const doc = { file: f.file, pack: m.id, path: f.path, rel: f.rel, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data };
-      byDir.set(f.dir, [...(byDir.get(f.dir) ?? []), doc]);
-    }
-  }
-  const docsOf = (dir: string): Shipped[] => byDir.get(dir) ?? [];
-  /** Each document of a dir read into its value; one that does not read is a problem and is left out. */
-  const read = <T>(dir: string, parse: (d: Shipped) => T): Array<Shipped & { value: T }> =>
-    docsOf(dir).flatMap((d) => {
+  /** Every document of a kind the packs ship. */
+  const docsOf = (kind: string): Shipped[] =>
+    shippedDocuments(kind, content).map(({ file, pack, path }) => ({
+      file,
+      pack,
+      path,
+      rel: path.slice(rootOf.get(pack)!.length + 1),
+      data: (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Data,
+    }));
+  /** Each document of a kind read into its value; one that does not read is a problem and is left out. */
+  const read = <T>(kind: string, parse: (d: Shipped) => T): Array<Shipped & { value: T }> =>
+    docsOf(kind).flatMap((d) => {
       try {
         return [{ ...d, value: parse(d) }];
       } catch (err) {
@@ -107,9 +108,9 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
     });
 
   // 1. The rows parse.
-  const beats = read('beats', (d) => BeatCatalogue.prototype.parse.call(Object.create(BeatCatalogue.prototype) as BeatCatalogue, d.data, d.path));
+  const beats = read('beat', (d) => BeatCatalogue.prototype.parse.call(Object.create(BeatCatalogue.prototype) as BeatCatalogue, d.data, d.path));
   const shippedBeats = new Set(beats.map((b) => b.value.key));
-  const tropes = read('tropes', (d) => new Trope(d.data, d.path));
+  const tropes = read('trope', (d) => new Trope(d.data, d.path));
   const endings = tropes.flatMap((t) => t.value.detected().map((ending) => ({ file: t.file, pack: t.pack, ending })));
   /** `<roster pack>|<key>` → the ending's digest, for rule 4. */
   const digests = new Map(endings.map(({ pack, ending }) => [`${pack}|${ending.key}`, ending.digest()]));
@@ -123,7 +124,7 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
   }
 
   // 2. Every `assert` names a shipped beat.
-  for (const file of walkYamlFiles(content)) {
+  for (const { file } of packYaml(content)) {
     for (const m of readFileSync(file, 'utf8').matchAll(/verb:\s*assert\b[^}\n]*?\bbeat:\s*([\w-]+)/g)) {
       if (!shippedBeats.has(m[1]!)) say(file, `asserts '${m[1]}', which no pack ships as a beat`);
     }
@@ -172,15 +173,16 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
     if (first !== undefined) say(file, `has an ending with the key '${ending.key}', which is ${first}'s: a key is one ending's`);
     else claimed.set(ending.key, relative(content, file));
   }
+  const pages = docsOf('wiki');
   for (const t of tropes.filter((x) => !x.value.manners)) {
     const word = wordOf(t);
-    const page = join(content, relative(content, t.file).split('/')[0]!, 'content/wiki/main', `${word}.md`);
-    if (!existsSync(page)) {
-      say(t.file, `has no wiki page: write ${relative(content, page)}`);
+    const shippedPage = pages.find((p) => p.pack === t.pack && p.path === `/wiki/main/${word}`);
+    if (!shippedPage) {
+      say(t.file, `has no wiki page: write ${t.pack}/${new PackLayout(rootOf.get(t.pack)!).fileOf('documents', `/wiki/main/${word}`, 'wiki')}`);
       continue;
     }
-    const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(readFileSync(page, 'utf8')) ?? [];
-    const matter = (YAML.parse(front) ?? {}) as Data;
+    const { file: page, data: matter } = shippedPage;
+    const body = String(matter.body ?? '');
     if (matter.title !== t.value.name) say(page, `is titled '${String(matter.title ?? '')}', and the trope is '${t.value.name}'`);
     for (const tag of [`<trope of="${word}"`, `<trope file="${word}"`]) if (!body.includes(tag)) say(page, `does not read its trope: put ${tag}…> on it`);
     if (Number(matter.spoilerLevel ?? 0) > 0) say(page, 'is folded whole: what the story is about is open to anybody');
@@ -189,7 +191,7 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
 
   // 6. Every text tells a shipped trope.
   const words = new Set(tropes.map(wordOf));
-  for (const t of docsOf('texts')) {
+  for (const t of docsOf('text')) {
     if (t.data.title === undefined) continue; // a part's own document tells nothing: its head does.
     let text: Text;
     try {

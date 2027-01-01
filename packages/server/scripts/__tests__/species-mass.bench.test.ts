@@ -44,16 +44,10 @@ import Species from "../../src/mud/lib/species/Species";
 import BodyPlan from "../../src/mud/platform/idea/species/BodyPlan";
 import { NaturalAttack } from "../../src/mud/lib/combat/NaturalAttack";
 import { StuffApi } from "../../src/mud/api/stuff";
+import { rowFile } from "../pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SPECIES_ROOT = join(
-  here, "..", "..", "..", "content", "species",
-  "content", "stuff", "idea", "species",
-);
-const HOMO = join(
-  SPECIES_ROOT, "animalia", "chordata", "mammalia",
-  "primates", "hominidae", "homo",
-);
+const HOMO = "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo";
 const CHARGEN = join(here, "..", "..", "src", "mud", "config", "char-gen.yaml");
 
 /** Metabolism's reference mass — basal scales linearly off it. */
@@ -79,7 +73,7 @@ function playable(): Authored[] {
   };
   return (roster.species ?? []).map((entry) => {
     const leaf = entry.path.split("/").pop()!;
-    const data = readData(join(HOMO, `${leaf}.yaml`));
+    const data = readData(rowFile(`${HOMO}/${leaf}`));
     return {
       key: entry.key,
       baseMass: Number(data.adultMass ?? 0),
@@ -88,7 +82,7 @@ function playable(): Authored[] {
   });
 }
 
-const PLAN = readData(join(SPECIES_ROOT, "BodyPlan", "biped.yaml"));
+const PLAN = readData(rowFile("/stuff/idea/species/BodyPlan/biped"));
 
 /** A real biped plan carrying the SHIPPED reference numbers. */
 function bipedPlan(suffix: string): BodyPlan {

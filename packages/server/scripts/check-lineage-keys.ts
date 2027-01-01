@@ -11,7 +11,7 @@
  * under other names (controller-liquidity D11).
  *
  * **What it counts** (the TypeScript AST, the kernel mudlib and every
- * pack's `src/`, tests excluded): a `getTemplatePath()` call
+ * pack's `source/`, tests excluded): a `getTemplatePath()` call
  *
  *   - initializing or assigned to a property, variable or parameter-default
  *     whose NAME is a person-word — `holder · maker · owner · member ·

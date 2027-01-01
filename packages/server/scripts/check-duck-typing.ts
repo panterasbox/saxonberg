@@ -20,7 +20,7 @@
  *
  * ## What it counts (the TypeScript AST, syntax only)
  *
- * Over every mud module (kernel `src/mud/**` and every pack's `src/**`,
+ * Over every mud module (kernel `src/mud/**` and every pack's `source/**`,
  * `__tests__` excluded), three shapes, each on a property of a receiver:
  *
  *   1. `typeof <x>.<name> === "function"` (or `!==`, `==`, `!=`, either

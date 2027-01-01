@@ -20,7 +20,6 @@ import {
   run,
   phraseShapeOf,
   unnameableGoodsIn,
-  viewKey,
   isThingPath,
 } from "../check-reachability";
 
@@ -85,9 +84,8 @@ describe("arm A — the affordance census", () => {
     expect(f[0]!.detail).toContain("computed element");
   });
 
-  it("keys a view by its path under the pack's content/", () => {
-    expect(viewKey(join(CONTENT, "fixturepack", "content", "a", "cmd", "b.yaml"), CONTENT))
-      .toBe("a/cmd/b.yaml");
+  it("keys a view by its address", () => {
+    expect(report.views.map((v) => v.key)).toContain("fixture/cmd/fixture/orphan.yaml");
   });
 });
 
