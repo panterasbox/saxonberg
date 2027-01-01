@@ -266,6 +266,16 @@ describe('what a look at a place stands', () => {
     expect(seen.dark).toBe(false);
   });
 
+  it('⭐ a thing looked at there is read by the same light, with no look at the room before it', async () => {
+    await rows(...shopRows);
+    const shop = await stand('shop');
+    const who = walkerIn(shop);
+    const other = walkerIn(shop);
+    await withRootContext(null, 'farReads.test', () => PerceptionApi.observe(who, other));
+    expect(standing('street', 'far-street', 'cellar')).toEqual(['street']);
+    expect(lux(shop)).toBeGreaterThan(0);
+  });
+
   it('a room with a light of its own stands nothing', async () => {
     await rows({ ...shopRows[0], data: { ...shopRows[0]!.data as object, ...lit(300) } }, ...shopRows.slice(1));
     const shop = await stand('shop');

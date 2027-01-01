@@ -19,13 +19,19 @@
 
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import ControlStructure from './ControlStructure';
 import type WatercourseCatalogue from '../idea/WatercourseCatalogue';
 import { WATERCOURSE_CATALOGUE_PATH } from '../idea/WatercourseCatalogue';
 
-const HydroStationBase = PowerSourceMixin(ControlStructure);
+/**
+ * ⭐ One station, one row, as an intertie is: a feeder names it by path and may
+ * read it before anybody has stood the place it is in, and the place, when it
+ * stands, must find that one and not make a second on the same reach.
+ */
+const HydroStationBase = SingletonMixin(PowerSourceMixin(ControlStructure));
 
 export default class HydroStation extends HydroStationBase {
   // A works on the line: the turbine house stands where the water drops.

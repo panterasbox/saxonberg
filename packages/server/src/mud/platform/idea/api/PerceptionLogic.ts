@@ -546,11 +546,11 @@ export class PerceptionLogic extends ApiLogic {
   public async observe(actor: Stuff, target: Stuff): Promise<Observation> {
     await this.preloadForSenseGate(actor);
     const place = MixinApi.isContainable(actor) ? actor.getContainer() : null;
-    if (place !== null && target === place) {
-      // ⭐ Everything the sync read that follows will name stands first.
-      if (place.isPlace()) await standWhatALookReads(place);
-      return observePlace(actor, place);
-    }
+    // ⭐ Everything the sync read that follows will name stands first, and the
+    // light it is read by: a thing in a room lit from its street is as plain
+    // to somebody who woke there as to somebody who walked in.
+    if (place !== null && place.isPlace()) await standWhatALookReads(place);
+    if (place !== null && target === place) return observePlace(actor, place);
     return observeThing(actor, target);
   }
 

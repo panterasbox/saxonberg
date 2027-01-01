@@ -130,6 +130,9 @@ async function playerAt(handle: string, where: string, light = true): Promise<Se
   // handed torch or glowcap does not light a room well enough to read a
   // thing's detail at night. Underground, the drift's own safety lamp.
   void light;
+  // A player's first act on waking is to look, and it is what stands the yard
+  // the office is lit from: the card this drive reads a thing off asks nothing.
+  await s.cmd('look');
   await s.drainProse();
   return s;
 }
