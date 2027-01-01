@@ -324,8 +324,8 @@ daves-bar/
   different convention than any other doc. I think we want something like last-call.msh.yaml and there's always a packet of
   data around the script for whatever. the same would work with any document 'kind'."* The script goes in `source:`, as the
   store already keeps it, and may then say what it is for.
-- ⭐⭐ **The record says what it is, on a line inside (`document: recipe`), and only that decides** (owner, later on 2026-12-31). The ending in
-  the name is a convention, to see it at a glance. The folder is the address and an author arranges folders as they like.
+- ⭐⭐ **The folder and the name carry the record's path and kind; the file holds the data** (owner, later on 2026-12-31). The kind is never inside the body. The
+  folder is the address, and an author arranges folders as they like. In the editor a person edits the body, and the interface asks for the rest.
 - *Follows:* a wiki page is `<slug>.wiki.yaml`, with no exception for long prose.
 - ⚠ An error in a script counts lines from the script, not from the file.
 - Mechanical, and of a piece with relative paths and the pack reorganization.

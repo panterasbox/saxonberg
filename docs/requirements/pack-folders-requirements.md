@@ -18,13 +18,11 @@ trade-hospitality/
 ```
 
 1. **Three folders, one for each tree the game has.** What a file *is* can be read from the folder it is in, and nothing else decides it.
-2. ⭐⭐ **A document says what it is, on a line inside it** (`document: recipe`), the way a row says its `class:`. That line decides, and nothing else does:
-   not the folder, not the file's name. The owner: *"its my content I should be able to organize it how I want. but everything is still path addressed"*.
-   - **The folder is the address**, as it is for content and source. `documents/desserts/summer/tart.recipe.yaml` is `<root>/desserts/summer/tart`.
-     No folder name is special, and an author may keep recipes wherever they like.
-   - **The name shows it at a glance**: `<name>.<kind>.yaml`, scripts and wiki pages included. This is a convention. The owner: *"that's a naming
-     convention the record itself should be explicit about what it is so you can easily search"*. The ending is not part of the address, a file without it
-     works the same, and a check keeps our own packs to it.
+2. ⭐⭐ **A file's folder and name carry the record's path and kind; the file holds the data.** `documents/desserts/summer/tart.recipe.yaml` is a `recipe` at
+   `<root>/desserts/summer/tart`, and everything in the file is the recipe's own. Scripts and wiki pages included.
+   - **The folder is the address**, as it is for content and source. No folder name is special: an author may keep recipes wherever they like. The owner:
+     *"its my content I should be able to organize it how I want. but everything is still path addressed"*.
+   - **The kind is said once**: in the name on disk, in `kind` on the stored record (which is what a search reads), and never inside the body.
 3. **Every path is written from the pack's own ground**, and that ground is said once, in `pack.yaml`.
 4. ⭐ **What a pack still puts on somebody else's ground goes in `elsewhere/`**, with its whole path:
    `elsewhere/stuff/content/idea/species/carp.yaml`. *One pack, one root* was ruled on 2026-12-29 (pack-reorg-slate, 4); 47 of our 73 packs break it, with 1,473
@@ -35,17 +33,19 @@ trade-hospitality/
    - **It is a waiting room and not a feature.** Whatever can go where it belongs without changing an address goes there now.
    - **`test-fixtures`** (353 of the files) goes in whole and is left alone. It is not in the count, and no time is spent on it.
    - Of the other 1,120 or so, about 755 are four library packs (`generic-objects`, `species`, `base-library`, `arcane-library`) that the reorganization takes apart.
-5. A file in the wrong tree, or a document with no `document:` line, **stops its pack's install and is named**. Today it quietly becomes a row.
-6. ⛔ **Nothing guesses.** The owner: *"no guessing, you need to fail when people dont do things right."* A new document saved in the editor, or by an agent, says
-   what it is or is refused, and nothing is saved. A new text goes in the folder its author chose, never in a `texts/` folder made for it. What the installer
-   skips or fills in without a word today stops the pack and is named (the plan's D14 lists each).
+5. A file in the wrong tree, or a document whose name does not say a declared kind, **stops its pack's install and is named**. Today it quietly becomes a row.
+6. ⭐ **In the editor a person edits the body, and the interface holds the rest.** The owner: *"we should put controls into the interface to force them to fill out
+   what needs to be filled out and the only part you edit freely is the script or the data block"*. A new document asks for its folder, its name and its kind, and is
+   not made until all three are given. The kind picker offers what a person may make. After that the kind is shown beside the body and does not change. An agent's
+   `write` of a new document names its kind too. *New text* becomes this, and no longer makes a `texts/` folder of its own.
+7. ⛔ **Nothing guesses.** The owner: *"no guessing, you need to fail when people dont do things right."* What the installer skips or fills in without a word today
+   stops the pack and is named (the plan's D14 lists each).
 
 ## What does not change
 
 - ⭐⭐ **Not one path in the game.** Every row, document and class answers to exactly the address it has now. A list of every address, taken before and
   after, is the proof, and it must match to the last one.
-- No row's or document's content, but for a script, whose text moves under `source:`. The new `document:` line is the file's, and is not kept with the
-  document's own fields: the stored record already has its kind.
+- No row's or document's content, but for a script, whose text moves under `source:`.
 - No pack gains, loses or trades anything.
 
 ## The surface
@@ -73,8 +73,8 @@ script stays until every branch that was open has been carried over, and then go
 | 3 | start on an empty one | the same world |
 | 4 | walk the lounge, the bar and Market Street; order; read a wiki page; `help` a verb; run a script; an emote | as before |
 | 5 | edit a row and a document in the browser, `pack sync` | they go live, from the new places |
-| 6 | put a document with no `document:` line in a pack, and a row in `documents/` | each stops that pack's install, named |
-| 6b | put a recipe in a folder of your own (`documents/desserts/tart.yaml`), from a pack and from the editor | it is a recipe, at that address |
+| 6 | put a document whose name says no kind in a pack, and a row in `documents/` | each stops that pack's install, named |
+| 6b | put a recipe in a folder of your own (`documents/desserts/tart.yaml`), from a pack; and make a text in a folder of your own in the editor | each is its kind, at that address; the editor will not make one with no kind picked |
 | 7 | follow a merge on a running world, as the live box would | it says it needs a restart, and comes back whole |
 
 ## Not in it
