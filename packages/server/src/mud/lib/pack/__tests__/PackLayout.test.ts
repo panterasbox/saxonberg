@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import { PackLayout, type PackTree } from '../PackLayout';
+
+const KINDS = new Set(['recipe', 'reason', 'msh', 'command-view', 'topic', 'emote', 'kind', 'wiki', 'settings', 'body']);
+const pack = new PackLayout('/trade/hospitality');
+
+describe('PackLayout: a file to its address, and back', () => {
+  const cases: Array<[string, PackTree, string, string?]> = [
+    ['content/thing/back-bar.yaml', 'content', '/trade/hospitality/thing/back-bar'],
+    ['content.yaml', 'content', '/trade/hospitality'],
+    ['elsewhere/stuff/content/idea/species/carp.yaml', 'content', '/stuff/idea/species/carp'],
+    ['elsewhere/home/content.yaml', 'content', '/home'],
+    ['elsewhere/trade/content.yaml', 'content', '/trade'],
+    ['elsewhere/trade/content/glass/thing/cup.yaml', 'content', '/trade/glass/thing/cup'],
+    ['documents/recipes/martini.recipe.yaml', 'documents', '/trade/hospitality/recipes/martini', 'recipe'],
+    ['documents/desserts/summer/tart.recipe.yaml', 'documents', '/trade/hospitality/desserts/summer/tart', 'recipe'],
+    ['documents/tart.recipe.yaml', 'documents', '/trade/hospitality/tart', 'recipe'],
+    ['documents/msh/last-call.msh.yaml', 'documents', '/trade/hospitality/msh/last-call', 'msh'],
+    ['documents/cmd/crafting/mix.command-view.yaml', 'documents', '/trade/hospitality/cmd/crafting/mix', 'command-view'],
+    // A name with dots is whole, even when a part of it is some other kind's word.
+    ['documents/topics/act/act.emote.topic.yaml', 'documents', '/trade/hospitality/topics/act/act.emote', 'topic'],
+    ['elsewhere/wiki/documents/guide/scrolls.wiki.yaml', 'documents', '/wiki/guide/scrolls', 'wiki'],
+    ['elsewhere/compact/documents/legislature.body.yaml', 'documents', '/compact/legislature', 'body'],
+    ['source/idea/cmd/crafting/MixController.ts', 'source', '/trade/hospitality/idea/cmd/crafting/MixController'],
+  ];
+  it.each(cases)('%s', (file, tree, address, kind) => {
+    const place = pack.read(file, KINDS)!;
+    expect([place.tree, place.address, place.kind]).toEqual([tree, address, kind]);
+    expect(place.offGround).toBe(file.startsWith('elsewhere/'));
+    expect(pack.fileOf(tree, address, kind)).toBe(file);
+  });
+
+  it('a dotted row name is whole when no part of it is a kind', () => {
+    expect(pack.read('content/thing/no.2.yaml', KINDS)!.address).toBe('/trade/hospitality/thing/no.2');
+  });
+
+  it('what sits beside the trees is no address', () => {
+    for (const f of ['pack.yaml', 'README.md', 'quantity-tags.yaml', 'readme/terminus.md', '__tests__/a.test.ts', 'wire/a.ts']) {
+      expect(pack.read(f, KINDS), f).toBeNull();
+    }
+  });
+});
+
+describe('PackLayout: what is wrong is refused, by name', () => {
+  it.each([
+    ['src/thing/BackBar.ts', `'src/' is not one of content/, documents/, source/ or elsewhere/.`],
+    ['documents/recipes/martini.yaml', 'documents/recipes/martini.yaml does not say its kind. Name it martini.<kind>.yaml.'],
+    ['documents/thing/back-bar.widget.yaml', `documents/thing/back-bar.widget.yaml says it is a 'widget', and no pack declares that kind.`],
+    ['documents/msh/last-call.msh', 'documents/msh/last-call.msh is not a document. Name it <name>.<kind>.yaml.'],
+    ['content/recipes/martini.recipe.yaml', 'content/recipes/martini.recipe.yaml is a recipe document. Documents go in documents/.'],
+    ['content/notes.md', 'content/notes.md is not a row. Only .yaml files go in content/.'],
+    ['content/thing/cup.yml', 'content/thing/cup.yml is not a row. Only .yaml files go in content/.'],
+    ['source/thing/back-bar.yaml', 'source/thing/back-bar.yaml is not code. Rows go in content/.'],
+    [
+      'elsewhere/trade/content/hospitality/thing/x.yaml',
+      `elsewhere/trade/content/hospitality/thing/x.yaml is on this pack's own ground. It goes in content/thing/x.yaml.`,
+    ],
+    ['elsewhere/stuff/source/thing/X.ts', `elsewhere/stuff/source/ — a pack's code is on its own ground.`],
+    ['elsewhere/stuff/idea/carp.yaml', 'elsewhere/stuff/idea/carp.yaml is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.'],
+    ['elsewhere/stuff/documents', 'elsewhere/stuff/documents is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.'],
+  ])('%s', (file, says) => {
+    expect(() => pack.read(file, KINDS)).toThrow(says);
+  });
+
+  it('a root is an absolute path', () => {
+    for (const root of ['trade', '/', '/trade/', '']) expect(() => new PackLayout(root), root).toThrow('absolute path');
+  });
+
+  it('code has no file off its own ground, and a document no file without a kind', () => {
+    expect(() => pack.fileOf('source', '/stuff/thing/X')).toThrow('own ground');
+    expect(() => pack.fileOf('documents', '/trade/hospitality/x')).toThrow('says its kind');
+  });
+});
