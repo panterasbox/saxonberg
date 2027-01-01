@@ -6,7 +6,7 @@ packages/content/energy/source/idea/Utility.ts#Utility 2
 packages/content/energy/source/lib/Dispatch.ts#Dispatch 4
 packages/content/energy/source/thing/ColdStore.ts#ColdStore 2
 packages/content/exchange/source/idea/Exchange.ts#Exchange 2
-packages/content/generic-objects/source/place/DropInRoom.ts#DropInRoom 2
+packages/content/furniture/source/place/DropInRoom.ts#DropInRoom 2
 packages/content/ground/source/idea/Deposit.ts#Deposit 2
 packages/content/residence/source/idea/BuildingWarren.ts#BuildingWarren 5
 packages/content/residence/source/idea/HoldingBuilding.ts#HoldingBuilding 2

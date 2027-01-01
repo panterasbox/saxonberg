@@ -49,13 +49,13 @@ onCreate:packages/server/src/mud/platform/idea/warden/SandboxWarden.ts#SandboxWa
 onCreate:packages/server/src/mud/platform/idea/warden/WatchWarden.ts#WatchWarden 1
 onDefeated:packages/server/src/mud/lib/combat/Combatant.ts#CombatantMixin 1
 onDefeatedFoe:packages/server/src/mud/lib/combat/Combatant.ts#CombatantMixin 1
-onEntered:packages/content/generic-objects/source/place/DropInRoom.ts#DropInRoom 1
+onEntered:packages/content/furniture/source/place/DropInRoom.ts#DropInRoom 1
 onEntered:packages/content/water/source/place/BankPatch.ts#BankPatch 1
 onEntered:packages/server/src/mud/lib/expanse/FrameSited.ts#FrameSitedMixin 1
 onEntered:packages/server/src/mud/lib/place/WaterPlace.ts#WaterPlaceMixin 1
 onEntered:packages/server/src/mud/platform/thing/Booth.ts#Booth 1
 onEntered:packages/server/src/mud/world/substation/FloodedCell.ts#FloodedCell 1
-onExited:packages/content/generic-objects/source/place/DropInRoom.ts#DropInRoom 1
+onExited:packages/content/furniture/source/place/DropInRoom.ts#DropInRoom 1
 onExited:packages/content/tpa/source/thing/TpaBooth.ts#TpaBooth 1
 onExited:packages/server/src/mud/lib/place/WaterPlace.ts#WaterPlaceMixin 1
 onExited:packages/server/src/mud/platform/place/Tombstone.ts#Tombstone 1
