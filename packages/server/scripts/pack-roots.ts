@@ -791,10 +791,9 @@ export function packFiles(contentDir: string = CONTENT): PackFile[] {
     const layout = new PackLayout(m.root, m.grounds);
     for (const file of filesUnder(m.dir)) {
       const rel = relative(m.dir, file).split(sep).join("/");
-      if (PackLayout.mayBeCodesOwnData(rel, kinds) && !PackLayout.isRow(YAML.parse(readFileSync(file, "utf8")))) continue;
       let place: PackPlace | null;
       try {
-        place = layout.read(rel, kinds);
+        place = layout.read(rel, kinds, () => YAML.parse(readFileSync(file, "utf8")));
       } catch (err) {
         throw new Error(`pack '${m.id}': ${(err as Error).message}`);
       }

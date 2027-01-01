@@ -104,11 +104,13 @@ describe('PackLayout: what is wrong is refused, by name', () => {
   });
 
   it('data may lie beside code, unless its name or its text says it is something else', () => {
-    expect(PackLayout.mayBeCodesOwnData('source/idea/themes.yaml', KINDS)).toBe(true);
-    for (const f of ['source/idea/tart.recipe.yaml', 'source/idea/notes.md', 'content/idea/themes.yaml', 'source/idea/X.ts']) {
-      expect(PackLayout.mayBeCodesOwnData(f, KINDS), f).toBe(false);
-    }
-    expect([{ class: '/x' }, { extends: '/x' }, { themes: {} }, null].map((d) => PackLayout.isRow(d))).toEqual([true, true, false, false]);
+    const read = (file: string, value: unknown) => () => pack.read(file, KINDS, () => value);
+    expect(read('source/idea/themes.yaml', { themes: {} })()).toBeNull();
+    expect(read('source/idea/empty.json', null)()).toBeNull();
+    for (const row of [{ class: '/x' }, { extends: '/x' }]) expect(read('source/idea/themes.yaml', row)).toThrow('Rows go in content/');
+    expect(read('source/idea/tart.recipe.yaml', {})).toThrow('Documents go in documents/');
+    expect(read('source/idea/notes.md', {})).toThrow('is not code');
+    expect(read('content/idea/themes.yaml', { themes: {} })()!.address).toBe('/trade/hospitality/idea/themes');
   });
 
   it('a root is an absolute path', () => {

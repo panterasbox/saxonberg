@@ -96,8 +96,12 @@ export class PackLayout {
    * What the file at `rel` (pack-relative, `/`-separated) is. Null for a file
    * beside the trees (`pack.yaml`, `README.md`, `readme/`); throws for one in no tree, or in
    * the wrong one. `kinds` is every declared document kind's name.
+   *
+   * `parsed` gives the file's own value, and is asked only for YAML or JSON
+   * beside code: data a class reads beside itself (`SourceTreeApi.readYamlResource`)
+   * has no address, so null, unless it turns out to be a misplaced row.
    */
-  read(rel: string, kinds: ReadonlySet<string>): PackPlace | null {
+  read(rel: string, kinds: ReadonlySet<string>, parsed?: () => unknown): PackPlace | null {
     const parts = rel.split('/');
     const top = parts[0]!;
     if (parts.length === 1) {
@@ -107,6 +111,7 @@ export class PackLayout {
       }
       return itself;
     }
+    if (top === PackTrees.source && parsed && isData(parts[parts.length - 1]!, kinds) && !isRow(parsed())) return null;
     if (OF_TREE.has(top)) return this.place(rel, top as PackTree, this.root, parts.slice(1), kinds, false);
     if (top !== PackTrees.elsewhere) {
       if (top.startsWith('.') || BESIDE.has(top)) return null;
@@ -123,23 +128,6 @@ export class PackLayout {
       throw new Error(`${rel} is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.`);
     }
     return this.offGround(rel, this.place(rel, tree as PackTree, on, rest, kinds, true));
-  }
-
-  /**
-   * Whether `rel` may be data a class reads beside itself
-   * (`SourceTreeApi.readYamlResource`): it has no address. Not so a file whose
-   * name says it is a document, nor one that turns out to be a row ({@link isRow}).
-   */
-  static mayBeCodesOwnData(rel: string, kinds: ReadonlySet<string>): boolean {
-    if (!rel.startsWith(`${PackTrees.source}/`)) return false;
-    const name = /^(?:.*\/)?(.+)\.(?:ya?ml|json)$/.exec(rel)?.[1];
-    return name !== undefined && !kinds.has(name.slice(name.lastIndexOf('.') + 1));
-  }
-
-  /** Whether a parsed file is a row: it names a class, or the row it extends. */
-  static isRow(doc: unknown): boolean {
-    const row = doc as { class?: unknown; extends?: unknown } | null | undefined;
-    return row?.class !== undefined || row?.extends !== undefined;
   }
 
   /** The pack-relative file that holds an address: the other direction of {@link read}. */
@@ -230,4 +218,16 @@ export class PackLayout {
 /** Whether `address` is `ground` or lies under it. */
 function on(ground: string, address: string): boolean {
   return address === ground || address.startsWith(`${ground}/`);
+}
+
+/** Whether a file beside code is named as data is: YAML or JSON that does not say it is a document. */
+function isData(file: string, kinds: ReadonlySet<string>): boolean {
+  const name = /^(.+)\.(?:ya?ml|json)$/.exec(file)?.[1];
+  return name !== undefined && !kinds.has(name.slice(name.lastIndexOf('.') + 1));
+}
+
+/** Whether a parsed file is a row: it names a class, or the row it extends. */
+function isRow(doc: unknown): boolean {
+  const row = doc as { class?: unknown; extends?: unknown } | null | undefined;
+  return row?.class !== undefined || row?.extends !== undefined;
 }

@@ -1058,10 +1058,9 @@ function placedFiles(pack: ResolvedPack): PlacedFile[] {
   const out: PlacedFile[] = [];
   for (const file of filesUnder(pack.root)) {
     const relFile = relative(pack.root, file).split(sep).join('/');
-    if (PackLayout.mayBeCodesOwnData(relFile, names) && !PackLayout.isRow(YAML.parse(readFileSync(file, 'utf-8')))) continue;
     let place: PackPlace | null;
     try {
-      place = pack.layout.read(relFile, names);
+      place = pack.layout.read(relFile, names, () => YAML.parse(readFileSync(file, 'utf-8')));
     } catch (err) {
       throw new Error(`PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
     }
