@@ -176,7 +176,7 @@ Act (ground may have coffers, and they pass with it).
 | what the Minister of Finance types to be refused (step 13) | `treasury appropriate`, naming another place's coffers as the source | ruling 1 |
 | an agent's token taking money out | refused | a person is asked, never a script |
 | a job that can spend | buys stock and posts orders for the place. It never pays a person: that is `coffers pay` | the same |
-| a bank's till, and coin lying about | a fourth line in `reserve`, *elsewhere*, so that the sum is always whole | engineering; it should read nearly nothing |
+| a bank's till, and coin lying about | a fourth line in `reserve`, *elsewhere*, so that the sum is always whole | engineering. ⚠ Nothing on the first morning; a bank that runs short of coin then fills its drawer with 500 of its own, and that stands here |
 
 ## The lines nobody had written **[APPROVED — the owner, 2026-12-31: "yes the messages are fine and both are right"]**
 

@@ -1,77 +1,122 @@
 # The alpha's money — implementation plan
 
-Executes [alpha-money-requirements](../requirements/alpha-money-requirements.md) (AGREED 2026-12-31). **Kind:** feature ·
-**Leads from:** kernel (first consumer: Dave's Bar). Ground gets **coffers** — one account per piece of ground, kept at a new
-**Land Bank**, that every house on that ground pays from and into — and every rule that made money by itself is deleted: the
-perpetual, the staged float, the Arrival Note, the opening advance. A newcomer is paid 50 once per account from the Compact's
-coffers; the estate's clocks are switched off; `reserve` proves the total. **Two stages:** Stage A is kernel only
-(`packages/server/src/**`) and can be built before build-1's pack move lands; Stage B is everything under `packages/content`,
-the pack readers and the lints that walk packs, and waits for it.
+Executes [alpha-money-requirements](../requirements/alpha-money-requirements.md) (AGREED 2026-12-31, with the five rulings
+and the approved lines added that day). **Kind:** feature · **Leads from:** kernel (first consumer: Dave's Bar). Ground gets
+**coffers** — one account per piece of ground, kept at a new **Land Bank**, that every house on that ground pays from and
+into — and every rule that made money by itself is deleted: the perpetual, the staged float, the Arrival Note, the opening
+advance. **The Compact's coffers are the treasury's account**, where it is today. A newcomer is paid 50 once per account
+out of it; the estate's clocks are switched off; `reserve` proves the total in four figures.
 
-Code was read on `origin/master` at `7cc9f93113` (2027-01-01). Line numbers are that commit's.
+**Two stages.** Stage A is `packages/server/src/**` only and can be built before build-1's pack move lands. Stage B is
+everything that needs a file under `packages/content`, the pack readers or a lint script, and waits for it.
+
+Code was read on `origin/master` at `7cc9f93113`. Line numbers are that commit's.
 
 ---
 
-## ⛔ Product gaps, for the owner
+## What was asked, and who answered
 
-The requirements' surface does not settle these. **None is decided below.** Where a wave needs an answer, the wave says which
-gap blocks it; the engineering under each gap is built so that either answer is rows or one line.
+| # | asked | answer | by | if reversed |
+|---|---|---|---|---|
+| 1 | the second member's yes | `coffers` lists what waits; `coffers yes <n>` / `no <n>`; lapses after a week; the asker may `no` their own | **owner** | — |
+| 2 | the holder on ground a group holds | any member asks, another's yes does it; a group of one acts alone | **owner** | — |
+| 3 | moving coffers | `coffers move <bank>`, the holder's, same second yes | **owner** | — |
+| 4, 5 | the Compact's coffers | they **are** the treasury: one pot, the `treasury` command, the tax as today, the Minister spends it and no other ground's | **owner** | — |
+| 6 | `reserve override` | `… to <who or place>`: new money may name a place and lands in its coffers | **owner** | — |
+| 10a | a tip to somebody who is not a player | into the coffers of the ground they work on | **owner** (confirmed) | — |
+| D9 | a shift and the coffers running dry | the shift's wage is set aside before it starts | **owner** (confirmed) | — |
+| 12 | the lines | approved, word for word | **owner** | — |
+| 7 | Market Street, the travel network | each says on its own page whose coffers it uses, and those coffers' page says so too; no command | coordinator, *vetoable* | **rows**: two claim lines each |
+| 8 | does new ground have coffers | ground somebody is given has its own, empty; a part of it uses those around it | coordinator, *vetoable* | **one line** in `ParcelApi.coffersOf` |
+| 9 | the bar's people and supper | nothing of theirs: out of the coffers and straight back | coordinator, *vetoable* | ⚠ **more than a line:** W2 deletes `Patron`'s own-account and card path (`lib/npc/Patron.ts:217–280`); reversing brings back accounts for people who are not players, which D6, the three sums and Money Act 1.4's new words all rest on |
+| 10b | a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | coordinator, *vetoable* | `pay`: a line in `payeeAccount`. Coin by `give`: ⚠ a hook on coin arriving in a body (see *Not verified*) |
+| 11 | a till, loose coin | a fourth figure, *elsewhere* | coordinator, *vetoable* | one classification line per kind in `fourSums` |
+| 13 | what the Minister types (step 13) | `treasury appropriate`, naming another place's coffers as the source | coordinator, *vetoable* | one view argument and its controller line |
+| 14 | an agent's token taking money out | refused | coordinator, *vetoable* | one line in `actingParty`'s `holder` rule + `agents:` on the view |
+| 16 | the opening orders | still posted at first opening, out of the coffers | coordinator, *vetoable* | one call site |
+| 17 | tax between Dave and the grocer | none | coordinator, *vetoable* | ⚠ reversing breaks drive step 2 (the bar would not hold 1,000) |
+| — | a job that can spend | buys stock and posts orders; never pays a person | coordinator, *vetoable* | the `seat` arm of D5; reversing is the committees build's |
+| 15 | the two setting names | **still open** — see new gaps | | |
 
-1. **The second member's yes has no command.** The sheet has *"Asked. Somebody else on the committee has to say yes."* and
-   nothing for the other member: how they see what is waiting, how they say yes, whether they can say no, how long an ask
-   stands, whether the asker can withdraw it, and what each of them reads when it is settled. *(Blocks W5's verb half.)*
-2. **Who "the holder" is on ground a group holds.** A group has no head in code (committee-slate § 9: the chair is DECIDED,
-   not built). Is it any member, each needing another's yes, until a chair exists?
-3. **Moving coffers to a corporation's bank and back (drive step 12) has no command**, and no line for what the holder reads.
-4. **`coffers` means "this ground". The Compact's coffers belong to no place anybody can stand in.** How are they named —
-   and how does drive step 9's holder empty them, and step 1's put 5,000 into them?
-5. **Are the Compact's coffers the treasury's account, or coffers of the Compact's ground beside an empty treasury?** The
-   three-sum rule lists no treasury, so the plan assumes the second. Then: which seat holds them (today `/compact`'s title is
-   the platform pack's maintainers, the Prime Minister's organization), and does `treasury appropriate` keep anything to spend?
-6. **`reserve override <amount> "<why>"` is written with no `to <who>`; the shipped verb requires one.** Does new money land
-   in the Governor's own account (then `coffers put`), or may it name coffers?
-7. **Market Street is not under the lounge in the tree and has a different holder** (`/world/eternal-city`, the Prime
-   Minister's organization; the lounge is the lounge team's group). The same is true of the travel network (`/system/tpa`, its
-   own group) paying from the Compact's. How does ground come to pay from coffers that are not above it, and whose yes does
-   that take? *(W2 builds a citation that needs both ends to say so; the author's surface for it is this gap.)*
-8. **Does titled ground have its own empty coffers unless it says otherwise, or none unless it says so?** The requirements
-   say both *"New ground starts with its coffers there"* and *"ground with none of its own"*.
-9. **The bar's people buy their supper with their wages** (`lib/npc/Patron.ts`, food and drink). With no money of their own
-   they can buy nothing. Do they eat on the house, out and straight back, or go without?
-10. **A tip, a `pay` or coin handed to somebody who is not a player.** The three-sum rule leaves no place for it. Does it
-    land in the coffers of the ground that person works on?
-11. **Money that is none of the three today:** a bank branch's till float (taken from the branch's house account when a
-    withdrawal outruns the till), a corporation's share of a bank fee, coin lying on a floor or in a till. A fourth line in
-    `reserve`, or counted under coffers?
-12. **Lines nobody wrote.** The newcomer's line when the 50 arrives, and when owed money is paid later · `coffers put` and
-    its refusals · `coffers pay` to somebody with no bank account · `coffers take` with no reason, or by a non-holder · what
-    `reserve` prints for the three sums, and the loud form · the two refusals of step 13 (*"names the law"*, *"names the banks
-    that would have them"*) · what `house draw`, `house book`, `house pnl` and `house payroll` say at the bar now · what a
-    hand who already holds the job reads at `clock on` when the coffers cannot cover the shift, and when a shift is ended
-    because they emptied · what a seat reads when it tries to pay a person from coffers.
-13. **Step 13's first half has no door.** `treasury appropriate` spends only the treasury. What does the Minister of Finance
-    type to be refused?
-14. **May an agent's token take from coffers?** The coordinator's rule is *a person, never a script*. The plan refuses a
-    token at `take`, `pay` and the move, as a view may (`agents:`); say if that is wrong.
-15. **Setting names and who may change them:** the switch that turns the estate's clocks off, and the 50 in the Schedule.
-16. **The house's opening orders** (`openingOrders` on the Business row) were posted *"right after the Treasury lends the
-    advance"*. With no advance, are they still posted at the first stand-up, out of the coffers?
-17. **Sales tax on a sale inside one set of coffers** (Dave buying from the grocer). Step 2 needs the bar to hold 1,000
-    afterwards, so the plan charges none; the book then shows no tax line for it. Confirm.
+### New gaps (none decided here)
+
+- **N1. How long is the shift whose wage is set aside?** A player's shift has no length in code: `clock on` starts it and
+  `clock off` ends it (`EmploymentLogic.clockImpl`, `:3623`), and no seat or house field bounds it (`Position.ts` was
+  read; `openingHours` at the bar is all day). So *set aside before it starts* needs a span, and when that span is used up
+  with the coffers empty the shift has to stop, or the hand works unpaid. **Then the hand must read something, and the
+  approved table says they read nothing.** The plan sets aside one span, renews it while the coffers allow, and ends the
+  shift at the end of the last span paid for. Two answers owed: the span, and the line at that moment (and whether an
+  ordinary shift that simply reaches its span ends or renews).
+- **N2. A week of which clock?** *"Lapses in 6 days"* is read by real people; the game's clock runs 4.25 times faster and
+  stops while the world is down. The code makes the two equally easy (the ask stores both, as a ledger row does). The plan
+  uses **real** time because members are people who sign in by the week; a game week is about 40 real hours.
+- **N3. What the `coffers` verbs say of the treasury.** Ground that pays from it (the travel network's, the bank
+  branch's) answers bare `coffers` with the shipped shape, *This ground pays from the treasury's coffers…* But `coffers put`,
+  `take`, `pay`, `move`, `book` typed there have no line. The plan refuses them all there, pointing at `treasury`; the
+  words are owed. (And: may anybody `coffers put` into the treasury, as into any coffers?)
+- **N4. How `treasury appropriate` names a source.** The view has no such word today (`fromOwnerPath` exists in the logic
+  and nothing passes it). The plan adds `from <place>` after the target; the syntax is the owner's.
+- **N5. The waiting list's other shapes.** The approved row is a `take`. A `pay` and a `move` waiting need their row
+  (*Ben asks to pay Mara 20…*, *Ben asks to move the coffers to Goodkin…*), and so do `yes`/`no` to each.
+- **N6. When the asker has left the committee** before anybody answered, what the answerer reads at `coffers yes`. The
+  plan voids the ask.
+- **N7. The two setting names** (the clocks' switch; the 50) and who may change each. Unanswered from the first draft.
+- **N8. `reserve` when there is too much** (*10 is missing* has no twin for a surplus), and where the line is printed if
+  bare `reserve` may not read every saved record (D12).
+
+### The approved lines, checked against the code
+
+All can be produced. These need the owner to know something:
+
+| line | the conflict |
+|---|---|
+| *they empty while somebody works → nothing* | **Cannot be true as written** with no length to a shift — N1 |
+| *The Land Bank keeps money for ground and not for people. Goodkin, on Market Street, will have you.* | Today the only way to ask is `bank open at land bank`, and `bankForImpl` (`BankingLogic.ts:1754`) answers any bank you are not standing in and have no app for with the shipped **`bank-unknown`**. W9 special-cases the Land Bank's name ahead of it. *"Goodkin"* is every institution with a live branch (data); *"on Market Street"* must be derived from the branch's address, and with two banks the sentence needs a list form |
+| *Dave's Bar now banks with Goodkin. It holds 780, as before.* | True going to Goodkin. **Coming back, Goodkin's posted Terms charge a cross-corporation fee** on money moved to another institution (`transferFeeFor`, `:1688`; the review slate's *"2 to pay somebody who banks with another corporation"*; Money Act 2.4 lets a bank charge for moving money). The plan's `coffersMove` is its own door and charges nothing, so the line holds and step 12 loses nothing — but that is an exemption from a shipped rule, and the owner should know it is one |
+| *Coffers 5,953 · with players 47 · held for jobs 0 · elsewhere 0. Put in: 6,000. They agree.* | The arithmetic is right for step 3. *Put in* is the supply: minted **less** what was retired, destroyed or drained to the intertie, so after a power bill it reads below what anybody put in. And *with players* for somebody signed out can only be read from their saved record (D12) |
+| *You have 12.* | Fine. Note `coffers put` must take coin as well as a card, or a newcomer holding 50 in coin and no account reads *You have 0* |
+| *That is Dave's Bar's money, and not the Compact's. Money Act 1.3.* | Fine if W10 puts *what the Land Bank holds is not the state's* in 1.3 and not 1.2 |
+| *Waiting for a yes: … Lapses in 6 days.* | N2 |
+| *the place's money … Only whoever holds Dave's Bar can pay a person with it.* | Fine. When the seat is one of the bar's own people nobody reads it; W3 records a diagnostic on the house instead |
+
+## The new gaps, and where each stands (2026-12-31)
+
+| | stands | by |
+|---|---|---|
+| N1 how long is a shift that is set aside | ⛔ **with the owner.** Proposed: an hour at a time, and a line when the next hour cannot be covered. Blocks W7 only | — |
+| N2 a week of which clock | real time: an ask waits on a person, and a person's week is real | build-4, vetoable |
+| N3 `coffers` on ground that pays from the treasury | it reads *The treasury holds …*; anybody may `put` into it, as into any | build-4, vetoable |
+| N4 the source in `treasury appropriate` | `--from <place>`, which exists to be refused with the approved line | build-4, vetoable |
+| N5, N6, N8 words | written in the approved style and shown to the owner with W6, before it ships. None is invented in a wave | owed |
+| N7 the two settings | the Governor's, in the Schedule, changed as its other rows are | build-4, vetoable |
+| the till that refills itself | money moves from the bank's coffers to its own drawer, and back to coffers it does not go. **With the owner** | — |
+
+Stage A waits on none of these.
 
 ## Not verified
 
-- Whether the world clock advances across a restart (matters to a shift's hold, D9). The plan ends a shift at
-  `min(now, heldThrough)` so it is safe either way.
-- `TipController` (`:102–148`) and `ContractLogic.ts:1471–1487` (a gig's payee with no account) were located, not read end
-  to end; W4 owes the read.
-- What narrative beats a returned ledger line produces (`LedgerEntry.ts:~420–446` emits `give`/`exchange`).
-- `PowerLedger.ts` (six `operatingAccountOf` sites, one `drain`) was located only.
-- `Locality.ts:426` (a locality's own treasury) and `AddressApi.localityOwnTreasuryAccountId` were not opened.
-- How the `do` interpreter's later steps are rooted: `ScriptLogic.ts:620` calls `executeCommand` unforced; whether a
-  resumed coroutine step carries the played mark was inferred from `captureContinuation`, not run.
-- Build-2's plan was read on the local branch `reqs/input-and-ownership`; no build branch exists yet.
-- The Minister of Finance / Comptroller office rows: the Offices Act schedule was listed, the `office` rows not opened.
+- **Coin handed by `give` to somebody who is not a player.** No seam was found that fires when a coin stack lands in a
+  body; `ContainmentApi.move` derives custody, and `CashMixin` was not read for an arrival hook. If there is none, this
+  one case stays *elsewhere* until a hook is approved.
+- Whether a card payment from a Goodkin account to coffers at the Land Bank draws Goodkin's transfer fee inside `settle`
+  (`feeLegsImpl`, `:1509`, was located; `settleLegs` `:1915–2095` was not read line by line). If it does, every drink
+  costs the payer 2 more and the corporation's share lands *elsewhere*. **W2 reads it first.**
+- `PowerLedger.ts` (six seam calls, one `drain`): located only.
+- How a unit test or drive stages a month's absence. `backdateCopies` (`packages/wire/src/harness/world.ts:1487`) moves
+  **archive** copies, not `holder_snapshots`; `money-month.soak` advances the game clock and ages nothing. **This build
+  owes the tool** unless W10 finds one: `backdateSnapshots(byMs)`, the same `withWorldDatabase` shape.
+- Whether a `do` script's later steps carry the played mark (inferred from `captureContinuation`, `:997`).
+- The `minister-of-finance` office row and the Offices Act schedule entry it cites were listed, not opened; the treasury
+  organization row was (`platform/content/compact/executive/organization/treasury.yaml`).
+- Build-2's plan was read on its local branch `reqs/input-and-ownership`; no build branch exists yet.
+
+**Cleared since the first draft, by reading:** the world clock does not run while the server is down (`time.md:143–147`:
+it resumes from the persisted elapsed game time) · a tip is coin into a jar, or a `transfer` to whoever is on shift, who
+must have an account (`TipController.ts:60–150`) · a gig's payee with no account is refused if a player and opened one if
+not (`ContractLogic.ts:1462–1492`) · a ledger row is a beat only for a `transfer` (*give*) or a `sales` leg (*exchange*)
+between two **different** parties (`LedgerEntry.ts:~412–446`), so a returned wage is none · a locality's treasury is a
+Business through the seam (`Locality.ts:~410–430`) · `fromOwnerPath` has no caller · document kinds are **content rows**
+(`<root>/kinds/<kind>`, `lint:document-kinds`) · `lint:reason-rows` is **hard at zero** on a `new Refusal('…')` with no row.
 
 ---
 
@@ -79,52 +124,62 @@ gap blocks it; the engineering under each gap is built so that either answer is 
 
 **The ledger.** `platform/idea/api/BankingLogic.ts` (4,396 lines). `postTransaction` (`:3119`) → `postWithin` (`:3163`) is the
 only writer of a `LedgerEntry` or a balance; it runs in `postings`, a `SerialQueue` keyed by currency (`:3146`). The floor is
-**per posting, per account, net** (`:3213–3236`): a posting that takes 5 and returns 5 to one account passes at a balance
-of 0. `BankTransaction.assertConserving` (`lib/banking/Transaction.ts:~52`) refuses a leg whose `from === to`. A row records
-`actor` (`actingActorKey()` → `ExecutionContextApi.getActor()`'s identity path, else `"system"`), `actId`, `causeId`,
-`fromParty`/`toParty` (`partyOf(account)` — the account's owner). Supply moves only on `mint`/`drain`.
+**per posting, per account, net** (`:3213–3236`). `BankTransaction.assertConserving` (`lib/banking/Transaction.ts:~52`)
+refuses a leg whose `from === to`. A row records `actor` (`actingActorKey()`, `:188`), `actId`, `causeId`, and
+`fromParty`/`toParty` (`partyOf(account)`). Supply moves only on `mint`/`drain`.
 
-**An account** is `AccountBalance` (`lib/banking/AccountBalance.ts`): `owner` (a string), `bank` (an institution key),
-`isPrimary`, `balance`, `currency`. Owner keys already carry prefixes for accounts an institution holds for itself:
-`corpo:<key>` (`:815`), `till:<bankPath>` (`:860`), `contract:<id>` (`:2243`). `ensureVenueAccountImpl` (`:467`) opens one for
-a path; `isRealCustodian` (`:452`) admits the Central Bank, the default custodian and any institution with a live branch.
+**An account** is `AccountBalance`: `owner` (a string), `bank` (an institution key), `isPrimary`, `balance`, `currency`.
+Owner keys already carry prefixes for accounts an institution holds for itself: `corpo:<key>` (`:815`), `till:<bankPath>`
+(`:860`), `contract:<id>` (`:2243`). `isRealCustodian` (`:452`) admits the Central Bank, the default custodian and any
+institution with a live branch.
 
-**The one seam for a house's account** is `EmploymentApi.operatingAccountOf(business)` →
-`operatingAccountOfImpl` (`EmploymentLogic.ts:2344`): `ensureVenueAccount(business.getAccountPath(), banksAt, …)`, throws with
-no `banksAt`, then asks `ContractApi.openingAdvance` on a history-less account (`:2377`).
+**The treasury** is the account owned by `TREASURY_PATH = /compact/executive/organization/treasury` at the Central Bank
+(`:882–897`), opened on first touch. That path is an `Organization` row whose appointing authority is the office
+`minister-of-finance`. It lies under the `/compact` title, which the platform pack's maintainers hold. The sales tax
+already lands in it (`salesTaxLegs`, `:2538`). `treasury appropriate` (`TreasuryAppropriateController`) spends it and
+takes no source.
 
-**Title.** `lib/parcel/ParcelRecord.ts` already carries a premises' citations, each read by a longest-prefix-then-parent
-walk on `ParcelApi`: `reach`, `feeder`/`powerBand`/`powerSource`/`powerPayer` (`powerOf`, `api/parcel.ts:186`),
-`waterSource` (`waterOf`, `:196`), `wasteSink` (`wasteOf`, `:208`), `amenities` (`amenityOf`, `:223`); writers
-`citeReach`/`citeFeeder`/`citeWaterSource` (`:344–405`). Ownership is `ParcelOwner` — `group` · `office` · `organization` ·
-`player`. **Who is on the committee of a path** ships: `CompactApi.committeeOf` / `isCommitteeMember` /
-`committeeMembersOf` (`api/compact.ts:480–500`; `CompactLogic.ts:646–740`): a group's members (players only), or an
-organization's chart plus whoever holds its appointing authority. A group has **no head**.
+**The one seam for a house's account** is `EmploymentApi.operatingAccountOf(business)` → `operatingAccountOfImpl`
+(`EmploymentLogic.ts:2344`): throws with no `banksAt`, then asks `ContractApi.openingAdvance` (`:2377`).
 
-**Where the launch houses stand.** `/world/lounge` — holder the group `/world/lounge/groups/lounge`
-(`panterasbox-lounge/pack.yaml`); its Business `/world/lounge/idea/business` authors `banksAt: goodkin` and
-`openingAdvance: 170`. `/world/eternal-city` (Market Street: four shops, Goodkin's branch, the carrier) — holder the pack's
-maintainers, `/compact/executive/organization/prime-minister` (`eternal-city/pack.yaml`). `/system/tpa` — the group
-`/system/tpa/groups/tpa`. `/compact` and `/platform` — the platform pack's maintainers.
+**Title.** `ParcelRecord` carries a premises' citations, each read by a longest-prefix-then-parent walk on `ParcelApi`
+(`powerOf` `api/parcel.ts:186`, `waterOf` `:196`, `wasteOf` `:208`, `amenityOf` `:223`; writers `citeReach` /
+`citeFeeder` / `citeWaterSource`, `:344–405`). **Who is on the committee of a path** ships: `CompactApi.committeeOf` /
+`isCommitteeMember` / `committeeMembersOf` (`CompactLogic.ts:646–740`) — a group's members (players only), or an
+organization's chart plus whoever holds its appointing authority. A group has no head.
+
+**Where the launch houses stand.** `/world/lounge` — the group `/world/lounge/groups/lounge`; its Business authors
+`banksAt: goodkin`, `openingAdvance: 170`. `/world/eternal-city` (Market Street) — the Prime Minister's organization.
+`/system/tpa` — the group `/system/tpa/groups/tpa`.
+
+**Naming a payee.** `BankingControllerBase.resolvePayee` (`:142`): an online member by name, else an organization by path
+or keyword. `AddressApi.resolvePlace(word, giver, here)` is the one ladder for a place word (a locality's name or
+address, `here`, a path) and already serves `treasury set … --at <place>` (`:118`).
+
+**Coin.** Live coin is enumerated by its one row (`liveCoinOf`, `:2603`, over `StuffApi.findAllByTemplatePath(coinRow)`:
+the stacks, not the world) and split vault / circulating. A signed-out person's coin exists only in their saved record,
+read by `PersistableApi.snapshotCensus()` — every record — which `reserve supply` and the boot audit already do
+(`fullReconcileImpl`, `:2791`). Vault coin is backed by deposits and by the branch's `till:` account and is never added.
 
 **Who is acting — what today's code can tell.** `api/execution-context.ts`:
 
 | read | answers | tells apart |
 |---|---|---|
-| `getActor()` (`:976`) | the person or object whose authority is used; an NPC's forced command is the NPC | nothing about *how* |
+| `getActor()` (`:976`) | whose authority is used; an NPC's forced command is the NPC | nothing about *how* |
 | `getActingAuthor()` (`:857`) | the giver, **null for any forced chain** | a brain's verb, a dialogue effect, an auto-sense (`forceCommand`, `CommandGiver.ts:1005`) from an unforced command |
 | `actingSystem()` (`:985`) | `'boot'`, the scheduler's systems | engine work from anybody |
 | `getActingAgent()` (`:1088`) | the access token's mark | an agent's connection from a browser |
-| `runAsSelf(fn, { act: true })` (`:1178`) | plants `metadata.actor = self` and a fresh `actId` | a brain's turn is an act of its own; the frame does not say *brain* |
-| the played mark (`markRootPlayed`, `:1022`) | the **root** came from a player's connection | it is on the root and rides every continuation |
+| `runAsSelf(fn, { act: true })` (`:1178`) | `metadata.actor = self`, a fresh `actId` | a brain's turn is its own act; the frame does not say *brain* |
+| the played mark (`markRootPlayed`, `:1022`) | the **root** came from a player's connection | it rides every continuation |
 
-**So:** a brain's forced verb is distinguishable from a person typing (`forced`, and the actor is not an Avatar). **A
-player's own script is not:** `ScriptLogic.ts:620` runs each step through `actor.executeCommand(text)`, unforced, under a
-root the typed `do` marked as played. And the wallet carries no memory of how its active account was chosen: after
-`wallet use house` (`WalletUseController.ts:useHouse`, `:~105–140`) the house's account is simply the credential's active
-account, and `settle`, `pay` and `bank transfer` debit it like the carrier's own. That is the demo's finding, verified.
+**So:** a brain's forced verb can be told from a person typing. **A player's own script cannot:** `ScriptLogic.ts:620` runs
+each step through `executeCommand`, unforced, under a root the typed `do` marked as played. And the wallet keeps no memory
+of how its active account was chosen: after `wallet use house` (`WalletUseController.ts:~105–140`) the house's account is
+the credential's active account, and `settle`, `pay` and `bank transfer` debit it like the carrier's own.
 
-**The faucets, the readers and the clocks** are the three censuses below.
+**Two gates that shape the stages.** `lint:reason-rows` fails on any `new Refusal('<code>'` with no row in a pack, and
+holds the count of rowless `reason: '<code>'` literals at a ceiling. A document kind exists only as a pack row. **So no
+Stage A wave may introduce a refusal code or a kind.**
 
 ---
 
@@ -132,20 +187,20 @@ account, and `settle`, `pay` and `bank transfer` debit it like the carrier's own
 
 | # | what | where (master) | becomes |
 |---|---|---|---|
-| 1 | **the perpetual** and the staged float — `mint`, ISSUANCE → treasury | `BankingLogic.ts:948` (`reconcilePerpetualImpl`, leg `:968`); called at `:1153` (`appropriateImpl`), `:1401` (`reclaimImpl`), `:1468` (`reserveDashboardImpl`), `ContractLogic.ts:2485`, `:2885`; `api/banking.ts:327`; dials `AppSettings.ts:389`, `:399`; `settings/economy/reserve.yaml:23`, `:34` | **deleted**, every call and both dials (W6 code, W9 settings) |
-| 2 | **the Arrival Note** — `disburse`, treasury → coin in hand | `ContractLogic.ts:2855`/`:2872` (`issueNoteImpl`/`Within`, leg `:2907`), queue `arrivalNotes`; called at `EmbodyController.ts:774`, `TestHooks.ts:1234`; discharge `onWageLandedImpl` (`ContractLogic.ts:~2945`, called `EmploymentLogic.ts:2577`); recovery `recoverNote` (`PlayerLogic.ts:~552`); dials `treasury.arrivalPrincipal`, `treasury.noteDischargeGameDays` | **deleted**; replaced by the arrival payment from the Compact's coffers (W7) |
-| 3 | **the opening advance** — `advance`, treasury → a house | `ContractLogic.ts:2464` (leg `:2511`); asked at `EmploymentLogic.ts:2377`; module sets `hasLedgerRows`/`advanceOwed` (`:2323`, `:2334`); `Business.ts:381–400` (`openingAdvance`, `openingAsked`); row `panterasbox-lounge/…/idea/business.yaml:394`; `postOpeningOrdersImpl` hangs on it | **deleted** (W6; the row and law in W9). Opening orders: gap 16 |
+| 1 | **the perpetual** and the staged float — `mint`, ISSUANCE → treasury | `BankingLogic.ts:948` (`reconcilePerpetualImpl`, leg `:968`); called at `:1153` (`appropriateImpl`), `:1401` (`reclaimImpl`), `:1468` (`reserveDashboardImpl`), `ContractLogic.ts:2485`, `:2885`; `api/banking.ts:327`; dials `AppSettings.ts:389`, `:399`; `settings/economy/reserve.yaml:23`, `:34` | **deleted**, every call and both dials (W10) |
+| 2 | **the Arrival Note** — `disburse`, treasury → coin in hand | `ContractLogic.ts:2855`/`:2872` (`issueNoteImpl`/`Within`, leg `:2907`), queue `arrivalNotes`; called at `EmbodyController.ts:774`, `TestHooks.ts:1234`; discharge `onWageLandedImpl` (`ContractLogic.ts:~2945`, called `EmploymentLogic.ts:2577`); recovery `recoverNote` (`PlayerLogic.ts:~552`); dials `treasury.arrivalPrincipal`, `treasury.noteDischargeGameDays` | **deleted**; replaced by the arrival payment out of the treasury (W8) |
+| 3 | **the opening advance** — `advance`, treasury → a house | `ContractLogic.ts:2464` (leg `:2511`); asked at `EmploymentLogic.ts:2377`; module sets `hasLedgerRows`/`advanceOwed` (`:2323`, `:2334`); `Business.ts:381–400` (`openingAdvance`, `openingAsked`); row `panterasbox-lounge/…/idea/business.yaml:394`; `postOpeningOrdersImpl` hangs on it | **deleted** (W10). The opening orders stay: posted once at the house's first stand-up, out of its coffers, on `Business.openingAsked` (answered; vetoable) |
 | 4 | the window — `mint` to a lending bank, and its `drain` | `BankingLogic.ts:995` (`:1010`), `:1026` (`:1039`); `ContractLogic.ts:2416`, `:2427` | **stays, shut** (`reserve.windowOpen` 0 throws at `:1004`). Not touched |
 | 5 | **the Governor's override** — `mint` into a named account | `BankingLogic.ts:1058` (`:1072`); `ReserveOverrideController.ts:53` | **stays: the one door.** Seat checked in the logic (`assertGovernorSeat`, `:168`) |
 | 6 | the Governor's retirement — `drain` | `BankingLogic.ts:1091` (`:1113`) | stays |
 | 7 | test mints | `BankingLogic.ts:2578` (`issueCashImpl`, `:2590`), `:3569` (`mint`, `:3579`) — `@TestOnly` | stay; the only way a unit test funds anything after W6 |
 | 8 | drains on their own | `:3594` (`recordShrinkage`, destroyed coin), `:2945` (boot audit write-off), `:3617` (`drain`, the energy pack's intertie, `PowerLedger.ts:1593`) | stay; each makes the total **smaller** and is a line |
 | 9 | a wage short of funds draws a working-capital loan | `EmploymentLogic.ts:2538–2560` (`ContractApi.issueLoan` rung 2) | unreachable for a house on coffers (no bank of its own); kept for a company |
-| 10 | a worker who is not a player is opened an account at the payer's bank | `EmploymentLogic.ts:2650` (`ensurePayableWorker`) | that arm **deleted**: nobody but a player or a house has an account (D6) |
-| 11 | an NPC born holding a card is opened an account | `lib/npc/Patron.ts:273` (`takeUpCards`) | gap 9 |
+| 10 | a worker who is not a player is opened an account at the payer's bank | `EmploymentLogic.ts:2650` (`ensurePayableWorker`) | that arm **deleted** (W2): nobody but a player or a house has an account (D6) |
+| 11 | an NPC born holding a card is opened an account | `lib/npc/Patron.ts:273` (`takeUpCards`) | **deleted** with its card-making: their supper is a returned line out of their house's coffers (D6; answered, vetoable) |
 | 12 | a gig's payee or a board's holder with no account is opened one | `ContractLogic.ts:399`, `:1487` | through the payee rule (D6) |
-| 13 | a branch's till is floated from its own account | `BankingLogic.ts:837` (`floatTillImpl`) | stays; passes the gate as the engine's (D5); how `reserve` counts it is gap 11 |
-| 14 | an appropriation | `BankingLogic.ts:1128` | stays. Its `reconcilePerpetual` call goes; a Land Bank source is refused by the gate |
+| 13 | a branch's till is floated from its own account | `BankingLogic.ts:837` (`floatTillImpl`) | stays; passes the gate as the engine's (D5). ⚠ It is the one thing that will make *elsewhere* large (D12) |
+| 14 | an appropriation | `BankingLogic.ts:1128` | stays, and is how the treasury is spent. Its `reconcilePerpetual` call goes (W10); its right is `minister` (D5); a source that is another ground's coffers is refused in the approved words |
 | 15 | **the freeze** | `BankingLogic.ts:2335` (`frozenReasonOf`), asked at `:1866`, `:2046`, `:2386`, `:4018`, `:4114` | reads `estateStateOf`, which answers `active` while the clocks are off (D10) |
 | 16 | **the escheat** | `PlayerLogic.ts:~487` (`touchEstate` → `escheat`, `:~540`); touched from `BankingLogic.ts:2098` (`touchEstateOfAccount`) and `EmploymentLogic.ts:~1632` | never reached while the clocks are off: `touchEstate` returns on `state !== 'escheated'` |
 | 17 | a house closes when every keeper is 30 days gone | `EmploymentLogic.ts:1600` (`closedSignImpl`, clock at `:1620`) | **untouched** — this is the counting the requirements say not to disturb. It reads `absentForDays`, never `estateStateOf` |
@@ -154,14 +209,14 @@ account, and `settle`, `pay` and `bank transfer` debit it like the carrier's own
 | 20 | payroll arrears — work done and owed | `Business.addPayrollArrear`, `EmploymentLogic.ts:2436`, `:2615` | cannot arise for a house on coffers (D9); kept for a company |
 
 `lint:no-authored-faucet` (`scripts/check-no-authored-faucet.ts`) allowlists `reconcilePerpetualImpl` and `windowAdvanceImpl`
-today. W9 removes the first and adds the four retired keys and `openingAdvance:` to what it counts.
+today. W10 removes the first and adds the four retired keys and `openingAdvance:` to what it counts.
 
 ## Census 2 — every reader of a house's account, and how it finds coffers
 
 **One rule (D2):** `operatingAccountOf(business)` answers the business's own account when its row authors `banksAt` (a
 company, as shipped), and otherwise **the coffers of the ground its path lies on** — `ParcelApi.coffersOf(business
 path)`: the covering parcel, then each `parentParcel`, first row that states coffers; a row that cites another ground's is
-followed once (D3). Nothing above that has any → `Refusal('no-coffers')`, and a house there hires nobody and sells on
+followed once (D3). A ground nobody was given (untitled) has none: the seam throws, and a house there hires nobody and sells
 nothing (fails closed, as a premises with no water source does). Every reader below already goes through the seam, so each
 changes by **not changing**.
 
@@ -172,7 +227,7 @@ changes by **not changing**.
 | the house card dealt to a hand | `:1390`, `:1418` | the card links the coffers; the gate is what bounds it (D5) |
 | the roster's stand-up warm | `:3112` | |
 | tips' house split; the tab settle | `:5228`, `:5257` | |
-| a sale at any priced counter | `lib/commerce/PricedOffer.ts:354`, `:406` | payee = coffers; tax leg → the Compact's coffers (D8) |
+| a sale at any priced counter | `lib/commerce/PricedOffer.ts:354`, `:406` | payee = coffers; the tax leg → the treasury, as today (D8) |
 | the shop buying from a seller | `lib/retail/Stock.ts:1136` (`payTerms`) | a seat's duty: stock |
 | consignment: commission and payout | `lib/retail/ConsignmentShelf.ts:691`, `:642` | |
 | the keeper's restock orders | `lib/behavior/restocks.ts:492`, `:633`; pack `trade-shopkeeping/src/behavior/stocks.ts:159` | escrow held from coffers: *held for a posted job* |
@@ -180,17 +235,17 @@ changes by **not changing**.
 | a board's fee payee | `ContractLogic.ts:393` | |
 | a contract party that is a business | `ContractLogic.ts:2016` | |
 | loans between houses | `ContractLogic.ts:2315–2316` | lending is shut; a house on coffers has no bank to lend |
-| `house draw` | `HouseDrawController.ts:48` | a company's. At a house on coffers: gap 12 |
-| `house book` · `pnl` · `payroll` | `HouseBookController.ts:72`, `HousePnlController.ts:20`, `HousePayrollController.ts:52` — these read `primaryAccountIdOf(house.getAccountPath())`, **not** the seam | answer *no account* for a house on coffers today; wording gap 12 |
+| `house draw` | `HouseDrawController.ts:48` | a company's. At a house on coffers: the approved pointer to `coffers` (W9) |
+| `house book` · `pnl` · `payroll` | `HouseBookController.ts:72`, `HousePnlController.ts:20`, `HousePayrollController.ts:52` — these read `primaryAccountIdOf(house.getAccountPath())`, **not** the seam | W9 routes all four through one read that answers the same pointer |
 | `wallet use house` | `WalletUseController.ts:117` | links the coffers; bounded by the gate |
 | an appropriation's payee | `BankingLogic.ts:1165` | |
-| a bank branch's own account | `BankingLogic.ts:783` (`resolveBranchAccountImpl`, by `getAccountPath()`) | W3 routes it through the seam |
-| a locality's treasury | `platform/idea/Locality.ts:426` | not opened |
-| what a ruined good costs its house | `ConditionLogic.ts:651` (`primaryAccountIdOf`) | W3 routes it through the seam |
+| a bank branch's own account | `BankingLogic.ts:783` (`resolveBranchAccountImpl`, by `getAccountPath()`) | W1 routes it through the seam |
+| a locality's treasury | `platform/idea/Locality.ts:426` (`resolveTreasury`) | read: a `treasury` Business through the seam, so a locality's treasury on coffers needs no code |
+| what a ruined good costs its house | `ConditionLogic.ts:651` (`primaryAccountIdOf`) | W1 routes it through the seam |
 | an estate's house | `PlayerLogic.ts:584` | clocks off; a house on coffers has nothing of its keeper's to pass |
 | **packs:** the power utility | `energy/src/idea/PowerLedger.ts:1266`, `:1292`, `:1409`, `:1490`, `:1561`, `:1878` | Stage B: read, drive-touched |
 | the travel network | `tpa/src/lib/FastTravel.ts:1383`, `:1404`, `:1494` | Stage B |
-| the Exchange | `exchange/src/idea/Exchange.ts:92`, `:134`; `:108` (`ensureCorpoTreasury`) | Stage B; gap 11 |
+| the Exchange | `exchange/src/idea/Exchange.ts:92`, `:134`; `:108` (`ensureCorpoTreasury`) | Stage B; the corporation's share of a fee is *elsewhere* (D12) |
 | the land book | `residence/src/idea/PlatBook.ts:343` | no lots in the alpha's places |
 | the assay office | `trade-mining/src/lib/Assaying.ts:270` | none in the alpha's places |
 | the test market | `test-fixtures/src/city/market/thing/MarketStalls.ts:255`, `:309` | keeps `banksAt`; funded by test mints |
@@ -201,11 +256,13 @@ carrier's carter is paid from the same. Inside one set of coffers every one of t
 
 ## Census 3 — every path that takes money out of coffers
 
-All pass `clearCoffers` (D5) because it is the only way to obtain what `postWithin` now requires.
+All pass `clearCoffers` (D5) because it is the only way to obtain what `postWithin` now requires. *Coffers* here includes
+the treasury's account. Money arriving (a sale, a `put`, `reserve override … to <place>`) needs no right.
 
 | path | door | right it declares |
 |---|---|---|
-| `coffers take` · `coffers pay` · moving coffers between banks | `coffersTake`/`coffersPay`/`coffersMove` (new) | `holder` |
+| `coffers take` · `coffers pay` · `coffers move`, at once or at `coffers yes` | `coffersTake`/`coffersPay`/`coffersMove`/`coffersAnswer` (new) | `holder` |
+| `treasury appropriate` | `appropriateImpl` | `minister`: the source is the treasury and nothing else |
 | a player's wage at shift end (from the shift's hold) | `escrowMoveImpl` `escrow-release` | `engine: shift-end` |
 | holding a shift's wage; extending it | `escrowHoldWithin` | `engine: shift-hold` |
 | a wage or payment to somebody who is not a player | `payWageImpl`, `payTermsImpl`, `settleLegs` | returned: takes nothing out (net 0), recorded as `engine: returned` |
@@ -215,10 +272,10 @@ All pass `clearCoffers` (D5) because it is the only way to obtain what `postWith
 | sales tax on a sale the coffers received | `salesTaxLegs` | `engine: sales-tax` |
 | a bank fee's legs; a till float | `feeLegsImpl`, `floatTillImpl` | `engine: bank` |
 | a power bill; the intertie's drain | `payTermsImpl` (`utility`), `drain` | `engine: utility` |
-| the newcomer's 50; money owed and paid later | `disburseImpl` | `engine: arrival` |
+| the newcomer's 50; money owed and paid later (out of the treasury) | `disburseImpl` | `engine: arrival` |
 | damages a house pays | `indemnifyImpl` | `engine: damages` |
 | a parcel retired with coffers in it | `coffersMove` | `engine: title` |
-| **everything else** — `bank transfer`, `bank withdraw`, `pay <person>`, `tip`, `house draw`, an appropriation, a loan, an escheat | `transfer`, `withdraw`, `settleLegs`, `payDrawImpl`, `appropriateImpl`, `advanceImpl`, `escheatImpl` | **none → refused** |
+| **everything else** — `bank transfer`, `bank withdraw`, `pay <person>`, `tip`, `house draw`, a loan, an escheat | `transfer`, `withdraw`, `settleLegs`, `payDrawImpl`, `advanceImpl`, `escheatImpl` | **none → refused** |
 
 ---
 
@@ -226,273 +283,311 @@ All pass `clearCoffers` (D5) because it is the only way to obtain what `postWith
 
 | # | thing | ledger |
 |---|---|---|
-| 1 | `ParcelRecord.coffers` + `ParcelApi.coffersOf` / `citeCoffers` | **reuses** the premises-citation family on the parcel (`feeder`, `waterSource`, `wasteSink`, `amenities`; P37). A fifth member of a real family, each a different fact |
+| 1 | `ParcelRecord.coffers`, `coffersServe` + `ParcelApi.coffersOf` / `citeCoffers` | **reuses** the premises-citation family (`feeder`, `waterSource`, `wasteSink`, `amenities`; P37) |
 | 2 | `Account.coffersOwnerFor` / `isCoffersOwner` / `LAND_BANK_INSTITUTION` | **reuses** `lib/banking/Account.ts` and the owner-prefix convention (`corpo:`, `till:`, `contract:`) |
-| 3 | `CoffersRight` (`lib/banking/CoffersRight.ts`) — the vocabulary of rights, and `clearCoffers` in `BankingLogic` | **genuinely new.** Searched: `assertGovernorSeat`, `requireBooksReader`, `frozenReasonOf`, `cardDeclines`, `AccessApi.can`, `payrollImpl`'s `not-keeper`. Each asks one door's question; none is at the chokepoint, and none records by what right |
-| 4 | `BankingApi.coffers*` statics (six) and `threeSums` | on the existing Api; no `CoffersApi` (one concept in an Api is a method in the wrong place) |
-| 5 | `coffers-ask` document kind — a take or a payment waiting for a second yes | **genuinely new, and the owner's question (P1):** `Vote` (votes.md, *one substrate for every vote*) can hold it with one new electorate value; a hire's `awaiting` and a bill's `second` are the other two shapes. Turned down provisionally because a ballot is per account and secret-capable and this is one named member's recorded yes — but gap 1 decides the surface, and the surface decides this |
+| 3 | `CoffersRight` (`lib/banking/CoffersRight.ts`) and `clearCoffers` in `BankingLogic` | **genuinely new.** Searched: `assertGovernorSeat`, `requireBooksReader`, `frozenReasonOf`, `cardDeclines`, `AccessApi.can`, `payrollImpl`'s `not-keeper`. Each asks one door's question; none is at the chokepoint, none records by what right |
+| 4 | `BankingApi` statics: `coffersOf`, `coffersBook`, `coffersPut`, `coffersTake`, `coffersPay`, `coffersMove`, `coffersAnswer`, `fourSums`, `receivingAccountOf` | on the existing Api; no `CoffersApi` |
+| 5 | `coffers-ask` document kind | **genuinely new, and the owner's question before `/build` (P1):** `Vote` (*one substrate for every vote*) could hold it with a third electorate value. Turned down because a vote counts ballots by account and may be secret, and this is one named member's recorded yes that the gate reads back. A hire's `awaiting` and a bill's `second` were the other shapes read |
 | 6 | `LedgerLeg.returnedFrom`, `LedgerEntry.right` | two fields on existing classes |
 | 7 | `User.arrival` | one field on the existing account document |
-| 8 | `Employment.heldThrough`; a shift's hold | one field; the hold **reuses** the escrow family (`escrowHold`/`release`/`revert`/`close`) with id `shift:<house>:<worker>` |
-| 9 | five controllers and the `coffers` view | the command sheet's |
-| 10 | rows: the Land Bank organization, the Comptroller's office, two settings, the reasons, five Acts' lines | content |
+| 8 | the shift's set-aside | **reuses** the escrow family (`escrowHold` / `release` / `revert` / `close`) with id `shift:<house>:<worker>`; `Employment.heldThrough`, one field |
+| 9 | seven controllers and the `coffers` view | the command sheet's |
+| 10 | rows: the Land Bank organization, the Comptroller's office, the treasury's title, two settings, the kind, the reasons, five Acts' lines | content |
 
-No new mixin, no new class on a Stuff, no hook, no registry, no event, no collection.
+No new mixin, class on a Stuff, hook, registry, event or collection. **Removed since the first draft:** the setting that
+named *the Compact's ground*, the second pot, and the dependency on build-2's `ParcelApi.sameHolder`.
 
 ---
 
 ## ⭐⭐⭐ The surface, by kind
 
-**Api statics** (all on `BankingApi`, forwarding to `BankingLogic`; none takes a world object first):
+**Api statics** (all `BankingApi` → `BankingLogic`; none takes a world object first):
 
 | static | gate | P34 whose state · P35 kept current by · P36 cost |
 |---|---|---|
-| `coffersOf(path): Promise<CoffersView \| null>` — extent, account, bank, what it holds, whether the asker is a member | Public (the answer to a non-member is *whose*, never *how much*; the amount is released only inside `requireBooksReader`) | the parcel's citation and the account's balance · the citation write and every posting · one trie walk + one cached balance |
-| `coffersBook(extent, opts)` — the lines | `FromModule` the two read controllers; members only (`isCommitteeMember`, re-asked here) | the ledger's rows for that owner · append-only · the indexed `entriesFor` per account |
+| `coffersOf(path): Promise<CoffersView \| null>` — whose, where banked, what waits, and (to a member) what it holds | Public; the amount and the asks are released only inside `requireBooksReader` | the parcel's citation, the account, the asks · the citation write, every posting, each ask's turn · one trie walk, one cached balance, one folder of open asks |
+| `coffersBook(extent, opts)` | `FromModule` the two read controllers; members re-asked here | the owner's ledger rows · append-only · the indexed `entriesFor` per account |
 | `coffersPut(extent, amount, why)` | `FromModule(CoffersPutController)` | — |
-| `coffersTake(extent, amount, why)` · `coffersPay(extent, payeeKey, amount, why)` | `FromModule` its controller; `assertNotFromEval`; the holder re-checked in the logic | — |
-| `coffersMove(extent, bank)` | as `take` (gap 3 names its controller) | — |
-| `threeSums(currency)` | `FromModule(ReserveSupplyController, ReserveDashboardController)`; the Governor's seat as `reserve` | every account's balance · every posting · the walk `accountTotals` already makes (`:2761`), once more, at a Governor's typed `reserve` |
+| `coffersTake` · `coffersPay` · `coffersMove` | `FromModule` its controller; `assertNotFromEval` | — |
+| `coffersAnswer(extent, n, yes)` | `FromModule(CoffersYesController, CoffersNoController)`; `assertNotFromEval` | — |
+| `receivingAccountOf(key \| place)` — where money sent to a person, a house or a place lands | `FromModule` the reserve and treasury controllers | the seam's and the parcel's · as `coffersOf` · one walk |
+| `fourSums(currency)` | `FromModule(ReserveSupplyController, ReserveDashboardController)`; the Governor's seat | every account and every coin · every posting, every coin's setter · D12 |
 
-`ParcelApi.coffersOf(path)` (sync, the `wasteOf` shape) and `ParcelApi.citeCoffers(extent, value)` (gated `ParcelApiCallers`,
-as `citeFeeder`).
+`ParcelApi.coffersOf(path)` (sync, the `wasteOf` shape) and `ParcelApi.citeCoffers(extent, value, serve?)` (gated
+`ParcelApiCallers`, as `citeFeeder`).
 
-**Mixin methods.** None new. `Business` loses `getOpeningAdvance`/`setOpeningAdvance`; `getBanksAt()` may now answer `''`
-without that being an error.
+**Mixin methods.** None new. `Business` loses `getOpeningAdvance` / `setOpeningAdvance`; `getBanksAt()` may answer `''`.
+`PatronMixin` loses `ownAccount`, `spendsTheirOwn`, `takeUpCards`.
 
-**Value types.** `CoffersRight` — *by what right money leaves coffers*: `{ by: 'holder'; ask: string | null }` ·
+**Value types.** `CoffersRight`: `{ by: 'holder'; ask: string | null }` · `{ by: 'minister' }` ·
 `{ by: 'seat'; duty: 'stock' }` · `{ by: 'engine'; cause: … }`. Built only inside `BankingLogic`'s doors.
 
 **Documents.** `coffers-ask` at `<extent>/coffers/asks/<n>`, `filed: kept`, readers the committee **in the write that
-creates it** (P33): `n`, `what` (`take`|`pay`), `amountMinor`, `why`, `payee`, `asker`, `askedAt`, `state`, `answeredBy`.
-A document and not an Idea: it is a record with no behavior, addressed by path, and its turn is the store's
-(`DocumentApi.keptTurns`).
+creates it** (P33): `n`, `what` (`take` | `pay` | `move`), `amountMinor`, `why`, `payee`, `bank`, `asker`, `askedAt`
+(real ms) and `askedAtS` (game s), `state` (`waiting` | `done` | `refused` | `withdrawn` | `lapsed` | `void`), `answeredBy`.
+A document and not an Idea: a record with no behavior, addressed by path, its turn the store's (`DocumentApi.keptTurns`).
 
 **Fields.**
 
 | field | host | empty on | P38 — who writes, who holds what it names, where asked |
 |---|---|---|---|
-| `coffers: '' \| 'own' \| <extent>` | `ParcelRecord` | most rows (inherit) — authored data, not a capability | a claim in a shipped pack, or the holder through `citeCoffers`. A path names **another holder's money**: honored only when the cited row names the citer back (`coffersServe`) or `ParcelApi.sameHolder` (build-2's D14) is true — asked in `coffersOf`, at every read, never trusted from the write |
-| `coffersServe: string[]` | `ParcelRecord` | nearly all | lies on the cited ground's own row, so only its holder's pen writes it |
-| `right: string` | `LedgerEntry` | every row that debits no coffers | written by `postWithin` from the clearance, never a caller's string |
-| `returnedFrom?: string` | `LedgerLeg` (→ the row's `toParty`) | every leg but a returned one | built by the three doors of D7 |
-| `arrival: { paidAt, owedMinor }` | `User` (`lib/identity/User.ts`) | — | the arrival door only; keyed by account |
-| `heldThrough: number \| null` | `Employment` | every record off shift | `beginShift`/the roster tick |
+| `coffers: '' \| 'own' \| <extent>` | `ParcelRecord` | most rows — authored data | a claim in a pack, or the holder by `citeCoffers`. A path names **another holder's money**: honored only when the cited row lists the citer in `coffersServe` — asked in `coffersOf` at every read, never trusted from the write |
+| `coffersServe: string[]` | `ParcelRecord` | nearly all | on the cited ground's own row, so only its holder's pen writes it |
+| `right: string` | `LedgerEntry` | rows debiting no coffers | `postWithin`, from the clearance; never a caller's string |
+| `returnedFrom?: string` | `LedgerLeg` (→ the row's `toParty`) | all but returned legs | the three doors of D7 |
+| `arrival: { paidAt, owedMinor }` | `User` | — | the arrival door; keyed by account |
+| `heldThrough: number \| null` | `Employment` | every record off shift | `beginShift`, the roster tick |
 
-**Retired.** `BankingApi.reconcilePerpetual`, `BankingLogic.reconcilePerpetual`, `reconcilePerpetualImpl`,
-`PerpetualReconcile`; `ReserveDashboard.perpetualOutstanding`/`moneyPerActiveMember`; `ContractApi.issueNote`,
-`ContractApi.openingAdvance`, their impls, `arrivalNotes`, `IssueNoteResult`, `dischargeNote`, `onWageLandedImpl` and
-`ContractApi.onWageLanded`, `recoverNote`, the `note` and `opening` rungs and `dischargeOnFirstWage` /
-`dischargeAfterGameDays` on `CreditTerms`; `hasLedgerRows`, `advanceOwed`; `Business.openingAdvance`;
-`ensurePayableWorker`'s NPC arm; `AppSettingKeys.reserveMoneyPerActiveMember`, `reserveStagedFloat`,
-`treasuryArrivalPrincipal`, `treasuryNoteDischargeGameDays`; the treasury book's *opening advances outstanding* line; the
-Arrival Note's chronicle line and deed credit in `EmbodyController`. No shim for any (P22): every money collection is
+**Retired.** `BankingApi.reconcilePerpetual`, its logic and impl, `PerpetualReconcile`;
+`ReserveDashboard.perpetualOutstanding` / `moneyPerActiveMember`; `ContractApi.issueNote`, `ContractApi.openingAdvance`,
+their impls, `arrivalNotes`, `IssueNoteResult`, `dischargeNote`, `onWageLanded`, `recoverNote`, the `note` and `opening`
+rungs, `dischargeOnFirstWage` / `dischargeAfterGameDays`; `hasLedgerRows`, `advanceOwed`; `Business.openingAdvance`;
+`ensurePayableWorker`'s NPC arm; `Patron`'s three members above; `appropriate`'s `fromOwnerPath` as a free source (it
+becomes the argument that is refused); four `AppSettingKeys`; the treasury book's *opening advances outstanding* line; the
+Arrival Note's chronicle line, deed credit and told line in `EmbodyController`. No shim (P22): every money collection is
 `reset: wipe`, and the world is reset at deploy.
 
-**The command layer** (the sheet's six rows; views are Stage B):
+**The command layer** (views are Stage B):
 
-| typed | view | controller (`platform/idea/cmd/banking/coffers/`) | decides nothing; asks |
-|---|---|---|---|
-| `coffers` | `cmd/banking/coffers.yaml` | `CoffersShowController` | `BankingApi.coffersOf(here)` |
-| `coffers book` | sub | `CoffersBookController` | `coffersBook` |
-| `coffers put <amount> "<why>"` | sub; `why` greedy | `CoffersPutController` | `coffersPut` |
-| `coffers take <amount> "<why>"` | sub | `CoffersTakeController` | `coffersTake` → done · asked · refused |
-| `coffers pay <person> <amount> "<why>"` | sub | `CoffersPayController` | `coffersPay` |
-| `reserve override …` | ships | ships | unchanged (gap 6) |
+| typed | controller (`platform/idea/cmd/banking/coffers/`) | asks |
+|---|---|---|
+| `coffers` | `CoffersShowController` | `coffersOf(here)` — what it holds, today's lines, the returned sum, what waits |
+| `coffers book` | `CoffersBookController` | `coffersBook` |
+| `coffers put <amount> "<why>"` | `CoffersPutController` | `coffersPut` (card, else coin) |
+| `coffers take <amount> "<why>"` | `CoffersTakeController` | `coffersTake` → done · asked · refused |
+| `coffers pay <person> <amount> "<why>"` | `CoffersPayController` | `coffersPay` |
+| `coffers yes <n>` · `coffers no <n>` | `CoffersYesController`, `CoffersNoController` | `coffersAnswer` |
+| `coffers move <bank>` | `CoffersMoveController` | `coffersMove` |
+| `reserve override <amount> to <who or place> "<why>"` | `ReserveOverrideController` (ships) | `resolvePayee` widened (D13), then `receivingAccountOf` |
+| `treasury appropriate <amount> to <target> [from <place>]` | `TreasuryAppropriateController` (ships) | N4 |
+| `house draw` · `book` · `pnl` · `payroll` at a house on coffers | the four shipped controllers | one read on the seam that answers the pointer (D15) |
 
-Afforded where `bank` and `wallet` are (the person), category `banking`. `take`, `pay`: `agents: refused` (gap 14).
+Afforded where `bank` and `wallet` are, category `banking`. `take`, `pay`, `move`, `yes`, `no`: `agents: refused`.
 
-**Names.** *coffers*, *Land Bank*, *Comptroller* are the requirements'. `right` is new on the ledger: no collision
-(`grants`, `UseGrant` and `TokenScope` are the near words). `ask` is used by `poll ask`; the document kind is `coffers-ask`,
-never a subcommand word.
+**Names.** *coffers*, *Land Bank*, *Comptroller* are the requirements'. `right` on the ledger: no collision. The kind is
+`coffers-ask`; `yes`, `no`, `move`, `put`, `take`, `pay`, `book` as subcommand words — ⚠ `lint:subcommand-words` holds a
+count of distinct words (49 at the court build); W5 and W6 check which of these are new and a rise is the owner's.
 
 ### P10–P13, item by item
 
-| item | P10 metadata is a Document | P11 no caller branches on the destination | P12 no synonym | P13 fits its host's sentence |
+| item | P10 | P11 | P12 | P13 |
 |---|---|---|---|---|
-| `ParcelRecord.coffers` | yes — `parcels` | `coffersOf` decides; callers ask the seam | `powerPayer` names *who pays power*, a person; this names *which account pays everything* | *what a premises has or cites* |
-| `coffersServe` | yes | — | none | the same |
-| `Account` statics | n/a (vocabulary) | — | none | *the home of account ids and sentinels* |
-| `CoffersRight` / `clearCoffers` | the right is stored on the ledger row | this is the point: callers never ask *is this coffers* | `frozenReasonOf` asks *may this owner pay at all*; this asks *by what right* | the ledger's chokepoint |
-| `coffersPut/Take/Pay/Move` | — | one door each; the returned case is the chokepoint's (D7) | `transfer` moves between two accounts the actor holds; these are the only doors whose source is ground's | accounts are `BankingApi`'s |
-| `threeSums` | — | — | `reconcile` proves coin + accounts = supply; this splits the accounts by whose | the same |
-| `coffers-ask` | yes | — | see P1 above | a record under the ground it asks of |
-| `LedgerEntry.right`, `returnedFrom` | yes — `bank_ledger` | — | `memo` is free words; `actor` is who | *one leg of a posting* |
-| `User.arrival` | yes — `users` | — | replaces the note's contract row | *an account*: once for an account is an account's fact |
-| `Employment.heldThrough` | yes — the worker's snapshot | — | `onShiftSince` is the start | *one seat held by one person* |
+| `ParcelRecord.coffers`, `coffersServe` | `parcels` | `coffersOf` decides; callers ask the seam | `powerPayer` is *who pays power*, a person; this is *which account pays everything* | *what a premises has or cites* |
+| `Account` statics | vocabulary | — | none | *the home of account ids and sentinels* |
+| `CoffersRight` / `clearCoffers` | the right is on the ledger row | the point of it: no caller asks *is this coffers* | `frozenReasonOf` asks *may this owner pay at all*; this asks *by what right* | the ledger's chokepoint |
+| `coffersPut/Take/Pay/Move/Answer` | — | one door each; the returned case is the chokepoint's | `transfer` moves between accounts the actor holds; these are the doors whose source is ground's | accounts are `BankingApi`'s |
+| `receivingAccountOf` | — | it **is** the one place that asks what the destination is | replaces `primaryAccountIdOf(x) ?? ensureVenueAccount(x)` at five sites | the same |
+| `fourSums` | — | — | `reconcile` proves coin + accounts = supply; this says whose | the same |
+| `coffers-ask` | a document | — | P1 above | a record under the ground it asks of |
+| `LedgerEntry.right`, `returnedFrom` | `bank_ledger` | — | `memo` is free words; `actor` is who | *one leg of a posting* |
+| `User.arrival` | `users` | — | replaces the note's contract row | *an account* |
+| `Employment.heldThrough` | the worker's record | — | `onShiftSince` is the start | *one seat held by one person* |
 
-**P17 events.** None new. The members of a committee are told of an ask by the inbox's existing notice to named people
-(gap 1 says whether).
+**P17.** No new event. A member is told of an ask, an answer or a lapse by the inbox's notice to named people.
 
 ---
 
 ## A shared mechanism changed — its consumers
 
-- **`operatingAccountOf`** — Census 2. The drive touches: a sale (3), a wage (5), a restock (2), a tax leg (3), a travel
-  fare and a bank fee (Stage B smoke), the power bill (2, overnight).
-- **`postWithin`'s signature** gains the clearance: every door in `BankingLogic` (`grep -cE "postTransaction\(|postWithin\(|payOutCoin\("` —
-  36 sites) is edited in W3. The conservation property test (`lib/banking/__tests__/conservation.property.test.ts`) runs
-  over all of them and is extended with coffers accounts and returned legs.
-- **`estateStateOf`** — read by `frozenReasonOf`, `touchEstate`, and the heir check (`PlayerLogic.ts:~556`). Not read by
-  the house's closed sign or the member count.
-- **A value moves off rows (P20):** `banksAt` leaves the launch rows. Row-level readers of it: `lint:shopfronts` /
-  `lint:counters` (W9 reads them first), `businessesUnder`. `openingAdvance` leaves one row; no row query reads it.
-- **Tests about the old form:** 36 test files name a retired faucet or the estate's dial; among them the wire harness
-  (`packages/wire/src/harness/session.ts`, `world.ts` — the test arrival) and twelve `*.dirty.wire.test.ts` drives
-  (`economic-bootstrap`, `money-sweep`, `money-month.soak`, `hundredth`, `alpha-places`, `power-utility`, `privacy-holes`,
-  `culture-language`, `drilling`, `maritime-space`, `rubber`, `agent-coordination`) and five e2e walks. W6 and W7 list them
-  by `git grep -lE "issueNote|openingAdvance|reconcilePerpetual|arrivalPrincipal|stagedFloat|moneyPerActiveMember|Arrival Note|test-arrive"`.
-  `economic-bootstrap` is *about* the old form and is rewritten as this build's drive, not patched.
+- **`operatingAccountOf`** — Census 2. The drive touches a sale (3), a wage (5), a restock (2), a tax leg (3), the power
+  bill (2, overnight); Stage B adds one travel fare and one bank fee as smoke.
+- **`postWithin`'s signature** gains the clearance: 36 sites in `BankingLogic` (`grep -cE
+  "postTransaction\(|postWithin\(|payOutCoin\("`). The conservation property test runs over them and is extended.
+- **`estateStateOf`** — read by `frozenReasonOf`, `touchEstate`, and the heir check (`PlayerLogic.ts:~556`). Not by the
+  house's closed sign or the member count.
+- **A class loses members that decided where it lives in a walk:** none. `Patron` loses an account, not a composition.
+- **A value moves off rows (P20):** `banksAt` leaves the launch rows. Row-level readers: `lint:shopfronts`,
+  `lint:counters`, `businessesUnder` — W9 reads them first.
+- **Tests about the old form:** 36 test files name a retired faucet or the estate's dial; the wire harness's arrival
+  (`packages/wire/src/harness/session.ts`, `world.ts`), twelve `*.dirty.wire.test.ts` drives and five e2e walks among
+  them. Listed by `git grep -lE "issueNote|openingAdvance|reconcilePerpetual|arrivalPrincipal|stagedFloat|moneyPerActiveMember|Arrival Note|test-arrive"`.
+  `economic-bootstrap` is *about* the old form: rewritten as this build's drive. Tests that assert a worker who is not a
+  player has an account fall in W2.
 
 ---
 
 ## Convergence and divergence
 
-- **C1.** Coffers sit beside the house's operating account and the treasury; all three are `AccountBalance` rows found by
-  owner key. The Land Bank sits beside the Central Bank as an institution with no counter.
-- **C2. Unifying or a second head?** A house's money now has two homes — a company's own account, and coffers — chosen by
-  one row fact (`banksAt`), behind one seam. The survivor is the company's account and `house draw|book|pnl`; the
-  requirements keep it on purpose (*player businesses, later in the alpha*). Not a beast while the seam is the only reader;
-  the three `house` controllers that bypass it are routed through it in W3. **The family asked:** the per-owner-prefix
-  accounts (`corpo:`, `till:`, `contract:`, now `coffers:`) are one class and one collection already.
-- **C3.** *ask* — see new substrate 5.
-- **C4. Look-alikes.** `treasury` (the Minister's verb over the state's account) and `coffers` (anybody's over ground's)
-  will look like siblings. Intended by the requirements' table; gap 5 says how far.
-- **C5. Not unified:** the shift's hold is not a contract. It reuses the escrow legs and account and writes no
-  `ContractRecord`, because a shift has no clauses, no board and no counterparty choice.
-- **C6.** For api-normalization Part 8: `BankingLogic` is 4,400 lines with four subjects (the ledger, the bank counter,
-  settlement, the reserve); coffers add a fifth. Carving is not this build's.
+- **C1.** Coffers sit beside a company's operating account; the treasury is now simply the Compact's coffers, at a
+  different bank. All are `AccountBalance` rows found by owner key.
+- **C2.** A house's money has two homes — a company's own account, or coffers — chosen by one row fact (`banksAt`) behind
+  one seam. The survivor is the company's account and `house draw|book|pnl|payroll`, kept on purpose (*player businesses,
+  later in the alpha*). **`treasury` and `coffers` are two verbs over one kind of pot**, by the owner's ruling (*one pot,
+  with the command it has now*); N3 is where they meet. The owner-prefix accounts (`corpo:`, `till:`, `contract:`,
+  `coffers:`) are one class and one collection.
+- **C3.** *ask* — new substrate 5.
+- **C4.** `treasury appropriate` and `coffers pay` will look like siblings. They are: the first is the Minister's alone,
+  with no second yes.
+- **C5.** The shift's set-aside is not a contract: it reuses the escrow legs and account and writes no `ContractRecord`.
+- **C6.** For api-normalization Part 8: `BankingLogic` gains a fifth subject. Carving is not this build's.
 
 ---
 
 ## Plan-level decisions
 
-**D1 — Coffers are an account owned by ground.** `owner = Account.coffersOwnerFor(extent)` (`coffers:<extent>`), `bank =
-Account.LAND_BANK_INSTITUTION` at opening; `isRealCustodian` admits it. Opened lazily by `BankingLogic` on the first
-resolve of a ground that states `coffers: own`. An account at the Land Bank whose owner is not a coffers owner cannot be
-opened: `openAccountWithin` and `ensureVenueAccountWithin` throw `Refusal('land-bank-ground-only')`. Moving (gap 3) opens
-a second account for the same owner at the other bank and posts one `transfer` between them; the primary flag says which is
-live, and the book reads every account of that owner in time order, so it *reads on through it*. Title passing needs no
-code: the key is the extent and the holder is asked at each act.
+**D1 — Coffers are an account owned by ground.** `owner = Account.coffersOwnerFor(extent)` (`coffers:<extent>`), opened
+lazily at `Account.LAND_BANK_INSTITUTION`, which `isRealCustodian` admits. Nothing but a coffers owner may have an account
+there. **One ground is different: the treasury's.** `coffersAccountOf(extent)` answers `treasuryAccountIdImpl` when
+`extent === TREASURY_PATH`, and `coffersOwnerFor(TREASURY_PATH)` throws, so a second row for it cannot be opened.
+⛔ **Because the treasury is not at the Land Bank, coffers code must not assume:**
 
-**D2 — One seam.** As Census 2. ⚠ This makes *no `banksAt`* mean *on coffers* where today it throws an authoring error.
-For the owner's eye: the alternative is a stated row fact; absence was chosen because the requirements say the bar *stops
-being* a company for its money, and a row that stops saying where it banks is that sentence.
+1. that coffers are at the Land Bank, or at any one bank — read `row.bank`;
+2. that a coffers account's owner starts `coffers:` — ask `BankingLogic.isCoffers(accountId)`, which knows both;
+3. that coffers are spent by the committee rule — the treasury is spent by the Minister's appropriation and nothing else
+   (`minister`, D5), with no second yes;
+4. that coffers can be moved — the treasury stays at the Central Bank (Money Act 1.2), and `coffers move` refuses it;
+5. that the members of the holding title read the book — the treasury's book is the `treasury` verb's, gated as shipped;
+6. that coffers are opened by the coffers door — the treasury opens on its own first touch;
+7. that *what the Land Bank holds is not the state's* covers all coffers — it covers every coffers **but** the state's.
 
-**D3 — Whose coffers.** `ParcelApi.coffersOf(path)`: longest-prefix parcel, then up `parentParcel`; the first row with
-`coffers` set wins. `own` → that extent. A path → that extent's coffers, **only** if that row is `own` and lists the citer
-in `coffersServe` or both have one holder; otherwise the walk continues upward and a diagnostic is recorded against the
-citing path's holder. One hop, never a chain. Gaps 7 and 8 fix the author's surface and the default; the read does not
-change with either.
+**D2 — One seam.** Census 2. ⚠ *No `banksAt`* now means *on coffers* where today it throws. For the owner's eye.
 
-**D4 — Who may, in the logic.** *Member* = `CompactApi.isCommitteeMember(person, extent)` (players only, shipped).
-*Holder* = a member who may bind: the `player` owner; whoever holds the `office`; whoever holds an `organization`'s
-appointing authority (`EmploymentApi.holdsAuthority`); for a `group`, per gap 2. *More than one member* is counted from
-the committee at the act. All three are asked **in `BankingLogic`, at the act, again at the second yes** (P29) — never by
-the controller, never from the ask's stored fields. Nothing names a person: a holder is reached only through a title.
+**D3 — Whose coffers.** `ParcelApi.coffersOf(path)`: the covering parcel, then up. A row with no `parentParcel` (ground
+somebody was given) has its own unless it cites another; a part inherits unless it says `own` or cites. A citation is
+honored only if the cited row has its own and lists the citer in `coffersServe`; otherwise the citing ground falls back
+to its default and a diagnostic goes to its holder. One hop. *(Answers 7 and 8; vetoable; the default is one line.)*
+
+**D4 — Who may.** *Member* = `CompactApi.isCommitteeMember(person, extent)`. *May ask:* a `player` owner; whoever holds
+the `office`; whoever holds an `organization`'s appointing authority; **any member of a `group`** (ruling 3). *Acts
+alone* iff the committee's **roll** has one member. ⚠ Counted from the roll, never from who is signed in:
+`committeeMembersOf` filters to the connected for an organization (`CompactLogic.ts:~722`), so W6 counts through
+`GroupApi` and the chart. All of it is asked in `BankingLogic`, at the ask and again at the yes (P29).
 
 **D5 — ⭐ The one check: `clearCoffers`.**
 
 ```ts
-// platform/idea/api/BankingLogic.ts — module-private, the only maker of a CoffersClearance
+// platform/idea/api/BankingLogic.ts — module-private; the only maker of a CoffersClearance
 async function clearCoffers(
   kind: LedgerKind,
   legs: readonly LedgerLeg[],
   right: CoffersRight | null,
+  opts?: { dry?: boolean },
 ): Promise<CoffersClearance>
 ```
 
-`postTransaction(kind, legs, opts, right)` calls it **before** entering the currency's section (a section awaits no other
-queue); `postWithin` takes the `CoffersClearance` as a required argument, and the two callers that open their own section
-(`escrowHoldWithin`, the boot audit) clear first. A clearance is a private class instance: there is no other way to reach
-the rows. It does four things:
+`postTransaction(kind, legs, opts, right)` calls it before entering the currency's section; `postWithin` requires the
+`CoffersClearance`, a private class, so there is no other way to the rows. It:
 
-1. Nets the legs per account. A coffers account whose net is ≥ 0 needs no right (money arriving, or out and straight back).
-2. For one whose net is < 0, requires `right` and checks it against **who is acting**, read in one function,
-   `actingParty()`, from `ExecutionContextApi` and nowhere else:
-   `{ key, isPlayer, forced, system, agent, played, codePath }` — `getActor()`, `PlayerApi.isAvatarStuff`, the command
+1. Nets the legs per account. A coffers account (the treasury included) whose net is ≥ 0 needs no right.
+2. For one whose net is < 0, checks `right` against **who is acting**, read in one function, `actingParty()`:
+   `{ key, isPlayer, forced, system, agent, played, codePath }` from `getActor()`, `PlayerApi.isAvatarStuff`, the command
    stack's `forced`, `actingSystem()`, `getActingAgent()`, the root's played mark, `getActingCodePath()`.
-   - `holder` — a player, not forced, no agent, played; holds the ground now (D4); with more than one member, `ask` names
-     a `coffers-ask` in state `approved` by a **different** current member, for this amount, payee and extent, and is
-     consumed in the document's own turn before the posting (state flips before money moves).
+   - `holder` — a player, not forced, no agent, played; may ask (D4); if the roll has more than one, `ask` names a
+     `coffers-ask` that a **different** current member is answering yes to in this same call, for this amount, payee and
+     extent; never the treasury.
+   - `minister` — the actor holds `minister-of-finance`; the debited account is the treasury and no other.
    - `seat: stock` — the actor holds a seat whose `purchases` covers a house on this ground (`EmploymentApi.buysFor`),
-     **and** every leg's far end is a house's account, another ground's coffers or an escrow account — never an account
-     whose owner is an Avatar or any person, never the cash bridge. *This is what stops a seat paying a colleague.*
-   - `engine: <cause>` — each cause checks its own fact: `shift-end` pays only out of a `shift:` hold to the worker it was
-     held for; `shift-hold` only for an on-shift record at a house on this ground; `sales-tax` only a `tax` leg in a
-     posting that also credits these coffers; `arrival` only from the Compact's coffers (D8's setting), only the
-     Schedule's amount, only to an account whose `arrival.paidAt` is null; and so on down Census 3.
-   - no right, or a right that fails → `Refusal('coffers-no-right')` and nothing posts.
-3. Refuses any debit of an account at the Land Bank that is not a coffers account's own posting (defense for D1).
-4. Returns what `postWithin` stamps on each debiting row: `right` (`holder` · `holder+<ask n>` · `seat:stock` ·
-   `engine:<cause>`). `actor` and `actId` are already on every row.
+     and every leg's far end is a house's account, other coffers or an escrow account — never a person's account, never
+     the cash bridge. *This is what stops a seat paying a colleague.*
+   - `engine: <cause>` — each cause checks its own fact (Census 3).
+   - none, or one that fails → **`SecurityError`** (the `assertGovernorSeat` precedent, `:168`). This is the backstop.
+3. Refuses any debit of an account at the Land Bank that is not its own coffers' posting.
+4. Returns what `postWithin` stamps on each debiting row: `right`.
 
-**What a later build changes to tell a script from a person:** `actingParty()` only. It gains one field (a script's mark,
-planted by whatever runs scripts) and `holder` and `seat` each gain one line. No door and no caller changes, because no door
-passes who is acting. **Recorded so that it can be told later:** the row's `actId` already joins to the act; W3 adds
-`forced` and `agent` to what the act's record keeps if the narrative ledger does not already hold them (a read in W3, not
-a new field on the ledger). ⛔ No script permission, no per-seat allowance and no script support is built here.
+**Worded refusals are the doors', asked of the same function.** `settleRefusalFor` (`:2355`), `coffersTake`, `coffersPay`,
+`coffersMove`, `coffersAnswer`, `appropriateImpl` and `clockImpl` call `clearCoffers(…, { dry: true })` first and throw the
+approved line's `Refusal`. Those `Refusal`s need rows, so they land in Stage B; the backstop lands in Stage A.
 
-**D6 — Nobody but a player or a house has an account.** One resolver, `payeeAccount(payeeKey, payerAccount)` in
-`BankingLogic`, replaces the scattered `primaryAccountIdOf(x) ?? ensureVenueAccount(x)`: a player → their primary (or
-null: paid in coin, as now); a house → the seam; anybody else → **the payer's account when the payer is coffers** (a
-returned line), else per gap 10. `ensurePayableWorker` keeps only its player arm.
+**To tell a script from a person later:** `actingParty()` gains one field and `holder` and `seat` one line each. No door
+and no caller changes, because no door passes who is acting. The row's `actId` already joins to the act; W3 checks that
+the act's record keeps `forced` and the agent's mark, and adds them there if not. ⛔ No script permission, allowance or
+support is built.
 
-**D7 — Out and straight back is one ledger line whose ends are the same coffers.** When a door resolves the payee to the
-payer's own coffers account, it posts a leg with `from === to` and `returnedFrom: <who it went out to and came back
-from>`. `assertConserving` admits `from === to` **only** with `returnedFrom` set (today's throw stays for every other leg);
-`clearCoffers` admits it only when the account is coffers. The row is real: its own `txId`, kind (`wage`, `payment`),
-category, `actor`, `actId`, `fromParty` the coffers, `toParty` the returned party, `right: engine:returned`. It moves no
-balance and no supply, so it conserves by arithmetic, passes the floor at zero, and the property test asserts both.
-`coffers` sums the day's returned rows by category for *Paid out and straight back today: 212 (wages, stock)*;
-`profitAndLoss` skips them. **Callers never ask whether the destination is the same account (P11):** they name payer and
-payee; the three doors (`payWageImpl`, `payTermsImpl`, `settleLegs`) do.
-*Considered and turned down:* two legs through a clearing account — a second row per payment and an account that can hold
-money nobody owns.
+**D6 — Nobody but a player or a house has an account.** `receivingAccountOf(key)`: a player → their primary (null: coin,
+as now); a house → the seam; anybody else → **the coffers of the ground they work on** (their employer's through the
+seam; with no employer, the ground their own path lies on). The mirror for paying: somebody who is not a player pays out
+of the same coffers, and that clears with no right only when it comes straight back (D7) — so the bar's people eat at the
+bar and buy nothing next door. `Patron` (`lib/npc/Patron.ts`) loses its own account and cards.
 
-**D8 — The sales tax** goes to the Compact's coffers in place of `treasuryAccountIdImpl` in `salesTaxLegs` (`:2550`); the
-local split is unchanged. Which ground *the Compact's coffers* are is read from one setting, the same one the arrival
-payment reads (D11); gap 5 fixes its value. A charge whose payer and
-payee are one account carries no tax legs (gap 17).
+**D7 — Out and straight back is one ledger line whose two ends are the same coffers.** When a door finds payer and payee
+are one account it posts a leg with `from === to` and `returnedFrom: <who>`. `assertConserving` admits `from === to`
+**only** with `returnedFrom`; `clearCoffers` only on coffers. The row has its own `txId`, kind, category, `actor`,
+`actId`, `toParty` the returned party, `right: engine:returned`. It moves no balance and no supply: it conserves by
+arithmetic and clears at a balance of zero. `coffers` sums the day's by category; `profitAndLoss` skips them. Callers name
+payer and payee and never ask whether they are the same (P11). *Turned down:* two legs through a clearing account.
 
-**D9 — ⭐ Nobody works and then goes unpaid: the shift's wage is held before it is worked.**
-- **At `clock on`** (`EmploymentLogic.clockImpl`, `:~3697`) for a paid, time-basis seat at a house on coffers held by a
-  **player**: hold `rate × H` from the coffers into `escrow:contract:shift:<house>:<worker>` (`H` = two roster ticks, in
-  game hours), stamp `heldThrough`. The coffers cannot cover it → `Refusal('coffers-empty')`, the shift does not begin.
-- **At each roster tick** (`:~3260`): extend the hold to `now + H`. Cannot → the shift is ended **at `heldThrough`**,
-  settled from the hold, the hand told (gap 12). A shift never runs past what is held, so what is owed is always ≤ what is
-  held.
-- **At `clock off` / the tick's end of shift:** `offTime = min(now, heldThrough)`; `escrow-release` the hours worked to
-  the worker (their account, or coin by `disburse` from the hold account when they have none), `escrow-revert` the rest to
-  the coffers, `escrowClose`.
+**D8 — The sales tax** is untouched: it lands in the treasury, as today. One change: a charge whose payer and payee are
+one account carries no tax legs (answer 17).
+
+**D9 — The shift's wage is set aside before it starts** (confirmed). For a paid, time-basis seat held by a **player** at a
+house on coffers:
+- **`clock on`** (`clockImpl`, `:~3697`): `escrowHold` `rate × S` from the coffers into
+  `escrow:contract:shift:<house>:<worker>`; stamp `heldThrough`. Cannot → the approved line; no shift.
+- **While it runs:** `S` is N1's. Pending that answer the build renews the span at the roster tick (`:~3260`) while the
+  coffers allow and ends the shift at `heldThrough` when they do not. A shift never runs past what is set aside.
+- **At its end:** `offTime = min(now, heldThrough)`; `escrow-release` the hours worked to the worker (their account, or
+  coin from the hold account); `escrow-revert` the rest; `escrowClose`.
 - **A restart mid-shift** loses nothing: the hold is a `bank_accounts` row and ledger legs; `onShiftSince` and
-  `heldThrough` are the worker's record; the first tick after boot extends or ends. Nothing is paid twice because the
-  shift is claimed before money moves (`endShift`, then settle — shipped, `:~3718`).
-- **Somebody who is not a player** holds nothing: their wage is a returned line at shift end, which clears at a balance of
-  zero — *the bar stays open and its people work*.
-- **Offered or not:** the openings read (`EmploymentLogic.ts:~3861`, `:~3994`) and the help-wanted sign ask one predicate
-  on the house, *can the coffers hold one `H` at this seat's rate*. False → the seat is listed with the board's line,
-  never hidden (P3).
-- **A gig** already holds its reward at posting (`ContractLogic.ts:1177`): a job the coffers cannot fund is not posted.
-- The shift's holds are counted with the gigs' under *held for a posted job*.
+  `heldThrough` are the worker's record; the game clock does not run while the server is down (verified).
+- **Somebody who is not a player** sets nothing aside: a returned line at shift end, which clears at zero.
+- **On the board:** the openings read (`:~3861`, `:~3994`) and the help-wanted sign ask one predicate — *can these
+  coffers set aside one span at this seat's rate* — and print the requirements' line when not.
+- **A gig** already holds its reward at posting (`ContractLogic.ts:1177`). Both count as *held for jobs*.
 
-**D10 — The clocks are off by their own switch.** A setting read in exactly one place, `PlayerLogic.estateStateOf`
-(`:477`): off → `'active'`. That silences the freeze (#15) and the escheat (#16) and touches neither
-`estate.dormantAfterDays` (still read by the house's closed sign and the member count), the 14-day vacancy, nor a return's
-reclaim of what was already unclaimed. The Estate Act gains the line that says so and cites the setting (gap 15 names it).
+**D10 — The clocks are off by their own switch**, read in one place, `PlayerLogic.estateStateOf` (`:477`): off →
+`'active'`. That silences the freeze and the escheat and touches neither `estate.dormantAfterDays` (still read by the
+house's closed sign and the member count), the 14-day vacancy, nor a return's reclaim. ⚠ An unseeded key reads as **off**.
 
-**D11 — Once for an account.** `User.arrival`. At commit (`EmbodyController`, step 5c): no `paidAt` and not a guest →
-`BankingApi.payArrival(avatar)` → `disburse` from the Compact's coffers, right `engine: arrival`; short → `owedMinor` set,
-the person told the requirements' line, nothing posted. Owed money is paid at that account's next `enter`, and to those
-online when a `put` lands in those coffers (walked over `PlayerLogic.ONLINE`, bounded by who is signed in). A second
-character: nothing; the enroll draft machine asks the requirements' question and, on a sum, runs `BankingApi.transfer`
-from the Compact character's account (or hand) to the new character after commit — two ledger lines, both books.
+**D11 — Once for an account.** `User.arrival`. At commit (`EmbodyController` step 5c): no `paidAt`, not a guest →
+`BankingLogic.payArrival(avatar)` → `disburse` out of **the treasury**, right `engine: arrival`. Short → `owedMinor` set,
+the approved line, nothing posted. Owed money is paid at that account's next `enter`, and to those signed in when money
+is put into the treasury by hand (an override or a `put`; walked over `PlayerLogic.ONLINE`). A second character gets
+nothing; the enroll draft asks the requirements' question and, on a sum, `BankingApi.transfer`s from the Compact
+character after commit.
 
-**D12 — `reserve` proves the total.** `threeSums(currency)` partitions every account by owner key — coffers; players
-(Avatar identity paths) plus coin in players' hands and records; held (`contract:`) — and everything else as *other*, then
-compares with `SupplyAggregate.cachedSupply`. Balanced is `other === 0 && sum === supply`. `reserve` and `reserve supply`
-print it; a difference is printed first and logged as an error at the boot audit. Gap 11 decides what *other* is called
-and whether a till counts as coffers.
+**D12 — `reserve` proves the total, in four figures.** `fourSums(currency)`:
+- **accounts** — the walk `accountTotals` already makes over the account tracker (`:2761`, *every account is the
+  answer*), each row classed by owner key: *coffers* (`coffers:` **or** the treasury — one row, counted once; a test
+  holds a world with both kinds and asserts the treasury appears in exactly one class), *with players* (an Avatar's
+  identity path), *held for jobs* (`contract:`), *elsewhere* (anything else: `till:`, `corpo:`, a company's, the Central
+  Bank's own);
+- **live coin** — the stacks `liveCoinOf` already enumerates by the coin's one row (`:2603`), each classed by walking up
+  its containers: ending in a player → *with players*; a bank's vault → not added (it is backed by accounts); anything
+  else → *elsewhere*;
+- **saved coin** — the census `fullReconcileImpl` already takes, split by whose record: an Avatar's → *with players*;
+  any other → *elsewhere*.
+
+*Put in* is `SupplyAggregate.cachedSupply`. **No new scan:** two of the three are tracker and index walks the size of
+their answers. The third reads every saved record, which `reserve supply` and the boot audit do today and bare `reserve`
+does not. The approved line is under `reserve`, so the plan has bare `reserve` take the census too (a Governor's typed
+command). If that is not wanted, the honest alternatives are the line on `reserve supply` only, or a running sum of saved
+coin kept at capture — a new tracker this plan does not build. → N8.
+
+**What *elsewhere* really holds.** On the first morning: **0**. Then, in order of size:
+1. ⚠ **a till float.** The vault starts empty. The first withdrawal it cannot meet moves a round **500**
+   (`banking.tillFloatQuantum`) from the branch's house account to `till:<branch>` (`floatTillImpl`, `:837`) — and the
+   branch's house is on the treasury's coffers. So *elsewhere* jumps to 500 and the treasury falls by 500, with nobody
+   choosing it. It will not *read nearly nothing*. Counting a `till:` account with the coffers its branch pays from
+   would keep the figure near zero; that is the owner's to say;
+2. coin in a tip jar; coin dropped, given to somebody who is not a player, or left in a kept room;
+3. a corporation's share of a bank fee (`corpo:`), if any fee is charged (see *Not verified*);
+4. a company's own account — none in the launch world.
+
+**D13 — `reserve override … to <who or place>`.** One argument, read in this order: a word starting `/`, or `here` → a
+**place**; else a member by name, as shipped; else an organization by path or keyword, as shipped; else a place by
+`AddressApi.resolvePlace` (a locality's name or address). A person's money lands in their own account. An organization's
+lands where the seam says — so *to dave's bar* is the lounge's coffers and *to treasury* is the treasury, with no new
+rule. A place's lands in `ParcelApi.coffersOf(place)`; if that ground pays from another's, it lands there and the line
+names whose. ⚠ A member whose name is also a place's or a house's word wins, as today; a path is never ambiguous.
+
+**D14 — The second yes.** `coffersTake|Pay|Move` with more than one on the roll files a `coffers-ask` and returns *asked*.
+An ask over what the coffers hold is refused at the ask, in the transcript's words. `coffersAnswer(extent, n, yes)`, in
+the document's own turn:
+- the ask is `waiting`, else nothing to answer;
+- **lapsed?** `now − askedAt ≥ 7 days` (real; N2) → `lapsed`, the asker told the approved line. Lapse is **found on
+  read** — any member's `coffers`, `yes` or `no` on that ground — with no timer to lose in a restart. ⚠ An ask nobody
+  ever looks at again lapses silently until somebody does;
+- **`no`** by the asker → `withdrawn`; by another member → `refused`, the asker told;
+- **`yes`** by the asker → the approved refusal; by somebody not a member → *You are not a member here.*;
+- the asker must still be a member and the title must not have changed hands since → else `void` (N6);
+- **the coffers fall short**, or the payee has no account and is not there → the approved line, **the ask stands**
+  (`waiting`, nothing recorded);
+- otherwise flip to `done` (state before money), post with `{ by: 'holder', ask }`, and on a refused posting flip back.
+A member who leaves while **their own yes** was the deciding one changes nothing: the money moved in that call. A
+committee that shrinks to one leaves the asker able to `no` their ask and take at once.
+
+**D15 — A company's verbs at a house on coffers.** `EmploymentLogic` gains the read the four `house` controllers use in
+place of `primaryAccountIdOf(house.getAccountPath())`; for a house on coffers it throws the approved pointer's `Refusal`.
 
 ---
 
@@ -500,134 +595,136 @@ and whether a till counts as coffers.
 
 | thing | host | what that claims of the host's other members |
 |---|---|---|
-| `coffers`, `coffersServe` | `ParcelRecord` | every parcel may state them; authored data, empty means inherit — the `waterSource` shape. No parcel answers a capability it lacks |
-| the coffers account | `AccountBalance` by owner key | nothing: no field on accounts that are not coffers |
-| `clearCoffers` | `BankingLogic`, at the chokepoint | every posting is asked, and all but coffers debits pass on step 1. No guard re-narrows: the narrowing **is** the question |
-| `right` | `LedgerEntry` | empty on rows debiting no coffers. In the alpha's world most money moves through coffers; flagged as P6's *share empty* for the owner — the alternative is a second collection |
-| `arrival` | `User` | every account has one; true of every account |
-| `heldThrough` | `Employment` | meaningful only on shift, at a house on coffers, for a player. ⚠ **P2 flag for the owner:** of every Employment, only a player's at a house on coffers ever holds one — in the alpha, a handful. The alternative is the hold account's own existence as the fact, with the boundary derived from its balance ÷ rate; say which |
-| *the house pays from its ground* | the seam in `EmploymentLogic`, not `Business` | `Business` gains no coffers member: what a house stands on is the parcel's to say |
-| nothing | `Avatar`, `Character`, `NPC`, `Location`, `Zone` | P13's third test: an NPC is paid exactly as a player is, by the same doors; it has no account because the requirements say its money comes straight back, and that lives in D6, not on the body |
+| `coffers`, `coffersServe` | `ParcelRecord` | authored data, empty means the default — the `waterSource` shape |
+| the coffers account | `AccountBalance`, by owner key | no field on accounts that are not coffers |
+| `clearCoffers` | `BankingLogic`, at the chokepoint | every posting is asked; all but coffers debits pass on step 1 |
+| `right` | `LedgerEntry` | empty on rows debiting no coffers. ⚠ P6's *share empty*, for the owner: the alternative is a second collection |
+| `arrival` | `User` | true of every account |
+| `heldThrough` | `Employment` | ⚠ **P2 flag, put to the owner:** of every Employment, only a player's, on shift, at a house on coffers holds one — a handful. The alternative is to derive it from the hold account's balance ÷ the seat's rate and store nothing |
+| *the house pays from its ground* | the seam in `EmploymentLogic` | `Business` gains no member |
+| nothing | `Avatar`, `Character`, `NPC`, `Location`, `Zone` | what a person has an NPC has too: the same doors pay both. That an NPC keeps no account lives in D6, not on the body |
 
 ---
 
 ## Convention conformance
 
-- **P3** every failure is a worded refusal (`no-coffers`, `coffers-empty`, `coffers-no-right`, `coffers-not-a-member`,
-  `land-bank-ground-only`, …) thrown as `Refusal` and worded by a reason row; a citation nobody honors records a
-  diagnostic; a leg with `from === to` and no `returnedFrom` still throws.
-- **P4** packs reach coffers only through `EmploymentApi.operatingAccountOf` and `BankingApi`, both in the export map.
-- **P5** every controller asks one static and renders; the holder, the members and the right are the logic's.
-- **P6** `bank_accounts`, `bank_ledger`, `parcels`, `users`, `contracts`, `holder_snapshots` are all `reset: wipe`;
-  `coffers-ask` documents go with the documents' reset rule for a kept kind that owes against wiped money — W5 states
-  `wipedWithAccounts` as the legislature's votes do. Nothing kept mirrors anything wiped.
-- **P7** coffers are found by walking the parcel trie from the path in hand; no boot entry, no search. The Land Bank
-  organization loads when its office is asked.
-- **P23** coffers of a child ground are its own: a parent's holder cannot cite a child's coffers without the child's
-  `coffersServe`, and `take` asks the holder of the coffers' own extent, never an ancestor's.
-- **P24** every new write is one posting, one field, or one document in its own turn; the ask is consumed inside
-  `DocumentApi.keptTurns`.
-- **P25** no office, bank or ground is a code table entry. The Land Bank's institution key is one constant beside the
-  Central Bank's; **second instance:** a guild's own ground gets coffers by one claim line and no code.
-- **P27, P28** n/a — no outside input; **P28:** the state *an account makes no payments* is also produced by a closed
-  house (`frozenReasonOf`'s second arm) and a frozen card; both stand.
-- **P29** a claim is data an outside pack may write: it can name anybody's coffers, and gets nothing without the other
-  end's line (D3).
-- **P30** a book line is sent to the connection that asked. **P31** `asker` and `answeredBy` are identity paths and are
-  read by the gate: attribution. **P32** a restart loses nothing of this build's; `actingParty` holds no state.
-- **P39** a second member signed out, asleep or in a circle is not told live; what they find on return is gap 1. A hooded
-  asker: the ask stores the identity path for the gate, and shows the name only to members.
-- **P40** n/a. **P41** a seat buying stock receives goods whose title passes to the house by the shipped sale path
-  (`Stock.ts:~1143`); nothing here takes up a player's thing.
-- **Module scope, imports, categories:** one new `lib/banking` vocabulary file, five controllers, no new category, no free
-  helper, no `eslint-disable`.
-- **Gates:** `lint:no-authored-faucet`, `lint:laws`, `lint:schema`, `lint:api-gates`, `lint:controller-gates`,
-  `lint:eval-surface`, `lint:person-keys`, `lint:turns`, `lint:set-scans`, `lint:object-verbs`, `lint:lib-statics`,
-  `lint:command-views`, `lint:one-word`, `lint:shopfronts`, `lint:counters`, `lint:row-repeats`, `lint:instanceable`,
-  `lint:mixin-clusters`. A ceiling that would rise is a stop, not a commit.
+- **P3** every world's-no is a `Refusal` with a row (Stage B); the chokepoint's backstop is a `SecurityError`; a citation
+  nobody honors is a diagnostic; a `from === to` leg with no `returnedFrom` still throws.
+- **P4** packs reach coffers only through `EmploymentApi.operatingAccountOf` and `BankingApi`.
+- **P5** every controller asks one static and renders.
+- **P6** `bank_accounts`, `bank_ledger`, `parcels`, `users`, `contracts`, `holder_snapshots`: all `reset: wipe`. The
+  `coffers-ask` kind states `wipedWithAccounts`, as the legislature's votes do, so no kept ask outlives wiped money.
+- **P7** coffers are found by walking the parcel trie from the path in hand. No boot entry, no search.
+- **P23** a parent's holder cannot reach a child's coffers: a citation needs the child's own `coffersServe`, and a take
+  asks the holder of the coffers' own extent. The treasury's extent is its own row under `/compact`, held by the
+  Minister's office, so `/compact`'s holder is not its holder.
+- **P24** each new write is one posting, one field, or one document in its own turn.
+- **P25** no office, bank or ground is a table entry. Two constants: the Land Bank's key beside the Central Bank's, and
+  `TREASURY_PATH`, which ships. **Second instance:** a guild's ground gets coffers by one claim line; a locality's
+  treasury is a Business on the seam.
+- **P28** *an account makes no payments* is also produced by a closed house and a frozen card; both stand.
+- **P29** a claim may name anybody's coffers and gets nothing without the other end's line.
+- **P30** a book line goes to the connection that asked. **P31** `asker`, `answeredBy` are identity paths the gate reads.
+- **P32** a restart loses nothing of this build's: no timer, no queue of its own, no cache.
+- **P39** an asker or answerer signed out, asleep or in a circle is told by the inbox and finds it there; under a hood
+  the ask shows the name only to members, who are the only readers.
+- **P41** a seat buying stock takes title by the shipped sale path (`Stock.ts:~1143`).
+- **Gates:** `lint:reason-rows`, `lint:document-kinds`, `lint:no-authored-faucet`, `lint:laws`, `lint:schema`,
+  `lint:api-gates`, `lint:controller-gates`, `lint:eval-surface`, `lint:person-keys`, `lint:turns`, `lint:set-scans`,
+  `lint:object-verbs`, `lint:lib-statics`, `lint:command-views`, `lint:one-word`, `lint:subcommand-words`,
+  `lint:shopfronts`, `lint:counters`, `lint:row-repeats`, `lint:instanceable`, `lint:mixin-clusters`. A ceiling that would
+  rise is a stop.
 
 ---
 
 ## Waves
 
-**Stage A touches only `packages/server/src/**` and `docs/`.** Checked per wave: no file under `packages/content`, no
-`PackLogic`, no `PackLayout` or pack reader, no loader, no `scripts/pack-roots.ts`, no lint script. Stage A's code is
-reachable only by unit tests until Stage B ships the views and rows; the running content keeps `banksAt` and is unchanged.
-**The faucets are deleted in Stage B, in one wave with the settings and laws that cite them**, because `lint:laws` reads
-the Acts' `{setting}` parameters and a key removed in Stage A alone would turn it red.
+### Stage A — `packages/server/src/**` and `docs/` only
 
-### Stage A
+**Re-checked, wave by wave:** no file under `packages/content`; no `PackLogic`, `PackLayout` or pack reader; no loader; no
+`scripts/`. **No new `Refusal` code, no `reason:` literal, no document kind, no setting key, no view** — each would need a
+pack row, and `lint:reason-rows` and `lint:document-kinds` would be red without one. That is why the commands, the second
+yes and the shift's set-aside moved to Stage B since the first draft. `PackLogic` writes a claim's known keys onto the
+row and is not touched: the two new fields default empty. Build-1 changes two lines of
+`lib/banking/__tests__/banking-test-harness.ts`; if W1 must teach that harness the Land Bank, it is a two-file textual
+merge and nothing more.
 
 **W0 — The ground's citation.** D3. `lib/parcel/ParcelRecord.ts`, `platform/idea/registry/ParcelRegistry.ts`,
-`ParcelLogic.ts`, `api/parcel.ts` (`coffersOf`, `citeCoffers`), `src/schema/parcels.yaml` + `pnpm gen:schema`.
-*Acceptance:* walk, one-hop citation, both-ends consent, retire with a child. *Commit:* `feat(parcel): ground cites its coffers`.
+`ParcelLogic.ts`, `api/parcel.ts`, `src/schema/parcels.yaml` + `pnpm gen:schema`. *Accepts:* the default for given ground
+and for a part; one-hop citation; both ends; retire with a child. *Commit:* `feat(parcel): ground cites its coffers`.
 
-**W1 — Coffers are an account.** D1, D2. `lib/banking/Account.ts`, `BankingLogic.ts` (opening, `isRealCustodian`, the
-Land Bank refusals, `coffersOf`), `api/banking.ts`, `EmploymentLogic.ts:2344` (the seam; the advance ask stays for a
-company until W6). *Acceptance:* a fixture house with no `banksAt` sells and is paid into its ground's coffers; a person
-and a company are refused an account at the Land Bank. *Commit:* `feat(banking): coffers, kept at the Land Bank`.
+**W1 — Coffers are an account; the treasury is one.** D1, D2. `lib/banking/Account.ts`; `BankingLogic.ts` (opening,
+`isRealCustodian`, `isCoffers`, `coffersAccountOf`, `coffersOf`, `resolveBranchAccountImpl` onto the seam);
+`api/banking.ts`; `EmploymentLogic.ts:2344`; `ConditionLogic.ts:651`. Misuse from code (an account at the Land Bank for
+anything but ground) is a typed throw. *Accepts:* a fixture house with no `banksAt` is paid into its ground's coffers; a
+house on ground that cites the treasury is paid into the treasury's one account; the treasury has exactly one row.
+*Commit:* `feat(banking): coffers, kept at the Land Bank; the treasury is the Compact's`.
 
-**W2 — Out and straight back; nobody else has an account.** D6, D7. `lib/banking/Transaction.ts`, `LedgerEntry.ts`,
-`BankingLogic.ts` (`payeeAccount`, the three doors, `profitAndLoss`), `EmploymentLogic.ts:2650`, `ContractLogic.ts:399`,
-`:1487`, `:2016`; the property test. Owes the read of `TipController` and the beats. *Acceptance:* a non-player's wage at
-coffers holding 0 posts one returned row and moves nothing. *Commit:* `feat(banking): paid out and straight back is a line`.
+**W2 — Out and straight back; nobody else has an account.** D6, D7, D8's one change. `lib/banking/Transaction.ts`,
+`LedgerEntry.ts`; `BankingLogic.ts` (`receivingAccountOf`, `payWageImpl`, `payTermsImpl`, `settleLegs`, `profitAndLoss`);
+`EmploymentLogic.ts:2650`; `ContractLogic.ts:399`, `:1487`, `:2016`; `TipController.ts:117`; `lib/npc/Patron.ts`; the
+property test. **First task:** read `settleLegs` for the transfer fee. *Accepts:* a non-player's wage at coffers holding 0
+posts one returned row and moves nothing; a tip by transfer to one lands in their house's coffers; one of the bar's people
+buys supper at the bar for a returned row. *Commit:* `feat(banking): paid out and straight back is a line`.
 
-**W3 — The one check.** D4, D5. `lib/banking/CoffersRight.ts`, `BankingLogic.ts` (`clearCoffers`, `actingParty`, every
-`postTransaction`/`postWithin` site, `resolveBranchAccountImpl`), the three `house` controllers and `ConditionLogic.ts:651`
-onto the seam. *Acceptance:* the table of Census 3 as a test, one case a row — **including** a forced NPC with
-`wallet use house` paying a colleague (refused), buying stock at a counter (passes), and `bank transfer`, `bank withdraw`,
-`house draw` from coffers (refused). *Commit:* `feat(banking): money leaves coffers by a stated right`.
+**W3 — The one check, as a backstop.** D4, D5. `lib/banking/CoffersRight.ts`; `BankingLogic.ts` (`clearCoffers`,
+`actingParty`, all 36 sites). *Accepts:* Census 3 as a table test — **including** a forced NPC after `wallet use house`
+paying a colleague (thrown), buying stock at a counter (passes), `bank transfer` / `bank withdraw` / `house draw` out of
+coffers (thrown), an appropriation out of the treasury by the Minister (passes) and by anybody else (thrown).
+*Commit:* `feat(banking): money leaves coffers by a stated right`.
 
-**W4 — Put, take, pay, the book.** `BankingLogic.ts`/`api/banking.ts` (`coffersPut|Take|Pay|Book`), the five controllers
-and their tests. Single-member ground end to end; with more members `take` answers *asked* and stops there.
-*Commit:* `feat(coffers): put, take, pay and the book`.
+**W4 — The four sums.** D12. `BankingLogic.ts` (`fourSums`), `ReserveSupplyController`, `ReserveDashboardController`, the
+boot audit's log. *Accepts:* the treasury counted once; a till float shows *elsewhere*; a world that does not agree says
+so. *Commit:* `feat(reserve): coffers, players, held, elsewhere`.
 
-**W5 — The second yes.** The `coffers-ask` kind and its consumption in the gate. ⛔ **Its verb half waits on gap 1; its
-kind waits on the owner's P1 answer.** *Commit:* `feat(coffers): a second member's yes`.
+### Stage B — after the pack move is on master and merged in
 
-**W6a — The shift's hold.** D9. `lib/employment/Employment.ts`, `Employed.ts`, `EmploymentLogic.ts` (`clockImpl`, the
-roster tick, `settleShiftWageImpl`, the openings predicate). *Acceptance:* coffers emptied mid-shift → ended at
-`heldThrough`, paid in full; restart mid-shift; two settles race → one wage. *Commit:* `feat(employment): a shift's wage is held before it is worked`.
+**W5 — `coffers`, `book`, `put`, `take`, `pay`.** `BankingLogic` / `api/banking.ts`, five controllers, the view, the
+reasons with the approved words, help. One-member ground end to end. *Commit:* `feat(coffers): put, take, pay and the book`.
 
-**W6b — The sum.** D12. `BankingLogic.ts` (`threeSums`), `ReserveSupplyController`, `ReserveDashboardController`, the boot
-audit's log. *Commit:* `feat(reserve): the three sums`.
+**W6 — `yes`, `no`, `move`.** D14. The `coffers-ask` kind row, `coffersAnswer`, `coffersMove`, three controllers, the
+inbox notices. ⛔ Needs the owner's P1 answer on the kind; N2, N5, N6 for words and the clock.
+*Commit:* `feat(coffers): a second member's yes; moving to another bank`.
 
-### Stage B — after the pack move is on master and merged into this branch
+**W7 — The shift's wage, set aside.** D9. `lib/employment/Employment.ts`, `Employed.ts`, `EmploymentLogic.ts`
+(`clockImpl`, the tick, `settleShiftWageImpl`, the openings predicate), the two reasons. ⛔ N1.
+*Commit:* `feat(employment): a shift's wage is set aside before it starts`.
 
-*(W7 is kernel code, and sits here only because it must follow build-2 and its tests ride the wire harness's pack paths.)*
+**W8 — The newcomer.** D11. ⛔ **After build-2's W5 is on master.** `EmbodyController.ts` step 5c and its told line
+(`:765–790`, `:800–808`), the enroll draft machine, `lib/identity/User.ts`, `BankingLogic.payArrival`, `TestHooks.ts:1234`,
+the wire harness's arrival. *Commit:* `feat(chargen): fifty once for an account, out of the treasury`.
 
-**W7 — The newcomer.** D11. ⛔ **Not started until build-2's W5 is on master.** `EmbodyController.ts` step 5c and the
-note's line (`:765–790`, `:800–808`), the enroll draft machine, `lib/identity/User.ts`, `BankingLogic.payArrival`,
-`TestHooks.ts:1234`, the wire harness's arrival. *Commit:* `feat(chargen): fifty once for an account, from the Compact's coffers`.
+**W9 — The rows and the doors that point.** The claims: the treasury's own title (`/compact/executive/organization/treasury`,
+held by the office `minister-of-finance`, with `coffersServe`); `/world/eternal-city` citing `/world/lounge` and the
+lounge's `coffersServe`; the bank's branch and `/system/tpa` citing the treasury. `PackLogic`'s check and `grant` for the
+two keys. `banksAt` and `openingAdvance` off the launch rows; the opening orders re-hung on first stand-up. The Land Bank
+organization and the Comptroller's office row. D13 (`reserve override`), N4 (`treasury appropriate … from`), D15 (the
+`house` pointer), the Land Bank's refusal in `bankForImpl`. *Commit:* `feat(content): the alpha's places pay from coffers`.
 
-**W8 — The surface and the rows.** The `coffers` view, its reasons, help; the claims (`coffers: own` on `/world/lounge`
-and the Compact's ground; the citations for Market Street, the bank's branch and the travel network, per gaps 5, 7, 8);
-`PackLogic`'s check and `grant` for the two claim keys; `banksAt` and `openingAdvance` off the launch rows; the Land Bank
-organization and the Comptroller's office row. *Commit:* `feat(content): the alpha's places pay from coffers`.
-
-**W9 — Nothing makes money by itself.** Census 1 rows 1–3, 10 deleted with their tests; D8; D10;
-`settings/economy/reserve.yaml`, `treasury.yaml`; `check-no-authored-faucet.ts`; and the law:
+**W10 — Nothing makes money by itself.** Census 1 rows 1–3 deleted with their tests; D10; `settings/economy/reserve.yaml`,
+`treasury.yaml`; `check-no-authored-faucet.ts`; `backdateSnapshots` in the wire harness; and the law:
 
 | Act | clause | change | code bound |
 |---|---|---|---|
-| Money Act | 1.2 | a third kind of bank | `Account.LAND_BANK_INSTITUTION`; `isRealCustodian` |
-| | 1.3 | ground may bank at the Land Bank; it serves nobody else; what it holds is not the state's | `openAccountWithin`; `clearCoffers` step 3 |
-| | 1.4 | *a person, a house, or a piece of ground* | `Account.coffersOwnerFor`; `operatingAccountOfImpl`; `ensurePayableWorker` leaves its `deliberation` |
-| | 3.1 | the perpetual and the float go; the Governor's act and the (shut) window remain | `overrideImpl`; `lint:no-authored-faucet` |
+| Money Act | 1.2 | a third kind of bank; the treasury stays at the Central Bank | `Account.LAND_BANK_INSTITUTION`; `isRealCustodian` |
+| | 1.3 | ground may bank at the Land Bank, which serves nobody else; **what it holds is not the state's** | `openAccountWithin`; `clearCoffers` (`minister`, step 3) |
+| | 1.4 | *a person, a house, or a piece of ground* | `Account.coffersOwnerFor`; `operatingAccountOfImpl`; `ensurePayableWorker` leaves the clause's `deliberation` |
+| | 3.1 | the perpetual and the float go; the Governor's act (now *into a named account or a place's coffers*) and the shut window remain | `overrideImpl`; `lint:no-authored-faucet` |
 | | 0.5, S.1 | the member count and its parameter go | — |
-| Treasury Credit Act | 3.2, and 3.1, 0.5, S.3 with it | go; a newcomer's article in their place | `payArrival` |
-| | 1.2 | the tax's destination | `salesTaxLegs` |
-| Estate Act | 1.1, 2.1 and the passing | suspended for the alpha, citing the switch | `PlayerLogic.estateStateOf` |
-| Title Act | 2.x | ground may have coffers; they pass with it; who may take | `ParcelRecord.coffers`; `clearCoffers` |
+| Treasury Credit Act | 3.2; and 3.1, 0.5, S.3 with it | go; a newcomer's article in their place, paid out of the treasury | `payArrival` |
+| | 2.1 | an appropriation spends the treasury and no other ground's coffers | `appropriateImpl`, `minister` |
+| Estate Act | 1.1, 2.1, the passing | suspended for the alpha, citing the switch | `PlayerLogic.estateStateOf` |
+| Title Act | 2.x | ground may have coffers; they pass with it; who may take, and the second yes | `ParcelRecord.coffers`; `clearCoffers` (`holder`) |
 | Offices Act | S.n | the Comptroller; named by the Prime Minister, who serves meanwhile | the office row; `CompactApi.holdsOffice` |
 
 *Commit:* `feat(money): nothing makes money by itself`.
 
-**W10 — The drive, the docs, the suite.** `packages/wire/tests/alpha-money.dirty.wire.test.ts`; `banking.md`,
+**W11 — The drive, the docs, the suite.** `packages/wire/tests/alpha-money.dirty.wire.test.ts`; `banking.md`,
 `credit.md`, `employment.md`, `parcel.md`, `char-gen.md`, `governance.md`; `pnpm test` once.
 
-**Without Stage B, Stage A has:** no views (no verb reachable), no reasons (refusals carry their code), no laws or office
-rows (the gate cites no clause yet), the old faucets still running, and the launch content still on `banksAt`.
+**Without Stage B, Stage A has:** coffers, the treasury as coffers, returned lines, the backstop and the four sums —
+reachable only by unit tests. No verb, no worded refusal, no law, and the old faucets still running. ⚠ W2 changes the
+running world even so: the bar's people stop keeping accounts as soon as it lands.
 
 ---
 
@@ -635,108 +732,107 @@ rows (the gate cites no clause yet), the old faucets still running, and the laun
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| coffers exist | — | — | the claim's `coffers:` (W8) | the seam, on first use | `PackLogic` checks the key |
-| `coffers …` | view W8 | the person's commands, with `bank` | — | — | amount a decimal; `why` required and greedy; `person` by the payee resolver `pay` uses |
-| the second yes | gap 1 | gap 1 | the ask | by path | — |
-| a shift's hold | `clock on` (ships) | ships | the seat's `wageRate` | the house, by `singleton` (ships) | — |
-| the 50 | `embody` commit | — | the Schedule's setting (W9) | — | — |
-| the clocks off | — | — | the setting (W9) | `AppApi.setting` | ⚠ a missing key must read as **off**, or a Stage A world freezes accounts: W9 lands the key and the read together |
+| coffers exist | — | — | the claim (W9); the default needs none | the seam, on first use | `PackLogic` checks the two keys |
+| `coffers …` | view W5, W6 | the person's commands, with `bank` | — | — | amount a decimal; `why` required, greedy; `<n>` an integer; `<bank>` by `bankFor`'s name rule over institutions with a live branch, plus the Land Bank |
+| the set-aside | `clock on` (ships) | ships | the seat's `wageRate`; N1's span | the house, by `singleton` (ships) | — |
+| the 50 | `embody` commit | — | the Schedule's setting (W10) | — | — |
+| the clocks off | — | — | the setting (W10) | `AppApi.setting` | a missing key reads **off** |
+| money to a place | `reserve override` (ships) | ships | — | — | ⚠ `target` is `type: string` and required: a two-word place needs quotes or the binder's greedy rule — W9 checks the view |
 
 ---
 
-## Acceptance coverage — the drive, step by step
+## Acceptance coverage — the drive
 
-Blocking drive = all fourteen. Paces: **instant** (one command) · **short** (under a minute of real time) · **staged**.
+All fourteen are the blocking drive. Paces: **instant** · **short** · **staged**.
 
-| # | step | waves | pace | staged by |
+| # | step | how | waves | pace |
 |---|---|---|---|---|
-| 1 | empty world; the two sums by hand | W1, W4, W8, W9 | instant | `reset:db`; gaps 4, 6 |
-| 2 | a night with nobody there | W2, W3, W8 | staged | `testharness` clock advance over the roster's hours; asserts returned rows and a balance of 1,000 |
-| 3 | a new person, a gin and tonic | W7, W8 | instant | the harness's arrival |
-| 4 | a second character; send 10 | W7 | instant | |
-| 5 | a shift | W6a | staged | clock advance between `clock on` and `clock off` |
-| 6 | take 200; take 5,000 | W4 | instant | |
-| 7 | a second member; take 100 | W5 | instant | `group` adds the member; gap 1 |
-| 8 | coffers emptied | W6a, W4 | instant | `coffers take` the rest; reads the board and a staff shift's returned row |
-| 9 | the Compact's emptied; a new person; filled | W7 | instant | gap 4 |
-| 10 | restart mid-shift | W6a | short | the harness's restart |
-| 11 | a month with nobody signing in | W9 | staged | ages every snapshot's `writtenAt` 31 days. ⚠ Not verified that a harness tool does this today (`money-month.soak` was not opened): W9 confirms, else **this build owes the tool** |
-| 12 | coffers to Goodkin and back | W1, W4 | instant | gap 3 |
-| 13 | the Minister; a player at the Land Bank | W1, W3 | instant | gap 13 |
-| 14 | after every step | W6b | instant | the drive's `afterEach` calls `reserve supply` and fails on anything but balanced |
+| 1 | the two sums by hand | `reserve override 1000 to dave's bar "…"`; `reserve override 5000 to treasury "…"` | W1, W9, W10 | instant |
+| 2 | a night with nobody there | the clock advanced over the roster's hours; returned rows; the bar at 1,000 | W2, W3, W9 | staged (`testharness` clock) |
+| 3 | a new person, a gin and tonic | 50 in the pocket out of the treasury; 47; the bar +2.76, the treasury +0.24 | W8, W9 | instant |
+| 4 | a second character; send 10 | | W8 | instant |
+| 5 | a shift | `clock on`, the clock advanced, `clock off` | W7 | staged |
+| 6 | take 200; take 5,000 | | W5 | instant |
+| 7 | a second member; take 100 | `group` adds them; *asked*; `coffers yes 1`. Run once with the second member signed out (P39) | W6 | instant |
+| 8 | the bar's coffers emptied | `coffers take` the rest; the board's line; a staff shift's returned row at zero | W5, W7 | instant |
+| 9 | the treasury emptied; a new person; filled | `treasury appropriate` the lot to a player; arrive, owed; `reserve override … to treasury`; paid | W8 | instant |
+| 10 | a restart mid-shift | | W7 | short |
+| 11 | a month with nobody signing in | `backdateSnapshots(31 days)` with the world down | W10 | staged — **the tool is owed** |
+| 12 | coffers to Goodkin and back | `coffers move goodkin`; `coffers move land bank`; the book reads through | W6 | instant |
+| 13 | the Minister; a player at the Land Bank | `treasury appropriate 10 to <x> from dave's bar`; `bank open at land bank` | W9 | instant |
+| 14 | after every step | `afterEach`: `reserve`, failing on anything but *They agree* | W4 | instant |
 
-Every checkpoint can fail: 2 fails if a wage moves a balance; 8 fails if a player seat is offered; 10 fails on a second
-wage row; 11 fails on any `frozen` refusal; 14 fails on any account outside the three.
-
-**P39 in the drive:** step 7 runs once with the second member signed out.
+Every checkpoint can fail: 2 if a wage moves a balance; 8 if a player seat is offered; 10 on a second wage row; 11 on any
+*frozen* refusal; 13 if either money moves; 14 on a figure out of place. ⚠ Step 14 will read *elsewhere 500* after any
+step that withdraws coin past the vault; the drive withdraws none, and a unit test covers the float.
 
 ## Test & gate strategy
 
-- **Unit:** the gate's table (W3); the conservation property test with coffers, returned legs and holds (W2, W6a); the
-  walk (W0); the hold's arithmetic across a clock jump (W6a).
+- **Unit:** the gate's table (W3); the conservation property test with coffers, returned legs and holds (W2, W7); the walk
+  (W0); the treasury counted once (W4); the ask's states, with the clock injected (W6).
 - **Only the drive proves:** that the launch rows resolve to the right coffers, and the sum after each step.
-- **Soak, after merge:** `money-month` re-pointed at coffers; a real night.
+- **Soak, after merge:** `money-month` re-pointed at coffers; a real night; a real week for a lapse.
 - `pnpm test:near` + the touched packs' vitest + the lint family at each wave; `pnpm test` at code-complete and `/finalize`.
 
 ## Risks & opens
 
-1. **Seventeen product gaps.** Gaps 1, 3, 4, 5, 7 block drive steps 7, 12, 9, 1 and the content wave.
-2. **`BankingLogic`'s 36 posting sites** (`postTransaction(`, `postWithin(`, `payOutCoin(`, counted) all change signature in W3. A site that debits coffers with no right fails
-   closed, which shows as a refused sale in a drive, not a compile error. The Census 3 test is the net.
-3. **A returned row is a new shape on the ledger** (`from === to`). Anything summing by account (`rebuildBalance`,
-   `recomputeSupply`, `profitAndLoss`, the boot audit's repair, the tropes' beats) must treat it as zero. W2 greps every
-   reader of `fromAccount`/`toAccount`.
-4. **Test fallout:** 36 files, twelve wire drives, five walks. Unit tests that relied on the advance fund themselves by
-   the `@TestOnly` mint.
-5. **The bar's people and food** (gap 9): with no answer, staff stop buying supper the day this merges.
-6. **Build order with build-2** — below.
-7. **A till float out of the Compact's coffers** (Census 1 #13) is money leaving coffers on a player's withdrawal.
-   Conserving, but it is the one automatic movement the requirements' list (*wages, stock, the 8%*) does not name.
-8. **D2 changes what a missing `banksAt` means** for every row in every pack, test fixtures included (62 houses author it
-   today and are unaffected; a row that omitted it by mistake now lands on its ground's coffers, or refuses `no-coffers`).
+1. **N1** decides whether an approved row stands. Nothing else in the new gaps blocks a wave from starting.
+2. **A till float takes 500 from the treasury** on a player's withdrawal — the one movement out of coffers nobody chose.
+3. **36 posting sites** change signature in W3; one that debits coffers with no right throws at run time, not at compile.
+4. **A returned row is a new shape on the ledger.** W2 greps every reader of `fromAccount` / `toAccount`
+   (`rebuildBalance`, `recomputeSupply`, `profitAndLoss`, the boot audit's repair).
+5. **Counting a committee's roll.** The shipped member read is who is signed in, for an organization. Counted wrongly, a
+   committee of two with one member away acts alone.
+6. **The bar's people and food:** W2 lands the returned supper in Stage A, before the launch rows move. In between, the
+   bar is still a company and its people's pay goes to the lounge's own (new, empty) coffers. Coherent, and odd; nobody
+   deploys between stages.
+7. **A missing `banksAt` now means *on coffers*** for every row in every pack.
+8. **Test fallout:** 36 files, twelve wire drives, five walks.
+9. **A lapse is found on read.** Acceptable only if a member looks; say if a timer is wanted.
 
 ## Collisions
 
-**Build-1 (`build/pack-folders`, 9,815 files moved; 88 kernel source files among them).** W8 and W9 are written against
-the new layout after it is merged in; nothing in Stage A names a pack path except in prose. Of the files Stage A edits,
-build-1 touches one: `EmploymentLogic.ts`, one line at `:492` (a pack path in a comment or literal near `HireSeat`), far
-from `:2344`, `:2650` and `:3623`. It also changes two lines in `lib/banking/__tests__/banking-test-harness.ts`, which Stage
-A's tests import but do not edit, and one line each in `AppSettings.ts` and `backend/TestHooks.ts`, which only Stage B
-(W7, W9) edits. No Stage A wave touches `packages/content`, `PackLogic`, a pack reader, the loader or a lint script.
+**Build-1 (`build/pack-folders`; 9,815 files, 88 of them kernel source).** Of the files Stage A edits it touches one,
+`EmploymentLogic.ts`, one line at `:492`. It changes two lines of the banking test harness (imported by Stage A's tests)
+and one each in `AppSettings.ts` and `backend/TestHooks.ts` (edited only in Stage B). W5–W11 are written against the new
+layout after it is merged in.
 
-**Build-2 (`reqs/input-and-ownership`, plan read on its local branch).**
+**Build-2 (`reqs/input-and-ownership`).**
 
-| file | build-2 | this build | agreed order |
+| file | build-2 | this build | order |
 |---|---|---|---|
-| `ContractLogic.ts` `issueNoteImpl`, `arrivalNotes` | W5: keys the queue by account, refuses if any character of it ever issued | W9 deletes both | build-2 first; the deletion wins any conflict; once-per-account moves to `User.arrival` |
-| `EmbodyController.ts` | W10: `validateNameToken` moves to the character base | W7: step 5c and the note's line | disjoint hunks; build-2 first |
-| `PlayerLogic.ts` `activeMemberCount` | W5: counts accounts | not touched; its money reader is deleted in W9 | none |
-| `BankingLogic.ts` `cardDeclines`, `appropriate` | W5, W12: a card with no owner declines; the act asks the Minister's authority | W3 edits the posting call inside `appropriateImpl`; W9 removes its `reconcilePerpetual` line | same function, different lines; whoever is second re-reads it |
-| `EmploymentLogic.ts` `businessUnder` | W5 | `operatingAccountOfImpl`, `clockImpl`, the tick | disjoint |
-| `ParcelApi` | W5 adds `sameHolder` | W0 **uses** it in `coffersOf` | ⚠ W0 needs it. If build-2's W5 is not on master when W0 starts, W0 ships the both-ends consent alone and adds the same-holder arm after |
-| `lint:no-authored-faucet` | a gate it must pass | W9 edits the script | ours lands after |
+| `ContractLogic.ts` `issueNoteImpl`, `arrivalNotes` | W5: keyed by account | W10 deletes both | build-2 first; the deletion wins; once-per-account moves to `User.arrival` |
+| `EmbodyController.ts` | W10: `validateNameToken` moves | W8: step 5c and the told line | disjoint; build-2 first |
+| `PlayerLogic.ts` `activeMemberCount` | W5: counts accounts | untouched; its money reader goes in W10 | none |
+| `BankingLogic.ts` `appropriateImpl`, `cardDeclines` | W5, W12: the act asks the Minister's authority | W3: its right is `minister`, which asks the same office | ⚠ **two checks of one seat in one function.** Whoever lands second folds them into `clearCoffers` |
+| `EmploymentLogic.ts` `businessUnder` | W5 | the seam, `clockImpl`, the tick | disjoint |
+| `ParcelApi` | W5 adds `sameHolder` | **no longer used** — a citation needs both ends, always | none |
+| `lint:no-authored-faucet` | must pass it | W10 edits the script | ours after |
 
 ## Deferred seams
 
-- Lending between places, rent, the corporations' banks lending against coffers → capital-allocation-slate.
-- Seats that spend up to so much, and a script's permission to spend → committee-slate § 9; the attach point is
-  `CoffersRight`'s `seat` arm and `actingParty()`.
-- Import money leaving the shop → waits for two holders (ruled 12-30).
-- The chair → committee-slate § 9; the attach point is D4's *holder* for a group.
+- Lending between places, rent, banks lending against coffers → capital-allocation-slate.
+- Seats that spend up to so much, and a script's leave to spend → committee-slate § 9; attach at `CoffersRight`'s `seat`
+  arm and `actingParty()`.
+- The chair → committee-slate § 9; attach at D4's *may ask* for a group.
+- Import money leaving the shop → waits for two holders.
 - `BankingLogic` carved by subject → api-normalization-slate Part 8.
 
 ## Critical files
 
 `packages/server/src/mud/platform/idea/api/BankingLogic.ts` (`:3119–3300` the chokepoint; `:360–515` accounts; `:882–1230`
-the treasury and the reserve; `:2107` wages; `:2193` escrow; `:2335` the freeze; `:2538` tax) ·
-`…/EmploymentLogic.ts` (`:2344`, `:2422–2740`, `:3260–3300`, `:3623–3740`) · `…/ContractLogic.ts` (`:2464`, `:2855`) ·
-`…/PlayerLogic.ts` (`:388`, `:477–610`) · `…/CompactLogic.ts` (`:646–740`) · `api/parcel.ts`, `lib/parcel/ParcelRecord.ts` ·
+the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; `:2335` the freeze; `:2538` tax; `:2603`,
+`:2733–2815` coin and the reconcile) · `…/EmploymentLogic.ts` (`:2344`, `:2422–2740`, `:3260–3300`, `:3623–3740`) ·
+`…/ContractLogic.ts` (`:1462`, `:2464`, `:2855`) · `…/PlayerLogic.ts` (`:388`, `:477–610`) · `…/CompactLogic.ts`
+(`:646–740`) · `api/parcel.ts`, `lib/parcel/ParcelRecord.ts` ·
 `lib/banking/{Account,Transaction,LedgerEntry,AccountBalance}.ts` · `api/execution-context.ts` (`:857`, `:976`, `:1022`,
 `:1088`, `:1178`) · `platform/idea/cmd/charactergen/EmbodyController.ts` (`:690–810`) ·
-`platform/idea/cmd/banking/wallet/WalletUseController.ts` · `lib/npc/Patron.ts` (`:217–280`) ·
+`platform/idea/cmd/banking/{bank/BankingControllerBase,wallet/WalletUseController,reserve/ReserveOverrideController,treasury/TreasuryAppropriateController}.ts` ·
+`platform/idea/cmd/employment/TipController.ts` · `lib/npc/Patron.ts` (`:217–280`) ·
+`packages/server/scripts/{check-reason-rows,check-document-kinds,check-no-authored-faucet}.ts` ·
 `packages/content/compact-law/content/law/{money-act,treasury-credit-act,estate-act,title-act,offices-act}.yaml` ·
 `packages/content/{panterasbox-lounge,eternal-city,tpa,platform}/pack.yaml` ·
-`packages/server/scripts/check-no-authored-faucet.ts` · `docs/subsystems/{banking,credit,employment,parcel}.md`.
+`packages/wire/src/harness/world.ts` (`:1487`) · `docs/subsystems/{banking,credit,employment,parcel,time}.md`.
 
 ## Drive record
 
