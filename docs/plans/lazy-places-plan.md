@@ -24,7 +24,10 @@ loading the room as if they passed through the exit but enforced by whatever the
 W-A1 had built a record of the far row (`FarSide`) and D3, D5, D13 and D14 leaned on it. It is gone; those decisions are rewritten below.
 Installing a way asks only whether its destination EXISTS.
 
-## Product gaps (P16): none open
+## Product gaps (P16): one open (W-A4)
+
+⚠⚠ **Where is a hand whose station nobody has stood?** Dave stands in his bar *in the office, going over the books*. The drive record, W-A4, has the
+evidence and three ways; the owner decides, W-B2 carries it out.
 
 The planner raised two. Both are closed by rulings already taken, and the plan below follows them:
 - **A shore's depth line in `look`.** The water at your feet is part of what you are looking at (*"how would you not know … if you're
@@ -84,7 +87,11 @@ The planner raised two. Both are closed by rulings already taken, and the plan b
 | `pack_installs.fingerprint` (Stage B) | Ledger *has a pack changed*: generalize |
 | `lint:lazy-places` (`check-lazy-places.ts`, Stage B) + `lazy-places.gate.test.ts` | Goal 6. Genuinely new; `lint:boot-entries`, `lint:set-scans`, `lint:location-graph` see neither a way nor a side-effect load |
 | Graph rule `bidirectional-authored` (replaces `bidirectional-both-sides`) | `GRAPH_RULES`, same value class |
-| `testharness evict <path>` (test world only) | Drive step 11 needs a place let go on demand; none found |
+| `goto <path>` stands the place it names (`GotoController.placeAt`) | No new word: the verb's own promise, by `ContainmentApi.resolveLanding`. Found by driving in W-A4 |
+| The wire harness's `stage(path)` with no method | The shipped route with its method left out: stand it, and whoever is due there |
+| The wire harness's `evict(path)` (`POST /auth/test-evict` → `TestHarnessApi.evict`; test world only) | Drive step 11 needs a place let go on demand. A route beside `stage()`, which has no command either; a command's view and row would be content |
+| `ResidencyApi.evictNow(path?)` | The shipped sweep with an optional name: what stands there is let go, what is in it first, by the same vetoes; it answers what held it |
+| `LocationGraphRegistry.writtenInto(path)` | The attachment pass already worked out which row writes a person or a thing in, and threw it away; kept now. Gated to `TestHarnessLogic` alone: nothing in play may ask where somebody is written (never peek) |
 
 No new Api, mixin, event, document kind, instanceable class, attachment kind, row field or command.
 
@@ -224,7 +231,7 @@ the word is not found, and this side's row holds no word to match. Stage B: the 
 | `Warren.getHost/spawnMember`, `FloorplanWarren.wake`, `MineWarren`, `PlatWarren`, `ColumnWarren:162` | their own member rooms | stays: a warren's members are one making |
 | `LoungeWarren.wireHostFixtures` `world/lounge/idea/LoungeWarren.ts:322,356` | the bar (staged by the zone anyway) and the **restroom** | D11 |
 | `ResidencyWarden` pin roll → `restorePlacement` `PersistableLogic.ts:427` | the place a pinned animal was left in | stays: a saved reference |
-| `TestHarnessLogic.bodyByHandle` `:1582` | ⚠ `singleton(castPath)` mints a SECOND body in no room when the cast's room is not standing | W-A4: stand the room the row is cast in first (the attachment record's `placeOf`), then find |
+| `TestHarnessLogic.bodyByHandle` `:1582` | ⚠ `singleton(castPath)` minted a SECOND body in no room when the cast's room was not standing | **done** (W-A4): the room the row is written into stands first (`writtenInto`) |
 | pack `TpaTerminal.onCreate`, `FastTravel.publishedStops/resolveRouteByKeyword` | place, booth, every routed console and their places | W-B2 |
 | pack `Harbor:184,716,743`, `HarborQuay:37`, `HarborOffice:40`, `Propel:244`, `IceHand:52`, `LettingWarren:426`, `OpenWorking:690`, `ShipmentDesk:215`, `Reclaimer:192`, `delves:142`, `stocks:103` | a named place or fixture, at an act or beat | stays; `ferries.ts:87` → W-B1 |
 
@@ -257,7 +264,7 @@ the word is not found, and this side's row holds no word to match. Stage B: the 
 ## Expected red on the branch between W-A4 and W-B1
 
 A builder meeting one of these does NOT fix it in the kernel; a red that is not on this list is a new break.
-Nothing here was run; each is listed by the reader it exercises.
+The drives here were not run; each is listed by the reader it exercises. What WAS run is marked *ran*.
 
 | Why | Pack tests / drives (`packages/wire/tests/`) | Goes green at |
 |---|---|---|
@@ -271,11 +278,16 @@ Nothing here was run; each is listed by the reader it exercises.
 | ⭐ Found in W-A1: a pack's own unit test stands one room and reads the rest of the cascade | `test-fixtures/src/__tests__/terminus-standup.integration.test.ts` (three) and `crossing.integration.test.ts` (two) | W-B1: the test stands each room it reads |
 | Found in W-A1: `check-soak-drives` counts this build's requirements (two span steps, no soak file yet) and two other docs' | `scripts/__tests__/check-soak-drives.test.ts`, `lint:soak-drives` — red before W-A1 | when this build's soak drive is written; the other two are their builds' |
 | Found in W-A2: `archive.test.ts` *the log* hard-codes December 2026, and the log words a past year's date with its year | `src/mud/api/__tests__/archive.test.ts` — not this build's; red everywhere since 2027-01-01 | whoever mends that test |
+| ⭐ *ran* — not this build's: `culture-language.dirty` steps 13 and 14 | red on master with the same two assertions (W-A4's notes) | whoever mends that drive |
 | A drive reads a Terminus place, cast or fixture nobody walked to | `mind`, `eternal-city`, `repair`, `sanitation.soak`, `ceramics-d:459`, `decomposition-content`, `matter-model-overlaps:1514`, `images`, `wearables(.soak)`, `field-population`, `organism-sleep`, `standing-make-play`, `species.soak`, every file with a `byPath`/`at`/`placeAt` helper | W-B1, or the drive `stage()`s it |
-| The console chain still stands four places; the lounge row does not stage its bar yet (the booted Business still does, through `ensureOperatorAt`) | the gate test's console case; AC *no other place* | W-B2 |
+| ⭐ *ran* — a console stands every console it routes to: `corner`, `trade-court` and `saxonberg/place/square` each bring the other two, the lounge, the bar and the restroom | nothing is red: `world/__tests__/lazy-places.gate.test.ts` EXPECTS these three to fail, and goes red when one stops (`CONSOLES`) | W-B2 empties the list |
+| ⭐ *ran* — the lounge's first room brings the bar and the restroom | the same test, `LOUNGE` | W-B2 (the row's `props:`, D11) |
+| ⚠⚠ *ran* — **on a live start NOTHING stands the bar.** The booted Business stands no room, and no console is made until a place with one is | front page with nobody in (no orders), *a week at Dave's Bar with nobody near*; `front-page.dirty` step A (`inside` 0, Play's three orders) | W-B2, first of all |
+| The feeders' streets are stood the first time anything asks what power a place has (`GridCatalogue.exitsOf`) | no test; the gate does not see it, because an act sets it off and not a making | W-B1 |
 
-**Green in Stage A, by W-A4:** the whole `packages/server`, `packages/client` and `packages/types` suites; the launch-world drives
-(`food-and-drink`, `sanitation`, `front-page`, `culture-language` — fixed in W-A4); `lint:family` except `lint:location-graph`.
+**Green in Stage A, by W-A4:** the tests near every changed file, and the gates named in each wave's notes. ⚠ **The whole suite and
+`lint:family` have not run on this branch**: they moved to W-B6 (the coordinator, 2027-01-01; another build needed the box). The launch-world
+drives were mended by reading and are unrun but for one (the wave's notes).
 
 ## ⭐⭐⭐ Convergence and divergence
 
@@ -442,9 +454,10 @@ restroom is still made by the first lounge room. *What it would take:* one `Defe
 `wireHostFixtures` installing the host's `down` by path. **Recommended: do it in W-B2** — about forty lines and two rows, and
 without it the launch world has the one place the gate must excuse.
 
-**D12 — The gate (question h).** (1) `platform/idea/api/__tests__/lazy-places.gate.test.ts`, over real launch rows through
-`pack-harness`: for each singleton place row, stand it in a fresh store and assert the standing PLACES are exactly {it} ∪ places
-a zone in its chain stages ∪ its restore's own containers; plus drive 1's three cases. (2) `lint:lazy-places` (Stage B),
+**D12 — The gate (question h).** (1) ✔ `world/__tests__/lazy-places.gate.test.ts` (beside the content it names, which `lint:test-content`
+requires): every pack but the test pack is really installed into `pack-harness`'s store, and each authored place under `/world/` is stood in a
+world with no other; what stands must be it and what a zone in its chain stages. Plus drive 1's cases. Scheduled beats are held still: what is
+MADE is asked about, not where a cook walks next. (2) `lint:lazy-places` (Stage B),
 census-then-ratchet over kernel and pack source: a `StuffApi.singleton`/`resolveLanding` inside an `onCreate`, an `apply<Field>`
 or a setter of a class that is not a `Zone`, a warren or a logic. No runtime assertion: the establishing chain cannot tell a
 neighbor from a staged place without the rows.
@@ -466,8 +479,10 @@ standing field is still offered as before. Stage B fixes the content, by the zon
 northwest · `hearts-delight/dairy` pasture south, yard south, hay-meadow north · `bench-field` upper-bench southwest, orchard-close northeast ·
 `waponi-woo/place` smallholding-a west, smallholding-b east, track east, southeast, southwest · `/world/testbed/place/yard` southeast.
 
-**D15 — Stock is not made twice.** `restoreItem` passes `dataOverlay: { props: [], cast: [] }` when the record carries a Container
-slice. `clearSeededContents` stays for what a costume or loadout lays down and counts what it destroys; the drive reads the count.
+**D15 — Stock is not made twice.** ✔ When the record carries a Container slice, `restoreItem` withholds `props:` and `cast:` from the clone,
+whichever of them the ROW states (an overlay naming a key its class does not declare would be told to the author as a mistake).
+`clearSeededContents` stays for what a class, a costume or a loadout lays down. It counts nothing: no reader wanted the number, and the unit
+test counts what is made and destroyed.
 
 **D16 — Unchanged install (Stage B).** `fingerprint` = hash of the manifest, every file of the pack's three folders and the server
 build id. Equal → the pack's rows, class checks and grants are skipped; `ensureOrganizationsResident` still runs. Different →
@@ -511,7 +526,7 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 | P11 | The walk no longer assumes its host is a container: the host answers (`stagedHome`), inside the primitive. `resolveDestination` is one call; `probe` is the shipped option. |
 | P12 | `zonePathFor` answers a path where `resolveZoneForPath` answers an instance; `standSet` is `seedBornWith` on a host with no record; `attachedStood` is the existing kick's promise. |
 | P13 | `Zone`: the chain. `LocationZoneMixin` (*the half of a zone that holds rooms*): its set of rooms. `Exitable`: judging its own ways. The envelope's rule stays in `Atmospheric`. Read each header at its wave and move a member that does not fit. |
-| P16 | None open. Two potter's-shop ways start honoring their authored `media`/`edgeMinutes` (D4). The requirements' *one new line on a zone's row* and *exits are written as now* are superseded by the owner's rulings above; `/finalize` carries them into the subsystem docs. |
+| P16 | One open, found in W-A4 (top of this plan). Two potter's-shop ways start honoring their authored `media`/`edgeMinutes` (D4). The requirements' *one new line on a zone's row* and *exits are written as now* are superseded by the owner's rulings above; `/finalize` carries them into the subsystem docs. |
 | P17 | No event, no broadcast. |
 | P18, P20 | No value moves off a row. K9 lists what reads `props:`/`cast:` off rows. |
 | P19 | A zone's retain-then-lay-down copies `Persistable`'s; its reason (the shell must exist before its set can be made) holds, more strongly. |
@@ -543,18 +558,18 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 | **W-A1** ✔ | Ways wait and read by what you see | D1–D6 | `lib/boundary/Exitable.ts`, `Exit.ts`, `lib/place/Location.ts`, `api/zone.ts`, `platform/idea/api/ZoneLogic.ts`, `platform/idea/registry/LocationGraphRegistry.ts`, `platform/idea/BerthExit.ts`, `packages/types/src/index.ts`, the three client files of D5; tests in the census | one place stands alone; golden byte-equal; no way says *as far as you know*; a row stating `bidirectional:` gets one side and the refusal | `fix(boundary): a way waits for its far side, and reads by its near one` |
 | **W-A2** ✔ | Acts, looks and the envelope read what they need | D9, D10, D13, D14 | `platform/idea/api/LocomotionLogic.ts`, `platform/idea/KeptDoor.ts`, `platform/idea/cmd/social/speech/CallController.ts`, `lib/behavior/follows.ts`, `homes.ts`, `platform/idea/api/PerceptionLogic.ts`, `platform/idea/modalities/VisionModality.ts`, `lib/place/Shore.ts`, `lib/biome/Atmospheric.ts`, `lib/ground/Floor.ts` | unit: each K2 row with an absent far side; a lampless room lit from its street; `exposure()` the same with the hall's neighbors standing and not | `fix(boundary): nothing reads another place's row`, then `fix(locomotion,perception,biome): an act and a look stand what they need` |
 | **W-A3** ✔ | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
-| **W-A4** | Gate (launch rows), restore, imports, harness | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case; Stage A's three package suites green; the *Expected red* list matches what is red | `test(lazy): one place makes one place` |
+| **W-A4** ✔ | Gate (launch rows), restore, imports, harness, the light an occupied room keeps | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case and the lounge's first room; `test:near`; the *Expected red* list brought up to date (the three package suites moved to W-B6) | `perf(persistence,storage): …`, `feat(residency,harness): …`, `test(lazy): one place makes one place` |
 
 ### Stage B — after the pack move is merged into the branch (paths are today's; take each file's new home from the move)
 
 | Wave | Goal | Files | Acceptance | Commit |
 |---|---|---|---|---|
-| **W-B1** | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; `energy/src/idea/GridCatalogue.ts:1544` (stands every feeder street to compare exits); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | every row of *Expected red* green but the console; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
-| **W-B2** | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (board and keyword read the routed console's ROW; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | drive 1 (console), 2, 8, 10; the board word for word; gate green with no excuse | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
+| **W-B1** | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; ⭐ `energy/src/idea/GridCatalogue.ts:1513-1560` (`joins`/`exitsOf` stand every street every feeder names, to check that an exit joins them: delete the check from the runtime, keep the edge as authored, and make it a finding of `lint:location-graph`, which holds both streets' rows); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | ⛔ never peek: a reader stands what its act needs or does without (below, *For whoever starts Stage B*) · every row of *Expected red* green but the console and the lounge; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
+| **W-B2** | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (⛔ the board and the keyword may not read the routed console's row: *For whoever starts Stage B*, 1; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | ⭐ do the lounge's two lines FIRST: until then a live start stands no bar at all · drive 1 (console), 2, 8, 10; the board word for word; `CONSOLES` and `LOUNGE` empty in the gate | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
 | **W-B3** | `lint:lazy-places`; the gate over every pack | `packages/server/scripts/check-lazy-places.ts`, `package.json`, `docs/lint-family.md`; K9's three pack lints read once with a zone row in hand | ceiling = the count after W-B2 | `lint: a person or a thing does not load a place` |
 | **W-B4** | Unchanged install; the compiler on use | `platform/idea/api/PackLogic.ts`, `api/pack.ts`, `schema/pack_installs.yaml` + `pnpm gen:schema`, `services/loader/transform.js` | drive 13, 14; restart timed both ways on one machine | `perf(packs): an unchanged pack is not installed again` |
 | **W-B5** ⚠ droppable | The prebuilt test pack | from `origin/spike/test-load:packages/server/spike/test-load/`: content-hash rebuild per worktree, a runner hook that refuses a stale or bypassed pack, a line when compiled pieces were turned down, a switch to the ordinary way; `docs/testing.md` | ⛔ only if `step4.sh` ran and held; full suite both ways, same count and results | `test: the server tests load from one pre-built file` |
-| **W-B6** | Docs; the one full `pnpm test` | `docs/subsystems/boundary.md`, `zone.md`, `templates.md` (staging on a zone), `residency.md`, `location-graph.md`, `navigation-card.md`, `construction.md`, `content-packs.md`, `live-ops.md`, `fasttravel.md`, `employment.md`, `docs/antipatterns/universal.md`; a line in `staging-slate` § 2 | suite green; MR opens | `docs(lazy): graduated` |
+| **W-B6** | Docs; the one full `pnpm test`, and `lint:family` (neither has run on this branch) | `docs/subsystems/boundary.md`, `zone.md`, `templates.md` (staging on a zone), `residency.md`, `location-graph.md`, `navigation-card.md`, `construction.md`, `content-packs.md`, `live-ops.md`, `fasttravel.md`, `employment.md`, `docs/antipatterns/universal.md`; a line in `staging-slate` § 2 | suite green; MR opens | `docs(lazy): graduated` |
 
 Rough sizes: A0 S · A1 **L** · A2 **L** · A3 **L** · A4 M · B1 **L** · B2 M · B3 S · B4 M · B5 M · B6 S.
 
@@ -573,18 +588,18 @@ Rough sizes: A0 S · A1 **L** · A2 **L** · A3 **L** · A4 M · B1 **L** · B2 
 |---|---|
 | Launch start makes the bar and what is in it, no other place | W-A1 + W-A3 (no Post room); **met at W-B2** (consoles, the lounge row, the restroom) |
 | Front page shows the bar's orders with nobody in | W-A3 mechanism, W-B2 row |
-| Restart with nothing changed is faster, both ways measured | W-A4 (stock, imports) + W-B4 |
+| Restart with nothing changed is faster, both ways measured | W-A4 (stock, imports; counted below) + W-B4 |
 | No step waits more than one second after a restart | drive 15 at W-B2, recorded |
 | Transcript list unchanged | W-A0 golden, W-A1, W-A2 |
 | Full server tests both ways, same count and results | W-B5 (or reported as not run) |
 | Zones counted and timed | W-A3 |
-| One place that makes another fails the gate; so does a person or thing | W-A4 (places), W-B3 (persons and things) |
+| One place that makes another fails the gate; so does a person or thing | W-A4 (places, and whoever is made with one), W-B3 (persons and things) |
 
 ## Test & gate strategy
 
 Unit: every K2, K4 and K6 row with the far side standing and not; D3 from both sides; the five D7 cases; D8's table row by row;
-`zonePathFor` against `resolveZoneForPath` over the launch rows; D14; D15's count. `pnpm test` (the full run) once at W-B6 and
-once at `/finalize`; before that `test:near` + the three Stage A package suites at W-A4 + each touched pack's vitest. Four builds
+`zonePathFor` against `resolveZoneForPath` over the launch rows; D15's count. `pnpm test` (the full run) once at W-B6 and
+once at `/finalize`; before that `test:near` at the end of each wave + each touched pack's vitest. Four builds
 share the box: one world at a time. The blocking drive runs after W-B2; Stage A runs steps 1, 3–7, 9–12 against the launch world.
 
 | Drive step | Pace | Blocking | Staging |
@@ -594,7 +609,7 @@ share the box: one world at a time. The blocking drive runs after W-B2; Stage A 
 | 3–5 `look`; lit from the street by day and night | instant / short | ✔ | the harness's clock jump |
 | 6–7 call two and three places apart; a smell | instant | ✔ | two sessions |
 | 8–10 each kind of way; not built yet; map and route | instant | ✔ | after 10, eval: no place was made; no way reads *as far as you know* |
-| 11 a neighbor let go | staged | ✔ | `testharness evict <path>` (W-A4); and the bar refuses to be let go while the lounge stands |
+| 11 a neighbor let go | staged | ✔ | the harness's `evict(path)` (W-A4); and the bar refuses to be let go while the lounge stands |
 | 12 weather, draught, fire across a way | short · staged | ✔ | both places stood; and the room's envelope read with the neighbor NOT stood |
 | 13–14 restart unchanged; one row changed; a class misspelled | staged | ✔ | the wire harness's restart |
 | 15 walk the launch world after a restart; slowest step | instant | ✔ | recorded |
@@ -611,7 +626,6 @@ share the box: one world at a time. The blocking drive runs after W-B2; Stage A 
    `StagedMixin` directly on `CartesianZone` and `SphericalZone` and keep the container default untyped-narrow; the design does
    not change.
 3. Withdrawn: D13 reads no far row.
-   pack place class that overrides `construction()` in code would read wrong from its row.
 4. **NPCs that wander stand places** (`wanders`, `patrols`, `homes`, `placeOffShift`), and each place stands its houses and staff.
    Not the old chain, but it can re-inflate a world over hours. Drive 15 and soak 2 watch the count of standing places.
 5. **`TemplateApi.presentationOf` vs `getPresentation()`** for a place whose name is computed. The W-A0 golden is the check.
@@ -791,3 +805,103 @@ of Saxonberg. A feeder's streets join or not by their rows, which is a question 
 ⚠ The launch world alone was not booted: with `resolveSky` gone, what stands the bar there before anybody comes is the console chain, by accident, until
 W-B2's line on the lounge's row.
 
+### W-A4 — done
+
+The gate stands every authored place of the launch world alone (38 rows) and 35 make no other. Put back, the old eager load turns it red: the
+hall with four ways makes its three neighbors, the corner nine places, the square of Saxonberg twenty-one. A thing restored from a record is made
+once. The storage library is not loaded after everything the server's entry imports. The harness stands a person's room before it asks for him.
+
+Decided on meeting the code:
+- **The console case is three places, not one**, and it is written as what it is: they fail, they fail for their consoles (with the consoles routing
+  nowhere they stand alone), and the test goes red when they stop. The lounge's first room is a case of its own, with the two places it brings.
+- **`evict` is a route, not a command.** The harness's `stage()` is one too; a command would have needed a view and a row in the platform pack. A named
+  place goes as successive sweeps would take it: what is in it first, each thing by its own veto. A place somebody is in is refused first.
+- **Who a path belongs to** (`writtenInto`) is the attachment pass's own answer, kept, and only the harness may ask it. A search of the rows is refused
+  by `lint:template-scans`, rightly.
+- **A restore withholds only the lines the row states.** The cases that could lose something, each a test: emptied, it stays empty; no word about
+  contents on the record, the row fills it; no record at all, born with its stock; the room's cast comes back once; a prop the row gained since is
+  not in it, **as before** (it used to be made and destroyed). A costume is not touched: nobody who wears one is ever a plain entry of a record
+  (cast is skipped, an animal that is kept has a record of its own), and no row outside a place states `cast:`.
+- **Light.** The sweep keeps the places an unlit occupied room is lit from, and what is in them. ⚠ Asking whether a room has light of its own reads its
+  walls, and they read each neighbor that stands, which counts as using it: so every standing neighbor of an occupied room stays, lit from or
+  not, but only the lit-from keep their contents. Nothing is stood; the cost is one question an occupied room.
+- ⭐ **`goto <path>` stands a place it names** (`GotoController.placeAt`). Found by driving: once a place waits, `goto /world/…/office` answered *no
+  match for…*, which is *not loaded yet* as an answer to something you did, and its help promises *name a location and you land in it*. A place
+  only (a person is made by his room), and only where the title at the path lets you go; a refusal reads the same whether it stands or not.
+- ⭐ **`stage(path)` with no method only stands the place**, and waits for whoever is due there. An `eval` cannot stand one: the sandbox refuses it,
+  quietly when the promise is not read.
+- **The drives.** `front-page` and `sanitation` (Stew's round, Dave's office, the lost-and-found box after a restart), `food-and-drink` (the kitchen and
+  the bar) and `culture-language` (Dave's office) stand the room first, by `stage(path)` or by somebody walking in. **Run:** `culture-language` alone, a
+  whole world on 2033: 17 steps green. 13 and 14 are red, and red on master too, run in this worktree at `8c19116ec2` (13: a bartender asleep behind the
+  bar has not been introduced; 14: Dave covers the bar, and is doing something other than the inventory). The week of step 13 took 145 s against
+  536 s on master. **Unrun: `food-and-drink`, `sanitation`, `front-page`.** A probe in the same world: a place nobody had stood refused `goto` in the words of
+  a standing one, the kitchen was let go by `evict`, the bar was not (*somebody is in it*), and walking east stood the kitchen again.
+
+⚠ **Found, and left:**
+- ⚠⚠ **PRODUCT GAP, put to the owner: a hand whose station does not stand goes to the house's room instead** (`moveForShift`, shipped on purpose, with
+  a test that says so). It was rare while everything stood. Now, until somebody has opened the office door, a player in the bar reads
+  `Here: … and Dave, in the office, going over the books.` (the `culture-language` drive), and because he is being watched there his body keeps time: over
+  the drive's staged week he falls asleep on the bar floor, then dies of thirst. Two lines of the requirements pull apart: *staff at work follow the
+  same rule as players* (his going to work stands the office) and *the start makes the bar and no other place* (he is on shift from ten). Three ways, none
+  built: (a) he goes, and the office stands whenever he is on shift; (b) he is out of the story until his office stands, and there when you
+  look in (the cover of an empty bar still brings him); (c) the lounge's row stages the office beside the bar. (b) keeps both lines and
+  recommends itself; (c) is content and needs no code.
+- **Restaurant Supply makes 2,400 rolls of toilet paper.** `Stock.reset` counts a line in pieces and makes that many stacks: par 2,400 sheets is
+  twelve rolls, and it makes 2,400 rolls of 200. Half of what a fresh live world made before this build (2,407 of 4,819) was that. Not this build's;
+  reported.
+
+**The live game's start, counted** (launch packs, this worktree's database, clean; the box at 10 to 11):
+
+| | objects made | of them produce | places | pack install | after the boot entries, to ready | ready |
+|---|---|---|---|---|---|---|
+| before this build, first start | 4,819 | 1,016 | 38 | 47 s | 63 s | 123 s |
+| before this build, restart | 3,526 | 2,024 | 38 | 21 s | 33 s | 66 s |
+| now, first start | 244 | 0 | `void` | 75 s | 4 s | 101 s |
+| now, restart | 243 | 0 | `void` | 31 s | 3 s | 50 s |
+| ⭐ tried and taken out: the lounge's row staging the bar, first start | 2,006 | 978 | 15 | 64 s | 26 s | 107 s |
+| ⭐ the same, restart | 854 | 222 | `void` and the bar | 27 s | 13 s | 52 s |
+
+The counts do not depend on the box's load; the seconds do (the pack install, which nothing here changed, took 21 s before and 31 s now).
+**Nothing stands the bar today**, so the second pair of rows is not the finished figure: the third pair is what W-B2 will ship, and its restart is the
+acceptance criterion met (the bar, its staff, what is in it, and no other place). What stood the other thirteen on that first start, all through the
+house opening its account and sending its opening orders: the merchant and the greengrocer, whose counters the orders name; the merchant's shop
+then asked what power it has, and the grid stood eight streets, five of them in Saxonberg (W-B1); two of them have a console, and the consoles stood the lounge, its restroom and the Trade Court (W-B2). With those two
+mended a first start still stands those two shops, once: an order is *something that names a far place*.
+
+**Time** (by the commits):
+
+| Wave | Wall | Most of it |
+|---|---|---|
+| W-A0 to W-A1 reworked | about 3 h after the first commit (20:58 to 23:59) | the owner refused the record of the far row after it was built; it was built twice |
+| W-A2 | about 1 h | `test:near` 27 min; every place of the locality measured for light |
+| W-A3 | about 3 h | three worlds booted at 8 to 14 min each; two typings of `stagedHome` that doubled the typecheck, stopped unfinished |
+| W-A4 | 2 h (04:23 to 06:25) | `test:near` 19 min, 847 files: 9,665 passed, three red (`check-soak-drives` and `archive.test`, both expected; the gate itself, which did not yet wait for what belongs with a place, mended and run again); the gate test 3 min a run, 2½ of it in the suite; the typecheck 3 to 4 min, five times; the live starts 1 to 2 min each; the drive's world about 3 min to start, then 12 |
+
+### ⭐⭐⭐ For whoever starts Stage B
+
+Read the top of this plan, then this. Everything in Stage A is on `build/lazy-places`, pushed and not merged; it waits for the pack move to be on master.
+
+1. **Never peek.** No code reads another place's or thing's row, or asks the location graph, to learn about it. If an act needs to know, it loads the
+   thing and asks it; if nothing needs it, it is done without. The zone of a path is the path's own fact (`ZoneApi.zonePathFor`). The one exception
+   is a player's command that looks INTO the next place, and no command does that today. Every reader W-B1 lists is mended by one of: load what
+   the act needs (the mine's authored galleries, the hoist's far bell, the bees' rooms in range, the ferry's landing before the fare), go by the way's own
+   path (`breathes`), or drop the question (the grid's streets: a build check). ⛔ W-B2's line *board and keyword read the routed console's ROW* was
+   written before the ruling and is a peek: **a board's stops are the console's own `routes:`**, but the name it shows for one is today the far console's (`boardLabel`). The requirements say a board
+   reads word for word as before and that it *reads records*; the later ruling says nothing reads another place's record to learn about it. Put that to the
+   owner before the code (the name on the route line of this console's own row is the nearest answer that satisfies both). Riding, and naming a stop
+   to ride to, loads it.
+2. **Where a way leads is named from the player's own map**, by the client. The server sends no far name; a refusal names the last word of the path.
+3. **`look <field>` has no words on this side** (D14). Nothing matches, so nothing loads. It is content: the yard says the words, or the zone stages its fields.
+4. **First in Stage B: the lounge's row stages the bar and the boot entry names `/world/lounge`.** It was tried here (above) and works. Until then a
+   live start has no bar, no orders on the front page and nobody trading.
+5. **Light is a question for the owner, not a wave.** The lounge's kitchen and restroom read *dim* on their own, and print cannot be read there. He has
+   been told that a lamp of their own will be PROPOSED; nothing is decided, and nothing is to be written until he says.
+6. **Dave's office**, above, is a product gap waiting for the owner; W-B2 carries out the answer. Any house with a seat whose `station:` is not its first
+   room has the same question (the lounge's cook and kitchen; the rounds of the test city).
+7. The gate (`world/__tests__/lazy-places.gate.test.ts`) holds any new launch place the day its row lands. When W-B2 mends the consoles it goes red
+   until `CONSOLES` and `LOUNGE` are emptied; that is the sign it worked. It reads `packages/content/*/content` through `pack.yaml`: the pack move
+   must leave it finding the packs (it fails on an empty install, it does not pass).
+8. Drives: a drive that reads a person, a box or a room by path walks somebody there first, or loads the ROOM, never the person or the box
+   (`testing.md`): `stage(path)`, `goto <path>`, a session opened there. `evict(path)` lets one go.
+9. Of the author's other words that take a thing by its path, only `goto` was mended, because its help promises it; the rest (`clone --into`, `goto
+   --subject`, `scry`) find what stands, as they always have.
