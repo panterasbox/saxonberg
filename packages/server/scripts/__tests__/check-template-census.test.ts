@@ -28,7 +28,7 @@ describe('refsOf — the template-path field grammar', () => {
   it('reads exit destinations and doors', () => {
     const refs = refsOf({
       exits: {
-        south: { destination: '/obj/_test/steps', door: '/obj/_test/front-doors', bidirectional: true },
+        south: { destination: '/obj/_test/steps', door: '/obj/_test/front-doors' },
         east: { destination: '/obj/_test/lane' },
       },
     });

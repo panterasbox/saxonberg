@@ -20,10 +20,8 @@ data:
       edgeMinutes: 1
     north:
       destination: /world/terminus/city/goods-yards/sugar-house/place/ground/curing-house
-      bidirectional: true
     south:
       destination: /world/terminus/city/goods-yards/sugar-house/place/ground/store
-      bidirectional: true
   props:
     - /trade/sugar/thing/arch
     - /trade/sugar/thing/copper

@@ -180,9 +180,6 @@ describe("Dave's Bar — the office", () => {
     // discoverable via `search`.
     expect(exits?.north?.concealment).toBe("hidden");
     expect(typeof exits?.north?.hint).toBe("string");
-    // One-way declared so it never auto-installs a colliding inverse on
-    // the bar (the office wires its own south).
-    expect(exits?.north?.bidirectional).toBe(false);
   });
 
   it("the office exists and wires a plain south exit back to the bar", () => {

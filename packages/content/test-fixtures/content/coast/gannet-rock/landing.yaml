@@ -16,6 +16,5 @@ data:
   exits:
     up:
       destination: /world/terminus/coast/gannet-rock/ladder-low
-      bidirectional: true
   props:
     - /platform/thing/mooring-ring

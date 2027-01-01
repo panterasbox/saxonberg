@@ -1,8 +1,8 @@
 /**
  * Terminus content standup — an integration test over the REAL authored seed
  * YAMLs (loaded from disk, so seed typos in class paths / coords / exits are
- * caught here). Boots the four terminals as the boot manifest would and
- * asserts: all six rooms live, each terminal seated with correct
+ * caught here). Stands the hub's six rooms and
+ * asserts: all six live, each terminal seated with correct
  * directionality, the two dead gates out of service, the cross-branch exit to
  * the EU plaza present. Forward-refs (lounge terminal, crossroads, clerk) are
  * stubbed — those land in later phases.
@@ -67,9 +67,8 @@ const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/syst
 
 /**
  * Forward-ref stubs (lounge terminal, crossroads, clerk, the avenue
- * crossing). This suite is about the TPA HUB standing up from a single
- * anchor; the rooms the hub's exits cascade into are stubbed so a heavy
- * neighbor cannot drag its whole cast in.
+ * crossing). This suite is about the TPA HUB; what its consoles route to is
+ * stubbed so a heavy room cannot drag its whole cast in.
  *
  * ⚠ A stub must now WIN over a real row. University Avenue used to be
  * another pack's, so `loadUnder` never saw it; it is this pack's street
@@ -102,15 +101,11 @@ const STUBS: Doc[] = [
 ];
 
 /**
- * Boot the hub the way the real network does — from a SINGLE anchor. The
- * arrival terminal (in reality the lounge's route target) self-seats into the
- * arrival gate; the gate's `north`→hall exit + the hall's exits cascade the
- * rooms, and each gate room `props:` its own departure terminal. Booting
- * only the arrival terminal must bring the whole hub up (no per-terminal
- * manifest entries) — the #4 lazy-load contract.
+ * Stand the hub: each room is stood, as somebody walking the hall would, and
+ * brings the terminal it `props:`. No way brings the room it leads to.
  */
 async function boot(): Promise<void> {
-  await StuffApi.singleton(TERMINALS[0]!);
+  for (const room of ROOMS) await StuffApi.singleton(room);
 }
 
 // A real stand-up over the shipped rows, as its two siblings: the first room

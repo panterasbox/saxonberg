@@ -10,13 +10,13 @@
 #
 # The burnt bricks go on the stack by the track, where they are sold.
 # ⭐ Persistent: a clamp mid-burn, and the stack, outlive a restart.
+extends: /platform/place/open-ground
 class: /platform/place/PersistentLocale
 data:
   shortDescription: clamp ground
   keywords: [ground, "clamp ground", stack, track]
   register: definite
   _address: terminus/hearts-delight/brickfield
-  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   floor:
     material: /world/terminus/country/hearts-delight/idea/material/alluvial-clay
@@ -39,5 +39,10 @@ data:
   exits:
     west:
       destination: /world/terminus/country/hearts-delight/brickfield/place/hacks
+      media: [ground]
+      edgeMinutes: 1
+    north:
+      destination: /world/terminus/country/hearts-delight/brickfield/place/potters-shop
+      door: /world/terminus/country/hearts-delight/brickfield/thing/shop-door
       media: [ground]
       edgeMinutes: 1

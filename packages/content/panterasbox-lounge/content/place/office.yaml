@@ -54,13 +54,9 @@ data:
     - /world/lounge/thing/office-taser
     # ⭐ The house's water (water-supply W1): the lounge's premises cites it.
     - /world/lounge/thing/cistern
-  # One-way declared (bidirectional: false) so it does NOT auto-install a
-  # second `north` on the bar that would collide with the bar's own
-  # hidden north. The pair is wired explicitly: bar -> hidden north ->
-  # office, office -> plain south -> bar.
+  # The bar's own way in is its hidden north.
   exits:
     south:
       destination: /world/lounge/place/bar
-      bidirectional: false
       # The room sees the owner come out (eternal-city G7).
       messageIn: "{{ mover }} comes out from the back."

@@ -1243,7 +1243,7 @@ export default class LocationGraphRegistry extends Idea {
         dir,
         to: dest,
         toPath: dest,
-        ...(s.bidirectional === true ? { bidirectional: true } : {}),
+        ...(s.bidirectional === undefined ? {} : { bidirectional: s.bidirectional === true }),
         ...(s.oneWay === true ? { oneWay: true } : {}),
         ...(typeof s.door === 'string' ? { door: s.door } : {}),
         ...(typeof s.edgeMinutes === 'number' ? { minutes: s.edgeMinutes } : {}),

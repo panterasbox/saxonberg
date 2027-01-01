@@ -1,8 +1,8 @@
 /**
  * University Avenue crossing standup — an integration test over the REAL
  * authored seed YAMLs (loaded from disk, so seed typos in class paths /
- * coords / exits / populates are caught here). Boots the crossing (which
- * cascades into the reoriented Terminus terminal across the avenue) and
+ * coords / exits / populates are caught here). Stands the crossing and the
+ * reoriented Terminus terminal across the avenue, and
  * asserts the corrected S→N / E–W geometry:
  *
  *   crossing ──south──> arrival-gate ──south──> hall ──south──> gate-c
@@ -145,7 +145,7 @@ function docs(): Doc[] {
     seed("/world/terminus/city/terminal/thing/job-board"),
     seed(GATE_C),
   ];
-  // Light stubs for the rest of the hub the cascade reaches.
+  // Light stubs for the places those rooms' ways lead to.
   const stub = (p: string, cls = "/platform/place/Void"): Doc => ({
     path: p,
     class: cls,
@@ -182,8 +182,7 @@ function destOf(room: Stuff, dir: string): string | null {
   return exitsOf(room).get(dir)?.getDestinationTemplatePath() ?? null;
 }
 
-// Booting the crossing loads + clones the real terminal + crossing seed
-// graph from disk; the first (cold) case runs ~11s, over the 5s default.
+// The suite loads the real terminal + crossing seed rows from disk; the first (cold) case runs ~11s, over the 5s default.
 // Bump the whole file so it never flakes on timeout in isolation.
 vi.setConfig({ testTimeout: 30000 });
 
@@ -208,19 +207,19 @@ describe("University Avenue crossing standup (real seeds)", () => {
     vi.restoreAllMocks();
   });
 
-  it("stands the crossing up and cascades the reoriented terminal", async () => {
+  it("stands the crossing up alone: none of its ways brings the place it leads to", async () => {
     await StuffApi.singleton(CROSSING);
-    for (const p of [CROSSING, ARRIVAL_GATE, HALL, GATE_C, CAMPUS_GATE]) {
-      expect(StuffApi.findByTemplatePath(p)).toBeTruthy();
+    expect(StuffApi.findByTemplatePath(CROSSING)).toBeTruthy();
+    for (const p of [ARRIVAL_GATE, HALL, GATE_C, CAMPUS_GATE]) {
+      expect(StuffApi.findByTemplatePath(p), p).toBeUndefined();
     }
   });
 
   it("wires the corrected S→N chain with reciprocal exits on both sides", async () => {
-    await StuffApi.singleton(CROSSING);
-    const crossing = StuffApi.findByTemplatePath(CROSSING)!;
-    const arrivalGate = StuffApi.findByTemplatePath(ARRIVAL_GATE)!;
-    const hall = StuffApi.findByTemplatePath(HALL)!;
-    const gateC = StuffApi.findByTemplatePath(GATE_C)!;
+    const crossing = await StuffApi.singleton<Stuff>(CROSSING);
+    const arrivalGate = await StuffApi.singleton<Stuff>(ARRIVAL_GATE);
+    const hall = await StuffApi.singleton<Stuff>(HALL);
+    const gateC = await StuffApi.singleton<Stuff>(GATE_C);
 
     // crossing.south <-> arrival-gate.north
     expect(destOf(crossing, "south")).toBe(ARRIVAL_GATE);

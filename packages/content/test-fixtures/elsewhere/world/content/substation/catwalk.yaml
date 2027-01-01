@@ -19,4 +19,3 @@ data:
   exits:
     down:
       destination: /world/substation/flooded-cell
-      bidirectional: true

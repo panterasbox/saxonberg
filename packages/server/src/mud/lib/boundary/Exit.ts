@@ -162,11 +162,6 @@ export interface TraversalGuard {
    * can tell it afterwards (`Enablement.afterEnabledTraverse`, cordage D11).
    */
   host?: Stuff & Enablement;
-  /**
-   * ⛔ Retired, and read by nobody: a way you can see reads by what you see.
-   * Declared until the water pack's two probes stop answering it.
-   */
-  unseen?: true;
   /** ⭐ On a refusal: what would let you through, as data (D8). */
   works?: WayWorks;
   /**
@@ -507,7 +502,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * stands. Any other way joins places made in code and compares the two
    * zones; one whose far side is not worked out yet reads as no threshold.
    */
-  private crossesZone(): boolean {
+  public crossesZone(): boolean {
     const here = this.source ? this.source.getZone() : null;
     if (this._destinationZone !== null) return this._destinationZone !== (here?.getIdentityPath() ?? null);
     const far = this.peekDestination();

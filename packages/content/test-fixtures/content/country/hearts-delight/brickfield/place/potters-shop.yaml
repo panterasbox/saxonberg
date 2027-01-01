@@ -63,19 +63,16 @@ data:
     - /world/terminus/country/hearts-delight/brickfield/agent/potter
   exits:
     # ⭐ Doors on weights (the ceramics browser walk): they swing shut behind
-    # whoever goes through, so the drying stove's warmth stays in. Declared
-    # here and `bidirectional`, so the shed and the clamp ground do not
-    # author their side.
+    # whoever goes through, so the drying stove's warmth stays in. The shed
+    # and the clamp ground name the same doors on their side.
     west:
       destination: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
       door: /world/terminus/country/hearts-delight/brickfield/thing/shed-door
-      bidirectional: true
       media: [ground]
       edgeMinutes: 1
     south:
       destination: /world/terminus/country/hearts-delight/brickfield/place/clamp-ground
       door: /world/terminus/country/hearts-delight/brickfield/thing/shop-door
-      bidirectional: true
       media: [ground]
       edgeMinutes: 1
   details:

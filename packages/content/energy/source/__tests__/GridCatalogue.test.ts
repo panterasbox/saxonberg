@@ -5,8 +5,8 @@
  * The claims:
  *  - a cut at the trunk darkens the trunk below it AND the spur that branches
  *    off below the cut; a cut on the spur darkens only the spur;
- *  - a node pair no exit joins is a compile problem and its downstream is
- *    unreachable (a line may not leave the road);
+ *  - ⭐ compiling the grid stands no street (lazy-places W-B1): a line runs
+ *    in the order its row lists its nodes;
  *  - the trunk's sources supplying nothing darkens everything (`dry`);
  *  - the cut survives an `invalidateCache` (only the compiled graph is dropped);
  *  - ⭐ (power-utility W1) feeder rows are found by BRANCH under any root, a
@@ -47,34 +47,11 @@ const S_BANK = '/world/t/bank';
 const S_SQUARE = '/world/t/square';
 const S_AVENUE = '/world/t/avenue';
 const S_MAYFIELD = '/world/t/mayfield';
-const S_ISLAND = '/world/t/island'; // reachable by no exit
 const SOURCE = '/world/t/works';
 const SOURCE_B = '/world/t/tie';
 
-/** Adjacency: which streets an exit joins (undirected here). */
-const EXITS: Record<string, string[]> = {
-  [S_BANK]: [S_SQUARE],
-  [S_SQUARE]: [S_BANK, S_AVENUE],
-  [S_AVENUE]: [S_SQUARE, S_MAYFIELD],
-  [S_MAYFIELD]: [S_AVENUE],
-  [S_ISLAND]: [], // deliberately unreachable
-};
-
 /** What each stub source is delivering now, W. */
 const supplyW = new Map<string, number>();
-
-/** A stub street exposing getExits() with getDestinationTemplatePath. */
-function stubStreet(path: string): unknown {
-  return {
-    getExits: () =>
-      new Map(
-        (EXITS[path] ?? []).map((dest, i) => [
-          String(i),
-          { getDestinationTemplatePath: () => dest },
-        ]),
-      ),
-  };
-}
 
 /** A stub source — a real `PowerSource`, so the grid's narrowing holds. */
 class StubSource extends PowerSourceMixin(Good) {
@@ -133,11 +110,11 @@ function installFeeders(specs: FeederDescriptor[], extra: StoredRow[] = []): voi
     armed.push(String(interval));
     return { cancel: () => {} } as unknown as ClockHandle;
   }) as unknown as typeof WorldClockApi.every);
-  // Streets + the source resolve through StuffApi.singleton.
+  // Only the sources are stood: nobody is in the streets.
   vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
     const source = sources.get(path);
-    if (source !== undefined) return source as never;
-    return stubStreet(path) as never;
+    if (source === undefined) throw new Error(`the grid stood '${path}'`);
+    return source as never;
   }) as unknown as typeof StuffApi.singleton);
 }
 
@@ -187,6 +164,12 @@ describe('the grid compiles and energizes', () => {
     expect(cat.isStreetEnergizedSync(S_BANK)).toBe(true);
     expect(cat.isStreetEnergizedSync(S_AVENUE)).toBe(true);
     expect(cat.isStreetEnergizedSync(S_MAYFIELD)).toBe(true); // the spur
+  });
+
+  it('⭐ compiling it stands the sources and no street', async () => {
+    await catalogue().energizedAt(S_BANK);
+    const stood = vi.mocked(StuffApi.singleton).mock.calls.map(([path]) => path);
+    expect([...new Set(stood)]).toEqual([SOURCE]);
   });
 
   it('⭐ a cut at the trunk darkens below it AND the spur', async () => {
@@ -270,39 +253,6 @@ describe('the grid compiles and energizes', () => {
     cat.invalidateCache();
     await cat.energizedAt(S_BANK); // recompile
     expect(cat.isStreetEnergizedSync(S_AVENUE)).toBe(false); // still cut
-  });
-});
-
-describe('a line may not leave the road', () => {
-  beforeEach(() => {
-    supplyW.clear();
-    supplyW.set(SOURCE, 180_000);
-    StuffApi.clearAll();
-    // A feeder whose second node sits on an island no exit reaches.
-    installFeeders([
-      {
-        key: 'main',
-        name: 'the main',
-        sources: [SOURCE],
-        branchesFrom: null,
-        nodes: [
-          { name: 'bank', at: S_BANK },
-          { name: 'island', at: S_ISLAND }, // no exit joins bank↔island
-        ],
-      },
-    ]);
-  });
-  afterEach(() => {
-    vi.restoreAllMocks();
-    StuffApi.clearAll();
-  });
-
-  it('⚠ a node pair no exit joins is unreachable (and a compile problem)', async () => {
-    const cat = catalogue();
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await cat.energizedAt(S_BANK);
-    expect(cat.isStreetEnergizedSync(S_BANK)).toBe(true); // the source node is fine
-    expect(cat.isStreetEnergizedSync(S_ISLAND)).toBe(false); // no line reaches it
   });
 });
 
@@ -475,7 +425,7 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
       if (path === POWER_LEDGER_PATH) return ledger as never;
       const source = sources.get(path);
       if (source !== undefined) return source as never;
-      return stubStreet(path) as never;
+      throw new Error(`the grid stood '${path}'`);
     }) as unknown as typeof StuffApi.singleton);
   }
 

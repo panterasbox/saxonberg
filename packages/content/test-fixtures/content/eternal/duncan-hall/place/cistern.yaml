@@ -15,6 +15,8 @@
 # back). One cell below the steps at [0, 0, -1].
 class: /platform/place/Pool
 data:
+  enclosure: { material: /nature/idea/material/ceramic/brick, thicknessM: 0.23 }
+  roof: { material: /nature/idea/material/ceramic/brick, thicknessM: 0.23 }
   shortDescription: flooded cistern
   keywords: [cistern, flooded]
   longDescription: |

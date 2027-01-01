@@ -61,7 +61,7 @@ beforeEach(() => {
       class: '/platform/place/Locale',
       data: {
         _address: 'test/hall',
-        exits: { north: { destination: YARD, bidirectional: true } },
+        exits: { north: { destination: YARD } },
       },
     },
     {
@@ -257,7 +257,7 @@ describe('what becomes a node', () => {
     expect(edges).toHaveLength(1);
     expect(edges[0]!.dir).toBe('north');
     expect(edges[0]!.to).toBe(YARD);
-    expect(edges[0]!.bidirectional).toBe(true);
+    expect(edges[0]!.bidirectional).toBeUndefined();
   });
 
   describe('the edge carries what a lane needs (routing W5)', () => {

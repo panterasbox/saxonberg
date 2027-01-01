@@ -8,10 +8,7 @@
 # zone path, not the room's own label.
 #
 # Sits at grid [0, 1, 0] inside the Duncan Hall zone (y grows north,
-# so [0, 1] is one cell north of [0, 0]). The south exit declared
-# below is bidirectional by default for cardinals, so the front
-# steps get the back-exit "north" automatically via
-# Exitable.applyExits.
+# so [0, 1] is one cell north of [0, 0]).
 #
 # `props:` seeds the instrument case into the lobby on hydrate. It began
 # as two instances to give the inspection card's contents list something
@@ -41,15 +38,11 @@ data:
     y: 1
     z: 0
   exits:
-    # Doored connection: the front doors are one physical boundary spanning
-    # both rooms, so this is authored once with `bidirectional: true` (the door
-    # IS the shared "both sides"; its light-boundary anchors are wired once).
-    # The steps' back-exit (north, through the same door) is installed from
-    # here rather than duplicated on the steps template.
+    # The front doors are one pair, named by both rooms: here and on the
+    # steps' `north`.
     south:
       destination: /world/terminus/eternal/duncan-hall/place/steps
       door: /world/terminus/eternal/duncan-hall/thing/front-doors
-      bidirectional: true
   # ⭐⭐ The instrument case, and it is now the WHOLE family.
   #
   # It was four of them, propped to give the inspection card something to

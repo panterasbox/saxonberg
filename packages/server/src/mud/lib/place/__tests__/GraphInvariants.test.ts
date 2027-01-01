@@ -44,47 +44,26 @@ describe('the world is broken — the error rules', () => {
     expect(dangling[0]!.detail).toContain('/test/graph/nowhere');
   });
 
-  it("⭐⭐ `bidirectional` is reciprocal BY CONSTRUCTION — one side is right", () => {
-    // ⚠ This test ran the other way round first, and its first pass over
-    // shipped content flagged Duncan Hall's front doors — whose row says
-    // in a comment exactly why one declaration is correct: *"authored
-    // once with `bidirectional: true` … the steps' back-exit is
-    // installed from here rather than duplicated."*
-    // `Exitable._applyExitSpec` calls `addBidirectionalExit`, which
-    // installs the reverse. So the far side declaring nothing is the
-    // right authoring, and the requirements' phrase "a non-reciprocal
-    // bidirectional edge" has no referent in the real content format.
-    const a = node('/test/graph/a', [
-      { dir: 'north', to: '/test/graph/b', bidirectional: true },
-    ], { entrance: true });
-    const b = node('/test/graph/b');
-    expect(rules(new GraphInvariants([a, b]).findings())).toEqual([]);
+  it('⭐ a row that still states `bidirectional:` is an ERROR, however it is set, and credits no way back', () => {
+    for (const bidirectional of [true, false]) {
+      const a = node('/test/graph/a', [
+        { dir: 'north', to: '/test/graph/b', bidirectional },
+      ], { entrance: true });
+      const found = new GraphInvariants([a, node('/test/graph/b')]).findings();
+      expect(rules(found)).toEqual(['bidirectional-authored', 'asymmetric-edge']);
+      expect(found[0]!.severity).toBe('error');
+      expect(found[0]!.detail).toContain(
+        'State the way on both rows: north here and the way back on /test/graph/b',
+      );
+    }
   });
 
-  it('BOTH sides declaring the same pair bidirectional is an ERROR', () => {
-    // The conflict that genuinely exists: two declarations ask the
-    // engine to install the pair twice.
-    const a = node('/test/graph/a', [
-      { dir: 'north', to: '/test/graph/b', bidirectional: true },
-    ], { entrance: true });
-    const b = node('/test/graph/b', [
-      { dir: 'south', to: '/test/graph/a', bidirectional: true },
-    ]);
-    const found = new GraphInvariants([a, b]).findings();
-    const f = found.filter((x) => x.rule === 'bidirectional-both-sides');
-    expect(f).toHaveLength(2); // each side is told
-    expect(f[0]!.severity).toBe('error');
-    expect(f[0]!.detail).toContain('install the pair twice');
-  });
-
-  it('a bidirectional CROSS-ZONE edge satisfies the both-sides rule', () => {
-    const a = node('/test/graph/crossing', [
-      { dir: 'north', to: '/test/graph/gate', bidirectional: true },
-    ], { entrance: true });
-    const gate = node('/test/graph/gate', [], { zone: Z2, entrance: true });
-    expect(
-      rules(new GraphInvariants([a, gate]).findings()),
-    ).not.toContain('cross-zone-one-sided');
+  it("⭐ a plan's spine edge is made with its way back: nothing to report, both ways walked", () => {
+    const gate = node('/test/graph/gate', [], { entrance: true });
+    const floor = node('/test/graph/floor-1', [
+      { dir: 'down', to: '/test/graph/gate', bidirectional: true },
+    ], { origin: 'plan' });
+    expect(new GraphInvariants([gate, floor]).findings()).toEqual([]);
   });
 
   it('⭐ published → unpublished is an ERROR; the REVERSE is not', () => {
@@ -125,7 +104,7 @@ describe('a question for the author — the censused rules', () => {
     const b = node('/test/graph/b');
     const found = new GraphInvariants([a, b]).findings();
     expect(rules(found)).not.toContain('asymmetric-edge');
-    expect(rules(found)).not.toContain('bidirectional-both-sides');
+    expect(rules(found)).not.toContain('bidirectional-authored');
   });
 
   it('a cross-zone edge declared on one side only is a WARNING', () => {
@@ -201,15 +180,6 @@ describe('reachability — a place nothing leads to', () => {
     ]);
     const attic = node('/test/graph/attic');
     const found = new GraphInvariants([gate, hall, attic]).findings();
-    expect(rules(found)).not.toContain('unreachable-from-entrance');
-  });
-
-  it('⭐ a room reached only through a `bidirectional` exit declared on ITS row is reachable (the potter\'s shop)', () => {
-    const gate = node('/test/graph/gate', [], { entrance: true });
-    const shop = node('/test/graph/shop', [
-      { dir: 'west', to: '/test/graph/gate', bidirectional: true },
-    ]);
-    const found = new GraphInvariants([gate, shop]).findings();
     expect(rules(found)).not.toContain('unreachable-from-entrance');
   });
 

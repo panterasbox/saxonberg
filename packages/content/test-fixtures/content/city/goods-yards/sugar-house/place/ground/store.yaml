@@ -12,6 +12,9 @@ data:
   ambientIntensity: 350
   longDescription: |
     A narrow store with a counter across it and shelves of brown blocks behind, wrapped in sacking. Loaves in blue paper stand in a row along the top shelf. The boiling floor is back north.
+  exits:
+    north:
+      destination: /world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor
   props:
     - /world/terminus/city/goods-yards/sugar-house/thing/stock
   cast:

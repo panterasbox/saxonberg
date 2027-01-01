@@ -24,10 +24,10 @@
  * it. A node becomes a real object only where content puts a `LineAccess` (a
  * pole, a manhole) on it — most of a line runs where nobody stands.
  *
- * ## The line follows the streets, verified against the exit graph
+ * ## The line follows the streets
  *
- * Each node names the `Street` it stands on (`at`). The catalogue refuses (as a
- * compile problem + a diagnostic, never a throw) any consecutive pair whose
+ * Each node names the `Street` it stands on (`at`). `lint:location-graph`
+ * refuses any consecutive pair whose
  * streets no exit joins — *a line may not leave the road* — which honors the
  * slate's "service as an exit attribute" in substance without making service a
  * field on the transient, closed-schema `Exit`.

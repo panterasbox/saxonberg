@@ -47,7 +47,6 @@ interface ExitSpec {
   wheelPassable?: boolean;
   edgeMinutes?: number;
   kind?: string;
-  bidirectional?: boolean;
 }
 
 interface Row {

@@ -10,3 +10,6 @@ data:
   register: definite
   longDescription: |
     A flat stretch of leaded roof between the slopes of the slates, with a low parapet and a view over the goods yards. Rubber sheets are laid out here to dry in fine weather.
+  exits:
+    down:
+      destination: /world/terminus/city/goods-yards/rubber-works/place/loft/loft

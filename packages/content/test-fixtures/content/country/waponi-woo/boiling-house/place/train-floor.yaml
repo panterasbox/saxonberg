@@ -47,4 +47,3 @@ data:
       edgeMinutes: 1
     east:
       destination: /world/terminus/country/waponi-woo/boiling-house/place/curing-house
-      bidirectional: true

@@ -12,3 +12,8 @@ data:
       description: A square window on each side, looking out over the roofs of the goods yards.
   longDescription: |
     A small square room at the top of the tower, a window in each wall. You can see across the goods yards to the river.
+  exits:
+    east:
+      destination: /world/terminus/city/goods-yards/rubber-works/place/loft/loft
+    down:
+      destination: /world/terminus/city/goods-yards/rubber-works/place/ground/wing/store

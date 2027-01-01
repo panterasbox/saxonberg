@@ -43,7 +43,7 @@ purpose: |
   parcel remains the source of truth; a flip re-projects the extent.
 
   ⭐⭐ Each entry in `edges[]` carries `dir`, `to`/`toPath`, and the
-  authored facts a router needs: `bidirectional`, `oneWay`, `door`,
+  authored facts a router needs: `oneWay`, `door`,
   `minutes` (from `edgeMinutes`), `kind`, and — added by the routing
   build — `media`, `wheelPassable` and `conditional`. The last three
   are read off the edge spec **or its exit-KIND row**, because a stair

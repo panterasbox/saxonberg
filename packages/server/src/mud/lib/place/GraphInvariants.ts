@@ -19,9 +19,8 @@
  * ⚠ Severities are not uniform, and the split is the design:
  *
  *   - **error** — the world is broken or will break. A destination that
- *     does not exist (today a boot crash), the SAME pair declared
- *     `bidirectional` from both sides (a double install), an edge from
- *     published content into unpublished content (a dangling edge
+ *     does not exist, the retired `bidirectional:` key on a row, an edge
+ *     from published content into unpublished content (a dangling edge
  *     waiting to happen).
  *   - **warning / info** — a question for the author, censused and
  *     ratcheted rather than refused. Plain asymmetry is the big one:
@@ -46,7 +45,10 @@ export interface GraphEdge {
   to: string | null;
   /** The authored destination path, when `to` does not resolve. */
   toPath?: string | null;
-  /** Did the author declare this edge reciprocal? */
+  /**
+   * Did code make this edge with its way back (a warren plan's spine)? On a
+   * row it is the retired key, and an error however it is set.
+   */
   bidirectional?: boolean;
   /** Did the author declare it deliberately one-way? */
   oneWay?: boolean;
@@ -68,6 +70,8 @@ export interface GraphNode {
   published?: boolean;
   /** Is this node an entrance to its zone (a crossing, a travel stop)? */
   entrance?: boolean;
+  /** Who stated the edges: a row (absent means one), a plan, a copy. */
+  origin?: 'template' | 'plan' | 'copy';
   edges: GraphEdge[];
 }
 
@@ -76,7 +80,7 @@ export type FindingSeverity = 'error' | 'warning' | 'info';
 /** The rule names, closed — the lint's ratchet keys on them. */
 export const GRAPH_RULES = [
   'dangling-destination',
-  'bidirectional-both-sides',
+  'bidirectional-authored',
   'published-into-unpublished',
   'cross-zone-one-sided',
   'unreachable-from-entrance',
@@ -98,7 +102,7 @@ export interface GraphFinding {
 /** Which rules are errors; everything else is a question for the author. */
 const ERRORS: ReadonlySet<GraphRule> = new Set<GraphRule>([
   'dangling-destination',
-  'bidirectional-both-sides',
+  'bidirectional-authored',
   'published-into-unpublished',
 ]);
 
@@ -135,6 +139,7 @@ export class GraphInvariants {
       : this.#nodes;
     const out: GraphFinding[] = [
       ...this.#dangling(subject),
+      ...this.#retiredKey(subject),
       ...this.#reciprocity(subject),
       ...this.#publishWall(subject),
       ...this.#crossZone(subject),
@@ -191,27 +196,36 @@ export class GraphInvariants {
   }
 
   /**
-   * ⚠⚠ **`bidirectional: true` means INSTALL BOTH SIDES**, so such an
-   * edge is reciprocal by construction and the far side must NOT
-   * declare it again.
-   *
-   * This rule was written the other way round first — *a declared
-   * bidirectional edge the far side does not answer* — and its first run
-   * over shipped content flagged Duncan Hall's front doors, whose row
-   * says in a comment exactly why it is right: *"authored once with
-   * `bidirectional: true` … the steps' back-exit is installed from here
-   * rather than duplicated on the steps template."* The requirements'
-   * AC7 phrase *"a non-reciprocal bidirectional edge"* has no referent
-   * in the real content format; `Exitable._applyExitSpec` calls
-   * `addBidirectionalExit`, which installs the reverse.
-   *
-   * So the error this rule catches is the conflict that genuinely
-   * exists: **both sides declaring the same pair bidirectional**, which
-   * asks the engine to install the pair twice. The one-sided edge AC7
-   * was reaching for is `asymmetric-edge` below, which is where it
-   * belongs — a census, because a one-way passage is legitimate content
-   * and the runtime default for a singly-authored exit is in fact
-   * `oneWay: true`.
+   * A row that still states the retired `bidirectional:` key. Every way is
+   * written on both rows, so each place's row says what it connects to; the
+   * key installs nothing, and a row that leans on it has a way with no way
+   * back. Only a `plan` node's edges may carry it: code made both halves.
+   */
+  #retiredKey(subject: readonly GraphNode[]): GraphFinding[] {
+    const out: GraphFinding[] = [];
+    for (const node of subject) {
+      if (node.origin === 'plan') continue;
+      for (const edge of node.edges) {
+        if (edge.bidirectional === undefined) continue;
+        out.push(
+          this.#finding(
+            'bidirectional-authored',
+            node,
+            `exit ${edge.dir} states \`bidirectional:\`, which is retired. ` +
+              `State the way on both rows: ${edge.dir} here and the way back ` +
+              `on ${edge.to ?? edge.toPath ?? 'the far row'}, with the same ` +
+              `\`door:\` if there is one.`,
+            edge.dir,
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
+  /**
+   * A way with no way back: a census, because a one-way passage is
+   * legitimate content, and its author says so with `oneWay`.
    */
   #reciprocity(subject: readonly GraphNode[]): GraphFinding[] {
     const out: GraphFinding[] = [];
@@ -221,23 +235,7 @@ export class GraphInvariants {
         const far = this.#far(edge);
         if (!far) continue;
         const backEdges = far.edges.filter((e) => this.#far(e) === node);
-        if (edge.bidirectional) {
-          const alsoDeclared = backEdges.find((e) => e.bidirectional);
-          if (alsoDeclared) {
-            out.push(
-              this.#finding(
-                'bidirectional-both-sides',
-                node,
-                `exit ${edge.dir} → ${far.template} is declared ` +
-                  `bidirectional here AND as ${alsoDeclared.dir} on ` +
-                  `${far.template}. One declaration installs both sides; ` +
-                  `two install the pair twice.`,
-                edge.dir,
-              ),
-            );
-          }
-          continue; // reciprocal by construction
-        }
+        if (this.#madeWithItsReturn(node, edge)) continue;
         if (backEdges.length > 0 || edge.oneWay) continue;
         out.push(
           this.#finding(
@@ -293,9 +291,7 @@ export class GraphInvariants {
         if (edge.slot) continue;
         const far = this.#far(edge);
         if (!far || !far.zone || far.zone === node.zone) continue;
-        // `bidirectional` installs the reverse, so it satisfies the
-        // both-sides rule `boundary.md` states.
-        if (edge.bidirectional) continue;
+        if (this.#madeWithItsReturn(node, edge)) continue;
         // ⭐ A DECLARED one-way edge is not one-sided by accident — the
         // same escape `asymmetric-edge` names in its own advice. The sea
         // landing's `aboard` is the case: its way back is the deck's
@@ -358,15 +354,13 @@ export class GraphInvariants {
       list.push(node);
       byZone.set(node.zone, list);
     }
-    // ⭐ A `bidirectional: true` exit INSTALLS its far side's way back
-    // (`bidirectional-both-sides` above refuses declaring both), so the far
-    // node has an edge no row of its own states. Walk those too: a room
-    // reached only through a reciprocal exit declared on its own row — the
-    // potter's shop behind its weighted doors — is not unreachable.
+    // A plan states only the way back to a floor's predecessor; the way
+    // onward is made by code with it, so the far node has an edge no row of
+    // its own states. Walk those too.
     const backFrom = new Map<string, GraphNode[]>();
     for (const node of this.#nodes) {
       for (const edge of node.edges) {
-        if (edge.bidirectional !== true) continue;
+        if (!this.#madeWithItsReturn(node, edge)) continue;
         const far = this.#far(edge);
         if (!far) continue;
         const list = backFrom.get(far.identity) ?? [];
@@ -435,6 +429,11 @@ export class GraphInvariants {
       }
     }
     return out;
+  }
+
+  /** A plan's spine edge: code installs it and its way back together. */
+  #madeWithItsReturn(node: GraphNode, edge: GraphEdge): boolean {
+    return node.origin === 'plan' && edge.bidirectional === true;
   }
 
   /** The node an edge points at, by identity then by authored path. */

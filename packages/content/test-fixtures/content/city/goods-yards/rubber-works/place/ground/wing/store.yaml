@@ -16,4 +16,5 @@ data:
   exits:
     up:
       destination: /world/terminus/city/goods-yards/rubber-works/place/tower/tower
-      bidirectional: true
+    east:
+      destination: /world/terminus/city/goods-yards/rubber-works/place/ground/works/floor

@@ -337,11 +337,6 @@ export interface ExitInstruction {
    */
   kind?: string;
   door?: string;
-  /**
-   * ⛔ Retired: a way is stated on both rows. A row that still says it gets
-   * the one side it states, and its author the two-sided form.
-   */
-  bidirectional?: boolean;
   hidden?: boolean;
   /**
    * Explicit concealment band (D1 — subsumes `hidden`). Authored form of a
@@ -840,7 +835,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         return;
       }
       const destination = spec.destination;
-      if (spec.bidirectional !== undefined) {
+      if (Object.hasOwn(spec, 'bidirectional')) {
         await this._reportRetiredKey(direction, destination);
       }
       const existing = this.exits.get(direction);

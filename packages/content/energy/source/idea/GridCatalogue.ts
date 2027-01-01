@@ -63,10 +63,11 @@
  *
  * ## A line may not leave the road
  *
- * Each consecutive node pair is verified against the exit graph at compile: if
- * no exit joins their streets, the edge is dropped (the downstream subtree goes
- * unreachable) and the pair is recorded as a compile problem — never a throw, so
- * one bad feeder degrades to a dark stretch rather than a dead boot.
+ * A feeder's nodes are compiled in the order its row lists them, and no street
+ * is stood or read to do it: power runs down a line whether or not anybody is
+ * in the street. That consecutive streets are joined by a way is a truth about
+ * two rows, checked where both are in hand, at the build
+ * (`lint:location-graph`).
  *
  * ## ⚠ The cuts are IN-MEMORY (transient), by build decision
  *
@@ -231,8 +232,6 @@ interface CompiledGrid {
   utilities: Map<string, Utility | null>;
   /** Compile problems — recorded, never thrown. */
   problems: string[];
-  /** A street room was unresolvable during the compile (the boot-settle race). */
-  premature: boolean;
 }
 
 export default class GridCatalogue
@@ -757,11 +756,6 @@ export default class GridCatalogue
     return w;
   }
 
-  /** Real-ms before which a reachability recompile is throttled. */
-  private recompileThrottledUntil = 0;
-  /** How many reachability recompiles have been spent (a safety bound). */
-  private recompiles = 0;
-
   /** The compiled grid if it is already loaded, else `null` (kicks a load). */
   private loadedGrid(): CompiledGrid | null {
     if (this.loading === null) {
@@ -772,53 +766,7 @@ export default class GridCatalogue
       });
       return null;
     }
-    const grid = LOADED.get(this) ?? null;
-    if (grid !== null) this.maybeRecompileUnreachable(grid);
-    return grid;
-  }
-
-  /**
-   * ⭐ **Recover from a premature boot-settle compile.** The grid compiles
-   * lazily on first read — but the street-lighting settle fires that first
-   * read DURING boot, before the street rooms are instantiable, so
-   * `exitJoins` (which needs `StuffApi.singleton(street)`) finds nothing and
-   * drops every node below the first unreachable edge. That broken grid then
-   * caches for the process, and everything metered below it reads dark
-   * forever (the blood fridge, the walk-in cold room). This is the exact
-   * "boot settle races the install" wall the energy drive documented for
-   * streetlights, surfaced here by the first appliance on the main feeder.
-   *
-   * The fix: if the cached grid still has a reachability problem, recompile
-   * — throttled (so the boot-settle reads do not thrash) and bounded (so a
-   * genuinely mis-authored feeder gives up rather than looping). The first
-   * read after boot, with the rooms now present, rebuilds it clean and the
-   * problems clear, which stops the retries.
-   */
-  private maybeRecompileUnreachable(grid: CompiledGrid): void {
-    // Only a PREMATURE compile (a street room was unresolvable — the boot
-    // race) is worth retrying. A grid whose streets resolved but genuinely
-    // do not join is correctly unreachable, and retrying it would loop.
-    if (!grid.premature) return;
-    const now = Date.now();
-    if (now < this.recompileThrottledUntil || this.recompiles >= 20) return;
-    this.recompileThrottledUntil = now + 2_000;
-    this.recompiles += 1;
-    // ⚠ Recompile IN PLACE — swap the cache only when a clean grid lands,
-    // and keep serving the current (premature/dark) one meanwhile. Clearing
-    // the cache first (as `invalidateCache` would) leaves a window where a
-    // SYNC read — the appliance's own `energizedAtSync` — finds no grid and
-    // reads dark, so the fridge would flicker back to "silent" right after
-    // the feeder read live. This way, once a clean grid caches, sync reads
-    // are stably live and this never fires again (a clean grid is not
-    // premature).
-    const started = GridCatalogue.loadGrid(this.compiledFrom ?? []).then((next) => {
-      if (!next.premature) LOADED.set(this, next);
-      return next;
-    });
-    this.loading = started;
-    void started.catch(() => {
-      if (this.loading === started) this.loading = null;
-    });
+    return LOADED.get(this) ?? null;
   }
 
   // ---------- reads ----------
@@ -1258,10 +1206,6 @@ export default class GridCatalogue
     // its own rows — read by the tracked `ROWS`, and sorted here by class.
     const feeders = new Map<string, FeederDescriptor>();
     const problems: string[] = [];
-    // ⭐ Set when an adjacency check failed because a street room was not yet
-    // resolvable (the boot-settle race), as against resolving with no matching
-    // exit — only the former warrants a recompile.
-    let premature = false;
     for (const tpl of templates) {
       if (tpl.abstract === true || tpl.class !== FEEDER_CLASS) continue; // a kind (idea-rows D2.1)
       const d = descriptorOf(tpl.data as Record<string, unknown>);
@@ -1281,10 +1225,9 @@ export default class GridCatalogue
     const succ = new Map<NodeRef, NodeRef[]>();
     const pred = new Map<NodeRef, NodeRef[]>();
 
-    // Nodes + intra-feeder edges (exit-verified).
+    // Nodes + intra-feeder edges, in the order the row lists them.
     for (const feeder of feeders.values()) {
       let prev: NodeRef | null = null;
-      let prevStreet: string | null = null;
       for (let i = 0; i < feeder.nodes.length; i++) {
         const n = feeder.nodes[i]!;
         const ref = `${feeder.key}:${n.name}`;
@@ -1303,21 +1246,8 @@ export default class GridCatalogue
           index: i,
         });
         nodeAt.set(n.at, ref);
-        if (prev !== null && prevStreet !== null) {
-          const { joined, readable } = await exitJoins(prevStreet, n.at);
-          if (joined) {
-            addEdge(succ, pred, prev, ref);
-          } else {
-            if (!readable) premature = true;
-            problems.push(
-              `feeder '${feeder.key}': no exit joins '${prevStreet}' and ` +
-                `'${n.at}' — a line may not leave the road; '${n.name}' and all ` +
-                `below it are unreachable`,
-            );
-          }
-        }
+        if (prev !== null) addEdge(succ, pred, prev, ref);
         prev = ref;
-        prevStreet = n.at;
       }
     }
 
@@ -1341,7 +1271,7 @@ export default class GridCatalogue
     const traceUp = new Map<NodeRef, NodeRef[]>();
     for (const ref of nodes.keys()) traceUp.set(ref, ancestorChain(ref, pred));
 
-    // trunk: propagate each trunk's key down its verified subtree, and stand up
+    // trunk: propagate each trunk's key down its subtree, and stand up
     // and read every source it names.
     const trunks = new Map<string, string[]>();
     const sources = new Map<string, (Stuff & PowerSource) | null>();
@@ -1388,7 +1318,6 @@ export default class GridCatalogue
       readings,
       utilities,
       problems,
-      premature,
     };
   }
 }
@@ -1507,58 +1436,4 @@ async function resolveSource(
     return null;
   }
   return inst;
-}
-
-/**
- * Whether an exit joins two streets in either direction — the exit-graph
- * verification. Uses `StuffApi.singleton(streetPath)` + `getExits()` directly
- * (no transport-pack dependency), the way the plan's D3 says.
- *
- * ⭐ Also reports whether both streets were **readable** — a street whose
- * room does not resolve (the boot-settle race, before the rooms are
- * instantiable) is a different failure from one that resolves with no
- * matching exit, and only the first warrants a recompile. See
- * `GridCatalogue.maybeRecompileUnreachable`.
- */
-async function exitJoins(
-  fromStreet: string,
-  toStreet: string,
-): Promise<{ joined: boolean; readable: boolean }> {
-  const from = await exitsOf(fromStreet);
-  const to = await exitsOf(toStreet);
-  // ⚠ "Readable" means the exit graph is HYDRATED, not merely that the room
-  // resolved: at the boot-settle every street room exists but NONE of their
-  // exits have resolved destinations yet, so `exitsOf` returns empty for ALL
-  // of them. The signal that distinguishes that race from a genuine miss is
-  // whether EITHER endpoint has any hydrated exits — at the settle neither
-  // does; a genuine dead-end (an island with no exits) still has a reachable
-  // upstream street that does. So premature iff BOTH are empty.
-  const ready = (d: string[] | null): boolean => d !== null && d.length > 0;
-  const readable = ready(from) || ready(to);
-  const joined =
-    (from?.includes(toStreet) ?? false) || (to?.includes(fromStreet) ?? false);
-  return { joined, readable };
-}
-
-/** The destination paths a street's exits lead to, or `null` if unresolvable. */
-async function exitsOf(street: string): Promise<string[] | null> {
-  try {
-    const room = (await StuffApi.singleton(street)) as unknown as
-      | (Stuff & {
-          getExits?: () => ReadonlyMap<
-            string,
-            { getDestinationTemplatePath?: () => string | null }
-          >;
-        })
-      | null;
-    if (!room || typeof room.getExits !== 'function') return null;
-    const dests: string[] = [];
-    for (const exit of room.getExits().values()) {
-      const d = exit.getDestinationTemplatePath?.();
-      if (typeof d === 'string') dests.push(d);
-    }
-    return dests;
-  } catch {
-    return null;
-  }
 }

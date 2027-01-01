@@ -71,8 +71,8 @@ export default class SeaPatchExit extends DeferredDestinationExit {
     const refusal = await (await this.warren()).refusalFor(this);
     if (refusal !== null) return { ok: false, gate: 'blocked', reason: refusal };
     // ⭐ A probe stops here (navigation-server D8): working the far side
-    // out would mint it. Nothing the water refuses — as far as you know.
-    if (opts?.probe) return { ok: true, unseen: true };
+    // out would mint it. Nothing the water refuses, so the way is open.
+    if (opts?.probe) return { ok: true };
     try {
       await this.resolveDestination();
     } catch (err) {

@@ -51,3 +51,8 @@ data:
       destination: /world/terminus/country/hearts-delight/brickfield/place/hacks
       media: [ground]
       edgeMinutes: 1
+    east:
+      destination: /world/terminus/country/hearts-delight/brickfield/place/potters-shop
+      door: /world/terminus/country/hearts-delight/brickfield/thing/shed-door
+      media: [ground]
+      edgeMinutes: 1

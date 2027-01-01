@@ -14,3 +14,6 @@ data:
     x: 0
     y: 0
     z: 3
+  exits:
+    down:
+      destination: /world/terminus/coast/gannet-rock/ladder-high

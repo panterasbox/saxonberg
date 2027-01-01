@@ -118,7 +118,7 @@ const ZONE_ROOTS = [
  */
 export const CEILINGS: Readonly<Record<GraphRule, number | null>> = {
   "dangling-destination": null, // an error: no ceiling, ever
-  "bidirectional-both-sides": null,
+  "bidirectional-authored": null,
   "published-into-unpublished": null,
   "cross-zone-one-sided": 1,
   "unreachable-from-entrance": 11,
@@ -154,7 +154,7 @@ function edgesOf(data: Record<string, unknown>): GraphEdge[] {
       dir,
       to: dest,
       toPath: dest,
-      ...(s.bidirectional === true ? { bidirectional: true } : {}),
+      ...(s.bidirectional === undefined ? {} : { bidirectional: s.bidirectional === true }),
       ...(s.oneWay === true ? { oneWay: true } : {}),
     });
   }
@@ -534,6 +534,33 @@ function horizonReachFindings(idx: InheritanceIndex): string[] {
   return out;
 }
 
+/**
+ * ⭐ **A line may not leave the road.** A feeder's nodes each name the street
+ * they stand on, and consecutive streets are joined by a way one of the two
+ * rows states. Asked here, where both rows are in hand: the running grid
+ * stands no street to ask it. Read as DATA, by class leaf, as a watercourse's
+ * places are. `rows` answers a path's effective class and data.
+ */
+export function feederRoadFindings(
+  rows: ReadonlyMap<string, { class: string | null; data: Record<string, unknown> }>,
+): string[] {
+  const leadsTo = (from: string, to: string): boolean =>
+    edgesOf(rows.get(from)?.data ?? {}).some((e) => e.toPath === to);
+  const out: string[] = [];
+  for (const [path, row] of rows) {
+    if (!row.class?.endsWith("/idea/Feeder") || !Array.isArray(row.data.nodes)) continue;
+    const streets = row.data.nodes
+      .map((n: unknown) => (n as { at?: unknown } | null)?.at)
+      .filter((at): at is string => typeof at === "string");
+    streets.slice(1).forEach((to, i) => {
+      const from = streets[i]!;
+      if (leadsTo(from, to) || leadsTo(to, from)) return;
+      out.push(`${path} — the line runs from ${from} to ${to}, and no exit joins them. A line may not leave the road.`);
+    });
+  }
+  return out;
+}
+
 function main(): void {
   const report = process.argv.includes("--report");
   // ⚠ ONE index for the whole run — building it walks every authored
@@ -609,11 +636,29 @@ function main(): void {
     for (const c of landmarks) console.error(`  ✖ ${c}`);
   }
 
+  const feeders = feederRoadFindings(
+    new Map(
+      [...idx.rows.keys()].map((path) => {
+        const eff = effectiveRow(path, idx.rows, idx.rules);
+        return [path, { class: eff.class ?? null, data: eff.data }];
+      }),
+    ),
+  );
+  console.log(
+    `  ${feeders.length > 0 ? "✖" : "ok"} ` +
+      `${"feeder-leaves-the-road".padEnd(32)} ` +
+      `${feeders.length} (error)`,
+  );
+  if (feeders.length > 0) {
+    failed = true;
+    console.error("");
+    for (const c of feeders) console.error(`  ✖ ${c}`);
+  }
+
   if (failed) {
     console.error(
-      `\nA dangling destination is a BOOT CRASH an author cannot see\n` +
-        `coming (\`Exitable._applyExitSpec\` → \`StuffApi.singleton\` →\n` +
-        `"Template not found"). The question rules are ratchets: they may\n` +
+      `\nA dangling destination is a way nobody can take (it installs\n` +
+        `*not built yet*). The question rules are ratchets: they may\n` +
         `fall, never rise. See docs/subsystems/location-graph.md.`,
     );
     process.exit(EXIT_ON_FINDINGS ? 1 : 0);

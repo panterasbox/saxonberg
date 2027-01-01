@@ -6,13 +6,10 @@
 # seed and that was wrong: there's nothing nameable about the
 # steps themselves; they're just the front steps of the building.
 #
-# Sits at grid [0, 0, 0], one cell south of the lobby. The "north"
-# back-exit to the lobby is auto-installed by Exitable.applyExits
-# when the lobby's south exit hydrates (bidirectional default for
-# cardinals).
+# Sits at grid [0, 0, 0], one cell south of the lobby.
+extends: /platform/place/open-ground
 class: /platform/place/Shore
 data:
-  _biomePath: /nature/idea/biome/outdoor/baseline
   _address: terminus/city/campus/duncan-hall
   shortDescription: Duncan Hall steps
   keywords: [steps, duncan, hall]
@@ -41,6 +38,9 @@ data:
     down:
       destination: /world/terminus/eternal/duncan-hall/place/cistern
       media: [water, vertical]
+    north:
+      destination: /world/terminus/eternal/duncan-hall/place/lobby
+      door: /world/terminus/eternal/duncan-hall/thing/front-doors
   # Scuba proof gear: an air tank (wear it before descending into the
   # flooded cistern below) and a compressor to refill it. The cistern is
   # the gear-gated water spot — survivable only while the tank has air.

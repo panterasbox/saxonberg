@@ -11,7 +11,7 @@
 
 import "../../src/test-bootstrap";
 import { describe, expect, it } from "vitest";
-import { CEILINGS, conditionalClassFinding, scanLocationGraph } from "../check-location-graph";
+import { CEILINGS, conditionalClassFinding, feederRoadFindings, scanLocationGraph } from "../check-location-graph";
 import { inheritanceIndex, isAbstractRow } from "../pack-roots";
 import { GRAPH_RULES, type GraphRule } from "../../src/mud/lib/place/GraphInvariants";
 
@@ -108,7 +108,7 @@ describe("the census sits on its ceilings", () => {
   it("⭐⭐ the three ERROR rules are at zero and have no ceiling", () => {
     for (const rule of [
       "dangling-destination",
-      "bidirectional-both-sides",
+      "bidirectional-authored",
       "published-into-unpublished",
     ] as const) {
       expect(CEILINGS[rule]).toBeNull();
@@ -153,5 +153,29 @@ describe("a way that closes says so on its class (idea-rows D13)", () => {
     const declared = closes.replace("{\n", "{\n  static override readonly conditional = true;\n");
     expect(conditionalClassFinding("/test/TideExit", declared)).toBeNull();
     expect(conditionalClassFinding("/test/Stair", "class Stair extends Exit {}")).toBeNull();
+  });
+});
+
+describe("a line may not leave the road (lazy-places W-B1)", () => {
+  const street = (...to: string[]) => ({
+    class: "/platform/place/Street",
+    data: { exits: Object.fromEntries(to.map((destination, i) => [`way-${i}`, { destination }])) },
+  });
+  const feeder = (...at: string[]) => ({
+    class: "/test/idea/Feeder",
+    data: { nodes: at.map((a, i) => ({ name: `n${i}`, at: a })) },
+  });
+
+  it("⭐ two consecutive streets joined from either side are fine; two that nothing joins are named", () => {
+    const rows = new Map<string, { class: string; data: Record<string, unknown> }>([
+      ["/t/a", street("/t/b")],
+      ["/t/b", street()],
+      ["/t/c", street("/t/b")],
+      ["/t/island", street()],
+      ["/t/line", feeder("/t/a", "/t/b", "/t/c", "/t/island")],
+    ]);
+    const found = feederRoadFindings(rows);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("/t/line — the line runs from /t/c to /t/island");
   });
 });

@@ -14,6 +14,9 @@ data:
   ambientIntensity: 6000
   longDescription: |
     A dim stone shed where hogsheads stand on beams over a cistern, their holes stopped with cane, molasses dripping slowly through into pots. It smells like the inside of a cake. The train floor is back west.
+  exits:
+    west:
+      destination: /world/terminus/country/waponi-woo/boiling-house/place/train-floor
   props:
     - { template: /trade/sugar/thing/hogshead, count: 2 }
     - { template: /trade/sugar/thing/curing-pot, count: 2 }

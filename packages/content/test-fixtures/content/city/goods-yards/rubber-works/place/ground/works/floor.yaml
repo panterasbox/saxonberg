@@ -23,13 +23,10 @@ data:
     north:
       destination: /world/terminus/city/goods-yards/rubber-works/place/ground/stove-house
       door: /world/terminus/city/goods-yards/rubber-works/thing/glass-door
-      bidirectional: true
     west:
       destination: /world/terminus/city/goods-yards/rubber-works/place/ground/wing/store
-      bidirectional: true
     up:
       destination: /world/terminus/city/goods-yards/rubber-works/place/loft/loft
-      bidirectional: true
   props:
     - /trade/rubber/thing/oven
     # ⭐ Where the sulfur is milled into the rubber (ceramics R1).

@@ -27,6 +27,9 @@ data:
       # A vent onto the yard, not a way in: you can step out through it,
       # and the yard's way into the works is the floor's door.
       oneWay: true
+    south:
+      destination: /world/terminus/city/goods-yards/rubber-works/place/ground/works/floor
+      door: /world/terminus/city/goods-yards/rubber-works/thing/glass-door
   props:
     - /platform/thing/firebox/stove
     - { template: /trade/rubber/thing/hevea-tub, count: 3 }

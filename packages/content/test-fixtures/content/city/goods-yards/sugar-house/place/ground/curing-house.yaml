@@ -11,6 +11,9 @@ data:
   ambientIntensity: 400
   longDescription: |
     A long dim room racked from end to end with stands, made to hold clay cones point-down over pots. It smells of molasses, and the floor under the racks is dark with it. The boiling floor is back through the door south.
+  exits:
+    south:
+      destination: /world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor
   props:
     - { template: /trade/sugar/thing/cone, count: 3 }
     - { template: /trade/sugar/thing/curing-pot, count: 3 }

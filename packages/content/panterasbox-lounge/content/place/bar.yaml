@@ -105,15 +105,13 @@ data:
   # unchanged, and the office is unreachable — UNTIL a viewer `search`es the
   # bar and discovers it (a sticky per-viewer DISCOVERY belief), after which
   # `obviousExitsFor`/the MQL scope-walk list it and `go north` works.
-  # `bidirectional: false` (the office declares its own plain south exit
-  # back out; the bar->lounge south exit is wired imperatively by the
-  # Warren and not declared here).
+  # The office declares its own plain south exit back out; the bar->lounge
+  # south exit is wired imperatively by the Warren and not declared here.
   exits:
     north:
       destination: /world/lounge/place/office
       concealment: hidden
       hint: A hairline seam runs up the north wall behind the taps, and a thread of cooler air leaks from it — as though a door were pretending to be a wall.
-      bidirectional: false
     # The kitchen, where Stew bakes.
     east:
       destination: /world/lounge/place/kitchen

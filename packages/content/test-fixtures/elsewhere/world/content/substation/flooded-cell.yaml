@@ -25,6 +25,9 @@ data:
   # The pooled floor (ground + conductive brine) — a fixture.
   adornments:
     - /world/substation/flooded-floor
+  exits:
+    up:
+      destination: /world/substation/catwalk
   # The downed live cable, lying in the pool — a room content, cloned fresh
   # each standup. The stun baton lies here too (safed): pick it up, arm it,
   # and it becomes the combat toe-hold.

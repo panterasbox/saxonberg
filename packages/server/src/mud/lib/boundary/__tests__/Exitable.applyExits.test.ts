@@ -100,9 +100,9 @@ describe('Exitable.applyExits', () => {
     const a = makeStuffAtPath(() => new Location(), '/zone/a');
     const b = makeStuffAtPath(() => new Location(), '/zone/b');
 
-    await a.applyExits({
-      north: { destination: '/zone/b', bidirectional: true },
-    });
+    // As a row would hand it over: the instruction's type no longer has the key.
+    const row = { north: { destination: '/zone/b', bidirectional: true } };
+    await a.applyExits(row);
 
     expect(a.getExit('north')?.getDestination()).toBe(b);
     expect(b.getExit('south')).toBeUndefined();

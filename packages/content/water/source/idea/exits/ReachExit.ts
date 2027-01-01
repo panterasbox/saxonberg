@@ -107,8 +107,8 @@ export default class ReachExit extends DeferredDestinationExit {
     const refusal = await (await this.warren()).refusalFor(this, mover);
     if (refusal !== null) return { ok: false, gate: 'blocked', reason: refusal };
     // ⭐ A probe stops here (navigation-server D8): working the far side
-    // out would mint it. Nothing the water refuses — as far as you know.
-    if (opts?.probe) return { ok: true, unseen: true };
+    // out would mint it. Nothing the water refuses, so the way is open.
+    if (opts?.probe) return { ok: true };
     // ⭐ Worked out HERE, where the crossing asks (at its start and again at
     // arrival), so whatever reads the far side synchronously afterwards
     // reads the water as it is now.

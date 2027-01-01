@@ -208,6 +208,7 @@ export class PlaceNode extends Document {
       zone: this.zone === '' ? null : this.zone,
       address: this.address === '' ? null : this.address,
       published: this.published,
+      origin: this.origin,
       edges: this.edges,
     };
   }
