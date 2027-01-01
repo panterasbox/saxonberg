@@ -63,7 +63,7 @@ back the version before.
   nothing out either.
 - The wardrobe and its like stay as they are.
 
-### How one file points at another **[the owner, after the rest was agreed, 2026-12-31; the spellings PROPOSED]**
+### How one file points at another **[AGREED — the owner, 2026-12-31]**
 
 *"I do think we should be going through all of our own work and changing absolute paths to relative paths where we can. like I should be able to yank out some code and run
 it in another dir potentially for a lot of directories. or even if I just want to rename a dir I can do it in one place instead of hundreds."*
