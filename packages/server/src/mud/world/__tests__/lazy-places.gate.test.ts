@@ -21,6 +21,7 @@ import { fileURLToPath } from 'url';
 import { StuffApi } from '../../api/stuff';
 import { PackApi } from '../../api/pack';
 import { PersistApi } from '../../api/persist';
+import { NavigationApi } from '../../api/navigation';
 import { ScheduleApi } from '../../api/schedule';
 import { MixinApi } from '../../api/mixin';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -73,6 +74,8 @@ async function emptied(rows: readonly Row[] = installed): Promise<void> {
   await AppSettings.warm();
   await StuffApi.singleton('/platform/idea/catalogue/DisciplineCatalogue');
   await StuffApi.singleton('/platform/idea/registry/LocationGraphRegistry');
+  // What belongs with each place is worked out now, not while a place waits for it.
+  await NavigationApi.attachedTo('/world');
 }
 
 /** The content rows by path: a world reads thousands of them one at a time, and nothing here writes one. */
@@ -93,14 +96,18 @@ const quieted = (): Promise<unknown> =>
 /** Stand `path` alone; which places stand that it, and its zones' own sets, do not account for. */
 async function alsoMadeBy(path: string): Promise<string[]> {
   const place = await StuffApi.singleton<Place>(path);
+  const zone = place.getZone();
+  if (zone === null || !MixinApi.isLocationZone(zone)) throw new Error(`${path} stands in no zone`);
+  // Its houses and its travel stops, then whatever those go on to bring up.
+  await zone.attachedStood(place);
   await quieted();
   const zones = Template.ancestorPaths(path).flatMap((above) => StuffApi.findByIdentityPath<Stuff>(above));
   // The chain stands to the root: nothing above the place that is a zone is missing.
-  expect(zones).toContain(place.getZone());
+  expect(zones).toContain(zone);
   return standingPlaces().filter((other) => {
     if (other === path) return false;
     const staged = StuffApi.findByTemplatePath<Place>(other)!;
-    return !zones.some((zone) => MixinApi.isLocationZone(zone) && zone.stages(staged));
+    return !zones.some((above) => MixinApi.isLocationZone(above) && above.stages(staged));
   });
 }
 
