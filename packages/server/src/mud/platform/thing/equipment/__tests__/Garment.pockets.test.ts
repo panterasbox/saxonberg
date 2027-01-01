@@ -148,7 +148,7 @@ describe('Garment — pockets as regions (D26)', () => {
     vi.spyOn(BiomeApi, 'densityOf').mockReturnValue(Quantity.of(1000, 'kg/m³'));
     const cork = () => {
       const c = tool('cork', 0.003, [0.02, 0.02, 0.03]);
-      c.setMaterial(material('/stuff/idea/material/_pocket/cork', 240));
+      c.setMaterial(material('/nature/idea/material/_pocket/cork', 240));
       return c;
     };
     const buttoned = cork();

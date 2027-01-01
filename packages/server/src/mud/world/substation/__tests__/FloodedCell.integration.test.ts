@@ -46,21 +46,21 @@ function installSaltWater(): void {
   const m = makeStuff(() => new Material());
   m.setName('salt water');
   m.setElectricalConductivity(Quantity.of(5, 'S/m'));
-  stampTemplatePathForTest(m, '/stuff/idea/material/bulk/salt-water');
+  stampTemplatePathForTest(m, '/nature/idea/material/bulk/salt-water');
 }
 function leather(): Material {
   const m = makeStuff(() => new Hide());
   m.setName('leather');
   m.setElectricalConductivity(Quantity.of(1.0e-9, 'S/m'));
   m.setWaterAbsorptionCapacity(Quantity.of(15, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/leather-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/leather-${seq++}`);
   return m;
 }
 function rubber(): Material {
   const m = makeStuff(() => new Material());
   m.setName('rubber');
   m.setElectricalConductivity(Quantity.of(1.0e-13, 'S/m'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/rubber-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/rubber-${seq++}`);
   return m;
 }
 
@@ -76,7 +76,7 @@ async function makeCell(): Promise<FloodedCell> {
   floor.surfaceBulk = true;
   floor.setBulkMaterial(
     'surface',
-    StuffApi.findByTemplatePath<Material>('/stuff/idea/material/bulk/salt-water') ??
+    StuffApi.findByTemplatePath<Material>('/nature/idea/material/bulk/salt-water') ??
       null,
   );
   floor.setBulkAmount('surface', Quantity.of(40, 'L'));
@@ -107,19 +107,19 @@ function makeBody(cell: FloodedCell): Creature {
     {
       key: 'body.leg.left.foot',
       parent: 'body.leg.left',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
     },
     { key: 'body.leg.right', parent: 'body.torso', tissues: [] },
     {
       key: 'body.leg.right.foot',
       parent: 'body.leg.right',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/cell-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/cell-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/cell-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/cell-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   ContainmentApi.move(c as never, cell as never);

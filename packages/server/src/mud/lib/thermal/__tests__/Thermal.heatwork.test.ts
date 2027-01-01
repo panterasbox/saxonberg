@@ -63,7 +63,7 @@ function advance(gameSec: number): void {
 let seq = 0;
 function material(name: string, opts: { transitions?: KineticSpec[]; appearance?: string } = {}): Material {
   seq += 1;
-  const path = `/stuff/idea/material/_heatwork/${name}-${seq}`;
+  const path = `/nature/idea/material/_heatwork/${name}-${seq}`;
   return makeStuffAtPath(() => {
     const m = new Stone();
     m.setName(name);
@@ -215,7 +215,7 @@ describe('pyrolysis — a flame needs air', () => {
           rate: { referenceK: 650, zK: 40, fullDoseS: 90_000 },
           massRetained: 0.25,
           requiresStarvedAir: true,
-          volatiles: [{ material: '/stuff/idea/material/bulk/wood-tar', litersPerKg: 0.08 }],
+          volatiles: [{ material: '/nature/idea/material/bulk/wood-tar', litersPerKg: 0.08 }],
           ladder: [{ atDegree: 0.8, becomes: charcoal.getTemplatePath()!, describes: 'charred' }],
         },
       ],
@@ -234,7 +234,7 @@ describe('pyrolysis — a flame needs air', () => {
     expect(length.getMaterial()?.getTemplatePath()).toBe(charcoal.getTemplatePath());
     expect(length.getMass().rawValue()).toBeCloseTo(1, 1);
     expect((length as unknown as { getShortDescription(): string }).getShortDescription()).toBe('charred length of cordwood');
-    expect(retort.caught['/stuff/idea/material/bulk/wood-tar'] ?? 0).toBeGreaterThan(0.25);
+    expect(retort.caught['/nature/idea/material/bulk/wood-tar'] ?? 0).toBeGreaterThan(0.25);
   });
 
   it('⭐ an ordinary lit chamber keeps the tar as its air, and its leak share reaches the place (D16)', async () => {
@@ -257,9 +257,9 @@ describe('pyrolysis — a flame needs air', () => {
     length.getTemperature();
     expect(length.getMaterial()?.getTemplatePath()).toBe(charcoal.getTemplatePath());
     const tar = BiomeApi.resolveAtmosphereContentsFor(yard as unknown as Stuff & Container)
-      .find((c) => c.type === '/stuff/idea/material/bulk/wood-tar');
+      .find((c) => c.type === '/nature/idea/material/bulk/wood-tar');
     expect(tar?.amount ?? 0).toBeGreaterThan(0);
-    const kept = oven.getChamberVapors()['/stuff/idea/material/bulk/wood-tar'] ?? 0;
+    const kept = oven.getChamberVapors()['/nature/idea/material/bulk/wood-tar'] ?? 0;
     const roomL = (tar?.amount ?? 0) * (yard.getVolume()!.rawValue() * 1000);
     // Nine parts kept to one let out.
     expect(kept / roomL).toBeCloseTo(9, 0);
@@ -324,7 +324,7 @@ describe('vapor in the chamber’s air', () => {
     const glaze = material('salt glaze', {
       transitions: [{ key: 'fuse', rate: { referenceK: 1300, zK: 30, fullDoseS: 3600 }, ladder: [{ atDegree: 1, becomes: '/x' }] }],
     });
-    const saltVapor = '/stuff/idea/material/gas/_heatwork-salt-vapor';
+    const saltVapor = '/nature/idea/material/gas/_heatwork-salt-vapor';
     const stone = material('stoneware');
     const clay = material('clay', {
       transitions: [
@@ -353,7 +353,7 @@ describe('vapor in the chamber’s air', () => {
     const glaze = material('salt glaze', {
       transitions: [{ key: 'fuse', rate: { referenceK: 1300, zK: 30, fullDoseS: 3600 }, ladder: [{ atDegree: 1, becomes: '/x' }] }],
     });
-    const saltVapor = '/stuff/idea/material/gas/_heatwork-salt-vapor-douse';
+    const saltVapor = '/nature/idea/material/gas/_heatwork-salt-vapor-douse';
     const stone = material('stoneware');
     const clay = material('clay', {
       transitions: [
@@ -379,7 +379,7 @@ describe('vapor in the chamber’s air', () => {
   });
 
   it('⭐ a lump of salt at the peak becomes salt vapor in the kiln\'s air — liters by the vapor row (D16)', async () => {
-    const vaporPath = '/stuff/idea/material/gas/_heatwork-salt-vapor-2';
+    const vaporPath = '/nature/idea/material/gas/_heatwork-salt-vapor-2';
     makeStuffAtPath(() => {
       const g = new Gas();
       g.setName('salt vapor');
@@ -395,7 +395,7 @@ describe('vapor in the chamber’s air', () => {
       m.setVaporizesAboveK(1350);
       m.setVaporMaterial(vaporPath);
       return m;
-    }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
+    }, `/nature/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     const kiln = await litChamber(() => new Oven(), 1500);
     const lump = lumpOf(saltRow, 1.3);
     await load(kiln, lump);
@@ -407,7 +407,7 @@ describe('vapor in the chamber’s air', () => {
   });
 
   it('⭐ …and it goes on TIME, with nobody reading it: one wake at the moment it reaches its point (found by the drive)', async () => {
-    const vaporPath = '/stuff/idea/material/gas/_heatwork-salt-vapor-3';
+    const vaporPath = '/nature/idea/material/gas/_heatwork-salt-vapor-3';
     makeStuffAtPath(() => {
       const g = new Gas();
       g.setName('salt vapor');
@@ -423,7 +423,7 @@ describe('vapor in the chamber’s air', () => {
       m.setVaporizesAboveK(1350);
       m.setVaporMaterial(vaporPath);
       return m;
-    }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
+    }, `/nature/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     // The world's clock stands (a wake is set on it).
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);

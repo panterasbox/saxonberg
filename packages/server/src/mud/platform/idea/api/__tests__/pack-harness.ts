@@ -7,7 +7,7 @@
 
 import { vi } from 'vitest';
 import { spyPersistSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import YAML from 'yaml';
@@ -17,6 +17,7 @@ import { GroupApi } from '../../../../api/group';
 import { ParcelApi } from '../../../../api/parcel';
 import type { PackInstallRecord } from '../../../../api/pack';
 import type { ParcelOwner, TitleClaim } from '../../../../lib/parcel/ParcelRecord';
+import { PackLayout, type PackGrounds } from '../../../../lib/pack/PackLayout';
 import { matchesDocumentQuery } from '../../../../lib/document/__tests__/document-query';
 
 export const MATERIAL = '/platform/idea/material/Residue';
@@ -211,7 +212,7 @@ export function recordOf(packId: string): (PackInstallRecord & Row) | undefined 
 }
 
 export interface FixtureFile {
-  /** content-relative path, e.g. `obj/material/spirit/gin.yaml`. */
+  /** The row's address, without its first slash and with `.yaml`: `nature/idea/material/gin.yaml`. */
   rel: string;
   class?: string;
   data?: Record<string, unknown>;
@@ -227,7 +228,7 @@ export interface NameBankFixture {
   given: string[];
   surname: string[];
   style?: string;
-  /** Subdir under `content/name-banks/` (for the within-pack collision case). */
+  /** Folder under `name-banks/` (for the within-pack collision case). */
   dir?: string;
 }
 
@@ -244,12 +245,12 @@ export function writePack(
     dependsOn?: string[];
     nameBanks?: NameBankFixture[];
     version?: string;
-    /** The manifest `root` (document paths derive from it); omitted = `/<id>`. */
+    /** The manifest `root`; omitted = `/<id>`. */
     root?: string;
     /** Extra manifest keys (`requires`, `boot`, `maintainers`, or a typo under test). */
     manifest?: Record<string, unknown>;
     /**
-     * Source files to ship under `src/` (`src/`-relative path → source),
+     * Source files to ship under `source/` (its relative path → source),
      * making the fixture a CAPABILITY pack. A fixture class needs no
      * imports: the installer resolves the file and imports it, and the
      * harness's `stubClassResolution` stands in for the import.
@@ -262,8 +263,8 @@ export function writePack(
   const manifest: Record<string, unknown> = {
     id,
     version: opts.version ?? '0.1.0',
+    root: opts.root ?? `/${id}`,
   };
-  if (opts.root !== undefined) manifest.root = opts.root;
   Object.assign(manifest, opts.manifest ?? {});
   writeFileSync(join(root, 'pack.yaml'), YAML.stringify(manifest));
   const dependencies: Record<string, string> = { '@saxonberg/server': 'workspace:*' };
@@ -275,16 +276,30 @@ export function writePack(
   for (const f of files) writeDomainFile(root, f);
   for (const nb of opts.nameBanks ?? []) writeBankFile(root, nb);
   for (const [rel, source] of Object.entries(opts.src ?? {})) {
-    const file = join(root, 'src', rel);
+    const file = join(root, 'source', rel);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, source);
   }
   return root;
 }
 
-export function writeDomainFile(root: string, f: FixtureFile): void {
-  const file = join(root, 'content', f.rel);
+/**
+ * The file a fixture pack keeps an address in: a row, or a document of `kind`.
+ * An address with no first slash is on the pack's own ground (`emotes/grin`).
+ */
+export function packFile(root: string, address: string, kind?: string): string {
+  const { root: ground, grounds } = YAML.parse(readFileSync(join(root, 'pack.yaml'), 'utf-8')) as { root: string; grounds?: PackGrounds };
+  const full = address.startsWith('/') ? address : `${ground}/${address}`;
+  return join(root, new PackLayout(ground, grounds).fileOf(kind === undefined ? 'content' : 'documents', full, kind));
+}
+
+/** Write a file and the folders above it. */
+export function put(file: string, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
+
+export function writeDomainFile(root: string, f: FixtureFile): void {
   const body: Record<string, unknown> = {};
   if (f.extends !== undefined) {
     body.extends = f.extends;
@@ -293,16 +308,11 @@ export function writeDomainFile(root: string, f: FixtureFile): void {
     body.class = f.class ?? MATERIAL;
   }
   body.data = f.data ?? { name: f.rel };
-  writeFileSync(file, YAML.stringify(body));
+  put(packFile(root, `/${f.rel.replace(/\.yaml$/, '')}`), YAML.stringify(body));
 }
 
 export function writeBankFile(root: string, nb: NameBankFixture): void {
-  const file = join(root, 'content', 'name-banks', nb.dir ?? '', `${nb.key}.yaml`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(
-    file,
-    YAML.stringify(bankBody(nb)),
-  );
+  put(packFile(root, ['name-banks', nb.dir, nb.key].filter(Boolean).join('/'), 'name-bank'), YAML.stringify(bankBody(nb)));
 }
 
 /** The culture every fixture bank names (a bank is one culture's names). */
@@ -318,34 +328,23 @@ export function bankBody(nb: { given: string[]; surname: string[]; style?: strin
   };
 }
 
-/** A document-kind yaml fixture: `content/<dir>/<name>.yaml` holding `data`. */
-export function writeDocumentFile(
-  root: string,
-  dir: string,
-  name: string,
-  data: Record<string, unknown>,
-): void {
-  const file = join(root, 'content', dir, `${name}.yaml`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, YAML.stringify(data));
+/** A document fixture of `kind` at an address (`packFile`), holding `data`. */
+export function writeDocumentFile(root: string, kind: string, address: string, data: Record<string, unknown>): void {
+  put(packFile(root, address, kind), YAML.stringify(data));
 }
 
-/** A settings section fixture: `content/settings/<section>.yaml` `{ settings: [...] }`. */
+/** A settings section fixture, `{ settings: [...] }`. */
 export function writeSettingsFile(
   root: string,
   section: string,
   entries: Array<{ key: string; value: string }>,
 ): void {
-  const file = join(root, 'content', 'settings', `${section}.yaml`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, YAML.stringify({ settings: entries }));
+  writeDocumentFile(root, 'settings', `settings/${section}`, { settings: entries });
 }
 
-/** A subject fixture: `content/subjects/<name>.yaml` — its `path:`, `name:`, and the surfaces it lights (floor D20). */
+/** A subject fixture, filed at its `path:` — its `name:`, and the surfaces it lights (floor D20). */
 export function writeSubjectFile(root: string, name: string, body: Record<string, unknown>): void {
-  const file = join(root, 'content', 'subjects', `${name}.yaml`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, YAML.stringify(body));
+  writeDocumentFile(root, 'subject', typeof body.path === 'string' ? body.path : `subjects/${name}`, body);
 }
 
 /** The `app_settings` singleton (the harness store holds at most one). */
@@ -353,11 +352,9 @@ export function settingsSingleton(): (Row & { values: Record<string, string> }) 
   return rowsIn('app_settings')[0] as (Row & { values: Record<string, string> }) | undefined;
 }
 
-/** An `msh` script fixture: `content/msh/<name>.msh` holding `source` verbatim. */
+/** A script fixture at `msh/<name>`, holding `source` verbatim. */
 export function writeScriptFile(root: string, name: string, source: string): void {
-  const file = join(root, 'content', 'msh', `${name}.msh`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, source);
+  writeDocumentFile(root, 'msh', `msh/${name}`, { source });
 }
 
 export function cleanupPacks(): void {

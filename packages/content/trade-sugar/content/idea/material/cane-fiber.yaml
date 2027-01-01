@@ -1,0 +1,21 @@
+# Cane fiber — bagasse: what is left of the cane after the mill. ⭐ It
+# burns — about half as well as dry wood — and it is the boiling house's
+# fuel, if it is dry.
+class: /platform/idea/material/Fiber
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.12 }, mold: { perYear: 0.1 } }
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/straw, strength: 10 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/straw-smoke, strength: 300 }]
+  name: bagasse
+  keywords: [bagasse, fiber, trash, megass]
+  appearance: shredded pale fiber, damp and sweet-smelling
+  density: 150
+  specificHeat: 1800
+  thermalConductivity: 0.1
+  electricalConductivity: 0
+  waterAbsorptionCapacity: 0.5
+  tags: ["solid", "fuel", "bagasse", "organic", "once-living", "flammable"]
+  heatOfCombustion: 8
+  autoignitionTemperature: 560
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

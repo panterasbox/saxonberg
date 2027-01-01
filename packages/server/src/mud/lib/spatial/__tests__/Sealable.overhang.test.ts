@@ -20,7 +20,7 @@ describe('Sealable — the lid will not shut on an overhang', () => {
   it('refuses to close, naming what sticks out; closes once it is out', () => {
     const chest = thing(() => new Chest(), { kg: 20, box: { width: 0.8, depth: 0.5, height: 0.5 } });
     chest.setOpen(true);
-    const pole = thing(() => new Item(), { material: material('/stuff/idea/material/_lid/ash', 700), kg: 1, box: { width: 0.04, depth: 0.04, height: 1.6 } });
+    const pole = thing(() => new Item(), { material: material('/nature/idea/material/_lid/ash', 700), kg: 1, box: { width: 0.04, depth: 0.04, height: 1.6 } });
     ContainmentApi.move(pole, chest);
     const by = thing(() => new Item(), {});
     const veto = chest.canClose(by);
@@ -33,7 +33,7 @@ describe('Sealable — the lid will not shut on an overhang', () => {
   it('a thing that fits under the lid does not stop it', () => {
     const chest = thing(() => new Chest(), { kg: 20, box: { width: 0.8, depth: 0.5, height: 0.5 } });
     chest.setOpen(true);
-    const box = thing(() => new Item(), { material: material('/stuff/idea/material/_lid/pine', 500), kg: 1, box: { width: 0.2, depth: 0.2, height: 0.2 } });
+    const box = thing(() => new Item(), { material: material('/nature/idea/material/_lid/pine', 500), kg: 1, box: { width: 0.2, depth: 0.2, height: 0.2 } });
     ContainmentApi.move(box, chest);
     expect(chest.canClose(thing(() => new Item(), {}))).toEqual({ ok: true });
   });

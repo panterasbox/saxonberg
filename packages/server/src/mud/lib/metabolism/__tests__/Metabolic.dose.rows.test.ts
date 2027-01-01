@@ -7,17 +7,11 @@
  * as grams (it carried 40 beside gin's 19).
  */
 import { describe, it, expect } from "vitest";
-import { existsSync, readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { packFiles } from "../../../../../scripts/pack-roots";
 
-const DIR = fileURLToPath(
-  new URL(
-    "../../../../../../content/trade-distilling/content/trade/distilling/idea/material",
-    import.meta.url,
-  ),
-);
+const ROOT = "/trade/distilling/idea/material/";
 
 /** Each spirit's strength (ABV, a volume fraction): the plan's F1 table. */
 const ABV: Readonly<Record<string, number>> = {
@@ -33,15 +27,15 @@ interface Row {
 }
 /** Where a row named by its leaf or its path under the material root lives (the spirits sit in `spirit/` — row-folders W4). */
 function fileOf(n: string): string {
-  const flat = join(DIR, `${n}.yaml`);
-  return existsSync(flat) || n.includes("/") ? flat : join(DIR, "spirit", `${n}.yaml`);
+  const at = packFiles().find((f) => f.tree === "content" && (f.address === `${ROOT}${n}` || f.address === `${ROOT}spirit/${n}`));
+  if (!at) throw new Error(`no row ships ${ROOT}${n}`);
+  return at.file;
 }
 /** A spirit row as the game reads it: under its own lines, the kind it extends (`kind/spirit`, the 40% row — W4). */
 function row(n: string): Row {
   const own = YAML.parse(readFileSync(fileOf(n), "utf8")) as Row & { extends?: string };
-  const prefix = "/trade/distilling/idea/material/";
-  if (!own.extends?.startsWith(prefix)) return own;
-  return { data: { ...row(own.extends.slice(prefix.length)).data, ...own.data } };
+  if (!own.extends?.startsWith(ROOT)) return own;
+  return { data: { ...row(own.extends.slice(ROOT.length)).data, ...own.data } };
 }
 const grams = (r: Row): number => r.data.toxicity.find((t) => t.type === "alcohol")!.amount;
 

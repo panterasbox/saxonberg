@@ -86,7 +86,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
     // A kind that does not sleep composes no `Sleep` (species W1): the base.
     const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
     species.setCircadianBand(opts.band ?? 'diurnal');
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-p-${seq++}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/sleep-p-${seq++}`);
     const c = makeStuff(() => new Sleeper());
     c.setSpecies(species);
     c.setLifecycleState('alive');
@@ -196,7 +196,7 @@ describe("the night's sweat — the dials' constraints (sleep D10)", () => {
     const YAML = (await import('yaml')).default;
     const { SOIL_DEFAULTS } = await import('../../cleanliness/Soilable');
     const seed = YAML.parse(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body/body.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/documents/settings/body/body.settings.yaml', import.meta.url)), 'utf8'),
     ) as { settings?: Array<{ key: string; value: string }> } | Array<{ key: string; value: string }>;
     const list = Array.isArray(seed) ? seed : (seed.settings ?? []);
     const v = (k: string): number => Number(list.find((e) => e.key === k)?.value);

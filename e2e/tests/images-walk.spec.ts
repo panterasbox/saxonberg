@@ -159,11 +159,11 @@ test.describe('images — walked', () => {
       walked('the click — the tooltip picture opens Pilot\'s illustration card');
 
       // ── the set ──
-      await sayAwaiting(me.page, 'illustrate --set /stuff/idea/species', /The set: \/stuff\/idea\/species/);
+      await sayAwaiting(me.page, 'illustrate --set /nature/idea/species', /The set: \/nature\/idea\/species/);
       const set = me.page.getByTestId('illustration-set-body').last();
       await expect(set).toBeVisible({ timeout: 30_000 });
       expect(await set.getByTestId('set-entry').count()).toBeGreaterThan(10);
-      const lambret = set.locator('[data-testid="set-entry"][data-path="/stuff/idea/species/lambret"]');
+      const lambret = set.locator('[data-testid="set-entry"][data-path="/nature/idea/species/lambret"]');
       await expect(lambret).toContainText(/after John James Audubon/);
       const tiled = await transcript(me.page);
       await lambret.click();

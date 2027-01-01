@@ -1,0 +1,27 @@
+# A pen outside the game (archive plan D19): an account, a key, a bucket —
+# anything whose holder can change the platform from outside it — written
+# down as a titled document under `/ops`, so the office that holds it is on
+# the record like every other extent. The document records the CLAIM:
+# what the pen unlocks, the office that holds it, where its secret lives,
+# and what checks it. Never the secret.
+#
+# Read only by the seat that holds its title (access.md § /ops).
+title: Pen
+traits:
+  paper:
+    template: |-
+      {{ what }} Held by: {{ holder }}.
+      Unlocks: {{ unlocks }}
+      Kept: {{ kept }}{% if checks %}
+      Checked by: {{ checks }}{% endif %}{% if roll %}
+      Roll: {{ roll | join: ", " }}{% endif %}
+  shipped: { in-tree: ops }
+fields:
+  what: { type: string, required: true }
+  unlocks: { type: string, required: true }
+  kept: { type: string, required: true }
+  checks: { type: string }
+  # Whose people the pen's own roll is, when the pen is a roll (the
+  # repository's maintainers — paths G7): an organization or an office, by
+  # path, never a person.
+  roll: { type: list }

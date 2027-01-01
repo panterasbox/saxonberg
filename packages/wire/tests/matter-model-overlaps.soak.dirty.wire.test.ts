@@ -57,8 +57,8 @@ declareFile({
   file: 'matter-model-overlaps.soak.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'tools',
     'test-fixtures',
     'ground',
     'trade-sugar',
@@ -96,8 +96,8 @@ const HACKS = `${BF}/hacks`;
 
 const T = {
   cask: '/trade/distilling/thing/cask',
-  pail: '/stuff/thing/vessel/pail',
-  gasAnalyzer: '/stuff/thing/instrument/gas-analyzer',
+  pail: '/trade/coopering/thing/pail',
+  gasAnalyzer: '/goods/tools/thing/instrument/gas-analyzer',
   inshave: '/trade/coopering/thing/inshave',
   brick: '/trade/ceramics/thing/brick/brick',
 };

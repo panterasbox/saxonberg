@@ -76,8 +76,8 @@ class TestCook extends EmployedMixin(
   }
 }
 
-const MEAT_MAT = '/stuff/idea/material/food/doneness-meat';
-const DISH_MAT = '/stuff/idea/material/food/doneness-dish';
+const MEAT_MAT = '/nature/idea/material/food/doneness-meat';
+const DISH_MAT = '/nature/idea/material/food/doneness-dish';
 const GLASS = '/test/doneness-bowl';
 const COOK = '/test/cook-doneness';
 
@@ -141,8 +141,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

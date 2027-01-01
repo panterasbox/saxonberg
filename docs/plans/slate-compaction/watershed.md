@@ -85,7 +85,7 @@ of location — no indoor/outdoor special case was ever needed).
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
 - `## Part 3`'s "The contamination payoff: this is John Snow" subsection
   (18 lines) + open question 4 ("does contaminated water need a visible
-  tell?") (5 lines) — code: `packages/content/water/content/stuff/idea/material/bulk/fouled-water.yaml`
+  tell?") (5 lines) — code: `packages/content/water/elsewhere/stuff/content/idea/material/bulk/fouled-water.yaml`
   ("Nothing about fouled water announces itself… the intake's POSITION
   is the thing that matters") — the mechanism shipped but watershed.md
   never stated the no-visible-tell decision or its epidemiological

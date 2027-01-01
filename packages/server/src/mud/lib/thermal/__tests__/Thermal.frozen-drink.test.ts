@@ -29,8 +29,8 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 
-const M = '/stuff/idea/material/_test/frozen/';
-const GENERIC = '/stuff/thing/items/frozen-food';
+const M = '/nature/idea/material/_test/frozen/';
+const GENERIC = '/nature/thing/frozen-food';
 const COOK = '/platform/agent/Avatar/cook';
 const DAY = 86_400;
 let clockS = 0;

@@ -22,12 +22,12 @@ Three batch-wide findings before the per-slate detail:
    did not design (below).
 2. ⚠ **Two shipped utilities contradict the delivery slate's provider
    design, and neither is a `Provider`.** Water: `Conduit`
-   (`packages/content/water/src/thing/Conduit.ts`) serves a **template-path
+   (`packages/content/water/source/thing/Conduit.ts`) serves a **template-path
    prefix extent resolved like `ParcelRegistry`**, not an address-tree
    coverage claim; `cut` / `off` are **stored**, not derived
    (`watershed.md § Delivery: longest-prefix extent`, `§ The six-word
    failure vocabulary`); *nothing inside the extent is modeled* (⛔ no lines
-   on exits). Mana: `ManaMain` (`packages/content/arcana/src/thing/ManaMain.ts`)
+   on exits). Mana: `ManaMain` (`packages/content/arcana/source/thing/ManaMain.ts`)
    is a fixture a device's row names by `mainsRef` — no coverage, no walk
    (`fasttravel.md § The three supplies`). The slate's *aether line* shipped
    as **mana**, which severs the comms unification it was designed for
@@ -67,7 +67,7 @@ declare no `_address` (the `eternal-campus` Locality now exists at
 - `### The Pinkertons` → the *Policing mode: hue and cry vs Peelers* paragraph (281–283, 3) — restated in `settlement-model.md § How law is enforced, per settlement` (the Tiebout table). Pointer left
 - `## Heart's Delight` → *"The Stage B gate is CLEARED"* (421–423, 3) — history; `roadmap.md` l.31 carries it
 - `## The connective tissue` → *"All three follow from one condition: transport costing something… freight-slate has direction set"* (599–603, 5) — code: `packages/content/transport/`, `packages/content/trade-haulage/` (`hauls` brain, `ship.yaml`, `journey.yaml`); doc: `logistics.md` (⚠ `§ The cost surface is OPT-IN` — ordinary movement is still free; named in the pointer). Pointer left
-- `### ⭐ The depot — one room per town` (605–618, 14) — the three depots are restated in `settlement-model.md § 8 › The two pieces that make it a network` (*a weighbridge at an adit, a rail platform with a noticeboard, a loading dock stacked with empty trays*), which also **withdrew** the slate's *"`consign` already works — no new verb"* (carriage is `ship`, `trade-haulage/content/trade/haulage/cmd/haulage/ship.yaml`; `logistics.md § The paper`). Code: `trade-haulage/content/archetypes/depot.yaml`, the crossroads depot at `terminus/content/world/terminus/delight-road/crossroads.yaml`. ⚠ Only the crossroads depot ships; the per-town depots stay in `Left`. Heading + note left
+- `### ⭐ The depot — one room per town` (605–618, 14) — the three depots are restated in `settlement-model.md § 8 › The two pieces that make it a network` (*a weighbridge at an adit, a rail platform with a noticeboard, a loading dock stacked with empty trays*), which also **withdrew** the slate's *"`consign` already works — no new verb"* (carriage is `ship`, `trade-haulage/documents/cmd/haulage/ship.command-view.yaml`; `logistics.md § The paper`). Code: `trade-haulage/documents/archetypes/depot.archetype.yaml`, the crossroads depot at `terminus/content/world/terminus/delight-road/crossroads.yaml`. ⚠ Only the crossroads depot ships; the per-town depots stay in `Left`. Heading + note left
 - `### The valley road` (620–639, 20) — code: `terminus/content/world/terminus/delight-road/{ford,milestone,drove,flats,crossroads}.yaml`, `rejection/content/world/rejection/kestrel-road/*` (the pass, `wheelPassable: false`), `hearts-delight/…/place/valley-gate.yaml` (exit to the crossroads); doc: `logistics.md § The corridors` (the Delight road *the lonely stretch*, the Kestrel road *the pass*), `§ ⚠⚠ There is no tpa lane` (TPA stays). The slate's *"Rejection has no inbound exit wired at all"* is false now (`kestrel-road/yard-gate.yaml` ↔ `newbie-wilds/crossroads/hub`). Heading + note left
 - `## Decisions` → **D3** (959–960) → `watershed.md § A Locality declares its water`; **D9** (980–982) → `logistics.md § The corridors`; **D17** (1007–1009) → `settlement-model.md § How law is enforced`. Each replaced by a one-line pointer bullet
 - `## Grounding` → *13 Locality rows ship; Heart's Delight not among them* (1064–1065, 2) — 14 rows now (`world-seed/content/stuff/idea/Locality/hearts-delight.yaml` claims `terminus/hearts-delight`); *Stage B gate … both docs still read as pending — fix at sweep* (1086–1088, 3) — `roadmap.md` l.31 fixed; *Seasons … Husbandry does not* (1123–1127, 5) — `lib/husbandry/Growing.ts` (`coldStopK`), `lib/husbandry/__tests__/Winter.test.ts`, `soil.md § Winter (D10–D12)`. A dated-snapshot caveat line inserted at the top of the section naming the four cut bullets

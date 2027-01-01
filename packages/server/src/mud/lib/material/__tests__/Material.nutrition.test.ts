@@ -103,7 +103,7 @@ describe("NutritionLabelMixin — the inspectable label", () => {
 
   it("appends the profile to the long description for an edible", () => {
     const apple = material(
-      "/stuff/idea/material/food/apple",
+      "/nature/idea/material/food/apple",
       "apple",
       true,
       { carb: 20, sugar: 12 },
@@ -118,7 +118,7 @@ describe("NutritionLabelMixin — the inspectable label", () => {
 
   it("omits the profile for a non-edible material", () => {
     const granite = material(
-      "/stuff/idea/material/element/granite",
+      "/nature/idea/material/element/granite",
       "granite",
       false,
       {},
@@ -131,7 +131,7 @@ describe("NutritionLabelMixin — the inspectable label", () => {
 
   it("a plain (un-labeled) Thing shows no profile even when edible", () => {
     const apple = material(
-      "/stuff/idea/material/food/apple2",
+      "/nature/idea/material/food/apple2",
       "apple",
       true,
       { carb: 20 },

@@ -60,7 +60,8 @@ declareFile({
   packs: [
     'platform',
     'wiki-starter',
-    'generic-objects',
+    'tools',
+    'nature',
     'test-fixtures',
     'transport',
     'trade-farming',
@@ -91,7 +92,7 @@ const LANTERN_ROW = '/world/terminus/city/general-store/thing/lantern';
  * The lantern is sold DRY (the fire build: `light` answers `no-fuel` on an
  * empty one), so it is handed FILLED — setup, not the act under test.
  */
-const LANTERN_FILLED = { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 0.5 };
+const LANTERN_FILLED = { interiorMaterial: '/trade/fuel/idea/material/lamp-oil', interiorAmount: 0.5 };
 const RATIONS_ROW = '/world/terminus/city/general-store/thing/rations';
 
 /* Part E's places. */
@@ -380,7 +381,7 @@ suite('A — what the world CLAIMS', () => {
 suite('B — a carried perishable tracks the world', () => {
   /*
    * ⚠⚠ **The requirements' drive says a WORN BAG, and the world has no
-   * bag to wear.** `/stuff/thing/gear/backpack` is the only backpack row
+   * bag to wear.** `/goods/tools/thing/gear/backpack` is the only backpack row
    * in the tree, **no locality places one**, and the commons root
    * `/stuff` is covered by no parcel — so `clone` fails closed and
    * nothing in the game can produce one. Two content gaps meeting.

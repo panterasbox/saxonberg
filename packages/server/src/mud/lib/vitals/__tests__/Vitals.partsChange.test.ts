@@ -20,12 +20,12 @@ import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import type { Trauma } from '../../../platform/idea/Condition';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const FLESH = '/nature/idea/material/tissue/flesh';
 let seq = 0;
 
 function crab(molt = 60): Creature {
   const id = seq++;
-  const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-crab-${id}`);
+  const plan = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-crab-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.8 }] },
     { key: 'body.claw.left', parent: 'body.torso', severable: true, regrows: 'molt', tissues: [{ tissuePath: FLESH, share: 0.1 }] },
@@ -36,7 +36,7 @@ function crab(molt = 60): Creature {
     s._bodyPlanPath = plan.getTemplatePath();
     s.setMoltEveryDays(molt);
     return s;
-  }, `/stuff/idea/species/_test/crab-${id}`);
+  }, `/nature/idea/species/_test/crab-${id}`);
   const c = makeStuff(() => new Creature());
   c._speciesPath = sp.getTemplatePath();
   c.setLifecycleState('alive');

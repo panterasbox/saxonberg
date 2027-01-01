@@ -1,0 +1,21 @@
+# White cast iron — ⭐ cast iron that froze too fast to let its carbon out
+# as graphite (ceramics S12, chill casting): run into a cold iron mold, the
+# carbon stays locked up as iron carbide, and the iron sets WHITE where it
+# breaks, glass-hard and far more brittle than gray. A chilled roll face, a
+# plow share's wearing edge: hard is what it is for. The same pig, poured
+# into sand, sets gray (`cast-iron`'s `chillsTo`).
+extends: /nature/idea/material/kind/cast-iron
+data:
+  name: white cast iron
+  keywords: [white-iron, "white iron", "white cast iron", chilled]
+  appearance: hard silvery-white chilled iron
+  density: 7700
+  thermalConductivity: 30
+  hardness: 1100
+  toughness: 8
+  meltingPoint: 1420
+  latentHeatOfFusion: 240000
+  thermalExpansion: 1.2e-05
+  composition:
+    - { materialPath: /nature/idea/material/element/iron, fraction: 0.96 }
+    - { materialPath: /nature/idea/material/element/carbon, fraction: 0.04 }

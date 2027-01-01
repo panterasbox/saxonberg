@@ -78,7 +78,7 @@ describe('the unapplied-key report', () => {
     const h = hostAt('/stuff/test/unapplied-1');
     await applierAt().apply(
       h,
-      { keywords: ['x'], material: '/stuff/idea/material/wood', naem: 'typo' },
+      { keywords: ['x'], material: '/nature/idea/material/wood', naem: 'typo' },
       { mode: 'mint' },
     );
     expect(recorded).toHaveLength(1);

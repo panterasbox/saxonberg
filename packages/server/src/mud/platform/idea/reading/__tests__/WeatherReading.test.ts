@@ -95,15 +95,15 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 function skyRoom(): TestLocation {
   const biome = makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/outdoor/field');
+  }, '/nature/idea/biome/outdoor/field');
   const room = makeStuff(() => new TestLocation());
   room.setBiome(biome);
   return room;

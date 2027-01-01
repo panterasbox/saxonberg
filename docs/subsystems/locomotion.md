@@ -517,10 +517,10 @@ Adding a new mode (e.g., `slither`):
 2. If the mode needs an enablement scope, create a `*ableMixin` that
    implements `Enablement`, add it to the `Mixins` registry, and set
    the seed's `enablementMixin` field to the registry constant.
-3. Add a verb YAML view (`content/platform/cmd/movement/slither.yaml`) and a controller
+3. Add a verb YAML view (`documents/cmd/movement/slither.command-view.yaml`) and a controller
    that extends `LocomotionControllerBase` with `modeName()` returning
    `'slither'`. Author a controller seed at
-   `platform/content/platform/idea/cmd/movement/SlitherController.yaml`.
+   `content/idea/cmd/movement/SlitherController.yaml`.
 4. ⭐⭐⭐ **CONFER THE VERB.** A view no `commandContributions` static
    names is dead YAML and the verb is simply unknown to every player
    (`command-routing.md:378-381`). There are two shapes, and which one

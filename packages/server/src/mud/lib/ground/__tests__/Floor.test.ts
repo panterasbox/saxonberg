@@ -149,7 +149,7 @@ describe('getMaterial — authored, then stamped, then nothing', () => {
     await f.resolveUnderfoot();
     expect(f.getUnderfootRung()).toBe(5);
     expect(f.getUnderfootMaterialPath()).toBe(
-      '/stuff/idea/material/wood/oak'
+      '/nature/idea/material/wood/oak'
     );
   });
 
@@ -184,13 +184,13 @@ describe('getMaterial — authored, then stamped, then nothing', () => {
     const cited = vi.spyOn(MaterialApi.materials(), 'ensureCited');
     const room = makeStuff(() => new Location());
     (room as unknown as { getFloorSpec(): unknown }).getFloorSpec = () => ({
-      material: '/stuff/idea/material/earth/cold-mud',
+      material: '/nature/idea/material/earth/cold-mud',
     });
     const f = bareFloor();
     room.addFixture(f, 'floor');
     cited.mockReturnValue(undefined);
     await f.resolveUnderfoot();
-    expect(cited).toHaveBeenCalledWith(['/stuff/idea/material/earth/cold-mud']);
+    expect(cited).toHaveBeenCalledWith(['/nature/idea/material/earth/cold-mud']);
     cited.mockRestore();
   });
 });
@@ -344,7 +344,7 @@ describe('rung 3 — the ground beneath, through GroundSourceMixin', () => {
     expect(f.getUnderfootRung()).toBe(4);
     // On grade with no source: the OUTDOOR dial, not the indoor one.
     expect(f.getUnderfootMaterialPath()).toBe(
-      '/stuff/idea/material/earth/loam'
+      '/nature/idea/material/earth/loam'
     );
   });
 

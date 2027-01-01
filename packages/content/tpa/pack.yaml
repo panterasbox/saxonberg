@@ -1,6 +1,7 @@
 id: tpa
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /system/tpa
+registers: [/system/tpa/agencies]   # kept here, and any pack files an agency in it
 description: >-
   TPA — the Teleport Authority: teleportation as a public utility, as
   distinct from teleportation as a spell. The kernel owns the physics

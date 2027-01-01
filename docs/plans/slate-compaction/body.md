@@ -352,7 +352,7 @@ its findings are folded in below (re-verified) — see
 ## Handoff (belongs in a doc outside my write list)
 
 - → `harm.md` § The medic vertical: `analyze patient`
-  (`trade-medicine/src/idea/cmd/perception/AnalyzePatientController.ts`)
+  (`trade-medicine/source/idea/cmd/perception/AnalyzePatientController.ts`)
   — the live diagnostic ladder (candidates plural, unranked), shipped in
   the same consequence build (MR!254) as `analyze postmortem`. No
   subsystem doc names it; only `end-of-life-slate.md`'s status block

@@ -6,7 +6,7 @@
 > editorial). Re-verified 2026-09-19: no counter store, projection, or
 > milestone anywhere in `packages/server/src` / `packages/content`; the
 > only `odometer` in code is the *odometer failure* term of art in the
-> haulage trade's discipline comments (`transport/src/thing/HaulageRig.ts:63`),
+> haulage trade's discipline comments (`transport/source/thing/HaulageRig.ts:63`),
 > which is this slate's bright line being cited, not built.
 > **Left:** the counter roster (editorial, chosen against observed play) +
 > the authoring surface (Q1) · the subject-scoped derive over

@@ -1391,7 +1391,7 @@ function findRoomFloor(room: Stuff & Container): (Stuff & Bulkable) | null {
 function freshWaterMaterial(): Promise<Material> {
   const path = dialStr(
     AppSettingKeys.stormPuddleFreshWaterMaterialPath,
-    '/stuff/idea/material/bulk/water',
+    '/nature/idea/material/bulk/water',
   );
   return MaterialApi.materials().ensure(path);
 }

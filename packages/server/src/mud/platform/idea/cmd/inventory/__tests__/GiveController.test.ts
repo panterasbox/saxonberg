@@ -212,7 +212,7 @@ describe('GiveController', () => {
           const c = new Coin();
           c._stampForTesting({ currency: 'zorkmid', quantity: 300 });
           return c;
-        }, '/stuff/thing/Coin');
+        }, '/platform/thing/issued/Coin');
         ContainmentApi.move(purse, giver);
         const model = { ...makeModel(one(purse, 'coin'), one(tolla, 'tolla', 'to')), lend } as GiveExecModel;
         const controller = makeStuff(() => new GiveController());
@@ -244,7 +244,7 @@ describe('GiveController', () => {
         const c = new Coin();
         c._stampForTesting({ currency: 'zorkmid' });
         return c;
-      }, '/stuff/thing/Coin');
+      }, '/platform/thing/issued/Coin');
       purse._stampForTesting({ quantity: 10_000 }); // ⊙100 — raw fixture state (setQuantity is gated)
       ContainmentApi.move(purse, giver);
 

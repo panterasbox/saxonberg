@@ -82,7 +82,7 @@ function mat(hardness: number, toughness: number, name: string): Metal {
   m.setHardness(Quantity.of(hardness, "MPa"));
   m.setToughness(Quantity.of(toughness, "MJ/m³"));
   m.setName(name);
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/m-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/m-${seq++}`);
   return m;
 }
 const steel = () => mat(600, 200, "steel");
@@ -162,26 +162,26 @@ function makeFighter(room: TestRoom, opts: FighterOpts = {}): TestFighter {
       key: "body.torso",
       parent: null,
       tissues: [
-        { tissuePath: "/stuff/idea/material/tissue/bone", share: 0.228571 },
-        { tissuePath: "/stuff/idea/material/tissue/flesh", share: 0.571429 },
+        { tissuePath: "/nature/idea/material/tissue/bone", share: 0.228571 },
+        { tissuePath: "/nature/idea/material/tissue/flesh", share: 0.571429 },
       ],
     },
     {
       key: "body.head",
       parent: "body.torso",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 0.114286 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 0.114286 }],
     },
     {
       key: "body.arm.right",
       parent: "body.torso",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 0.085714 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 0.085714 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-fighter-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-fighter-${id}`);
 
   const species = makeStuff(() => ((opts.sentient ?? true) ? new Person() : new Fauna()));
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/fighter-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/fighter-${id}`);
 
   const f = makeStuff(() => new (opts.ctor ?? TestFighter)());
   // A distinct templatePath per fighter — combat's side seam keys a

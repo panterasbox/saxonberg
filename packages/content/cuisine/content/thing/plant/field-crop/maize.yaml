@@ -1,0 +1,33 @@
+# Maize in the ground: a tropical grass, tall in a hurry once the nights are
+# warm and doing nothing at all before that. ⭐ A plant to every few feet, so
+# it sows far more ground from a sack than wheat does and yields better from
+# it, and it strips the nitrogen out of the soil to do it. That is why the old
+# fields grew it among beans.
+extends: /goods/cuisine/thing/plant/kind/field-crop
+data:
+  shortDescription: stand of maize
+  keywords: [maize, corn, crop, stand]
+  specimenNoun: stalk of maize
+  longDescription: |
+    Maize in rows wide enough to walk, long arching leaves rasping against each other in air you cannot feel. Each stalk stands on a crown of its own thick roots, as if on tiptoe.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays
+  seedTemplatePath: /goods/cuisine/thing/seed/field-seed/maize
+  harvestTemplatePath: /goods/cuisine/thing/crop/maize
+  # The heaviest feeder in the field.
+  nutrientDraw: 26
+  profile:
+    moistureHappyAt: 0.4
+    moistureWiltAt: 0.12
+    litersPerGameDay: 0.24
+    luxHappyAt: 250
+    luxDarkAt: 25
+    coldStopK: 283
+    warmHappyK: 295
+    rootDemand: { seedling: 0.3, young: 1.4, established: 2.8, mature: 4.0 }
+    daysToStage: { young: 15, established: 50, mature: 120 }
+    saltThresholdDsm: 1.7
+    saltSlopePerDsm: 12
+    # Dropped, 25 kg a hectare; 3.5 t a hectare in a perfect season off open-
+    # pollinated seed.
+    seedRateKgPerM2: 0.0025
+    yieldKgPerM2: 0.35

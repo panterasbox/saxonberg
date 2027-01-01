@@ -1,0 +1,7 @@
+# Parsley. Leaf the first year; the second it flowers, sets seed and is done.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum
+  binomial: Petroselinum crispum
+  commonNames: [parsley]
+  lifespanMax: 2

@@ -9,9 +9,6 @@
 import "../../../test-bootstrap";
 import { seedKernelContentStore } from '../../../mud/lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
-import { readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import { SandboxApi } from '../sandbox';
 import { StuffApi } from '../stuff';
 import { ShadowApi } from '../shadow';
@@ -22,6 +19,7 @@ import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import { Document } from '../../lib/persistence/Document';
+import { shippedDocuments } from '../../../../scripts/pack-roots';
 
 /*
  * ⚠⚠ **A 20 s timeout, and the number is a MEASUREMENT rather than a
@@ -178,23 +176,10 @@ describe('guests and the group cell (Wave 6)', () => {
 
 describe('the palette assertion (zero new verbs)', () => {
   it('the command tree gains no sandbox-named command file', () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    // The engine verbs are the platform pack's content (content-packs wave 2).
-    const cmdDir = join(here, '../../../../../content/platform/content/platform/cmd');
-    const files: Array<{ name: string; rel: string }> = [];
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const p = join(dir, entry);
-        if (statSync(p).isDirectory()) walk(p);
-        else if (p.endsWith('.yaml')) {
-          files.push({
-            name: entry,
-            rel: p.slice(cmdDir.length + 1).replace(/\\/g, '/'),
-          });
-        }
-      }
-    };
-    walk(cmdDir);
+    const files = shippedDocuments('command-view')
+      .filter((d) => d.path.startsWith('/platform/cmd/'))
+      .map((d) => ({ name: `${d.path.split('/').pop()}.yaml`, rel: `${d.path.slice('/platform/cmd/'.length)}.yaml` }));
+    expect(files.length).toBeGreaterThan(200);
     const forbidden = /^(sandbox|conjure|holodeck|studio|wardrobe|circle)\.yaml$/;
     /*
      * ⚠ `platform/cmd/author/studio.yaml` is the CMS **composer**, not the

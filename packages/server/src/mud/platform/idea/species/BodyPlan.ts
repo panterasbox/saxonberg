@@ -126,7 +126,7 @@ export interface BreathingSpec {
  * normalizes.
  */
 export interface TissueComposition {
-  /** Material templatePath, e.g. `/stuff/idea/material/tissue/muscle`. */
+  /** Material templatePath, e.g. `/nature/idea/material/tissue/muscle`. */
   tissuePath: string;
   /**
    * Share of the whole body's mass, in `(0, 1]`. Plain number, no
@@ -143,7 +143,7 @@ export interface TissueComposition {
  * `coat` and `under` lie over it and insulate.
  */
 export interface IntegumentLayer {
-  /** The layer's material row (`/stuff/idea/material/organic/rawhide`). */
+  /** The layer's material row (`/nature/idea/material/organic/rawhide`). */
   material: string;
   /** Skin only: its relative weight within the module (taken from flesh). */
   weight?: number;

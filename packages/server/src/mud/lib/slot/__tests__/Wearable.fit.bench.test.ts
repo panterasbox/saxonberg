@@ -23,7 +23,7 @@ import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/te
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { PLAN, piece, socks, standPeoples, type Piece } from './sized-people';
 
-const BIPED = fileURLToPath(new URL('../../../../../../content/species/content/stuff/idea/species/BodyPlan/biped.yaml', import.meta.url));
+const BIPED = fileURLToPath(new URL('../../../../../../content/nature/content/idea/species/BodyPlan/biped.yaml', import.meta.url));
 const ROUNDS = 9;
 
 /** Median CPU microseconds of one call of `act`. */

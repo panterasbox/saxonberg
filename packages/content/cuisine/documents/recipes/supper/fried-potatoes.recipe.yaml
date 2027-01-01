@@ -1,0 +1,33 @@
+# Fried potatoes. ⭐ Half a liter of fat goes in the pan and nearly all of it comes out
+# again: what fries a thing is not what it is made of. If they come up greasy, the fat
+# was not hot enough to keep itself out.
+name: Fried Potatoes
+keywords: [fried-potatoes, "fried potatoes"]
+inputSlots:
+- slot: potato
+  category: potato
+  minGrade: poor
+  kind: item
+  massKg: 0.4
+- slot: fat
+  category: fat
+  minGrade: poor
+  measureL: 0.5
+  returns: 0.95
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.003
+toolCapabilities: [pan]
+outputTemplate: /goods/tableware/thing/plated-dish
+outputAppearance: gold rustling fried potatoes
+outputApplication: edible
+outputPortionL: 0.4
+medium: fat
+requiresHeatK: 445
+maxHeatK: 490
+holdS: 540
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.15, where: hands }

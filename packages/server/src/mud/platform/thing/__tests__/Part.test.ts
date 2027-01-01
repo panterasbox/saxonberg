@@ -41,8 +41,8 @@ class TestSmith extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
   static _mixinName = 'TestSmithPart';
 }
 
-const IRON = '/stuff/idea/material/_test/pt-iron';
-const ASH = '/stuff/idea/material/_test/pt-ash';
+const IRON = '/nature/idea/material/_test/pt-iron';
+const ASH = '/nature/idea/material/_test/pt-ash';
 const AXE = '/x/thing/axe';
 const HEAD = '/x/thing/axe-head';
 const HELVE = '/x/thing/helve';

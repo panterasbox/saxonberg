@@ -76,7 +76,7 @@ declareFile({
     'trade-cooking',
     'test-fixtures',
     'panterasbox-lounge',
-    'generic-objects',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

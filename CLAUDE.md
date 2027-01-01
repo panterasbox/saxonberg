@@ -250,7 +250,7 @@ behavior. Read the relevant doc before editing in its area.
   - [collections.md](./docs/subsystems/collections.md) — canonical surfaces for collection-shaped mixins, naming axes
   - [hot-reload.md](./docs/subsystems/hot-reload.md) — HotReloadApi state machine, clone integration, controller dispatch
   - [live-ops.md](./docs/subsystems/live-ops.md) — the box follows master: the version (read from the checkout), the `update_events` ledger, `reboot` (countdown, zero, the box's stop, the maintenance page), `update`, `MasterFollower` + `DeployNeed`'s table (bounded dependent reload, merges in order, holds, rollback, memory), deleted-vs-kept, the client's reboot mode, the kill switch
-  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: the PackApi reconcile installer, the contribution kinds (domain / document over `DocumentKinds` / settings / subject / wiki / command-view) and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `src/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no `src/` at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs via `src/behavior/`; a pack's own `src/lib/` for inherited substrate; the `archetype` kind; the stub trades; no seeders)
+  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: ⭐ the layout (`content/` rows · `documents/` `<name>.<kind>.yaml` · `source/` code; the folder is the address, the name says the kind, `grounds:` in the manifest names any other ground; a misfiled file stops its pack), the reconcile installer, the contribution kinds and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `source/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no code at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs; the stub trades)
   - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope (the tree by `parent`), BodyPlan, Species decomposed the same way (capabilities · classes · `lint:species-classes`, `isPerson`), the rung a creature is named to, OrganismMixin, animacy gating
   - [vitals.md](./docs/subsystems/vitals.md) — body-state substrate: the Agent/Creature/Character split, VitalsMixin, BodyPlan anatomy, death seams
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
@@ -308,7 +308,7 @@ behavior. Read the relevant doc before editing in its area.
   - [underwater.md](./docs/subsystems/underwater.md) — ⭐⭐ water as a STATE of any place (`WaterPlaceMixin`), the budded column of bands, crossings that cost real seconds, the medium, weight refuses only the way UP, drowning by cost, the surface hold, the `trade-diving` pack, the tide
   - [shell-workspace.md](./docs/subsystems/shell-workspace.md) — WorkspaceMixin cwd state, `workspace.tree`, read/write verb suite, SourceTreeApi
   - [shell-author.md](./docs/subsystems/shell-author.md) — AuthorMixin lifecycle + code-execution verbs, the EvalScript sandbox
-  - [document-store.md](./docs/subsystems/document-store.md) — the third path-addressed tree: StoredDocument kinds (the closed `DocumentKinds` vocabulary), DocumentApi, the parcel-title gate (`canAtPath`), the command-view code gate
+  - [document-store.md](./docs/subsystems/document-store.md) — the third path-addressed tree: StoredDocument kinds (declared, not listed), DocumentApi, the parcel-title gate (`canAtPath`), the command-view code gate
   - [cms.md](./docs/subsystems/cms.md) — the REST CMS surface: unified tree over three backends, the session attribution bridge, Monaco, the save go-live split
   - [access-tokens.md](./docs/subsystems/access-tokens.md) — personal access tokens (`token issue|list|revoke`, scopes + extent, a secret shown once), the bearer second way in on REST and the socket, the agent mark on the authorship record, views that refuse agents (`agents:`), and the MCP program (`packages/mcp`)
   - [diagnostics.md](./docs/subsystems/diagnostics.md) — author diagnostics: three producers, the DiagnosticApi store, the `errors` verb + CMS pane
@@ -597,9 +597,9 @@ pnpm -C packages/server lint:family --list   # the roster
 
 `lint:family` reads `package.json` and runs every `lint:*` script but
 itself, so **adding a gate makes it run in CI, in the sweep and locally
-with no list to edit.** The lint family walks every capability pack's
-`src/` as well as the kernel tree (`scripts/pack-roots.ts` is the shared
-reader): a pack namespace root resolves into that pack's `src/`, never
+with no list to edit.** The lint family walks every pack's
+`source/` as well as the kernel tree (`scripts/pack-roots.ts` is the shared
+reader): a pack namespace root resolves into that pack's `source/`, never
 the kernel.
 
 ⚠ **Why derived (2026-09-03).** The enumerated lists had drifted: **25
@@ -737,7 +737,7 @@ import { Location } from './Location.js';
 
 Saxonberg has a fixed taxonomy of module types. Every TypeScript file
 in `packages/server/src/mud/` falls into one of these — **and so does
-every file in a capability pack's `src/`** (`packages/content/<pkg>/src/`):
+every file in a pack's `source/`** (`packages/content/<pack>/source/`):
 the branches (`thing/`, `idea/`, `agent/`, `location/`), controllers at
 `idea/cmd/<category>/`, brains at `behavior/`, **`lib/` for substrate
 that is only ever inherited** (mixin factories, value objects — the
@@ -767,8 +767,8 @@ create free-floating helper modules.
 | Named value-object / vocabulary / registry | `lib/<subsystem>/` (or top-level `lib/`) | `PascalCase.ts` / lowercase | A substrate primitive that isn't an instanceable Stuff but IS the module's one concept: value class (`Light`, `Quantity`), enum-like vocabulary + its validation array, or a platform registry (`lib/mixin.ts`, `lib/paths.ts`). The home that kills the `types.ts` reflex. |
 | Api | `api/` | lowercase `feature.ts` | Static `FeatureApi` — a thin, typed, gated **forwarding shell**; ends with `SecurityApi.decorateApiClass(FeatureApi)`. Exports only the class + its call-shape types (nothing instanceable). |
 | Api logic singleton | `platform/idea/api/` | `PascalCaseLogic.ts` | Stateless `Stuff` (`extends ApiLogic`, which extends `Idea`; no `PostRegistrationMixin`) holding a convertible Api's logic + protected internals; `@internal` on the class, methods gated `FromModule('/api/<feature>#<Feature>Api')`; HMR-able at `/platform/idea/api/<feature>`. The `FooApi` statics forward here. (`ApiLogic` is the shared base that makes every logic singleton residency-exempt — see [residency.md](./docs/subsystems/residency.md).) |
-| Controller | `platform/idea/cmd/<category>/[<sub-area>/][<verb>/]` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `content/platform/cmd/<category>/`). A verb with 3+ controllers gets a verb folder; a category over 25 splits into sub-areas (`lint:folders`). |
-| Command YAML | `packages/content/platform/content/platform/cmd/<category>/[<sub-area>/]` | lowercase `verb.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
+| Controller | `platform/idea/cmd/<category>/[<sub-area>/][<verb>/]` | `PascalCaseController.ts` | Command controller (MVC pair with a YAML view in the platform pack's `documents/cmd/<category>/`). A verb with 3+ controllers gets a verb folder; a category over 25 splits into sub-areas (`lint:folders`). |
+| Command YAML | `packages/content/platform/documents/cmd/<category>/[<sub-area>/]` | `verb.command-view.yaml` | The view side of a command — **content** (the `command-view` document kind), not kernel source. |
 | Hook | `platform/idea/hooks/` | `PascalCaseHook.ts` | PM `aroundSave` / `aroundDelete` hooks. |
 | Decorator | `lib/security/` | `decorators.ts` / `PascalCase.ts` | Decorator factories (`CallSecurity`, `Unshadowable`, `Final`, `Shadowing`, `ShadowSecurity`, `RequiresActive`). A decorator is a function by nature — these files are the only home where `export function` is the *concept*, not a stray helper. |
 | Law decorator | `lib/governance/` | `LawBinding.ts` | A decorator that binds code to the clause of law it enforces (`@law(LawClause.X)`, the typed `LawClause` ids beside it) — inert, imports `SecurityApi` alone, the gate notes a bound call for draw (`lint:laws`). Not a security concern, so not `lib/security/` (owner sign-off; standing W8). |
@@ -838,21 +838,18 @@ reason.
 - **Api files**: lowercase with `.ts` (`stuff.ts`, `player.ts`,
   `mixin.ts`, `containment.ts`, `message.ts`).
 - **Command YAML views**: engine verbs in the **platform content pack**,
-  `packages/content/platform/content/platform/cmd/<category>/`, lowercase
-  (`perception/look.yaml`, `social/speech/say.yaml`) — installed as
-  `command-view` documents and served store-first by `CommandApi`
-  (`mud/cmd/` is gone since content-packs wave 2); **domain-local
-  verbs** (a verb that only exists where a locality's content is) in
+  `packages/content/platform/documents/cmd/<category>/`, lowercase
+  (`perception/look.command-view.yaml`) — served store-first by
+  `CommandApi`; **domain-local verbs** (a verb that only exists where a locality's content is) in
   `world/<sphere>/<locality>/cmd/` with their controllers in the sibling
   `world/<sphere>/<locality>/idea/cmd/` (the University Avenue `blow`/
   `tally` bundle and the Duncan Hall `provision`/
   `unprovision`/`remodel` bundle are the exemplars — see
   [command-spec.md](./docs/subsystems/command-spec.md)). The platform
-  pack's `content/platform/cmd/` and `mud/platform/idea/cmd/` are the **core** trees —
-  nothing content-specific belongs there; a verb that hardcodes one piece of content lives in that
-  content's own `domain/` namespace, its controller template shipped as
-  pack content (`world-seed`'s
-  `content/world/<sphere>/<locality>/idea/cmd/<Name>Controller.yaml`). A spec's
+  pack's `documents/cmd/` and `mud/platform/idea/cmd/` are the **core** trees —
+  nothing content-specific belongs there; a verb that hardcodes one piece of content lives at that
+  content's own address, its controller template a row of the same pack
+  (`content/…/idea/cmd/<Name>Controller.yaml`). A spec's
   `controller:` value is a **path**, resolved by one rule (no domain
   special-case): absolute (`/platform/idea/cmd/<cat>/<Name>Controller`) or
   relative-to-the-spec (`../command/<Name>Controller`); a
@@ -906,8 +903,8 @@ reason.
   `forge`/`hammer`/`quench`/`sharpen`; `trade-mining`:
   `hew`/`drift`/`sink`/`raise`/`shore`/`stake`; `trade-fuel`:
   `char`; `trade-smelting`: `smelt`; `trade-forestry`: `fell`;
-  `trade-tanning`: `tan`) under `content/<root>/cmd/` +
-  `src/idea/cmd/`. The libations build added `wash`/`muddle`
+  `trade-tanning`: `tan`) under `documents/cmd/` +
+  `source/idea/cmd/`. The libations build added `wash`/`muddle`
   (crafting), `job quit` (work), `house par`/`house stock` (banking) and
   `watch … on <screen>` (stream). The controller-liquidity build added
   `paste` (crafting), `rake` (device), `outfit` (inventory),
@@ -982,7 +979,7 @@ promoting it to the kernel is wrong for substrate only that pack
 composes. **Still the kernel's, always:** an Api, a logic singleton, a
 free helper function.
 
-### ⭐ The six namespace axes — which root a pack takes
+### ⭐ The seven namespace axes — which root a pack takes
 
 Every top-level root answers exactly one question, and a pack's root is
 decided by which question it answers:
@@ -990,10 +987,11 @@ decided by which question it answers:
 | axis | root | what it holds |
 |---|---|---|
 | the engine itself | `/platform` | the kernel's own classes + rows |
-| **what things are** | `/stuff` | the commons — materials, ideas, objects |
+| **what is there** | `/nature` | living things, materials nobody has to make, air and weather, smells |
+| the commons | `/stuff` | what belongs to no pack: the reference world's rivers, lanes and ships |
 | **where** | `/world/<place>` | localities and their rooms |
 | **who makes · who owns** | `/trade/<industry>` · `/corpo/<firm>` · `/guild/<name>` · `/religion/<name>` | industries, firms, guilds and faiths |
-| **what you get** | `/goods/<pack>` | goods and their recipes, content only (`cuisine`): it depends on the trades, never a trade on it. A substance has one owner, the pack whose process makes or grows it; goods made of it are anybody's |
+| **what you get** | `/goods/<pack>` | goods and their recipes, with the small class a row may need (`cuisine`, `arms`, `clothing`, `furniture`, `tools`, `tableware`): it depends on the trades, never a trade on it. A substance has one owner, the pack whose process makes or grows it; goods made of it are anybody's |
 | **how the world works** | **`/system/<system>`** | a named system other packs' content sits on |
 | what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` `/culture` | document trees; **no classes** |
 
@@ -1012,7 +1010,7 @@ it. Same split as `Locality` and `Government`.
 
 A capability pack **must** hold a namespace root of its own — this is
 structural, not stylistic: `classFileOf` resolves a class path into the
-owning pack's `src/` by longest prefix, so a class at `/stuff/idea/X`
+owning pack's `source/` by longest prefix, so a class at `/stuff/idea/X`
 would resolve to the **kernel** tree instead.
 
 Inheritance alone does NOT pull a class into `lib/` — `platform/thing/Furniture →

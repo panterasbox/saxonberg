@@ -1,0 +1,8 @@
+# The orchard apple. No pip grows true: every named apple is one tree, grafted
+# ever since.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus
+  binomial: Malus domestica
+  commonNames: [apple]
+  lifespanMax: 80

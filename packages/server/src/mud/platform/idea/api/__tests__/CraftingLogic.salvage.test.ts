@@ -52,10 +52,10 @@ class TestWrecker extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = 'TestWreckerSalvage';
 }
 
-const IRON = '/stuff/idea/material/_test/sv-iron';
-const LEATHER = '/stuff/idea/material/_test/sv-leather';
-const COMPOSITE = '/stuff/idea/material/_test/sv-composite';
-const RIGGED = '/stuff/idea/material/_test/sv-rigged';
+const IRON = '/nature/idea/material/_test/sv-iron';
+const LEATHER = '/nature/idea/material/_test/sv-leather';
+const COMPOSITE = '/nature/idea/material/_test/sv-composite';
+const RIGGED = '/nature/idea/material/_test/sv-rigged';
 
 let room: TestRoom;
 let wrecker: TestWrecker;
@@ -110,10 +110,10 @@ beforeEach(async () => {
   ]);
 
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
-    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/platform/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
     // ⭐ A metal yield is a MetalCasting (D17): composition AND temper.
-    if (path === '/stuff/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
-    if (path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
+    if (path === '/platform/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
+    if (path === '/platform/thing/issued/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
 
@@ -208,7 +208,7 @@ describe('CraftingLogic.salvage', () => {
   });
 
   it('a meltable NON-METAL (glass) comes back WHOLE and remembers its alloying (D7)', async () => {
-    const GLASS = '/stuff/idea/material/_test/sv-glass';
+    const GLASS = '/nature/idea/material/_test/sv-glass';
     makeStuffAtPath(() => {
       const m = new Glass();
       m.setName('glass');

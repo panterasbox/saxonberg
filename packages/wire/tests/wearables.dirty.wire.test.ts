@@ -47,9 +47,9 @@ const CUSTOMER = '/world/testbed/cobbler/agent/customer';
 
 // ───────────────────────── sizes ─────────────────────────
 
-const SHOES = '/stuff/thing/clothes/canvas-shoes';
-const BOOTS = '/stuff/thing/armor/leather-boots';
-const SOCKS = '/stuff/thing/clothes/wool-socks';
+const SHOES = '/goods/clothing/thing/canvas-shoes';
+const BOOTS = '/goods/arms/thing/armor/leather-boots';
+const SOCKS = '/goods/clothing/thing/wool-socks';
 /** An average human's height and foot, meters: a size M and a 3. */
 const AVERAGE = [1.75, 0.266] as const;
 
@@ -281,10 +281,10 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
   it('a garment says its size and its fit the same way', async () => {
     for (const pair of (await s.query('me:i:shoes:carried', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
     for (const pair of (await s.query('me:i:socks:carried', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
-    const jumper = await made(s, '/stuff/thing/clothes/jumper', 'M');
+    const jumper = await made(s, '/goods/clothing/thing/jumper', 'M');
     expect(await seen(s, `#${jumper}`)).toMatch(/It is a size M\.(?! (They|It) (would|pinch|are loose|sit|is tight|hangs))/);
     expectOk(await s.cmd(`drop #${jumper}`));
-    const small = await made(s, '/stuff/thing/clothes/tweed-jacket', 'S');
+    const small = await made(s, '/goods/clothing/thing/tweed-jacket', 'S');
     expect(await seen(s, `#${small}`)).toMatch(/It is a size S\. It would be tight on you\./);
     expect(await dressing(s, `wear #${small}`)).toMatch(/You put on .*\. It is tight on you\./);
   }, 300_000);
@@ -388,9 +388,9 @@ suite('⭐ the cobbler\'s, off the market', () => {
 
 const SETTS = '/world/testbed/place/setts';
 const STORE = '/world/testbed/place/bottle-store';
-const BOTTLE = '/stuff/thing/vessel/bottle';
+const BOTTLE = '/goods/tableware/thing/vessel/bottle';
 /** A cup in the hand, to see where it goes. */
-const CUP = '/stuff/thing/vessel/cup';
+const CUP = '/goods/tableware/thing/vessel/cup';
 
 /** Walk, or run, one way; what the walker read of it. */
 async function crossing(s: Session, text: string): Promise<string> {
@@ -462,8 +462,8 @@ const FARRIER = '/world/testbed/agent/unseated/farrier';
 const HALTER = '/trade/tanning/thing/garment/halter';
 const ROPE = '/trade/cordage/thing/rope';
 const SMITHS = '/trade/smithing/thing';
-const HIPPANTHROPUS = '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus';
-const SATYRUS = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus';
+const HIPPANTHROPUS = '/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus';
+const SATYRUS = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus';
 const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
 const byId = (id: string): string => `StuffApi.findById('${id}')`;
 const NEAR_FORE = 'body.leg.frontLeft.hoof';
@@ -1207,7 +1207,7 @@ suite('⭐ step 17a — flat iron on wet setts', () => {
 const LANE = '/world/testbed/place/lane';
 const HUT = '/world/testbed/place/hut';
 const DRIVE = '/world/testbed/place/gravel-drive';
-const DRACONICUS = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus';
+const DRACONICUS = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus';
 const RAW = /The soles of your feet are rubbed raw\./;
 
 /**
@@ -1389,7 +1389,7 @@ suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another
     expect(room).toMatch(/steps on broken glass and pulls up short\./);
 
     // Who the host is, as a record names them: a curb laid in their name, and taken up again.
-    const laid = plain(await host.prose('testharness hazard /stuff/thing/footing/curb here by me')).replace(/&quot;/g, '"');
+    const laid = plain(await host.prose('testharness hazard /platform/thing/footing/curb here by me')).replace(/&quot;/g, '"');
     const [hostIs, curb] = [/"leftBy":"([^"]+)"/.exec(laid)?.[1], /"id":"([^"]+)"/.exec(laid)?.[1]];
     expect(hostIs).toBeTruthy();
     expectOk(await host.cmd(`testharness vanish #${curb}`));

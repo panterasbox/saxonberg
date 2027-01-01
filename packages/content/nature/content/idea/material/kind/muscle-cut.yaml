@@ -1,0 +1,14 @@
+# ⭐ The MUSCLE-CUT kind — the flesh of one working muscle, as a butcher cuts it: belly, loin, shank … (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 11 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Muscle
+extends: /nature/idea/material/kind/soft-tissue
+data:
+  density: 1060
+  nutrients: [protein, water, fat]
+  # The lean itself. A cut's own marbling is its `composition`, and adds to this.
+  nutrientAmounts: { water: 740000, protein: 200000, fat: 30000 }
+  tags: [tissue, animal, muscle, organic, edible, food, meat, raw]

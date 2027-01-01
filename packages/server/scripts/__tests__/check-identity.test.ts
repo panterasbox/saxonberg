@@ -51,7 +51,7 @@ describe('rule 6 — the keys NamedMixin declares', () => {
   });
 
   it('an organism is a row with a species or a brain', () => {
-    expect(isOrganismRow(row({ _speciesPath: '/stuff/idea/species/x' }))).toBe(true);
+    expect(isOrganismRow(row({ _speciesPath: '/nature/idea/species/x' }))).toBe(true);
     expect(isOrganismRow(row({ behaviors: [] }))).toBe(true);
     expect(isOrganismRow(row({ shortDescription: 'a chair' }))).toBe(false);
   });
@@ -60,7 +60,7 @@ describe('rule 6 — the keys NamedMixin declares', () => {
     // The rule runs its own pass rather than riding the character loop,
     // which filters on `behaviors:` — a corpse has none and can still be
     // authored a name by mistake.
-    expect(isOrganismRow(row({ _speciesPath: '/stuff/idea/species/bos' }))).toBe(true);
+    expect(isOrganismRow(row({ _speciesPath: '/nature/idea/species/bos' }))).toBe(true);
   });
 });
 

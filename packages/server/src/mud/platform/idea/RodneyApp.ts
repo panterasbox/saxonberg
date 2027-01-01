@@ -21,7 +21,7 @@
  * on the person's command line, and the dispatcher refuses them — naming
  * the carrier and the fix — when no carrier shows the line.
  * Row: `/platform/idea/app/rodney`; listed in the store by the platform
- * pack's `content/apps/rodney.yaml`.
+ * pack's `rodney.app-listing.yaml`.
  */
 
 import App, { type UninstallRefusal } from './App';

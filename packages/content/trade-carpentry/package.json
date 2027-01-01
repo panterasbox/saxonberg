@@ -5,8 +5,6 @@
   "type": "module",
   "description": "The carpentry trade — saw and carve; the pit saw and the water sawmill, the parts a woodworker makes.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-forestry": "workspace:*",
     "@saxonberg/content-trade-smithing": "workspace:*",

@@ -10,11 +10,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-corpo-hollis": "workspace:*",
     "@saxonberg/content-corpo-veshko": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-brewing": "workspace:*",
     "@saxonberg/content-trade-milling": "workspace:*",

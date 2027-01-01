@@ -21,6 +21,7 @@ import {
   store,
   MATERIAL,
   HYDRATOR,
+  packFile,
 } from './pack-harness';
 
 beforeEach(() => {
@@ -58,7 +59,7 @@ describe('a pack ships child rows', () => {
     const root = writePack('platform', [], { root: '/platform' });
     const { writeFileSync, mkdirSync } = await import('fs');
     const { join, dirname } = await import('path');
-    const file = join(root, 'content/platform/thing/lonely.yaml');
+    const file = packFile(root, '/platform/thing/lonely');
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, 'data:\n  name: lonely\n');
     const [r] = await PackApi.install([root]);
@@ -120,7 +121,7 @@ describe('a parent is not reaped out from under its children', () => {
     // The parent's FILE vanishes.
     const { rmSync } = await import('fs');
     const { join } = await import('path');
-    rmSync(join(root, 'content/platform/thing/can.yaml'));
+    rmSync(packFile(root, '/platform/thing/can'));
     await PackApi.install([root]);
 
     expect(contentRows().some((r) => r.path === '/platform/thing/can')).toBe(true);
@@ -140,7 +141,7 @@ describe('a parent is not reaped out from under its children', () => {
     await PackApi.install([root]);
     const { rmSync } = await import('fs');
     const { join } = await import('path');
-    rmSync(join(root, 'content/platform/thing/can.yaml'));
+    rmSync(packFile(root, '/platform/thing/can'));
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.error ?? '').toMatch(/which no pack in this install set ships/);
   });

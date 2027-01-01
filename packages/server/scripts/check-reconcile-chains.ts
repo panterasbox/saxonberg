@@ -17,7 +17,7 @@
  * ## What counts
  *
  * A method whose name starts `reconcile`, declared in the kernel's `lib/`
- * or `platform/` or any pack's `src/`, whose body references one of the
+ * or `platform/` or any pack's `source/`, whose body references one of the
  * **sampling tokens** below AND carries neither a `temperatureTrajectory`
  * read nor a `@samples` marker (the TSDoc block tag that says *this gauge
  * samples on purpose, and here is why*).

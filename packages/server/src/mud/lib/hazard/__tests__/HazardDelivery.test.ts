@@ -42,8 +42,8 @@ function mover(): Creature {
   n++; // a fresh identity per mover so stamped singleton paths never collide
   const c = makeStuff(() => new Creature());
   const species = makeStuff(() => new Species());
-  species.setBodyPlan(footedBodyPlan(`/stuff/idea/species/BodyPlan/hazard-biped-${n}`));
-  stampTemplatePathForTest(species, `/stuff/idea/species/hazard/biped-${n}`);
+  species.setBodyPlan(footedBodyPlan(`/nature/idea/species/BodyPlan/hazard-biped-${n}`));
+  stampTemplatePathForTest(species, `/nature/idea/species/hazard/biped-${n}`);
   c.setSpecies(species);
   stampTemplatePathForTest(c, `/obj/test/hazard-mover-${n}`);
   return c;

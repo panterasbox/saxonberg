@@ -11,22 +11,22 @@ import { ModuleApi } from '../module';
 
 describe('ModuleApi pack sources', () => {
   it('a file under a registered pack src/ normalizes to /<root>/<rel>', () => {
-    ModuleApi.registerPackSource('/proj/packages/content/fixture-a/src', '/fixture-a');
+    ModuleApi.registerPackSource('/proj/packages/content/fixture-a/source', '/fixture-a');
     expect(
-      ModuleApi.moduleIdOfUrl('file:///proj/packages/content/fixture-a/src/thing/Wand.ts'),
+      ModuleApi.moduleIdOfUrl('file:///proj/packages/content/fixture-a/source/thing/Wand.ts'),
     ).toBe('/fixture-a/thing/Wand');
     expect(
-      ModuleApi.moduleIdOfUrl('/proj/packages/content/fixture-a/src/idea/cmd/magic/CastController.ts'),
+      ModuleApi.moduleIdOfUrl('/proj/packages/content/fixture-a/source/idea/cmd/magic/CastController.ts'),
     ).toBe('/fixture-a/idea/cmd/magic/CastController');
   });
 
   it('one src/ backs every namespace the pack holds (root + claims)', () => {
-    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/src', '/fixture-b');
-    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/src', '/trade/fixture-b');
+    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/source', '/fixture-b');
+    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/source', '/trade/fixture-b');
     const table = ModuleApi.packSources().filter((e) => e.dir.includes('fixture-b'));
     expect(table.map((e) => e.root).sort()).toEqual(['/fixture-b', '/trade/fixture-b']);
     // Registration is idempotent.
-    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/src/', '/fixture-b');
+    ModuleApi.registerPackSource('/proj/packages/content/fixture-b/source/', '/fixture-b');
     expect(ModuleApi.packSources().filter((e) => e.dir.includes('fixture-b'))).toHaveLength(2);
   });
 

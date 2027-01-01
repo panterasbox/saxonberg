@@ -17,8 +17,8 @@
  *   days: 2                      # to set, unloaded
  *   moisture: { unloaded: 0.55, loaded: 0.4 }
  *   loadRef: 1                   # a load of poolKg × loadRef × g doubles the pace
- *   becomes: /stuff/idea/material/cheese/hard
- *   drains: /stuff/idea/material/whey   # what runs off, to a vessel below
+ *   becomes: /nature/idea/material/cheese/hard
+ *   drains: /nature/idea/material/whey   # what runs off, to a vessel below
  * ```
  */
 

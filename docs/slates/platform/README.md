@@ -61,7 +61,7 @@ block, never this file. Back to [all slates](../README.md).
 | [illustration](./illustration-slate.md) | build | THE | ⭐⭐ **style as a ROW** + `StyleCatalogue` + the chain resolve (the gallery) · ⭐⭐ **a declared shape per row** (wide · tall · square) that the generator honors and the card never crops … |
 | [kick-relay](./kick-relay-slate.md) | tail | PARTIAL | phase-2 posting (`kick-reauth` + `chat:write` through the existing throttle/echo-suppress) · boot-time webhook-subscription reconciliation · `kick.com/video/…` URL forms |
 | [land-compute-and-license](./land-compute-and-license.md) | build | PARTIAL | compute metering and the entitlement function (quality vs demand weights) · the per-citizen or per-parcel compute floor · the capacity door + the admission taxonomy (instanced / ticketed) · subsidiarity (delegated sub-allocation below the top-level seam) … |
-| [pack-reorg](./pack-reorg-slate.md) | build | STARTED | `generic-objects` and `base-library` taken apart · the `/goods` packs after cuisine (clothing, arms and armor, furniture, tools, tableware) · a home for species, materials and smells (perhaps `/nature`) · `/arcane-library` off the top level … |
+| [pack-reorg](./pack-reorg-slate.md) | tail | MOSTLY | whether `/stuff` goes away · what a wood belongs to, the forester or nature |
 | [pack-seams](./pack-seams-slate.md) | wave | PARTIAL | named boundary sockets + graft points (`fills:`, one filler per socket, socket paths as API) · the provides/needs capability vocabulary + per-capability cardinality · reconcile symmetry on uninstall (closed states revert) · the worked Terminus ⊃ EU seam |
 | [provenance](./provenance-slate.md) | build | PARTIAL | the generalized path-ownership resolver over both namespaces (Layer A — leaf templates + code modules, declared splits — not the same thing as parcel/zone ownership, which stops at land) · the dependency DAG (Layer C) · the contributor-set / team split behind `authorOf`'s derivation seam (+ the richer explicit `release` action) · versioned law (an amendment as branch/edit/merge) … |
 | [sandbox](./sandbox-slate.md) | tail | PARTIAL | chronicle presentation of wire deeds · what counts as "power" at the release gate + combination exploits + instancing · draft-overlay compose · circle transfer (move / sell an owned circle) … |
@@ -71,7 +71,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · progress-gated reveals (Q6) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ No readable status block — fix the block (7)
+## ⚠ No readable status block — fix the block (9)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -79,6 +79,8 @@ block, never this file. Back to [all slates](../README.md).
 | [collection-survey](./collection-survey.md) | ? | ? | — |
 | [go-live](./go-live-slate.md) | ? | ? | — |
 | [image-provenance](./image-provenance-slate.md) | ? | ? | — |
+| [pipeline-edge-cases](./pipeline-edge-cases-slate.md) | ? | ? | — |
 | [publication](./publication-slate.md) | ? | ? | — |
 | [releases](./releases-slate.md) | ? | ? | — |
+| [review-tool](./review-tool-slate.md) | ? | ? | — |
 | [the-show-as-a-pack](./the-show-as-a-pack-slate.md) | build | ? | — |

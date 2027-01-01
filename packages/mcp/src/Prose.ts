@@ -2,7 +2,7 @@
  * The program's own words — what a tool call answers, as the agreed
  * transcript says it (docs/subsystems/access-tokens.md).
  *
- * The game words every refusal (a reason row, `content/reasons/<family>/`)
+ * The game words every refusal (a reason row, `documents/reasons/<family>/`)
  * and sends the words; the program decides only the PREFIX, by what was
  * asked: *Refused:* for a read, a `run` and any door refusal, *Not saved:*
  * for a write that did not land, *Saved; live.* / *Saved, but not live:*
@@ -31,6 +31,8 @@ export interface RestErrorBody {
 export class Prose {
   static readonly REFUSED = 'Refused:';
   static readonly NOT_SAVED = 'Not saved:';
+  /** How the game's own line about a document's kind starts; it takes no other prefix. */
+  static readonly NOTHING_SAVED = 'Nothing was saved:';
   static readonly STILL_RUNNING = 'Still running.';
 
   /**
@@ -61,7 +63,7 @@ export class Prose {
   /** `prefix` + `words`, the words ending in a stop — unless they already carry a prefix. */
   static line(prefix: string, words: string): string {
     const text = words.trim();
-    if (text.startsWith(Prose.REFUSED) || text.startsWith(Prose.NOT_SAVED)) return text;
+    if ([Prose.REFUSED, Prose.NOT_SAVED, Prose.NOTHING_SAVED].some((said) => text.startsWith(said))) return text;
     return `${prefix} ${/[.!?]$/.test(text) ? text : `${text}.`}`;
   }
 

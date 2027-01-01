@@ -32,7 +32,7 @@ import { setFlatParts } from '../../lib/species/__tests__/flat-body';
 import type { WhichAnswer } from '@saxonberg/types';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const PLAN = '/stuff/idea/species/BodyPlan/which-biped';
+const PLAN = '/nature/idea/species/BodyPlan/which-biped';
 class Person extends CommandGiverMixin(CarryingMixin(Creature)) {}
 /** A fixture that gives a verb to whoever stands beside it. */
 class Lever extends SwitchableMixin(Thing) {}
@@ -71,7 +71,7 @@ describe('which — what can I type here (W1)', () => {
     ]);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/which-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/which-human');
     room = makeStuff(() => new Location());
     me = makeStuff(() => new Person());
     me.setSpecies(species);

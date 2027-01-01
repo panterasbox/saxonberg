@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The dairying trade — cream that rises in a pan, butter that comes in a churn, curd that sets in a vat and a wheel that ripens on a shelf.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-cooking": "workspace:*",
     "@saxonberg/content-trade-ranching": "workspace:*",

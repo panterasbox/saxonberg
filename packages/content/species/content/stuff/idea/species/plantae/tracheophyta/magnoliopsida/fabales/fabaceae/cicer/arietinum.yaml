@@ -1,8 +1,0 @@
-# The chickpea, a deep-rooted pulse of dry springs. Its hairs sweat an acid
-# sharp enough to taste on the leaf.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer
-  binomial: Cicer arietinum
-  commonNames: [chickpea, chickpeas]
-  lifespanMax: 1

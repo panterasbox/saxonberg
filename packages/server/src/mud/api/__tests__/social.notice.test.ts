@@ -15,7 +15,6 @@
 
 import '../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SocialApi, type NoticeSpec } from '../social';
@@ -34,6 +33,7 @@ import { SecurityError } from '../../lib/security/errors';
 import { CommandController } from '../../lib/command/CommandController';
 import EvalScript from '../../platform/idea/EvalScript';
 import { installKeptFake, type KeptFake } from '../../lib/document/__tests__/kept-fake';
+import { documentFile } from '../../../../scripts/pack-roots';
 
 const AVA = '/platform/agent/Avatar/ava';
 const BO = '/platform/agent/Avatar/bo';
@@ -68,7 +68,7 @@ let kept: KeptFake;
 
 const platformRow = (name: string): Row => ({
   path: `/platform/news/${name}`,
-  data: parseYaml(readFileSync(join(process.cwd(), `../content/platform/content/news/${name}.yaml`), 'utf8')) as Record<string, unknown>,
+  data: parseYaml(readFileSync(documentFile(`/platform/news/${name}`), 'utf8')) as Record<string, unknown>,
   sourcePack: 'platform',
 });
 

@@ -1,9 +1,8 @@
 /**
  * check-aromas — ⭐ **an aroma a row names must be a document at that path.**
  *
- * Aromas are open: any pack can ship one under `content/aromas/`, stored under
- * the pack's root (`base-library`'s `content/aromas/works/smoke.yaml` is
- * `/base-library/aromas/works/smoke`), which means nothing in the kernel can list
+ * Aromas are open: any pack can ship one, under `aromas/` at its own root
+ * (`/nature/aromas/works/smoke`), which means nothing in the kernel can list
  * them. So a misspelled path has no list to fail against, and the failure it
  * would otherwise have is the worst this codebase knows: a smell silently
  * dropped, because the runtime reads a path with no document and has nothing to
@@ -35,34 +34,35 @@
  * already takes.
  */
 
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { join, relative } from 'path';
+import { readFileSync } from 'fs';
+import { relative } from 'path';
 import { pathToFileURL } from 'url';
 import YAML from 'yaml';
-import { shippedDirOf,
-  shippedDocumentFiles,
+import {
   CONTENT,
   SERVER_SRC,
   composesMixin,
   effectiveDoc,
   extendsAny,
   inheritanceIndex,
+  packManifests,
   packSources,
-  walkYamlFiles,
+  shippedDocuments,
 } from './pack-roots';
 
-const AROMA_DIR = shippedDirOf('aroma');
-const SENSATION_DIR = shippedDirOf('sensation');
+/** Where our packs keep an aroma, and a sensation: the path is its identity. */
+const AROMAS = 'aromas';
+const SENSATIONS = 'sensations';
 const LEAF_SHAPE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const BASIC_TASTES = new Set(['sweet', 'sour', 'salty', 'bitter', 'umami']);
 /** The kernel names these itself (rot, decay and a corpse's stale blood). */
 const KERNEL_AROMAS = [
-  '/base-library/aromas/living/rot',
-  '/base-library/aromas/living/rot/decay',
-  '/base-library/aromas/living/blood',
+  '/nature/aromas/living/rot',
+  '/nature/aromas/living/rot/decay',
+  '/nature/aromas/living/blood',
 ];
 /** The sensations the kernel puts in a mouthful itself (`KernelSensations`). */
-const KERNEL_SENSATIONS = ['burn', 'rich', 'scalding', 'stone-cold'].map((w) => `/base-library/sensations/${w}`);
+const KERNEL_SENSATIONS = ['burn', 'rich', 'scalding', 'stone-cold'].map((w) => `/nature/sensations/${w}`);
 /** Where a row's aromas live, and which key carries the path. */
 const AROMA_FIELDS: Readonly<Record<string, string>> = {
   smells: 'aroma',
@@ -73,31 +73,16 @@ const AROMA_FIELDS: Readonly<Record<string, string>> = {
   sensations: 'type',
 };
 
-/** A pack's document root: its manifest's `root:`, else `/<id>` (PackLogic's rule). */
-function rootOf(pack: string, content: string): string {
-  const file = join(content, pack, 'pack.yaml');
-  if (!existsSync(file)) return `/${pack}`;
-  const m = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as { id?: unknown; root?: unknown };
-  return typeof m.root === 'string' ? m.root : `/${typeof m.id === 'string' ? m.id : pack}`;
-}
-
 /** The packs `pack` can reach, itself included. */
-function reachOf(pack: string, content: string): Set<string> {
+function reachOf(pack: string, depends: ReadonlyMap<string, readonly string[]>): Set<string> {
   const seen = new Set<string>();
   const walk = (p: string): void => {
     if (seen.has(p)) return;
     seen.add(p);
-    const file = join(content, p, 'package.json');
-    if (!existsSync(file)) return;
-    const pj = JSON.parse(readFileSync(file, 'utf8')) as {
-      dependencies?: Record<string, string>;
-    };
-    for (const d of Object.keys(pj.dependencies ?? {})) {
-      if (d.startsWith('@saxonberg/content-')) walk(d.slice('@saxonberg/content-'.length));
-    }
+    for (const d of depends.get(p) ?? []) walk(d);
   };
   walk(pack);
-  if (pack === 'platform') seen.add('base-library');
+  if (pack === 'platform') seen.add('nature');
   return seen;
 }
 
@@ -131,15 +116,6 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
   return into;
 }
 
-function recipeFiles(content: string): { pack: string; file: string }[] {
-  const out: { pack: string; file: string }[] = [];
-  for (const pack of readdirSync(content)) {
-    const root = join(content, pack, 'content');
-    if (existsSync(root)) for (const file of shippedDocumentFiles(root, 'recipe')) out.push({ pack, file });
-  }
-  return out;
-}
-
 export function checkAromas(
   content: string = CONTENT,
   serverSrc: string = SERVER_SRC,
@@ -147,9 +123,12 @@ export function checkAromas(
   const findings: string[] = [];
   const index = inheritanceIndex(serverSrc, content);
   const reach = new Map<string, Set<string>>();
+  const packs = packManifests(content);
+  const depends = new Map(packs.map((m) => [m.id, m.depends]));
+  const rootOf = new Map(packs.map((m) => [m.id, m.root]));
   const reachFor = (pack: string): Set<string> => {
     let r = reach.get(pack);
-    if (!r) reach.set(pack, (r = reachOf(pack, content)));
+    if (!r) reach.set(pack, (r = reachOf(pack, depends)));
     return r;
   };
   const roots = packSources(content);
@@ -157,49 +136,44 @@ export function checkAromas(
   // what it says. ⭐ Any depth under `aromas/`: the path is the identity, so a
   // pack may arrange its aromas in directories.
   const aromas = new Map<string, { pack: string; parent?: unknown }>();
-  for (const pack of readdirSync(content)) {
-    const dir = join(content, pack, 'content', AROMA_DIR);
-    if (!existsSync(dir)) continue;
-    const root = rootOf(pack, content);
-    for (const file of walkYamlFiles(dir)) {
-      const owner = relative(content, file);
-      const rel = relative(dir, file).split(/[\\/]/).join('/').replace(/\.yaml$/, '');
-      if (!rel.split('/').every((seg) => LEAF_SHAPE.test(seg))) {
-        findings.push(`${owner}: an aroma's file and directory names are lowercase slugs (its word is the last one)`);
-        continue;
-      }
-      const parsed: unknown = YAML.parse(readFileSync(file, 'utf8'));
-      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        // The installer refuses the whole pack on this ("malformed aroma
-        // document"); a child that inherits everything is `{}`.
-        findings.push(`${owner}: an aroma document is a mapping — write \`{}\` for one that takes everything from its folder`);
-        continue;
-      }
-      const doc = parsed as { word?: unknown; parent?: unknown };
-      if (doc.word !== undefined) {
-        findings.push(`${owner}: an aroma has no \`word:\`; its word is its file name and its identity is its path`);
-      }
-      aromas.set(`${root}/${AROMA_DIR}/${rel}`, { pack, parent: doc.parent });
+  for (const { file, pack, path } of shippedDocuments('aroma', content)) {
+    const owner = relative(content, file);
+    const under = `${rootOf.get(pack)!}/${AROMAS}/`;
+    if (!path.startsWith(under)) {
+      findings.push(`${owner}: an aroma is kept under ${under}, not at ${path}`);
+      continue;
     }
+    if (!path.slice(under.length).split('/').every((seg) => LEAF_SHAPE.test(seg))) {
+      findings.push(`${owner}: an aroma's file and directory names are lowercase slugs (its word is the last one)`);
+      continue;
+    }
+    const parsed: unknown = YAML.parse(readFileSync(file, 'utf8'));
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      // The installer refuses the whole pack on this ("malformed aroma
+      // document"); a child that inherits everything is `{}`.
+      findings.push(`${owner}: an aroma document is a mapping — write \`{}\` for one that takes everything from its folder`);
+      continue;
+    }
+    const doc = parsed as { word?: unknown; parent?: unknown };
+    if (doc.word !== undefined) {
+      findings.push(`${owner}: an aroma has no \`word:\`; its word is its file name and its identity is its path`);
+    }
+    aromas.set(path, { pack, parent: doc.parent });
   }
   // Every sensation document, by path: a flat list, so a path is the whole of it.
   const sensations = new Map<string, { pack: string }>();
-  for (const pack of readdirSync(content)) {
-    const dir = join(content, pack, 'content', SENSATION_DIR);
-    if (!existsSync(dir)) continue;
-    for (const file of walkYamlFiles(dir)) {
-      const word = relative(dir, file).split(/[\\/]/).join('/').replace(/\.yaml$/, '');
-      if (!LEAF_SHAPE.test(word)) {
-        findings.push(`${relative(content, file)}: a sensation is one lowercase word directly under ${SENSATION_DIR}/`);
-        continue;
-      }
-      sensations.set(`${rootOf(pack, content)}/${SENSATION_DIR}/${word}`, { pack });
+  for (const { file, pack, path } of shippedDocuments('sensation', content)) {
+    const under = `${rootOf.get(pack)!}/${SENSATIONS}/`;
+    if (!path.startsWith(under) || !LEAF_SHAPE.test(path.slice(under.length))) {
+      findings.push(`${relative(content, file)}: a sensation is one lowercase word directly under ${SENSATIONS}/`);
+      continue;
     }
+    sensations.set(path, { pack });
   }
   const tagsByPack = new Map<string, Set<string>>();
 
   const checkAroma = (pack: string, owner: string, field: string, aroma: unknown): void => {
-    const felt = field === 'sensations' || String(aroma).includes(`/${SENSATION_DIR}/`);
+    const felt = field === 'sensations' || String(aroma).includes(`/${SENSATIONS}/`);
     const doc = felt ? sensations.get(String(aroma)) : aromas.get(String(aroma));
     if (!doc) {
       findings.push(`${owner}: ${field} names '${String(aroma)}', which is not ${felt ? 'a sensation' : 'an aroma'} document's path`);
@@ -252,7 +226,7 @@ export function checkAromas(
     }
   }
 
-  for (const { pack, file } of recipeFiles(content)) {
+  for (const { pack, file } of shippedDocuments('recipe', content)) {
     const owner = relative(content, file);
     const raw = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
     const body = (raw.data ?? raw) as Record<string, unknown>;
@@ -272,12 +246,12 @@ export function checkAromas(
   // either the folder said twice or the folder contradicted.
   for (const [path, doc] of aromas) {
     const up = path.slice(0, path.lastIndexOf('/'));
-    let folderParent: string | null = up.endsWith(`/${AROMA_DIR}`) ? null : up;
+    let folderParent: string | null = up.endsWith(`/${AROMAS}`) ? null : up;
     if (folderParent !== null && !aromas.has(folderParent)) {
       // ⭐ A grouping folder (row-folders D3) sits DIRECTLY under aromas/ and is
       // no aroma: what it holds are roots. Anywhere deeper, a folder with no
       // aroma beside it is a misspelled parent that would quietly make a root.
-      if (up.slice(0, up.lastIndexOf('/')).endsWith(`/${AROMA_DIR}`)) {
+      if (up.slice(0, up.lastIndexOf('/')).endsWith(`/${AROMAS}`)) {
         folderParent = null;
       } else {
         findings.push(

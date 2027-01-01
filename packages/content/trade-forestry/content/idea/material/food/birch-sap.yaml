@@ -1,0 +1,57 @@
+# Birch sap — ⭐ **almost water, and that is the whole economy.**
+#
+# Two per cent sugar for birch and four for maple: a pail of sap is a
+# spoonful of syrup, which is why sugaring is a BOILING trade and not a
+# gathering one. Every number downstream — the pan, the fuel, the hours
+# — follows from that ratio being this bad, and it is the real ratio.
+#
+# ⚠ It SOURS, fast. `waterActivity` 0.99 and a modest activation energy:
+# raw sap is sugar-water at ambient temperature and is a culture medium
+# within a day or two. That is the true reason a sugarer boils the same
+# day they tap, and it is modeled rather than asserted.
+#
+# ⭐ In the COMMONS rather than under `/trade/forestry`, for the milk
+# argument: a birch gives sap whether or not anybody is sugaring. The
+# SYRUP is the trade's, because somebody has to make it.
+class: /platform/idea/material/LiquidFood
+data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 324000
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/living/wood, strength: 3 }]
+  name: birch sap
+  keywords: [birch-sap, sap, birch]
+  appearance: faintly cloudy, barely sweeter than water
+  density: 1010
+  specificHeat: 4100
+  thermalConductivity: 0.58
+  electricalConductivity: 0.3
+  tastes: [{ type: sweet, amount: 8 }]
+  spoilActivationEnergy: 55000
+  waterActivity: 0.99
+  nutrients: ["sugar", "water"]
+  nutrientAmounts: { sugar: 20000, water: 970000 }
+  tags: ["liquid", "food", "sap", "birch-sap", "perishable", "once-living"]
+  biologicalSource:
+    speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
+    tissueType: sap
+  # ⭐⭐ The boil-down (sugar D1), as maple's: half the sugar, so twice
+  # the boiling. Birch syrup is the end of it — it is too much fructose
+  # to grain, and nobody makes birch sugar.
+  boilingPoint: 373
+  latentHeatOfVaporization: 2260000
+  solidsKgPerL: 0.012
+  boilingPointElevation:
+    - [0, 0]
+    - [0.5, 1.5]
+    - [0.7, 5]
+    - [0.8, 10]
+    - [0.85, 14]
+    - [0.9, 22]
+    - [0.95, 32]
+    - [0.98, 50]
+    - [0.99, 60]
+    - [1, 70]
+  concentratesTo:
+    - { fromW: 0.66, becomes: /trade/forestry/idea/material/birch-syrup }

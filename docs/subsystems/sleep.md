@@ -227,7 +227,7 @@ an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 | `cover` | the words of what it beds down in (`[bracken, den]`) | none — sleeps where it stands |
 | `circadianBand` | diurnal · nocturnal · crepuscular · cathemeral · aperiodic (shipped) | — |
 
-The kinds are `/stuff/idea/species/kind/{mammal, hominid, bird, fish,
+The kinds are `/nature/idea/species/kind/{mammal, hominid, bird, fish,
 amphibian, arthropod, cetacean, insect}` (species; rows only).
 ⚠ Plants used to answer `sleeps: true` with a habit; `Plant` composes no
 `Sleep` (species W0's census). A typo
@@ -283,7 +283,7 @@ sleeps on (a new bout, no wake/fall-asleep pair).
   returns while `isSleeping()`.
 
 A kept animal's **bedding** is a fixture in its home answering to a cover
-word: `/stuff/thing/fixture/furniture/straw-bedding` (a `lie` slot at rest 1.4) is
+word: `/goods/furniture/thing/fixture/furniture/straw-bedding` (a `lie` slot at rest 1.4) is
 propped beside Moss and the sheepdog at Hearts Delight, the mule at the
 newbie-wilds steading and the pit pony in the Ferrow drift. A row test
 pins that every bedding row answers to a word some species names.
@@ -467,9 +467,9 @@ lived its gap. The linkdead freeze stays, bounded by the drop window.
 
 ## Goods
 
-The **bedroll** (`/stuff/thing/gear/bedroll`): a `FoldingFurniture` row, sold
+The **bedroll** (`/goods/tools/thing/gear/bedroll`): a `FoldingFurniture` row, sold
 rolled, not fixed in place, restQuality 1.4, warmth 7. The **nightshirt**
-(`/stuff/thing/clothes/nightshirt`): loose linen, an inner layer. Both are
+(`/goods/clothing/thing/nightshirt`): loose linen, an inner layer. Both are
 sold at the general store beside the bed (12 and 6). The shipped bed, the
 dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers below ~300 K of air, so a quilt must carry a ~15 °C room; 5 left a 21 °C room a cold night, found by the finalize drive). The testbed hall has a bed
 (`/world/testbed/thing/furniture/bed`), and `testharness soil <thing> <kind>

@@ -1,11 +1,13 @@
 id: panterasbox-lounge
 version: 0.2.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /world/lounge
+grounds:
+  address: /address/lounge
+  agencies: /system/tpa/agencies
 description: >-
   The lounge — Dave's Bar and its warren, whole: the venue rows under
   /world/lounge/{location,thing,idea,agent} (the rooms, the back-bar and
-  its stock, the cast, the business, the TPA terminal), its library root
-  (/stuff/idea/lounge), its three world scripts (msh) and the landing
+  its stock, the cast, the business, the TPA terminal), its three world scripts (msh) and the landing
   setting. The bar stations and cocktail recipes are the hospitality
   trade's; the bar populates them by reference. Content packs wave 4b.
 # The lounge team maintains the lounge.
@@ -14,24 +16,7 @@ requires:
   groups:
     - path: /world/lounge/groups/lounge
       purpose: the lounge team
-    # ⭐ The committee that heads Jeruelism (below), empty as shipped, and empty it
-    # admits nobody. The lounge team, which carries the faith, holds its roll, because
-    # somebody has to be able to add the first member. ⭐ Once somebody is on it, `holder:`
-    # becomes the committee itself, `{ group: /religion/jeruelism/groups/committee }`, and
-    # its members alone say who is on it. ⛔ Never before: nobody could join it then.
-    - path: /religion/jeruelism/groups/committee
-      title: "the Jeruelites' committee"
-      purpose: heads the Jeruelites, and appoints their scribe
-      holder: { group: /world/lounge/groups/lounge }
   title:
-    - { extent: /stuff/idea/lounge, holder: { group: /world/lounge/groups/lounge } }
-    # ⭐ Jeruelism, whose book is on the lounge's shelf: carried here until there is
-    # a realm for it (the owner, 2026-12-29: "like putting a gideons bible in a motel").
-    # It is the faith's own, in its own keeping: its committee holds the ground, and
-    # its organization the scripture, so a scribe writes the book and not who heads
-    # the faith. Every path stays the faith's.
-    - { extent: /religion/jeruelism, holder: { group: /religion/jeruelism/groups/committee } }
-    - { extent: /religion/jeruelism/texts, parentParcel: /religion/jeruelism, holder: { organization: /religion/jeruelism } }
     # ⭐ Its water is the cistern in Dave's office; its toilets drain to the
     # reclaimer, which gives the water back to it (sanitation D23, D24).
     # ⭐ Where you go here (sanitation D23, D14; review R1d): every lounge

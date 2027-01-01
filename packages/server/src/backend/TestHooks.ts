@@ -1477,7 +1477,7 @@ export class TestHooks {
       // same formula `PlayerLogic.materializeAvatar` uses, so a wire
       // test's body is a person like any other. ⚠ This file is in
       // `src/backend/`, outside `lint:identity-mints`'s scan root (the
-      // mudlib + pack `src/`); the marker is here for the reader.
+      // mudlib + pack `source/`); the marker is here for the reader.
       { dataOverlay: data, asIdentityPath: path }
     );
     await TestHooks.#dress(avatar);

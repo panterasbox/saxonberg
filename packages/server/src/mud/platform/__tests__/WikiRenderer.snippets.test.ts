@@ -248,7 +248,7 @@ describe('⭐ the capability line (18)', () => {
     // matters is the shape of the outcome: an inline error, and not
     // one byte of game state.
     const out = await render('{{Evil}}', {
-      evil: '<composition of="/stuff/idea/material/oak"/>',
+      evil: '<composition of="/nature/idea/material/oak"/>',
     });
     expect(out).toContain('[wiki:');
     expect(out).not.toMatch(/persistent|composes|class=/);

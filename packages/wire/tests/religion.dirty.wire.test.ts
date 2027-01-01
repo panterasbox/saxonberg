@@ -72,17 +72,21 @@ async function cms(s: Session, route: string, query: Record<string, string>): Pr
   return { status: res.status, text: await res.text() };
 }
 
-/** Save a document as a person does, through the CMS (which keeps the kind already there; a new one's is its folder's). */
-async function save(s: Session, path: string, data: Record<string, unknown>, backend = 'document'): Promise<{ status: number; text: string }> {
+/** Save a document as a person does, through the CMS (which keeps the kind already there; a new one says its own). */
+async function save(s: Session, path: string, data: Record<string, unknown>, backend = 'document', kind?: 'text'): Promise<{ status: number; text: string }> {
   const { token } = JSON.parse((await cms(s, 'csrf', {})).text) as { token: string };
   const { version } = JSON.parse((await cms(s, 'stat', { backend, path })).text) as { version?: string };
   const res = await fetch(`${URL_()}/api/cms/write`, {
     method: 'POST',
     headers: { cookie: s.cookie, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new' }),
+    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new', ...(kind ? { kind } : {}) }),
   });
   return { status: res.status, text: await res.text() };
 }
+
+/** Save a new text, which says that it is one. */
+const saveText = (s: Session, path: string, data: Record<string, unknown>): Promise<{ status: number; text: string }> =>
+  save(s, path, data, 'document', 'text');
 
 suite('texts in the store (W1)', () => {
   let ana: Session;
@@ -92,7 +96,7 @@ suite('texts in the store (W1)', () => {
     ana = await Session.open(uniqueHandle('rel-ana'), { startLocation: '/world/testbed/place/yard' });
     ben = await Session.open(uniqueHandle('rel-ben'), { startLocation: '/world/testbed/place/yard' });
     draft = `/home/${ana.playerId}/texts/quietword`;
-    const made = await save(ana, draft, { title: 'A Quiet Word', lines: ['nothing yet'] });
+    const made = await saveText(ana, draft, { title: 'A Quiet Word', lines: ['nothing yet'] });
     expect(made.status, made.text).toBe(200);
   }, 180_000);
   afterAll(() => {
@@ -268,7 +272,7 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
       for (const s of [ana, pm]) expect((await save(s, HEAD, written)).status, 'nobody has the pen by default').toBe(403);
       // As at launch: onto the team that carries the faith, and from there onto its committee.
       for (const roll of [teamOf(COMMITTEE), COMMITTEE]) expect(await say(pm, `group add ${roll} me`), roll).toMatch(/ is now a member of /);
-      const words = await save(pm, `${HEAD}/the-kings/1`, { lines: ['Nobody asked for a king.', 'They asked who would mind the road.'] });
+      const words = await saveText(pm, `${HEAD}/the-kings/1`, { lines: ['Nobody asked for a king.', 'They asked who would mind the road.'] });
       expect(words.status, words.text).toBe(200);
       const said = await save(pm, HEAD, written);
       expect(said.status, said.text).toBe(200);
@@ -775,10 +779,10 @@ suite('a text of your own (W3)', () => {
     ben?.close();
   });
 
-  it('⭐ a new document saved in a folder of texts is a text, private until its folder is opened, then anybody\'s to keep', async () => {
-    const saved = await save(ana, `${home}/herons`, { title: 'On Herons', author: 'Ana', subjects: ['Wading Birds'], divisions: ['chapter'], parts: [{ id: 1 }, { id: 2, described: { pages: 3, text: 'What a heron eats.' } }] });
+  it('⭐ a new document saved as a text is private until its folder is opened, then anybody\'s to keep', async () => {
+    const saved = await saveText(ana, `${home}/herons`, { title: 'On Herons', author: 'Ana', subjects: ['Wading Birds'], divisions: ['chapter'], parts: [{ id: 1 }, { id: 2, described: { pages: 3, text: 'What a heron eats.' } }] });
     expect(saved.status, saved.text).toBe(200);
-    expect((await save(ana, `${home}/herons/1`, { lines: ['It stands on one leg.'] })).status).toBe(200);
+    expect((await saveText(ana, `${home}/herons/1`, { lines: ['It stands on one leg.'] })).status).toBe(200);
     for (const s of [ana, ben]) expect(await say(s, 'books find wading birds')).toBe('Nothing published matches "wading birds".');
     expect(await say(ben, 'books keep on herons')).toBe('Nothing published is called "on herons".');
     expect((await ana.cmd(`title readers ${home} public`)).status).toBe('ok');
@@ -788,18 +792,18 @@ suite('a text of your own (W3)', () => {
   }, 120_000);
 
   it('⛔ nobody writes one in somebody else\'s home, open or not, and one that does not read is refused by name', async () => {
-    const theirs = await save(ben, `${home}/mine-now`, { title: 'Mine Now', lines: ['x'] });
+    const theirs = await saveText(ben, `${home}/mine-now`, { title: 'Mine Now', lines: ['x'] });
     expect(theirs.status, theirs.text).toBe(403);
     const over = await save(ben, `${home}/herons/1`, { lines: ['It falls over.'] });
     expect(over.status, over.text).toBe(403);
-    const bad = await save(ana, `${home}/bad`, { title: 'Bad', parts: [{ id: 2 }, { id: 1 }] });
+    const bad = await saveText(ana, `${home}/bad`, { title: 'Bad', parts: [{ id: 2 }, { id: 1 }] });
     expect(bad.status, bad.text).toBe(400);
     expect(bad.text).toMatch(/numbers run upward/);
     expect(await say(ben, 'read herons 1')).toContain('It stands on one leg.');
   }, 60_000);
 
   it('⭐ one she calls The Book of Jeruel takes nothing from the book on the shelf', async () => {
-    const mine = await save(ana, `${home}/jeruel`, { title: 'The Book of Jeruel', keywords: ['jeruel'], lines: ['I wrote this one.'] });
+    const mine = await saveText(ana, `${home}/jeruel`, { title: 'The Book of Jeruel', keywords: ['jeruel'], lines: ['I wrote this one.'] });
     expect(mine.status, mine.text).toBe(200);
     expect(await say(ben, 'books find jeruel')).toMatch(/The Book of Jeruel \(book, 1 page\)\./);
     expect(await say(ben, 'books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
@@ -897,7 +901,7 @@ suite('the chronicle (W6)', () => {
   it('21. an author publishes a second small faith that tells The Promise: the line carries both references', async () => {
     const author = await Session.open(uniqueHandle('rel-author'), { startLocation: PLAZA, committees: ['/world/testbed'] });
     try {
-      const saved = await save(author, '/world/testbed/texts/ferry-sayings', {
+      const saved = await saveText(author, '/world/testbed/texts/ferry-sayings', {
         title: 'The Sayings of the Ferry', short: 'The Ferry', genre: 'scripture', keywords: ['ferry'], divisions: ['line'], tells: ['the-promise'],
         lines: ['The river does not wait for you either.', 'Pay on the far side.', { text: 'A man who says Thursday has told you which day he will be sorry.', tells: 'the-promise' }],
       });
@@ -921,7 +925,7 @@ suite('the chronicle (W6)', () => {
     const texts = `/home/${mara.playerId}/texts`;
     // A word of this run's own: a kept world may hold an earlier one's.
     const word = `thursday${Date.now() % 1_000_000}`;
-    const own = await save(mara, `${texts}/${word}`, { title: 'What I Said on Thursday', keywords: [word], divisions: ['line'], tells: ['the-promise'], lines: ['I meant it.', { text: 'I did mean it.', tells: 'the-promise' }] });
+    const own = await saveText(mara, `${texts}/${word}`, { title: 'What I Said on Thursday', keywords: [word], divisions: ['line'], tells: ['the-promise'], lines: ['I meant it.', { text: 'I did mean it.', tells: 'the-promise' }] });
     expect(own.status, own.text).toBe(200);
     // ⛔ A draft: by its title, by its path, in a listing, in a search of the land, and in the CMS.
     expect(await say(ben, `books find ${word}`)).toBe(`Nothing published matches "${word}".`);
@@ -939,7 +943,7 @@ suite('the chronicle (W6)', () => {
     // …and the page it began on says where hers is told, to anybody.
     expect((await links(ben, 'wiki the promise --spoiler 1')).map((l) => l.types)).toContain(`read ${word} 2 --phone`);
     // One that names a story nobody ships reads as any other, and points to nothing.
-    const odd = await save(mara, `${texts}/oddment`, { title: 'An Oddment', keywords: [`odd${word}`], tells: ['no-such-story'], lines: ['Nobody asked.'] });
+    const odd = await saveText(mara, `${texts}/oddment`, { title: 'An Oddment', keywords: [`odd${word}`], tells: ['no-such-story'], lines: ['Nobody asked.'] });
     expect(odd.status, odd.text).toBe(200);
     expect(await say(mara, `books keep odd${word}`)).toBe('An Oddment is on your phone.');
     expect(await say(mara, `read odd${word}`)).toBe('An Oddment · page 1 of 1 Nobody asked.');

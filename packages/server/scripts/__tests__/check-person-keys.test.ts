@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { collectLiveFindings, scanPersonKeys } from "../check-person-keys";
 
-const FILE = "packages/content/trade-mining/src/idea/cmd/mining/StakeController.ts";
+const FILE = "packages/content/trade-mining/source/idea/cmd/mining/StakeController.ts";
 
 describe("scanPersonKeys", () => {
   it("flags the stake site's owner literal as it was actually written", () => {

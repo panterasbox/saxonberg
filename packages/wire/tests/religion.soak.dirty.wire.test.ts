@@ -72,7 +72,7 @@ async function say(s: Session, line: string): Promise<string> {
   return flat(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
 }
 
-/** Save a document as its author does, through the CMS. */
+/** Save a text as its author does, through the CMS. */
 async function save(s: Session, path: string, data: Record<string, unknown>): Promise<void> {
   const headers = { cookie: s.cookie };
   const at = `${SERVER()}/api/cms`;
@@ -81,7 +81,7 @@ async function save(s: Session, path: string, data: Record<string, unknown>): Pr
   const res = await fetch(`${at}/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' }),
+    body: JSON.stringify({ backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new', kind: 'text' }),
   });
   expect(res.status, await res.text()).toBe(200);
 }

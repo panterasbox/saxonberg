@@ -24,9 +24,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import Vat from '../../platform/thing/Vat';
 import CraftVessel from '../../platform/thing/CraftVessel';
@@ -55,16 +53,13 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
-import Still from '../../../../../content/trade-distilling/src/thing/Still';
+import Still from '../../../../../content/trade-distilling/source/thing/Still';
 import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/maturation/__tests__/profiles';
+import { rowFile, documentFile, shippedDocuments, packFiles } from '../../../../scripts/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const DISTILLING = join(PACKS, 'trade-distilling');
 // A spirit sits in its family's folder (row-folders W4).
 const spiritRel = (leaf: string): string =>
-  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
-
-const PLATFORM = join(PACKS, 'platform');
+  packFiles().some((f) => f.tree === 'content' && f.address === `/trade/distilling/idea/material/spirit/${leaf}`) ? `spirit/${leaf}` : leaf;
 
 const DISTILLER = '/platform/agent/Avatar/the-distiller';
 const DRINKER = '/platform/agent/Avatar/the-drinker';
@@ -72,37 +67,22 @@ const DRINKER = '/platform/agent/Avatar/the-drinker';
 let clockS = 0;
 let recorded: Array<Record<string, unknown>>;
 
-function row(pack: string, rel: string): Record<string, unknown> {
-  const raw = parse(readFileSync(join(pack, rel), 'utf8')) as {
-    data: Record<string, unknown>;
-    extends?: string;
-  };
-  // A document (load-on-use W4) has no `data:` wrapper.
-  const own = raw.data ?? (raw as unknown as Record<string, unknown>);
+function row(path: string): Record<string, unknown> {
+  const raw = parse(readFileSync(rowFile(path), 'utf8')) as { data?: Record<string, unknown>; extends?: string };
   // ⭐ A child row states only what is its own (agent-rows): the rest comes
   // down its `extends:` chain, from whichever pack ships the parent.
-  if (typeof raw.extends !== 'string') return own;
-  const content = join(pack, '..');
-  const parentRel = `content${raw.extends}.yaml`;
-  const parentPack = readdirSync(content)
-    .map((p) => join(content, p))
-    .find((p) => {
-      try {
-        readFileSync(join(p, parentRel));
-        return true;
-      } catch {
-        return false;
-      }
-    });
-  if (!parentPack) throw new Error(`no pack ships ${raw.extends}`);
-  return { ...row(parentPack, parentRel), ...own };
+  return { ...(typeof raw.extends === 'string' ? row(raw.extends) : {}), ...(raw.data ?? {}) };
+}
+/** A document's data: the file IS the data, with no `data:` wrapper. */
+function doc(path: string): Record<string, unknown> {
+  return parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 }
 
 /** Stand an authored Material row up at its own path — its own KIND. */
-function material(rel: string, path: string): Material {
-  const data = row(DISTILLING, rel);
+function material(from: string, path: string): Material {
+  const data = row(from);
   const cls = (
-    parse(readFileSync(join(DISTILLING, rel), 'utf8')) as { class: string }
+    parse(readFileSync(rowFile(from), 'utf8')) as { class: string }
   ).class;
   return makeStuffAtPath(() => {
     const m: Material =
@@ -125,10 +105,7 @@ function material(rel: string, path: string): Material {
 
 /** Stand the authored wash fraction schedule up. */
 function washSchedule(): FractionSchedule {
-  const data = row(
-    DISTILLING,
-    'content/fraction-schedules/wash.yaml',
-  );
+  const data = doc('/trade/distilling/fraction-schedules/wash');
   return rememberSchedule(() => {
     const s = new FractionSchedule();
     s.setInputCategory(String(data.inputCategory));
@@ -145,10 +122,7 @@ function washSchedule(): FractionSchedule {
 
 /** Stand the authored methanol condition row up. */
 function methanolRow(): Condition {
-  const data = row(
-    PLATFORM,
-    'content/platform/idea/Condition/metabolism/methanol.yaml',
-  );
+  const data = row('/platform/idea/Condition/metabolism/methanol');
   return makeStuffAtPath(() => {
     const c = new Condition();
     c.setName(String(data.name));
@@ -160,7 +134,7 @@ function methanolRow(): Condition {
 
 /** Crowsfoot's still, authored row, with the heat stubbed. */
 function houseStill(chargeL: number): Still & { testHeatK: number } {
-  const data = row(DISTILLING, 'content/trade/distilling/thing/still.yaml');
+  const data = row('/trade/distilling/thing/still');
   const s = makeStuff(() => new Still()) as Still & { testHeatK: number };
   s.setInteriorCapacity(Quantity.of(Number(data.interiorCapacity), 'L'));
   s.setClosure('liquidTight');
@@ -293,13 +267,13 @@ beforeEach(() => {
     recorded.push(r);
   }) as unknown as typeof AccountabilityApi.record);
 
-  material('content/trade/distilling/idea/material/wash.yaml',
+  material('/trade/distilling/idea/material/wash',
     '/trade/distilling/idea/material/wash');
-  material('content/trade/distilling/idea/material/spirit/new-make.yaml',
+  material('/trade/distilling/idea/material/spirit/new-make',
     '/trade/distilling/idea/material/spirit/new-make');
-  material('content/trade/distilling/idea/material/stillage.yaml',
+  material('/trade/distilling/idea/material/stillage',
     '/trade/distilling/idea/material/stillage');
-  material('content/trade/distilling/idea/material/spirit/whiskey.yaml',
+  material('/trade/distilling/idea/material/spirit/whiskey',
     '/trade/distilling/idea/material/spirit/whiskey');
   washSchedule();
   methanolRow();
@@ -315,18 +289,14 @@ describe('⭐⭐ the run, on the shipped rows', () => {
   it('the still charges COLD and will not run until it is hot', () => {
     const still = houseStill(60);
     expect(still.getRunPhase()).toBe('charged');
-    expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/wash',
-    );
+    expect(slotOf(still).getMaterialPath()).toBe('/trade/distilling/idea/material/wash');
   });
 
   it('heat starts the run and the pot holds new-make', () => {
     const still = houseStill(60);
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
-    expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/spirit/new-make',
-    );
+    expect(slotOf(still).getMaterialPath()).toBe('/trade/distilling/idea/material/spirit/new-make');
   });
 
   /** Charge, mark and light the house still. */
@@ -373,9 +343,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     drawWhile(still, expert, bottle, ['hearts']);
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
-    const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/spirit/new-make',
-    )!;
+    const newMake = StuffApi.findByTemplatePath<Material>('/trade/distilling/idea/material/spirit/new-make')!;
     // A WHOLE BOTTLE of it, which is the requirements' own wording.
     drinker.ingest(
       newMake,
@@ -421,9 +389,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     expect(slotOf(bottle).getPayload()?.grade).not.toBe('fine');
 
     const drinker = makeStuffAtPath(() => new Creature(), DRINKER);
-    const newMake = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/spirit/new-make',
-    )!;
+    const newMake = StuffApi.findByTemplatePath<Material>('/trade/distilling/idea/material/spirit/new-make')!;
     drinker.ingest(
       newMake,
       Quantity.of(0.75, 'L'),
@@ -481,9 +447,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     // different routes.
     pour(still, null, slotOf(still).available());
     expect(still.getRunPhase()).toBe('spent');
-    expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/stillage',
-    );
+    expect(slotOf(still).getMaterialPath()).toBe('/trade/distilling/idea/material/stillage');
     expect(slotOf(still).getPayload()?.dissolvedToxins).toBeUndefined();
   });
 });
@@ -491,10 +455,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
 describe('⭐⭐ the cask — time improves whiskey; it does not absolve a distiller', () => {
   /** Stand the authored aging profile up. */
   function agingProfile(): MaturationProfile {
-    const data = row(
-      DISTILLING,
-      'content/maturation-profiles/whiskey-aging.yaml',
-    );
+    const data = doc('/trade/distilling/maturation-profiles/whiskey-aging');
     return rememberProfile(() => {
       const p = new MaturationProfile();
       p.setMechanism(data.mechanism as never);
@@ -517,7 +478,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
 
   /** The authored cask row, bunged and in a happy warehouse. */
   function cask(): Vat {
-    const data = row(DISTILLING, 'content/trade/distilling/thing/cask.yaml');
+    const data = row('/trade/distilling/thing/cask');
     const v = makeStuff(() => new Vat());
     (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
     v.setInteriorCapacity(Quantity.of(Number(data.interiorCapacity), 'L'));
@@ -565,9 +526,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
 
     expect(barrel.getMaturationPhase()).toBe('finished');
     // ⭐ It IS whiskey now — the material swapped.
-    expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/spirit/whiskey',
-    );
+    expect(slotOf(barrel).getMaterialPath()).toBe('/trade/distilling/idea/material/spirit/whiskey');
     // ⭐⭐ And it is POOR whiskey, however perfect the warehouse: the cut's
     // grade is the ceiling. No amount of oak launders a bad cut.
     expect(slotOf(barrel).getPayload()?.grade).toBe('poor');
@@ -610,16 +569,12 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     barrel.setOpen(false);
     age(barrel, 100);
 
-    expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/spirit/whiskey',
-    );
+    expect(slotOf(barrel).getMaterialPath()).toBe('/trade/distilling/idea/material/spirit/whiskey');
     expect(slotOf(barrel).getPayload()?.grade).toBe('fine');
     // ⭐ And the interior answers to the tag the Lounge's par line wants,
     // which is what closes the sale with no new code: the bar asks for
     // `category: whiskey` and a material tag is what that means.
-    const whiskey = StuffApi.findByTemplatePath<Material>(
-      '/trade/distilling/idea/material/spirit/whiskey',
-    )!;
+    const whiskey = StuffApi.findByTemplatePath<Material>('/trade/distilling/idea/material/spirit/whiskey')!;
     expect(whiskey.hasTag('whiskey')).toBe(true);
   });
 
@@ -632,17 +587,12 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     pour(still, barrel, 5);
     // Left open on purpose.
     age(barrel, 100);
-    expect(slotOf(barrel).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/spirit/new-make',
-    );
+    expect(slotOf(barrel).getMaterialPath()).toBe('/trade/distilling/idea/material/spirit/new-make');
   });
 });
 
 function methanolRowBehavior(): unknown {
-  return row(
-    PLATFORM,
-    'content/platform/idea/Condition/metabolism/methanol.yaml',
-  ).toxinBehavior;
+  return row('/platform/idea/Condition/metabolism/methanol').toxinBehavior;
 }
 
 /**
@@ -655,10 +605,7 @@ function methanolRowBehavior(): unknown {
  */
 describe('⭐ grain whiskey — a second line, in rows only', () => {
   function grainSchedule(): FractionSchedule {
-    const data = row(
-      DISTILLING,
-      'content/fraction-schedules/grain-wash.yaml',
-    );
+    const data = doc('/trade/distilling/fraction-schedules/grain-wash');
     return rememberSchedule(() => {
       const s = new FractionSchedule();
       s.setInputCategory(String(data.inputCategory));
@@ -674,7 +621,7 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
   }
 
   function grainStill(chargeL: number): Still & { testHeatK: number } {
-    const data = row(DISTILLING, 'content/trade/distilling/thing/still.yaml');
+    const data = row('/trade/distilling/thing/still');
     const s = makeStuff(() => new Still()) as Still & { testHeatK: number };
     s.setInteriorCapacity(Quantity.of(Number(data.interiorCapacity), 'L'));
     s.setClosure('liquidTight');
@@ -694,8 +641,7 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
       'grain-new-make',
       'grain-whiskey',
     ]) {
-      material(
-        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
+      material(`/trade/distilling/idea/material/${spiritRel(leaf)}`,
         `/trade/distilling/idea/material/${spiritRel(leaf)}`,
       );
     }
@@ -707,9 +653,7 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
     expect(still.getRunPhase()).toBe('charged');
     still.testHeatK = 358;
     expect(still.getRunPhase()).toBe('running');
-    expect(slotOf(still).getMaterialPath()).toBe(
-      '/trade/distilling/idea/material/spirit/grain-new-make',
-    );
+    expect(slotOf(still).getMaterialPath()).toBe('/trade/distilling/idea/material/spirit/grain-new-make');
   });
 
   it('⭐⭐ gives up MORE of the charge than the malt run — the economics', () => {
@@ -717,14 +661,8 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
     // half as long and its hearts run further, so a grain run yields
     // more saleable spirit per charge. That is the entire case for grain
     // whiskey and it is four numbers in a row file.
-    const malt = row(
-      DISTILLING,
-      'content/fraction-schedules/wash.yaml',
-    ).fractions as { key: string; upTo: number }[];
-    const grain = row(
-      DISTILLING,
-      'content/fraction-schedules/grain-wash.yaml',
-    ).fractions as { key: string; upTo: number }[];
+    const malt = doc('/trade/distilling/fraction-schedules/wash').fractions as { key: string; upTo: number }[];
+    const grain = doc('/trade/distilling/fraction-schedules/grain-wash').fractions as { key: string; upTo: number }[];
     const span = (f: typeof malt, key: string) => {
       const i = f.findIndex((x) => x.key === key);
       return f[i]!.upTo - (i > 0 ? f[i - 1]!.upTo : 0);
@@ -741,14 +679,8 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
           amount: number;
         }[]
       ).find((t) => t.type === 'methanol')?.amount ?? 0;
-    const malt = row(
-      DISTILLING,
-      'content/fraction-schedules/wash.yaml',
-    ).fractions as Record<string, unknown>[];
-    const grain = row(
-      DISTILLING,
-      'content/fraction-schedules/grain-wash.yaml',
-    ).fractions as Record<string, unknown>[];
+    const malt = doc('/trade/distilling/fraction-schedules/wash').fractions as Record<string, unknown>[];
+    const grain = doc('/trade/distilling/fraction-schedules/grain-wash').fractions as Record<string, unknown>[];
     for (const key of ['foreshots', 'heads', 'hearts']) {
       expect(doseOf(grain, key), key).toBeLessThan(doseOf(malt, key));
     }
@@ -758,10 +690,7 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
     // The requirements sentence the malt line was calibrated to: *a
     // well-cut bottle harms nobody however much of it they drink.* A
     // cheaper, easier spirit must not be a safer-looking trap.
-    const grain = row(
-      DISTILLING,
-      'content/fraction-schedules/grain-wash.yaml',
-    ).fractions as Record<string, unknown>[];
+    const grain = doc('/trade/distilling/fraction-schedules/grain-wash').fractions as Record<string, unknown>[];
     const hearts = (
       (grain.find((x) => x.key === 'hearts')!.toxins ?? []) as {
         type: string;
@@ -777,10 +706,7 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
     // `aromaticCarry` is flat at 1 across the grain schedule, because
     // unpeated wheat carries nothing to redistribute. Authoring a late
     // carry here would assert a chemistry that is not in the charge.
-    const grain = row(
-      DISTILLING,
-      'content/fraction-schedules/grain-wash.yaml',
-    ).fractions as { aromaticCarry?: number }[];
+    const grain = doc('/trade/distilling/fraction-schedules/grain-wash').fractions as { aromaticCarry?: number }[];
     for (const f of grain) {
       expect(f.aromaticCarry ?? 1).toBe(1);
     }
@@ -803,36 +729,21 @@ describe('⭐ grain whiskey — a second line, in rows only', () => {
  * same wall and ought to hit it here.
  */
 describe('⚠⚠ no material matches two profiles or two schedules', () => {
-  function allRows(infix: string): { key: string; inputCategory: string }[] {
+  function allRows(kind: string): { key: string; inputCategory: string }[] {
     const out: { key: string; inputCategory: string }[] = [];
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const full = join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name !== 'node_modules') walk(full);
-          continue;
-        }
-        if (!entry.name.endsWith('.yaml')) continue;
-        if (!full.includes(infix)) continue;
-        // A DOCUMENT (load-on-use W4): no `data:` wrapper; the leaf is the key.
-        const data = parse(readFileSync(full, 'utf8')) as Record<string, unknown> | null;
-        if (!data?.inputCategory) continue;
-        out.push({
-          key: entry.name.slice(0, -'.yaml'.length),
-          inputCategory: String(data.inputCategory),
-        });
-      }
-    };
-    walk(PACKS);
+    for (const { file, path } of shippedDocuments(kind)) {
+      const data = parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      if (data.inputCategory) out.push({ key: path.split('/').pop()!, inputCategory: String(data.inputCategory) });
+    }
     return out;
   }
 
-  for (const [what, infix] of [
-    ['maturation profile', '/content/maturation-profiles/'],
-    ['fractionation schedule', '/content/fraction-schedules/'],
+  for (const [what, kind] of [
+    ['maturation profile', 'maturation-profile'],
+    ['fractionation schedule', 'fraction-schedule'],
   ] as const) {
     it(`no tag is claimed by two ${what} rows`, () => {
-      const rows = allRows(infix);
+      const rows = allRows(kind);
       expect(rows.length, `found no ${what} rows at all`).toBeGreaterThan(1);
       const byTag = new Map<string, string[]>();
       for (const r of rows) {
@@ -850,10 +761,7 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
 
   it('⭐ and the grain line shares no tag with the malt line', () => {
     const tagsOf = (leaf: string) =>
-      (row(
-        DISTILLING,
-        `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
-      ).tags ?? []) as string[];
+      (row(`/trade/distilling/idea/material/${spiritRel(leaf)}`).tags ?? []) as string[];
     expect(tagsOf('grain-distillers-wort')).not.toContain('distillers-wort');
     expect(tagsOf('grain-wash')).not.toContain('wash');
     expect(tagsOf('grain-new-make')).not.toContain('new-make');
@@ -875,13 +783,13 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
  */
 describe('⭐⭐ vatting — the blend requires both lines', () => {
   const tagsOf = (leaf: string) =>
-    (row(DISTILLING, `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`)
+    (row(`/trade/distilling/idea/material/${spiritRel(leaf)}`)
       .tags ?? []) as string[];
 
   function vatRecipe(): Record<string, unknown> {
     return parse(
       readFileSync(
-        join(DISTILLING, 'content', 'recipes', 'vat-whiskey.yaml'),
+        documentFile('/trade/distilling/recipes/vat-whiskey'),
         'utf8',
       ),
     ) as Record<string, unknown>;
@@ -913,7 +821,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     expect(tagsOf('blended-whiskey')).toContain('whiskey');
     const sour = parse(
       readFileSync(
-        join(PACKS, 'cuisine', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'),
+        documentFile('/goods/cuisine/recipes/cocktail/whiskey-sour'),
         'utf8',
       ),
     ) as { inputSlots: { category: string; minGrade?: string }[] };
@@ -936,10 +844,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
   });
 
   it('⚠ it is on the board, and the seat can make it', () => {
-    const book = row(
-      DISTILLING,
-      'content/trade/distilling/thing/still-book.yaml',
-    );
+    const book = row('/trade/distilling/thing/still-book');
     // Recipes are cited by path since the documents build (W1).
     expect(book.offeredRecipes as string[]).toContain('/trade/distilling/recipes/vat-whiskey');
     // `standard`, and the hand claims `distilling: proficient` — which is

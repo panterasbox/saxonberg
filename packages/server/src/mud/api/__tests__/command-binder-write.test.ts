@@ -40,7 +40,7 @@ class TestGiver extends ContainerMixin(
 ) {}
 
 function realWrite(): CommandDefinition {
-  const path = fileURLToPath(new URL('../../../../../content/platform/content/platform/cmd/inventory/write.yaml', import.meta.url));
+  const path = fileURLToPath(new URL('../../../../../content/platform/documents/cmd/inventory/write.command-view.yaml', import.meta.url));
   return CommandDefinition.fromYaml(readFileSync(path, 'utf8'), WRITE_YAML);
 }
 

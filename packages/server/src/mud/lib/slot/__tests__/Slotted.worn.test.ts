@@ -37,7 +37,7 @@ class TestGarment extends WearableMixin(
 /** A Slotted host with no body plan at all — a weapon rack. */
 class Rack extends SlottedMixin(Good) {}
 
-const PLAN_PATH = '/stuff/idea/species/BodyPlan/worn-test-biped';
+const PLAN_PATH = '/nature/idea/species/BodyPlan/worn-test-biped';
 
 /** Base prose the augmenters fold into (`Mml.augment` no-ops on ''). */
 const BASE = 'Somebody stands here.';
@@ -62,7 +62,7 @@ function dressableCreature(): Creature {
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/dressable${suffix}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/dressable${suffix}`);
 
   const creature = makeStuff(() => new Creature());
   creature.setSpecies(species);

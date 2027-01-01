@@ -79,7 +79,7 @@ function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
 /** `stack` as somebody's saved record holds it, and the live one gone: they signed out. */
 function saved(scope: string, stack: Stuff, minor: number, wrap = (entry: unknown): unknown => entry): void {
   const entry = {
-    templatePath: '/stuff/thing/Coin',
+    templatePath: '/platform/thing/issued/Coin',
     state: {
       [Mixins.Cash]: { fields: { currency: CUR(), denomination: 1 } },
       [Mixins.Stackable]: { fields: { quantity: minor } },

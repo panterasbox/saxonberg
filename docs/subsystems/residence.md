@@ -33,12 +33,11 @@ only *engine* change was the spine's **multi-instance-host** generalization
 (D1). This doc is the source of truth for that model, the elastic building,
 provisioning, and the theme overlay.
 
-Homed in the **`eternal-university`** pack
-(`packages/content/eternal-university/`) — content under
-`content/world/terminus/eternal/duncan-hall/`, classes under
-`src/duncan-hall/`. That pack is the CAMPUS: University Avenue, the
-street the campus gate opens onto, is a Terminus street and ships in the
-`terminus` pack (`/world/terminus/city/university-avenue`).
+Homed in the **`test-fixtures`** pack at
+`/world/terminus/eternal/duncan-hall`: rows in
+`content/eternal/duncan-hall/`, classes in `source/eternal/duncan-hall/`.
+That is the CAMPUS: University Avenue, the street the campus gate opens
+onto, is a Terminus street (`/world/terminus/city/university-avenue`).
 
 ## D1 — the multi-instance persistence model
 
@@ -311,7 +310,7 @@ play, not a grounded first home. **Near-future**: derived from your char-gen
 major — Katie just *knows*, no move-in menu — with `remodel` staying the
 pick.)
 
-- **The core — `DormThemes` (`src/duncan-hall/idea/DormThemes.ts`)**, a
+- **The core — `DormThemes` (`source/eternal/duncan-hall/idea/DormThemes.ts`)**, a
   ⭐ **singleton `Idea`** since the 2026-09 statics sweep — declared with
   `SingletonMixin`, seeded at `/world/terminus/eternal/duncan-hall/idea/dorm-themes`
   and reached with `StuffApi.singleton`. It was a class of public statics,
@@ -530,7 +529,7 @@ House) were four near-twin controllers in two packs, each carrying the whole
 let sequence and its own copy of who may let (`HallController`,
 `LettingController`). The dorm's end-let had lost the storage eviction on the
 way — a student's goods were destructed with the room (defect C4). The
-sequence moved onto `LettingWarren` (`residence/src/lib/`): mint the unit
+sequence moved onto `LettingWarren` (`residence/source/lib/`): mint the unit
 parcel at the lowest free slot, grant it, key it fresh, hand over the key;
 at the end, the tenant's goods to STORAGE (intact, titled, recoverable —
 since 2026-11-24, into the house's storeroom `Locker`), the shell reverted,

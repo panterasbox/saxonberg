@@ -19,7 +19,7 @@
  *
  * Every property of every `interface BulkPayload` declaration — the
  * kernel's own and every module augmentation, in the kernel and in every
- * capability pack's `src/` — that the pour's blend never reaches. The
+ * capability pack's `source/` — that the pour's blend never reaches. The
  * pour's blend is the bodies of `blendPayloads` and `transfer` in
  * `platform/idea/api/BulkableLogic.ts`; a field has an arm there when its
  * NAME appears (`base.maturedDays = …`) or a class its declaring module

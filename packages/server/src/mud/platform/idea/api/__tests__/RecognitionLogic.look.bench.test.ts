@@ -49,7 +49,7 @@ class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(ContainableMix
 class Creature extends PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Agent))))) {}
 class Person extends PersonaMixin(PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Agent)))))) {}
 
-const SP = '/stuff/idea/species';
+const SP = '/nature/idea/species';
 const A = `${SP}/animalia`;
 const CH = `${A}/chordata`;
 const MA = `${CH}/mammalia`;

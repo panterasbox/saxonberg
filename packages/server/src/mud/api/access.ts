@@ -118,7 +118,7 @@ export type SourceWriteAction = 'write' | 'rm' | 'mkdir';
 
 /**
  * ⭐ **A code file is told by its extension** (wizard-axis D3). A `.ts`
- * under a pack's `src/` is as much the axis as one under the kernel's; a
+ * under a pack's `source/` is as much the axis as one under the kernel's; a
  * `.yaml`, `.md` or `.json` anywhere is content. No content sniffing.
  */
 const CODE_FILE_RE = /\.(ts|tsx|mts|cts|js|mjs|cjs)$/;
@@ -494,7 +494,7 @@ export class AccessApi {
     if (await AccessApi.can(actor, action, slice)) return null;
     // ⭐ A file under a namespace is titled by its NAMESPACE path:
     // `/server/src/mud/world/lounge/place/Bar.ts` and a
-    // pack's `src/` file both read as `/world/…`, and title over that path
+    // pack's `source/` file both read as `/world/…`, and title over that path
     // is the covering parcel's, as for the document tree. The slice walk
     // above starts from the sandbox display path, which no template row
     // ever sits at, and needs a FolderZone the venues no longer are — so

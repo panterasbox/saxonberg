@@ -29,21 +29,21 @@ describe('Biome', () => {
   it('round-trips _extendsBiomePath via getExtendsBiome / setExtendsBiome', () => {
     const parent = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/_fixtures/parent',
+      '/nature/idea/biome/_fixtures/parent',
     );
     const child = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/_fixtures/child',
+      '/nature/idea/biome/_fixtures/child',
     );
     child.setExtendsBiome(parent);
     expect(child.getExtendsBiome()).toBe(parent);
-    expect(child.getExtendsBiomePath()).toBe('/stuff/idea/biome/_fixtures/parent');
+    expect(child.getExtendsBiomePath()).toBe('/nature/idea/biome/_fixtures/parent');
   });
 
   it('setExtendsBiome(null) clears the ref', () => {
     const parent = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/_fixtures/parent2',
+      '/nature/idea/biome/_fixtures/parent2',
     );
     const child = makeStuff(() => new Biome());
     child.setExtendsBiome(parent);
@@ -100,8 +100,8 @@ describe('Biome', () => {
   it('participates in findByTemplatePath via path stamping', () => {
     const b = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/_fixtures/test1',
+      '/nature/idea/biome/_fixtures/test1',
     );
-    expect(StuffApi.findByTemplatePath('/stuff/idea/biome/_fixtures/test1')).toBe(b);
+    expect(StuffApi.findByTemplatePath('/nature/idea/biome/_fixtures/test1')).toBe(b);
   });
 });

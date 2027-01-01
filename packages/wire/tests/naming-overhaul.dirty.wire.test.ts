@@ -24,7 +24,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: "naming-overhaul.dirty.wire.test.ts",
-  packs: ["platform", "test-fixtures", "base-library", "transport"],
+  packs: ["platform", "test-fixtures", "nature", "transport"],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -85,7 +85,7 @@ suite("Stage A — documents declare their kinds", () => {
   });
 
   // 3b (undeclared kind refused) has no author-reachable route in a running
-  // world: the CMS creates only scripts at a new path, and `eval` is
+  // world: the CMS makes only the kinds a person may make, and `eval` is
   // parcel-sandboxed (no writes). The funnel's refusal is proven by
   // `DocumentLogic.funnel.test.ts` — recorded in the drive record, not driven.
 

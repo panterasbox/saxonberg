@@ -43,16 +43,16 @@ function makeContext(
 function setupAnimaliaCharacter(): TestCharacter {
   const animalia = withTemplatePath(
     makeStuff(() => new Clade()),
-    '/stuff/idea/species/animalia'
+    '/nature/idea/species/animalia'
   );
   animalia.setName('Animalia');
   animalia.setRank('kingdom');
 
   const sapiens = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/animalia/.../sapiens'
+    '/nature/idea/species/animalia/.../sapiens'
   );
-  sapiens.setClade('/stuff/idea/species/animalia');
+  sapiens.setClade('/nature/idea/species/animalia');
   const character = makeStuff(() => new TestCharacter());
   character.setSpecies(sapiens);
   character.setLifecycleState('alive');
@@ -102,15 +102,15 @@ describe('requiresAnimate validator', () => {
     expect(err).toBeDefined();
   });
 
-  // ⭐⭐ idea-rows drive 0–1: the shipped shade sits at `/stuff/idea/species/
+  // ⭐⭐ idea-rows drive 0–1: the shipped shade sits at `/nature/idea/species/
   // shade`, outside every taxonomy folder, so the old folder walk found no
   // kingdom and refused a dead player's shade `open`, `say` and `drink`.
   // Its kingdom is now inherited (sapiens → hominid → mammal → animal).
   function shippedShade(kingdom: string | null): TestCharacter {
-    const animalia = withTemplatePath(makeStuff(() => new Clade()), '/stuff/idea/species/animalia');
+    const animalia = withTemplatePath(makeStuff(() => new Clade()), '/nature/idea/species/animalia');
     animalia.setName('Animalia');
     animalia.setRank('kingdom');
-    const shade = withTemplatePath(makeStuff(() => new Species()), '/stuff/idea/species/shade');
+    const shade = withTemplatePath(makeStuff(() => new Species()), '/nature/idea/species/shade');
     shade.setClade(kingdom);
     const character = makeStuff(() => new TestCharacter());
     character.setSpecies(shade);
@@ -120,10 +120,10 @@ describe('requiresAnimate validator', () => {
 
   it('⭐⭐ a shade at its shipped path is animate — it may open a door', () => {
     const idx = inheritanceIndex();
-    const row = effectiveRow('/stuff/idea/species/shade', idx.rows, idx.rules);
+    const row = effectiveRow('/nature/idea/species/shade', idx.rows, idx.rules);
     // species W5: the shade names its rung (`clade`) — the kingdom itself.
     const kingdom = (row.data as { clade?: string }).clade ?? null;
-    expect(kingdom).toBe('/stuff/idea/species/animalia');
+    expect(kingdom).toBe('/nature/idea/species/animalia');
     expect(requiresAnimate(makeContext(shippedShade(kingdom)))).toBeUndefined();
   });
 

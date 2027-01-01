@@ -509,7 +509,7 @@ of a model that can supply twenty.
   material links to*: `materials-response`'s resist/deliver channel
   grids, thermal properties, the five-rung ladder. **"If it's glass, give
   it everything about glass" is a template walk to
-  `/stuff/idea/material/…`** — and `materials/oak.png` says the material
+  `/nature/idea/material/…`** — and `materials/oak.png` says the material
   tier was always meant to be visible
 - **construction** — `response = f(mechanism, material, construction)`
 - ⭐ **the mixin composition** (`getActiveMixins`), because each mixin is

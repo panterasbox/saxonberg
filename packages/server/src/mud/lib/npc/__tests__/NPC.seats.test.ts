@@ -259,7 +259,7 @@ describe('kit', () => {
   }
 
   it('⭐ worn once at hire, kept across reconciles, taken off exactly at exit', async () => {
-    works([smithSeat({ kit: ['/stuff/thing/clothes/field-jacket'] })]);
+    works([smithSeat({ kit: ['/trade/tailoring/thing/field-jacket'] })]);
     const n = npc();
     await n.onCreate();
     const wear = stubWear(n);
@@ -282,7 +282,7 @@ describe('kit', () => {
   });
 
   it('a recorded kit is not put on again (the restart: the record rides the body)', async () => {
-    works([smithSeat({ kit: ['/stuff/thing/clothes/field-jacket'] })]);
+    works([smithSeat({ kit: ['/trade/tailoring/thing/field-jacket'] })]);
     const n = npc();
     n.seatKit = { [`${WORKS}#smith`]: ['kit-restored'] };
     await n.onCreate();
@@ -296,7 +296,7 @@ describe('kit', () => {
     works(
       [
         { key: 'owner', label: 'owning', wageRate: 0 },
-        smithSeat({ key: 'head', coveredBy: 'proprietor', kit: ['/stuff/thing/clothes/field-jacket'] }),
+        smithSeat({ key: 'head', coveredBy: 'proprietor', kit: ['/trade/tailoring/thing/field-jacket'] }),
       ],
       { appointingAuthority: { kind: 'entity', path: OWNER } } as never,
     );

@@ -62,7 +62,7 @@ function wood(): Material {
     m.setSpecificHeat(Quantity.of(2000, 'J/(kg·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(32, '%'));
     return m;
-  }, `/stuff/idea/material/_test/sealed-wood-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/sealed-wood-${seq}`) as unknown as Material;
 }
 
 async function clampAt(damper: number): Promise<Clamp> {

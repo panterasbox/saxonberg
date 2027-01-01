@@ -46,14 +46,14 @@ import {
   teardownBankingHarness,
 } from "./banking-test-harness";
 
-const COIN_ROW = "/stuff/thing/Coin";
+const COIN_ROW = "/platform/thing/issued/Coin";
 const BANKING_LOGIC = "/platform/idea/api/BankingLogic#BankingLogic";
 
 /** The birth refusal's row, read from the platform pack. */
 function birthRowSays(): string {
   const file = fileURLToPath(
     new URL(
-      "../../../../../../content/platform/content/reasons/banking/coin-not-issued.yaml",
+      "../../../../../../content/platform/documents/reasons/banking/coin-not-issued.reason.yaml",
       import.meta.url,
     ),
   );

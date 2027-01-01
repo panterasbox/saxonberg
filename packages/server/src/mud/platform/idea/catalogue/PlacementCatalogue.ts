@@ -1,7 +1,7 @@
 /**
  * PlacementCatalogue — the singleton that serves the `placement` documents
  * (the ways a thing sits in its container: `on`, `in`, `from`, any pack's
- * `content/placements/`), reached as `ContainmentApi.placements()`. What a
+ * `*.placement.yaml`), reached as `ContainmentApi.placements()`. What a
  * placement IS: `lib/spatial/Placement.ts`.
  *
  * ⭐ Every place loads the kernel's ways of sitting in `onCreate`

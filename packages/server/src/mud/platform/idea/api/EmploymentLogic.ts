@@ -492,7 +492,7 @@ interface HireSeat {
   supplement: AnsweredQuestion[];
 }
 
-/** A hire document's data (`content/kinds/hire.yaml`). */
+/** A hire document's data (`hire.kind.yaml`). */
 interface HireData {
   n: number;
   /** The ad it was filed through — absent for a direct appointment. */

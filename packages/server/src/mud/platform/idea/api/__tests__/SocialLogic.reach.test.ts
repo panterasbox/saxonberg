@@ -14,8 +14,7 @@
  */
 
 import '../../../../../test-bootstrap';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import InboxRegistry from '../../registry/InboxRegistry';
@@ -49,17 +48,17 @@ import { ForumsLogic } from '../ForumsLogic';
 import { ProxyApi } from '../../../../api/proxy';
 import { asModule, makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import { shippedDocuments } from '../../../../../../scripts/pack-roots';
 
-const CONTENT = join(process.cwd(), '../content/platform/content');
 const AVA = '/platform/agent/Avatar/ava';
 const VERDICTS = '/compact/court/verdicts';
 
 function rows(dir: string): Map<string, Record<string, unknown>> {
-  const out = new Map<string, Record<string, unknown>>();
-  for (const file of readdirSync(join(CONTENT, dir), { recursive: true }) as string[]) {
-    if (file.endsWith('.yaml')) out.set(file.slice(0, -5).split('/').pop()!, parseYaml(readFileSync(join(CONTENT, dir, file), 'utf8')) as Record<string, unknown>);
-  }
-  return out;
+  return new Map(
+    shippedDocuments()
+      .filter((d) => d.path.startsWith(`/platform/${dir}/`))
+      .map((d) => [d.path.split('/').pop()!, parseYaml(readFileSync(d.file, 'utf8')) as Record<string, unknown>]),
+  );
 }
 const NEWS = rows('news');
 const REASONS = rows('reasons/notify');

@@ -1,0 +1,27 @@
+# Madder root — the dyestuff, dried and ground.
+#
+# ⚠ A DYESTUFF, not a crop: what the dye pot consumes is this material,
+# and where it came from — a bed, a field, or one day a retort — is
+# upstream and none of dyeing's business. ⭐ That seam is what lets a
+# synthetic alizarin plug into the same chain without the dyeing trade
+# changing a line, which is the door Perkin walked through in 1856.
+#
+# `mordant-dye`: alizarin needs a metal ion to bind, so the color is
+# decided at the mordant bath. Alum gives a clear red, iron saddens it
+# to maroon, tannin softens it to brick.
+extends: /trade/farming/idea/material/kind/dyestuff
+data:
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 30 }]
+  name: madder
+  keywords: [alizarin, madder]
+  appearance: gritty brick-colored madder
+  density: 700
+  thermalConductivity: 0.08
+  hardness: 2
+  waterAbsorptionCapacity: 45
+  tags: ["dyestuff", "mordant-dye", "plant", "organic", "once-living"]
+  # ⚠ A COMPOSITE, not a bare path: `{speciesPath, tissueType}`. Every
+  # shipped material left this null, so these are the first rows to
+  # populate it — and the census caught the bare-path shape the moment
+  # they did, which is the gate doing exactly its job.
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum, tissueType: root }

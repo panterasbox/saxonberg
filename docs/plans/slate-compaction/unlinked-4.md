@@ -222,7 +222,7 @@ one textile test; `getRestQuality` is still the authored constant on
 `furnishing.md:538-542` still lists the `restQuality` aggregation, the
 debris cadence and *pests get no field* as needing *the condition model*.
 Of the seven verbs only `wash` exists
-(`platform/content/platform/cmd/crafting/wash.yaml`); no `sweep` / `wipe`
+(`platform/documents/cmd/crafting/wash.command-view.yaml`); no `sweep` / `wipe`
 / `tidy` / `dispose` / `bathe` / `clean` view under any pack. **What
 shipped around it:** (1) the doctrine amendment this pack asked for —
 `stewardship-doctrine.md:74` (archetype 1: *"◐ room condition (deposition
@@ -421,7 +421,7 @@ cross currencies* (`banking.md:126`), *a mint is Compact-level, never a
 locality's* (`banking.md:74`). Four cuts.
 
 ### Cut (SHIPPED · DOCUMENTED)
-- `# Part 3` → the user's *"how does Terminus get its power"* quote + the `story-bible.md` watershed quote + *"Hydro is not a proposal. It is reading the map"* (162–173, 12) — code: `packages/content/water/src/thing/ControlStructure.ts` (`generationW`), `AnalyzePowerController.ts`; doc: `watershed.md § analyze power — the equation finally has a consumer`. Heading + a four-line *decided and shipped* pointer left; the *geography does the design work* bullets kept (see Kept)
+- `# Part 3` → the user's *"how does Terminus get its power"* quote + the `story-bible.md` watershed quote + *"Hydro is not a proposal. It is reading the map"* (162–173, 12) — code: `packages/content/water/source/thing/ControlStructure.ts` (`generationW`), `AnalyzePowerController.ts`; doc: `watershed.md § analyze power — the equation finally has a consumer`. Heading + a four-line *decided and shipped* pointer left; the *geography does the design work* bullets kept (see Kept)
 - `# Part 3` → *"It also merges the two utilities into one: one river, water and power, one set of rights, one political fight"* (192–193, 2) — code: `WaterRightRegistry` on the same `Watercourse` the generator draws from; doc: `watershed.md § rights`. Four-line pointer left
 - `## ⭐⭐⭐ And this is what magic is FOR` → the *"Refreshed 2026-08-05 — the magic-items build makes the 'expensive' column MECHANICAL"* blockquote (208–214, 7) — a status refresh of a build that shipped; doc: `magic-items.md § the charge economy` (`S* = inflow/d`, τ, caster-sourced, metabolism-capped). Three-line pointer left
 

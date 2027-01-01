@@ -1,0 +1,18 @@
+# Juniper — produce's food material; tag `juniper` is the recipe category
+# (the gin still's item slot, when a distilling build learns it).
+extends: /goods/cuisine/idea/material/kind/spice
+data:
+  smells: [{ aroma: /nature/aromas/living/wood/resin/juniper, strength: 300 }]
+  name: juniper
+  keywords: [juniper]
+  appearance: "a blue-black juniper berry"
+  density: 800
+  tastes: [{ type: bitter, amount: 0.2 }]
+  # Dried berries, under the growth floor — which is why a gin house buys
+  # them by the sack and thinks nothing of it.
+  waterActivity: 0.45
+  # A juniper berry is not a fruit you eat for its own sake (mg per kg).
+  nutrients: ["water"]
+  nutrientAmounts: {water: 500000, fiber: 100000}
+  tags: ["solid", "food", "produce", "juniper", "berry", "berries"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, tissueType: cone }

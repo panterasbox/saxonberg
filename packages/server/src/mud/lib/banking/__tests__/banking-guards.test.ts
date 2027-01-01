@@ -64,7 +64,7 @@ function makeCoinsIn(holder: Stuff, qty: number): Coin {
     const coin = new Coin();
     coin._stampForTesting({ currency: "zorkmid" });
     return coin;
-  }, "/stuff/thing/Coin");
+  }, "/platform/thing/issued/Coin");
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
@@ -87,7 +87,7 @@ function stubSettings(values: Partial<Record<string, string>>): void {
   );
 }
 
-/** A partial withdraw splits a vault stack (clones /stuff/thing/Coin) — stub the clone. */
+/** A partial withdraw splits a vault stack (clones /platform/thing/issued/Coin) — stub the clone. */
 function stubCoinClone(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     return makeStuffAtPath(() => {

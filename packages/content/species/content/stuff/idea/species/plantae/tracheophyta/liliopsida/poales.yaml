@@ -1,6 +1,0 @@
-# A rung of the living tree: a Clade the crops below it climb through. No folk
-# name, so nobody calls a thing by it.
-extends: /stuff/idea/species/kind/order
-data:
-  name: Poales
-  parent: /stuff/idea/species/plantae/tracheophyta/liliopsida

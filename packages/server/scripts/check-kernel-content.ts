@@ -8,7 +8,7 @@
  * adds a trade, a material or a place with rows and no kernel file
  * changed. A string literal in `lib/` that IS a piece of content — a
  * material tag some row states (`'wax'`, `'light-sensitive'`), a trade
- * pack's name, a path under `/trade/`, `/world/` or `/stuff/` — is the
+ * pack's name, a path under `/trade/`, `/world/`, `/goods/`, `/nature/` or `/stuff/` — is the
  * kernel knowing one pack's content by name, so a second pack that wants
  * the same behavior needs a kernel edit. The capability belongs on the
  * material (a mixin named for the physics), the row, or a protocol the
@@ -25,8 +25,8 @@
  *     rows at lint time, so a tag a pack adds tomorrow is counted the day it
  *     lands; the same word in any other position (`'water'` the channel) is
  *     not the material's tag;
- *   - a `trade-*` pack's name (a directory under `packages/content/`);
- *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
+ *   - a `trade-*` pack's id;
+ *   - a path under `/trade/`, `/world/`, `/goods/`, `/nature/` or `/stuff/` (a literal starting so).
  *
  * A tag held in a file's own const is read by its name (`const LIMING_TAG =
  * 'liming'` … `includes(LIMING_TAG)`), and is counted where it is read
@@ -45,11 +45,11 @@
  *   tsx scripts/check-kernel-content.ts --census   # `file count` lines
  */
 
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
-import { CONTENT, MUD, packSrcFiles, templateRows } from "./pack-roots";
+import { CONTENT, MUD, packSrcFiles, templateRows, packManifests } from "./pack-roots";
 import { judge, parseBaseline } from "./check-logic-state";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,7 +69,8 @@ export interface ContentVocabulary {
   trades: ReadonlySet<string>;
 }
 
-const CONTENT_PATH = /^\/(trade|world|stuff)\//;
+/** A row's address. Nature's documents (its aromas and sensations) are what the kernel's own senses name, and are not counted. */
+const CONTENT_PATH = /^\/(?:trade|world|stuff|goods|nature\/(?:agent|idea|thing))\//;
 
 /** The vocabulary, read from the shipped rows and pack directories. */
 export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary {
@@ -80,8 +81,7 @@ export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary 
     const rowTags = data && typeof data === "object" ? (data as Record<string, unknown>)["tags"] : undefined;
     if (Array.isArray(rowTags)) for (const t of rowTags) if (typeof t === "string" && t) tags.add(t);
   }
-  const trades = new Set<string>();
-  if (existsSync(contentDir)) for (const d of readdirSync(contentDir)) if (d.startsWith("trade-")) trades.add(d);
+  const trades = new Set(packManifests(contentDir).map((m) => m.id).filter((id) => id.startsWith("trade-")));
   return { tags, trades };
 }
 

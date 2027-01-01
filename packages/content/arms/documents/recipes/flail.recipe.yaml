@@ -1,0 +1,16 @@
+# A flail — a ball and chain on a straight haft, the chain's end ring
+# RIVETED through a staple at the top of the haft. Run by `fit flail`:
+# a hammer for the rivet and a smith's novice band, because a rivet
+# peened wrong is a ball that leaves on the backswing.
+name: Flail
+keywords: [flail]
+inputSlots:
+  - { slot: flail-head, category: metal, minGrade: fair, kind: item, count: 1 }
+  - { slot: haft, category: wood, minGrade: poor, kind: item, count: 1 }
+  - { slot: rivet, category: metal, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [striking]
+outputTemplate: /goods/arms/thing/flail
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: smithing

@@ -1,8 +1,0 @@
-# The tea bush. Left alone it is a tree; nobody has left one alone in three
-# thousand years.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia
-  binomial: Camellia sinensis
-  commonNames: [tea]
-  lifespanMax: 100

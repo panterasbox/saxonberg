@@ -1,0 +1,22 @@
+# Turpentine — the spirit cut from pine gum in a still (paint D17): a thin,
+# sharp-smelling solvent that thins an oil paint and dissolves a resin, and
+# gives off a vapor that dizzies anyone shut in a room with it.
+class: /platform/idea/material/Hydrocarbon
+data:
+  smells: [{ aroma: /nature/aromas/living/wood/resin/turpentine, strength: 600 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/oil-smoke, strength: 1000 }]
+  name: turpentine
+  keywords: [turpentine, turps, spirit, "spirit of turpentine"]
+  appearance: a clear, thin spirit with a sharp resinous smell
+  density: 860
+  specificHeat: 1800
+  thermalConductivity: 0.13
+  meltingPoint: 218
+  boilingPoint: 427
+  heatOfCombustion: 44
+  autoignitionTemperature: 526
+  tags: [liquid, solvent, flammable, organic, once-living, turpentine]
+  # ⭐ A volatile (paint D16): poured into an open dish it gives off a
+  # vapor into the room, and in a shut room that is a dose every breath.
+  vaporLPerLPerHour: 20
+  vaporMaterial: /trade/painting/idea/material/turpentine-vapor

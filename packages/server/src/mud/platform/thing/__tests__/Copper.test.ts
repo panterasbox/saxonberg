@@ -7,7 +7,7 @@
  * lasts; out of fuel it goes out and the water cools toward the room;
  * stoked and lit it heats again.
  *
- * The figures are the commons copper row's own (`/stuff/thing/fixture/
+ * The figures are the commons copper row's own (`/goods/furniture/thing/fixture/
  * copper`), read off the YAML: it ships fueled and lit at the old wash-hot
  * 330 K.
  */
@@ -33,7 +33,7 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Containable } from '../../../lib/spatial/Containable';
 
 const ROW = fileURLToPath(
-  new URL('../../../../../../content/generic-objects/content/stuff/thing/fixture/water-fixture/copper.yaml', import.meta.url),
+  new URL('../../../../../../content/furniture/content/thing/fixture/water-fixture/copper.yaml', import.meta.url),
 );
 const row = (): Record<string, unknown> =>
   (YAML.parse(readFileSync(ROW, 'utf8')) as { data: Record<string, unknown> }).data;

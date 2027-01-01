@@ -206,8 +206,8 @@ test('⭐ WALK IN and WORK IT — the gate, populates, and the whole verb set', 
     LANE,
     '/world/terminus/hills/hinkley-hills',
     [
-      '/stuff/thing/vessel/watering-can',
-      '/stuff/thing/vessel/soil-sack',
+      '/goods/tableware/thing/vessel/watering-can',
+      '/goods/tableware/thing/vessel/soil-sack',
       '/goods/cuisine/thing/seed/carrot',
     ],
     /carrot seed/i
@@ -371,7 +371,7 @@ test('⭐ the land-use gate REFUSES a bed on the Registry floor', async ({
     '/world/terminus',
     [
       '/trade/farming/thing/bed/garden',
-      '/stuff/thing/vessel/soil-sack',
+      '/goods/tableware/thing/vessel/soil-sack',
       '/goods/cuisine/thing/seed/carrot',
     ],
     /carrot seed/i

@@ -103,7 +103,7 @@ function mat<M extends Material>(make: () => M, name: string, hardness: number, 
   const solid = m as unknown as { setHardness(q: unknown): void; setGrip(g: unknown): void };
   solid.setHardness(Quantity.of(hardness, 'MPa'));
   solid.setGrip(grip);
-  stampTemplatePathForTest(m, `/stuff/idea/material/footing/${name}-${++k}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/footing/${name}-${++k}`);
   return m;
 }
 const leather = (): Hide => mat(() => new Hide(), 'leather', 20, { dry: 0.6, wet: 0.3 });
@@ -130,7 +130,7 @@ function cobble(over: { difficulty?: number; underfoot?: 'catch' | 'slick' | '';
   h.setStanding(true);
   h.setUnderfoot(over.underfoot ?? 'catch');
   h.setDifficulty(over.difficulty ?? 0.7);
-  stampTemplatePathForTest(h, `/stuff/thing/footing/test-${++k}`);
+  stampTemplatePathForTest(h, `/platform/thing/footing/test-${++k}`);
   return h;
 }
 /** Cross into a place that holds `things`, by `mode`. */
@@ -318,7 +318,7 @@ function glass(by: Walker | null): Shards {
   g.setDifficulty(1.25);
   g.setDelivery({ channel: 'edge', energy: 0.5, siteSelector: [] });
   g.setBrokenFrom('bottle');
-  stampTemplatePathForTest(g, '/stuff/thing/broken-glass');
+  stampTemplatePathForTest(g, '/nature/thing/broken-glass');
   if (by !== null) g.placedBy = by.getIdentityPath()!;
   return g;
 }
@@ -330,7 +330,7 @@ describe('broken glass, and who left it', () => {
     kind.setAdultMass(95);
     kind.setStature(1.8);
     kind.setDefaultMaterial(mat(() => new Stone(), 'steel', 700, { dry: 0.35, wet: 0.12 }));
-    stampTemplatePathForTest(kind, '/stuff/idea/species/footing-made');
+    stampTemplatePathForTest(kind, '/nature/idea/species/footing-made');
     const c = walker();
     c.setSpecies(kind);
     expect(c.soleAt('body.leg.left.foot').material?.getName()).toBe('steel');
@@ -412,7 +412,7 @@ describe('broken glass, and who left it', () => {
     const room = makeStuff(() => new Location());
     ContainmentApi.move(me, room);
     vi.spyOn(StuffApi, 'clone').mockResolvedValueOnce(glass(null) as never);
-    expect(await TestHarnessApi.layHazard(`#${me.stuffId}`, '/stuff/thing/broken-glass', `#${them.stuffId}`)).toMatchObject({ leftBy: them.getIdentityPath() });
+    expect(await TestHarnessApi.layHazard(`#${me.stuffId}`, '/nature/thing/broken-glass', `#${them.stuffId}`)).toMatchObject({ leftBy: them.getIdentityPath() });
     g.placedBy = them.getIdentityPath()!;
     await TestHarnessApi.actAs(me as never, async () => {
       // Not by blaming somebody, nor by clearing them, nor for a thing not broken.

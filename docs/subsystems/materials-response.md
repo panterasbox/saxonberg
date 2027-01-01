@@ -100,7 +100,7 @@ The two halves of that vocabulary answer to different people:
 | | where | may a pack add one? |
 |---|---|---|
 | **resist-bearing** — `plate` `mail` `padded` `quilted` `hide` | a closed kernel `as const` | **no** — a resist profile is combat mitigation |
-| **non-resisting textile** — `woven` `knit` `felted`, and lace or netting later | `fabric` documents at `<root>/fabrics/<word>` (any pack's `content/fabrics/`), read through `MaterialApi.fabrics()` | **yes** — *a pack must never need a kernel list edit* |
+| **non-resisting textile** — `woven` `knit` `felted`, and lace or netting later | `fabric` documents at `<root>/fabrics/<word>` (any pack's `documents/fabrics/`), read through `MaterialApi.fabrics()` | **yes** — *a pack must never need a kernel list edit* |
 
 ⭐ **Content never authors a resist profile.** One kernel constant
 answers for every textile form at once — `TEXTILE_RESIST_PROFILE`,
@@ -217,7 +217,7 @@ is a **sync** `findByTemplatePath` against the live index — and nothing
 else ever stood Materials up in a running server (tests hand-construct
 theirs), so every live read was null and nothing could ignite or melt.
 `MaterialApi.boot()` (called from `AppBootstrap` after the seeders)
-stands the whole `/stuff/idea/material/**` roster up as live singletons — the
+stands the whole `/nature/idea/material/**` roster up as live singletons — the
 `SpeciesApi.preloadAnatomy` tolerant-ensure made total over a small,
 hot, reference-data roster. Folder rows (`FolderZone`s) are the zone
 substrate's and are skipped. `Material.canEvict` vetoes the residency
@@ -542,7 +542,7 @@ freezing while wet (ceramics.md § green ware) — never broken into sherds.
   flagstone gives it all back.
 - Below half its strength nothing happens; below its strength, a `crack`
   flaw (visible past 80 %); past it the body breaks into its material's
-  `brokenTemplate` (fired clay → `/stuff/thing/sherds`, a `Scrap` stack the
+  `brokenTemplate` (fired clay → `/nature/thing/sherds`, a `Scrap` stack the
   millstone grinds to grog; glass → its cullet via `castTemplate`) at its own
   mass, and what it held goes onto the floor.
 - **Flaws** (`flaws: {kind, visible, atS}[]`) are hidden or seen, and of

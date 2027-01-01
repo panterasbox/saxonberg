@@ -18,7 +18,7 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 
 /** What her fire burns. */
 export interface SteamerFuel {
-  /** The material path prefix the bunker's goods must be of (`/stuff/idea/material/wood`). */
+  /** The material path prefix the bunker's goods must be of (`/nature/idea/material/wood`). */
   material: string;
   /** kg burned per km at her speed. */
   kgPerKm: number;

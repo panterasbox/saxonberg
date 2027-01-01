@@ -89,11 +89,11 @@ export function handsSpecies(spec: BodySpec = {}): { species: Species; plan: str
   ]);
   // W3: gaits ride a part of their own, given after the parts.
   setFlatGaits(plan, ['walk', 'run', 'sneak']);
-  const path = `/stuff/idea/species/BodyPlan/carrying-w4-${n}`;
+  const path = `/nature/idea/species/BodyPlan/carrying-w4-${n}`;
   stampTemplatePathForTest(plan, path);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/carrying-w4-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/carrying-w4-${n}`);
   return { species, plan: path };
 }
 
@@ -171,7 +171,7 @@ export function pack(name: string, kg: number, box: [number, number, number], sh
   p.setMass(Quantity.of(kg, 'kg'));
   p.setDimensions({ width: box[0], depth: box[1], height: box[2] });
   // Leather: a flexible thing's size is its packed matter (D1), so it needs one.
-  p.setMaterial(material('/stuff/idea/material/_carrying/leather', 860));
+  p.setMaterial(material('/nature/idea/material/_carrying/leather', 860));
   if (shapedTo !== undefined) p.setShapedTo(shapedTo);
   return p;
 }

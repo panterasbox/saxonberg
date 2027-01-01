@@ -1,0 +1,16 @@
+# Pastry: flour and fat with as little water as will hold them, and whatever it was
+# wrapped round. What a pie tastes of is what went in it; this is how it weighs and keeps.
+extends: /trade/baking/idea/material/food/bread
+data:
+  name: pastry
+  keywords: [pastry, pie, crust]
+  appearance: flaking gold crust over fruit gone soft
+  smells: [{ aroma: /nature/aromas/food/grain/bread, strength: 150 }]
+  tastes: [{ type: sweet, amount: 110 }]
+  density: 650
+  waterActivity: 0.95
+  nutrients: [carb, sugar, fat, water]
+  nutrientAmounts: { carb: 200000, sugar: 150000, fat: 100000, protein: 20000, water: 500000 }
+  servingKg: 0.12
+  ph: 4.5
+  tags: [food, pastry, baking]

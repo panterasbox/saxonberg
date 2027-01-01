@@ -1,6 +1,8 @@
 id: trade-sericulture
 version: 0.1.0
 root: /trade/sericulture
+grounds:
+  wiki: /wiki
 description: >-
   The sericulture trade — ⭐⭐ **the RGO whose take ends the animal.** A
   tray of worms eats a leaf crop for a month, spins, and must then be

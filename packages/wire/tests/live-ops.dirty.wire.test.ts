@@ -558,13 +558,13 @@ const REPO = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, 
 /** A controller whose one line a drive can read: `testharness clock`. */
 const CLOCK = 'packages/server/src/mud/platform/idea/cmd/system/testharness/TestHarnessClockController.ts';
 /** A test-fixtures class nothing imports: a set of one file. */
-const TINKER = 'packages/content/test-fixtures/src/city/wharfside/agent/Tinker.ts';
+const TINKER = 'packages/content/test-fixtures/source/city/wharfside/agent/Tinker.ts';
 /** A file the drive lands, then edits live. */
 const NOTE = 'packages/wire/fixtures/follow-drive.txt';
 const APP_API = 'packages/server/src/mud/api/app.ts';
 const CONTAINABLE = 'packages/server/src/mud/lib/spatial/Containable.ts';
 const RAISE = 'deploy/needs/drive-counters.yaml';
-const ROW = 'packages/content/platform/content/reasons/update/update-version.yaml';
+const ROW = 'packages/content/platform/documents/reasons/update/update-version.reason.yaml';
 /** How long a look may take to land (a look every 3 s, a reload, a re-read). */
 const LOOK_MS = 90_000;
 
@@ -708,7 +708,7 @@ suite('live ops — W6: the box follows master', () => {
 /* ─────────────────────────────── W7 — packs ─────────────────────────────── */
 
 /** The drive's three rows, landed by the first staged merge (test-fixtures, under the testbed). */
-const DRIVE_ROWS = 'packages/content/test-fixtures/content/world/testbed/thing/drive';
+const DRIVE_ROWS = 'packages/content/test-fixtures/elsewhere/world/content/testbed/thing/drive';
 const TOKEN = (name: string): string => `/world/testbed/thing/drive/token-${name}`;
 const tokenRow = (name: string, words: string): string =>
   [
@@ -718,7 +718,7 @@ const tokenRow = (name: string, words: string): string =>
     `  shortDescription: token ${name}`,
     `  keywords: [token, ${name}]`,
     `  longDescription: ${words}`,
-    '  _materialPath: /stuff/idea/material/wood/oak',
+    '  _materialPath: /nature/idea/material/wood/oak',
     '  mass: 0.1',
     '',
   ].join('\n');

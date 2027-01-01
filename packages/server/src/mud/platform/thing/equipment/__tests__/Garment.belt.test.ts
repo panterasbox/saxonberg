@@ -114,7 +114,7 @@ describe('Garment — the belt (D27)', () => {
   it('an overloaded belt refuses — the weight its leather will not bear', async () => {
     const { me, plan } = makeBody({ mass: 250, stature: 2.6 });
     const belt = await wornGarment(me, plan, 'belt', 'waist', [Placements.FROM]);
-    belt.setMaterial(material('/stuff/idea/material/_belt/leather', 860, 20));
+    belt.setMaterial(material('/nature/idea/material/_belt/leather', 860, 20));
     belt.setDimensions({ width: 0.03, depth: 0.003, height: 1.0 });
     const anvil = pack('anvil bag', belt.bearsKg() + 5, [0.1, 0.05, 0.1]);
     const r = hang(anvil, belt, me);
@@ -130,7 +130,7 @@ describe('Garment — the belt (D27)', () => {
     } as never);
     vi.spyOn(BiomeApi, 'densityOf').mockReturnValue(Quantity.of(1000, 'kg/m³'));
     const p = pouch();
-    p.setMaterial(material('/stuff/idea/material/_belt/cork', 300));
+    p.setMaterial(material('/nature/idea/material/_belt/cork', 300));
     carry(me, p);
     ContainmentApi.move(p, belt, Placements.FROM);
     expect(me.reconcilePressing()).toEqual([]);

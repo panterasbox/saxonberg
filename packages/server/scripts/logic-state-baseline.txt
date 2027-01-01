@@ -46,7 +46,7 @@ src/mud/platform/idea/api/LaborLogic.ts 2
 src/mud/platform/idea/api/ModerationLogic.ts 1
 src/mud/platform/idea/api/NarrativeLogic.ts 1
 src/mud/platform/idea/api/NavigationLogic.ts 3
-src/mud/platform/idea/api/PackLogic.ts 4
+src/mud/platform/idea/api/PackLogic.ts 3
 src/mud/platform/idea/api/ParcelLogic.ts 1
 src/mud/platform/idea/api/PartyLogic.ts 1
 src/mud/platform/idea/api/PerceptionLogic.ts 1

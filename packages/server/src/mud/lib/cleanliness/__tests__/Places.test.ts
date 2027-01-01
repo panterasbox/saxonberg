@@ -79,8 +79,8 @@ describe('a floor is cleaned by its kind (D15)', () => {
 describe('strewing and sweeping (D15)', () => {
   it('strewing accumulates and is taken up whole', () => {
     const f = floorOf('earth');
-    expect(f.strew('/stuff/idea/material/bulk/rushes', 2)).toBe(true);
-    f.strew('/stuff/idea/material/bulk/rushes', 1);
+    expect(f.strew('/nature/idea/material/bulk/rushes', 2)).toBe(true);
+    f.strew('/nature/idea/material/bulk/rushes', 1);
     expect(f.getStrewn()?.kg).toBe(3);
     expect(f.takeStrewn()?.kg).toBe(3);
     expect(f.getStrewn()).toBeNull();
@@ -99,7 +99,7 @@ describe('strewing and sweeping (D15)', () => {
   it('strewn on boards, the blood goes up with the sawdust', () => {
     const f = floorOf('boards');
     f.soil('/platform/dirt/blood', 0.5);
-    f.strew('/stuff/idea/material/bulk/sawdust', 1);
+    f.strew('/nature/idea/material/bulk/sawdust', 1);
     const { kinds } = f.sweepUp();
     expect(kinds['/platform/dirt/blood']).toBeGreaterThan(0);
   });
@@ -122,7 +122,7 @@ function mat(): Material {
     m.setSpoilActivationEnergy(Quantity.of(80_000, 'J/mol'));
     m.setWaterActivity(0.98);
     return m;
-  }, '/stuff/idea/material/_test/pest-bread') as unknown as Material;
+  }, '/nature/idea/material/_test/pest-bread') as unknown as Material;
 }
 
 function loafIn(room: Location, m: Material): Provision {

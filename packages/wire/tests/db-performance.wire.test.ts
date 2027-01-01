@@ -75,7 +75,7 @@ import type { CrowdRecord, TimedStop } from '../src/harness';
 // recorded override and retired by the purge.
 declareFile({
   file: 'db-performance.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature'],
 });
 
 const QUIET = process.env.WIRE_QUIET === '1';
@@ -97,7 +97,7 @@ const HOUSE = BANK_BUSINESS;
 // is titled to its holder: the title is derived fire-and-forget after a move,
 // and a consign issued at once read "isn't yours to sell" under load.)
 const GOOD = ROPE;
-const RAG = '/stuff/thing/rag';
+const RAG = '/platform/thing/issued/rag';
 /** The office `reserve override` asks for (`requiresGovernor`). */
 const GOVERNOR = 'central-bank-governor';
 /** The standing services' collections: what an idle world must not touch. */

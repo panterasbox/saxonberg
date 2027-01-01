@@ -53,39 +53,39 @@ function walker(): MobileCreature {
     {
       key: 'body.arm.left',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.145631 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.145631 }],
     },
     {
       key: 'body.leg.left',
       parent: 'body.torso',
       serves: ['locomotion'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.38835 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.38835 }],
     },
     {
       key: 'body.leg.left.foot',
       parent: 'body.leg.left',
       serves: ['locomotion'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.038835 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.038835 }],
     },
     {
       key: 'body.leg.right',
       parent: 'body.torso',
       serves: ['locomotion'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.38835 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.38835 }],
     },
     {
       key: 'body.leg.right.foot',
       parent: 'body.leg.right',
       serves: ['locomotion'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.038835 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.038835 }],
     },
   ]);
   const id = planSeq++;
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/limp-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/limp-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
   species.setCircadianBand('diurnal');
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/limp-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/limp-${id}`);
   const c = makeStuff(() => new MobileCreature());
   c.setSpecies(species);
   return c;

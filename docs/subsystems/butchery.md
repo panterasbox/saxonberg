@@ -83,7 +83,7 @@ what a cut weighed.
   ⭐ There is ONE pig: *Sus domesticus* lives in the commons
   (`species`, at trade-ranching's old path) with its `swine`
   plan, and the cookhouse's hanging carcass cites it; the second
-  `/stuff/idea/species/hog` row (no plan, so its carcass cut as a generic
+  `/nature/idea/species/hog` row (no plan, so its carcass cut as a generic
   quadruped) was deleted by the idea-rows build.
   `BodyPlan/swine` extends `quadruped` — same topology, a pig has the same
   muscles in the same places — and restates the shares: 28 % separable fat
@@ -230,7 +230,7 @@ build ago.
   `food/meat/blood` (tag `blood`), a food; a ward's unit (`tissue/blood`) is not
   tagged and never fills a pudding.
 - **A pig is pork.** `BodyPlan/swine`'s modules carry muscles of their own
-  (`/stuff/idea/material/tissue/muscles/pork/…`, kind `pork`) and leave cuts of
+  (`/nature/idea/material/tissue/muscles/pork/…`, kind `pork`) and leave cuts of
   their own (`/trade/cooking/thing/cut/pork/…`): sweeter and less savory than an ox's,
   and it smells of its own fat. Every other quadruped still shares one set of muscles.
 - **Horn** is a line on the `horn` module, and cattle carry the module.

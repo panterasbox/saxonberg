@@ -1,0 +1,13 @@
+# Soda water — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
+extends: /trade/bottling/idea/material/kind/soda
+data:
+  tastes: [{ type: salty, amount: 1.1 }]
+  # Carbon dioxide, g/kg: the most lively of the mixers.
+  sensations: [{ type: /nature/sensations/fizz, amount: 8 }]
+  name: soda water
+  keywords: [water, soda, soda-water, fizz]
+  appearance: "bright, fizzing soda water"
+  density: 1000
+  nutrients: ["water"]
+  nutrientAmounts: { water: 999000 }
+  tags: ["liquid", "beverage", "drinkable", "soda", "soda-water", "mixer", "carbonated"]

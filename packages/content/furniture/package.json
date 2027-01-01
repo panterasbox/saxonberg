@@ -1,0 +1,28 @@
+{
+  "name": "@saxonberg/content-furniture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Furniture, fittings, lamps and furnished rooms.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@saxonberg/content-nature": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-tableware": "workspace:*",
+    "@saxonberg/content-tools": "workspace:*",
+    "@saxonberg/content-trade-carpentry": "workspace:*",
+    "@saxonberg/content-trade-plumbing": "workspace:*",
+    "@saxonberg/content-trade-tailoring": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0",
+    "yaml": "^2.8.2"
+  }
+}

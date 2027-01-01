@@ -496,4 +496,4 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
 const SOLUTE_DENSITY_KG_PER_L = 1.6;
 
 /** The solvent every boiled-down solution is of (`getSolvent`). */
-const SOLVENT_PATH = '/stuff/idea/material/bulk/water';
+const SOLVENT_PATH = '/nature/idea/material/bulk/water';

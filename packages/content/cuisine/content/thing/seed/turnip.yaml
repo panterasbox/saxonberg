@@ -1,0 +1,9 @@
+# Seed for turnips — the same discrete-Thing shape every shipped seed has.
+class: /platform/thing/Seed
+data:
+  shortDescription: paper of turnip seed
+  keywords: [seed, seeds, turnips, paper, turnip, "turnip seed"]
+  longDescription: |
+    Tiny round black seed, far more of it than seems reasonable for the size of the root.
+  growsIntoPath: /goods/cuisine/thing/plant/turnip
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa

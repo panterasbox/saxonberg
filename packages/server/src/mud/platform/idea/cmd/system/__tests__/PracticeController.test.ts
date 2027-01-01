@@ -158,7 +158,7 @@ describe("PracticeController", () => {
 describe("practice is a test-world verb (wizard-axis D8)", () => {
   it("the shipped view is testOnly + requiresTestWorld, and asks for no credential", () => {
     const path = fileURLToPath(
-      new URL("../../../../../../../../content/platform/content/platform/cmd/system/practice.yaml", import.meta.url),
+      new URL("../../../../../../../../content/platform/documents/cmd/system/practice.command-view.yaml", import.meta.url),
     );
     const view = YAML.parse(readFileSync(path, "utf-8"));
     expect(view.verbs).toContain("practice");

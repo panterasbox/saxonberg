@@ -2,7 +2,7 @@
  * P10 — authored demo content proves the engine over general substrate.
  *
  * Three independent proofs:
- *  - **the authored `.script` files are valid language** — each parses to
+ *  - **the authored script documents are valid language** — each parses to
  *    a `Script` AST (no error), and round-trips through `format()`
  *    idempotently (so the bar's authored recipe-/coroutine-scripts are
  *    real source the CMS can show + edit, not opaque content);
@@ -24,8 +24,7 @@ import "../../../../test-bootstrap";
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import YAML from "yaml";
 import Place from "../../stuff/Place";
 import { Idea } from "../../stuff/Idea";
 import { CommandGiverMixin } from "../../command/CommandGiver";
@@ -53,17 +52,13 @@ import {
 } from "../../../../backend/PersistenceManager";
 import type { EnvelopeTemplate } from "@saxonberg/types";
 import { TestHarnessApi } from "../../../api/test-harness";
+import { documentFile } from "../../../../../scripts/pack-roots";
 
-// The authored exemplars live in the `panterasbox-lounge` content pack
-// (`content/msh/*.msh`), not in the kernel tree.
-const SCRIPTS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../../../../../../content/panterasbox-lounge/content/msh",
-);
 const DEMO_SCRIPTS = ["martini", "daiquiri", "last-call"];
 
 function readDemo(name: string): string {
-  return readFileSync(join(SCRIPTS_DIR, `${name}.msh`), "utf-8");
+  const doc = YAML.parse(readFileSync(documentFile(`/world/lounge/msh/${name}`), "utf-8")) as { source: string };
+  return doc.source;
 }
 
 const TestGiverBase = CommandGiverMixin(
@@ -148,7 +143,7 @@ describe("the panterasbox-lounge pack installs the authored scripts", () => {
     cleanupPacks();
   });
 
-  it("installs each .msh at /world/lounge/msh/<name>, idempotently", async () => {
+  it("installs each script at /world/lounge/msh/<name>, idempotently", async () => {
     const root = writePack("panterasbox-lounge", [], { root: "/world/lounge" });
     for (const name of DEMO_SCRIPTS) writeScriptFile(root, name, readDemo(name));
 

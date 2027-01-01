@@ -4,7 +4,7 @@
  * holds one body at a time and never holds one nobody is in.
  *
  * The TPA booth is its first consumer (moved here from the tpa pack, whose
- * chassis it was); the stall is its second (generic-objects' `Stall`, which
+ * chassis it was); the stall is its second (furniture's `Stall`, which
  * adds the latch). A fitting room, a shower stall, a phone booth, a voting
  * booth, a confessional are rows on it, or one more subclass for what is
  * genuinely theirs.

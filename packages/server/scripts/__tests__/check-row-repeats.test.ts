@@ -69,9 +69,9 @@ describe("arm D — dead lines", () => {
   it("finds a restated class, a restated value and a stated default", () => {
     const dead = deadLines(
       index({
-        "/stuff/agent/person": person,
+        "/platform/agent/person": person,
         "/w/agent/a": {
-          extends: "/stuff/agent/person",
+          extends: "/platform/agent/person",
           class: "/platform/agent/Extra",
           data: { lifecycleState: "alive", register: "indefinite", mass: 70 },
         },
@@ -82,7 +82,7 @@ describe("arm D — dead lines", () => {
       .sort();
     expect(got).toEqual([
       "/w/agent/a class class /platform/agent/Extra",
-      "/w/agent/a lifecycleState inherited /stuff/agent/person",
+      "/w/agent/a lifecycleState inherited /platform/agent/person",
       '/w/agent/a register default "indefinite"',
     ]);
   });
@@ -90,9 +90,9 @@ describe("arm D — dead lines", () => {
   it("does not report an override, a never field, or a by-entry addition", () => {
     const dead = deadLines(
       index({
-        "/stuff/agent/person": person,
+        "/platform/agent/person": person,
         "/w/agent/b": {
-          extends: "/stuff/agent/person",
+          extends: "/platform/agent/person",
           class: "/platform/agent/Cast",
           data: {
             lifecycleState: "dead",
@@ -109,9 +109,9 @@ describe("arm D — dead lines", () => {
   it("reports a by-entry list that restates exactly its parent", () => {
     const dead = deadLines(
       index({
-        "/stuff/agent/person": person,
+        "/platform/agent/person": person,
         "/w/agent/c": {
-          extends: "/stuff/agent/person",
+          extends: "/platform/agent/person",
           data: { costume: ["/shirt"] },
         },
       }),
@@ -156,10 +156,10 @@ describe("arm D — dead lines", () => {
 describe("arm P — pasted lines", () => {
   const rowsWith = (n: number, data: Record<string, unknown>) => {
     const out: Record<string, Record<string, unknown>> = {
-      "/stuff/agent/person": person,
+      "/platform/agent/person": person,
     };
     for (let i = 0; i < n; i++)
-      out[`/w/agent/r${i}`] = { extends: "/stuff/agent/person", data };
+      out[`/w/agent/r${i}`] = { extends: "/platform/agent/person", data };
     return index(out);
   };
 
@@ -252,8 +252,8 @@ describe("⭐ the kind rule (place-rows D8)", () => {
       [
         "class: /platform/place/Hall",
         "data:",
-        "  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }",
-        "  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }",
+        "  enclosure: { material: /nature/idea/material/ceramic/brick, thicknessM: 0.23 }",
+        "  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.01 }",
         "",
       ].join("\n"),
     );
@@ -268,7 +268,7 @@ describe("⭐ the kind rule (place-rows D8)", () => {
       l.mockRestore();
     }
     const out = lines.join("\n");
-    expect(out).toMatch(/\/test\/planted\/place\/shop.*extend `\/stuff\/place\/brick-and-slate`/);
+    expect(out).toMatch(/\/test\/planted\/place\/shop.*extend `\/platform\/place\/brick-and-slate`/);
   }, 120_000);
 });
 
@@ -285,7 +285,7 @@ describe("⭐ thing armed (thing-rows W9)", () => {
         "  shortDescription: plain jerkin",
         "  mass: 0.6",
         ...(ownSlots
-          ? ['  slotClaims: { "/stuff/idea/species/BodyPlan/biped": [torso, arms] }']
+          ? ['  slotClaims: { "/nature/idea/species/BodyPlan/biped": [torso, arms] }']
           : []),
         "",
       ].join("\n"),
@@ -293,7 +293,7 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     return dir;
   }
 
-  it("a planted garment pasting the top's slots fails and names `/stuff/thing/clothes/kind/top`", () => {
+  it("a planted garment pasting the top's slots fails and names `/platform/thing/clothes/kind/top`", () => {
     const dir = plantGarment(["class: /platform/thing/equipment/Garment"]);
     const lines: string[] = [];
     const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
@@ -307,13 +307,13 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     }
     const out = lines.join("\n");
     expect(out).toMatch(/thing pasted lines/);
-    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
+    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/platform\/thing\/clothes\/kind\/top`/);
   }, 120_000);
 
   it("the same garment extending the kind states nothing and counts nothing", () => {
     const base = pastedLines(inheritanceIndex()).get("thing") ?? 0;
     const idx = inheritanceIndex();
-    plant(idx, plantGarment(["extends: /stuff/thing/clothes/kind/top"], false));
+    plant(idx, plantGarment(["extends: /platform/thing/clothes/kind/top"], false));
     const jerkin = "/test/planted/thing/jerkin";
     expect(pastedClusters(idx).some((c) => c.rows.includes(jerkin))).toBe(false);
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
@@ -370,7 +370,7 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     expect(code).toBe(1);
     expect(out).toMatch(/idea pasted lines/);
     expect(out).toMatch(
-      /\/test\/planted\/idea\/material\/larch.*extend `\/stuff\/idea\/material\/kind\/wood`/,
+      /\/test\/planted\/idea\/material\/larch.*extend `\/nature\/idea\/material\/kind\/wood`/,
     );
   }, 120_000);
 
@@ -380,7 +380,7 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     plant(
       idx,
       plantRows({
-        "material/larch.yaml": timber(["extends: /stuff/idea/material/kind/wood"], false),
+        "material/larch.yaml": timber(["extends: /nature/idea/material/kind/wood"], false),
       }),
     );
     const larch = "/test/planted/idea/material/larch";
@@ -427,11 +427,11 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 65, place 419, thing 837", () => {
+  it("the idea fields move no other branch: agent 65, place 419, thing 835", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(65);
     expect(counts.get("place")).toBe(419);
-    expect(counts.get("thing")).toBe(837); // religion: −3, the `seatIn:` lines of things that are props; front-page W5: −1, the produce bag a Vessel; culture-language W5: −4 (markForm/markScript individual); sanitation W5: +1, the wall light's `on: true`; sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
+    expect(counts.get("thing")).toBe(835); // elsewhere emptied: −2;  religion: −3, the `seatIn:` lines of things that are props; front-page W5: −1, the produce bag a Vessel; culture-language W5: −4 (markForm/markScript individual); sanitation W5: +1, the wall light's `on: true`; sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

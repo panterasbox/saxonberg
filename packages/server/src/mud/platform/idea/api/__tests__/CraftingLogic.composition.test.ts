@@ -77,11 +77,11 @@ class TestCook extends EmployedMixin(
   }
 }
 
-const FLOUR = '/stuff/idea/material/food/comp-flour';
-const BRAN = '/stuff/idea/material/food/comp-bran';
-const WATER = '/stuff/idea/material/comp-water';
-const DOUGH = '/stuff/idea/material/food/comp-dough';
-const BREAD = '/stuff/idea/material/food/comp-bread';
+const FLOUR = '/nature/idea/material/food/comp-flour';
+const BRAN = '/nature/idea/material/food/comp-bran';
+const WATER = '/nature/idea/material/comp-water';
+const DOUGH = '/nature/idea/material/food/comp-dough';
+const BREAD = '/nature/idea/material/food/comp-bread';
 const TROUGH = '/test/comp-trough';
 const LOAF = '/test/comp-loaf';
 
@@ -144,8 +144,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;
@@ -342,9 +342,9 @@ describe('⭐ a tangible can be made entirely of bulk (D11) and carries its part
 
 // ── one record on every route ───────────────────────
 
-const MEAT = '/stuff/idea/material/food/comp-meat';
-const HONEY = '/stuff/idea/material/food/comp-honey';
-const BRASS = '/stuff/idea/material/comp-brass';
+const MEAT = '/nature/idea/material/food/comp-meat';
+const HONEY = '/nature/idea/material/food/comp-honey';
+const BRASS = '/nature/idea/material/comp-brass';
 const COOK_PATH = '/test/cook-composition';
 
 function meat(kg: number): Provision {
@@ -715,7 +715,7 @@ describe('⭐⭐ a piece keeps the poison and the smoke it was made with', () =>
   });
 
   it('⭐ smoke goes on a cut as it went into a pot, and a fresh loaf keeps nothing at all', async () => {
-    const SMOKE = '/base-library/aromas/works/smoke';
+    const SMOKE = '/nature/aromas/works/smoke';
     await withRecipes({
       recipeId: 'comp-smoke',
       name: 'Smoked dough',

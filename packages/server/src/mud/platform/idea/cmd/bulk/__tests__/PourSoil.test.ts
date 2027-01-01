@@ -55,7 +55,7 @@ describe('pour sack into pot (the drive repro)', () => {
       m.setTags(['solid', 'soil']);
       m.setDensity(Quantity.of(600, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/bulk/potting-soil') as unknown as Material;
+    }, '/nature/idea/material/bulk/potting-soil') as unknown as Material;
     void soilMat;
 
     const room = makeStuff(() => new Place());
@@ -82,7 +82,7 @@ describe('pour sack into pot (the drive repro)', () => {
       s.setKeywords(['sack', 'soil']);
       (s as unknown as { interiorBulk: boolean }).interiorBulk = true;
       s.setInteriorCapacity(Quantity.of(3, 'L'));
-      (s as unknown as { interiorMaterial: string }).interiorMaterial = '/stuff/idea/material/bulk/potting-soil';
+      (s as unknown as { interiorMaterial: string }).interiorMaterial = '/nature/idea/material/bulk/potting-soil';
       s.setInteriorAmount(Quantity.of(3, 'L'));
       return s;
     });

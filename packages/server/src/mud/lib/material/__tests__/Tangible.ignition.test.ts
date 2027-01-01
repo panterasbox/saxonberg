@@ -43,7 +43,7 @@ function wood(): Wood {
     m.setSpecificHeat(Quantity.of(2000, 'J/(kg·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     return m;
-  }, `/stuff/idea/material/_test/ignition-wood-${n}`) as unknown as Wood;
+  }, `/nature/idea/material/_test/ignition-wood-${n}`) as unknown as Wood;
 }
 
 function body<T extends Log | Tub>(make: () => T, mat: Material): T {

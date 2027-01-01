@@ -36,7 +36,7 @@ import type { CommandResult } from '../src/harness';
 
 declareFile({
   file: 'failure-model.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature'],
 });
 
 /** The cellar door's words: `down` from the shop, `up` from the cellar. */
@@ -182,7 +182,7 @@ suite('⭐ a content error, and an outage', () => {
   const recipe = (): string => `/home/${keeperId}/recipes/fm-drive-knife`;
   const bad = {
     inputSlots: [{ type: 'iron', minGrade: 'legendary' }],
-    outputTemplate: '/generic-objects/thing/knife',
+    outputTemplate: '/goods/test/thing/knife',
     baseGradeBand: 'shoddy',
   };
 

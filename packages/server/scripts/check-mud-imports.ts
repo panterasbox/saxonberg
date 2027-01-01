@@ -33,7 +33,7 @@
  *     wrap to forward backwards into logic that could not do the work.
  *   - **test** (`**\/__tests__/**`): unrestricted. Tests are not shipped
  *     mudlib and already reach for white-box seams by design.
- *   - **pack** (`packages/content/<pkg>/src/**`, tests unrestricted): a
+ *   - **pack** (`packages/content/<pkg>/source/**`, tests unrestricted): a
  *     capability pack's classes — `packImportRefusal` below, the pack
  *     import profile the server's `exports` map cannot see.
  *
@@ -67,7 +67,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative, resolve } from "path";
-import { packSources, type PackSource } from "./pack-roots";
+import { CONTENT, packSources, type PackSource } from "./pack-roots";
 import { allowedKey, bareKey, tierOf as ruleTierOf, type KernelTier } from "../src/services/loader/import-rule";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -106,13 +106,13 @@ type Tier = KernelTier | "pack";
 /* ------------------------------------------------------------------ */
 
 /**
- * What a capability pack's `src/` may import (content-packs, D4 — the
+ * What a capability pack's `source/` may import (content-packs, D4 — the
  * pack import profile). The server package's **`exports` map is the
  * boundary**: Node, tsx, vitest and tsc all refuse a subpath it does not
  * list, so this tier checks only what the map cannot see —
  *
  *   - a **relative escape**: any relative import leaving the pack's own
- *     `src/` (`../../../server/src/…` encodes this monorepo's layout into
+ *     `source/` (`../../../server/src/…` encodes this monorepo's layout into
  *     the pack and dies at the repo split);
  *   - a **pack-to-pack** import (`@saxonberg/content-<x>/…`) — allowed
  *     only when `<x>` is in the importer's `package.json` dependencies
@@ -121,7 +121,7 @@ type Tier = KernelTier | "pack";
  *     the subpath must be exported), `@saxonberg/types`, and declared
  *     pack dependencies; no Node built-ins.
  *
- * A pack's tests (`src/**\/__tests__/`) are unrestricted, as the
+ * A pack's tests (`source/**\/__tests__/`) are unrestricted, as the
  * kernel's are.
  */
 export interface PackImportContext {
@@ -164,7 +164,7 @@ export function packImportRefusal(abs: string, spec: string, ctx: PackImportCont
     const target = resolve(dirname(abs), spec);
     const src = resolve(ctx.pack.srcDir);
     if (target === src || target.startsWith(src + "/") || target.startsWith(src + "\\")) return null;
-    return `relative import escapes the pack's src/ — import the kernel as @saxonberg/server/mud/…`;
+    return `relative import escapes the pack's source/ — import the kernel as @saxonberg/server/mud/…`;
   }
   const bare = spec.startsWith("node:") ? spec.slice(5) : spec;
   if (allowedKey("pack", bareKey(bare))) return null;
@@ -327,7 +327,7 @@ function main(): void {
 const files: string[] = [];
 walk(MUD, files);
 const sources = packSources();
-/** importer file → its pack (a file under a capability pack's src/). */
+/** importer file → its pack (a file under a capability pack's source/). */
 const packOfFile = new Map<string, PackSource>();
 for (const pack of sources) {
   const packFiles: string[] = [];
@@ -350,7 +350,7 @@ const findings: Finding[] = [];
 for (const abs of files) {
   const pack = packOfFile.get(abs);
   const rel = pack
-    ? `packages/content/${pack.id}/src/${relative(pack.srcDir, abs).split("\\").join("/")}`
+    ? `packages/content/${relative(CONTENT, abs).split("\\").join("/")}`
     : relative(MUD, abs).split("\\").join("/");
   const tier: Tier = pack ? (rel.includes("/__tests__/") ? "test" : "pack") : ruleTierOf(rel);
   const src = stripComments(readFileSync(abs, "utf8"));

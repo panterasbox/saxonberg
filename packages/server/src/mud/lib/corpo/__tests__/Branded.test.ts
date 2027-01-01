@@ -41,18 +41,9 @@ async function warmCatalogue(): Promise<void> {
     async (classPath: string) =>
       (classPath === Brand.CLASS_PATH
         ? BRANDS.map((seed) => ({ path: `/test/brands/${String(seed.key)}`, class: Brand.CLASS_PATH, data: seed }))
-        : []) as unknown as Template[],
-  );
-  vi.spyOn(Template, "findDescendants").mockImplementation(
-    async (basePath: string) => {
-      const seeds =
-        basePath === Corpo.TEMPLATE_PATH_PREFIX ? CORPOS : [];
-      const prefix = basePath;
-      return seeds.map((seed) => ({
-        path: `${prefix}${String(seed.key)}`,
-        data: seed,
-      })) as unknown as Template[];
-    }
+        : classPath === Corpo.CLASS_PATH
+          ? CORPOS.map((seed) => ({ path: `/corpo/${String(seed.key)}/idea/${String(seed.key)}`, class: Corpo.CLASS_PATH, data: seed }))
+          : []) as unknown as Template[],
   );
   const cat = makeStuffAtPath(
     () => new CorpoCatalogue(),

@@ -81,7 +81,7 @@ describe("Reconciliation invariant", () => {
       return b;
     }, BANK);
     const alice = avatar("/platform/agent/Avatar/alice");
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(card, alice as never);
     const worker = avatar("/platform/agent/Avatar/wenna");
 

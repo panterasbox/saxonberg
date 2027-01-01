@@ -202,7 +202,7 @@ MessageApi.scene(speaker)
 ```
 
 The authored source of truth for the topic vocabulary is one `topic`
-document per key under the platform pack's `content/topics/`. The
+document per key under the platform pack's `documents/topics/`. The
 message pipeline loads them on the first scene (`lib/message/Topic.ts`,
 dispatch queued in order behind that one warm) and the snapshot ships to
 clients in the welcome payload. See

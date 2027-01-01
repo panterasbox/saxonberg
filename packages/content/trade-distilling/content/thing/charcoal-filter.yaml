@@ -1,0 +1,10 @@
+# The charcoal filter — what a clean spirit is run through to be cleaner.
+class: /platform/thing/Tool
+data:
+  shortDescription: charcoal filter
+  keywords: [filter, charcoal, column, "charcoal filter"]
+  longDescription: |
+    A copper pipe as long as a leg, packed with crushed charcoal between two plugs of linen, on a stand that lets a bottle sit under it. It drips.
+  capabilities: [charcoal-filter]
+  _materialPath: /nature/idea/material/element/copper
+  mass: 9

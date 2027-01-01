@@ -77,7 +77,7 @@ describe('search <body> — what the pockets cover (D24a)', () => {
   const pocketOn = async (body: Creature, thing: Stuff): Promise<void> => {
     const coat = makeStuff(() => new Garment());
     await coat.setPlacements([{ member: '/platform/placements/in', name: 'inner pocket', covered: true }]);
-    coat.setSlotClaims({ '/stuff/idea/species/BodyPlan/search-biped': ['torso'] });
+    coat.setSlotClaims({ '/nature/idea/species/BodyPlan/search-biped': ['torso'] });
     body.seatInSlot(coat, 'torso');
     ContainmentApi.move(thing as never, coat, 'inner pocket');
   };
@@ -120,10 +120,10 @@ describe('search <body> — what the pockets cover (D24a)', () => {
     plan.setBaseStature(1.75);
     plan.setSlots([{ name: 'torso', accepts: 'WearableMixin', capacity: 4, covers: ['body'] }]);
     setFlatParts(plan, [{ key: 'body', parent: null, tissues: [] }]);
-    stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/search-biped');
+    stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/search-biped');
     species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/search-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/search-human');
 
     room = makeStuff(() => new Room());
     tolla = makeStuff(() => new Searcher());

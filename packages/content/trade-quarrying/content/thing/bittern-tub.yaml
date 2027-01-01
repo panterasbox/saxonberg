@@ -1,0 +1,20 @@
+# The bittern tub — ⭐ what a salt pan stands on (ceramics S17, W8).
+#
+# A sunk wooden tub under the pan's lip: when the salt has set and the pan
+# is done, the bitter liquor left runs off into it (the one drip — the
+# vessel a mold stands ON is under it; with no tub it runs to the ground).
+# Bittern is a by-product with a buyer (it curdles soy milk; Epsom salt is
+# boiled out of it), not a waste, which is why it is caught.
+class: /platform/thing/Vat
+data:
+  shortDescription: bittern tub
+  keywords: [tub, "bittern tub", sump]
+  longDescription: >-
+    A squat oak tub sunk to its rim in the ground under the pan's lip, its
+    staves crusted white and its bottom dark with something thicker than
+    water.
+  category: tub
+  _materialPath: /nature/idea/material/wood/oak
+  interiorCapacity: 40
+  fixedInPlace: true
+  mass: 30

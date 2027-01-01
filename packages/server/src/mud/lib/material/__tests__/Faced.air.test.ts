@@ -20,7 +20,7 @@ import type { KineticSpec } from '../Kinetics';
 let seq = 0;
 function mat(kinetics: KineticSpec[] | null, extra: (m: Finish) => void = () => undefined): string {
   seq += 1;
-  const path = `/stuff/idea/material/_air/m${seq}`;
+  const path = `/nature/idea/material/_air/m${seq}`;
   makeStuffAtPath(() => {
     const m = new Finish();
     m.setName(`coat ${seq}`);

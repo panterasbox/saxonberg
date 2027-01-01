@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The baking trade — the trough, the levain, the loaf, and bread that goes stale.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-milling": "workspace:*",
     "@saxonberg/server": "workspace:*",

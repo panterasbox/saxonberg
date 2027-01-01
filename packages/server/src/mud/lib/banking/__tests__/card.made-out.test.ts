@@ -135,7 +135,7 @@ describe("a card made out to one person", () => {
     const p = person("keeper");
     const blank = makeStuff(() => new PaymentCard());
     vi.spyOn(Template, "_stageEntries").mockImplementation(async () => ContainmentApi.move(blank, p));
-    await p.applyProps(["/stuff/thing/PaymentCard"]);
+    await p.applyProps(["/platform/thing/issued/PaymentCard"]);
     expect(blank.getContainer()).toBe(p);
     expect(blank.getCredential("payment")!.getLinkedAccounts().size).toBe(0);
     expect(await BankingApi.primaryAccountIdOf(p.getIdentityPath()!)).toBeNull();

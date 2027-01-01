@@ -1,8 +1,0 @@
-# The soybean: a third protein and a fifth oil, more of both than any other
-# bean, and hardly any starch.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine
-  binomial: Glycine max
-  commonNames: [soybean, soybeans, soya]
-  lifespanMax: 1

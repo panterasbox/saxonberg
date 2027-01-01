@@ -45,7 +45,7 @@ const TEST_RECORD: CurrencyRecord = {
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
   denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
-  coinRow: "/stuff/thing/Coin",
+  coinRow: "/platform/thing/issued/Coin",
 };
 
 /** Point the whole world at the fixture currency. */

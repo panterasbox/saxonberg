@@ -25,7 +25,7 @@ its first `Left` item).
 
 ## 1. What actually shipped (audited 2026-10-24)
 
-**`SwardMixin`** (`trade-farming/src/lib/Sward.ts`, on `Field`):
+**`SwardMixin`** (`trade-farming/source/lib/Sward.ts`, on `Field`):
 
 - **One stock on the place.** Standing grass as kilograms of dry matter,
   capped at area × 0.3 kg/m² (a real temperate-pasture figure), starting

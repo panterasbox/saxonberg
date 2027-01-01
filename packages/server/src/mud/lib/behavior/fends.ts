@@ -10,7 +10,7 @@
  * verbs a player uses, and `NPC.returnFromFending()` brings the body back to
  * where it was called from once nothing presses. One act a beat.
  *
- * ⭐ Declared once, on the person kind (`/stuff/agent/person`), inherited by
+ * ⭐ Declared once, on the person kind (`/platform/agent/person`), inherited by
  * every person row and visible there; a person who must not fend says
  * `{ remove: /lib/behavior/fends, why: … }` on their own row.
  *

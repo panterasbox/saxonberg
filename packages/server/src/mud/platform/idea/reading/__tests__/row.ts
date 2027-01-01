@@ -12,23 +12,17 @@
  * nobody else's. That is exactly what this is standing in for.
  */
 
-import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import type Reading from '../../../../lib/instrument/Reading';
-
-const ROWS = join(
-  __dirname,
-  '..', '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'idea', 'reading',
-);
+import { packFiles } from '../../../../../../scripts/pack-roots';
 
 /** Apply `<channel>.yaml`'s `data:` block to `reading`, and return it. */
 export function withRow<T extends Reading>(reading: T, channel: string): T {
   // A reading's row sits in its scope folder (row-folders W5): here/, subject/, or at the top.
-  const file = ['', 'here', 'subject'].map((d) => join(ROWS, d, `${channel}.yaml`)).find((f) => existsSync(f))
-    ?? join(ROWS, `${channel}.yaml`);
-  return applyRowFrom(reading, file);
+  const row = packFiles().find((f) => f.tree === 'content' && /^\/platform\/idea\/reading\/((here|subject)\/)?[^/]+$/.test(f.address) && f.address.endsWith(`/${channel}`));
+  if (!row) throw new Error(`no reading row for the channel '${channel}'`);
+  return applyRowFrom(reading, row.file);
 }
 
 /** The same, for a pack's own row directory. */

@@ -72,8 +72,8 @@ declareFile({
   file: 'matter-model-overlaps.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'tools',
     'test-fixtures',
     'ground',
     'water',
@@ -137,7 +137,7 @@ const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
 
 const T = {
   cone: '/trade/sugar/thing/cone',
-  pail: '/stuff/thing/vessel/pail',
+  pail: '/trade/coopering/thing/pail',
   distillingCask: '/trade/distilling/thing/cask',
   brewingCask: '/trade/brewing/thing/cask',
   stave: '/trade/coopering/thing/stave',
@@ -154,8 +154,8 @@ const T = {
   retort: '/trade/fuel/thing/retort',
   charcoal: '/trade/fuel/thing/charcoal',
   cordwood: '/trade/forestry/thing/cordwood',
-  gasAnalyzer: '/stuff/thing/instrument/gas-analyzer',
-  hygrometer: '/stuff/thing/instrument/hygrometer',
+  gasAnalyzer: '/goods/tools/thing/instrument/gas-analyzer',
+  hygrometer: '/goods/tools/thing/instrument/hygrometer',
   quicklime: '/trade/quarrying/thing/quicklime',
   curingPot: '/trade/sugar/thing/curing-pot',
   waterskin: '/world/terminus/city/general-store/thing/waterskin',
@@ -165,22 +165,22 @@ const M = {
   strike: '/trade/sugar/idea/material/strike',
   mapleStrike: '/trade/forestry/idea/material/maple-strike',
   whiskey: '/trade/distilling/idea/material/spirit/whiskey',
-  water: '/stuff/idea/material/bulk/water',
-  saltWater: '/stuff/idea/material/bulk/salt-water',
+  water: '/nature/idea/material/bulk/water',
+  saltWater: '/nature/idea/material/bulk/salt-water',
   redWine: '/trade/winemaking/idea/material/red',
   cream: '/trade/dairying/idea/material/cream',
-  milk: '/stuff/idea/material/food/milk',
-  stoneware: '/stuff/idea/material/ceramic/stoneware',
-  terracotta: '/stuff/idea/material/ceramic/terracotta',
-  clay: '/stuff/idea/material/earth/clay',
+  milk: '/trade/ranching/idea/material/food/milk',
+  stoneware: '/nature/idea/material/ceramic/stoneware',
+  terracotta: '/nature/idea/material/ceramic/terracotta',
+  clay: '/nature/idea/material/earth/clay',
   alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
-  leadGlaze: '/stuff/idea/material/glaze/lead',
-  pitch: '/stuff/idea/material/bulk/pitch',
+  leadGlaze: '/nature/idea/material/glaze/lead',
+  pitch: '/nature/idea/material/bulk/pitch',
 };
 
 /** Aromas, by path — what a whiskey fill leaves in the wall (W4's `absorbed`). */
-const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
+const SPIRIT_AROMA = '/nature/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/nature/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — Wren Ashby, the hand. */
 const DISTILLER = '/world/terminus/city/goods-yards/crowsfoot/agent/hand';
 
@@ -890,9 +890,9 @@ suite('⭐⭐ one leak — pores, flaws, joints (AC 1, 2)', () => {
       interiorMaterial: M.water,
       interiorAmount: 25,
       parts: [
-        { part: 'stave', template: T.stave, count: 30, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 1, makers: [], plural: 'staves' },
-        { part: 'head', template: '/trade/coopering/thing/cask-head', count: 2, role: 'structural', material: '/stuff/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 0, makers: [] },
-        { part: 'hoop', template: '/trade/smithing/thing/part/hoop', count: 6, role: 'fastener', material: '/stuff/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
+        { part: 'stave', template: T.stave, count: 30, role: 'structural', material: '/nature/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 1, makers: [], plural: 'staves' },
+        { part: 'head', template: '/trade/coopering/thing/cask-head', count: 2, role: 'structural', material: '/nature/idea/material/wood/oak', grade: 'fair', condition: 1, failed: 0, makers: [] },
+        { part: 'hoop', template: '/trade/smithing/thing/part/hoop', count: 6, role: 'fastener', material: '/nature/idea/material/element/iron', grade: 'fair', condition: 1, failed: 0, makers: [] },
       ],
       joints: [
         { key: 'hooping', method: '/trade/coopering/joints/tight-hooped', members: ['stave', 'head'], fastener: 'hoop', tension: 1, maker: '' },

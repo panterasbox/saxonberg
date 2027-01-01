@@ -46,7 +46,7 @@ import { typed } from '../../../../../lib/command/__tests__/typed-line';
 
 class CookPot extends ManualBuildMixin(Receptacle) {}
 
-const M = '/stuff/idea/material/food/se-';
+const M = '/nature/idea/material/food/se-';
 const COOKED = '/platform/idea/material/cooked';
 const COOK = '/platform/agent/Avatar/the-cook';
 const SALTER = '/platform/agent/Avatar/the-salter';
@@ -341,7 +341,7 @@ describe('⭐ every refusal, and nothing is spent on one', () => {
 });
 
 describe('⭐⭐ how much, and of what: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/crafting/season.yaml';
+  const VIEW = 'platform/documents/cmd/crafting/season.command-view.yaml';
   let bowl: Receptacle;
   let salt: Receptacle;
   let vinegar: Receptacle;

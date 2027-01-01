@@ -72,15 +72,15 @@ function wearerWithHead(): { body: Wearer; planPath: string } {
     {
       key: 'body.head',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/attn-${n}`;
+  const planPath = `/nature/idea/species/BodyPlan/attn-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Person());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/attn-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/attn-${n}`);
 
   const body = makeStuff(() => new Wearer());
   body.setSpecies(species);

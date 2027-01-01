@@ -53,7 +53,7 @@ const RoomBase = ContainerMixin(Good);
 class Flask extends BulkableMixin(Good) {
   static _mixinName = 'TestFirstAidFlask';
 }
-const WATER = '/stuff/idea/material/_test/first-aid-water';
+const WATER = '/nature/idea/material/_test/first-aid-water';
 
 /** A flask holding half a liter of water. */
 function flask(): Flask {
@@ -86,25 +86,25 @@ function body(room?: Room): Person {
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('test-biped');
   setFlatParts(plan, [
-    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.2 }] },
+    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.2 }] },
     {
       key: 'body.arm.left',
       parent: 'body.torso',
       severable: true,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.07 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.07 }],
     },
     {
       key: 'body.torso.heart',
       parent: 'body.torso',
       governs: ['heartRate'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.007 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.007 }],
     },
   ]);
   kinds += 1;
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/first-aid-${kinds}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/first-aid-${kinds}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/first-aid-${kinds}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/first-aid-${kinds}`);
   const c = makeStuff(() => new Person());
   stampTemplatePathForTest(c, `/platform/agent/Avatar/first-aid-${kinds}`);
   c.setSpecies(species);

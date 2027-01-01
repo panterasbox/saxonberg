@@ -1,6 +1,8 @@
 id: trade-papermaking
 version: 0.1.0
 root: /trade/papermaking
+grounds:
+  wiki: /wiki
 description: >-
   The papermaker's trade — ⭐ **paper is rag beaten to pulp, lifted on a
   wire, pressed and dried.** Clean linen rags bought at the mill door go

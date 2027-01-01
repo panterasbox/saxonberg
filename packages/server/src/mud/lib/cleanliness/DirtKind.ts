@@ -5,7 +5,7 @@
  * What a dirt IS — the word for something carrying it, whether it is a film
  * you wash or a debris you sweep, which cleanser actions lift it, whether
  * hot water sets it, what it smells of — is data under any pack's
- * `content/dirt/`; what depositing and washing DO is `SoilableMixin`'s.
+ * `*.dirt.yaml`; what depositing and washing DO is `SoilableMixin`'s.
  * ⭐ So a new dirt is a file, under the pack that soils with it
  * (`/trade/mining/dirt/dust`), and nothing in the engine changes.
  *
@@ -58,13 +58,13 @@ export interface DirtKindDescriptor {
 
 /** A dirt's smell (`DirtKind.odor`). */
 export interface DirtOdor {
-  /** The aroma's path (`/base-library/aromas/living/sweat/stale-sweat`). */
+  /** The aroma's path (`/nature/aromas/living/sweat/stale-sweat`). */
   aroma: string;
   /** OU emitted per unit of load. */
   ouPerLoad: number;
 }
 
-/** The kernel's own dirt vocabulary, by path — the platform pack's `content/dirt/`. */
+/** The kernel's own dirt vocabulary, by path — the platform pack's `*.dirt.yaml`. */
 export const DirtKinds = {
   ASH: '/platform/dirt/ash',
   BLOOD: '/platform/dirt/blood',

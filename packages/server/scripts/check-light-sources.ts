@@ -65,7 +65,7 @@
  *   (e) ⭐⭐ **no lamp object anywhere** (acceptance 6). A STREET declaring
  *       `lighting` (the town's service — a row whose class composes
  *       `PublicLightingMixin`) places nothing that emits light, and no class in
- *       the kernel or any pack `src/` is named `*Lamppost*` / `*StreetLamp*`
+ *       the kernel or any pack `source/` is named `*Lamppost*` / `*StreetLamp*`
  *       / `*StreetLight*`. The town's lamps are a PROPERTY of the street
  *       and prose beside it; minting one identical fueled object per
  *       street would be 41 fuel reserves reconciling to produce a number
@@ -222,11 +222,11 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/world/terminus/city/hearthworks/place/cookhouse', // a wide unglazed window over the wash bench
   '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the color of the iron
   '/world/terminus/city/hearthworks/place/woodshed', // ⭐ the GAPS between the boards, which is what keeps the wood dry
-  '/trade/cooking/place/kitchen', // a window over the work bench
+  '/goods/furniture/place/room/kitchen', // a window over the work bench
   '/trade/distilling/place/warehouse', // roof lights along the ridge
-  '/stuff/place/room/bedroom', // a window with a catch that sticks
-  '/stuff/place/room/living', // a window taking up most of one wall
-  '/stuff/place/room/bathroom', // a small frosted window, high up
+  '/goods/furniture/place/room/bedroom', // a window with a catch that sticks
+  '/goods/furniture/place/room/living', // a window taking up most of one wall
+  '/goods/furniture/place/room/bathroom', // a small frosted window, high up
   // ⭐ Blueprint rooms that extend the three above —
   // the same window, inherited.
   '/world/terminus/hills/hinkley-hills/house/indoors/bedroom', // the generic bedroom's window
@@ -267,7 +267,7 @@ export const INHERENT_GLOWS: readonly string[] = [
  * which is the honest answer the Fire school inherits.
  */
 export const NO_FUEL_OF_ITS_OWN: readonly string[] = [
-  '/stuff/thing/magic/worked-flame', // ⭐ heat without fuel; the spell is the power
+  '/system/arcana/thing/magic/worked-flame', // ⭐ heat without fuel; the spell is the power
   '/world/lounge/thing/oven/kitchen-oven', // heat off the lounge's mana line: `ManaOven` holds no fuel
 ];
 
@@ -521,7 +521,7 @@ function seed(): void {
 
 /**
  * Clause (e)'s source half: no class anywhere IS a street lamp. Walks the
- * kernel tree AND every pack's `src/`, because a pack can ship classes.
+ * kernel tree AND every pack's `source/`, because a pack can ship classes.
  */
 function lampObjectClasses(sources: readonly PackSource[]): string[] {
   const found: string[] = [];

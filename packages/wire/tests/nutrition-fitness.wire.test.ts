@@ -55,7 +55,7 @@ import {
 
 declareFile({
   file: 'nutrition-fitness.wire.test.ts',
-  packs: ['cuisine', 'test-fixtures', 'trade-smithing', 'trade-farming', 'generic-objects'],
+  packs: ['cuisine', 'test-fixtures', 'trade-smithing', 'trade-farming', 'arms', 'nature'],
 });
 
 /** The run lane: the approach, north to the plaza and back. */
@@ -70,7 +70,7 @@ const CLIMB = SHAFT_HEAD;
 const BARBELL = '/trade/smithing/thing/barbell';
 /** The id of the bar this drive was handed. */
 let bar = '';
-const COAT = '/stuff/thing/armor/padded-gambeson';
+const COAT = '/goods/arms/thing/armor/padded-gambeson';
 const ORANGE = '/goods/cuisine/thing/produce/orange';
 /** The seat the dials ask for (`config`). */
 const PM = 'prime-minister';

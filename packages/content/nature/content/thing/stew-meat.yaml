@@ -1,0 +1,7 @@
+# Butcher's cuts — cooking stock (the `meat` category slot).
+class: /platform/thing/Provision
+data:
+  shortDescription: wrapped cut of stew meat
+  keywords: [meat, stew-meat, stew, cut, cuts, wrapped]
+  _materialPath: /nature/idea/material/food/meat/stew-meat
+  mass: 0.4

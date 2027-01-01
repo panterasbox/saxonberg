@@ -21,9 +21,7 @@
 import "../../../../test-bootstrap";
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MagicApi } from '../../../api/magic';
 import { MixinApi } from '../../../api/mixin';
@@ -34,8 +32,8 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
-import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
-import Wand from '../../../../../../content/arcana/src/thing/Wand';
+import Scroll from '../../../../../../content/arcana/source/thing/Scroll';
+import Wand from '../../../../../../content/arcana/source/thing/Wand';
 import Signboard from '../../../platform/thing/Signboard';
 import { SlottedMixin } from '../../slot/Slotted';
 import { SlottableMixin } from '../../slot/Slottable';
@@ -56,7 +54,8 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+import { packFiles } from '../../../../../scripts/pack-roots';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; this
@@ -80,22 +79,17 @@ class Held extends BlessableMixin(
   ChargedMixin(ReservedMixin(SlottableMixin(Good))),
 ) {}
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,
@@ -123,7 +117,7 @@ function makeActor(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/rc-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/rc-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/rc-actor-${n}`);
@@ -140,7 +134,7 @@ function makeRoom(): Locale {
 function makeWand(band: string): Wand {
   const w = makeStuff(() => new Wand());
   stampTemplatePathForTest(w, `/obj/test/rc-wand-${seq++}`);
-  w.setCarriedSpellPath('/stuff/idea/magic/Spell/firebolt');
+  w.setCarriedSpellPath('/system/arcana/idea/Spell/firebolt');
   w.setBlessingBand(band);
   return w;
 }
@@ -149,7 +143,7 @@ function makeScroll(spellId: string): Scroll {
   const s = makeStuff(() => new Scroll());
   stampTemplatePathForTest(s, `/obj/test/rc-scroll-${seq++}`);
   s.setMarkText('a spiral of pressed characters');
-  s.setCarriedSpellPath(`/stuff/idea/magic/Spell/${spellId}`);
+  s.setCarriedSpellPath(`/system/arcana/idea/Spell/${spellId}`);
   return s;
 }
 
@@ -207,14 +201,14 @@ describe('remove-curse — control·arcana over an item', () => {
   });
 
   it('is CONTROL, not DESTROY — dispel occupies the other cell', async () => {
-    const spell = await MagicApi.spellAt('/stuff/idea/magic/Spell/remove-curse');
+    const spell = await MagicApi.spellAt('/system/arcana/idea/Spell/remove-curse');
     expect(spell).not.toBeNull();
     // The grid cell is the design claim in machine-readable form. A
     // curse is the item's own potency displaced, so lifting it changes
     // a parameter of a thing that remains itself.
     expect(spell!.verb).toBe('control');
     expect(spell!.noun).toBe('arcana');
-    const dispel = await MagicApi.spellAt('/stuff/idea/magic/Spell/dispel');
+    const dispel = await MagicApi.spellAt('/system/arcana/idea/Spell/dispel');
     expect(dispel!.verb).toBe('destroy');
     // …and `control` is the dearer verb, which is why the cure costs
     // more than the unbinding it is often mistaken for.

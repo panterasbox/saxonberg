@@ -253,7 +253,7 @@ describe('choices are the person\'s own (D91)', () => {
 
 describe("`privacy`'s listing row, as the requirements' transcript has it", () => {
   it('⭐ the footer reads exactly the set line — its angle brackets survive the markup (D86)', () => {
-    const file = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/privacy/privacy-list.yaml', import.meta.url));
+    const file = fileURLToPath(new URL('../../../../../../content/platform/documents/reasons/privacy/privacy-list.reason.yaml', import.meta.url));
     const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
     const said = Mml.flatten(
       makeStuff(() => new ReasonCatalogue())

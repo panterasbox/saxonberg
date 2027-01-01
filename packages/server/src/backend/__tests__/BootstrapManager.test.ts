@@ -178,9 +178,9 @@ describe('BootstrapManager.run', () => {
   it('expands a templatePathPrefix entry into one clone per descendant', async () => {
     const { calls } = stubClone();
     vi.spyOn(Template, 'findDescendants').mockResolvedValue([
-      { path: '/stuff/idea/species/animalia/chordata' },
-      { path: '/stuff/idea/species/animalia' },
-      { path: '/stuff/idea/species/animalia/chordata/mammalia' },
+      { path: '/nature/idea/species/animalia/chordata' },
+      { path: '/nature/idea/species/animalia' },
+      { path: '/nature/idea/species/animalia/chordata/mammalia' },
     ] as unknown as Template[]);
 
     await BootstrapManager.run([
@@ -190,30 +190,30 @@ describe('BootstrapManager.run', () => {
     // Depth-ascending: shorter paths first so kingdom singletons land
     // before their phyla.
     expect(calls).toEqual([
-      '/stuff/idea/species/animalia',
-      '/stuff/idea/species/animalia/chordata',
-      '/stuff/idea/species/animalia/chordata/mammalia',
+      '/nature/idea/species/animalia',
+      '/nature/idea/species/animalia/chordata',
+      '/nature/idea/species/animalia/chordata/mammalia',
     ]);
   });
 
   it('explicit templatePath wins over a prefix-expansion collision', async () => {
     const { calls } = stubClone();
     vi.spyOn(Template, 'findDescendants').mockResolvedValue([
-      { path: '/stuff/idea/species/animalia' },
-      { path: '/stuff/idea/species/plantae' },
+      { path: '/nature/idea/species/animalia' },
+      { path: '/nature/idea/species/plantae' },
     ] as unknown as Template[]);
 
     // The explicit entry should appear in its declared position, NOT
     // be deduplicated as "duplicate". The prefix expansion skips
-    // `/stuff/idea/species/animalia` because it's already covered explicitly.
+    // `/nature/idea/species/animalia` because it's already covered explicitly.
     await BootstrapManager.run([
-      { templatePath: '/stuff/idea/species/animalia', awaitInit: async () => {} },
+      { templatePath: '/nature/idea/species/animalia', awaitInit: async () => {} },
       { templatePathPrefix: '/obj/species' },
     ]);
 
     expect(calls).toEqual([
-      '/stuff/idea/species/animalia',
-      '/stuff/idea/species/plantae',
+      '/nature/idea/species/animalia',
+      '/nature/idea/species/plantae',
     ]);
   });
 
@@ -222,7 +222,7 @@ describe('BootstrapManager.run', () => {
     await expect(
       BootstrapManager.run([
         {
-          templatePath: '/stuff/idea/species/animalia',
+          templatePath: '/nature/idea/species/animalia',
           templatePathPrefix: '/obj/species',
         },
       ])

@@ -58,8 +58,8 @@ import Booth from './Booth';
 import { Quantity } from '../../lib/quantity';
 
 /** What the bowl holds, by its material (the rows W1 shipped, D37). */
-const URINE_PATH = '/stuff/idea/material/bulk/urine';
-const WASTE_PATH = '/stuff/idea/material/organic/waste';
+const URINE_PATH = '/nature/idea/material/bulk/urine';
+const WASTE_PATH = '/nature/idea/material/organic/waste';
 
 /** Waste's density, kg/L (its row's 1050 kg/m³). */
 const WASTE_KG_PER_L = 1.05;

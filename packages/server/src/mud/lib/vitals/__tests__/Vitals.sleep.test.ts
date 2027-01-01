@@ -70,12 +70,12 @@ function person(opts: { sleeps?: boolean; named?: boolean; depth?: 'light' | 'de
     { key: 'body.arm.left', parent: 'body.torso', tissues: [] },
     { key: 'body.arm.left.hand', parent: 'body.arm.left', serves: ['manipulation'], tissues: [] },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/sleep-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/sleep-${id}`);
   // A kind that does not sleep composes no `Sleep` (species W1): the base.
   const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
   species.setBodyPlan(plan);
   if (opts.depth && MixinApi.hasSleep(species)) species.setSleepDepth(opts.depth);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/sleep-${id}`);
   const c = makeStuff(() => (opts.named ? new NamedCreature() : new Creature()));
   c.setSpecies(species);
   return c;

@@ -81,7 +81,7 @@ describe('`unwield` — anything in a hand, nothing else', () => {
   it('the view admits a held thing that is not a weapon (a Slottable, not a Wieldable)', () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const view = readFileSync(
-      join(here, '../../../../../../../../../content/platform/content/platform/cmd/inventory/wearing/unwield.yaml'),
+      join(here, '../../../../../../../../../content/platform/documents/cmd/inventory/wearing/unwield.command-view.yaml'),
       'utf8',
     );
     expect(view).toMatch(/requires: SlottableMixin/);

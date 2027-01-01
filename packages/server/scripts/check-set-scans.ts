@@ -1146,7 +1146,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** Every production `.ts` of the server and of every pack's `src/`, repo-relative. */
+/** Every production `.ts` of the server and of every pack's `source/`, repo-relative. */
 export function sourceFiles(): Array<{ path: string; text: string }> {
   const roots = [join(SERVER_DIR, "src"), ...packSources().map((p) => p.srcDir).sort()];
   const out: Array<{ path: string; text: string }> = [];

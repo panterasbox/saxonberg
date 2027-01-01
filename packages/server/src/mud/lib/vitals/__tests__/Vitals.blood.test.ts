@@ -50,12 +50,12 @@ function makeSpecies(
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('blood-plan');
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [] }]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/blood-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/blood-${id}`);
   const species = makeStuff(() => new Fauna());
   species.setBodyPlan(plan);
   if (alleles || system)
     species.setBloodGroups({ alleles: alleles ?? { O: 1 }, system });
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/blood-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/blood-${id}`);
   return species;
 }
 
@@ -215,7 +215,7 @@ describe('VitalsMixin — receive', () => {
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const r = c.receiveBlood({
       liters: BLOOD_DEFAULTS.UNIT_LITERS,
-      blood: { speciesPath: '/stuff/idea/species/test/wolf', type: 'O' },
+      blood: { speciesPath: '/nature/idea/species/test/wolf', type: 'O' },
     });
     expect(r.reaction).toBe(2);
     const rec = c

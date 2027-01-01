@@ -1,0 +1,17 @@
+# Coffee beans through a quern. ⭐ Roasted ones: a green bean is as hard as a pebble, and
+# what it grinds to is green coffee still, which nobody ever brewed twice.
+name: Ground coffee
+keywords: ["ground-coffee", "ground coffee"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: "recipe:roasted-coffee"
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /goods/tableware/thing/bowl
+outputMaterial: /goods/cuisine/idea/material/coffee-bean
+massYield: 1
+outputAppearance: a dark coarse meal

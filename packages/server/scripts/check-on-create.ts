@@ -45,7 +45,7 @@ import { MUD, packSources, packSrcFiles } from "./pack-roots";
 
 /**
  * ⭐ **The implementation ceiling.** Every `onCreate` method declaration in
- * the kernel and every pack `src/`, excluding `Stuff`'s own terminal (a
+ * the kernel and every pack `source/`, excluding `Stuff`'s own terminal (a
  * destruct census would exclude `onDestruct`'s the same way). It may fall,
  * never rise — a class that wants birth-time work has to make room, or
  * (much more likely) the work belongs on one of the two declarative seams

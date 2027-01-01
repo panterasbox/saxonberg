@@ -46,8 +46,8 @@ import type { AfflictionRecord } from "../../../platform/idea/Condition";
 const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const NEUTRAL_AIR_K = 302;
-const URINE = "/stuff/idea/material/bulk/urine";
-const WASTE = "/stuff/idea/material/organic/waste";
+const URINE = "/nature/idea/material/bulk/urine";
+const WASTE = "/nature/idea/material/organic/waste";
 
 const DIRT = [
   { key: "urine", adjective: "urine-stained", form: "film", answersTo: ["surfactant"], waterLifts: 0.8 },
@@ -74,7 +74,7 @@ function advance(c: Creature, gameSec: number, chunkSec = 600): void {
 
 function kind(): Species {
   const s = makeStuff(() => new Animal());
-  stampTemplatePathForTest(s, `/stuff/idea/species/test/relieve-${(seq += 1)}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/test/relieve-${(seq += 1)}`);
   return s;
 }
 
@@ -315,7 +315,7 @@ describe("relieve (sanitation W2)", () => {
       const place = toilet.getContainer() as Stuff;
       const holder = makeStuff(() => new Vessel());
       ContainmentApi.move(holder as never, place as never);
-      const paperMaterial = makeStuffAtPath(() => new Residue(), `/stuff/idea/material/organic/test-paper-${(seq += 1)}`);
+      const paperMaterial = makeStuffAtPath(() => new Residue(), `/nature/idea/material/organic/test-paper-${(seq += 1)}`);
       paperMaterial.setTags(["toilet-paper"]);
       const roll = makeStuff(() => new Sheet());
       roll.setMaterial(paperMaterial);
@@ -386,11 +386,11 @@ describe("relieve (sanitation W2)", () => {
       pot.setBulkAmount("interior", Quantity.of(2.5, "L"));
       c.setBladderL(0.3);
       expect((await refusal(c, pot)).reason).toBe("relief-vessel-full");
-      const beer = StuffApi.findByTemplatePath("/stuff/idea/material/test/beer") ?? makeStuffAtPath(() => {
+      const beer = StuffApi.findByTemplatePath("/nature/idea/material/test/beer") ?? makeStuffAtPath(() => {
         const m = new Food();
         m.setName("beer");
         return m;
-      }, "/stuff/idea/material/test/beer");
+      }, "/nature/idea/material/test/beer");
       const bucket = vessel(10, "bucket");
       bucket.setBulkMaterial("interior", beer as never);
       bucket.setBulkAmount("interior", Quantity.of(1, "L"));

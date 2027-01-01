@@ -10,9 +10,9 @@ import { Placements } from '../Placement';
 import { installShapes, material, thing, place, Item, Surface } from './size-fixture';
 import { installV1QuantityMarshallers, installV1QuantityTagTables } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const STEEL = '/stuff/idea/material/_hang/steel';
-const LEATHER = '/stuff/idea/material/_hang/leather';
-const PINE = '/stuff/idea/material/_hang/pine';
+const STEEL = '/nature/idea/material/_hang/steel';
+const LEATHER = '/nature/idea/material/_hang/leather';
+const PINE = '/nature/idea/material/_hang/pine';
 
 describe('Placing — the hanging rule', () => {
   beforeEach(() => {

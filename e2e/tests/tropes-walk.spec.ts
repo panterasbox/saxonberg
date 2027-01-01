@@ -28,7 +28,7 @@ const GARDEN = '/world/terminus/city/infirmary/garden';
 // pre-existing roster defect the tropes drive found; see its content file).
 const TOOTIE_ON_SHIFT = '/world/terminus/city/wharfside/bank';
 const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
-const LANE_CAT = '/stuff/agent/cat';
+const LANE_CAT = '/nature/agent/cat';
 const BROKEN = /Something went wrong|is not resident|undefined|\[object Object\]/;
 
 async function transcript(page: Page): Promise<string> {

@@ -44,7 +44,7 @@ describe('a disabled emote against its pack', () => {
       root: '/expression',
       manifest: { maintainers: '/expression/groups/soul', requires: { groups: [{ path: '/expression/groups/soul', purpose: 'p' }], title: [{ extent: '/expression', holder: { group: '/expression/groups/soul' } }] } },
     });
-    writeDocumentFile(root, 'emotes', 'wave', WAVE);
+    writeDocumentFile(root, 'emote', 'emotes/wave', WAVE);
     const [r1] = await PackApi.install([root]);
     expect(r1!.failure).toBeNull();
     // The soul committee disables it: a DB edit of the row.
@@ -55,7 +55,7 @@ describe('a disabled emote against its pack', () => {
     expect(r2!.conflicts).toEqual([]);
     expect((rowsOfKind('emote')[0]!.data as { disabled?: boolean }).disabled).toBe(true);
     // The pack changes the emote: both sides changed → conflict, the row untouched.
-    writeDocumentFile(root, 'emotes', 'wave', { ...WAVE, tags: ['greeting', 'friendly'] });
+    writeDocumentFile(root, 'emote', 'emotes/wave', { ...WAVE, tags: ['greeting', 'friendly'] });
     const [r3] = await PackApi.install([root]);
     expect(r3!.conflicts).toEqual(['/emotes/wave']);
     const after = rowsOfKind('emote')[0]!.data as { disabled?: boolean; tags: string[] };
@@ -68,7 +68,7 @@ describe('a disabled emote against its pack', () => {
       root: '/expression/extra',
       manifest: { requires: { title: [{ extent: '/expression/extra' }] } },
     });
-    writeDocumentFile(root, 'emotes', 'bow', { verb: 'bow', grammar: { slots: {}, template: '{{ actor }} bows.' } });
+    writeDocumentFile(root, 'emote', 'emotes/bow', { verb: 'bow', grammar: { slots: {}, template: '{{ actor }} bows.' } });
     const actor = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/dev');
     actor.setPlayerId('dev');
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);

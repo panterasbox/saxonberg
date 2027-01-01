@@ -62,8 +62,8 @@ function conferredTurner(): ConferredTurner {
     const s = new Species();
     s.setInnateMixins(['GatedTurnTestMixin']);
     return s;
-  }, '/stuff/idea/species/_test/gated-turner');
-  t._speciesPath = '/stuff/idea/species/_test/gated-turner';
+  }, '/nature/idea/species/_test/gated-turner');
+  t._speciesPath = '/nature/idea/species/_test/gated-turner';
   return t;
 }
 

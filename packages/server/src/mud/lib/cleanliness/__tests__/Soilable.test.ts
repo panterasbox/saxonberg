@@ -71,11 +71,11 @@ function body(): Creature {
     { key: 'body.arm.left.hand', parent: 'body.torso', serves: ['manipulation'], tissues: [] },
     { key: 'body.arm.right.hand', parent: 'body.torso', serves: ['manipulation'], tissues: [] },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/soil-${n}`;
+  const planPath = `/nature/idea/species/BodyPlan/soil-${n}`;
   stampTemplatePathForTest(plan, planPath);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/soil-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/soil-${n}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   (c as unknown as { _planPath: string })._planPath = planPath;
@@ -258,11 +258,11 @@ describe('the documents read themselves (D2, AC 23; no catalogue — B50)', () =
   });
 
   it('⭐ a cleanser is what its MATERIAL names — no search by tag', async () => {
-    const soap = makeStuffAtPath(() => new Material(), '/stuff/idea/material/_test/soap');
+    const soap = makeStuffAtPath(() => new Material(), '/nature/idea/material/_test/soap');
     await soap.setCleanser('/platform/cleansers/soap');
     expect(soap.getCleanser()?.action).toBe('surfactant');
     expect(soap.getCleanser()?.key).toBe('soap');
-    const sand = makeStuffAtPath(() => new Material(), '/stuff/idea/material/_test/sand');
+    const sand = makeStuffAtPath(() => new Material(), '/nature/idea/material/_test/sand');
     expect(sand.getCleanser()).toBeNull();
   });
 });

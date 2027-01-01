@@ -17,8 +17,12 @@ export const DIRTY_REASON =
 declareFile({
   file: 'cast-in-winter.dirty.wire.test.ts',
   packs: [
-    'platform', 'test-fixtures', 'generic-objects', 'trade-fuel', 'trade-ranching',
-    ],
+    'platform',
+    'test-fixtures',
+    'nature',
+    'trade-fuel',
+    'trade-ranching',
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -216,7 +220,7 @@ suite('9 — a post that cannot keep you', () => {
 suite('10 — sleeves count', () => {
   it('⭐ a jumper covers the arms', async () => {
     const covers = await ev<string[]>(
-      `StuffApi.findByTemplatePath('/stuff/idea/species/BodyPlan/biped')?.getSlots().find(s => s.name === 'arms')?.covers ?? []`,
+      `StuffApi.findByTemplatePath('/nature/idea/species/BodyPlan/biped')?.getSlots().find(s => s.name === 'arms')?.covers ?? []`,
     );
     expect(covers).toEqual(['body.arm.left', 'body.arm.right']);
   });

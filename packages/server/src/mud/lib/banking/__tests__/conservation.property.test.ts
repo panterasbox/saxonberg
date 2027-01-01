@@ -62,7 +62,7 @@ import {
   DOOR_CALLERS,
 } from "./banking-test-harness";
 
-const COIN_ROW = "/stuff/thing/Coin";
+const COIN_ROW = "/platform/thing/issued/Coin";
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
 const EMPLOYMENT = "/platform/idea/api/EmploymentLogic#EmploymentLogic";

@@ -625,7 +625,7 @@ async function dieImpl(
     // ⚠ **Re-check after every await.** A body can be destructed while
     // it sits in the dying window by something that is not this
     // transition — the fox eats the hen it has just mauled
-    // (`trade-ranching/src/behavior/raids.ts`) — and the window's expiry
+    // (`trade-ranching/source/behavior/raids.ts`) — and the window's expiry
     // then runs `die` on a corpse-shaped hole. A destroyed Stuff is
     // INERT rather than throwing (`api/security.ts`), so without these
     // the mint would clone a body out of `undefined` reads and lay it in
@@ -836,7 +836,7 @@ async function divideBody(
  * ⭐ **A corpse's own identity — issue #40's blocker.**
  *
  * Every corpse used to share ONE identity (the template path
- * `/stuff/thing/Corpse`), because nothing stamped one. Per-instance facts
+ * `/platform/thing/issued/Corpse`), because nothing stamped one. Per-instance facts
  * survived as hydrated *fields*, which is why nothing looked broken — but
  * every identity-keyed ledger saw one object. Two bodies in a room were
  * one body to the chronicle, to belief, to chattel, to anything that

@@ -16,6 +16,7 @@
 import type {
   CardPayload,
   CmsBackend,
+  CmsDocumentKind,
   CmsNodeKind,
   CmsNodeRef,
   CmsSearchResult,
@@ -24,11 +25,26 @@ import type {
 import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { cmsClient, CmsClientError } from "../components/cms/cmsClient";
 
-/** The folder whose new documents are texts. */
-const TEXTS = "texts";
-
 /** The one line a new text starts with, for its author to write over. */
 const FIRST_LINE = "Write the first line here.";
+
+/** How a new document of each kind starts; a kind not named here starts as an empty record. */
+const FIRST_BODY: Readonly<Record<string, (name: string) => { draft: string; language: string }>> = {
+  msh: () => ({ draft: "", language: "plaintext" }),
+  text: (name) => ({ draft: JSON.stringify({ title: name, lines: [FIRST_LINE] }, null, 2), language: "json" }),
+};
+
+/** A name as the last part of a path: *Hester’s Café* → `hesters-cafe`. Empty when nothing of it will do. */
+export function cmsLeafOf(name: string): string {
+  return name
+    .trim()
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 /** The currently-open leaf — the editor's subject. */
 export interface CmsOpenLeaf {
@@ -48,6 +64,10 @@ export interface CmsOpenLeaf {
   writable: boolean;
   /** The command that opens it as its own card (cms D4b), when one does. */
   card?: string;
+  /** A document's kind: picked when it is new, and never changed after. */
+  documentKind?: CmsDocumentKind;
+  /** Who holds title to a document's path, as the reader is told. */
+  owner?: string;
   templateMeta?: {
     class: string;
     extends?: string;
@@ -84,6 +104,8 @@ export interface CmsSlice {
     query: string;
     /** The answer to the last search sent, or null when none is shown. */
     results: CmsSearchResult | null;
+    /** The kinds of document a person may make, or null until they are asked for. */
+    kinds: CmsDocumentKind[] | null;
   };
 
   /** Fetch the CSRF token (idempotent; call on entering the surface). */
@@ -96,11 +118,14 @@ export interface CmsSlice {
   cmsEditDraft: (text: string) => void;
   /** Persist the draft via REST write; surfaces go-live note or error. */
   cmsSave: () => Promise<void>;
+  /** Learn the kinds of document a person may make (the new-document form's picker). */
+  cmsLoadKinds: () => Promise<void>;
   /**
-   * Open the head of a new text called `title`, filed from `folder`: a draft,
-   * which nobody has until it is saved. False when the name will not do.
+   * Open a new document called `name`, of `kind`, in `folder` — that folder and
+   * no other: a draft, which nobody has until it is saved. False when there is
+   * something there already, or the folder would not answer.
    */
-  cmsNewText: (folder: string, title: string) => Promise<boolean>;
+  cmsNewDocument: (folder: string, name: string, kind: CmsDocumentKind) => Promise<boolean>;
   /** Clear the inline error banner. */
   cmsCloseError: () => void;
   /** Expand every folder on the way to a node and select it. False when one would not list. */
@@ -149,6 +174,7 @@ export const createCmsSlice = (
     selected: null,
     query: "",
     results: null,
+    kinds: null,
   },
 
   cmsInit: async () => {
@@ -208,6 +234,8 @@ export const createCmsSlice = (
             version: result.version,
             writable: result.writable,
             ...(result.card !== undefined ? { card: result.card } : {}),
+            ...(result.documentKind !== undefined ? { documentKind: result.documentKind } : {}),
+            ...(result.owner !== undefined ? { owner: result.owner } : {}),
             ...(result.templateMeta
               ? { templateMeta: result.templateMeta }
               : {}),
@@ -250,6 +278,8 @@ export const createCmsSlice = (
         draft,
         open.version,
         csrf,
+        // ⭐ Only a new document says what it is; a stored one keeps its kind.
+        open.version === CMS_ABSENT_VERSION ? open.documentKind?.name : undefined,
       );
       // ⭐ A content row says `saved`, or `saved · reloaded` when live
       // things took it — `reloaded` alone decides (cms requirements).
@@ -292,34 +322,45 @@ export const createCmsSlice = (
     }
   },
 
-  cmsNewText: async (folder, title) => {
-    const leaf = title
-      .trim()
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/['’]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    if (leaf === "") return false;
-    // ⭐ What makes a document a text is the folder it is in (`…/texts/`).
-    const shelf = folder.split("/").includes(TEXTS) ? folder : `${folder === "/" ? "" : folder}/${TEXTS}`;
-    const path = `${shelf}/${leaf}`;
+  cmsLoadKinds: async () => {
+    if (get().cms.kinds !== null) return;
+    try {
+      const kinds = await cmsClient.documentKinds();
+      set((s) => ({ cms: { ...s.cms, kinds } }));
+    } catch (e) {
+      set((s) => ({ cms: { ...s.cms, error: errMessage(e) } }));
+    }
+  },
+
+  cmsNewDocument: async (folder, name, kind) => {
+    const path = `${folder.trim().replace(/\/+$/, "")}/${cmsLeafOf(name)}`;
+    let owner: string | undefined;
     try {
       const there = await cmsClient.stat("document", path);
       if (there.exists) {
         set((s) => ({ cms: { ...s.cms, error: `There is already something at ${path}.` } }));
         return false;
       }
+      owner = there.owner;
     } catch (e) {
       set((s) => ({ cms: { ...s.cms, error: errMessage(e) } }));
       return false;
     }
-    const draft = JSON.stringify({ title: title.trim(), lines: [FIRST_LINE] }, null, 2);
+    const { draft, language } = FIRST_BODY[kind.name]?.(name.trim()) ?? { draft: "{}", language: "json" };
     set((s) => ({
       cms: {
         ...s.cms,
-        open: { backend: "document", path, kind: "leaf", language: "json", body: "", version: CMS_ABSENT_VERSION, writable: true },
+        open: {
+          backend: "document",
+          path,
+          kind: "leaf",
+          language,
+          body: "",
+          version: CMS_ABSENT_VERSION,
+          writable: true,
+          documentKind: kind,
+          ...(owner !== undefined ? { owner } : {}),
+        },
         selected: null,
         draft,
         dirty: true,

@@ -1,5 +1,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import Biome from '../../lib/biome/Biome';
 import { BiomeApi } from '../biome';
 import { Quantity } from '../../lib/quantity';
@@ -18,7 +20,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 describe('BiomeApi.getRootBiome', () => {
@@ -32,7 +34,19 @@ describe('BiomeApi.getRootBiome', () => {
     BiomeApi.invalidateRootBiomeCache();
   });
 
-  it('resolves the universe biome at /stuff/idea/biome', () => {
+  it('⭐ names the file that holds it when it is not loaded, and the file is there', () => {
+    const file = /packages\/content\/\S+\.yaml/;
+    expect(() => BiomeApi.getRootBiome()).toThrow(file);
+    let said = '';
+    try {
+      BiomeApi.getRootBiome();
+    } catch (err) {
+      said = file.exec((err as Error).message)![0];
+    }
+    expect(existsSync(fileURLToPath(new URL(`../../../../../../${said}`, import.meta.url))), said).toBe(true);
+  });
+
+  it('resolves the universe biome at /nature/idea/biome', () => {
     const root = installRootBiome();
     expect(BiomeApi.getRootBiome()).toBe(root);
   });
@@ -67,8 +81,8 @@ describe('BiomeApi.getRootBiome', () => {
     expect(() => BiomeApi.getRootBiome()).toThrow(/not loaded/);
   });
 
-  it('findByPath of /stuff/idea/biome surfaces the same singleton', () => {
+  it('findByPath of /nature/idea/biome surfaces the same singleton', () => {
     const root = installRootBiome();
-    expect(BiomeApi.findByPath('/stuff/idea/biome/universe')).toBe(root);
+    expect(BiomeApi.findByPath('/nature/idea/biome/universe')).toBe(root);
   });
 });

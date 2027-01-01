@@ -82,6 +82,6 @@ describe('EmploymentApi.frontGigs — Play\'s gigs (front-page D81)', () => {
   it('B6: words, a house\'s name and the pay phrase only — no path, holder or id', async () => {
     house(BAR, "Dave's Bar", [seat()]);
     const text = JSON.stringify(await EmploymentApi.frontGigs(3));
-    expect(text).not.toMatch(/\/stuff\/|Avatar|bartender"/);
+    expect(text).not.toMatch(/\/(?:stuff|goods|nature|platform)\/|Avatar|bartender"/);
   });
 });

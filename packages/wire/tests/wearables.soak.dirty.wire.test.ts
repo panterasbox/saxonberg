@@ -85,14 +85,14 @@ const SHED = `${TESTBED}/place/shoeing-shed`;
 const COBBLER = `${TESTBED}/cobbler/place/shop`;
 const MARE = `${TESTBED}/agent/draft-animal/mare`;
 const SHOEMAKER = `${TESTBED}/cobbler/agent/cobbler`;
-const BOOTS = '/stuff/thing/armor/leather-boots';
+const BOOTS = '/goods/arms/thing/armor/leather-boots';
 const SOLE = '/trade/tanning/thing/sole';
-const SHOES = '/stuff/thing/clothes/canvas-shoes';
+const SHOES = '/goods/clothing/thing/canvas-shoes';
 const WRISTWATCH = `${TESTBED}/thing/timepiece/wristwatch`;
 const POCKET_WATCH = `${TESTBED}/thing/timepiece/pocket-watch`;
 const HALTER = '/trade/tanning/thing/garment/halter';
 const ROPE = '/trade/cordage/thing/rope';
-const HIPPANTHROPUS = '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus';
+const HIPPANTHROPUS = '/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus';
 
 /** A month and a season, game days. */
 const MONTH = 30;

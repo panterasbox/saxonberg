@@ -41,13 +41,13 @@ import { installV1QuantityTagTables } from '../../persistence/__tests__/quantity
 import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
 import { effectiveRow, inheritanceIndex } from '../../../../../scripts/pack-roots';
 
-const HOMO = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
+const HOMO = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
 const ROWS = {
   human: `${HOMO}/sapiens`,
   elf: `${HOMO}/longaevus`,
   troll: `${HOMO}/trollius`,
-  construct: '/stuff/idea/species/constructa/constructa/sapiens',
-  shade: '/stuff/idea/species/shade',
+  construct: '/nature/idea/species/constructa/constructa/sapiens',
+  shade: '/nature/idea/species/shade',
 } as const;
 type Kind = keyof typeof ROWS;
 

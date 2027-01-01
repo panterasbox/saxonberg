@@ -95,14 +95,18 @@ export class Rest {
     });
   }
 
-  /** Save `content` at `path` if `version` is still what is stored; it goes live. */
-  async write(tree: Tree, path: string, content: string, version: string): Promise<CmsWriteResult> {
+  /**
+   * Save `content` at `path` if `version` is still what is stored; it goes
+   * live. `kind` is what a new document is; the game refuses one without it.
+   */
+  async write(tree: Tree, path: string, content: string, version: string, kind?: string): Promise<CmsWriteResult> {
     const body: CmsWriteRequest = {
       backend: Rest.BACKEND[tree],
       path,
       body: content,
       version,
       ...(tree === 'content' ? { form: 'yaml' as const } : {}),
+      ...(kind !== undefined ? { kind } : {}),
     };
     return this.send<CmsWriteResult>('write', '/api/cms/write', {
       method: 'POST',

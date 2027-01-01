@@ -1,6 +1,6 @@
 /**
  * DescriptorBankCatalogue — the singleton that serves the `descriptor-bank`
- * documents (any pack's `content/descriptor-banks/`), reached as
+ * documents (any pack's `*.descriptor-bank.yaml`), reached as
  * `MagicApi.descriptorBanks()`. What a bank IS: `lib/identification/DescriptorBank.ts`.
  *
  * ⭐ The `NameBankCatalogue` shape: a bank is named by its path, read the

@@ -325,14 +325,14 @@ Everything else is a row, a tag or a deletion.
 | piece | where | why |
 |---|---|---|
 | the window predicate on `TapSpec` | **kernel** | `Species.production[]` is already kernel; the engine already holds a tap as a species fact |
-| the tap substrate (`ProducingMixin`) | **kernel**, promoted out of `trade-ranching` | ⚠ **The promotion trigger already fired.** `trade-apiculture` imports it from `@saxonberg/content-trade-ranching/src/lib/Producing`, and tapping is the third consumer in the third pack. ⚠ **Corrected at plan time:** the package dependency does **not** come out — `Colony.ts` and `Hive.ts` also import `HandledMixin`/`HandleReport` and `RobController` imports `TapController`, so apiculture legitimately depends on ranching for `Handled`. What leaves is the `Producing` import. CLAUDE.md: *substrate goes to the kernel when its composers have no common pack ancestor* |
+| the tap substrate (`ProducingMixin`) | **kernel**, promoted out of `trade-ranching` | ⚠ **The promotion trigger already fired.** `trade-apiculture` imports it from `@saxonberg/content-trade-ranching/source/lib/Producing`, and tapping is the third consumer in the third pack. ⚠ **Corrected at plan time:** the package dependency does **not** come out — `Colony.ts` and `Hive.ts` also import `HandledMixin`/`HandleReport` and `RobController` imports `TapController`, so apiculture legitimately depends on ranching for `Handled`. What leaves is the `Producing` import. CLAUDE.md: *substrate goes to the kernel when its composers have no common pack ancestor* |
 | the take-as-an-act substrate | **kernel** | shared by three packs' verbs |
 | the standing-instruction relief | **kernel** | it is the general shape of `#27`'s third relief, not a trade's |
 | the clock-advance seam | **kernel** | operator/code-trust surface, not content |
 | `milk` · `shear` · `gather` | **`trade-ranching`**, unchanged ownership | its verbs stay its verbs; the act beneath them moves |
 | `rob` and the hive | **`trade-apiculture`**, untouched | ⚠ it is the exemplar; the contract must not fork |
 | `tap`, the sugarbush, the sugarhouse | **`trade-forestry`** | no new pack. Extraction proved a trade can ship with no verbs at all; forestry already owns the wood |
-| the sap tree species rows | **the commons**, `/stuff/idea/species/…` | sap is a fact about trees, not about a trade — the same reasoning that put milk in the commons (*"a cow gives it whether or not anybody is ranching"*). Forestry's eight already live there |
+| the sap tree species rows | **the commons**, `/nature/idea/species/…` | sap is a fact about trees, not about a trade — the same reasoning that put milk in the commons (*"a cow gives it whether or not anybody is ranching"*). Forestry's eight already live there |
 | sap as a material | **the commons** | same |
 | syrup as a material, the pan and the evaporator rows | **`trade-forestry`** | syrup is a thing you *make*; the saltern's precedent is that the vessels are rows |
 | the sweetener vocabulary | **the commons** | it spans three trades and belongs to none. ⭐ Taking it from `rgo-unification-slate` §3, which claims it today and loses the item |

@@ -55,7 +55,7 @@ class PlainVessel extends BulkableMixin(Good) {
   static _mixinName = 'GradeCarryPlainVessel';
 }
 
-const WINE = '/stuff/idea/material/_test/grade-carry-wine';
+const WINE = '/nature/idea/material/_test/grade-carry-wine';
 const MAKER = '/platform/agent/Avatar/grade-carry-vintner';
 const OTHER = '/platform/agent/Avatar/grade-carry-other';
 const COOPER = '/platform/agent/Avatar/grade-carry-cooper';

@@ -1,0 +1,19 @@
+# A pair of linen trousers — what `sew` makes.
+#
+# ⚠ It authors NO `clo`. Insulation derives from the material's
+# conductivity, the form's loft and the mass over the area covered — an
+# authored number would silently override the whole thermal model.
+extends: /platform/thing/clothes/kind/legwear
+data:
+  shortDescription: pair of linen trousers
+  keywords: [trousers, "linen trousers", breeches, linen, pair]
+  longDescription: |
+    Straight-legged and plainly finished, with the seams flat-felled so they will outlast whoever bought them.
+  _materialPath: /nature/idea/material/textile/linen
+  constructionForm: /platform/fabrics/woven
+  mass: 0.5
+  # ⭐ Two side pockets (size and carrying D26): a key, a coin or a matchbox
+  # goes in; a mug's 9 cm does not pass a 3.5 cm mouth.
+  placements:
+    - { member: /platform/placements/in, name: left pocket, mouth: { width: 0.12, height: 0.035 }, volumeM3: 0.0006 }
+    - { member: /platform/placements/in, name: right pocket, mouth: { width: 0.12, height: 0.035 }, volumeM3: 0.0006 }

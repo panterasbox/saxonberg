@@ -1,0 +1,23 @@
+# Fresh lime juice — house-made (the `press-lime` recipe's authored output
+# material). Tag `lime-juice` is what a sour slot matches.
+extends: /trade/hospitality/idea/material/kind/fresh-juice
+data:
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 300 }]
+  name: lime juice
+  keywords: [lime, lime-juice, juice]
+  appearance: cloudy, sharp lime juice
+  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
+  # DISH tastes like — `taste` derives that from what went in, projected
+  # through the taster's own palate. See docs/subsystems/crafting.md.
+  tastes: [{ type: sour, amount: 55 }]
+  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
+  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
+  # steeply this food answers to warmth; `waterActivity` is how much of its
+  # water a microbe can actually use. Under the 0.60 floor nothing grows.
+  # ⭐ All water and no skin, so only its acid keeps it (`ph` below): the
+  # molds get to it in about a month.
+  nutrientAmounts: { water: 908000, sugar: 17000, vitamin-c: 300 }
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 2.1
+  tags: [liquid, beverage, drinkable, juice, citrus, fresh, lime-juice]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, tissueType: fruit }

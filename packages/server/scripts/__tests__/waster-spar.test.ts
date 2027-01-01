@@ -57,16 +57,16 @@ function mat(hardness: number, toughness: number, name: string): Material {
   m.setHardness(Quantity.of(hardness, "MPa"));
   m.setToughness(Quantity.of(toughness, "MJ/m³"));
   m.setName(name);
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/spar-m-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/spar-m-${seq++}`);
   return m;
 }
 const steel = () => mat(600, 200, "steel");
-/** Oak, per the base-library discipline — soft next to any metal. */
+/** Oak, per the nature discipline — soft next to any metal. */
 const oak = () => mat(40, 30, "oak");
 /** Quilted linen — the gambeson's stuff; blunt rides the structural floor. */
 const linen = () => mat(20, 40, "quilted linen");
 
-/** The oak waster: the seeded `/stuff/thing/arms/oak-waster` shape, verbatim. */
+/** The oak waster: the seeded `/goods/arms/thing/oak-waster` shape, verbatim. */
 interface SparLoadout {
   form: string;
   material: () => Material;
@@ -109,26 +109,26 @@ function makeFighter(
       key: "body.torso",
       parent: null,
       tissues: [
-        { tissuePath: "/stuff/idea/material/tissue/bone", share: 8 },
-        { tissuePath: "/stuff/idea/material/tissue/flesh", share: 20 },
+        { tissuePath: "/nature/idea/material/tissue/bone", share: 8 },
+        { tissuePath: "/nature/idea/material/tissue/flesh", share: 20 },
       ],
     },
     {
       key: "body.head",
       parent: "body.torso",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 4 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 4 }],
     },
     {
       key: "body.arm.right",
       parent: "body.torso",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 3 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 3 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/spar-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/spar-${id}`);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/spar-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/spar-${id}`);
 
   const f = makeStuff(() => new SparFighter());
   stampTemplatePathForTest(f, `/test/spar-fighter-${id}`);

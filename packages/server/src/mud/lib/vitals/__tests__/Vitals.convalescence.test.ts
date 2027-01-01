@@ -39,7 +39,7 @@ let bedSeq = 0;
 function makeSurface(restQuality: number, convalescence?: number): Furniture {
   const surface = makeStuffAtPath(
     () => new Furniture(),
-    `/stuff/thing/fixture/rest-${bedSeq++}`,
+    `/goods/furniture/thing/fixture/rest-${bedSeq++}`,
   );
   surface.setStaticSlots([
     {

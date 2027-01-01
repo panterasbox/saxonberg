@@ -146,8 +146,8 @@ const GENERIC_COOKED_PORTION_L = 0.3;
  * METAL lump also carries a temper, because heat treatment is a fact
  * about steel (storage-and-ice D17).
  */
-const WORKED_LUMP_TEMPLATE = '/stuff/thing/casting/Casting';
-const METAL_LUMP_TEMPLATE = '/stuff/thing/casting/metal-casting';
+const WORKED_LUMP_TEMPLATE = '/platform/thing/casting/Casting';
+const METAL_LUMP_TEMPLATE = '/platform/thing/casting/metal-casting';
 
 /** The lump a re-meltable piece of `material` comes back as. */
 function lumpTemplateFor(material: Material | null | undefined): string {
@@ -170,7 +170,7 @@ function carryChemistry(to: Stuff, from: Stuff): void {
 }
 
 /** The template salvage's non-metal yields clone (the fungible stack). */
-const SCRAP_TEMPLATE = '/stuff/thing/Scrap';
+const SCRAP_TEMPLATE = '/platform/thing/issued/Scrap';
 
 /** Below this recovered mass (kg) a salvage constituent is dust (lost). */
 const SALVAGE_DUST_FLOOR_KG = 0.01;

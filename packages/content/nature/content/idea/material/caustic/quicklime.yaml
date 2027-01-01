@@ -1,0 +1,42 @@
+# ⭐⭐ Quicklime — the first caustic, and the corrosion channel's first
+# real agent.
+#
+# Calcium oxide: what a limekiln makes, what mortar is slaked from, and
+# what will take the skin off your hands if you work it dry. It is a
+# thoroughly ordinary industrial material, which is the point — the
+# corrosion channel needed a first agent that a medieval world would
+# actually have lying about, not an alchemist's vial.
+#
+# ⭐ **`corrosiveTo` is the whole of its chemistry**, and it reads the
+# closed tag vocabulary every material already carries. Lime attacks
+# ORGANIC things — skin, leather, cloth, rope — and does nothing at all
+# to metal or stone. That single list is why a hide jerkin is no armor
+# against it and a steel breastplate sheds it entirely, which is the
+# exact inversion of every other channel in the game and the reason
+# corrosion exists as its own fold.
+class: /platform/idea/material/Alkali
+data:
+  smells: [{ aroma: /nature/aromas/works/lye/lime, strength: 30 }]
+  name: quicklime
+  # What a burnt lump reads as (ceramics M1 — a rung restamps the prose).
+  appearance: chalk-white quicklime, startlingly light
+  # (A material has no `description` field — the substance reads by its
+  # `appearance`; this prose was never applied, and is kept as a note.)
+  # A white, thirsty powder that cakes where it touches damp. It takes the
+  # water out of whatever it lands on, and skin is mostly water.
+  # ⭐⭐ `liming` added by the extraction build, and it REVERSES a line in the
+  # requirements. They forbade the tag to stop the kiln becoming a worse marl.
+  # In the world quicklime IS agricultural lime — more aggressive than marl,
+  # faster, and it costs fuel — and `soil.md` already shipped the seam for it
+  # (`lime` reads this tag *"so a kiln's output works the day somebody ships
+  # one"*). So the pair becomes a CHOICE rather than a rule: marl is slow and
+  # needs no fire, quicklime is fast and burnt, and marl survives as the
+  # fuel-free path.
+  # ⭐ `stabilizer` (potash D13): what lime IS in a glass batch — it makes
+  # the glass stand water. Lye is alkali and caustic too, and is not one.
+  tags: [mineral, caustic, alkali, liming, stabilizer]
+  # (rubber build) `organic` → `once-living`: lime does not eat rubber.
+  corrosiveTo: [tissue, leather, textile, once-living]
+  density: 3340
+  thermalConductivity: 0.5
+  specificHeat: 750

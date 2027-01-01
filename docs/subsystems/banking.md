@@ -74,7 +74,7 @@ interface CurrencyRecord {
   governorOffice: string; // whose holder may mint it
   minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
   denominations: readonly { valueMinor: number; massKg: number; label?: string }[];
-  coinRow: string;        // '/stuff/thing/Coin' — the ONE row coin clones from
+  coinRow: string;        // '/platform/thing/issued/Coin' — the ONE row coin clones from
 }
 ```
 
@@ -311,7 +311,7 @@ to `BankBalanceController`) over `BankControllerBase`, which extends
 scan; the crafting "agent performs, venue owns state" resolution) and refuses
 `no-bank-here` before any subcommand runs.
 The branch is authored as **city content**:
-`world-seed/content/world/terminus/eternal/university-avenue/{bank,bank-counter,npc/teller}.yaml`,
+`/world/terminus/city/counting-houses/{banking-hall,bank-counter,agent/teller}`,
 one cell north of the arrival plaza (reachable from the born-with University
 Avenue fast-travel node), affiliated to **Goodkin** (the retail bank).
 
@@ -626,7 +626,7 @@ All keep `reconcile` balanced. See § Only the reserve makes coin.
   currency, so enumerating live coin by that row is complete by
   construction). All three are `birthOnly`, so a go-live on the Coin row
   never revalues a live stack.
-- **The row.** The canonical row (`/stuff/thing/Coin`) states no
+- **The row.** The canonical row (`/platform/thing/issued/Coin`) states no
   `quantity` or `mass`; `lint:instanceable` lets exactly one row name a
   class composing `Cash` and refuses `quantity`/`currency` on it. "Coin in
   this chest" is a float the reserve issues, never an authored stack.
@@ -855,7 +855,7 @@ The plan flagged 6 open implementation choices; settled as reached:
    (no more banking `open` shadowing the boundary `open`). A pure view-layer
    regroup — the Api/Logic substrate is untouched. (Phase 2 surface,
    restructured post-MR review.)
-6. **Branch/teller homing** — city content under `world-seed/content/world/terminus/eternal/`
+6. **Branch/teller homing** — city content under `/world/terminus/eternal`
    (resolved by the plan). Sub-choice settled: **`BankMixin` on a
    teller-counter `Thing` fixture**, NOT on the branch Location — a
    Location's own `commandContributions` don't reach its occupants, so the

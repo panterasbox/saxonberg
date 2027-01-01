@@ -32,9 +32,7 @@ declareFile({
     'trade-medicine',
     'corpo-goodkin',
     'energy',
-    'generic-objects',
-    'species',
-    'base-library',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

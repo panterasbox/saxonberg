@@ -1,0 +1,63 @@
+# Tam Ferrier — the cash-and-carry clerk. The rostered pair of hands on the
+# counter (position `clerk`); with the counter self-service + instant, she
+# is a voice and a ledger rather than a gate. Does NOT consign — the hands
+# do; she tallies what comes in and reads the asks off the board.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  # ⭐ The base three come from the parent; this row adds what is
+  # different about THIS person.
+  name: Tam Ferrier
+  keywords: [clerk, tam, ferrier, brisk, stub, chalk]
+  pronouns: she
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: [tam, ferrier]
+  shortDescription: brisk clerk with a stub of chalk
+  longDescription: |
+    A wiry woman in a leather apron with a stub of chalk behind one ear and a tally-book chained to her belt. She counts a delivery once, fast, and is never wrong; the chalkboard of asks above the counter is in her hand, and so is the price of everything on it.
+  dispositions:
+    - { disposition: diligence, valence: 65 }
+    - { disposition: composure, valence: 50 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: freight-clerk
+  competence:
+    - { discipline: business-administration, asserting: competent }
+    - { discipline: appraisal, asserting: novice }
+  behaviors:
+    # ⭐⭐ Somebody who is not the player buys bread, every morning.
+    #
+    # The grain chain shipped a grower, a miller and a baker and NOBODY
+    # WHO NEEDED BREAD — 32 brains and not one of them ate, so the whole
+    # chain ended in a shop and the only demand in the world was a player
+    # choosing to be hungry.
+    #
+    # ⚠ Wired on an EXISTING person rather than a new one on purpose: the
+    # demand should come from people already in the city, doing their
+    # jobs, whose outfits bank so they have a purse of their own.
+    #
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Trade only, mind — but if you're buying for a house, the board's the board."
+          - "Everything on the shelf came in on consignment. You want to know whose, look at the label."
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "chalks a fresh ask on the board and rubs out an old one with her thumb." }
+          - { kind: free, value: "counts a case of bottles by running a finger down the necks." }
+          - { kind: say, value: "Mind the dray." }

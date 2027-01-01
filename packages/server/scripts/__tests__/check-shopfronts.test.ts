@@ -8,7 +8,7 @@ import { checkShopfronts } from '../check-shopfronts';
 import type { TemplateRow } from '../pack-roots';
 
 function row(path: string, raw: Record<string, unknown>): [string, TemplateRow] {
-  return [path, { path, file: `/content/x/content${path}.yaml`, pack: 'x', raw }];
+  return [path, { path, file: `/packs/x${path}.yaml`, pack: 'x', raw }];
 }
 
 const counter = row('/x/thing/yard', {

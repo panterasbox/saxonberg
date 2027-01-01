@@ -813,7 +813,7 @@ quietly edited.
 
 ⭐⭐ **`operate` is now the craft.** It is a **durative, blood-costing,
 interruptible** act over a **data catalogue of `operation` documents**
-(5 today, `trade-medicine`'s `content/operations/`), gated on **posture ·
+(5 today, `trade-medicine`'s `documents/operations/`), gated on **posture ·
 competence · kit · anesthesia**, with the biology in `applyTreatment` /
 `severPart`. ⭐ Each is a document named by its path
 (`/trade/medicine/operations/amputation`, value class

@@ -66,16 +66,16 @@ class TestCook extends ThermalMixin(
   static _mixinName = 'TestCookMedium';
 }
 
-const WATER = '/stuff/idea/material/_test/medium-water';
-const TALLOW = '/stuff/idea/material/_test/medium-tallow';
-const BRINE = '/stuff/idea/material/_test/medium-brine';
-const SAND = '/stuff/idea/material/_test/medium-sand';
-const BOTH = '/stuff/idea/material/_test/medium-both';
-const MEAT = '/stuff/idea/material/_test/medium-meat';
-const RAW_BEAN = '/stuff/idea/material/_test/medium-raw-bean';
-const SPIRIT = '/stuff/idea/material/_test/medium-spirit';
-const RANK_MEAT = '/stuff/idea/material/_test/medium-rank-meat';
-const PLAIN_VEG = '/stuff/idea/material/_test/medium-plain-veg';
+const WATER = '/nature/idea/material/_test/medium-water';
+const TALLOW = '/nature/idea/material/_test/medium-tallow';
+const BRINE = '/nature/idea/material/_test/medium-brine';
+const SAND = '/nature/idea/material/_test/medium-sand';
+const BOTH = '/nature/idea/material/_test/medium-both';
+const MEAT = '/nature/idea/material/_test/medium-meat';
+const RAW_BEAN = '/nature/idea/material/_test/medium-raw-bean';
+const SPIRIT = '/nature/idea/material/_test/medium-spirit';
+const RANK_MEAT = '/nature/idea/material/_test/medium-rank-meat';
+const PLAIN_VEG = '/nature/idea/material/_test/medium-plain-veg';
 const DISH_T = '/obj/_test/medium-dish';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -221,8 +221,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;
@@ -437,7 +437,7 @@ describe('⭐⭐⭐ what the FIRE puts into the work (the fire build, W5)', () =
     // shape the recipe `imparts` validator exists for.
     const m = fuelMaterial(15, 'w5-bad');
     installAromas(['smoke']);
-    await expect(m.setCombustionImparts([{ type: '/base-library/aromas/smoak', amount: 30 }]))
+    await expect(m.setCombustionImparts([{ type: '/nature/aromas/smoak', amount: 30 }]))
       .rejects.toThrow(/smoak/);
     await expect(m.setCombustionImparts([{ type: SMOKE, amount: 0 }]))
       .rejects.toThrow(/amount/);

@@ -119,7 +119,7 @@ let planPath = '';
 function makeAvatar(playerId: string): Avatar {
   seq += 1;
   const plan = makeStuff(() => new BodyPlan());
-  planPath = `/stuff/idea/species/BodyPlan/flip-${seq}`;
+  planPath = `/nature/idea/species/BodyPlan/flip-${seq}`;
   stampTemplatePathForTest(plan, planPath);
   plan.setSlots([
     { name: 'legs', accepts: 'WearableMixin', capacity: 2, covers: ['body'] },
@@ -132,7 +132,7 @@ function makeAvatar(playerId: string): Avatar {
     { key: 'body.hand.right', parent: 'body', tissues: [], serves: ['manipulation'] },
   ]);
   const species = makeStuff(() => new Species());
-  stampTemplatePathForTest(species, `/stuff/idea/species/animalia/flip-${seq}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/animalia/flip-${seq}`);
   species.setBodyPlan(plan);
   const avatar = makeStuff(() => new Avatar());
   stampTemplatePathForTest(avatar, Avatar.getTemplatePath(playerId));

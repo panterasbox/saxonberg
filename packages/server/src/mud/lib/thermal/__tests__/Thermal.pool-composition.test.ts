@@ -29,7 +29,7 @@ import { BulkableApi } from '../../../api/bulk';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const IRON = '/stuff/idea/material/element/iron';
+const IRON = '/nature/idea/material/element/iron';
 let clockS = 0;
 const advance = (gameSec: number): void => {
   clockS += gameSec;
@@ -48,7 +48,7 @@ function glass(): Material {
     m.setMeltingPoint(Quantity.of(1300, 'K'));
     m.setLatentHeatOfFusion(Quantity.of(150000, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/pool-glass-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/pool-glass-${seq}`) as unknown as Material;
 }
 
 describe('a pool remembers what melted into it', () => {

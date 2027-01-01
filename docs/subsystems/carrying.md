@@ -495,7 +495,7 @@ a conscious one refuses (*"Bob won't let you"*).
 | an instrument verb (`measure`, `analyze`, `read`, `light`, `pour`, `fill`, `shape`, `cut`, `fit` …) | uses the tool where it sits; `canReach` refuses shut (*`open` it first*) and packed (*take it off first*) |
 | `stoop` / `crawl` | lower profiles through low ways ([size.md](./size.md)) |
 
-The player's guide is the `carrying` wiki guide (base-library
+The player's guide is the `carrying` wiki guide (nature
 `guide/carrying`).
 
 ## ⭐ The census gates

@@ -1,7 +1,7 @@
 /**
  * ShapeCatalogue — the singleton that serves the `shape` documents (the
  * shapes a thing can have: `rod`, `sheet`, `block`, `round`, `flexible`,
- * any pack's `content/shapes/`), reached as `ContainmentApi.shapes()`.
+ * any pack's `*.shape.yaml`), reached as `ContainmentApi.shapes()`.
  * What a shape IS: `lib/spatial/Shape.ts`.
  *
  * ⭐ The kernel's shapes are resident with the containment Api's needs

@@ -7,9 +7,7 @@
 
 import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import Vat from '../../platform/thing/Vat';
 import Food from '../../platform/idea/material/Food';
@@ -21,8 +19,8 @@ import { Quantity } from '../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
+import { rowFile, documentFile } from '../../../../scripts/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const DAY = 86_400;
 const BASE = 50_000_000;
 /** Neutral spirit is 95 parts in 100, and ethanol weighs 789 grams a liter. */
@@ -35,17 +33,11 @@ type Raw = { class?: string; extends?: string; data?: Data };
 
 /** A row's own lines over every row it extends. */
 function rowAt(path: string): Data {
-  for (const pack of readdirSync(PACKS)) {
-    const file = join(PACKS, pack, 'content', `${path}.yaml`);
-    if (!existsSync(file)) continue;
-    const raw = parse(readFileSync(file, 'utf8')) as Raw;
-    return { ...(raw.extends ? rowAt(raw.extends) : {}), ...(raw.data ?? {}) };
-  }
-  throw new Error(`no row ships ${path}`);
+  const raw = parse(readFileSync(rowFile(path), 'utf8')) as Raw;
+  return { ...(raw.extends ? rowAt(raw.extends) : {}), ...(raw.data ?? {}) };
 }
-const doc = (rel: string): Data => parse(readFileSync(join(PACKS, rel), 'utf8')) as Data;
-const recipe = (pack: string, word: string): Recipe =>
-  Recipe.fromData(doc(`${pack}/content/recipes/${word}.yaml`), `/test/recipes/${word}`);
+const doc = (path: string): Data => parse(readFileSync(documentFile(path), 'utf8')) as Data;
+const recipe = (path: string): Recipe => Recipe.fromData(doc(path), path);
 
 /** Parts in 100 of alcohol the bottle's row says. */
 function strengthOf(material: Data): number {
@@ -62,15 +54,15 @@ const SODAS = ['soda-water', 'tonic', 'cola', 'ginger-beer', 'grapefruit-soda'];
 
 describe('a made bottle is what its label says', () => {
   const spirits: [string, Recipe, string][] = [
-    ['gin', recipe('trade-distilling', 'compound-gin'), '/trade/distilling/idea/material/spirit/gin'],
-    ['vodka', recipe('trade-distilling', 'cut-vodka'), '/trade/distilling/idea/material/spirit/vodka'],
+    ['gin', recipe('/trade/distilling/recipes/compound-gin'), '/trade/distilling/idea/material/spirit/gin'],
+    ['vodka', recipe('/trade/distilling/recipes/cut-vodka'), '/trade/distilling/idea/material/spirit/vodka'],
     ...INFUSIONS.map((k): [string, Recipe, string] => [
       k,
-      recipe('trade-distilling', `infusion/steep-${k}`),
+      recipe(`/trade/distilling/recipes/infusion/steep-${k}`),
       `/trade/distilling/idea/material/spirit/${k}`,
     ]),
-    ['dry vermouth', recipe('trade-winemaking', 'dry-vermouth'), '/trade/winemaking/idea/material/dry-vermouth'],
-    ['sweet vermouth', recipe('trade-winemaking', 'sweet-vermouth'), '/trade/winemaking/idea/material/sweet-vermouth'],
+    ['dry vermouth', recipe('/trade/winemaking/recipes/dry-vermouth'), '/trade/winemaking/idea/material/dry-vermouth'],
+    ['sweet vermouth', recipe('/trade/winemaking/recipes/sweet-vermouth'), '/trade/winemaking/idea/material/sweet-vermouth'],
   ];
 
   it.each(spirits)('%s is as strong as it says', (_name, r, path) => {
@@ -80,7 +72,7 @@ describe('a made bottle is what its label says', () => {
 
   it.each([...INFUSIONS.filter((k) => k !== 'bitters'), ...SODAS])('%s is as sweet as it says', (key) => {
     const soda = SODAS.includes(key);
-    const r = soda ? recipe('trade-bottling', `carbonated/bottle-${key}`) : recipe('trade-distilling', `infusion/steep-${key}`);
+    const r = soda ? recipe(`/trade/bottling/recipes/carbonated/bottle-${key}`) : recipe(`/trade/distilling/recipes/infusion/steep-${key}`);
     const material = rowAt(soda ? `/trade/bottling/idea/material/${key}` : `/trade/distilling/idea/material/spirit/${key}`);
     const sugarG = litersOf(r, 'sugar') * (rowAt('/trade/sugar/idea/material/sugar').density as number);
     // The barm eats fourteen grams a liter for the gas; a jar on the root eats none.
@@ -134,29 +126,29 @@ describe('what stands in the jar', () => {
 
   it.each(INFUSIONS)('%s comes off the root after a couple of weeks, stoppered', (key) => {
     const jar = `/trade/distilling/idea/material/spirit/infusing-${key}`;
-    const profile = `trade-distilling/content/maturation-profiles/infusion/${key}.yaml`;
-    expect(recipe('trade-distilling', `infusion/steep-${key}`).getOutputMaterial()).toBe(jar);
+    const profile = `/trade/distilling/maturation-profiles/infusion/${key}`;
+    expect(recipe(`/trade/distilling/recipes/infusion/steep-${key}`).getOutputMaterial()).toBe(jar);
     expect(stood(jar, profile, 16, false)).toEqual({ phase: 'finished', path: `/trade/distilling/idea/material/spirit/${key}` });
   });
 
   it.each(SODAS)('%s gets its gas corked, and none with the stopper out', (key) => {
     const flat = `/trade/bottling/idea/material/flat-${key}`;
-    const profile = `trade-bottling/content/maturation-profiles/carbonated/${key}.yaml`;
-    expect(recipe('trade-bottling', `carbonated/bottle-${key}`).getOutputMaterial()).toBe(flat);
+    const profile = `/trade/bottling/maturation-profiles/carbonated/${key}`;
+    expect(recipe(`/trade/bottling/recipes/carbonated/bottle-${key}`).getOutputMaterial()).toBe(flat);
     expect(stood(flat, profile, 4, false)).toEqual({ phase: 'finished', path: `/trade/bottling/idea/material/${key}` });
   });
 
   it('a bottle left open stays flat', () => {
     expect(
-      stood('/trade/bottling/idea/material/flat-tonic', 'trade-bottling/content/maturation-profiles/carbonated/tonic.yaml', 10, true),
+      stood('/trade/bottling/idea/material/flat-tonic', '/trade/bottling/maturation-profiles/carbonated/tonic', 10, true),
     ).toMatchObject({ phase: 'active', path: '/trade/bottling/idea/material/flat-tonic' });
   });
 
   it('agave juice becomes a wash, and the wash has a run of its own', () => {
     expect(
-      stood('/trade/distilling/idea/material/agave-wort', 'trade-distilling/content/maturation-profiles/agave-wash.yaml', 8, false),
+      stood('/trade/distilling/idea/material/agave-wort', '/trade/distilling/maturation-profiles/agave-wash', 8, false),
     ).toEqual({ phase: 'finished', path: '/trade/distilling/idea/material/agave-wash' });
-    const run = doc('trade-distilling/content/fraction-schedules/agave-wash.yaml');
+    const run = doc('/trade/distilling/fraction-schedules/agave-wash');
     expect(rowAt('/trade/distilling/idea/material/agave-wash').tags).toContain(run.inputCategory);
     expect(run.productMaterial).toBe('/trade/distilling/idea/material/spirit/tequila');
   });
@@ -164,7 +156,7 @@ describe('what stands in the jar', () => {
 
 describe('what a hand can tell apart', () => {
   it('red must asks for red grapes and white must for white, and no grape is both', () => {
-    const [red, white] = ['crush', 'white-crush'].map((w) => recipe('trade-winemaking', w).getInputSlots()[0]!.category);
+    const [red, white] = ['crush', 'white-crush'].map((w) => recipe(`/trade/winemaking/recipes/${w}`).getInputSlots()[0]!.category);
     const tagsOf = (leaf: string): string[] => rowAt(`/goods/cuisine/idea/material/fruit/${leaf}`).tags as string[];
     expect(tagsOf('grape')).toContain(red);
     expect(tagsOf('grape')).not.toContain(white);
@@ -173,11 +165,11 @@ describe('what a hand can tell apart', () => {
   });
 
   it('a lager wants the pale malt, which wants a cooler kiln than the brown', () => {
-    const grist = recipe('trade-brewing', 'lager-mash').getInputSlots()[0]!.category;
-    expect(rowAt('/stuff/idea/material/food/cereal/pale-grist').tags).toContain(grist);
-    expect(rowAt('/stuff/idea/material/food/cereal/grist').tags).not.toContain(grist);
-    const pale = recipe('trade-malting', 'kiln-pale-malt');
-    expect(pale.getMaxHeatK()).toBeLessThan(recipe('trade-malting', 'kiln-malt').getRequiresHeatK());
+    const grist = recipe('/trade/brewing/recipes/lager-mash').getInputSlots()[0]!.category;
+    expect(rowAt('/trade/milling/idea/material/food/cereal/pale-grist').tags).toContain(grist);
+    expect(rowAt('/trade/milling/idea/material/food/cereal/grist').tags).not.toContain(grist);
+    const pale = recipe('/trade/malting/recipes/kiln-pale-malt');
+    expect(pale.getMaxHeatK()).toBeLessThan(recipe('/trade/malting/recipes/kiln-malt').getRequiresHeatK());
     // The malt kiln at half damper: three quarters of its heat, and a quarter for the air it still gets.
     const kilnK = rowAt('/trade/malting/thing/malt-kiln').burnTemperatureK as number;
     const half = kilnK * (0.75 + 0.25 * (0.5 / 0.85));

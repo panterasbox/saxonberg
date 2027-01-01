@@ -63,12 +63,11 @@ import { readFileSync, readdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative } from "path";
 import { TOPIC_ROOTS } from "@saxonberg/types";
+import { shippedDocuments } from "./pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = join(here, "..", "src");
 const MUD_ROOT = join(SERVER_SRC, "mud");
-// The topic descriptors are the platform pack's content (content-packs wave 3).
-const TOPIC_SEEDS = join(MUD_ROOT, "..", "..", "..", "content", "platform", "content", "topics");
 const CLIENT_SRC = join(here, "..", "..", "client", "src");
 
 /** Exported for the unit tests — the same white-box seam
@@ -224,18 +223,9 @@ export function resolveArgument(
   return local.get(identifier) ?? global.get(identifier) ?? null;
 }
 
-/** Every seeded topic key — a file's LEAF at any depth (a family folder never changes the key). */
+/** Every shipped topic's key — its LEAF at any depth (a family folder never changes the key). */
 function seededKeys(): Set<string> {
-  const out = new Set<string>();
-  const visit = (dir: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) visit(full);
-      else if (entry.endsWith(".yaml")) out.add(entry.slice(0, -".yaml".length));
-    }
-  };
-  visit(TOPIC_SEEDS);
-  return out;
+  return new Set(shippedDocuments("topic").map((d) => d.path.slice(d.path.lastIndexOf("/") + 1)));
 }
 
 function rootOf(key: string): string {

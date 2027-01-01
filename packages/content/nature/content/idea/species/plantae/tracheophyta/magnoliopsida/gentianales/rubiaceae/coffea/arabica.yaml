@@ -1,0 +1,8 @@
+# The coffee tree. In the wild it lives under other trees, on cool hills in hot
+# countries.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea
+  binomial: Coffea arabica
+  commonNames: [coffee]
+  lifespanMax: 60

@@ -1,0 +1,9 @@
+extends: /goods/cuisine/thing/larder/kitchen-salt
+data:
+  shortDescription: bag of salt
+  keywords: [salt, bag, "bag of salt"]
+  primaryKeyword: bag
+  longDescription: "A one-kilo paper bag of coarse salt, gone hard at the corners. Imported by the Grocer, Market Street."
+  interiorCapacity: 1
+  interiorAmount: 0.46
+  _materialPath: /nature/idea/material/organic/paper

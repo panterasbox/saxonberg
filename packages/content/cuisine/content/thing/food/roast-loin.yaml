@@ -1,0 +1,8 @@
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: roast loin
+  keywords: [roast, loin, "roast loin"]
+  longDescription: |
+    A long roast, brown and tight on the outside, sitting in a little of its own juice. It gives when you press it, and comes back.
+  _materialPath: /nature/idea/material/tissue/muscles/loin
+  mass: 1

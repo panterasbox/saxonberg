@@ -108,7 +108,7 @@ describe('MQL subscription — SubscriptionApi.projectFields (flat)', () => {
 
   it('DETAIL_FIELDS surfaces description + details + material + mass', () => {
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     iron.setName('iron');
     const obj = makeStuff(() => {
       const t = new FullThing();
@@ -133,7 +133,7 @@ describe('MQL subscription — SubscriptionApi.projectFields (flat)', () => {
     ]);
     expect(rec.bulkMaterial).toEqual({
       materialId: iron.stuffId,
-      templatePath: '/stuff/idea/material/iron',
+      templatePath: '/nature/idea/material/iron',
       name: 'iron',
     });
     expect(rec.mass).toEqual({ value: 2, unit: 'kg' });

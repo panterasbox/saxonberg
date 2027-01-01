@@ -18,9 +18,7 @@ import type { Burner } from '../../../lib/fire/Burner';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { CompetenceBandName } from "../../../lib/advancement/CompetenceBand";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import Location from "../../../lib/place/Location";
@@ -56,11 +54,12 @@ import { installV1QuantityMarshallers } from "../../../lib/persistence/__tests__
 import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../lib/species/__tests__/flat-body';
 import Person from '../../../platform/idea/species/Person';
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+import { packFiles } from "../../../../../scripts/pack-roots";
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-/** An energized locus standing in for the arcane library's SparkLocus, the same way. */
+/** An energized locus standing in for arcana's SparkLocus, the same way. */
 class SparkLocus extends EnergizedMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 class MagicTester extends HasInteractiveMixin(Character) {
@@ -73,20 +72,18 @@ class MagicTester extends HasInteractiveMixin(Character) {
   static _mixinName = "MagicTesterPracticum";
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(dirname(__filename), "../../../../../../content/arcane-library/content/stuff/idea/magic/Spell");
 
 let seq = 0;
 let clockS = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith(".yaml"))
+  const seeds = packFiles()
+    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/Spell/"))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), "utf-8")) as {
+          YAML.parse(readFileSync(f.file, "utf-8")) as {
             data: Record<string, unknown>;
           }
         ).data,
@@ -120,7 +117,7 @@ function oak(): Wood {
     m.setAutoignitionTemperature(Quantity.of(570, "K"));
     m.setHeatOfCombustion(Quantity.of(16, "MJ/kg"));
     return m;
-  }, `/stuff/idea/material/_test/practicum-oak-${seq}`) as unknown as Wood;
+  }, `/nature/idea/material/_test/practicum-oak-${seq}`) as unknown as Wood;
 }
 
 function saltWater(): Water {
@@ -128,7 +125,7 @@ function saltWater(): Water {
   const m = makeStuff(() => new Water());
   m.setName("salt-water");
   m.setElectricalConductivity(Quantity.of(5, "S/m"));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/practicum-salt-${seq}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/practicum-salt-${seq}`);
   return m;
 }
 
@@ -179,15 +176,15 @@ function casterIn(room: Location): MagicTester {
     {
       key: "body.leg.left.foot",
       parent: "body.leg.left",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 1.0 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/practicum-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/practicum-${id}`);
   const species = makeStuff(() => new Person());
   species.setBodyPlan(plan);
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/practicum-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/practicum-${id}`);
   const c = makeStuff(() => new MagicTester());
   c.setSpecies(species);
   stampTemplatePathForTest(c, `/obj/test/practicum-caster-${id}`);

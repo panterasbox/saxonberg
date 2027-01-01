@@ -10,8 +10,6 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { createRequire } from 'module';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../../lib/place/Location';
@@ -24,11 +22,10 @@ import { installShapes } from '../../../lib/spatial/__tests__/size-fixture';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeBody, pack, wornGarment } from '../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuff } from '../../../lib/security/__tests__/test-setup';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
-const req = createRequire(import.meta.url);
-const root = (pkg: string): string => join(dirname(req.resolve(`${pkg}/package.json`)), 'content');
-const row = (pkg: string, ...path: string[]): { data: Record<string, unknown> } =>
-  YAML.parse(readFileSync(join(root(pkg), ...path), 'utf-8')) as { data: Record<string, unknown> };
+const row = (path: string): { data: Record<string, unknown> } =>
+  YAML.parse(readFileSync(rowFile(path), 'utf-8')) as { data: Record<string, unknown> };
 
 describe('the steading paddock gate (drive 18)', () => {
   beforeEach(() => {
@@ -39,14 +36,11 @@ describe('the steading paddock gate (drive 18)', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('⭐ a bare mule passes; a mule with its pannier pair does not, and says why', async () => {
-    const yard = row('@saxonberg/content-test-fixtures', 'world', 'newbie-wilds', 'steading', 'yard.yaml');
+    const yard = row('/world/newbie-wilds/steading/yard');
     const opening = (yard.data['exits'] as Record<string, { opening: { width: number; height: number } }>)['north']!
       .opening;
-    const species = row(
-      '@saxonberg/content-transport',
-      'stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus.yaml',
-    );
-    const pannierRow = row('@saxonberg/content-trade-tanning', 'trade/tanning/thing/pack/pannier.yaml');
+    const species = row('/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus');
+    const pannierRow = row('/trade/tanning/thing/pack/pannier');
     const box = pannierRow.data['dimensions'] as { width: number; depth: number; height: number };
     expect(opening.width).toBe(0.8);
 

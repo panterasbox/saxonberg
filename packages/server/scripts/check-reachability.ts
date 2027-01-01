@@ -119,7 +119,7 @@
  *
  * The record the doctrine names is a class static, so the gate reads the
  * record itself: the TypeScript scanner over every non-test `.ts` in the
- * kernel's `src/mud` and every pack's `src/`, collecting every string
+ * kernel's `src/mud` and every pack's `source/`, collecting every string
  * literal that ends `.yaml` and contains `/cmd/`. A view is conferred
  * iff its **pack-relative** path (`platform/cmd/movement/walk.yaml`,
  * `world/terminus/city/university-avenue/cmd/blow.yaml`,
@@ -129,7 +129,7 @@
  * nothing — which is the point: prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
- * `test-fixtures/src/city/market/thing/MarketStalls.ts` builds its list by
+ * `test-fixtures/source/city/market/thing/MarketStalls.ts` builds its list by
  * spreading `Stock.commandContributions.peers`, whose entries are
  * literals in `lib/retail/Stock.ts` — a scan confined to the initializer
  * would read that as unconferred. The cost is that a view path appearing
@@ -174,7 +174,7 @@
  *    `ResidencyLogic`). An `abstract: true` kind is never drawn (it is
  *    never cloned); it is reached as a parent (4).
  * 4. **parent** — some row `extends:` it, and that child is reachable.
- * 5. **code-named** — a string literal in non-test kernel or pack `src/`
+ * 5. **code-named** — a string literal in non-test kernel or pack `source/`
  *    equals the row's path, or equals a **directory prefix** of it.
  *    test-fixtures' `agent/Gus.ts` holds `const ROOT =
  *    '/world/terminus/city/university-avenue/thing'` and places six rows by
@@ -195,7 +195,7 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from "fs";
-import { basename, join, relative, sep } from "path";
+import { join, relative } from "path";
 import YAML from "yaml";
 import ts from "typescript";
 import {
@@ -207,9 +207,11 @@ import {
   inheritanceIndex,
   packSources,
   packSrcFiles,
-  shippedDocumentFiles,
-  walkYamlFiles,
   type PackSource,
+  type InheritanceIndex,
+  type TemplateRow,
+  packYaml,
+  shippedDocuments,
 } from "./pack-roots";
 import { Recipe } from "../src/mud/lib/craft/Recipe";
 
@@ -313,33 +315,6 @@ export interface Finding {
 // ──────────────────────────────────────────────────────────────────────
 // Arm A — the affordance census
 // ──────────────────────────────────────────────────────────────────────
-
-/** Every `cmd/**\/*.yaml` that is a command VIEW (not a controller row). */
-export function commandViewFiles(contentDir: string = CONTENT): string[] {
-  if (!existsSync(contentDir)) return [];
-  const out: string[] = [];
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      // ⚠ The shipped path rule, same as `check-verb-collisions`: a `cmd`
-      // dir holds views UNLESS its parent is `idea` (`<root>/idea/cmd/**`
-      // is controllers, whose rows carry `class:` and no `verbs:`).
-      const parts = file.split(sep);
-      const cmdAt = parts.lastIndexOf("cmd");
-      if (cmdAt < 1 || parts[cmdAt - 1] === "idea") continue;
-      out.push(file);
-    }
-  }
-  return out;
-}
-
-/** The key a `commandContributions` entry uses: the path under `content/`. */
-export function viewKey(file: string, contentDir: string = CONTENT): string {
-  const parts = relative(contentDir, file).split(sep);
-  // <pack>/content/<the key>
-  return parts.slice(2).join("/");
-}
 
 /**
  * Every string literal in every non-test source file of the kernel and
@@ -555,17 +530,6 @@ const FAUCETS: Record<string, string> = {
  */
 const MINTS = new Set(["outputTemplate", "outputResidue"]);
 
-/** Every pack-shipped recipe document (`<pack>/content/recipes/**.yaml`). */
-function recipeFiles(contentDir: string): string[] {
-  const out: string[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (existsSync(root)) out.push(...shippedDocumentFiles(root, "recipe"));
-  }
-  return out;
-}
-
 /**
  * CITATIONS — a field that NAMES a row without bringing it into the
  * world. Being cited is not reachability.
@@ -673,7 +637,6 @@ interface FaucetHit {
 export function collectFaucets(
   findings: Finding[],
   contentDir: string = CONTENT,
-  serverSrc: string = SERVER_SRC,
 ): {
   named: Map<string, FaucetHit>;
   stocks: Map<string, number>;
@@ -684,23 +647,10 @@ export function collectFaucets(
   const stocks = new Map<string, number>();
   const unknown = new Map<string, { file: string; example: string }>();
 
-  const files: string[] = [];
-  const seeds = join(serverSrc, "mud", "seeds");
-  if (existsSync(seeds)) files.push(...walkYamlFiles(seeds));
-  if (existsSync(contentDir)) {
-    for (const pack of readdirSync(contentDir).sort()) {
-      const root = join(contentDir, pack, "content");
-      if (existsSync(root)) files.push(...walkYamlFiles(root));
-    }
-  }
-
-  for (const file of files) {
-    let doc: unknown;
-    try {
-      doc = YAML.parse(readFileSync(file, "utf8"));
-    } catch {
-      continue;
-    }
+  for (const { file, kind } of packYaml(contentDir)) {
+    // A page describes things; it brings none into the world.
+    if (kind === "wiki") continue;
+    const doc: unknown = YAML.parse(readFileSync(file, "utf8"));
     const visit = (node: unknown, leaf: string): void => {
       if (Array.isArray(node)) {
         for (const x of node) visit(x, leaf);
@@ -708,7 +658,7 @@ export function collectFaucets(
       }
       if (node && typeof node === "object") {
         // ⭐ A place's `plumbing:` WORD reaches its run row — the room stands
-        // up `/stuff/thing/fixture/<word>-run` the first time a tap needs it
+        // up `/platform/thing/issued/<word>-run` the first time a tap needs it
         // (`PlumbedMixin`) — and so does the shipped default word
         // (`plumbing.defaultRun`). A word, not a path, so the leaf walk
         // below cannot see it.
@@ -720,7 +670,7 @@ export function collectFaucets(
               ? rec.value
               : null;
         if (word !== null && word !== "none") {
-          const run = `/stuff/thing/fixture/${word}-run`;
+          const run = `/platform/thing/issued/${word}-run`;
           if (!named.has(run)) named.set(run, { field: "plumbing", file });
         }
         for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
@@ -928,8 +878,9 @@ export function run(
   // ── Arm A + Arm G ────────────────────────────────────────────────
   const views: Report["views"] = [];
   const phrase: Report["phrase"] = [];
-  for (const file of commandViewFiles(contentDir)) {
-    const key = viewKey(file, contentDir);
+  for (const { file, path: address } of shippedDocuments("command-view", contentDir)) {
+    // The key a `commandContributions` entry names a view by.
+    const key = `${address.slice(1)}.yaml`;
     let doc: Record<string, unknown> | null = null;
     try {
       doc = YAML.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
@@ -975,17 +926,17 @@ export function run(
   }
 
   // ── Arm R ────────────────────────────────────────────────────────
-  const { named, stocks, minted } = collectFaucets(findings, contentDir, serverSrc);
+  const { named, stocks, minted } = collectFaucets(findings, contentDir);
   const idx = inheritanceIndex(serverSrc, contentDir);
   // ⭐ …and every shipped recipe must PARSE. At runtime the catalogue
   // skips a malformed row with a warning, deliberately — a recipe is also
   // a document a player authors, and one bad document must not take
   // crafting down for everybody. So the strictness lives HERE, on what a
   // pack ships, where a skipped row is a defect nobody would ever see.
-  for (const file of recipeFiles(contentDir)) {
+  for (const { file, path: address } of shippedDocuments("recipe", contentDir)) {
     try {
       const data = YAML.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-      Recipe.fromData(data ?? {}, `/recipes/${basename(file, ".yaml")}`);
+      Recipe.fromData(data ?? {}, address);
     } catch (err) {
       findings.push({
         arm: "mint",

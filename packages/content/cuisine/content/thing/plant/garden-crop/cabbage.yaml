@@ -1,0 +1,25 @@
+# Cabbage: cool, wet and hungry. It heads up as the nights get colder and
+# stands in the bed through a light frost, sweeter for it.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: cabbage plant
+  keywords: [cabbage, crop, plant, head]
+  longDescription: |
+    Wide leaves, blue with bloom, cupping the rain in beads round a heart that keeps its own counsel. Something has been at the edges.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/cabbage
+  harvestTemplatePath: /goods/cuisine/thing/crop/cabbage
+  # All leaf, and leaf is nitrogen.
+  nutrientDraw: 16
+  profile:
+    moistureHappyAt: 0.4
+    moistureWiltAt: 0.1
+    litersPerGameDay: 0.18
+    luxHappyAt: 180
+    luxDarkAt: 18
+    coldStopK: 275
+    warmHappyK: 288
+    rootDemand: { seedling: 0.2, young: 0.9, established: 2.0, mature: 3.0 }
+    daysToStage: { young: 15, established: 45, mature: 90 }
+    saltThresholdDsm: 1.8
+    saltSlopePerDsm: 9.7

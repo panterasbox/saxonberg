@@ -1,0 +1,36 @@
+# An Alley — a shoulder-wide dead end to the high wall, and behind its
+# grille the intertie, where the up-country line comes in over the wall
+# (eternal-city-slate § 5, § 6o item 11). Its reading is the meter's.
+extends: /platform/place/open-ground
+class: /platform/place/Locale
+data:
+  shortDescription: Alley
+  keywords: [alley, "dead end"]
+  alternateNames: [alley]
+  _address: market-street/alley
+  coords: { x: 3, y: 1, z: 0 }
+  longDescription: |
+    A shoulder-wide alley runs back beside the merchant's wall to a dead end at the high gray wall. The air smells of hot oil and ozone, and a low hum fills it. Behind an iron grille at the end stands a finned green cabinet, and a thick black cable comes down to it over the top of the high wall, the only thing on Market Street that arrives from the other side.
+
+    The street is back out to the south.
+  # The wall lamp over the dock / the grille is the place's light
+  # (alpha-places W10): 800 lm, 60 W on the Market Street main.
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lamp
+  details:
+    lamp:
+      keywords: [lamp, light, globe, bracket, "wall lamp"]
+      description: |
+        A frosted glass globe in a wire cage on a green iron bracket, high on the wall.
+    wall:
+      keywords: [wall, "high wall", stone]
+      description: |
+        The same high gray wall that ends the street, blank, with the black cable coming down over its top.
+  exits:
+    southwest:
+      destination: /world/eternal-city/place/far-end
+      media: [ground]
+  props:
+    - /world/eternal-city/thing/intertie

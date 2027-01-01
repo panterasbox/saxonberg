@@ -240,7 +240,7 @@ The `MessageApi.Topics` constant tree (the earlier shape) was
 **retired** during the message-rendering build — the parallel data
 in code + YAML led to two sources of truth. The authored source of
 truth for the topic vocabulary is one `topic` document per key under
-the platform pack's `content/topics/`. The message pipeline loads them
+the platform pack's `documents/topics/`. The message pipeline loads them
 on the first scene (`lib/message/Topic.ts`) and turns each topic string into a
 player-facing descriptor (friendly label, description, family for the
 cockpit's filter drawer, gutter tooltips, etc.). See

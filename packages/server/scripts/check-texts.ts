@@ -28,7 +28,7 @@ import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT, packManifests, shippedDirOf, shippedDocuments } from './pack-roots';
+import { CONTENT, shippedDocuments } from './pack-roots';
 import { PartWords, Text, type TextLine, type TextPart } from '../src/mud/lib/document/Text';
 
 type Data = Record<string, unknown>;
@@ -52,6 +52,10 @@ function onMaster(): Before {
     console.warn(`check-texts: origin/master is not here, so no number was compared with the last one shipped`);
     return () => null;
   }
+  const texts = shippedDocuments('text').map((d) => relative(REPO, d.file));
+  if (!texts.some((f) => there.has(f))) {
+    console.warn(`check-texts: none of the ${texts.length} texts is at its place on origin/master, so no number was compared with the last one shipped`);
+  }
   return (file) => {
     const path = relative(REPO, file).split('\\').join('/');
     return there.has(path) ? (YAML.parse(git('show', `origin/master:${path}`)) as Data) : null;
@@ -61,12 +65,8 @@ function onMaster(): Before {
 export function checkTexts(content: string = CONTENT, before: Before = () => null): string[] {
   const findings: string[] = [];
   const shipped = new Map<string, { kind: string; file: string; data: Data }>();
-  const dirs = new Map([[shippedDirOf('text', content), 'text'], [shippedDirOf('language', content), 'language']]);
-  for (const m of packManifests(content)) {
-    for (const f of shippedDocuments(m, content)) {
-      if (!f.file.endsWith('.yaml')) continue;
-      shipped.set(f.path, { kind: dirs.get(f.dir) ?? f.dir, file: f.file, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data });
-    }
+  for (const { file, kind, path } of shippedDocuments(undefined, content)) {
+    shipped.set(path, { kind, file, data: (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Data });
   }
   const say = (path: string, why: string): void => {
     findings.push(`${relative(content, shipped.get(path)!.file)}: ${why}`);

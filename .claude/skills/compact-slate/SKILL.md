@@ -42,10 +42,11 @@ that describes a mechanism, **find it in the repo or fail to**:
 
 | evidence that a thing shipped | where |
 |---|---|
-| a class / mixin | `packages/server/src/mud/**/*.ts`, `packages/content/*/src/**` |
-| a verb | `packages/content/**/cmd/**/*.yaml` |
+| a class / mixin | `packages/server/src/mud/**/*.ts`, `packages/content/*/source/**` |
+| a verb | `packages/content/**/*.command-view.yaml` |
 | a collection | `packages/server/src/schema/*.yaml` |
 | content rows | `packages/content/**/content/**/*.yaml` |
+| documents (recipes, laws, emotes, …) | `packages/content/**/documents/**/*.<kind>.yaml` |
 | a test that exercises it | `**/__tests__/**` |
 | the subsystem doc's statement of it | `docs/subsystems/<x>.md` |
 

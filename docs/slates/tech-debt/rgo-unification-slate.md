@@ -83,7 +83,7 @@ distinct."*
 
 ### 1. ⭐⭐ The tap — `ProducingMixin` → kernel · READY
 
-`ProducingMixin` lives at `packages/content/trade-ranching/src/lib/Producing.ts`
+`ProducingMixin` lives at `packages/content/trade-ranching/source/lib/Producing.ts`
 — a pack lib. A **tap** is a recurring, non-lethal draw on a living thing's
 surplus, rate-limited by the organism's condition, with a neglect behavior.
 `ranching.md § The taps` already ships three behaviors:

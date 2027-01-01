@@ -90,7 +90,7 @@ function makeFixture(): Fixture {
   buildAllModalities();
   const bodyPlan = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/test-smell',
+    '/nature/idea/species/BodyPlan/test-smell',
   );
   setFlatSenses(bodyPlan, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -101,7 +101,7 @@ function makeFixture(): Fixture {
   ]);
   const species = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/test/full-sensory',
+    '/nature/idea/species/test/full-sensory',
   );
   species.setBodyPlan(bodyPlan);
 

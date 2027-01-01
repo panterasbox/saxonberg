@@ -28,10 +28,10 @@ import {
 
 declareFile({
   file: 'decomposition.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'base-library', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature', 'tools'],
 });
 
-const WIRE_BRUSH = '/stuff/thing/gear/wire-brush';
+const WIRE_BRUSH = '/goods/tools/thing/gear/wire-brush';
 
 /** A wizard on the testbed committee: it stages and reads. */
 let w: Session;

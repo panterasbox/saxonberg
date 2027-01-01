@@ -45,7 +45,7 @@ function species(): Species {
     s.setBreeding({ daylightFrom: 0, daylightTo: 0.44, gestationDays: 150, litter: 1 });
     s.applyPhenology(SCHEDULE);
     return s;
-  }, `/stuff/idea/species/_test/phenology-${seq++}`);
+  }, `/nature/idea/species/_test/phenology-${seq++}`);
 }
 
 function body(sex: 'male' | 'female', ageDays = 900): Creature {

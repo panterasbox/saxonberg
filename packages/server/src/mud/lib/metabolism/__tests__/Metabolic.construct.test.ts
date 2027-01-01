@@ -29,12 +29,12 @@ const HOUR = 3600;
 const pct = (c: Creature, key: string): number => c.getReserve(key)?.current.rawValue() ?? 0;
 
 function kind(make: () => Species, leaf: string): Species {
-  const bp = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_construct/${leaf}`) as unknown as BodyPlan;
+  const bp = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_construct/${leaf}`) as unknown as BodyPlan;
   return makeStuffAtPath(() => {
     const s = make();
     s.setBodyPlan(bp);
     return s;
-  }, `/stuff/idea/species/_construct/${leaf}`) as unknown as Species;
+  }, `/nature/idea/species/_construct/${leaf}`) as unknown as Species;
 }
 
 function body(species: Species, airK = COLD_K, state = "alive"): Creature {

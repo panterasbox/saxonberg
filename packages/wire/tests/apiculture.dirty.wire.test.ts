@@ -71,10 +71,9 @@ declareFile({
     'trade-apiculture',
     'trade-ranching',
     'trade-farming',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -765,7 +764,7 @@ suite('⭐⭐ 23. the tail — and the rung that was never built', () => {
     // `CraftVessel`, and a kernel class cannot know a pack's view exists
     // — and its drive passed because it checked only that the refusal was
     // not `no-recipe` and not `not-learned`. An unknown verb is neither.
-    // `src/thing/DipPot.ts` is the fix; this is the second instrument
+    // `source/thing/DipPot.ts` is the fix; this is the second instrument
     // that reads it, from the bees' end rather than the tallow's.
     const CHANDLERY = '/world/terminus/city/wharfside/chandlery/place/floor';
     const chandler = await Session.open(handle, { startLocation: CHANDLERY });

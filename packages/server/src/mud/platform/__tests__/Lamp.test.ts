@@ -44,6 +44,7 @@ import { FireApi } from "../../api/fire";
 import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 import { watchPlace, unwatchPlaces } from "../../lib/connection/__tests__/watched-places";
+import { rowFile } from "../../../../scripts/pack-roots";
 
 let clockS = 0;
 
@@ -203,8 +204,8 @@ describe("Lamp — a small furnace with a light on it", () => {
  * lit, at the class's 300 W. It burns down while it hangs, goes dark when
  * the oil is gone, and the place stays dark until somebody fills it.
  *
- * Built from the commons storm lantern's own row (`/stuff/thing/fixture/
- * storm-lantern` over the `/stuff/thing/kind/lantern` kind), read off the YAML.
+ * Built from the commons storm lantern's own row (`/goods/furniture/thing/fixture/
+ * storm-lantern` over the `/platform/thing/kind/lantern` kind), read off the YAML.
  */
 /** Somebody in the room — the fire tick runs only where a person is. */
 /** A body that can hold a command — who a lantern's verbs reach. */
@@ -215,11 +216,10 @@ class LampWatcher extends Good {
 }
 
 describe("a hung lantern burns oil", () => {
-  const CONTENT = fileURLToPath(new URL("../../../../../content/generic-objects/content/stuff/thing/", import.meta.url));
-  const yaml = (rel: string): { data: Record<string, unknown> } =>
-    YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, "utf8")) as { data: Record<string, unknown> };
+  const yaml = (address: string): { data: Record<string, unknown> } =>
+    YAML.parse(readFileSync(rowFile(address), "utf8")) as { data: Record<string, unknown> };
   /** The storm lantern's effective data: the kind, then the row. */
-  const row = (): Record<string, unknown> => ({ ...yaml("kind/lantern").data, ...yaml("fixture/storm-lantern").data });
+  const row = (): Record<string, unknown> => ({ ...yaml("/platform/thing/kind/lantern").data, ...yaml("/goods/furniture/thing/fixture/storm-lantern").data });
   /** What the storm lantern lit its place by as a switched sconce (W0). */
   const SCONCE_LUMENS = 600;
 
@@ -251,7 +251,7 @@ describe("a hung lantern burns oil", () => {
   function hungLantern(): Lamp {
     const d = row();
     const oilRow = YAML.parse(
-      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/stuff/idea/material/bulk/lamp-oil.yaml", import.meta.url)), "utf8"),
+      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/idea/material/lamp-oil.yaml", import.meta.url)), "utf8"),
     ) as { data: Record<string, number> };
     const oil = makeStuffAtPath(() => {
       const m = new Hydrocarbon();

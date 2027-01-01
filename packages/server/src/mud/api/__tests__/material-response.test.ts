@@ -19,7 +19,7 @@ function mkMat(hardness: number, toughness: number): Material {
   return m;
 }
 
-// Seeded demo magnitudes (see the base-library material content).
+// Seeded demo magnitudes (see the nature material content).
 const steel = () => mkMat(600, 200);
 const bronze = () => mkMat(250, 90);
 const flesh = () => mkMat(1, 1);

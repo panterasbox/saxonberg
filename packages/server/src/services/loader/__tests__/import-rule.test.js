@@ -23,6 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { importRefusal, refusalLine } from '../import-rule.js';
+import { sourceFile } from '../../../../scripts/pack-roots';
 import { kernelImportFinding, packImportRefusal } from '../../../../scripts/check-mud-imports';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,8 @@ const SERVER = resolve(here, '..', '..', '..', '..');
 const SRC = join(SERVER, 'src');
 const MUD = join(SRC, 'mud');
 const REPO = resolve(SERVER, '..', '..');
-const GLASS = join(REPO, 'packages', 'content', 'trade-glass');
+/** The glass pack's code, as `/trade/glass/` is laid out on disk. */
+const GLASS = resolve(dirname(sourceFile('/trade/glass/lib/HotWork')), '..');
 const MONGO = join(REPO, 'node_modules', '.pnpm', 'mongodb@6', 'node_modules', 'mongodb', 'lib', 'index.js');
 const YAML = join(REPO, 'node_modules', '.pnpm', 'yaml@2', 'node_modules', 'yaml', 'dist', 'index.js');
 const TYPES = join(REPO, 'packages', 'types', 'dist', 'index.js');
@@ -38,7 +40,7 @@ const serverExports = JSON.parse(readFileSync(join(SERVER, 'package.json'), 'utf
 
 /**
  * `[importer, specifier, resolved, allowed]`. An importer is a kernel path
- * inside `src/mud/` or `pack:<path inside trade-glass's src/>`; resolved
+ * inside `src/mud/` or `pack:<path inside trade-glass's source/>`; resolved
  * is an absolute path or a `node:` URL.
  */
 const TABLE = [
@@ -65,7 +67,7 @@ const TABLE = [
   ['pack:idea/Kiln.ts', 'mongodb', MONGO, false],
   ['pack:idea/Kiln.ts', '@saxonberg/server/mud/lib/stuff/Thing', join(MUD, 'lib', 'stuff', 'Thing.ts'), true],
   ['pack:idea/Kiln.ts', '@saxonberg/types', TYPES, true],
-  ['pack:idea/Kiln.ts', '../lib/Glass', join(GLASS, 'src', 'lib', 'Glass.ts'), true],
+  ['pack:idea/Kiln.ts', '../lib/Glass', join(GLASS, 'lib', 'Glass.ts'), true],
   ['pack:idea/__tests__/Kiln.test.ts', 'node:fs', 'node:fs', true],
   // ⭐ cms /finalize: a pack reaches THIS server's kernel only, and the
   // types package is this repository's — never a look-alike directory.
@@ -77,7 +79,7 @@ const TABLE = [
 ];
 
 function importerAbs(importer) {
-  return importer.startsWith('pack:') ? join(GLASS, 'src', importer.slice(5)) : join(MUD, importer);
+  return importer.startsWith('pack:') ? join(GLASS, importer.slice(5)) : join(MUD, importer);
 }
 
 function resolvedUrl(resolved) {
@@ -89,7 +91,7 @@ function lintAllows(importer, spec) {
   const abs = importerAbs(importer);
   if (importer.startsWith('pack:')) {
     if (importer.includes('/__tests__/')) return true;
-    const ctx = { pack: { id: 'trade-glass', srcDir: join(GLASS, 'src') }, dependsOn: [], serverExports };
+    const ctx = { pack: { id: 'trade-glass', srcDir: GLASS }, dependsOn: [], serverExports };
     return packImportRefusal(abs, spec, ctx) === null;
   }
   return kernelImportFinding(abs, importer, spec) === null;
@@ -119,7 +121,7 @@ describe('the guard\'s line (ruling 16)', () => {
   });
 
   it('names a pack file under its pack\'s root', () => {
-    const at = pathToFileURL(join(GLASS, 'src', 'idea', 'Kiln.ts')).href;
+    const at = pathToFileURL(join(GLASS, 'idea', 'Kiln.ts')).href;
     expect(importRefusal(at, 'node:fs', 'node:fs')).toBe(
       '/trade/glass/idea/Kiln.ts may not import node:fs: the game\'s own code reads the database, and reading around it breaks Access Act 6.1.',
     );

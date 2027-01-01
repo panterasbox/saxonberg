@@ -1,0 +1,51 @@
+# ⭐ The PORK kind — a pig's muscle, as a butcher cuts it.
+#
+# ⭐⭐ **What tells one animal from another is mostly its fat, and its sugar.** Lean
+# is lean. A pig's is paler than an ox's, holds a third of the iron, and keeps more
+# sugar in it, so it is sweeter and less savory, and what it smells of on the fire
+# is its own fat.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+extends: /nature/idea/material/kind/muscle-cut
+data:
+  appearance: pale pink meat, firm and faintly wet, edged with white fat
+  smells: [{ aroma: /nature/aromas/food/flesh/raw-meat, strength: 25 }]
+  tastes: [{ type: umami, amount: 1.2 }, { type: sweet, amount: 5 }]
+  # Pork shoulder and loin averaged, raw (the label's own figures).
+  nutrientAmounts: { water: 720000, protein: 200000, fat: 60000 }
+  # What heat does to it: see the soft-tissue kind.
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
+      flavor:
+        fades: [smells]
+        gains:
+          - { taste: umami, amount: 1.8 }
+          - { taste: sweet, amount: 5 }
+          - { aroma: /nature/aromas/food/flesh/cooked-meat/cooked-pork, amount: 250 }
+    - key: browning
+      order: 1
+      rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
+      flavor:
+        fades: [smells, /nature/aromas/food/flesh/cooked-meat/cooked-pork]
+        gains:
+          - { taste: umami, amount: 0.8 }
+          - { taste: sweet, amount: 4 }
+          - { taste: bitter, amount: 0.012 }
+          - { aroma: /nature/aromas/food/flesh/cooked-meat/roast-pork, amount: 900 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [umami, sweet]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
+  biologicalSource: { speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus, tissueType: muscle }
+  tags: [tissue, animal, muscle, organic, edible, food, meat, pork, raw]

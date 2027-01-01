@@ -26,7 +26,7 @@
  * is an `ElementalMetal` (`lint:material-classes`). A material that lacks a capability
  * simply does not have it — there is no "not applicable" value.
  *
-  * Singleton-by-templatePath: every `/stuff/idea/material/<...>` template resolves
+  * Singleton-by-templatePath: every `/nature/idea/material/<...>` template resolves
  * to the same instance via `StuffApi.singleton(path)` /
  * `findByTemplatePath`. Cross-references on other Stuff store the path
  * string and re-resolve on each call (HMR-safe — no cached instance).
@@ -210,7 +210,7 @@ export default class Material extends SingletonMixin(
    * `MaterialApi` inverts it to a path resistance for `I = V/R`, so metal
    * conducts (betrays armor) and rubber insulates — the armor inversion is
    * emergent from this one number, never an `isElectrical` special case.
-   * Zero-default until authored (materials stay content — the base-library
+   * Zero-default until authored (materials stay content — the nature
    * pack supplies the roster's values). Re-added here as the real
    * `Quantity` the removed 0–1 scalar reserved a seam for — electricity is
    * the consumer that landed.

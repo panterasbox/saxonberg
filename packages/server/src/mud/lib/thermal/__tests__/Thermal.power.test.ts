@@ -65,7 +65,7 @@ function water(): Material {
     m.setBoilingPoint(Quantity.of(373, 'K'));
     m.setLatentHeatOfVaporization(Quantity.of(LATENT, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/power-water-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/power-water-${seq}`) as unknown as Material;
 }
 
 async function hearth(heldK: number, maxW: number, fraction?: number): Promise<TestHearth> {

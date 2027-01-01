@@ -22,7 +22,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
   `packages/content/base-library/content/stuff/idea/material/wood/{oak,ash,hazel,beech,elm,willow,pine,yew}.yaml`
   (the *"only oak"* finding is spent); the flagged content defect —
   hazel cordwood made of oak — is fixed in
-  `packages/content/trade-forestry/content/trade/forestry/thing/cordwood.yaml`
+  `packages/content/trade-forestry/content/thing/cordwood.yaml`
   (`_materialPath: /stuff/idea/material/wood/hazel`). Doc:
   `forestry.md § The wood vocabulary — closed, and minted here`.
 - `## Where it lives` (14 lines) — the pack decision and the missing
@@ -36,7 +36,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
 - `## ⚠ What the metallurgy drive handed over (2026-09-16)` (39 lines) —
   all three items answered by the build. (1) *the coppice afforded
   nothing* → `trade-forestry`'s `Panel`
-  (`packages/content/trade-forestry/src/thing/Panel.ts`), and the lesson
+  (`packages/content/trade-forestry/source/thing/Panel.ts`), and the lesson
   *a crop propped on the floor is scenery* is already carried by
   `smallholding.md` (lines 59–61). (2) *nothing authors a GROWN plant* →
   `hazel-stool.yaml` authors `growthStage: mature`, `_vigor`,
@@ -79,7 +79,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
   why → inserted into `forestry.md § Why the wood is shaped this way`
   (*Two crops, two timescales*).
 - `## ⭐⭐ Deforestation is the lesson, and it must be allowed to happen`
-  (21 lines) — code: `trade-forestry/src/lib/Stand.ts` (`cut` settles
+  (21 lines) — code: `trade-forestry/source/lib/Stand.ts` (`cut` settles
   and stamps; nothing but the increment and planting restores). The doc
   stated the mechanism and not the lesson → inserted into
   `forestry.md § Why the wood is shaped this way` (*A wood may be

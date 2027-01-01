@@ -1,7 +1,7 @@
 /**
  * BodyModule — one reusable piece of a body (organism-biology D1, S1): a
  * limb, a head, a torso, a wing, a claw. A `body-module` document in a
- * pack's `content/body-modules/`, cited by path from a body plan's
+ * pack's `*.body-module.yaml`, cited by path from a body plan's
  * `modules:` list and served by `BodyModuleCatalogue`
  * (`SpeciesApi.modules()`).
  *

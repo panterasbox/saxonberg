@@ -1,8 +1,0 @@
-# Pork neck. A pig roots all day, and does it with this.
-extends: /stuff/idea/material/kind/pork
-data:
-  name: pork neck
-  keywords: [neck, pork, "pork neck"]
-  work: 0.85
-  composition:
-    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.15 }

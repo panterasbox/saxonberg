@@ -53,7 +53,7 @@ function woodMaterial(): Material {
     m.setSpecificHeat(Quantity.of(2000, 'J/(kg·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     return m;
-  }, `/stuff/idea/material/_test/spread-wood-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/spread-wood-${seq}`) as unknown as Material;
 }
 
 /** A log placed in `room` (mass tuned to the radiant heat one tick delivers:

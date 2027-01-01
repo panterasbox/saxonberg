@@ -22,8 +22,8 @@ class Cloth extends FoldableMixin(Good) {
 }
 class Built extends AssembledMixin(DurableMixin(Good)) {}
 
-const OAK = '/stuff/idea/material/_size/oak';
-const LINEN = '/stuff/idea/material/_size/linen';
+const OAK = '/nature/idea/material/_size/oak';
+const LINEN = '/nature/idea/material/_size/linen';
 
 describe('Shaped — size', () => {
   beforeEach(() => {

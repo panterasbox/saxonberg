@@ -46,7 +46,7 @@ import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 /** A body that carries (size and carrying W8: the capability is the carrier classes'). */
 class CarrierBody extends CarryingMixin(Creature) {}
 
-const PLAN = '/stuff/idea/species/BodyPlan/holders-biped';
+const PLAN = '/nature/idea/species/BodyPlan/holders-biped';
 
 /** A garment's shape (W9): its insides are its pockets, never an interior of its own. */
 class Coat extends PlacingMixin(ContainerMixin(WearableMixin(SlottableMixin(Thing)))) {
@@ -106,7 +106,7 @@ describe('perceives — the holder rules (D24)', () => {
     stampTemplatePathForTest(plan, PLAN);
     species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/holders-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/holders-human');
     room = makeStuff(() => new Location());
     me = body();
     bob = body();
@@ -142,7 +142,7 @@ describe('perceives — the holder rules (D24)', () => {
       m.setName('glass');
       m.setLightAbsorption(Quantity.of(5, '1/m'));
       return m;
-    }, '/stuff/idea/material/glass/holders-glass');
+    }, '/nature/idea/material/glass/holders-glass');
     const jar = makeStuff(() => new Box());
     jar.setMaterial(glass);
     const plum = thing();

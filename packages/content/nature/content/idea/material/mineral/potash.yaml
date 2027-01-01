@@ -1,0 +1,23 @@
+# Potash — potassium carbonate, the alkali in wood ash (potash D9).
+#
+# ⭐ What a lye leaches OUT of ash, what boiling that lye down leaves in
+# the pot, and what the kiln whitens into pearl ash: one substance at
+# three purities. It is also the COMPOSITION KEY a raked heap of ash
+# counts its strength in (`fire.ash.alkaliMaterial`) — so a heap's
+# strength, a lye's and a cake's are the same quantity read three ways.
+#
+# The glassmaker's flux (it drops silica's melting point to what a wood
+# fire can reach) and the soapmaker's alkali. Deliquescent: it pulls water
+# from the air and runs to a syrup if it is left open.
+extends: /nature/idea/material/kind/potash
+data:
+  smells: [{ aroma: /nature/aromas/works/lye, strength: 30 }]
+  name: potash
+  keywords: [potash, "potassium carbonate", "pot ash"]
+  appearance: a white, slightly damp alkaline salt
+  density: 2430
+  specificHeat: 830
+  meltingPoint: 1164
+  waterAbsorptionCapacity: 60
+  # ⭐ `flux`: the glassmaker's (potash D13). `alkali`: the cleansing family.
+  tags: [solid, mineral, alkali, potash, flux]

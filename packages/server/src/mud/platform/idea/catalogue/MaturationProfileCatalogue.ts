@@ -2,7 +2,7 @@
  * MaturationProfileCatalogue — the singleton that serves the
  * `maturation-profile` documents (how a must ripens into wine, a wheel
  * into cheese, a malting bed into malt; any pack's
- * `content/maturation-profiles/`), reached as
+ * `*.maturation-profile.yaml`), reached as
  * `BulkableApi.maturationProfiles()`. What a profile IS:
  * `lib/maturation/MaturationProfile.ts`.
  *

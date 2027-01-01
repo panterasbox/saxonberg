@@ -1,0 +1,12 @@
+# A kettle: a pot with a lid and a spout. It boils what a pot boils.
+extends: /trade/cooking/thing/kind/cookware
+data:
+  shortDescription: copper kettle
+  keywords: [kettle, copper]
+  longDescription: |
+    A round copper kettle with a swan-necked spout and a lid that rattles. The bottom is black, and the rest is so bright you can find your own face in it, very wide.
+  capabilities: [pot]
+  category: kettle
+  interiorCapacity: 2.5
+  _materialPath: /nature/idea/material/element/copper
+  mass: 1.3

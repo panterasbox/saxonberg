@@ -47,7 +47,7 @@
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join, relative, resolve } from "path";
 import { pathToFileURL } from "url";
-import { MUD, SERVER_SRC, packSources, packSrcFiles } from "./pack-roots";
+import { MUD, SERVER_SRC, packSources, packSrcFiles, CONTENT } from "./pack-roots";
 
 const EXIT_ON_FINDINGS = true; // CI-gating
 
@@ -140,7 +140,7 @@ function kernelFiles(dir: string = MUD): string[] {
   return out;
 }
 
-/** The live tree's findings — the kernel plus every pack `src/`. */
+/** The live tree's findings — the kernel plus every pack `source/`. */
 export function collectLiveFindings(): GetOrCreateFinding[] {
   const out: GetOrCreateFinding[] = [];
   for (const file of kernelFiles()) {
@@ -153,7 +153,7 @@ export function collectLiveFindings(): GetOrCreateFinding[] {
       out.push(
         ...scanGetOrCreate(
           readFileSync(file, "utf8"),
-          `packages/content/${pack.id}/src/${relative(pack.srcDir, file)}`,
+          `packages/content/${relative(CONTENT, file)}`,
         ),
       );
     }

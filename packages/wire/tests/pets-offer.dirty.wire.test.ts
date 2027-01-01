@@ -47,7 +47,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'pets-offer.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'generic-objects'],
+  packs: ['test-fixtures', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

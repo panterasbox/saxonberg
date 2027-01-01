@@ -37,11 +37,11 @@ function anatomicalCreature(): Creature {
     { key: 'body.arm.left', parent: 'body.torso', tissues: [] },
     { key: 'body.arm.left.hand', parent: 'body.arm.left', tissues: [] },
   ]);
-  stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/test-biped');
+  stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/test-biped');
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, '/stuff/idea/species/test/anatomical');
+  stampTemplatePathForTest(species, '/nature/idea/species/test/anatomical');
 
   const creature = makeStuff(() => new Creature());
   creature.setSpecies(species);

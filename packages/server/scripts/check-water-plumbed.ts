@@ -3,14 +3,14 @@
  * nobody props one by hand** (water-supply; rewritten at review, 2026-11-06).
  *
  * A tap implies its pipe: a plumbed place (`PlumbedMixin`) stands up the run
- * its `plumbing:` word names — `/stuff/thing/fixture/<word>-run` — the first
+ * its `plumbing:` word names — `/platform/thing/issued/<word>-run` — the first
  * time a fixture needs it, and the default word (`plumbing.defaultRun`) when
  * its row says nothing. So the ordinary room authors nothing. This gate keeps
  * that true, five ways:
  *
  *   1. every authored `plumbing:` is `none` or a word whose run row exists;
  *   2. the default word in the platform settings names a run row too;
- *   3. ⭐ no room props a PRE-LAID run (`/stuff/thing/fixture/*-run`) — the
+ *   3. ⭐ no room props a PRE-LAID run (`/platform/thing/issued/*-run`) — the
  *      pattern this replaced, where every room with a tap had to carry a pipe
  *      object and a gate forced it on sixteen rooms. A plumber's job (a run
  *      with a bill, laid with `fit`, under `/trade/plumbing/`) is not that and
@@ -27,17 +27,16 @@
  * quietly reads unplumbed.
  */
 
-import { readFileSync, existsSync } from 'fs';
-import { join, resolve, dirname, relative } from 'path';
+import { readFileSync } from 'fs';
+import { resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { composesMixin, effectiveRows, extendsAny, inheritanceIndex, packSources } from './pack-roots';
+import { composesMixin, effectiveRows, extendsAny, inheritanceIndex, packSources, documentFile } from './pack-roots';
 
 export const WATER_PLUMBED_CEILING = 0;
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 interface Row {
   file: string;
@@ -70,13 +69,12 @@ function propsOf(all: Map<string, Row>, path: string): string[] {
 }
 
 const RUN_CLASS = '/platform/thing/PipeRun';
-const RUN_ROW = (word: string): string => `/stuff/thing/fixture/${word}-run`;
-const PRELAID = /^\/stuff\/thing\/fixture\/[a-z0-9-]+-run$/;
+const RUN_ROW = (word: string): string => `/platform/thing/issued/${word}-run`;
+const PRELAID = /^\/platform\/thing\/issued\/[a-z0-9-]+-run$/;
 
 /** The shipped default word, read from the platform pack's settings. */
 function defaultRunWord(): string | null {
-  const f = join(CONTENT, 'platform/content/settings/world/water.yaml');
-  if (!existsSync(f)) return null;
+  const f = documentFile('/platform/settings/world/water');
   const doc = YAML.parse(readFileSync(f, 'utf8')) as { settings?: { key?: string; value?: unknown }[] };
   const row = (doc?.settings ?? []).find((r) => r?.key === 'plumbing.defaultRun');
   return typeof row?.value === 'string' ? row.value : null;
@@ -151,7 +149,7 @@ function main(): void {
     for (const f of findings) console.error(`  ✗ ${f}`);
     console.error(
       'check-water-plumbed: FAIL — a room says its pipe with one word (`plumbing: lead`, `none`) or ' +
-        'nothing at all (the default); the word must name /stuff/thing/fixture/<word>-run, and no room ' +
+        'nothing at all (the default); the word must name /platform/thing/issued/<word>-run, and no room ' +
         'props a pre-laid run by hand.',
     );
     process.exit(1);

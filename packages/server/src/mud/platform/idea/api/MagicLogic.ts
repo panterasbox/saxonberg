@@ -1772,7 +1772,7 @@ async function execConjure(
   // Bulk conjuration — real liters from a transient unbounded source.
   const materialPath = e.bulkMaterial!.startsWith('/')
     ? e.bulkMaterial!
-    : `/stuff/idea/material/bulk/${e.bulkMaterial}`;
+    : `/nature/idea/material/bulk/${e.bulkMaterial}`;
   // The working names its matter; the cast loads it (load-on-use D2 c) —
   // a name no row answers throws here rather than fizzling quietly.
   const material = await MaterialApi.materials().ensure(materialPath);

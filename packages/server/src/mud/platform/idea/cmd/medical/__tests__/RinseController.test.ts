@@ -57,7 +57,7 @@ const patientArg = (stuff: unknown): { patient: MqlOneResult } => ({
   patient: { stuff, raw: 'them' } as unknown as MqlOneResult,
 });
 
-const WATER = '/stuff/idea/material/_test/rinse-water';
+const WATER = '/nature/idea/material/_test/rinse-water';
 
 /** A material tagged `water`, which is all `findWater` reads. */
 function ensureWater(): Material {

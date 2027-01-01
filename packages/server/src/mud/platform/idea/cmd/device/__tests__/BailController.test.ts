@@ -45,7 +45,7 @@ class TestSource extends LiftSourceMixin(Good) implements LiftSource {
   public landed: BucketLanding[] = [];
   public refuse: string | null = null;
   standingDepthM(): number { return this.depthM; }
-  async standingMaterial(): Promise<string | null> { return '/stuff/idea/material/bulk/water'; }
+  async standingMaterial(): Promise<string | null> { return '/nature/idea/material/bulk/water'; }
   async standingAvailableL(): Promise<number> { return this.standingL; }
   receivableL(): number { return Infinity; }
   async liftInto(liters: number): Promise<number> {

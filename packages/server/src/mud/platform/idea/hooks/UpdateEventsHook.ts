@@ -18,7 +18,7 @@
  * either nothing at all — the process edge, `AppBootstrap`'s boot row —
  * or exactly one root that names `boot`, `stop` or `update` as acting
  * (the stop's root and the follower's). Any other frame below is world
- * code: a controller, a brain, a script, a pack's `src/`. Only the
+ * code: a controller, a brain, a script, a pack's `source/`. Only the
  * framework, the Api tier and `backend/` may plant a root at all, so world
  * code can neither be the process edge nor borrow one of those roots —
  * the `SystemRootOf` argument (SecurityPolicies), applied to a write

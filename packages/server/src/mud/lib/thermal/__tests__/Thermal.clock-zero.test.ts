@@ -28,7 +28,7 @@ function loaf(): Provision {
     m.setSpecificHeat(Quantity.of(2800, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_clock-zero/bread-${loaves}`) as unknown as Material;
+  }, `/nature/idea/material/_clock-zero/bread-${loaves}`) as unknown as Material;
   return makeStuff(() => {
     const p = new Provision();
     p.setMass(Quantity.of(0.4, 'kg'));

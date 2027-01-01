@@ -1,6 +1,8 @@
 id: trade-farming
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /trade/farming
+grounds:
+  wiki: /wiki
 description: >-
   The farming trade — growing. The ground worked for a crop (the tract, the
   field, the bed, the pots, the marl), the tools that work it, the crate and

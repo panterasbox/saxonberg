@@ -1,5 +1,5 @@
 /**
- * Exit-KIND templates — an authored kind at `/stuff/idea/exits/<kind>` that a
+ * Exit-KIND templates — an authored kind at `/platform/idea/exits/<kind>` that a
  * room's `exits:` entry references via `kind:`. `applyExits` clones the
  * kind (hydrating its authored defaults) and completes identity via the
  * participant-gated `Exit.bind`. Per-entry fields override the kind's
@@ -19,8 +19,8 @@ import { Template } from '../../stuff/Template';
 import { LeafTemplate } from '../../stuff/LeafTemplate';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
-const ARCHWAY = '/stuff/idea/exits/archway';
-const STAIR = '/stuff/idea/exits/stair';
+const ARCHWAY = '/platform/idea/exits/archway';
+const STAIR = '/platform/idea/exits/stair';
 
 /**
  * Path-aware destination stub: `/test/loc-b` resolves to the live room;

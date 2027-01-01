@@ -20,7 +20,6 @@ import {
   run,
   phraseShapeOf,
   unnameableGoodsIn,
-  viewKey,
   isThingPath,
 } from "../check-reachability";
 
@@ -85,9 +84,8 @@ describe("arm A — the affordance census", () => {
     expect(f[0]!.detail).toContain("computed element");
   });
 
-  it("keys a view by its path under the pack's content/", () => {
-    expect(viewKey(join(CONTENT, "fixturepack", "content", "a", "cmd", "b.yaml"), CONTENT))
-      .toBe("a/cmd/b.yaml");
+  it("keys a view by its address", () => {
+    expect(report.views.map((v) => v.key)).toContain("fixture/cmd/fixture/orphan.yaml");
   });
 });
 
@@ -213,7 +211,7 @@ describe("arm R — the row census", () => {
 
   it("recognizes a thing path by its branch segment", () => {
     expect(isThingPath("/trade/cooking/thing/cut/cut-breast")).toBe(true);
-    expect(isThingPath("/stuff/idea/material/honey")).toBe(false);
+    expect(isThingPath("/nature/idea/material/honey")).toBe(false);
     expect(isThingPath("thing/not-a-path")).toBe(false);
   });
 });

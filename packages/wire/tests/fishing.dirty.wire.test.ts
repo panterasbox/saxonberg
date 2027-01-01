@@ -56,7 +56,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'fishing.dirty.wire.test.ts',
-  packs: ['trade-fishing', 'water', 'test-fixtures', 'generic-objects'],
+  packs: ['trade-fishing', 'water', 'test-fixtures', 'tools', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -240,7 +240,7 @@ beforeAll(async () => {
   // ⚠ (#356) Two hands hold two things: a carrier routes what it cannot
   // hold to a bag, else sets it down with the line (carrying.md). Twenty
   // purchases want a pack on the back, as an angler's kit would.
-  await dress(s, '/stuff/thing/gear/backpack');
+  await dress(s, '/goods/tools/thing/gear/backpack');
   // ⚠ `pot` alone is the farming pack's clay pot at this counter; the
   // crab pot answers to `crab-pot`.
   // ⚠ A day's fishing is eight game hours, and a body burns food to stay
@@ -605,7 +605,7 @@ suite('13b · the millsite', () => {
 async function setAbundance(s: Session, species: string, abundance: number): Promise<void> {
   const said = squash(
     await s.prose(
-      `eval ${PARCEL} return (sp => (sp.setHabitat({ ...sp.getHabitat(), abundance: ${abundance} }), sp.getHabitat().abundance))(StuffApi.findByTemplatePath("/stuff/idea/species/${species}"))`,
+      `eval ${PARCEL} return (sp => (sp.setHabitat({ ...sp.getHabitat(), abundance: ${abundance} }), sp.getHabitat().abundance))(StuffApi.findByTemplatePath("/nature/idea/species/${species}"))`,
     ),
   );
   expect(said, said).toMatch(new RegExp(String(abundance)));
@@ -615,7 +615,7 @@ async function setAbundance(s: Session, species: string, abundance: number): Pro
 async function bias(s: Session, species: string, fightRating: number): Promise<void> {
   const said = squash(
     await s.prose(
-      `eval ${PARCEL} return (sp => (sp.setHabitat({ ...sp.getHabitat(), abundance: 5000, fightRating: ${fightRating} }), sp.getHabitat().abundance))(StuffApi.findByTemplatePath("/stuff/idea/species/${species}"))`,
+      `eval ${PARCEL} return (sp => (sp.setHabitat({ ...sp.getHabitat(), abundance: 5000, fightRating: ${fightRating} }), sp.getHabitat().abundance))(StuffApi.findByTemplatePath("/nature/idea/species/${species}"))`,
     ),
   );
   expect(said, said).toMatch(/5000/);
@@ -645,7 +645,7 @@ suite('14–15 · the kept carp', () => {
       // The bowl on the ground (`put` targets peers), filled by a wizard
       // where the drive has no tap.
       expectOk(await k.cmd('drop bowl'));
-      await evalOn(k, 'bowl', 'return (this.setBulkMaterial("interior", StuffApi.findByTemplatePath("/stuff/idea/material/bulk/water")), this.setBulkAmount("interior", this.getInteriorCapacity()), 1)');
+      await evalOn(k, 'bowl', 'return (this.setBulkMaterial("interior", StuffApi.findByTemplatePath("/nature/idea/material/bulk/water")), this.setBulkAmount("interior", this.getInteriorCapacity()), 1)');
       expectOk(await k.cmd('put carp in bowl'));
       await sleep(2_000);
       expect(await evalOn(k, 'carp', 'return this.getEngagementByType("respiration-drain") === undefined')).toMatch(/true/);

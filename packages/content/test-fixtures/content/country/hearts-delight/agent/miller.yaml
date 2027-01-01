@@ -1,0 +1,45 @@
+# Sennet Aubry — the miller, and the most watched person in the valley.
+#
+# ⭐ A miller takes their pay in kind: a tenth of everything that goes
+# through the stones stays in the bin. That arrangement has made millers
+# structurally suspect for a thousand years, in every language that has a
+# word for one, and it is entirely because nobody can see the scoop.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  name: Sennet Aubry
+  keywords: [sennet, aubry, miller]
+  shortDescription: dusty miller
+  register: definite
+  longDescription: >-
+    A broad, unhurried woman with flour in her eyebrows and in the weave
+    of everything she is wearing, who talks at the volume the mill
+    requires whether or not it is running.
+  archetype: miller
+  prologue:
+    - "Keeps the stones trued and the cloth clean, and takes a tenth."
+  competence:
+    - { discipline: milling, asserting: proficient }
+    # ⭐ The mill's seat fulfills `baking` — he bakes from his own flour —
+    # and he claimed nothing in it. `competent` licenses the easy end.
+    # (lint:dossiers rule 6.)
+    - { discipline: baking, asserting: competent }
+  dispositions:
+    - { disposition: sociability, valence: 40 }
+    - { disposition: composure, valence: 50 }
+  behaviors:
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "puts a hand flat on the bedstone, listening to it through her palm." }
+          - { kind: free, value: "levels off the toll bin with the scoop, unhurried, in full view." }
+          - { kind: free, value: "shouts something about the weather that is mostly lost in the noise." }

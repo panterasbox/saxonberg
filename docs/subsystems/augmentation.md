@@ -133,7 +133,7 @@ be a third, per-HOST leg (`getConferredMixinNames()`), kept for one
 consumer: the shade, which carried the dead person's species and so could
 not take the sense from it. The owner ruled (aether-devices, 2026-11-18)
 that you lose your body when you die and **every shade is one species**
-(`/stuff/idea/species/shade`, `AetherMixin` innate) — so the shade is tuned
+(`/nature/idea/species/shade`, `AetherMixin` innate) — so the shade is tuned
 by the species leg like any born-attuned species, and the per-host leg is
 retired. "Tuned by nature" is derived, never declared:
 `CommsMixin.isOwnAetherHost()` is *the sense is active and no borne device
@@ -231,7 +231,7 @@ Messages from its row.
 export default class AetherImplant
   extends AetherHostMixin(AugmentMixin(SlottableMixin(TangibleMixin(Good))))
 {
-  static readonly TEMPLATE_PATH = '/stuff/thing/AetherImplant';
+  static readonly TEMPLATE_PATH = '/platform/thing/issued/AetherImplant';
 
   protected override readonly grants: readonly string[] = ['AetherMixin'];
 }

@@ -269,7 +269,7 @@ Patterns: P1
 4. Branches: 0. 5. HEALTHY — ~10 / 1%
 ### Comminuting.ts (955, mixin)
 1. Header: reduce matter, then separate it into product and residue. 2. Hosts: 1 (trade-milling GristMill); the stamp mill that justified the kernel placement does not exist.
-3. Misfits: the lead-dust dose (~10 lines, 668–672 + 905–913), painter's colic. Placement: by the kernel test the whole mixin belongs in trade-milling/src/lib.
+3. Misfits: the lead-dust dose (~10 lines, 668–672 + 905–913), painter's colic. Placement: by the kernel test the whole mixin belongs in trade-milling/source/lib.
 4. Branches: 0. 5. HEALTHY — ~10 / 1% (or 100% if it moves to the pack)
 Patterns: P2
 ### Fractionating.ts (869, mixin)
@@ -493,7 +493,7 @@ Patterns: P2, P3
 Patterns: P2
 ### FastTravel.ts (1626, mixin, tpa)
 1. Header: a node in the fast-travel network (direction, routes, destination, advance policy, arrival room). 2. Hosts: 1
-3. Misfits: ticket selling and agency (`ticketsOn, sellTicket, printTicket, issueTicket, issueOnJoining, handOver, freeOrRefusal, agencyOf, listNames`) ~185 lines (~952–1135), 4 callers. Home: tpa/src/thing/TicketWindow.ts + lib/AgencyGrant.ts.
+3. Misfits: ticket selling and agency (`ticketsOn, sellTicket, printTicket, issueTicket, issueOnJoining, handOver, freeOrRefusal, agencyOf, listNames`) ~185 lines (~952–1135), 4 callers. Home: tpa/source/thing/TicketWindow.ts + lib/AgencyGrant.ts.
 4. Branches: 2. Worst FastTravel.ts:1559 (instanceof TpaBooth); also :1291 instanceof Avatar.
 5. Verdict: SPLIT — ~185 / 11%
 ### Faced.ts (1308, mixin)

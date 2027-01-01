@@ -13,8 +13,8 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, rmSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { readFileSync, rmSync } from 'fs';
+import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { StuffApi } from '../../../../api/stuff';
 import { DiagnosticApi } from '../../../../api/diagnostics';
@@ -27,6 +27,8 @@ import {
   recordOf,
   writePack,
   cleanupPacks,
+  packFile,
+  put,
 } from './pack-harness';
 
 /** An in-memory page with the registry's rev semantics. */
@@ -112,10 +114,7 @@ const fakeRegistry = {
 };
 
 function writeWikiFile(root: string, ns: string, slug: string, front: Record<string, unknown>, body: string): void {
-  const file = join(root, 'content', 'wiki', ns, `${slug}.md`);
-  mkdirSync(dirname(file), { recursive: true });
-  const fm = Object.entries(front).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
-  writeFileSync(file, `---\n${fm}\n---\n${body}`);
+  put(packFile(root, `/wiki/${ns}/${slug}`, 'wiki'), YAML.stringify({ ...front, body }));
 }
 
 beforeEach(() => {
@@ -208,19 +207,18 @@ describe('the wiki kind — CAS submit as the pack', () => {
     expect(recordOf('w')!.rows[KEY]!.rev).toBe(3);
   });
 
-  it('resolve --export writes frontmatter + the live body to the pack file', async () => {
+  it('resolve --export writes the page’s fields and the live body to the pack file', async () => {
     const root = await installOak();
     page().body = 'A PLAYER REWROTE THIS';
     page().rev = 2;
     await PackApi.resolve('w', KEY, 'export', root);
-    const text = readFileSync(join(root, 'content', 'wiki', 'main', 'oak.md'), 'utf8');
-    expect(text.startsWith('---\ntitle: Oak\n')).toBe(true);
-    expect(text).toContain('A PLAYER REWROTE THIS');
+    const text = readFileSync(packFile(root, '/wiki/main/oak', 'wiki'), 'utf8');
+    expect(YAML.parse(text)).toEqual({ title: 'Oak', tags: ['material'], body: 'A PLAYER REWROTE THIS' });
   });
 
   it('a vanished file keeps the page and drops the baseline', async () => {
     const root = await installOak();
-    rmSync(join(root, 'content', 'wiki', 'main', 'oak.md'));
+    rmSync(packFile(root, '/wiki/main/oak', 'wiki'));
     const r = await PackApi.sync('w', root);
     expect(r.kept).toEqual([KEY]);
     expect(pages).toHaveLength(1);
@@ -248,7 +246,7 @@ describe('the wiki kind — CAS submit as the pack', () => {
     expect(pages).toHaveLength(1);
   });
 
-  it('a page file outside content/wiki/<ns>/<slug>.md, or without a title, fails at read', async () => {
+  it('a page without a title fails at read', async () => {
     const root = writePack('w', [], { root: '/wiki' });
     writeWikiFile(root, 'main', 'oak', { tags: ['x'] }, 'no title');
     const [r] = await PackApi.install([root]);
@@ -256,12 +254,27 @@ describe('the wiki kind — CAS submit as the pack', () => {
     expect(r!.failure?.error).toMatch(/title/);
   });
 
+  it('a page that is not at /wiki/<namespace>/<slug>, has no text, or carries a field no page has fails at read', async () => {
+    for (const [address, body] of [
+      ['/wiki/main/trees/oak', { title: 'Oak', body: 'Oak.' }],
+      ['/wiki/main/oak', { title: 'Oak' }],
+      ['/wiki/main/oak', { title: 'Oak', body: 'Oak.', tag: ['x'] }],
+      ['/wiki/main/oak', { title: 'Oak', body: 'Oak.', tags: 'x' }],
+      ['/wiki/main/oak', { title: 'Oak', body: 'Oak.', spoilerLevel: 9 }],
+    ] as const) {
+      const root = writePack('w', [], { root: '/wiki' });
+      put(packFile(root, address, 'wiki'), YAML.stringify(body));
+      const [r] = await PackApi.install([root]);
+      expect(r!.failure?.step, JSON.stringify(body)).toBe('read');
+    }
+  });
+
   it('⭐ an unknown subject kind is refused at install, naming the file (cms W4)', async () => {
     const root = writePack('w', [], { root: '/wiki' });
     writeWikiFile(root, 'main', 'oak', { title: 'Oak', subject: { kind: 'recipe', ref: 'x' } }, 'Oak.');
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('read');
-    expect(r!.failure?.error).toMatch(/oak\.md/);
+    expect(r!.failure?.error).toMatch(/oak\.wiki\.yaml/);
     expect(r!.failure?.error).toMatch(/unknown subject kind 'recipe'/);
   });
 

@@ -8,10 +8,6 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-import YAML from "yaml";
 import SpellCatalogue from "../idea/catalogue/SpellCatalogue";
 import Spell from "../idea/magic/Spell";
 import { MagicEffects } from "../../lib/magic/Effect";
@@ -20,15 +16,9 @@ import { CompetenceBand } from "../../lib/advancement/CompetenceBand";
 import { CastingProfiles } from "../../lib/magic/CastingProfile";
 import { Template } from "../../lib/stuff/Template";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+import { templateRows } from "../../../../scripts/pack-roots";
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
-
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(dirname(__filename), "../../../../../content/arcane-library/content/stuff/idea/magic/Spell");
-const DISCIPLINE_SEEDS_DIR = join(
-  dirname(__filename),
-  "../../../../../content/arcana/content/system/arcana/idea/Discipline",
-);
 
 type Loose = Record<string, unknown>;
 
@@ -85,13 +75,13 @@ describe("SpellCatalogue — warm + lookup", () => {
         verb: "create",
         noun: "light",
         targeting: "none",
-        effects: [{ kind: "emit-field", field: "light", locus: "/stuff/thing/magic/glowlight-mote" }],
+        effects: [{ kind: "emit-field", field: "light", locus: "/system/arcana/thing/magic/glowlight-mote" }],
       },
     ]);
-    const bolt = cat.getSpellAt("/stuff/idea/magic/Spell/test-bolt")!;
+    const bolt = cat.getSpellAt("/system/arcana/idea/Spell/test-bolt")!;
     expect(bolt.family).toBe("impulse");
     expect(bolt.cost).toBe(20);
-    const light = cat.getSpellAt("/stuff/idea/magic/Spell/test-light")!;
+    const light = cat.getSpellAt("/system/arcana/idea/Spell/test-light")!;
     expect(light.family).toBe("modifier");
     expect(light.name).toBe("test-light"); // name defaults to id
     expect(cat.spellNamed("test bolt")).toEqual({ kind: "one", one: bolt });
@@ -110,7 +100,7 @@ describe("SpellCatalogue — warm + lookup", () => {
         spellId: "bad-address",
         verb: "summon",
         noun: "fire",
-        effects: [{ kind: "emit-field", field: "light", locus: "/stuff/thing/magic/glowlight-mote" }],
+        effects: [{ kind: "emit-field", field: "light", locus: "/system/arcana/thing/magic/glowlight-mote" }],
       },
       {
         spellId: "no-effects",
@@ -129,14 +119,12 @@ describe("SpellCatalogue — warm + lookup", () => {
 describe("the authored roster seeds", () => {
   function loadSpellSeeds(): Map<string, Loose> {
     const byId = new Map<string, Loose>();
-    for (const file of readdirSync(SPELL_SEEDS_DIR)) {
-      if (!file.endsWith(".yaml")) continue;
-      const seed = YAML.parse(
-        readFileSync(join(SPELL_SEEDS_DIR, file), "utf-8"),
-      ) as { class: string; data?: Loose };
-      expect(seed.class, `${file} wrong class`).toBe("/platform/idea/magic/Spell");
+    for (const { path, raw } of templateRows().values()) {
+      if (!path.startsWith(SPELL_PATH_PREFIX)) continue;
+      const seed = raw as { class: string; data?: Loose };
+      expect(seed.class, `${path} wrong class`).toBe("/platform/idea/magic/Spell");
       const id = seed.data?.spellId as string | undefined;
-      expect(id, `${file} missing spellId`).toBeTruthy();
+      expect(id, `${path} missing spellId`).toBeTruthy();
       expect(byId.has(id!), `duplicate spellId ${id}`).toBe(false);
       byId.set(id!, seed.data!);
     }
@@ -145,16 +133,9 @@ describe("the authored roster seeds", () => {
 
   it("every authored spell parses, addresses a real cell, and validates", () => {
     const disciplineKeys = new Set(
-      readdirSync(DISCIPLINE_SEEDS_DIR)
-        .filter((f) => f.endsWith(".yaml"))
-        .map(
-          (f) =>
-            (
-              YAML.parse(
-                readFileSync(join(DISCIPLINE_SEEDS_DIR, f), "utf-8"),
-              ) as { data?: { key?: string } }
-            ).data?.key,
-        ),
+      [...templateRows().values()]
+        .filter((r) => r.path.startsWith("/system/arcana/idea/Discipline/"))
+        .map((r) => (r.raw.data as { key?: string } | undefined)?.key),
     );
     const byId = loadSpellSeeds();
     expect(byId.size).toBeGreaterThanOrEqual(9);
@@ -209,7 +190,7 @@ describe("the authored roster seeds", () => {
     // `firebolt`; keyed on the flat id the second loader silently won,
     // and every item in the world naming `firebolt` was repointed at it.
     const cat = await warmCatalogueAt([
-      ["/stuff/idea/magic/Spell/firebolt", { spellId: "firebolt", name: "Core Firebolt",
+      ["/system/arcana/idea/Spell/firebolt", { spellId: "firebolt", name: "Core Firebolt",
         verb: "create", noun: "fire", cost: 20,
         effects: [{ kind: "inject-channel", channel: "heat", energy: 2 }] }],
       ["/pack/ember/Spell/firebolt", { spellId: "firebolt", name: "Ember Firebolt",
@@ -219,7 +200,7 @@ describe("the authored roster seeds", () => {
 
     // Both survive, and a durable reference reaches exactly the one it names.
     expect(cat.allSpells()).toHaveLength(2);
-    expect(cat.getSpellAt("/stuff/idea/magic/Spell/firebolt")!.name).toBe("Core Firebolt");
+    expect(cat.getSpellAt("/system/arcana/idea/Spell/firebolt")!.name).toBe("Core Firebolt");
     expect(cat.getSpellAt("/pack/ember/Spell/firebolt")!.name).toBe("Ember Firebolt");
 
     // The short name is ambiguous, and says so rather than pretending: a
@@ -261,7 +242,7 @@ describe('the locus rule (capability packs D3) — the row names what the effect
         cost: 10,
         castingProfile: { requiredBand: 'novice', castSeconds: 2 },
         targeting: 'none',
-        effects: [{ kind: 'emit-field', field: 'light', locus: '/stuff/thing/magic/glowlight-mote' }],
+        effects: [{ kind: 'emit-field', field: 'light', locus: '/system/arcana/thing/magic/glowlight-mote' }],
       },
     ]);
     expect(cat.getSpellNamed('no-locus')).toBeNull();

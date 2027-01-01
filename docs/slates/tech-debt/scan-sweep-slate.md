@@ -116,7 +116,7 @@ Ordered by how often each runs; the first three are per command.
    seas the traveler's place can see (its `horizon`), each by its own
    nodes. *Was:* **`journey` reads every expanse node in the world** to recognize a
    sea name: `JourneyController.seaNodeNamed`
-   (`transport/src/idea/cmd/movement/JourneyController.ts:360`) calls
+   (`transport/source/idea/cmd/movement/JourneyController.ts:360`) calls
    `Template.findByClass('/platform/idea/ExpanseNode')` — every node row,
    plus every `extends` row (item 10) — per unrecognized destination.
    The sea already answers by name (`Expanse.nodeByKeyword`); the

@@ -29,15 +29,14 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import YAML from 'yaml';
 import { Zone } from '../Zone';
 import { SpatialZone } from '../SpatialZone';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import type { AnyConstructor } from '../../../api/mixin';
+import { packSources, templateRows } from '../../../../../scripts/pack-roots';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '..', '..', '..', '..', '..', '..', 'content');
 
 /**
  * The fields a given zone class can actually carry — ⭐ **derived from
@@ -59,35 +58,9 @@ async function fieldsOf(classPath: string): Promise<Set<string> | null> {
   }
 }
 
-/** Every shipped `.yaml` under every pack's `content/`. */
+/** Every row every pack ships. */
 function shippedRows(): Array<{ file: string; doc: Record<string, unknown> }> {
-  const out: Array<{ file: string; doc: Record<string, unknown> }> = [];
-  const walk = (dir: string, rel: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        if (entry === 'node_modules') continue;
-        walk(full, `${rel}/${entry}`);
-        continue;
-      }
-      if (!entry.endsWith('.yaml')) continue;
-      try {
-        const doc = YAML.parse(readFileSync(full, 'utf8')) as Record<string, unknown>;
-        if (doc && typeof doc === 'object') out.push({ file: `${rel}/${entry}`, doc });
-      } catch {
-        // A row that does not parse is another gate's problem.
-      }
-    }
-  };
-  for (const pack of readdirSync(CONTENT)) {
-    const content = join(CONTENT, pack, 'content');
-    try {
-      if (statSync(content).isDirectory()) walk(content, pack);
-    } catch {
-      // No content dir — a capability pack that ships only `src/`.
-    }
-  }
-  return out;
+  return [...templateRows().values()].map(({ file, raw }) => ({ file, doc: raw }));
 }
 
 describe('a zone row cannot author a field the hydrator will discard', () => {
@@ -171,14 +144,7 @@ describe('a zone row cannot author a field the hydrator will discard', () => {
       }
     };
     walkSrc(join(HERE, '..', '..', '..'), 'server/mud');
-    for (const pack of readdirSync(CONTENT)) {
-      const src = join(CONTENT, pack, 'src');
-      try {
-        if (statSync(src).isDirectory()) walkSrc(src, `${pack}/src`);
-      } catch {
-        // A content-only pack ships no `src/`.
-      }
-    }
+    for (const pack of packSources()) walkSrc(pack.srcDir, `${pack.id}/source`);
 
     // ⚠ A scan that matched nothing would pass identically.
     expect(looked.size).toBeGreaterThanOrEqual(4);

@@ -21,7 +21,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 const FLOOR = '/w/store/kept';
-const GLASS = '/stuff/thing/broken-glass';
+const GLASS = '/nature/thing/broken-glass';
 let snapshots: Record<string, unknown>[];
 let nowS: number;
 

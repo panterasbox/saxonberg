@@ -36,22 +36,14 @@
  *   tsx scripts/check-idle-cadence.ts --report   # the inventory
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
-import { dirname, join, relative, resolve } from 'path';
+import { existsSync, readFileSync } from 'fs';
+import { dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import {
-  classFileOf,
-  effectiveRow,
-  effectiveDoc,
-  inheritanceIndex,
-  packSources,
-  type InheritanceIndex,
-} from './pack-roots';
+import { classFileOf, effectiveRow, effectiveDoc, inheritanceIndex, packSources, type InheritanceIndex, documentFile } from './pack-roots';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 /**
  * ⭐ **Census-then-ratchet, over the AUTHORED TIMERS only.** Σ fires/min of
@@ -130,68 +122,40 @@ interface Row {
 
 function contentRows(): Row[] {
   const out: Row[] = [];
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const abs = join(dir, entry);
-        if (statSync(abs).isDirectory()) {
-          walk(abs);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        let parsed: unknown;
-        try {
-          parsed = YAML.parse(readFileSync(abs, 'utf8'));
-        } catch {
-          continue;
-        }
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          continue;
-        }
-        // ⚠ A child row states no `behaviors:` of its own, so reading the
-        // raw field would skip every inheriting person SILENTLY.
-        const raw = effectiveDoc(
-          abs,
-          parsed as Record<string, unknown>,
-          inheritIdx(),
-        );
-        const data = (raw.data ?? {}) as Record<string, unknown>;
-        const here = '/' + relative(root, abs).replace(/\.yaml$/, '');
-        // ⭐ A seat's DUTIES are behaviors too (agent-taxonomy D5): charge
-        // each to whoever the roster puts in the seat, so moving a job's
-        // work from a person's row to their seat leaves the census where
-        // it was. A seat nobody is rostered to is charged to the house.
-        if (Array.isArray(data.positions)) {
-          seatDuties.push({
-            house: here,
-            file: relative(REPO_ROOT, abs),
-            positions: data.positions as Array<Record<string, unknown>>,
-            slots: Array.isArray(data.rosterSlots)
-              ? (data.rosterSlots as Array<Record<string, unknown>>)
-              : [],
-          });
-        }
-        if (!Array.isArray(data.behaviors)) continue;
-        const specs: Spec[] = [];
-        for (const entry of data.behaviors as Record<string, unknown>[]) {
-          if (!entry || typeof entry !== 'object') continue;
-          specs.push({
-            brain: typeof entry.brain === 'string' ? entry.brain : '',
-            trigger: typeof entry.trigger === 'string' ? entry.trigger : '',
-          });
-        }
-        if (!specs.length) continue;
-        out.push({
-          path: here,
-          file: relative(REPO_ROOT, abs),
-          specs,
-        });
-      }
-    };
-    walk(root);
+  for (const { path: here, file, raw: own } of inheritIdx().rows.values()) {
+    // ⚠ A child row states no `behaviors:` of its own, so reading the
+    // raw field would skip every inheriting person SILENTLY.
+    const raw = effectiveDoc(file, own, inheritIdx());
+    const data = (raw.data ?? {}) as Record<string, unknown>;
+    // ⭐ A seat's DUTIES are behaviors too (agent-taxonomy D5): charge
+    // each to whoever the roster puts in the seat, so moving a job's
+    // work from a person's row to their seat leaves the census where
+    // it was. A seat nobody is rostered to is charged to the house.
+    if (Array.isArray(data.positions)) {
+      seatDuties.push({
+        house: here,
+        file: relative(REPO_ROOT, file),
+        positions: data.positions as Array<Record<string, unknown>>,
+        slots: Array.isArray(data.rosterSlots)
+          ? (data.rosterSlots as Array<Record<string, unknown>>)
+          : [],
+      });
+    }
+    if (!Array.isArray(data.behaviors)) continue;
+    const specs: Spec[] = [];
+    for (const entry of data.behaviors as Record<string, unknown>[]) {
+      if (!entry || typeof entry !== 'object') continue;
+      specs.push({
+        brain: typeof entry.brain === 'string' ? entry.brain : '',
+        trigger: typeof entry.trigger === 'string' ? entry.trigger : '',
+      });
+    }
+    if (!specs.length) continue;
+    out.push({
+      path: here,
+      file: relative(REPO_ROOT, file),
+      specs,
+    });
   }
   const byPath = new Map(out.map((r) => [r.path, r]));
   for (const house of seatDuties) {
@@ -236,30 +200,17 @@ const seatDuties: Array<{
 }> = [];
 
 /**
- * The authored `behavior.beatNightlyMs`, if the settings row carries one.
- * Reading it rather than hardcoding keeps the meter honest when an
- * operator moves the dial: the realm's idle cost IS the dial times the
- * rows.
+ * The authored `behavior.beatNightlyMs`. Reading it rather than hardcoding
+ * keeps the meter honest when an operator moves the dial: the realm's idle
+ * cost IS the dial times the rows.
  */
 function nightlyBeatMs(): number {
-  const row = join(
-    CONTENT,
-    'platform/content/settings/platform/behavior.yaml',
-  );
-  if (!existsSync(row)) return BEAT_NIGHTLY_MS_DEFAULT;
-  try {
-    const doc = YAML.parse(readFileSync(row, 'utf8')) as Record<
-      string,
-      unknown
-    >;
-    const settings = (doc?.data ?? doc) as Record<string, unknown>;
-    const values = (settings?.settings ?? settings) as Record<string, unknown>;
-    const v = values?.['behavior.beatNightlyMs'];
-    const n = typeof v === 'number' ? v : Number(v);
-    return Number.isFinite(n) && n > 0 ? n : BEAT_NIGHTLY_MS_DEFAULT;
-  } catch {
-    return BEAT_NIGHTLY_MS_DEFAULT;
-  }
+  const file = documentFile('/platform/settings/platform/behavior');
+  const doc = YAML.parse(readFileSync(file, 'utf8')) as { settings: Array<{ key: string; value?: unknown }> };
+  const v = doc.settings.find((s) => s.key === 'behavior.beatNightlyMs')?.value;
+  if (v === undefined) return BEAT_NIGHTLY_MS_DEFAULT;
+  if (!(Number(v) > 0)) throw new Error(`${file}: behavior.beatNightlyMs is '${String(v)}', not a number of milliseconds`);
+  return Number(v);
 }
 
 /** `cadence:<n>[ms|s|m]` → interval in ms, or null when not a cadence. */
@@ -324,11 +275,6 @@ function brainDecl(brainPath: string): BrainDecl {
 /**
  * Every shipped Discipline key, read from the rows. A brain crediting a
  * Discipline nothing ships writes evidence nothing can read back.
- *
- * ⚠ Walks each pack's `content/` subtree ONLY. A walk rooted at
- * `packages/content` descends into every pack's `node_modules`, where the
- * workspace's symlinks make it effectively unbounded — the gate HANGS
- * rather than failing, which is the worst way for a gate to be wrong.
  */
 let _disciplines: Set<string> | null = null;
 function disciplines(): Set<string> {
@@ -347,16 +293,6 @@ function disciplines(): Set<string> {
     if (typeof key === 'string') out.add(key);
   }
   return (_disciplines = out);
-}
-
-/** Every `.yaml` under `dir`, recursively. */
-function yamlFiles(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const abs = join(dir, entry);
-    if (statSync(abs).isDirectory()) yamlFiles(abs, out);
-    else if (entry.endsWith('.yaml')) out.push(abs);
-  }
-  return out;
 }
 
 /** Does the brain source declare it runs with nobody watching? */

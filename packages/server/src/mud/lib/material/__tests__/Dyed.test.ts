@@ -18,8 +18,8 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 
 class Cloth extends DyedMixin(Idea) {}
 
-const MADDER = '/stuff/idea/material/dyestuff/madder';
-const WELD = '/stuff/idea/material/dyestuff/weld';
+const MADDER = '/nature/idea/material/dyestuff/madder';
+const WELD = '/nature/idea/material/dyestuff/weld';
 
 /**
  * ⭐ Madder-with-alum's shipped position — what it TRANSMITS per

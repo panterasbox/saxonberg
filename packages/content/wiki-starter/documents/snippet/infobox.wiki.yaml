@@ -1,0 +1,6 @@
+title: Infobox
+tags:
+- meta
+- snippet
+body: |
+  <infobox title="{{{title|Untitled}}}" class="{{{class|unknown}}}"/>

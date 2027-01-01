@@ -40,7 +40,7 @@ import { makeStuffAtPath, withRootContext } from "../../security/__tests__/test-
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { DOOR_CALLERS, asModule, col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
 
-const COIN_ROW = "/stuff/thing/Coin";
+const COIN_ROW = "/platform/thing/issued/Coin";
 const zm = (minor: number): Money => Money.of(minor, BankingApi.compactCurrency());
 
 class Holder extends ContainerMixin(ContainableMixin(Idea)) {}

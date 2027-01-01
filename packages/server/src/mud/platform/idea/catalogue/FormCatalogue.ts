@@ -1,5 +1,5 @@
 /**
- * FormCatalogue — the singleton that serves the `form` documents, the form words an instrument makes (`mug`, `jar`, `brick`), any pack's `content/forms/`, reached as `CraftingApi.forms()`.
+ * FormCatalogue — the singleton that serves the `form` documents, the form words an instrument makes (`mug`, `jar`, `brick`), any pack's `*.form.yaml`, reached as `CraftingApi.forms()`.
  *
  * ⭐ Named by path and loaded on reach (documents D7): whatever cites one
  * returns or awaits `ensure(path)`, and `need(path)` reads a resident one

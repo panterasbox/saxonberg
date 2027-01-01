@@ -57,14 +57,14 @@ function ectothermSpecies(): Species {
   const bp = makeStuffAtPath(() => {
     const b = new BodyPlan();
     return b;
-  }, `/stuff/idea/species/BodyPlan/_reg/ecto-${speciesCounter}`) as unknown as BodyPlan;
+  }, `/nature/idea/species/BodyPlan/_reg/ecto-${speciesCounter}`) as unknown as BodyPlan;
   const sp = makeStuffAtPath(() => {
     const s = new Fauna();
     s.setBodyPlan(bp);
     // ⭐ Physiology is the species' (idea-rows D10), not the plan's.
     s.setThermalStrategy("ectotherm");
     return s;
-  }, `/stuff/idea/species/_reg/ecto-${speciesCounter}`) as unknown as Species;
+  }, `/nature/idea/species/_reg/ecto-${speciesCounter}`) as unknown as Species;
   return sp;
 }
 

@@ -7,10 +7,10 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { NameBank, NAME_TIERS, type NameDraw, type NameTier } from '../NameBank';
 import { Seeded } from '../../Seeded';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 const PATH = '/test/name-banks/city';
 const CULTURE = '/test/cultures/city';
@@ -107,11 +107,10 @@ describe('NameBank — the draw', () => {
 });
 
 describe("the shipped banks", () => {
-  const CONTENT = fileURLToPath(new URL('../../../../../../content/cultures/content/', import.meta.url));
-  const read = (rel: string): Record<string, unknown> => YAML.parse(readFileSync(CONTENT + rel, 'utf8')) as Record<string, unknown>;
+  const shipped = (path: string): NameBank => new NameBank(YAML.parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>, path);
 
   it("Terminus's bank is tiered 80 / 17 / 3 with hold names only at the rare tier, marked loan", () => {
-    const b = new NameBank(read('terminus/name-banks/terminus.yaml'), '/culture/terminus/name-banks/terminus');
+    const b = shipped('/culture/terminus/name-banks/terminus');
     expect(b.culture).toBe('/culture/terminus/cultures/terminus');
     expect(b.weights).toEqual({ common: 80, uncommon: 17, rare: 3 });
     const tolla = b.entries().find((e) => e.entry.name === 'Tolla')!;
@@ -121,7 +120,7 @@ describe("the shipped banks", () => {
   });
 
   it("Ninefold Hold's surnames are its nine halls", () => {
-    const b = new NameBank(read('ninefold-hold/name-banks/ninefold-hold.yaml'), '/culture/ninefold-hold/name-banks/ninefold-hold');
+    const b = shipped('/culture/ninefold-hold/name-banks/ninefold-hold');
     expect(b.tier('surname', 'common').map((e) => e.name)).toContain('Ninthall');
     expect(b.entries().filter((e) => e.part === 'surname')).toHaveLength(9);
   });

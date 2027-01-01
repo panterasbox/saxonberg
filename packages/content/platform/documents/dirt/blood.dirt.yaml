@@ -1,0 +1,23 @@
+# Blood — the one dirt that is a SAMPLE (the bleeder's type rides it).
+# Cold water lifts it; hot water SETS it (above 45 °C the proteins cook
+# into the fiber), and a set stain answers only to a bleach.
+key: blood
+adjective: bloodied
+form: stain
+answersTo:
+- surfactant
+- alkali-mild
+- alkali-strong
+- acid-mild
+- absorbent
+- oxidizer-slow
+- oxidizer
+setsAboveK: 318
+setAnswersTo:
+- oxidizer-slow
+- oxidizer
+absorbedBy: true
+waterLifts: 0.5
+odor:
+  aroma: /nature/aromas/living/blood/old-blood
+  ouPerLoad: 150

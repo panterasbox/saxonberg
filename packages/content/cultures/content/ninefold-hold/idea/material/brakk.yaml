@@ -1,0 +1,24 @@
+# Brakk — Ninefold Hold's beer. ⭐ Dark because its malt was roasted on heat the forges
+# would have thrown away, and bitter with gentian root where a lowland beer has hops: a
+# place where fuel is dear and nothing grows but what is on the mountain. Twice as bitter
+# as an ale, with burnt crust under it.
+extends: /trade/brewing/idea/material/kind/beer
+data:
+  smells: [{ aroma: /nature/aromas/food/alcohol/beer, strength: 250 }, { aroma: /nature/aromas/food/grain/bread, strength: 500 }, { aroma: /nature/aromas/living/earth, strength: 8 }]
+  tastes: [{ type: bitter, amount: 0.17 }, { type: sweet, amount: 14 }, { type: sour, amount: 0.7 }]
+  name: brakk
+  keywords: [brakk, beer, brew, ale]
+  appearance: "a near-black beer under a tan head"
+  density: 1016
+  # A pint, near enough: 500 ml at 1016 kg/m³.
+  servingKg: 0.508
+  nutrients: ["carb", "water"]
+  toxicity:
+    - { type: alcohol, amount: 15 }
+  # Roasted malt leaves a black beer a little sharper than a pale one.
+  ph: 4.1
+  tags: ["liquid", "beverage", "drinkable", "alcoholic", "beer", "brakk", "light-sensitive"]
+  nutrientAmounts:
+    carb: 21000
+    water: 912000
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

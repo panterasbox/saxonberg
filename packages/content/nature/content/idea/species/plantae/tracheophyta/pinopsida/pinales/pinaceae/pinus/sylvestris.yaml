@@ -1,0 +1,19 @@
+# Pinus sylvestris — the Scots pine. The one softwood in the vocabulary:
+# straight, fast, resinous; the plank, the mast, the pit prop, and the
+# kindling that lights a beech fire. Evergreen — the forestry slate's
+# leaf-habit axis (`coldStopK`) is where that becomes a number. In the
+# vocabulary for the wood it yields (the garden bed is made of it); no
+# venue stands it yet.
+extends: /nature/idea/species/kind/plant
+data:
+  binomial: Pinus sylvestris
+  commonNames: ["pine", "Scots pine"]
+  # ⭐ GUM (paint D17): cut a face through the bark with a blade, set a cup,
+  # and through warm weather the oleoresin bleeds into it — a slow,
+  # summer-long run. It is cut in a still to turpentine and rosin.
+  # ⭐ What this species' body adds to its plan, for every form (D1, D2):
+  # the gland its tap comes from.
+  body:
+    add:
+      - { module: /trade/forestry/body-modules/sapwood-pine, as: [body.sapwood] }
+  lifespanMax: 300

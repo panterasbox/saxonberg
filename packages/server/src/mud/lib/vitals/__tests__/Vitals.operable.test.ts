@@ -30,7 +30,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const FLESH = '/nature/idea/material/tissue/flesh';
 
 const CASTRATION: OperationDescriptor = {
   key: 'castration',
@@ -64,7 +64,7 @@ const HAND: OperatingHand = { band: 'competent', capabilities: ['cutting'], self
 let seq = 0;
 function cattle(): Species {
   const id = seq++;
-  const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-op-${id}`);
+  const plan = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-op-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.8 }] },
     { key: 'body.leg.left', parent: 'body.torso', severable: true, tissues: [{ tissuePath: FLESH, share: 0.2 }] },
@@ -89,7 +89,7 @@ function cattle(): Species {
       neutered: { commonNames: ['steer'], massFactor: 1.15, stage: { adult: { commonNames: ['ox'] } } },
     });
     return s;
-  }, `/stuff/idea/species/_test/op-cattle-${id}`);
+  }, `/nature/idea/species/_test/op-cattle-${id}`);
 }
 
 function beast(species: Species, sex: 'male' | 'female', ageDays: number): Creature {

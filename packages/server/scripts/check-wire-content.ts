@@ -44,6 +44,7 @@
  * Self-enrolls: `lint:family` derives its roster from package.json.
  */
 
+import { PackTrees } from "../src/mud/lib/pack/PackLayout";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative, resolve } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -196,6 +197,8 @@ export const WIRE_CONTENT_CEILING = 147;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
+const OFF_GROUND = new RegExp(`${PackTrees.elsewhere}/([\\w-]+)/(?:${PackTrees.content}|${PackTrees.documents})/`, "g");
+
 /** The source with comments removed: block comments, whole-line and trailing `//` comments. */
 export function stripComments(source: string): string {
   return source
@@ -208,7 +211,8 @@ export function stripComments(source: string): string {
 
 /** Does this file's code name placeholder content? Returns the first match, or null. */
 export function placeholderIn(source: string): string | null {
-  const code = stripComments(source);
+  // A pack file on other ground is read as the address it holds: `elsewhere/world/content/testbed/…` is `/world/testbed/…`.
+  const code = stripComments(source).replace(OFF_GROUND, "/$1/");
   for (const re of PLACEHOLDER) {
     const m = re.exec(code);
     if (m) {

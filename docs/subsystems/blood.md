@@ -44,7 +44,7 @@ graded harm. Built on the shipped `bloodVolume` vital; see
 
 ## The unit
 
-A drawn unit is a **perishable Material** — `/stuff/idea/material/tissue/
+A drawn unit is a **perishable Material** — `/nature/idea/material/tissue/
 blood` — in any bulk holder; **no `FreshnessMixin` widening**. ⚠ It is not
 tagged `blood`: that word is the kitchen's (`food/meat/blood`, what a butcher catches), so no recipe is ever filled from a ward's fridge. What
 cannot derive from the Material rides `BulkPayload.blood`

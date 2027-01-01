@@ -13,7 +13,7 @@
  * ## What it counts — per named function or method
  *
  * Over the kernel's `lib/` and `platform/` (controllers included) and every
- * capability pack's `src/` — never `api/grammar.ts` or `api/mql/**` (the
+ * capability pack's `source/` — never `api/grammar.ts` or `api/mql/**` (the
  * rule's home), never tests:
  *
  *   1. **article strips** — a regex that removes a leading `the` / `a` /
@@ -100,7 +100,7 @@ export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }
   { file: "platform/idea/catalogue/SoulCatalogue.ts", symbol: "SoulCatalogue.search", why: "`soul search` is a search, not a name" },
   { file: "platform/idea/catalogue/SoulCatalogue.ts", symbol: "buildSearchIndex", why: "`soul search`'s index — a search, not a name" },
   { file: "platform/idea/api/StreamLogic.ts", symbol: "*", why: "the stream verbs read the wall clock (owner, 2026-11-20)" },
-  { file: "trade-chandlery/src/thing/Candle.ts", symbol: "Candle.getShortDescription", why: "RENDERING a name (no doubled stem), not naming" },
+  { file: "trade-chandlery/source/thing/Candle.ts", symbol: "Candle.getShortDescription", why: "RENDERING a name (no doubled stem), not naming" },
   { file: "platform/idea/api/ContainmentLogic.ts", symbol: "isRegionZeroWord", why: "a preposition — the command grammar's closed vocabulary (D-C5 rule 8)" },
   { file: "lib/spatial/Placing.ts", symbol: "PlacingMixin.resolvePlacement", why: "a preposition — the command grammar's closed vocabulary (D-C5 rule 8)" },
   { file: "platform/idea/catalogue/ChannelCatalogue.ts", symbol: "*", why: "the name-UNIQUENESS index (a case-insensitive collision check on create/rename), not naming; lookups go through the rule" },
@@ -119,7 +119,7 @@ export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }
   { file: "lib/husbandry/Bonded.ts", symbol: "BondedMixin.takeName", why: "a name being GIVEN (its validation), not naming" },
   { file: "lib/behavior/doorman.ts", symbol: "judge", why: "an NPC's authored admission rules, not a player's words" },
   { file: "platform/idea/cmd/work/JobPostController.ts", symbol: "*", why: "a CONDITION grammar parser (`job post … when …`), not naming" },
-  { file: "trade-farming/src/lib/Share.ts", symbol: "Share.constructor", why: "a FRACTION parser (`a third`, `the rest`), not naming" },
+  { file: "trade-farming/source/lib/Share.ts", symbol: "Share.constructor", why: "a FRACTION parser (`a third`, `the rest`), not naming" },
   { file: "lib/culture/NameBank.ts", symbol: "NameBank.pick", why: "name GENERATION (a first-letter riff), not naming — moved with the riff from Personhood.pickGiven (culture-language W2)" },
   { file: "platform/idea/api/CommandLogic.ts", symbol: "<module>", why: "the binder's article fold — the command grammar, the rule's home with MQL" },
 ];
@@ -305,12 +305,11 @@ function containsLower(n: ts.Node): boolean {
   return hit;
 }
 
-/** The files the census reads: lib/, platform/ and every pack's src/. */
+/** The files the census reads: lib/, platform/ and every pack's source/. */
 function corpus(contentDir: string, mudDir: string): string[] {
   return mudSourceFiles(contentDir, mudDir)
     .map(({ file }) => file)
-    .filter((f) => !/\/api\/(grammar\.ts|mql\/)/.test(f))
-    .filter((f) => !f.includes(`${mudDir}/api/`) || f.includes("/content/"));
+    .filter((f) => !f.startsWith(`${mudDir}/api/`));
 }
 
 export function census(contentDir: string = CONTENT, mudDir: string = MUD): MatcherSite[] {

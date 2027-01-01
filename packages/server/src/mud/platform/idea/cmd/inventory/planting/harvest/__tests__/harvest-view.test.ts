@@ -19,18 +19,14 @@
 import '../../../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
 import { MixinApi } from '../../../../../../../api/mixin';
 import { Mixins } from '../../../../../../../lib/mixin';
 import Tool from '../../../../../../thing/Tool';
 import { CommandDefinition } from '../../../../../../../lib/command/CommandDefinition';
+import { documentFile } from '../../../../../../../../../scripts/pack-roots';
 
-const VIEW = join(
-  __dirname,
-  '..', '..', '..', '..', '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'cmd', 'inventory', 'planting', 'harvest.yaml',
-);
+const VIEW = documentFile('/platform/cmd/inventory/planting/harvest');
 
 interface ArgSpec {
   name: string;
@@ -41,9 +37,9 @@ interface ArgSpec {
   prepositions?: string[];
 }
 
-const PLANT_VIEW = join(VIEW, '..', 'plant.yaml');
-const SAMPLE_VIEW = join(VIEW, '..', '..', 'sample.yaml');
-const LABEL_VIEW = join(VIEW, '..', '..', 'label.yaml');
+const PLANT_VIEW = documentFile('/platform/cmd/inventory/planting/plant');
+const SAMPLE_VIEW = documentFile('/platform/cmd/inventory/sample');
+const LABEL_VIEW = documentFile('/platform/cmd/inventory/label');
 
 function args(view = VIEW): ArgSpec[] {
   const doc = YAML.parse(readFileSync(view, 'utf8')) as { args?: ArgSpec[] };

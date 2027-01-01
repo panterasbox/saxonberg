@@ -37,7 +37,7 @@ precedent) so the vocabulary is honest rather than a promise in prose.
 
 ## ⭐⭐ Spinning is the bottleneck — and the wheel does not fix it
 
-The bench (`src/idea/cmd/textiles/__tests__/mill-throughput.bench.test.ts`)
+The bench (`source/idea/cmd/textiles/__tests__/mill-throughput.bench.test.ts`)
 reads the shipped dials and measures one bolt:
 
 | | by hand | with the wheel |

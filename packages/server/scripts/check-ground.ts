@@ -172,7 +172,7 @@ const REPO = join(SERVER, "..", "..");
  */
 export const UNBACKED_GROUND_CLAIMS: readonly string[] = [
   // ── the commons ──
-  '/stuff/place/room/bathroom',                    // "a small TILED room"
+  '/goods/furniture/place/room/bathroom',                    // "a small TILED room"
   '/trade/distilling/place/warehouse',             // "the CONCRETE stained in rings"
 
   // ── the newbie wilds: the delve is four rooms of named stone ──
@@ -478,7 +478,7 @@ function onGradeGuess(row: Row): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Every Location class in every pack `src/` (and the kernel's world tree)
+ * Every Location class in every pack `source/` (and the kernel's world tree)
  * that overrides `onCreate` without calling `super.onCreate`.
  *
  * ⭐ The failure it prevents: `Location.onCreate` — which is what gives the

@@ -6,10 +6,9 @@
  */
 import '../../../../test-bootstrap';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import YAML from 'yaml';
-import { CONTENT, shippedDocuments } from '../../../../../scripts/pack-roots';
+import { shippedDocuments, documentFile } from '../../../../../scripts/pack-roots';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { findDocuments } from '../../document/__tests__/document-query';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
@@ -38,9 +37,8 @@ import { DetectedEnding } from '../../narrative/Ending';
 type Data = Record<string, unknown>;
 type Doc = Data & { path: string; kind: string; data: Data };
 
-const PAGES = join(CONTENT, 'morality-commons/content/wiki/main');
-const FAITH = join(CONTENT, 'panterasbox-lounge/content/wiki/main');
-const KINDS: Record<string, string> = { tropes: 'trope', beats: 'beat', law: 'law', texts: 'text' };
+const PAGES = 'morality-commons';
+const FAITH = 'panterasbox-lounge';
 const CATALOGUES = { TextCatalogue, TropeCatalogue, LawCatalogue, BeatCatalogue } as const;
 
 let shipped: Array<{ path: string; kind: string; data: Data }>;
@@ -50,8 +48,11 @@ let appetite = 0;
 
 const doc = (d: { path: string; kind: string; data: Data }): Doc =>
   ({ _id: d.path, owner: '', ...d, keys: DocumentApi.kinds().byName(d.kind)!.cardOf(d.path, d.data) }) as Doc;
-const source = (dir: string, slug: string): string => /^---\n[\s\S]*?\n---\n([\s\S]*)$/.exec(readFileSync(join(dir, `${slug}.md`), 'utf8'))![1]!;
-const slugsOf = (dir: string): string[] => readdirSync(dir).map((f) => f.replace(/\.md$/, ''));
+/** A `main:` page's body, as the pack ships it. */
+const source = (slug: string): string => (YAML.parse(readFileSync(documentFile(`/wiki/main/${slug}`), 'utf8')) as { body: string }).body;
+/** Every `main:` page a pack ships, by its slug. */
+const slugsOf = (pack: string): string[] =>
+  shippedDocuments('wiki').filter((d) => d.pack === pack && d.path.startsWith('/wiki/main/')).map((d) => d.path.slice('/wiki/main/'.length));
 
 /** A page's body as `who` is sent it; null is somebody on the public web. */
 async function page(who: Stuff | null, body: string): Promise<string> {
@@ -68,11 +69,12 @@ async function page(who: Stuff | null, body: string): Promise<string> {
 const flat = (mml: string): string => Mml.flatten(mml).replace(/\*\*|\*/g, '').replace(/\s+/g, ' ');
 
 beforeAll(() => {
-  shipped = ['morality-commons', 'compact-law', 'panterasbox-lounge'].flatMap((pack) => {
-    const root = (YAML.parse(readFileSync(join(CONTENT, pack, 'pack.yaml'), 'utf8')) as { root: string }).root;
-    return shippedDocuments({ dir: join(CONTENT, pack), root }).filter((f) => f.file.endsWith('.yaml') && KINDS[f.dir] !== undefined)
-      .map((f) => ({ path: f.path, kind: KINDS[f.dir]!, data: YAML.parse(readFileSync(f.file, 'utf8')) as Data }));
-  });
+  const packs = ['morality-commons', 'compact-law', 'jeruelism'];
+  shipped = ['trope', 'beat', 'law', 'text'].flatMap((kind) =>
+    shippedDocuments(kind)
+      .filter((d) => packs.includes(d.pack))
+      .map((d) => ({ path: d.path, kind, data: YAML.parse(readFileSync(d.file, 'utf8')) as Data })),
+  );
 });
 
 beforeEach(() => {
@@ -102,7 +104,7 @@ afterEach(() => {
 
 describe('⭐ The Promise, as a player reads it', () => {
   it('spoilers off: the story and its facts are open, and four folds say what is in them', async () => {
-    const sent = await page(ana, source(PAGES, 'the-promise'));
+    const sent = await page(ana, source('the-promise'));
     expect(flat(sent)).toContain('The Promise. Somebody gives their word, someone else relies on it, and then it stops being convenient. People have told it as the Pied Piper, and as the two sons, one of whom says "I will" and does not go.');
     const open = sent.slice(0, sent.indexOf('<spoiler'));
     for (const fact of ['keep or break · stand by or desert', 'somebody who gave their word · somebody who is relying on it', 'the Pied Piper, after the town will not pay him', 'Do it anyway.']) {
@@ -118,7 +120,7 @@ describe('⭐ The Promise, as a player reads it', () => {
 
   it('⭐ spoilers on: the same page with nothing folded, every fact of it live', async () => {
     appetite = 1;
-    const sent = await page(ana, source(PAGES, 'the-promise'));
+    const sent = await page(ana, source('the-promise'));
     expect(sent).not.toContain('<spoiler');
     const said = flat(sent);
     for (const words of [
@@ -137,21 +139,21 @@ describe('⭐ The Promise, as a player reads it', () => {
     // Read as they stand: an edit nobody carried to the page is on it.
     docs = docs.map((d) => (d.path === '/morality/keep-or-break/tropes/the-promise' ? { ...d, data: { ...d.data, choice: 'Think it over.' } } : d));
     StuffApi.findByTemplatePath<Stuff & { forget(p: string[]): void }>('/platform/idea/catalogue/TropeCatalogue')!.forget(['/morality/keep-or-break/tropes/the-promise']);
-    expect(flat(await page(ana, source(PAGES, 'the-promise')))).toContain('Think it over.');
+    expect(flat(await page(ana, source('the-promise')))).toContain('Think it over.');
   });
 
   it('⭐ where it is told: a title with anything in it opens, and the list stops at twenty', async () => {
     appetite = 1;
     const tale = (i: number, title: string): Doc => doc({ path: `/studio/texts/t${i}`, kind: 'text', data: { title, tells: ['the-promise'], lines: [{ text: 'a', tells: 'the-promise' }] } });
     docs.push(tale(0, '100% <strong>Wool</strong>'));
-    const sent = await page(ana, source(PAGES, 'the-promise'));
+    const sent = await page(ana, source('the-promise'));
     const href = /href="mudcmd:([^"]*Wool[^"]*)"/.exec(sent)![1]!;
     expect(decodeURIComponent(href)).toBe('read "100% <strong>Wool</strong>" 1 --phone');
     expect(sent).toContain(', in 100% &lt;strong&gt;Wool&lt;/strong&gt;');
 
     vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => ({ line: Mml.text(`<${code}> ${String(facts.count)}`), topic: 't' }));
     for (let i = 1; i <= 25; i++) docs.push(tale(i, `Tale ${i}`));
-    const many = await page(ana, source(PAGES, 'the-promise'));
+    const many = await page(ana, source('the-promise'));
     expect([...many.matchAll(/--phone"/g)]).toHaveLength(20);
     // Judges 7, the wool, and twenty-five tales.
     expect(flat(many)).toContain(`<and-more> 7`);
@@ -162,7 +164,7 @@ describe('⭐ The Promise, as a player reads it', () => {
     docs = docs.map((d) => (d.path.endsWith('/the-promise')
       ? { ...d, data: { ...d.data, endings: (d.data.endings as Data[]).map((e) => (e.key === 'the-word-kept' ? { ...e, repeat: { window: 60, falloff: 0.5 } } : e)) } }
       : d));
-    const said = flat(await page(ana, source(PAGES, 'the-promise')));
+    const said = flat(await page(ana, source('the-promise')));
     expect(said).toContain('The Word Kept');
     expect(said).not.toContain('pays its promiser');
     expect(said).toContain('records a debt of 3');
@@ -173,32 +175,32 @@ describe('⭐⭐ on the public web a spoiler is absent, not hidden', () => {
   it.each(slugsOf(PAGES).filter((s) => s !== 'tropes'))('%s: the story is there, and nothing that was folded', async (slug) => {
     const row = shipped.find((d) => d.kind === 'trope' && d.path.endsWith(`/${slug}`))!;
     const s = new Trope(row.data, row.path);
-    const sent = await page(null, source(PAGES, slug));
+    const sent = await page(null, source(slug));
     expect(flat(sent)).toContain(s.happens);
     expect(sent).not.toMatch(/spoiler|Jeruel|\/morality\/|It sees|The law|Your chronicle|How it can end|Writing with it/i);
     // An ending may be the choice said again; every other one is nowhere in it.
     for (const e of s.endings) if (!(e instanceof DetectedEnding)) expect(flat(sent), e.name).not.toContain(e.name);
     // …and the same page says all of it to a player who asked.
     appetite = 1;
-    const asked = flat(await page(ana, source(PAGES, slug)));
+    const asked = flat(await page(ana, source(slug)));
     for (const e of s.endings) expect(asked).toContain(e.name);
     expect(asked).toContain(row.path);
     expect(asked).toMatch(/in the Book of Jeruel/);
   });
 
   it('the kit\'s own page lists every one, under both its acts, and folds the manners', async () => {
-    const sent = await page(null, source(PAGES, 'tropes'));
+    const sent = await page(null, source('tropes'));
     for (const d of shipped.filter((x) => x.kind === 'trope' && x.data.manners !== true)) {
       const link = `<link href="mudcmd:wiki main:${d.path.split('/').at(-1)}">${Mml.escape(d.data.name as string)}</link>`;
       expect(sent.split(link).length - 1, link).toBe(2 + (d.data.involved as string[]).length);
     }
     expect(sent).not.toMatch(/Making an Acquaintance|spoiler/);
     appetite = 1;
-    expect(flat(await page(ana, source(PAGES, 'tropes')))).toContain('Making an Acquaintance');
+    expect(flat(await page(ana, source('tropes')))).toContain('Making an Acquaintance');
   });
 
   it.each(slugsOf(FAITH))('the faith\'s %s: what was folded is not in it', async (slug) => {
-    const body = source(FAITH, slug);
+    const body = source(slug);
     const folded = [...body.matchAll(/<spoiler level="1">([\s\S]*?)<\/spoiler>/g)].map((m) => m[1]!);
     const sent = flat(await page(null, body));
     for (const f of folded) {

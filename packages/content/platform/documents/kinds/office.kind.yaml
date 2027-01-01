@@ -1,0 +1,37 @@
+# An office of the Compact (archive plan D50): a named seat with one holder.
+# Creating an office is a LEGISLATIVE act, so an office is a row the law
+# creates, not a code table: each row cites the provision that creates or
+# schedules it (`createdBy`, a `<leaf>/<id>` citation — the constitution for
+# an elected seat, the Offices Act's Schedule for an executive one), and the
+# law is the record. Who holds a seat is the `office_holders` collection,
+# never this row.
+#
+# `appointedBy` names the office that seats this one — or a list of them,
+# any one of whose holders may (the Sergeant at Arms, seated by the
+# Speakers) — and they carry its duties while it is vacant, the Prime
+# Minister while none of them can; absent, the seat is elected — nobody
+# appoints it, and vacant it has no duties.
+#
+# The leaf of its path is the office's key (`/compact/offices/archivist`).
+title: Office
+traits:
+  shipped: { in-tree: offices }
+  catalogued: { by: /platform/idea/catalogue/OfficeCatalogue, load: whole }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # executive · legislative · judicial
+  branch: { type: string, required: true }
+  # constituted · established · statute
+  origin: { type: string, required: true }
+  # An office key, or a list of them (`OfficeCatalogue.parse` checks which).
+  appointedBy: { type: any }
+  createdBy: { type: string, required: true }
+  # The standing chambers whose ledger the seat keeps (fund · make · play):
+  # it posts their terms, files and reverses their awards, lists their lines.
+  keeps: { type: list }
+  # The path of the body whose vote seats it (`/compact/legislature` for a
+  # Speaker). A body's `seat: { office }` is valid only in the body named
+  # here, so no body seats itself in a Compact office by its own vote;
+  # absent, no body's election seats it (floor audit #1, D213).
+  electedIn: { type: string }

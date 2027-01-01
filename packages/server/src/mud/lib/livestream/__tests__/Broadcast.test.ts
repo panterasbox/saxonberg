@@ -382,7 +382,7 @@ describe('BroadcastMixin', () => {
     it('⭐ a raised alert leaves as `Events.StreamAlert` for its own streamer, worded from its preset', async () => {
       // The `sub` row as the platform pack ships it.
       const row = SourceTreeApi.parseYaml(
-        readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/alert-presets/sub.yaml', import.meta.url)), 'utf8'),
+        readFileSync(fileURLToPath(new URL('../../../../../../content/platform/documents/alert-presets/sub.alert-preset.yaml', import.meta.url)), 'utf8'),
       ) as Record<string, unknown>;
       vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) =>
         (path === '/platform/alert-presets/sub' ? { getKind: () => 'alert-preset', getData: () => row } : null) as never,

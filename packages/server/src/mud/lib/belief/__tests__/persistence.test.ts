@@ -351,7 +351,7 @@ describe('the durable-unique viewer key (D1)', () => {
     // The unnamed stray. Its regard is what makes winning it over
     // possible; its lack of a record is what "an unnamed animal is free"
     // means. Both halves are asserted here.
-    const stray = makeStuffAtPath(() => new Viewer(), '/stuff/agent/cat');
+    const stray = makeStuffAtPath(() => new Viewer(), '/nature/agent/cat');
     stray.adjustRegard(bob, 7);
     stray.adjustRegard(bob, 5);
     await flush();
@@ -375,7 +375,7 @@ describe('the durable-unique viewer key (D1)', () => {
 describe('the keyed host carries its own memory (D2)', () => {
   it('a keyed host captures its beliefs and round-trips them', async () => {
     const bob = registerReferent('/obj/npc/bob-keyed');
-    const pet = makeStuffAtPath(() => new KeyedViewer(), '/stuff/agent/cat');
+    const pet = makeStuffAtPath(() => new KeyedViewer(), '/nature/agent/cat');
     pet.setPersistenceKey('mouse-1');
     pet.adjustRegard(bob, 42);
     await flush();
@@ -386,7 +386,7 @@ describe('the keyed host carries its own memory (D2)', () => {
     const slice = KeyedViewer.captureSlice(pet as never, {} as never);
     expect('beliefs' in slice && slice.beliefs).toHaveLength(1);
 
-    const reborn = makeStuffAtPath(() => new KeyedViewer(), '/stuff/agent/cat');
+    const reborn = makeStuffAtPath(() => new KeyedViewer(), '/nature/agent/cat');
     reborn.setPersistenceKey('mouse-1');
     await KeyedViewer.hydrateSlice(reborn as never, slice, {} as never);
     expect(reborn.regardFor(bob)).toBe(42);

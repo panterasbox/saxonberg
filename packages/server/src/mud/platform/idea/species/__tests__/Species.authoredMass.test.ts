@@ -26,13 +26,7 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-import YAML from 'yaml';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '..', '..', '..', '..', '..', '..', '..', 'content');
+import { templateRows } from '../../../../../../scripts/pack-roots';
 
 interface Row {
   file: string;
@@ -40,41 +34,9 @@ interface Row {
   doc: Record<string, unknown>;
 }
 
-/** Every shipped `.yaml` under every pack's `content/`, with its row path. */
+/** Every row every pack ships, at its path. */
 function shippedRows(): Row[] {
-  const out: Row[] = [];
-  const walk = (dir: string, rel: string, rowRel: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        if (entry === 'node_modules') continue;
-        walk(full, `${rel}/${entry}`, `${rowRel}/${entry}`);
-        continue;
-      }
-      if (!entry.endsWith('.yaml')) continue;
-      try {
-        const doc = YAML.parse(readFileSync(full, 'utf8')) as Record<string, unknown>;
-        if (doc && typeof doc === 'object') {
-          out.push({
-            file: `${rel}/${entry}`,
-            path: `${rowRel}/${entry}`.replace(/\.yaml$/, ''),
-            doc,
-          });
-        }
-      } catch {
-        // A row that does not parse is another gate's problem.
-      }
-    }
-  };
-  for (const pack of readdirSync(CONTENT)) {
-    const content = join(CONTENT, pack, 'content');
-    try {
-      if (statSync(content).isDirectory()) walk(content, pack, '');
-    } catch {
-      // No content dir — a capability pack that ships only `src/`.
-    }
-  }
-  return out;
+  return [...templateRows().values()].map(({ file, path, raw }) => ({ file, path, doc: raw }));
 }
 
 function dataOf(row: Row): Record<string, unknown> {
