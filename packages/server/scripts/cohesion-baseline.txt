@@ -65,7 +65,7 @@ packages/server/src/mud/lib/combat/CombatSession.ts#CombatSession 3
 packages/server/src/mud/lib/combat/Coup.ts#Coup 2
 packages/server/src/mud/lib/command/CommandController.ts#CommandController 5
 packages/server/src/mud/lib/command/Reason.ts#Reason 2
-packages/server/src/mud/lib/commerce/PricedOffer.ts#PricedOfferMixin 2
+packages/server/src/mud/lib/commerce/PricedOffer.ts#PricedOfferMixin 1
 packages/server/src/mud/lib/connection/SaxonbergClient.ts#SaxonbergClientMixin 3
 packages/server/src/mud/lib/craft/ManualBuildStep.ts#ManualBuildStep 2
 # RecipeSlot 1 to 2 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): a row's independent fields
@@ -114,7 +114,7 @@ packages/server/src/mud/lib/mold/Mold.ts#MoldMixin 2
 packages/server/src/mud/lib/npc/Cast.ts#CastMixin 4
 packages/server/src/mud/lib/npc/DialogueConversation.ts#DialogueConversation 2
 packages/server/src/mud/lib/npc/DialogueConversation.ts#DialoguePartnerHold 3
-packages/server/src/mud/lib/parcel/ParcelRecord.ts#ParcelRecord 3
+packages/server/src/mud/lib/parcel/ParcelRecord.ts#ParcelRecord 2
 packages/server/src/mud/lib/party/PartyGroupProvider.ts#PartyGroupProvider 2
 packages/server/src/mud/lib/perception/AmbientLit.ts#AmbientLitMixin 2
 packages/server/src/mud/lib/persistence/Persistable.ts#PersistableMixin 2

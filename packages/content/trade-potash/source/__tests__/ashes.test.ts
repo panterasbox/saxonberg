@@ -53,8 +53,8 @@ describe('the ash round', () => {
     vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) => (p === '/c' ? counter : real(p))) as never);
     vi.spyOn(counter, 'bidFor').mockReturnValue(2);
     vi.spyOn(hand, 'getIdentityPath').mockReturnValue('ash-man');
-    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(async (k: string) =>
-      k === 'owner' ? 'owner-acct' : k === 'ash-man' ? 'his-acct' : null,
+    vi.spyOn(BankingApi, 'receivingAccountOf').mockImplementation(async (k: string) =>
+      k === 'owner' ? 'owner-acct' : k === 'ash-man' ? 'his-coffers' : null,
     );
     vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('TST');
     pay = vi.fn(async () => 'tx');
@@ -70,7 +70,7 @@ describe('the ash round', () => {
 
   const ctx = (): BrainContext => ({ host: hand, config: { counter: '/c' }, state: {}, trigger: { source: 'candidate', raw: '' } }) as never;
 
-  it('⭐ at a stop: rakes the grate, pays the owner the counter’s bid from his own money, and takes title', async () => {
+  it('⭐ at a stop: rakes the grate, pays the owner the counter’s bid out of his ground’s coffers, and takes title', async () => {
     const g = makeStuff(() => new TestGrate());
     ContainmentApi.move(g as never, stop);
     g.ashKg = 0.4;
@@ -78,7 +78,7 @@ describe('the ash round', () => {
     vi.spyOn(g, 'rakeGrate').mockResolvedValue({ kg: 0.4, ash: [paidFor] });
     expect(brain.urgency(ctx()).band).toBe('wanted');
     await brain.act(ctx());
-    expect(pay).toHaveBeenCalledWith('his-acct', 'owner-acct', expect.anything(), expect.stringMatching(/ash round/));
+    expect(pay).toHaveBeenCalledWith('his-coffers', 'owner-acct', expect.anything(), expect.stringMatching(/ash round/), 'terms', 'owner');
     expect(paidFor.transferChattel).toHaveBeenCalledWith(hand, expect.objectContaining({ kind: 'sale' }));
   });
 

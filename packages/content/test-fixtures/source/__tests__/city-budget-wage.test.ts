@@ -4,9 +4,8 @@
  * would), drive a shift on→off boundary, and the terminal clerk is paid from
  * the city budget: clerk balance up, city budget down, money conserved.
  *
- * Also covers the worker-account guard ([DECIDE-W]): the clerk never opened an
- * account, yet `settleShiftWage` provisions one and pays — closing the loop
- * for NPC workers that the bar mechanism left open.
+ * The clerk is not a player and keeps no account (alpha-money D6): the wage
+ * lands in the coffers of the ground they work on, and none is opened.
  */
 
 import "@saxonberg/server/test-bootstrap";
@@ -23,6 +22,7 @@ import {
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import {
   installBankingHarness,
+  onGround,
   teardownBankingHarness,
 } from "@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness";
 
@@ -58,14 +58,10 @@ function shift(onSince: number): Employment {
   });
 }
 
-async function balanceOf(ownerKey: string): Promise<number> {
-  const acct = await BankingApi.primaryAccountIdOf(ownerKey);
-  return acct ? BankingApi.balanceOf(acct).minor : 0;
-}
-
 describe("Terminus city-budget wage loop", () => {
   beforeEach(() => {
     installBankingHarness();
+    onGround("/world/terminus");
     setGameClock(8 * HOUR);
   });
   afterEach(() => teardownBankingHarness());
@@ -85,13 +81,13 @@ describe("Terminus city-budget wage loop", () => {
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const cityBefore = BankingApi.balanceOf(cityAccount).minor;
 
-    // The clerk has NO account — the worker-account guard must provision one.
     expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
 
     // onShiftSince = 0, now = 8h → 8 game-hours × 4 = 32 zorkmids (3200 minor).
     await EmploymentApi.settleShiftWage(biz, CLERK, shift(0));
 
-    expect(await balanceOf(CLERK)).toBe(3200); // paid (account auto-provisioned)
+    expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
+    expect(BankingApi.balanceOf((await BankingApi.coffersOf(BUDGET))!.accountId).minor).toBe(3200);
     expect(BankingApi.balanceOf(cityAccount).minor).toBe(cityBefore - 3200);
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // no mint on wage
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);

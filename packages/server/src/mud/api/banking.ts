@@ -127,15 +127,15 @@ const PayTermsCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
   FromPowerLedger,
   // ⚠ The potash ash round: a brain runs as its agent (`runAsSelf`), so the
-  // caller a gate sees is the NPC, never the brain module — and an NPC pays
-  // only from its OWN account (the round's hand buys with his own coin), never
-  // from an account somebody else holds.
+  // caller a gate sees is the NPC, never the brain module — and an NPC, who
+  // keeps no account, pays only from where money sent to THEM lands: the
+  // coffers of the ground they work on, never an account somebody else holds.
   SecurityPolicies.FromMixin(Mixins.Behaved, {
     where: async (caller, _target, _method, args) => {
       const payer = args[0];
       if (typeof payer !== "string" || !(caller instanceof Stuff)) return false;
       const self = caller.getIdentityPath();
-      return self !== null && (await BankingApi.ownerKeyOf(payer)) === self;
+      return self !== null && (await BankingApi.receivingAccountOf(self)) === payer;
     },
   }),
 );

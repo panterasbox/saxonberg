@@ -1,7 +1,9 @@
 /**
  * `ashes` brain — the ash-man's round (potash D17): a sole trader who
- * calls at the town's hearths, rakes them out, BUYS the ash with his own
- * money, and sells it at the chandlery counter like anybody else.
+ * calls at the town's hearths, rakes them out, BUYS the ash, and sells it
+ * at the chandlery counter like anybody else. ⭐ He keeps no account (nobody
+ * does but a player or a house): he pays out of the coffers of the ground he
+ * works on, and what the counter pays him goes back into them.
  *
  * ⭐ He pays each heap's owner the counter's own bid (`Stock.bidFor`) and
  * takes title the moment he has paid — the two steps `Stock.buyFrom`
@@ -16,8 +18,8 @@
  * there with ash past `minKg`; a beat in the counter's room sells what he
  * carries.
  *
- * ⚠ What nobody can be paid for — a hearth whose owner has no account (a
- * commons fixture, a committee) — is taken and SAID, never silently: the
+ * ⚠ What nobody can be paid for — a hearth nobody owns, or one on ground
+ * with no coffers, or an owner with no bank — is taken and SAID, never silently: the
  * scene names it. And he rakes with his hands, the act the `rake` verb's
  * controller performs (`Burner.rakeGrate`) — nothing is a gate on it.
  *
@@ -83,7 +85,7 @@ export const brain = class {
       return;
     }
 
-    const account = await BankingApi.primaryAccountIdOf(hand.getIdentityPath() ?? '');
+    const account = await BankingApi.receivingAccountOf(hand.getIdentityPath() ?? '');
     for (const burner of brain.ashyBurners(room, brain.minKg(ctx))) {
       if (!MixinApi.isBurner(burner)) continue;
       const { ash } = await burner.rakeGrate(hand);
@@ -106,7 +108,7 @@ export const brain = class {
   }
 
   /**
-   * Pay the heap's owner the counter's bid from his own account, and take
+   * Pay the heap's owner the counter's bid from his ground's coffers, and take
    * title. False when there was nobody to pay (it is taken either way).
    */
   private static async buy(heap: Stuff, counter: Stock, account: string | null, buyer: Stuff): Promise<boolean> {
@@ -118,10 +120,10 @@ export const brain = class {
     // A person or a firm is paid; a group (a committee) has nobody to pay.
     const ownerKey = owner && 'templatePath' in owner ? owner.templatePath : null;
     if (ownerKey && account && bid !== null && bid > 0) {
-      const to = await BankingApi.primaryAccountIdOf(ownerKey);
-      if (to && to !== account) {
+      const to = await BankingApi.receivingAccountOf(ownerKey);
+      if (to) {
         try {
-          txId = await BankingApi.payTerms(account, to, Money.of(bid, BankingApi.compactCurrency()), `ash round: ${heap.getPresentation()}`);
+          txId = await BankingApi.payTerms(account, to, Money.of(bid, BankingApi.compactCurrency()), `ash round: ${heap.getPresentation()}`, 'terms', ownerKey);
           paid = true;
         } catch {
           paid = false;
