@@ -33,7 +33,19 @@ const TOLLA = '/world/lounge/agent/tolla';
 /** The ground her scripts are written on: what they may put out is what stands under it. */
 const GROUND = '/world/lounge/';
 
+/**
+ * How long a script may run at a stretch, in the processor's own time and not the clock's: on a busy machine the clock
+ * runs while nobody does, and the first version cut off Tolla's box while it was being BUILT. The bar would not load
+ * without her, and the lounge had no door.
+ */
 const SLICE_MS = 50;
+/** …and by the clock, whatever the processor says. */
+const WALL_MS = 2_000;
+/** Milliseconds of processor time this process has used. */
+const cpu = (): number => {
+  const u = process.cpuUsage();
+  return (u.user + u.system) / 1000;
+};
 const MEMORY = 8 * 1024 * 1024;
 const STACK = 256 * 1024;
 /** Doors one call may open. */
@@ -74,7 +86,9 @@ export class ScriptBox {
   private readonly setOut = new Map<string, Stuff>();
   private readonly served = new Map<string, Serving>();
   private outstanding = 0;
-  private deadline = 0;
+  /** In processor time ({@link cpu}), with the clock's own beside it. */
+  private deadline = Infinity;
+  private wallEnd = Infinity;
   private current: Call | null = null;
   private seen: unknown = null;
 
@@ -90,9 +104,15 @@ export class ScriptBox {
   /** `path`'s brain as this NPC's script, or null when she has none or the switch is off. */
   static brainFor(host: Stuff, path: string): BrainStatics | null {
     if (engine === null || !ScriptBox.isFor(host)) return null;
-    let box = boxes.get(host);
-    if (!box) boxes.set(host, (box = new ScriptBox(engine, host)));
-    return box.brain(path.split('/').pop() ?? '');
+    // ⛔ Nothing that goes wrong in here may get out: whoever asks is standing her up, and the bar waits on her.
+    try {
+      let box = boxes.get(host);
+      if (!box) boxes.set(host, (box = new ScriptBox(engine, host)));
+      return box.brain(path.split('/').pop() ?? '');
+    } catch (e) {
+      ScriptEngine.log(`✗ her box failed, so the ordinary brain runs: ${(e as Error).message}`);
+      return null;
+    }
   }
 
   /** The box itself, for the attack trials. */
@@ -104,12 +124,12 @@ export class ScriptBox {
     this.rt = q.newRuntime();
     this.rt.setMemoryLimit(MEMORY);
     this.rt.setMaxStackSize(STACK);
-    this.rt.setInterruptHandler(() => performance.now() > this.deadline);
+    this.rt.setInterruptHandler(() => cpu() > this.deadline || performance.now() > this.wallEnd);
     this.vm = this.rt.newContext();
     const door = this.vm.newFunction('__door', (name, args) => this.open(this.vm.getString(name), this.vm.getString(args)));
     this.vm.setProp(this.vm.global, '__door', door);
     door.dispose();
-    this.deadline = performance.now() + SLICE_MS;
+    // Ours, so it has all the time it needs.
     this.prelude = this.vm.unwrapResult(this.vm.evalCode(ScriptEngine.prelude(), 'prelude.js'));
   }
 
@@ -137,7 +157,8 @@ export class ScriptBox {
 
   define(name: string, source: string): Record<string, unknown> {
     const js = ScriptEngine.strip(source);
-    this.deadline = performance.now() + SLICE_MS;
+    this.deadline = cpu() + SLICE_MS;
+    this.wallEnd = performance.now() + WALL_MS;
     const ns = this.took(this.vm.evalCode(js, `${name}.ts`, { type: 'module' }));
     const cls = this.vm.getProp(ns, 'default');
     ns.dispose();
@@ -280,17 +301,19 @@ export class ScriptBox {
   }
 
   private inBox<T>(call: Call, fn: () => T): T {
-    const before = { current: this.current, deadline: this.deadline };
+    const before = { current: this.current, deadline: this.deadline, wallEnd: this.wallEnd };
     this.current = call;
     this.seen = null;
     const t = performance.now();
-    this.deadline = t + SLICE_MS;
+    this.deadline = cpu() + SLICE_MS;
+    this.wallEnd = t + WALL_MS;
     try {
       return fn();
     } finally {
       call.boxMs += performance.now() - t;
       this.current = before.current;
       this.deadline = before.deadline;
+      this.wallEnd = before.wallEnd;
     }
   }
 
@@ -322,6 +345,7 @@ export class ScriptBox {
   private open(name: string, args: string): QuickJSHandle {
     const call = this.current!;
     const t = performance.now();
+    const tCpu = cpu();
     if (!Object.hasOwn(this.doors, name)) throw new Error(`there is no door called '${name}'`);
     if (call.opened.length >= DOORS_PER_CALL) throw new Error(`more than ${DOORS_PER_CALL} doors in one call`);
     const given = JSON.parse(args) as never[];
@@ -333,7 +357,7 @@ export class ScriptBox {
       const took = performance.now() - t;
       call.doorMs += took;
       if (took > 5) call.opened[call.opened.length - 1] += `[${took.toFixed(0)} ms]`;
-      this.deadline += performance.now() - t; // our time is not the script's
+      this.ours(t, tCpu);
       return out;
     }
     const later = this.vm.newPromise();
@@ -352,8 +376,14 @@ export class ScriptBox {
         (e: unknown) => answer(() => this.vm.newError(e instanceof Error ? e.message : String(e)).consume((h) => later.reject(h))),
       )
       .catch((e: unknown) => this.tellAuthor(`${call.script}.${call.method}`, e as Error));
-    this.deadline += performance.now() - t;
+    this.ours(t, tCpu);
     return later.handle;
+  }
+
+  /** Time spent answering a door is not the script's. */
+  private ours(sinceWall: number, sinceCpu: number): void {
+    this.deadline += cpu() - sinceCpu;
+    this.wallEnd += performance.now() - sinceWall;
   }
 
   private static readonly waits = new Set(['do', 'goTo', 'holidays', 'ask', 'callOut', 'setOut', 'orderRound', 'haveServing']);

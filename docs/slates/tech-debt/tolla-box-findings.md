@@ -12,6 +12,15 @@
 - ⚠ **The brief said seven brains; she runs nine.** `fends` (her body: thirst, sleep, the restroom) comes with being a
   person, and `restocks` comes with her job. Both still run as ordinary TypeScript here. They are counted on paper below.
 - **The box is cheap. Looking around is not**: about 75 ms each time in a bar holding 198 things, and everybody waits.
+- ⚠⚠⚠ **One script took the lounge's door away.** On a busy machine her box was cut off while it was being set up; so she
+  could not be stood up; so the bar would not load; so the lounge was built with no exits, and every player in it was
+  locked in. Two faults, both mine, both fixed here, both rules for the full build:
+  1. **Limit the work, not the clock.** The 50 ms was real time, and on a loaded machine real time passes while nothing
+     runs. It is the processor's time now, with two seconds of real time behind it.
+  2. **Nothing that goes wrong in a box may get out of it.** Her box failing now means she falls back, and the bar opens.
+- **My view: worth building, in this order:** the two rules above · questions in place of `look` · speaking and gesturing as
+  doors of their own · a seat's money kept from a script unless the house says so · one row per call, saying which script
+  and version chose the act.
 
 ## The doors
 
@@ -212,8 +221,8 @@ work is.
   restart. A box per script would cost about 0.1 MB each and end that.
 - **A missing helper is written again.** The night windows (`22 to 6`) ship as `ShiftSchedule`; the script has its own.
 - **Debugging is by log.** No breakpoints, no stepping.
-- **I made two mistakes in the doors that no script author could have seen or fixed**, and both are the kind the full build
-  would make: answering a script after its time was up left a promise unhandled, which can take a server down; and *is this
+- **I made three mistakes in the box that no script author could have seen or fixed**, and all are the kind the full build
+  would make: the lounge's door (above); answering a script after its time was up left a promise unhandled, which can take a server down; and *is this
   hers to take away* refused her own lamp, twice, until I asked whose title was on it.
 
 ## Does she behave the same?

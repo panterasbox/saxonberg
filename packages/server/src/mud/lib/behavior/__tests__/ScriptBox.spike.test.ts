@@ -8,6 +8,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import type { BrainContext } from '../brain';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { ScriptBox } from '../../../api/script-box';
+import { ScriptEngine } from '../../../../backend/ScriptEngine';
 import { DiagnosticApi } from '../../../api/diagnostics';
 
 class Body extends ContainerMixin(ContainableMixin(Idea)) {
@@ -62,6 +63,13 @@ describe('the box', () => {
     await time('one', 200);
     console.log('empty call', await time('act', 2000), '· one door', await time('one', 2000), '· one door that waits', await time('wait', 1000));
     console.log('box memory', (box.memory() / 1024).toFixed(0), 'KB');
+  });
+
+  it('a box that fails never stops her being stood up', async () => {
+    const other = (await makeStuffAtPath(() => new Body(), '/world/lounge/agent/tolla')) as unknown as Stuff;
+    vi.spyOn(ScriptEngine, 'prelude').mockImplementationOnce(() => 'throw new Error("no")');
+    expect(ScriptBox.brainFor(other, '/lib/behavior/idles')).toBeNull();
+    expect(ScriptBox.brainFor(other, '/lib/behavior/idles')).toBeTruthy();
   });
 
   it('mistakes', async () => {
