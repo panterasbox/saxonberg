@@ -676,11 +676,12 @@ export class EmploymentApi {
   }
 
   /**
-   * ⭐ Bring one house's ESTATE reads current (D16): vacate member holders
-   * away past the short clock, and write the closed sign if every
-   * principal who could run it is away and no NPC holds a position. The
-   * roster tick runs it for every house; a customer's approach and the
-   * chart run it for one. Returns whether the house is closed.
+   * ⭐ Bring ONE house current, as the hourly roster tick does every house:
+   * vacate member holders away past the short clock, write the closed sign if
+   * every principal who could run it is away and no NPC holds a position,
+   * open its account, and put its hands on or off shift at where the hour has
+   * them. A zone runs it as a room of the house stands. Returns whether the
+   * house is closed.
    */
   public static bringCurrent(business: BusinessStuff): Promise<boolean> {
     return logic().bringCurrent(business);

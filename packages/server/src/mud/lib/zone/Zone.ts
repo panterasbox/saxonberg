@@ -148,6 +148,45 @@ export abstract class Zone extends Idea {
     void holder;
   }
 
+  /** When this zone's making began, and how long it took; see {@link getStoodMs}. */
+  private readonly madeAt: number = performance.now();
+  private stoodMs: number | null = null;
+
+  /** Where the zone this one is filed under is filed; `null` at the root; unset until asked. */
+  private above: string | null | undefined = undefined;
+
+  /**
+   * ⭐⭐ **Every zone above this one, standing** — its parent, and so on up to
+   * the root (the owner, 2026-12-31: a place's zone loads eagerly, and its
+   * zone's parent zone). Waited for before anything made in this zone is:
+   * `StuffApi.singleton` waits as the zone is stood, and
+   * `ZoneApi.resolveZoneForPath` as it is found, for a copy a warren minted
+   * and for a zone whose parent has been let go since.
+   *
+   * It waits for zones found by where they are filed and for nothing else,
+   * and no zone's making waits for what it stages, so every wait ends.
+   * ⚠ A zone written in between two that stand is found the next time the
+   * one below asks above itself for a field.
+   */
+  public async standChain(): Promise<void> {
+    this.stoodMs ??= performance.now() - this.madeAt;
+    if (this.above === null) return;
+    const standing = this.above === undefined ? undefined : StuffApi.findByIdentityPath<Zone>(this.above)[0];
+    await (standing ?? (await this.standAbove()))?.standChain();
+  }
+
+  /** The zone this one is filed under, stood and noted. A walk of the rows above, so it is always the one there now. */
+  private async standAbove(): Promise<Zone | null> {
+    const parent = await ZoneApi.getEnclosingZone(this);
+    this.above = parent === null ? null : (parent.getIdentityPath() ?? parent.getTemplatePath());
+    return parent;
+  }
+
+  /** How long this zone took to make, in milliseconds, the zones above it not counted; `null` while it is made. */
+  public getStoodMs(): number | null {
+    return this.stoodMs;
+  }
+
   public async lookupField<T>(fieldName: string): Promise<T | null> {
     const own = readField<T>(this, fieldName);
     if (own != null) return own;
@@ -181,7 +220,7 @@ export abstract class Zone extends Idea {
    * lives here.
    */
   public async lookupAncestorField<T>(fieldName: string): Promise<T | null> {
-    const parent = await ZoneApi.getEnclosingZone(this);
+    const parent = await this.standAbove();
     return parent ? parent.lookupField<T>(fieldName) : null;
   }
 

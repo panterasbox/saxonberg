@@ -40,6 +40,9 @@ import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
 import { BankingApi } from '../mud/api/banking';
 import { FloorApi } from '../mud/api/floor';
+import { Zone } from '../mud/lib/zone/Zone';
+import { Template } from '../mud/lib/stuff/Template';
+import type { Stuff } from '../mud/lib/stuff/Stuff';
 import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
@@ -252,7 +255,7 @@ export class AppBootstrap {
     // SYSTEM acting (call-security pass D3): nobody in the world asked for
     // them, and what they arm inherits it. The relay readers below are not
     // — their inbound traffic belongs to whoever it is from.
-    await ExecutionContextApi.runAsSystem('boot', () => BootstrapManager.run());
+    const booted = await ExecutionContextApi.runAsSystem('boot', () => BootstrapManager.run());
 
     // The boot-time SPAWN sweep — the world stands at target on a fresh
     // boot, not a game-day later: every producer's floor row (a template
@@ -317,7 +320,7 @@ export class AppBootstrap {
     // one of them the moment the doors opened waited 21 s for it. The world
     // is still closed and its clock still held, so nobody acts in a room
     // half laid down, and the port still answers with the maintenance page.
-    await AppBootstrap.placesStood();
+    await AppBootstrap.placesStood(booted);
 
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.
@@ -389,14 +392,30 @@ export class AppBootstrap {
    */
   private static readonly PLACES_LIMIT_MS = 120_000;
 
-  /** Wait for the places being stood up; name what is late in the log and to whoever keeps it. */
-  private static async placesStood(): Promise<void> {
+  /**
+   * Wait for the places being stood up; name what is late in the log and to
+   * whoever keeps it, and time the zones over it all and over what the boot
+   * list named (`booted`).
+   */
+  private static async placesStood(booted: readonly string[]): Promise<void> {
     const from = Date.now();
     const { stood, late } = await ExecutionContextApi.runAsSystem('boot', () =>
       StuffApi.settled(AppBootstrap.PLACES_LIMIT_MS),
     );
     const took = `${((Date.now() - from) / 1000).toFixed(1)} s`;
     console.info(`AppBootstrap: the places stood in ${took}${stood.length > 0 ? ` — ${stood.join(', ')}` : ''}`);
+    // ⭐ The zones over them on their own, so a heavy root shows: every place
+    // waits for its zone and the zones above it.
+    const over = [...new Set([...booted, ...stood, ...late].flatMap((path) => Template.ancestorPaths(path)))];
+    const timed = over
+      .flatMap((path) => StuffApi.findByIdentityPath<Stuff>(path))
+      .filter((above) => above instanceof Zone)
+      .map((zone) => ({ path: zone.getIdentityPath() ?? '', ms: zone.getStoodMs() ?? 0 }))
+      .sort((a, b) => b.ms - a.ms);
+    console.info(
+      `AppBootstrap: ${timed.length} zones over what the start stood, made in ${timed.reduce((sum, z) => sum + z.ms, 0).toFixed(0)} ms` +
+        (timed.length > 0 ? `, slowest ${timed.slice(0, 3).map((z) => `${z.path} ${z.ms.toFixed(0)} ms`).join(', ')}` : ''),
+    );
     if (late.length === 0) return;
     console.warn(`AppBootstrap: the doors open without ${late.join(', ')} — not stood after ${took}`);
     for (const path of late) {

@@ -253,7 +253,10 @@ export class ZoneLogic extends ApiLogic {
   ): Promise<SpatialZone | null> {
     const found = await this.nearestSpatial(templatePath);
     if (found === null) return null;
-    return found.copy ?? (await StuffApi.singleton<SpatialZone>(found.path));
+    const zone = found.copy ?? (await StuffApi.singleton<SpatialZone>(found.path));
+    // ⭐ A place stands with its zone and every zone above it.
+    await zone.standChain();
+    return zone;
   }
 
   /** See {@link ZoneApi.zonePathFor}. */

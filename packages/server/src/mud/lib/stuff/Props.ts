@@ -11,9 +11,28 @@
  * entries; the cast half calls it with `'cast'`.
  */
 
+import type { AnyConstructor } from '../../api/mixin';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from './Stuff';
 import type { Container } from '../spatial/Container';
+
+/** One line a host is staged with, as the walk has read it: whose row, of what class, in which list. */
+export interface StagedEntry {
+  path: string;
+  cls: AnyConstructor;
+  kind: 'props' | 'cast';
+}
+
+/**
+ * Where a host puts a thing it stages: `here`, into itself; or `its-own`,
+ * the one place that thing has in the world, which is not the host's to say
+ * (a zone's rooms and people). `refused` says in words why the host will not
+ * stage it, else null.
+ */
+export interface StagedHome {
+  where: 'here' | 'its-own';
+  refused: string | null;
+}
 
 /**
  * One `props` entry. A bare path string moves the spawned instance
@@ -66,6 +85,14 @@ export interface Propped {
    */
   applyProps(specs: PropSpec[]): Promise<void>;
 
+  /**
+   * @hook Asked by the staging walk of each line, before anything is made:
+   *   where does this host put it, or why will it not? Default: into itself.
+   *   A host that holds nothing must answer otherwise (a zone:
+   *   `LocationZoneMixin`).
+   */
+  stagedHome(entry: StagedEntry): StagedHome;
+
   /** Storage for the props once-guard (public for the applier). */
   _propsStaged: boolean;
 }
@@ -89,13 +116,18 @@ export function PropsMixin<
 
     public _propsStaged: boolean = false;
 
+    /** See {@link Propped.stagedHome}: into itself. */
+    stagedHome(_entry: StagedEntry): StagedHome {
+      return { where: 'here', refused: null };
+    }
+
     /** Phase 2 applier for `props:`. See class docstring. */
     async applyProps(specs: PropSpec[]): Promise<void> {
       if (!Array.isArray(specs)) return;
       if (this._propsStaged) return;
       const { Template } = await import('./Template');
       await Template._stageEntries(
-        this as unknown as Stuff & Container,
+        this as unknown as Stuff & Container & Propped,
         specs,
         'props',
       );

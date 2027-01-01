@@ -160,9 +160,10 @@ export class BootstrapManager {
    * (content-packs wave 3): what is eager at boot is declared by the
    * pack that ships the row.
    *
-   * Visible for testing — accepts an optional manifest override.
+   * Visible for testing — accepts an optional manifest override. Answers the
+   * paths it stood, in order.
    */
-  public static async run(manifest?: BootstrapEntry[]): Promise<void> {
+  public static async run(manifest?: BootstrapEntry[]): Promise<string[]> {
     BootstrapManager.installFrameworkWiring();
     manifest ??= await PackApi.bootManifest();
     const expanded = await this.#expandPrefixEntries(manifest);
@@ -210,6 +211,7 @@ export class BootstrapManager {
         (sorted.length === 1 ? 'y' : 'ies') +
         (reused > 0 ? ` (${reused} already resident, reused)` : '')
     );
+    return sorted.map((entry) => entry.templatePath!);
   }
 
   /**

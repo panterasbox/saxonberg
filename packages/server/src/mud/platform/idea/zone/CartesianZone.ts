@@ -16,6 +16,7 @@
 
 import { SpatialZone } from '../../../lib/zone/SpatialZone';
 import { LocationZoneMixin } from '../../../lib/zone/LocationZone';
+import { StagedMixin } from '../../../lib/stuff/Staged';
 import { NavigationApi } from '../../../api/navigation';
 import type Place from '../../../lib/stuff/Place';
 import { MixinApi } from '../../../api/mixin';
@@ -27,7 +28,7 @@ function gridKey(x: number, y: number, z: number): string {
   return `${x},${y},${z}`;
 }
 
-export default class CartesianZone extends SingletonMixin(LocationZoneMixin(SpatialZone)) {
+export default class CartesianZone extends LocationZoneMixin(StagedMixin(SingletonMixin(SpatialZone))) {
   /** ⭐ See {@link SpatialZone.frameFacts}. */
   public override frameFacts(): { kind: 'grid'; cellSizeM?: number; label: string } {
     return { kind: 'grid', cellSizeM: this.getCellSize(), label: this.getPresentation() };

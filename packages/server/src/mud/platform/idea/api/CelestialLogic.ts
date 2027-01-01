@@ -6,7 +6,7 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { Zone } from '../../../lib/zone/Zone';
+import { Zone } from '../../../lib/zone/Zone';
 import { MixinApi } from '../../../api/mixin';
 import { ZoneApi } from '../../../api/zone';
 import { Quantity } from '../../../lib/quantity';
@@ -123,9 +123,7 @@ export class CelestialLogic extends ApiLogic {
   /** See {@link CelestialApi.profileFor}. */
   @CallSecurity(CelestialApiCallers)
   public async profileFor(location: Stuff): Promise<CelestialProfile> {
-    const zone = (
-      location as Stuff & { getZone?: () => Zone | null }
-    ).getZone?.();
+    const zone = location instanceof Zone ? location : location.getZone();
     const profile = zone
       ? await zone.lookupField<CelestialProfile>('celestialProfile')
       : null;

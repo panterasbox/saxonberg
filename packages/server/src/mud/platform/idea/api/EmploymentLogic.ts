@@ -10,6 +10,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { CelestialApi } from '../../../api/celestial';
 import { ZoneApi } from '../../../api/zone';
+import { AddressApi } from '../../../api/address';
+import { DEFAULT_CLIMATE_SITE } from '../../../lib/weather/WeatherType';
 import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfile';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
@@ -5062,6 +5064,9 @@ export class EmploymentLogic extends ApiLogic {
     if (!force && key && this.passedAt.get(key) === hour) return;
     if (key) this.passedAt.set(key, hour);
     await closedSignImpl(house);
+    // ⭐ A house stood by an arrival or by its zone opens its account here:
+    // the hourly pass could be a quarter of an hour off.
+    this.standUpHouse(house);
     this.tickBusiness(
       house,
       DefaultCalendar.singleton().decompose(now),
@@ -5072,12 +5077,12 @@ export class EmploymentLogic extends ApiLogic {
   /** organizationPath → the game hour its last one-house pass ran in. */
   private passedAt = new Map<string, number>();
 
-  /** organizationPath → its first operating location's latitude + sky (resolved off-band). */
+  /** organizationPath → the latitude + sky of the zone its first operating location lies in (resolved off-band). */
   private skies = new Map<string, { latitudeDeg: number; profile: CelestialProfile }>();
   private skiesResolving = new Set<string>();
 
   /**
-   * The house's local season at `nowRaw`, or `undefined` while its place
+   * The house's local season at `nowRaw`, or `undefined` while its zone
    * is still being read (a season-bound window is then off — a winter seat
    * never draws a wage on a guess).
    */
@@ -5097,13 +5102,21 @@ export class EmploymentLogic extends ApiLogic {
     const where = business.getOperatingLocations()[0];
     if (!where) return;
     try {
-      // ⭐ Loaded on use, not looked up: a house whose ground nobody stands
-      // on is not resident, and a residency read left its season unknown —
-      // every season-bound seat off for good (the pre-merge audit).
-      const place = await StuffApi.singleton<Stuff>(where);
-      const site = await ZoneApi.climateSiteFor(place);
-      const profile = await CelestialApi.profileFor(place);
-      this.skies.set(key, { latitudeDeg: site.latitudeDeg, profile });
+      // ⭐ The season is the ZONE's, and the path says which zone that is: no
+      // room is stood for it (this pass once stood every house's first room,
+      // and so the Post, at every start). Asked of the zone and never of
+      // whether the room stands, which left a season unknown for good.
+      // A chain that states no latitude takes its locality's point, by the
+      // address the chain states, as `ZoneApi.climateSiteFor` does.
+      // Ground in no zone is at the realm's default site.
+      const zone = await ZoneApi.resolveZoneForPath(where);
+      let latitudeDeg = DEFAULT_CLIMATE_SITE.latitudeDeg;
+      if (zone !== null) {
+        const address = await zone.lookupField<string>('_address');
+        const charted = AddressApi.positionedLocalityOf(address)?.getPosition()?.latDeg ?? null;
+        ({ latitudeDeg } = await zone.climateSite(charted));
+      }
+      this.skies.set(key, { latitudeDeg, profile: await CelestialApi.profileFor(zone ?? business) });
     } catch (err) {
       console.warn('EmploymentLogic: could not read the season of', key, err);
     }
@@ -5192,7 +5205,8 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.bringCurrent}. */
   @CallSecurity(EmploymentApiCallers)
   public async bringCurrent(business: BusinessStuff): Promise<boolean> {
-    return closedSignImpl(business);
+    await this.bringHouseCurrent(business, true);
+    return business.isClosed();
   }
 
   /** See {@link EmploymentApi.settleShiftWage}. */

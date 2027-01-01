@@ -26,8 +26,12 @@
  * rename orphans their old keys on any existing row. No migration, by
  * project rule: a dev DB is dropped and reseeded.
  *
- * Composes onto `Container` (`Stuff & Container`) and declares two
- * instruction fields, applied by Phase 2 of the applier's two-phase
+ * ⭐ The host is a container, and each thing goes into it. The one that is
+ * not is a ZONE (`LocationZoneMixin`): its props are places of its own and
+ * its cast are people with places of their own, so it answers
+ * {@link Propped.stagedHome} *its own place*, and nothing is moved.
+ *
+ * Declares two instruction fields, applied by Phase 2 of the applier's two-phase
  * dispatch:
  *
  *   - **`props:`** — the set dressing: fixtures, stock, furniture,
@@ -96,8 +100,8 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from './Stuff';
+import type { Propped, PropSpec, StagedEntry, StagedHome } from './Props';
 import type { Container } from '../spatial/Container';
-import type { Propped, PropSpec } from './Props';
 
 
 /**
@@ -132,7 +136,7 @@ export interface Staged extends Propped {
 }
 
 /**
- * ⭐ A PLACE that is born dressed and peopled: `props:` AND `cast:`.
+ * ⭐ A PLACE (or a zone) that is born dressed and peopled: `props:` AND `cast:`.
  * Flat, not `cast` over {@link PropsMixin} — one more level of nested
  * mixin inference collapses the deep stacks (`GardenBed`, `PlantPot`) to
  * `never` (re-measured at controllers-are-io). Over an `NPC` (the loadout
@@ -140,9 +144,7 @@ export interface Staged extends Propped {
  * overrides the props half's: one field, one once-flag, one walk
  * (`Template._stageEntries`).
  */
-export function StagedMixin<
-  TBase extends MixinConstructor<Stuff & Container>,
->(Base: TBase) {
+export function StagedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   return class StagedMixin extends Base {
     static _mixinName: string = 'StagedMixin';
 
@@ -158,13 +160,18 @@ export function StagedMixin<
     public _propsStaged: boolean = false;
     public _castStaged: boolean = false;
 
+    /** See {@link Propped.stagedHome}: into itself. */
+    stagedHome(_entry: StagedEntry): StagedHome {
+      return { where: 'here', refused: null };
+    }
+
     /** Phase 2 applier for `props:` — the same walk {@link PropsMixin} runs. */
     async applyProps(specs: PropSpec[]): Promise<void> {
       if (!Array.isArray(specs)) return;
       if (this._propsStaged) return;
       const { Template } = await import('./Template');
       await Template._stageEntries(
-        this as unknown as Stuff & Container,
+        this as unknown as Stuff & Container & Staged,
         specs,
         'props',
       );
@@ -182,7 +189,7 @@ export function StagedMixin<
       if (this._castStaged) return;
       const { Template } = await import('./Template');
       await Template._stageEntries(
-        this as unknown as Stuff & Container,
+        this as unknown as Stuff & Container & Staged,
         specs,
         'cast',
       );

@@ -35,7 +35,9 @@
  */
 
 import { GrammarApi } from '../../api/grammar';
-import { Stuff } from './Stuff';
+import { Stuff, type EvictionContext } from './Stuff';
+import { Template } from './Template';
+import type { VetoResult } from '../errors';
 import { ContainerMixin, type Container } from '../spatial/Container';
 import { AdornableMixin } from '../boundary/Adornable';
 import { AtmosphericMixin } from '../biome/Atmospheric';
@@ -404,6 +406,20 @@ export default class Place extends PlaceBase {
    */
   public override isPlace(): this is Place {
     return true;
+  }
+
+  /**
+   * ⭐ A place a zone stages is in memory whenever that zone is
+   * (`LocationZoneMixin`, its `props:`): its own zone, or one further up.
+   */
+  public override canEvict(context: EvictionContext): VetoResult {
+    for (const above of Template.ancestorPaths(this.getTemplatePath() ?? '')) {
+      const zone = StuffApi.findByIdentityPath<Stuff>(above)[0];
+      if (zone !== undefined && MixinApi.isLocationZone(zone) && zone.stages(this)) {
+        return { ok: false, reason: 'its zone keeps it standing' };
+      }
+    }
+    return super.canEvict(context);
   }
 
   /**

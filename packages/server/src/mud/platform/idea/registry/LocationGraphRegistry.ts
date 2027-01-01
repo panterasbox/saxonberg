@@ -511,6 +511,10 @@ export default class LocationGraphRegistry extends Idea {
       for (const key of ['props', 'cast'] as const) {
         const list = data[key];
         if (!Array.isArray(list)) continue;
+        // ⭐ A zone holds nothing: what it stages stands in a place of its
+        // own. Read as *in the zone*, a bar its zone keeps would be placed at
+        // the zone, and its house attached to every room there.
+        if (await ZoneApi.isFolderClass(row.class)) continue;
         for (const entry of list) {
           const p =
             typeof entry === 'string'

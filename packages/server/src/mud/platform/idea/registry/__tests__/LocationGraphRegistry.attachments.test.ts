@@ -22,7 +22,9 @@ const T = '/test/att';
 beforeEach(() => {
   StuffApi.clearAll();
   seedKernelContentStore([
-    { path: T, class: '/platform/idea/zone/CartesianZone', data: {} },
+    // ⭐ The district keeps its yard standing. The yard is not IN the zone, so
+    // the farm that runs it is attached to the yard, and to no other room here.
+    { path: T, class: '/platform/idea/zone/CartesianZone', data: { props: [`${T}/yard`] } },
     // A shop: the house names its COUNTER; the room props the counter.
     { path: `${T}/shop`, class: '/platform/place/Locale', data: { props: [`${T}/counter`] } },
     { path: `${T}/counter`, class: '/platform/thing/Thing', data: {} },

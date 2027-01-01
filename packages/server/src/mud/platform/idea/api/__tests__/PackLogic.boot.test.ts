@@ -68,7 +68,7 @@ describe('the boot union', () => {
     const calls: string[] = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation(async (p: string) => {
       calls.push(p);
-      return { templatePath: p } as unknown as Stuff;
+      return { templatePath: p, isPlace: () => false } as unknown as Stuff;
     });
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
     await BootstrapManager.run([union[2]!, union[0]!, union[1]!]);

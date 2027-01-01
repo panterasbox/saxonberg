@@ -983,6 +983,11 @@ export class StuffApi {
             }
           }
         }
+        // ⭐⭐ A zone stands with every zone above it, up to the root. Inside
+        // this establishment, so nobody is handed a zone without them.
+        const { Zone } = await import('../lib/zone/Zone');
+        if (inst instanceof Zone) await inst.standChain();
+        this.#startWhatFollows(inst);
         return inst;
       })
       .finally(() => {
@@ -990,6 +995,25 @@ export class StuffApi {
       }));
     this.#pendingSingletons.set(path, p as Promise<Stuff>);
     return p;
+  }
+
+  /**
+   * What a zone or a place sets going once it stands, and does not wait for:
+   * a zone its set (the places its row says stand with it), a place the
+   * shift at the house that runs it.
+   *
+   * ⭐ Started APART from this establishment (outside its chain), so each
+   * waits for the zone or the place like anybody else. Inside the chain it
+   * would be handed a bare shell, and a hand fetched into a place still
+   * staging its cast was made twice (#313).
+   */
+  static #startWhatFollows(inst: Stuff): void {
+    const zone = inst.isPlace() ? inst.getZone() : inst;
+    if (zone === null || !MixinApi.isLocationZone(zone)) return;
+    this.#establishing.exit(() => {
+      const going = inst.isPlace() ? zone.attachedStood(inst) : zone.standSet();
+      going.catch((err) => console.warn(`StuffApi: what follows '${inst.getTemplatePath()}' did not:`, err));
+    });
   }
 
   /**

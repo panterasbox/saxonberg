@@ -45,7 +45,7 @@ import { Mixins } from '../mixin';
 import type { Stuff } from './Stuff';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
-import type { PropSpec } from './Props';
+import type { PropSpec, Propped } from './Props';
 
 /**
  * Doc shape we pull off the `content` collection. The `class` field drives
@@ -711,7 +711,7 @@ export abstract class Template extends Document {
    * author clones through `StuffApi`.
    */
   static async _stageEntries(
-    host: Stuff & Container,
+    host: Stuff & Container & Propped,
     specs: readonly PropSpec[],
     kind: 'props' | 'cast',
   ): Promise<void> {
@@ -789,7 +789,21 @@ export abstract class Template extends Document {
             `Behaved class — that is a prop, not cast; list it under props:`
         );
       }
-      const singleton = MixinApi.hasMixin(cls, Mixins.Singleton);
+      // ⭐ Where it goes is the host's to say, and it is asked before anything
+      // is made: into itself, or (a zone) in a place of its own, or not at all.
+      const home = host.stagedHome({ path, cls, kind });
+      const into = home.where === 'here' ? host : null;
+      const refused =
+        home.refused ??
+        (into === null && placement ? `nothing here holds a thing ${placement.name} another` : null);
+      if (refused !== null) {
+        throw new Error(
+          `StagedMixin.apply${kind === 'props' ? 'Props' : 'Cast'}: '${path}' is not staged — ${refused}`,
+        );
+      }
+      // What has a place of its own is the one of its row, made or found
+      // standing there; never a copy for this host.
+      const singleton = into === null || MixinApi.hasMixin(cls, Mixins.Singleton);
       if (count !== undefined && count > 1 && singleton) {
         throw new Error(
           `StagedMixin.applyProps: '${path}' is a Singleton, so ` +
@@ -855,7 +869,7 @@ export abstract class Template extends Document {
           inst = await StuffApi.singleton<Stuff & Containable>(path);
           // A move-into-self singleton already placed elsewhere is left
           // be; a placement always (re)stamps the relation.
-          if (inst.getContainer() !== null && !placement) continue;
+          if (into !== null && inst.getContainer() !== null && !placement) continue;
         } else {
           inst = born
             ? await StuffApi.clone<Stuff & Containable>(path, undefined, born)
@@ -867,6 +881,7 @@ export abstract class Template extends Document {
             await PersistableApi.restoreOrSeed(inst, `${hostHandle}/${part.replace(/^\//, "")}`);
           }
         }
+        if (into === null) continue;
         if (placement) {
           const host = placed.get(placement.host);
           if (!host) {
@@ -890,15 +905,15 @@ export abstract class Template extends Document {
           // open place lets a big thing spill over, so it never refuses.
           if (
             kind === 'props' &&
-            host.isPlace() &&
+            into.isPlace() &&
             !singleton &&
-            (host.getLinearExtent() ?? 0) > 0
+            (into.getLinearExtent() ?? 0) > 0
           ) {
-            const refusal = host.fitRefusal(inst);
+            const refusal = into.fitRefusal(inst);
             if (
               refusal !== null &&
-              MixinApi.isAtmospheric(host) &&
-              host.exposure().holdsAir()
+              MixinApi.isAtmospheric(into) &&
+              into.exposure().holdsAir()
             ) {
               const { DiagnosticApi } = await import('../../api/diagnostics');
               const d = refusal.facts.dims;
@@ -920,26 +935,26 @@ export abstract class Template extends Document {
           // a bag it carries. When the routing would only set it down (a
           // full pair of hands), or the body does not carry (a fish), the
           // author is told and the thing is not placed, as for a prop too big.
-          const refused = MixinApi.isCarrying(host)
-            ? (host.wouldSetDown(inst)?.reason ?? null)
-            : host.isAgent()
+          const unplaced = MixinApi.isCarrying(into)
+            ? (into.wouldSetDown(inst)?.reason ?? null)
+            : into.isAgent()
               ? 'does-not-carry'
               : null;
-          if (refused !== null) {
+          if (unplaced !== null) {
             const { DiagnosticApi } = await import('../../api/diagnostics');
             await DiagnosticApi.record({
               path: host.getTemplatePath() ?? host.stuffId,
               severity: 'error',
               message:
                 `prop ${path} has no place on ${host.getTemplatePath() ?? host.stuffId} ` +
-                `(${refused}); it is not placed. A body places what it carries — ` +
+                `(${unplaced}); it is not placed. A body places what it carries — ` +
                 `give it hands or something worn to carry it in, or fewer things.`,
               channel: 'location-graph',
             });
             StuffApi.destruct(inst);
             continue;
           }
-          ContainmentApi.move(inst, host);
+          ContainmentApi.move(inst, into);
         }
       }
       // ⚠ Keyed by BOTH identity and path, so a placement key may name

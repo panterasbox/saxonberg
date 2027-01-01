@@ -75,7 +75,7 @@ The planner raised two. Both are closed by rulings already taken, and the plan b
 |---|---|
 | `ZoneApi.zonePathFor(path)` (+ `ZoneLogic`) | Ledger *who is around a zone*: generalizes the row walk in `resolveZoneForPath`; replaces the registry's private `zonePathOf` |
 | `Zone.standChain()` + `Zone.getStoodMs()` | Ledger *who is around a zone*: *"the chain to the root stands with the place"* |
-| `@hook stagedHome(entry)` on `Propped` — where this host puts what it stages, or why it will not | Ledger *the zone speaking for a room*, by the owner's ruling: a zone uses `StagedMixin`. Two implementers: every container host (itself), a zone (nowhere: a place joins by `addLocation`) |
+| `@hook stagedHome(entry)` on `Propped` — where this host puts what it stages (*here*, or *its own place*), or why it will not | Ledger *the zone speaking for a room*, by the owner's ruling: a zone uses `StagedMixin`. Two implementers: every container host (itself), a zone (nowhere: a place joins by `addLocation`) |
 | `LocationZone.standSet()`, `stages(location)`, `attachedStood(location)` | Same row. `standSet` is `seedBornWith`'s shape on a zone; `attachedStood` is the promise of the kick `addLocation` already starts |
 | `Exitable.judgeWay(exit)` | Genuinely new, from the ruling above: the pair truths of D3, asked once by the act that stood the far side. Searched `verifyOutboundExits` (the same idea for inverse pointers; authored ways are `oneWay`, which it skips) and `edgeRefusal`/`_reconcileBoundaryPair` (the checks it runs) |
 | `Exitable.getUnstoodWays({ through })` | The complement of `getObviousNeighbors`, under its guards: the ways whose far place does not stand. Read by the look (D10) and the envelope (D13). Ways alone, never a fact about what is beyond |
@@ -101,7 +101,7 @@ No new Api, mixin, event, document kind, instanceable class, attachment kind, ro
 | Method | Host | Reason |
 |---|---|---|
 | `Zone.standChain(): Promise<void>` (memoized), `getStoodMs` | `lib/zone/Zone.ts` (every zone class) | the ancestor walk is `lookupAncestorField`'s own step, run once |
-| `stagedHome(entry: { path, cls, kind }): (Stuff & Container) \| null \| { refuse: string }` — default: this host | `PropsMixin`, `StagedMixin` (24 composers; all answer *myself*) | the walk asks the host where the thing goes instead of assuming a container |
+| `stagedHome(entry: { path, cls, kind }): { where: 'here' \| 'its-own'; refused: string \| null }` — default: *here* | `PropsMixin`, `StagedMixin` (24 composers; all answer *myself*) | the walk asks the host where the thing goes instead of assuming a container |
 | `applyProps`/`applyCast` overrides (retain), `standSet()`, `stages(location)`, `stagedHome` override, `attachedStood(location)` | `LocationZoneMixin`, which now composes `StagedMixin` | it is *the half of a zone that holds rooms*; its set is rooms of its own |
 | `Exitable.judgeWay(exit): Promise<boolean>` | `ExitableMixin` | the place a way leaves judges its ways, as it does at install |
 | `Place.canEvict` override: not while `getZone()?.stages(this)` | `lib/stuff/Place.ts` | a staged place is in memory whenever its zone is |
@@ -147,7 +147,7 @@ After D1 a way to a place nobody has stood answers: `getDestination()` **throws*
 `Exit.ts:1637-1646` · `Rope.hangDown` `platform/thing/Rope.ts:847` · `Line` haul-up `lib/spatial/Line.ts:366` · `CombatLogic` throw
 `:3824` · `ModerationLogic.wayOut` `:1282` · `Structure.standUpLandings` `lib/structure/Structure.ts:446` ·
 `CirculationWarren.standBeyond` `:311` · `ContractLogic:407` · packs: `Hoist.ts:68`, `MoveController.ts:143`,
-`LaneCatalogue.ts:444`, `GridCatalogue.ts:1548`, `tends.ts:106`, every `DeferredDestinationExit` subclass, `AshoreExit`, `BerthExit`.
+`LaneCatalogue.ts:444`, `GridCatalogue.ts:1548` (⚠ no: see W-A3, done), `tends.ts:106`, every `DeferredDestinationExit` subclass, `AshoreExit`, `BerthExit`.
 
 ### K2 — an act through a way that judges the far side BEFORE standing it. Mended in W-A2.
 
@@ -378,8 +378,9 @@ were before this build.
 **D6 — `ZoneApi.zonePathFor`.** Row walk, live copy first. Callers: `Location.addExit`, `Exitable._applyExitSpec`,
 `LocationGraphRegistry.writeTemplateNode/crossesZone`. A graph rebuild no longer stands every zone in the world.
 
-**D7 — The chain stands with the zone (question f).** `ZoneLogic.resolveZoneForPath`, `resolveEnclosingZoneForPath` and
-`getEnclosingZone` `await zone.standChain()` before answering; `StuffApi.singleton`'s tail does the same for a zone stood directly.
+**D7 — The chain stands with the zone (question f; the awaits as built in W-A3).** `StuffApi.singleton`'s tail waits for the chain of any zone it
+stands; `ZoneLogic.resolveZoneForPath` waits for it again as a place finds its zone, for a copy (cloned, so it has no tail) and for a zone whose
+parent has been let go. The other two lookups need no wait: a field walk stands each parent as it reaches it.
 No `onCreate`. The lock of `27c439468c` was a zone awaiting its own CONTENT inside its own load; here the chain awaits only `Zone`
 singletons reached by path ancestry, and no zone's making awaits its set (D8), so every wait ends.
 
@@ -541,14 +542,14 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 | **W-A0** ✔ | Freeze today's words; count rows that cannot say whether they are enclosed | D5, D13 | new `world/lounge/__tests__/ways.characterization.test.ts` (bar: `look`, `NavWay[]`, `WayRecord[]`, a locked door, an unbuilt way, a one-way way; a room's `exposure()` with both neighbors standing) + golden; a one-off census of place rows with no `enclosure:`/`roof:` and no biome on row or zone rows, into the Drive record | golden recorded on master's behavior | `test(lazy): the ways' words, frozen` |
 | **W-A1** ✔ | Ways wait and read by what you see | D1–D6 | `lib/boundary/Exitable.ts`, `Exit.ts`, `lib/place/Location.ts`, `api/zone.ts`, `platform/idea/api/ZoneLogic.ts`, `platform/idea/registry/LocationGraphRegistry.ts`, `platform/idea/BerthExit.ts`, `packages/types/src/index.ts`, the three client files of D5; tests in the census | one place stands alone; golden byte-equal; no way says *as far as you know*; a row stating `bidirectional:` gets one side and the refusal | `fix(boundary): a way waits for its far side, and reads by its near one` |
 | **W-A2** ✔ | Acts, looks and the envelope read what they need | D9, D10, D13, D14 | `platform/idea/api/LocomotionLogic.ts`, `platform/idea/KeptDoor.ts`, `platform/idea/cmd/social/speech/CallController.ts`, `lib/behavior/follows.ts`, `homes.ts`, `platform/idea/api/PerceptionLogic.ts`, `platform/idea/modalities/VisionModality.ts`, `lib/place/Shore.ts`, `lib/biome/Atmospheric.ts`, `lib/ground/Floor.ts` | unit: each K2 row with an absent far side; a lampless room lit from its street; `exposure()` the same with the hall's neighbors standing and not | `fix(boundary): nothing reads another place's row`, then `fix(locomotion,perception,biome): an act and a look stand what they need` |
-| **W-A3** | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
+| **W-A3** ✔ | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
 | **W-A4** | Gate (launch rows), restore, imports, harness | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case; Stage A's three package suites green; the *Expected red* list matches what is red | `test(lazy): one place makes one place` |
 
 ### Stage B — after the pack move is merged into the branch (paths are today's; take each file's new home from the move)
 
 | Wave | Goal | Files | Acceptance | Commit |
 |---|---|---|---|---|
-| **W-B1** | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | every row of *Expected red* green but the console; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
+| **W-B1** | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; `energy/src/idea/GridCatalogue.ts:1544` (stands every feeder street to compare exits); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | every row of *Expected red* green but the console; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
 | **W-B2** | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (board and keyword read the routed console's ROW; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | drive 1 (console), 2, 8, 10; the board word for word; gate green with no excuse | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
 | **W-B3** | `lint:lazy-places`; the gate over every pack | `packages/server/scripts/check-lazy-places.ts`, `package.json`, `docs/lint-family.md`; K9's three pack lints read once with a zone row in hand | ceiling = the count after W-B2 | `lint: a person or a thing does not load a place` |
 | **W-B4** | Unchanged install; the compiler on use | `platform/idea/api/PackLogic.ts`, `api/pack.ts`, `schema/pack_installs.yaml` + `pnpm gen:schema`, `services/loader/transform.js` | drive 13, 14; restart timed both ways on one machine | `perf(packs): an unchanged pack is not installed again` |
@@ -739,3 +740,54 @@ only the place itself and what its look fetches (lux, band; lamps and mains on, 
   more with its lit halls standing, and 7, dim, with them dark.
 - The cause is the requirement's own line (*nothing more, if the place has light of its own*): a street has its sky and its lamps, so its look
   fetches none of the lit halls around it, and its light grows as they come to stand. The fetch is not widened.
+
+### W-A3 — done
+
+A place stands with its zones up to the root, a zone is staged by `props:` and `cast:`, and a house is brought current when a room of its stands.
+
+Decided on meeting the code:
+- **The composition is the fallback's** (risk 2): `LocationZoneMixin(StagedMixin(SingletonMixin(SpatialZone)))` on the two zone classes, in the
+  order `lint:mixin-order` wants. `stagedHome` answers a word, not a container.
+- **The chain is not kept as one promise.** A promise shared between chains cannot be seen by the establishment cycle check, and a row under a zone that
+  its parent's making needs would wait for ever. Each step goes through `singleton`, which sees the cycle. What is kept is where the parent is filed;
+  each field read from above renews it.
+- **A place is not `Singleton` by class** (`Location.ts` says why), so *the one of its row* cannot be read off the class. What a host puts in *its own
+  place* is stood through `singleton`; a zone refuses a person who is not `Singleton`, and a room its warren makes.
+- **A zone with a set is not let go either**, and `Place.canEvict` asks every zone above the place: the one that stages it may not be its own.
+- **Where a house is brought current.** Not in the kick `addLocation` starts: that runs inside the place's own making, so a hand fetched there would be made a
+  second time beside the room's `cast:` line (#313). `StuffApi.singleton` asks `attachedStood` once the place stands, apart from its establishment, and
+  `attachedStood` runs the pass (`EmploymentApi.bringCurrent`, which had no caller, now does the whole of what the hourly tick does for one house). A
+  house stood this way also opens its account, so its opening orders do not wait for the hour.
+- **`resolveSky` reads the zone's chain alone**, its `_address` for the locality's point; not the room's row (never peek).
+- **People first, then places**, so the house that stands with a place finds its hands.
+
+**Every way a person staged by a zone is nowhere**, and what happens: (1) no standing house has them on its roster, or their house or station does not stand
+yet: they are in memory and in no place; the keeper is told once, and the house's own pass places them when it stands. (2) On a roster and off
+shift, with `offShift: out`: out of the story, as for any hand; nothing is said. (3) Off shift with `offShift: here` and never placed: nowhere until the
+first shift; nothing is said. (4) No job, and a home or a visit of their own (`frequents`): only a roster pass reads those, so case 1. (5) One of many
+(an Extra, an animal): refused, nothing made. ⚠ A person of the set who dies is stood again by the next place to join the zone, as a fetch to a
+shift already does.
+
+**Loose ends of W-A2:** `farSideName` is always the last word of the way's path. What a player reads that changes, when the place happened to stand:
+`The coal chute is not open.` → `Chute is not open.`; the ban notice at a door names the place the same way. **Light for acts: no single door,
+so not built.** A look at a place stands its light in `observe`; a look at a thing, reading (`canMakeOutMarks`), recognition (`seesAt`), footing and
+the live card all ask synchronously; the one async step several share, `preloadForSenseGate`, is also what a smell, a listen and an ambush run, and
+those fetch nothing. Recommended instead: the residency sweep already keeps an occupied room warm; have it keep warm, too, the places an unlit
+occupied room is lit from. One place (`ResidencyLogic.presenceWalkImpl`), and no act has to ask. **The kept door does not lock:** a walk is only ever
+started by a command, a beat or a tick, never inside a making, and a house waits for nobody at its door; shown in `farSide.stands.test.ts`.
+
+**What it costs.** With four zones above a room and all standing, the chain is 0.07 ms a making and a set of ten that all stand 0.03 ms a join (measured under
+load). The server typecheck: no error, 225 to 415 s of CPU as the box allows, as before; it holds 5.6 GB, and the merge base 6.0 GB, so both need a bigger heap than Node's default 4.3. ⚠ Two ways of typing this doubled it and more (a hook that answers a
+`Stuff & Container`; `StagedMixin` nested inside the zone mixin): over 1,000 s and 5.6 GB, stopped unfinished.
+
+**The world** (every pack and `test-fixtures`, port 2033, a fresh database; the box loaded at 20 to 40): up in 845 s; restarted on the same database, 464 s
+and 717 s. The waits for places: 0.5 to 0.7 s. 21 zones over what the boot list names, made in 202 to 270 ms, the slowest 126 ms. 49 of the 373
+authored place rows stood minutes after a restart with nobody in the lounge: no Post, no studio, no Market Street hall. Sign in 1.3 to 4 s, the lounge, the
+bar with its bartender on shift, and back: each step 0.5 to 2.1 s. No cycle, no late place, nothing of this wave's in the log.
+What stood that the boot list does not name: the lounge, the bar, the kitchen, the restroom and the other consoles' places (*Expected red*: the console
+chain, W-B2), and ⚠ **one more maker of places, which K1 had down as an act**: the energy pack's `GridCatalogue` stands every street its feeders name
+(`exitsOf`, `GridCatalogue.ts:1544`) to see whether they join. It stood `court-street`, `mall-south`, `mall-pool`, `residence-gate` and `square`
+of Saxonberg. A feeder's streets join or not by their rows, which is a question for the build (`lint:location-graph` has both). **W-B1.**
+⚠ The launch world alone was not booted: with `resolveSky` gone, what stands the bar there before anybody comes is the console chain, by accident, until
+W-B2's line on the lounge's row.
+

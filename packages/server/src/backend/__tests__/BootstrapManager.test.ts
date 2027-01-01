@@ -22,7 +22,7 @@ function stubClone(): { calls: string[] } {
   vi.spyOn(StuffApi, 'clone').mockImplementation(
     async (templatePath: string) => {
       calls.push(templatePath);
-      return { templatePath } as unknown as Stuff;
+      return { templatePath, isPlace: () => false } as unknown as Stuff;
     }
   );
   return { calls };

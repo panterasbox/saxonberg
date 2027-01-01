@@ -13,6 +13,7 @@
 
 import { SpatialZone } from '../../../lib/zone/SpatialZone';
 import { LocationZoneMixin } from '../../../lib/zone/LocationZone';
+import { StagedMixin } from '../../../lib/stuff/Staged';
 import type Place from '../../../lib/stuff/Place';
 import { SingletonMixin } from '../../../lib/stuff/Singleton';
 import { MixinApi } from '../../../api/mixin';
@@ -23,7 +24,7 @@ function focusKey(coords: [number, number, number]): string {
   return `${coords[0].toFixed(2)},${coords[1].toFixed(2)},${coords[2].toFixed(2)}`;
 }
 
-export default class SphericalZone extends SingletonMixin(LocationZoneMixin(SpatialZone)) {
+export default class SphericalZone extends LocationZoneMixin(StagedMixin(SingletonMixin(SpatialZone))) {
   /** ⭐ See {@link SpatialZone.frameFacts}. */
   public override frameFacts(): { kind: 'sphere'; cellSizeM?: number; label: string } {
     return { kind: 'sphere', label: this.getPresentation() };

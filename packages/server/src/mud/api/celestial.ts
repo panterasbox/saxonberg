@@ -78,8 +78,8 @@ export class CelestialApi {
   /* ──────────────────── profile resolution ──────────────────── */
 
   /**
-   * Resolve the governing profile for a location: the nearest spatial
-   * zone's `celestialProfile` field (walking enclosing zones), or
+   * Resolve the governing profile for a location, or for a zone itself:
+   * the nearest spatial zone's `celestialProfile` field (walking enclosing zones), or
    * `EARTH_LIKE` when nothing in the chain defines one. No per-zone
    * authoring is required for v1 — the fallback covers the campus.
    */

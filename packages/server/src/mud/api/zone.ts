@@ -183,6 +183,8 @@ export class ZoneApi {
    *
    * Calls `StuffApi.singleton(ancestor)` so the second resolution for
    * the same zone path is an O(1) cache hit; first resolution clones.
+   * ⭐ Every zone above the answer stands too, up to the root, by the time it
+   * is given (`Zone.standChain`): a place stands with its whole chain.
    *
    * @param templatePath - e.g. `/narnia/castle/foyer`
    */
