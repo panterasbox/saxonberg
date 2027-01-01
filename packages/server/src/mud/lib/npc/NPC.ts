@@ -69,7 +69,7 @@ import type { BusinessStuff } from '../../api/employment';
 // (the ice crew's saws, a hewer's pick). Undeclared until the
 // storage-and-ice sweep, so a `Cast` row's `props:` were dropped in
 // silence; the troupe half (`cast:`) stays a PLACE's (`StagedMixin`).
-// ⭐ `PatronMixin` — it buys its own supper and its own round.
+// ⭐ `PatronMixin` — it orders its own supper and its own round.
 const NPCBase = PropsMixin(
   PatronMixin(
     CostumedMixin(
@@ -1071,18 +1071,14 @@ export class NPC extends NPCBase {
   }
 
   /**
-   * @hook ⭐ A card among its belongings is made out to it as they are first stood up, never after.
-   *
-   * ⭐ And taking them up is not when its life starts. Each asks what the body can
+   * @hook ⭐ Taking up its belongings is not when its life starts. Each asks what the body can
    * carry, which reads the body, and a body's hunger and sleep run from their first
    * read. Left so, somebody with a card in a pocket and nobody by was exhausted at
    * their first beat, went to bed, and was billed there for every day since they stood up.
    */
   public override async applyProps(specs: PropSpec[]): Promise<void> {
-    const first = !this._propsStaged;
     const unlived = this.metabolicClockStamp === 0 && this.sleepStampS === 0;
     await super.applyProps(specs);
-    if (first) await this.takeUpCards();
     if (unlived) this.metabolicClockStamp = this.sleepStampS = 0;
   }
 

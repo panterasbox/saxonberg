@@ -288,7 +288,7 @@ the treasury's account. Money arriving (a sale, a `put`, `reserve override … t
 | 3 | `CoffersRight` (`lib/banking/CoffersRight.ts`) and `clearCoffers` in `BankingLogic` | **genuinely new.** Searched: `assertGovernorSeat`, `requireBooksReader`, `frozenReasonOf`, `cardDeclines`, `AccessApi.can`, `payrollImpl`'s `not-keeper`. Each asks one door's question; none is at the chokepoint, none records by what right |
 | 4 | `BankingApi` statics: `coffersOf`, `coffersBook`, `coffersPut`, `coffersTake`, `coffersPay`, `coffersMove`, `coffersAnswer`, `fourSums`, `receivingAccountOf` | on the existing Api; no `CoffersApi` |
 | 5 | `coffers-ask` document kind | **genuinely new, and the owner's question before `/build` (P1):** `Vote` (*one substrate for every vote*) could hold it with a third electorate value. Turned down because a vote counts ballots by account and may be secret, and this is one named member's recorded yes that the gate reads back. A hire's `awaiting` and a bill's `second` were the other shapes read |
-| 6 | `LedgerLeg.returnedFrom`, `LedgerEntry.right` | two fields on existing classes |
+| 6 | `LedgerLeg.toParty`, `LedgerEntry.right` | two fields on existing classes |
 | 7 | `User.arrival` | one field on the existing account document |
 | 8 | the shift's set-aside | **reuses** the escrow family (`escrowHold` / `release` / `revert` / `close`) with id `shift:<house>:<worker>`; `Employment.heldThrough`, one field |
 | 9 | seven controllers and the `coffers` view | the command sheet's |
@@ -334,7 +334,7 @@ A document and not an Idea: a record with no behavior, addressed by path, its tu
 | `coffers: '' \| 'own' \| <extent>` | `ParcelRecord` | most rows — authored data | a claim in a pack, or the holder by `citeCoffers`. A path names **another holder's money**: honored only when the cited row lists the citer in `coffersServe` — asked in `coffersOf` at every read, never trusted from the write |
 | `coffersServe: string[]` | `ParcelRecord` | nearly all | on the cited ground's own row, so only its holder's pen writes it |
 | `right: string` | `LedgerEntry` | rows debiting no coffers | `postWithin`, from the clearance; never a caller's string |
-| `returnedFrom?: string` | `LedgerLeg` (→ the row's `toParty`) | all but returned legs | the three doors of D7 |
+| `toParty?: string` | `LedgerLeg` (→ the row's `toParty`) | legs between accounts that say who they are | the three doors of D7 |
 | `arrival: { paidAt, owedMinor }` | `User` | — | the arrival door; keyed by account |
 | `heldThrough: number \| null` | `Employment` | every record off shift | `beginShift`, the roster tick |
 
@@ -379,7 +379,7 @@ count of distinct words (49 at the court build); W5 and W6 check which of these 
 | `receivingAccountOf` | — | it **is** the one place that asks what the destination is | replaces `primaryAccountIdOf(x) ?? ensureVenueAccount(x)` at five sites | the same |
 | `fourSums` | — | — | `reconcile` proves coin + accounts = supply; this says whose | the same |
 | `coffers-ask` | a document | — | P1 above | a record under the ground it asks of |
-| `LedgerEntry.right`, `returnedFrom` | `bank_ledger` | — | `memo` is free words; `actor` is who | *one leg of a posting* |
+| `LedgerEntry.right`, `toParty` on a leg | `bank_ledger` | — | `memo` is free words; `actor` is who | *one leg of a posting* |
 | `User.arrival` | `users` | — | replaces the note's contract row | *an account* |
 | `Employment.heldThrough` | the worker's record | — | `onShiftSince` is the start | *one seat held by one person* |
 
@@ -503,8 +503,8 @@ of the same coffers, and that clears with no right only when it comes straight b
 bar and buy nothing next door. `Patron` (`lib/npc/Patron.ts`) loses its own account and cards.
 
 **D7 — Out and straight back is one ledger line whose two ends are the same coffers.** When a door finds payer and payee
-are one account it posts a leg with `from === to` and `returnedFrom: <who>`. `assertConserving` admits `from === to`
-**only** with `returnedFrom`; `clearCoffers` only on coffers. The row has its own `txId`, kind, category, `actor`,
+are one account it posts a leg with `from === to` and `toParty: <who>` *(W2: one field, not a `returnedFrom`)*. `assertConserving` admits `from === to`
+**only** with `toParty`; `clearCoffers` only on coffers. The row has its own `txId`, kind, category, `actor`,
 `actId`, `toParty` the returned party, `right: engine:returned`. It moves no balance and no supply: it conserves by
 arithmetic and clears at a balance of zero. `coffers` sums the day's by category; `profitAndLoss` skips them. Callers name
 payer and payee and never ask whether they are the same (P11). *Turned down:* two legs through a clearing account.
@@ -613,7 +613,7 @@ place of `primaryAccountIdOf(house.getAccountPath())`; for a house on coffers it
 ## Convention conformance
 
 - **P3** every world's-no is a `Refusal` with a row (Stage B); the chokepoint's backstop is a `SecurityError`; a citation
-  nobody honors is a diagnostic; a `from === to` leg with no `returnedFrom` still throws.
+  nobody honors is a diagnostic; a `from === to` leg with no `toParty` still throws.
 - **P4** packs reach coffers only through `EmploymentApi.operatingAccountOf` and `BankingApi`.
 - **P5** every controller asks one static and renders.
 - **P6** `bank_accounts`, `bank_ledger`, `parcels`, `users`, `contracts`, `holder_snapshots`: all `reset: wipe`. The
@@ -684,6 +684,20 @@ player, at a house on coffers, has no account to be paid into.
 property test. **First task:** read `settleLegs` for the transfer fee. *Accepts:* a non-player's wage at coffers holding 0
 posts one returned row and moves nothing; a tip by transfer to one lands in their house's coffers; one of the bar's people
 buys supper at the bar for a returned row. *Commit:* `feat(banking): paid out and straight back is a line`.
+✅ **Done**, re-planned in five places. (1) **The fee:** `settleLegs` draws none, so a card at a counter on coffers costs
+what it says. `transfer` draws the payer's bank's, so a tip to one of the bar's people, who banked beside the payer until
+now, would have begun to cost 2 more: `transferFeeFor` charges nothing into the Land Bank. (2) D6's *through the seam* and
+risk 6 disagree for a hand at a **company**: risk 6 is built, and the wage is paid for real into the coffers of the
+ground the company stands on. Until W9 the bar is a company, so its people are paid into the lounge's coffers and eat
+nothing bought at the bar. (3) The field is `LedgerLeg.toParty` and not `returnedFrom`: it names whoever keeps no account
+on **every** such row (a tip, a job's pay), and a leg to itself is admitted only with it. Each door checks the name against
+where that person's money lands. (4) **Coin by `give`** has no arrival hook that is safe to use (one on the coin fires on
+a restore and a collected jar as well): the verb asks whoever took it to pass it on (`Patron.passOn`, which every NPC has and no player does).
+`settle`'s cash leg into a person's hand does the same. Coin they `collect` stays with them, *elsewhere*. (5) A purchaser's
+coffers are no house's account, so `cardDeclines`, `ForSale.purchaserOf` and a reissue now ask which house on that ground
+they buy for (`BankingApi.standingAccountOf`): a keeper's stock would have been titled to the keeper.
+*Surprises:* the quarter-of-the-purse ceiling on supper went with the purse, so they order what they like best at any
+price. `/trade/potash`'s ash round pays out of the hand's own account, which there no longer is: **W9 owes it** the seam.
 
 **W3 — The one check, as a backstop.** D4, D5. `lib/banking/CoffersRight.ts`; `BankingLogic.ts` (`clearCoffers`,
 `actingParty`, all 36 sites). *Accepts:* Census 3 as a table test — **including** a forced NPC after `wallet use house`

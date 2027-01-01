@@ -1032,9 +1032,12 @@ accrues nothing. `settleShiftWage` **skips the proprietor's own cover**
 Business account (`EmploymentApi.businessAt(location)?.getAccountPath()`), so
 income and wages roll up into one deficit P&L.
 
-**Worker-account guard.** `ensurePayableWorker` opens an NPC worker's
-account at the employer's bank on first pay; a player with none is paid in
-coin or owed (above).
+**Where a worker is paid.** `BankingApi.receivingAccountOf(worker, house)`: a
+player's own account, and one with none is paid in coin or owed (above). A
+worker who is not a player keeps no account: theirs goes into the coffers of
+the ground the house stands on, and where the house pays from those same
+coffers it is one line that moves nothing, so their wage is never refused
+([banking.md](./banking.md) § Out and straight back).
 
 **Second employment consumer — the Terminus city budget.** Terminus's
 **municipal city-budget `Business`** (proprietor-absent, `/world/terminus/
@@ -1533,8 +1536,7 @@ model:
    units)` verifies the participant relationship (a live Employment at
    the business whose Position basis is `per-settlement`) and pays
    `units × rate` as a **`wage`/`piecework`** posting from the Business
-   account (payer-derived payability: an NPC's account opens at the
-   employer's `banksAt`; an unbanked player is refused — see below). No shipped venue consumes
+   account (an unbanked player is refused — see below). No shipped venue consumes
    it yet — the mine is the named future consumer; it is exercised
    against a test Business (the systems-over-content stance: no fake
    venue authored to demo it).
@@ -1567,10 +1569,8 @@ caller carries, and settles by `settle`'s `any` kind with the demo tax on
 the taxable slice as legs of the SAME posting — one sale, one transaction
 id; a throw that is not a `Refusal` propagates rather than reading as "on
 the house"); it replaced a hand-rolled copy in each retail controller
-(retail.md). Worker payability is
-**payer-derived** (`ensurePayableWorker`): an NPC with no account gets
-one opened at the employer's bank ("your first account opens where
-your first money comes from"); a **player is never silently signed
+(retail.md). A worker who is not a player is paid into their ground's
+coffers; a **player is never silently signed
 up** — an unbanked player's shift wage is paid in coin or owed (§ `clock
 on` / `clock off`), a piecework settle refuses, a flow-split doesn't fire,
 until they open their own account at a branch. See [banking.md](./banking.md) § Every
@@ -1746,9 +1746,7 @@ plan. Notable design→implementation shifts:
 > **Work-contracts build (`3969a34e..d8389518`).** Added the
 > compensation-bases section above (the `compensation` term on
 > `Position`, `settlePiecework`/`flowSplitsFor`, the draw), the authored
-> **`banksAt`** custody term + `operatingAccountOf` seam, and the
-> payer-derived `ensurePayableWorker` rule (NPCs open at the employer's
-> bank; players are never silently signed up). The gig half lives in
+> **`banksAt`** custody term + `operatingAccountOf` seam. The gig half lives in
 > [contract.md](./contract.md).
 
 > **Organizations build.** Factored the org chart out of `Business` into

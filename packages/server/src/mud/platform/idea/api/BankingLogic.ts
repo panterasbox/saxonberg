@@ -225,6 +225,34 @@ async function requireBooksReader(owners: readonly string[]): Promise<void> {
   throw new Refusal("accounts-not-yours");
 }
 
+/** Is `accountId` some ground's coffers, the treasury's included? Sync, off the index. */
+function isCoffers(accountId: string): boolean {
+  return isCoffersOwner(partyOf(accountId));
+}
+
+/**
+ * ⭐ One leg between two accounts, for `party` — the person at the far end —
+ * when they keep no account (alpha-money D6, D7). Where payer and payee are
+ * one piece of ground's coffers this IS the out-and-straight-back line; no
+ * caller asks which it is. Any other account paying itself is still refused.
+ */
+function legBetween(
+  from: string,
+  to: string,
+  amount: Money,
+  category: PnlCategory,
+  memo: string,
+  party?: string | null,
+): LedgerLeg {
+  const named = party && (from === to ? isCoffers(from) : partyOf(to) !== party);
+  return { currency: amount.currency, from, to, amount: amount.minor, category, memo, ...(named ? { toParty: party } : {}) };
+}
+
+/** What `legs` really take out of `accountId`: a line that comes straight back takes nothing. */
+function outflowOf(accountId: string, legs: readonly LedgerLeg[]): number {
+  return legs.reduce((sum, l) => sum + (l.from === accountId && l.to !== accountId ? l.amount : 0), 0);
+}
+
 /** The owner of `accountId` — the warmed index first, else its stored row. */
 async function ownerOfAccount(accountId: string): Promise<string> {
   return partyOf(accountId) || ((await accountByIdImpl(accountId))?.owner ?? "");
@@ -962,6 +990,61 @@ async function coffersOfImpl(path: string): Promise<CoffersView | null> {
   return { extent, accountId, bank: (await accountByIdImpl(accountId))?.bank ?? "" };
 }
 
+/**
+ * ⭐⭐ Where money sent to `key` lands (alpha-money D6). Somebody with an
+ * account — a player, a company, an institution — is paid into it; a player
+ * with none is paid in coin (null). ⭐ Nobody else keeps an account: a house
+ * with no bank of its own, and a person who is not a player, are paid into
+ * the coffers of the ground. A person's is the ground they work on: `at`,
+ * the house this is paid for work at, else the first house that employs
+ * them, else the ground their own path lies on. Null on ground nobody holds.
+ */
+async function receivingAccountOfImpl(key: string, at?: string): Promise<string | null> {
+  const owned = await accountsOfImpl(key);
+  const own = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
+  if (own !== null || !key || PlayerApi.isAvatarIdentityPath(key)) return own;
+  const who =
+    StuffApi.findByIdentityPath(key).find((s) => !s.isDestroyed()) ??
+    (await StuffApi.singleton<Stuff>(key).catch(() => null)); // @quiet a key with no row is no one to ask
+  if (who && MixinApi.isBusiness(who) && who.getBanksAt()) {
+    const { EmploymentApi } = await import("../../../api/employment");
+    return EmploymentApi.operatingAccountOf(who);
+  }
+  const worksAt = who && MixinApi.isEmployed(who) ? who.getActiveEmployments()[0]?.organizationPath : undefined;
+  return (await coffersOfImpl(at ?? worksAt ?? key))?.accountId ?? null;
+}
+
+/**
+ * The account the house at `key` is ALREADY paid from, or null: a company's if
+ * it has opened one, else its ground's coffers. It opens no company's account,
+ * which would lend it its advance.
+ */
+async function standingAccountOfImpl(key: string): Promise<string | null> {
+  const owned = await accountsOfImpl(key);
+  const own = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
+  const house = StuffApi.findByIdentityPath(key).find((s) => !s.isDestroyed());
+  if (own !== null || (house && MixinApi.isBusiness(house) && house.getBanksAt())) return own;
+  return (await coffersOfImpl(key))?.accountId ?? null;
+}
+
+/** `key`, if money paid into `accountId` is money paid to them: a caller may not name whom it likes. */
+async function paidThrough(accountId: string, key: string | undefined): Promise<string | undefined> {
+  if (!key || partyOf(accountId) === key) return undefined;
+  return (await receivingAccountOfImpl(key)) === accountId ? key : undefined;
+}
+
+/**
+ * ⭐ Does what `payer` spends here come straight back (alpha-money D6)?
+ * Somebody who is not a player has no money of their own: they pay out of
+ * the coffers of the ground they work on, and only into those same coffers.
+ * So the bar's people eat at the bar, and buy nothing next door.
+ */
+async function paysOwnGround(payer: Stuff, payeeAccountId: string): Promise<boolean> {
+  const who = payer.getIdentityPath();
+  if (!who || PlayerApi.isAvatarStuff(payer) || !isCoffers(payeeAccountId)) return false;
+  return (await receivingAccountOfImpl(who)) === payeeAccountId;
+}
+
 /** A dial read as a non-negative number, 0 if unset/pre-warm. */
 function dialNumber(key: string): number {
   try {
@@ -1219,24 +1302,9 @@ async function appropriateImpl(
     await reconcilePerpetualImpl(amount.currency);
     treasury = await treasuryAccountIdImpl(amount.currency);
   }
-  const owned = await accountsOfImpl(toOwnerKey);
-  let to = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
-  if (to === null) {
-    // ⭐ A business that has never traded has no account yet: open it by
-    // the shipped door — its authored `banksAt`, and the opening advance a
-    // history-less account is owed (hiring D12) — before the leg, rather
-    // than refusing the money. One that names no bank is paid into its
-    // ground's coffers. The key is the business's identity path.
-    const payee = StuffApi.findByIdentityPath(toOwnerKey).find((s) => !s.isDestroyed());
-    if (payee && MixinApi.isBusiness(payee)) {
-      if (payee.getBanksAt()) {
-        const { EmploymentApi } = await import("../../../api/employment");
-        to = await EmploymentApi.operatingAccountOf(payee);
-      } else {
-        to = (await coffersOfImpl(toOwnerKey))?.accountId ?? null;
-      }
-    }
-  }
+  // ⭐ A company that has never traded has its account opened by the shipped
+  // door, its advance with it (hiring D12), rather than refused the money.
+  const to = await receivingAccountOfImpl(toOwnerKey);
   if (!to) {
     throw new Error(`BankingLogic.appropriate: ${toOwnerKey} has no account to receive into`);
   }
@@ -1493,25 +1561,21 @@ async function payTermsImpl(
   amount: Money,
   memo: string,
   category: "terms" | "utility",
+  payeeKey?: string,
 ): Promise<string> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.payTerms: amount must be positive");
   }
+  // Paid to somebody on the same ground it comes straight back, and the line
+  // says whom it went to: the seller, or whoever's act it was.
+  const party = (await paidThrough(supplierAccountId, payeeKey)) ?? (shopAccountId === supplierAccountId ? actingActorKey() : null);
+  const legs = [legBetween(shopAccountId, supplierAccountId, amount, category, memo, party)];
   // ⭐ The world's no, worded (privacy-holes Risk 2): a caller that may not
   // read the payer's balance attempts the charge and is answered here.
-  if (balanceMinor(shopAccountId) < amount.minor) {
+  if (balanceMinor(shopAccountId) < outflowOf(shopAccountId, legs)) {
     throw new Refusal("insufficient-funds", { amount: amount.render() });
   }
-  return postTransaction("payment", [
-    {
-      currency: amount.currency,
-      from: shopAccountId,
-      to: supplierAccountId,
-      amount: amount.minor,
-      memo,
-      category,
-    },
-  ]);
+  return postTransaction("payment", legs);
 }
 
 export interface ReserveDashboard {
@@ -1753,13 +1817,15 @@ function withdrawalCapFor(account: AccountBalance, member: Stuff | null): number
 /**
  * The wire fee (minor units) a transfer levies, read off the *source* bank's
  * Terms: intra-bank (same branch) is free; cross-*bank* same-corpo costs the
- * wire fee; cross-*corpo* costs the heavier cross-corpo fee.
+ * wire fee; cross-*corpo* costs the heavier cross-corpo fee. ⭐ Into the Land
+ * Bank is free: a tip to one of the bar's people cost what was tipped while
+ * they banked beside the payer, and it lands in their ground's coffers now.
  */
 async function transferFeeFor(
   from: AccountBalance,
   to: AccountBalance | null,
 ): Promise<number> {
-  if (!to || from.bank === to.bank) return 0;
+  if (!to || from.bank === to.bank || to.bank === Account.LAND_BANK_INSTITUTION) return 0;
   const sourceBank = branchOfImpl(from.bank);
   if (!sourceBank) return 0;
   const terms = sourceBank.getTerms();
@@ -1885,9 +1951,10 @@ function cashLegTotal(payer: Stuff, amount: Money): number | null {
  * ⭐ The credential leg's synchronous preconditions (first-hour W0): the
  * credential may clear `amount` (not frozen, within its cap) and its routing
  * account holds it. `settle`'s credential leg and every quote ask this.
+ * Coffers paying into themselves (`payee`) need hold nothing.
  */
-function credentialLegClears(cred: PaymentCredential, account: string, amount: Money): boolean {
-  return cred.authorize(amount) && balanceMinor(account) >= amount.minor;
+function credentialLegClears(cred: PaymentCredential, account: string, amount: Money, payee: string | null): boolean {
+  return cred.authorize(amount) && (balanceMinor(account) >= amount.minor || (account === payee && isCoffers(account)));
 }
 
 /**
@@ -1897,11 +1964,12 @@ function credentialLegClears(cred: PaymentCredential, account: string, amount: M
  * before it is performed (repair P1). Read-only. `reader` is the terminal
  * the credential is shown to, as on a `Charge`. ⚠ It asks what `settle` asks
  * ({@link clearingLeg}), whose card it is with the rest: an easier question here was
- * a service done for a card the settlement then refused.
+ * a service done for a card the settlement then refused. `payee` is the
+ * account it would be paid into, for what would come straight back.
  */
-async function canSettleImpl(amount: Money, reader: Stuff | null = null): Promise<boolean> {
+async function canSettleImpl(amount: Money, reader: Stuff | null, payee: string | null): Promise<boolean> {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
-  return payer !== null && (await clearingLeg(payer, amount, reader)) !== null;
+  return payer !== null && (await clearingLeg(payer, amount, reader, payee)) !== null;
 }
 
 /**
@@ -1909,13 +1977,13 @@ async function canSettleImpl(amount: Money, reader: Stuff | null = null): Promis
  * (first-hour W0) — the credential first, then coin, as every caller that
  * falls back tries them. Null when neither would clear. Read-only.
  */
-async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null, payee: string | null): Promise<SettleQuote | null> {
   // ⭐ Only the person acting reads their own money (#260): a board pushed to
   // several readers prices nobody's purse but the actor's.
   const actor = ExecutionContextApi.getActor() as Stuff | null;
   const who = payer.getIdentityPath() ?? "";
   if (PlayerApi.isAvatarIdentityPath(who) && actor?.stuffId !== payer.stuffId) return null;
-  const by = await clearingLeg(payer, amount, reader);
+  const by = await clearingLeg(payer, amount, reader, payee);
   return by === null ? null : { by, pays: amount };
 }
 
@@ -1924,15 +1992,22 @@ async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null
  * clear (not frozen, within its cap, its account holding it), else coin in
  * hand — or null when neither would. Read without acting: the quote asks
  * it, and `settle`'s `any` kind chooses by it BEFORE anything posts
- * (money-sweep W4), so the choice is made once and never retried.
+ * (money-sweep W4), so the choice is made once and never retried. ⭐ Somebody
+ * paying their own ground ({@link paysOwnGround}) needs neither.
  */
-async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): Promise<SettleQuote["by"] | null> {
+async function clearingLeg(
+  payer: Stuff,
+  amount: Money,
+  reader: Stuff | null,
+  payee: string | null,
+): Promise<SettleQuote["by"] | null> {
+  if (payee !== null && (await paysOwnGround(payer, payee))) return "credential";
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
   if (
     cred &&
     account &&
-    credentialLegClears(cred, account, amount) &&
+    credentialLegClears(cred, account, amount, payee) &&
     !(await frozenReasonOf(account)) &&
     !(await cardDeclines(payer, account))
   ) {
@@ -1961,11 +2036,40 @@ function cashOnHandImpl(holder: Stuff): Money {
  * Returns a receipt the scene reads to name what was tapped.
  */
 async function settleImpl(
-  original: Charge,
-  method: SettlementMethod,
+  asked: Charge,
+  how: SettlementMethod,
 ): Promise<SettlementReceipt> {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
   if (!payer) throw new Refusal("no-payer");
+  const original = await paidToGround(asked);
+  const payee = original.payeeAccountId || null;
+  // ⭐⭐ `any` (money-sweep W4): the leg is CHOSEN, once, before anything
+  // posts — the credential when it would clear, else coin. A chosen leg that
+  // refuses or throws is never followed by the other: a card posting that
+  // threw after it posted must not be paid a second time in coin. With
+  // neither clearing, the refusal says which it was: not their card, or short of coin.
+  let method: ChosenMethod;
+  if (how.kind === "any") {
+    const by = await clearingLeg(payer, original.amount, original.reader ?? null, payee);
+    if (by === null) throw await settleRefusalFor(payer, original.amount, original.reader ?? null);
+    method = { kind: by };
+  } else {
+    method = how;
+  }
+  // ⭐⭐ Coffers paying into themselves (alpha-money D7, D8): nothing changed
+  // hands, so nobody has a share of it — no tax, no creditor, no commission.
+  // A consignor whose good it was is still paid.
+  if (method.kind === "credential" && payee !== null && isCoffers(payee)) {
+    const ownGround = await paysOwnGround(payer, payee);
+    if (ownGround || (await routingAccountOf(payer, method, original.reader ?? null)) === payee) {
+      const splits = (original.splits ?? []).filter((s) => s.category !== "commission");
+      // Somebody feeding themselves is not buying stock: what they have may cost the ground nothing.
+      if (ownGround && splits.some((s) => s.accountId !== payee) && (await cardDeclines(payer, payee))) {
+        throw shortOfCoin(payer as Stuff & Container, original.amount);
+      }
+      return settleLegs(payer, { ...original, splits, taxableMinor: 0 }, method, NO_TAX, ownGround ? payee : null);
+    }
+  }
   // ⭐ The payee's creditors take their share of this inflow as rider
   // splits inside the same transaction (economic bootstrap D12).
   // ⭐ The sale's tax is read ONCE, here, before anything posts (finalize
@@ -1973,7 +2077,7 @@ async function settleImpl(
   // tax legs — reads the same rate, whatever a `setAt` does meanwhile.
   const tax = await saleTaxOf(original);
   const { charge, repayments } = await withRepaymentSplits(original, tax);
-  const receipt = await settleLegs(payer, charge, method, tax);
+  const receipt = await settleLegs(payer, charge, method, tax, null);
   for (const r of repayments) {
     await ContractApi.recordRepayment(r.contractId, r.amount, receipt.txId ?? "");
   }
@@ -1982,22 +2086,46 @@ async function settleImpl(
   return receipt;
 }
 
+/** How a charge clears once the leg is chosen: never `any`. */
+type ChosenMethod = Exclude<SettlementMethod, { kind: "any" }>;
+type CardMethod = Extract<SettlementMethod, { kind: "credential" }>;
+
+/** A charge nothing is taxed on. */
+const NO_TAX: SaleTax = { minor: 0, localShare: 0, at: null };
+
+/**
+ * ⭐ Coin paid into the hands of somebody who is not a player is paid into
+ * the coffers of the ground they work on (alpha-money D6) — asked here, so
+ * no caller asks who it is paying. A till, a jar, a player: as named.
+ */
+async function paidToGround(charge: Charge): Promise<Charge> {
+  const hand = charge.payeeContainer as Stuff | undefined;
+  if (!hand || !active() || PlayerApi.isAvatarStuff(hand) || !MixinApi.isEmployed(hand)) return charge;
+  const who = hand.getIdentityPath();
+  const to = who ? await receivingAccountOfImpl(who) : null;
+  if (!who || to === null) return charge;
+  const { payeeContainer: _hand, ...rest } = charge;
+  return { ...rest, payeeAccountId: to, payeeKey: who };
+}
+
+/** The account a credential payment by `payer` would leave, or null — the override bank's, else the card's active one. */
+async function routingAccountOf(
+  payer: Stuff,
+  method: CardMethod,
+  reader: Stuff | null,
+): Promise<string | null> {
+  if (method.fromBank) return (await accountAtImpl(actingActorKey(), method.fromBank))?.accountId ?? null;
+  return reachableCredential(payer, reader)?.getActiveAccount() ?? null;
+}
+
+/** {@link settleImpl}'s posting. `ownGround` is the coffers a person with no purse pays out of, and into. */
 async function settleLegs(
   payer: Stuff,
   charge: Charge,
-  method: SettlementMethod,
+  method: ChosenMethod,
   tax: SaleTax,
+  ownGround: string | null,
 ): Promise<SettlementReceipt> {
-  // ⭐⭐ `any` (money-sweep W4): the leg is CHOSEN, once, before anything
-  // posts — the credential when it would clear, else coin. A chosen leg that
-  // refuses or throws is never followed by the other: a card posting that
-  // threw after it posted must not be paid a second time in coin. With
-  // neither clearing, the refusal says which it was: not their card, or short of coin.
-  if (method.kind === "any") {
-    const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
-    if (by === null) throw await settleRefusalFor(payer, charge.amount, charge.reader ?? null);
-    return settleLegs(payer, charge, { kind: by }, tax);
-  }
   // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
   // payee's account, read before any coin is taken. A coin handover to a
   // till posts nothing, so it can carry no tax — asking it to is a defect.
@@ -2047,15 +2175,11 @@ async function settleLegs(
     }
     const bridgeLegs: LedgerLeg[] = [];
     const bridgeMain = cashTotal - cashSplitTotal;
+    const party = await paidThrough(charge.payeeAccountId, charge.payeeKey);
     if (bridgeMain > 0) {
-      bridgeLegs.push({
-        currency,
-        from: Account.CASH_BRIDGE,
-        to: charge.payeeAccountId,
-        amount: bridgeMain,
-        category: charge.category ?? "sales",
-        memo: charge.reason,
-      });
+      bridgeLegs.push(
+        legBetween(Account.CASH_BRIDGE, charge.payeeAccountId, Money.of(bridgeMain, currency), charge.category ?? "sales", charge.reason, party),
+      );
     }
     for (const sp of cashSplits) {
       bridgeLegs.push({
@@ -2083,23 +2207,50 @@ async function settleLegs(
     return { method: "cash", accountId: charge.payeeAccountId, txId };
   }
 
-  // credential method
+  const routingAccount = ownGround ?? (await cardClears(payer, charge, method));
+  const splits = charge.splits ?? [];
+  const splitTotal = splits.reduce((s, x) => s + x.amount.minor, 0);
+  if (splitTotal > charge.amount.minor - tax.minor) {
+    throw new Refusal("splits-exceed");
+  }
+  const legs: LedgerLeg[] = [];
+  const mainAmount = charge.amount.minor - splitTotal;
+  // Money that comes straight back went out for the one who spent it.
+  const spender = actingActorKey();
+  const party = routingAccount === charge.payeeAccountId ? spender : await paidThrough(charge.payeeAccountId, charge.payeeKey);
+  if (mainAmount > 0) {
+    legs.push(
+      legBetween(routingAccount, charge.payeeAccountId, Money.of(mainAmount, charge.amount.currency), charge.category ?? "sales", charge.reason, party),
+    );
+  }
+  for (const sp of splits) {
+    const back = sp.accountId === routingAccount ? spender : null;
+    legs.push(legBetween(routingAccount, sp.accountId, sp.amount, sp.category ?? "other", charge.reason, back));
+  }
+  if (balanceMinor(routingAccount) < outflowOf(routingAccount, legs)) {
+    throw new Refusal("insufficient-funds", { amount: charge.amount.render() });
+  }
+  legs.push(...taxLegs);
+  const txId = await postTransaction("payment", legs);
+  const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
+  return { method: "credential", accountId: routingAccount, corpoKey, txId };
+}
+
+/** The account `payer`'s card pays this charge from, every reason it would not thrown first. */
+async function cardClears(
+  payer: Stuff,
+  charge: Charge,
+  method: CardMethod,
+): Promise<string> {
   const cred = reachableCredential(payer, charge.reader ?? null);
   if (!cred)
     throw new Error("BankingLogic.settle: you have no payment credential");
-  let routingAccount: string | null;
-  if (method.fromBank) {
-    const acct = await accountAtImpl(actingActorKey(), method.fromBank);
-    routingAccount = acct?.accountId ?? null;
-    if (!routingAccount) {
-      throw new Error("BankingLogic.settle: no account at the override bank");
-    }
-  } else {
-    routingAccount = cred.getActiveAccount();
-  }
+  const routingAccount = await routingAccountOf(payer, method, charge.reader ?? null);
   if (!routingAccount) {
     throw new Error(
-      "BankingLogic.settle: the credential has no active account",
+      method.fromBank
+        ? "BankingLogic.settle: no account at the override bank"
+        : "BankingLogic.settle: the credential has no active account",
     );
   }
   if (!cred.authorize(charge.amount)) {
@@ -2112,52 +2263,18 @@ async function settleLegs(
   if (await cardDeclines(payer, routingAccount)) {
     throw new Refusal("house-card-declined");
   }
-  {
-    const frozen = await frozenReasonOf(routingAccount);
-    if (frozen) throw new Error(`BankingLogic.settle: ${frozen}`);
-  }
-  if (balanceMinor(routingAccount) < charge.amount.minor) {
-    throw new Refusal("insufficient-funds", { amount: charge.amount.render() });
-  }
-
-  const splits = charge.splits ?? [];
-  const splitTotal = splits.reduce((s, x) => s + x.amount.minor, 0);
-  if (splitTotal > charge.amount.minor - tax.minor) {
-    throw new Refusal("splits-exceed");
-  }
-  const legs: LedgerLeg[] = [];
-  const mainAmount = charge.amount.minor - splitTotal;
-  if (mainAmount > 0) {
-    legs.push({
-    currency: charge.amount.currency,
-      from: routingAccount,
-      to: charge.payeeAccountId,
-      amount: mainAmount,
-      category: charge.category ?? "sales",
-      memo: charge.reason,
-    });
-  }
-  for (const sp of splits) {
-    legs.push({
-    currency: charge.amount.currency,
-      from: routingAccount,
-      to: sp.accountId,
-      amount: sp.amount.minor,
-      category: sp.category ?? "other",
-      memo: charge.reason,
-    });
-  }
-  legs.push(...taxLegs);
-  const txId = await postTransaction("payment", legs);
-  const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
-  return { method: "credential", accountId: routingAccount, corpoKey, txId };
+  const frozen = await frozenReasonOf(routingAccount);
+  if (frozen) throw new Error(`BankingLogic.settle: ${frozen}`);
+  return routingAccount;
 }
 
 /**
- * Pay a wage from an employer account to a worker's primary account — the
- * P&L's labor line. A `wage`/`wages` posting; *who* is employed is authored
- * (out of scope). Throws if the worker has no account or the employer is
- * short.
+ * Pay a wage from an employer account to a worker — the P&L's labor line. A
+ * `wage`/`wages` posting; *who* is employed is authored (out of scope). ⭐ A
+ * worker who is not a player is paid into the coffers of the ground they work
+ * on (`at`, the house): where the house pays from those, the wage goes out and
+ * comes straight back, and clears with nothing in them. Throws if the worker
+ * has nowhere to be paid or the employer is short.
  */
 /**
  * ⭐ A credit LANDED on `accountId` — the estate touch (economic bootstrap
@@ -2180,9 +2297,9 @@ async function payWageImpl(
   amount: Money,
   category: PnlCategory = "wages",
   memo = "wage",
+  at?: string,
 ): Promise<void> {
-  const owned = await accountsOfImpl(workerKey);
-  const workerAccount = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId;
+  const workerAccount = await receivingAccountOfImpl(workerKey, at);
   if (!workerAccount) {
     throw new Error("BankingLogic.payWage: the worker has no account");
   }
@@ -2192,21 +2309,13 @@ async function payWageImpl(
   // proprietor reads and an arrears line on the book — never a balance
   // driven red against no creditor. The deficit model this used to serve
   // is gone with the subsidy that covered it.
-  if (active() && balanceMinor(employerAccountId) < amount.minor) {
+  const legs = [legBetween(employerAccountId, workerAccount, amount, category, memo, workerKey)];
+  if (active() && balanceMinor(employerAccountId) < outflowOf(employerAccountId, legs)) {
     throw new Error(
       `BankingLogic.payWage: the employer holds less than ${amount.render()}`,
     );
   }
-  await postTransaction("wage", [
-    {
-    currency: amount.currency,
-      from: employerAccountId,
-      to: workerAccount,
-      amount: amount.minor,
-      category,
-      memo,
-    },
-  ]);
+  await postTransaction("wage", legs);
   touchEstateOfAccount(workerAccount);
 }
 
@@ -2235,11 +2344,11 @@ async function indemnifyImpl(req: IndemnifyRequest): Promise<IndemnifyResult> {
   } catch {
     // No employment engine (unit tests / pre-boot): no seats to hold.
   }
-  if (balanceMinor(req.houseAccountId) < req.amount.minor) {
+  const payee = await receivingAccountOfImpl(req.payeeKey);
+  if (payee !== req.houseAccountId && balanceMinor(req.houseAccountId) < req.amount.minor) {
     return { ok: false, reason: "house-short" };
   }
-  const owned = await accountsOfImpl(req.payeeKey);
-  if (owned.length === 0) return { ok: false, reason: "no-account" };
+  if (payee === null) return { ok: false, reason: "no-account" };
   await payWageImpl(
     req.houseAccountId,
     req.payeeKey,
@@ -2344,6 +2453,7 @@ async function escrowMoveImpl(
   contractId: string,
   toAccountId: string,
   amount: Money,
+  payeeKey?: string,
 ): Promise<string> {
   const escrowId = Account.escrowAccountFor(contractId);
   if (active() && balanceMinor(escrowId) < amount.minor) {
@@ -2352,16 +2462,8 @@ async function escrowMoveImpl(
         `${amount.render()} (over-release)`,
     );
   }
-  return postTransaction(kind, [
-    {
-    currency: amount.currency,
-      from: escrowId,
-      to: toAccountId,
-      amount: amount.minor,
-      category: "escrow",
-      memo: `${kind} ${contractId}`,
-    },
-  ]);
+  const party = await paidThrough(toAccountId, payeeKey);
+  return postTransaction(kind, [legBetween(escrowId, toAccountId, amount, "escrow", `${kind} ${contractId}`, party)]);
 }
 
 /**
@@ -2433,15 +2535,25 @@ async function settleRefusalFor(payer: Stuff, amount: Money, reader: Stuff | nul
  * ⭐⭐ **A card is made out to one person** (money-sweep Q3 for
  * the house's) — DERIVED at the moment it is presented, never a field on the card:
  * the account knows its owner. It pays for that owner, or for somebody who buys for
- * the house that owns it (a `purchases` seat, or its proprietor — `buysFor`). A card
+ * the house that owns it (a `purchases` seat, or its proprietor — `buysFor`): a
+ * company's own account, or the coffers a house on that ground pays from. A card
  * lifted off a corpse, found on a floor or handed to a friend pays nothing.
  */
 async function cardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
   const owner = (await accountByIdImpl(accountId))?.owner ?? "";
   // No such account: there is nothing in it, and that is what refuses.
   if (!owner || owner === payer.getIdentityPath()) return false;
-  if (!MixinApi.isEmployed(payer)) return true;
-  return !(await payer.buysFor()).some((b) => b.getIdentityPath() === owner);
+  return !(await buysOn(payer, accountId));
+}
+
+/** Does `person` buy for a house that pays from `accountId`: a company's own account, or the coffers of its ground? */
+async function buysOn(person: Stuff, accountId: string): Promise<boolean> {
+  if (!MixinApi.isEmployed(person)) return false;
+  const owner = partyOf(accountId);
+  for (const house of await person.buysFor()) {
+    if (house.getIdentityPath() === owner || (await standingAccountOfImpl(house.getAccountPath())) === accountId) return true;
+  }
+  return false;
 }
 
 async function payDrawImpl(
@@ -2463,21 +2575,11 @@ async function payDrawImpl(
   ) {
     return { ok: false, reason: "business-short" };
   }
-  const owned = await accountsOfImpl(proprietorKey);
-  const drawAccount = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId;
+  const drawAccount = await receivingAccountOfImpl(proprietorKey);
   if (!drawAccount) {
     return { ok: false, reason: "no-account" };
   }
-  await postTransaction("draw", [
-    {
-    currency: amount.currency,
-      from: businessAccountId,
-      to: drawAccount,
-      amount: amount.minor,
-      category: "draw",
-      memo: "proprietor draw",
-    },
-  ]);
+  await postTransaction("draw", [legBetween(businessAccountId, drawAccount, amount, "draw", "proprietor draw", proprietorKey)]);
   return { ok: true };
 }
 
@@ -3098,8 +3200,10 @@ async function profitAndLossImpl(accountId: string): Promise<ProfitAndLoss> {
   const rows = await entriesForImpl(accountId);
   const lines: Partial<Record<PnlCategory, number>> = {};
   for (const r of rows) {
+    // Out and straight back: a line in the book, and no income or cost.
+    if (r.cameStraightBack()) continue;
     const income = r.toAccount === accountId;
-    const signed = income ? r.amount : -r.amount;
+    const signed = r.deltaFor(accountId);
     // One row, two readings: a `sales` leg is the payee's revenue and the
     // payer's cost of goods. The category is stamped once (the seller's
     // side); the buyer's P&L derives its own line on read.
@@ -3123,7 +3227,7 @@ async function mayReissueOn(accountId: string, asker: Stuff | null): Promise<boo
   if (owner === actingActorKey()) return true;
   if (PlayerApi.isAvatarIdentityPath(owner)) return false;
   const house = StuffApi.findByTemplatePath(owner);
-  return !!house && MixinApi.isBusiness(house) && !(await cardDeclines(asker, accountId));
+  return (isCoffersOwner(owner) || (!!house && MixinApi.isBusiness(house))) && !(await cardDeclines(asker, accountId));
 }
 
 /**
@@ -3267,6 +3371,12 @@ async function postWithin(
       }
     }
   }
+  // ⭐ Only a piece of ground's coffers pay themselves (alpha-money D7).
+  for (const leg of legs) {
+    if (leg.from === leg.to && !isCoffers(leg.from)) {
+      throw new Error(`BankingLogic.postTransaction: '${leg.from}' is no ground's coffers, and cannot pay itself`);
+    }
+  }
   if (!active()) return "";
 
   // ⭐⭐ THE FLOOR (economic bootstrap D3) — structural, at the chokepoint.
@@ -3339,9 +3449,11 @@ async function postWithin(
     row.actId = act?.actId ?? "";
     row.causeId = act?.causeId ?? null;
     row.fromParty = partyOf(leg.from);
-    row.toParty = partyOf(leg.to);
+    row.toParty = leg.toParty ?? partyOf(leg.to);
     row.heldBefore = heldBefore.get(leg.from) ?? 0;
     await row.save();
+    // Out and straight back (alpha-money D7): the line is the whole of it.
+    if (leg.from === leg.to) continue;
 
     if (circleScope !== null) {
       if (!Account.isSentinel(leg.from)) {
@@ -3489,8 +3601,7 @@ async function rebuildBalanceImpl(accountId: string): Promise<number> {
   const rows = await entriesForImpl(accountId);
   let balance = 0;
   for (const r of rows) {
-    if (r.toAccount === accountId) balance += r.amount;
-    if (r.fromAccount === accountId) balance -= r.amount;
+    balance += r.deltaFor(accountId);
   }
   return balance;
 }
@@ -3748,8 +3859,21 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     memo: string,
     category: "terms" | "utility" = "terms",
+    payeeKey?: string,
   ): Promise<string> {
-    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category);
+    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category, payeeKey);
+  }
+
+  /** See {@link BankingApi.standingAccountOf}. */
+  @CallSecurity(BankingApiCallers)
+  public async standingAccountOf(key: string): Promise<string | null> {
+    return standingAccountOfImpl(key);
+  }
+
+  /** See {@link BankingApi.receivingAccountOf}. */
+  @CallSecurity(BankingApiCallers)
+  public async receivingAccountOf(key: string, at?: string): Promise<string | null> {
+    return receivingAccountOfImpl(key, at);
   }
 
   /** See {@link BankingApi.coffersOf}. */
@@ -4179,6 +4303,7 @@ export class BankingLogic extends ApiLogic {
     toAccountId: string,
     amount: Money,
     memo = "",
+    payeeKey?: string,
   ): Promise<void> {
     const from = await accountByIdImpl(fromAccountId);
     if (!from) throw new Error("BankingLogic.transfer: no such source account");
@@ -4204,15 +4329,8 @@ export class BankingLogic extends ApiLogic {
           (wireFee > 0 ? ` (plus a wire fee of ${Money.of(wireFee, amount.currency).render()})` : ""),
       );
     }
-    await postTransaction("transfer", [
-      {
-        from: fromAccountId,
-        to: toAccountId,
-        amount: amount.minor,
-        currency: amount.currency,
-        memo,
-      },
-    ]);
+    const party = await paidThrough(toAccountId, payeeKey);
+    await postTransaction("transfer", [legBetween(fromAccountId, toAccountId, amount, defaultCategory("transfer"), memo, party)]);
     if (wireFee > 0) {
       const sourceBank = branchOfImpl(from.bank);
       if (sourceBank) {
@@ -4238,8 +4356,8 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.canSettle}. */
   @CallSecurity(BankingApiCallers)
-  public canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
-    return canSettleImpl(amount, reader);
+  public canSettle(amount: Money, reader: Stuff | null = null, payee: string | null = null): Promise<boolean> {
+    return canSettleImpl(amount, reader, payee);
   }
 
   /** See {@link BankingApi.settleRefusal}. */
@@ -4252,8 +4370,13 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.quoteSettle}. */
   @CallSecurity(BankingApiCallers)
-  public quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return quoteSettleImpl(payer, amount, reader);
+  public quoteSettle(
+    payer: Stuff,
+    amount: Money,
+    reader: Stuff | null = null,
+    payee: string | null = null,
+  ): Promise<SettleQuote | null> {
+    return quoteSettleImpl(payer, amount, reader, payee);
   }
 
   /** See {@link BankingApi.cashOnHand}. */
@@ -4295,8 +4418,9 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     category: PnlCategory = "wages",
     memo = "wage",
+    at?: string,
   ): Promise<void> {
-    return payWageImpl(employerAccountId, workerKey, amount, category, memo);
+    return payWageImpl(employerAccountId, workerKey, amount, category, memo, at);
   }
 
   /** See {@link BankingApi.payDraw}. Business → proprietor, solvency-checked. */
@@ -4327,8 +4451,9 @@ export class BankingLogic extends ApiLogic {
     contractId: string,
     toAccountId: string,
     amount: Money,
+    payeeKey?: string,
   ): Promise<string> {
-    const txId = await escrowMoveImpl("escrow-release", contractId, toAccountId, amount);
+    const txId = await escrowMoveImpl("escrow-release", contractId, toAccountId, amount, payeeKey);
     touchEstateOfAccount(toAccountId);
     return txId;
   }

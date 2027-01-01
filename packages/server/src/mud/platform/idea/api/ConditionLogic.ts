@@ -648,10 +648,7 @@ async function dieImpl(
 async function releaseHouseLinks(host: Stuff): Promise<void> {
   if (!MixinApi.isEmployed(host)) return;
   for (const house of await host.buysFor()) {
-    // A company's own account, else the ground's coffers it pays from.
-    const account = house.getBanksAt()
-      ? await BankingApi.primaryAccountIdOf(house.getAccountPath())
-      : ((await BankingApi.coffersOf(house.getAccountPath()))?.accountId ?? null);
+    const account = await BankingApi.standingAccountOf(house.getAccountPath());
     if (account && !host.isDestroyed()) BankingApi.unlinkAccount(host, account);
   }
 }

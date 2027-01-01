@@ -23,7 +23,7 @@ import { Template } from "../../../lib/stuff/Template";
 import { Zone } from "../../../lib/zone/Zone";
 import Locality from "../Locality";
 import { MixinApi } from "../../../api/mixin";
-import { Currency, BankingApi, Money, Account } from "../../../api/banking";
+import { Currency, BankingApi, Money } from "../../../api/banking";
 import { PlayerApi } from "../../../api/player";
 import { ParcelApi } from "../../../api/parcel";
 import { EmploymentApi } from "../../../api/employment";
@@ -378,26 +378,14 @@ async function membersOnlyRefusal(rules: BoardRules): Promise<Refusal> {
  * D12; the requirements: *the posting fee goes to the board's holder*). A
  * player holds one already or is not paid (no silent sign-up — the gig
  * payout's rule); a business is paid into its operating account; any other
- * organization into its own, opened where the fee comes from (*your first
- * account opens where your first money comes from*). A group, an office or
- * untitled ground keeps no account: null.
+ * organization into its own, or the coffers of its ground when it keeps
+ * none. A group, an office or untitled ground keeps no account: null.
  */
-async function feePayeeOf(rules: BoardRules, payerAccountId: string): Promise<string | null> {
+async function feePayeeOf(rules: BoardRules): Promise<string | null> {
   const holder = await rules.holder();
   if (holder === null) return null;
-  if (holder.kind === "player") return BankingApi.primaryAccountIdOf(holder.templatePath);
-  if (holder.kind !== "organization") return null;
-  const org = await StuffApi.singleton<Stuff>(holder.templatePath);
-  if (MixinApi.isBusiness(org)) {
-    // Its own bank, else its ground's coffers; null where it has neither.
-    if (org.getBanksAt()) return EmploymentApi.operatingAccountOf(org);
-    return (await BankingApi.coffersOf(org.getAccountPath()))?.accountId ?? null;
-  }
-  const own = await BankingApi.primaryAccountIdOf(holder.templatePath);
-  if (own) return own;
-  const custodian = await BankingApi.custodianOf(payerAccountId);
-  if (!custodian) return null;
-  return BankingApi.ensureVenueAccount(holder.templatePath, custodian, "", BankingApi.compactCurrency());
+  if (holder.kind !== "player" && holder.kind !== "organization") return null;
+  return BankingApi.receivingAccountOf(holder.templatePath);
 }
 
 /**
@@ -1142,7 +1130,7 @@ async function writeGig(
   const fee = board?.fee ?? BankingApi.money(0);
   let feePayee: string | null = null;
   if (board !== null && fee.minor > 0) {
-    feePayee = await feePayeeOf(board, issuer.accountId);
+    feePayee = await feePayeeOf(board);
     if (feePayee === null) throw new Refusal("job-fee-no-payee", { board: board.board });
   }
 
@@ -1463,34 +1451,16 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   }
 
   // Resolve where the payout lands BEFORE the terminal flip (a settled-but-
-  // unpaid record must be unreachable). Payer-derived, never a default: a
-  // **player** must already hold an account — no silent sign-up; the
-  // refusal is the nudge to open one (gig settlement in coin is a named
-  // deferred seam). An NPC payee gets an account opened at the bank
-  // custodying the escrow (your first account opens where your first
-  // money comes from).
-  let payee = await BankingApi.primaryAccountIdOf(key);
+  // unpaid record must be unreachable). Never a default: a **player** must
+  // already hold an account — no silent sign-up; the refusal is the nudge to
+  // open one (gig settlement in coin is a named deferred seam). Anybody else
+  // is paid into the coffers of the ground they work on (alpha-money D6).
+  const payee = await BankingApi.receivingAccountOf(key);
   if (!payee) {
-    if (PlayerApi.isAvatarStuff(completer)) {
-      return {
-        ok: false,
-        reason: "you have no account to be paid into — open one at a bank",
-      };
-    }
-    const custodian = await BankingApi.custodianOf(
-      Account.escrowAccountFor(contractId),
-    );
-    if (!custodian) {
-      return { ok: false, reason: "the stake's bank can't be resolved" };
-    }
-    // A PAYEE opening an account to receive a gig's stake; it opens on
-    // nothing, like every account.
-    payee = await BankingApi.ensureVenueAccount(
-      key,
-      custodian,
-      "",
-      BankingApi.compactCurrency(),
-    );
+    return {
+      ok: false,
+      reason: "you have no account to be paid into — open one at a bank",
+    };
   }
 
   const settle = (): Promise<CompleteResult> => settleGig(contractId, record.claimMode === "exclusive", key, payee, condition, dest, sellers);
@@ -1533,6 +1503,7 @@ async function settleGig(
       contractId,
       payee,
       Money.of(fresh.rewardMinor, BankingApi.compactCurrency()),
+      key,
     );
   } catch (err) {
     // The stake did not move: the gig stands as it was.
@@ -2016,7 +1987,7 @@ async function accountOfParty(p: ContractParty): Promise<string | null> {
     const biz = businessOf(p);
     if (biz) return EmploymentApi.operatingAccountOf(biz);
   }
-  return BankingApi.primaryAccountIdOf(p.templatePath);
+  return BankingApi.receivingAccountOf(p.templatePath);
 }
 
 /** What a party is called, for a paper. */
@@ -2223,7 +2194,8 @@ async function completedTermsOf(borrowerAccountId: string): Promise<number> {
   const houses = new Map<string, boolean>();
   let n = 0;
   for (const r of rows) {
-    if (r.fromAccount !== borrowerAccountId || r.kind !== "payment") continue;
+    // Buying from oneself proves nothing to a lender.
+    if (r.fromAccount !== borrowerAccountId || r.kind !== "payment" || r.cameStraightBack()) continue;
     if (r.category === "terms") {
       n += 1;
       continue;
@@ -2824,7 +2796,7 @@ async function payCourierRun(houseKey: string, completerKey: string, payee: stri
   if (!settled) return 0;
   let txId: string;
   try {
-    txId = await BankingApi.escrowRelease(run.contractId, payee, Money.of(settled.rewardMinor, BankingApi.compactCurrency()));
+    txId = await BankingApi.escrowRelease(run.contractId, payee, Money.of(settled.rewardMinor, BankingApi.compactCurrency()), completerKey);
   } catch (err) {
     // The stake did not move: the run stands open as it was.
     await claimRecord(run.contractId, (r) => {

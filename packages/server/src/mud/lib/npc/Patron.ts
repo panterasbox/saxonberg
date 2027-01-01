@@ -1,13 +1,13 @@
 /**
- * PatronMixin — ⭐ **somebody who buys their own food and drink**:
+ * PatronMixin — ⭐ **somebody who orders their own food and drink**:
  * what they would have of what is sold, having it, and putting the glass
  * down after. What they would like best is the palate's answer (`Palate.likesBest`);
- * this brings the offers and the purse, and does it all by the verbs a player uses.
+ * this brings the offers, and does it all by the verbs a player uses.
  *
- * `frequents` asks it for a round, and a hungry `NPC` for a meal (`fends`). ⚠ They pay
- * as anybody does, with their own card or coin. A card is theirs by their row: a
- * `/stuff/thing/PaymentCard` in `props:`. One who is paid and has neither is refused,
- * and the author is told (`errors`); no code deals them one.
+ * `frequents` asks it for a round, and a hungry `NPC` for a meal (`fends`). ⭐ They have
+ * no money of their own (alpha-money D6): what they order is paid out of the coffers of
+ * the ground they work on and comes straight back, so they eat and drink where those are
+ * the till, whatever is in them, and nowhere else.
  * Nobody is told why it was that one they had.
  */
 
@@ -23,16 +23,13 @@ import type { Container } from '../spatial/Container';
 import type { Stuff } from '../stuff/Stuff';
 import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
 import { Postures } from '../slot/Postured';
-import { BankingApi } from '../../api/banking';
+import { BankingApi, Money } from '../../api/banking';
 import { CommandLineApi } from '../../api/command-line';
-import { DiagnosticApi } from '../../api/diagnostics';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
-
-/** The share of its purse a hand will spend on a meal or a round. */
-const SPEND_FRACTION = 0.25;
 
 /** How long a board that served nothing is left alone, game seconds. */
 const UNSERVED_S = 3600;
@@ -56,7 +53,7 @@ export interface Serving {
   eaten: boolean;
 }
 
-/** A person with a tongue, a seat to hold and a purse: what the buying is done by. */
+/** A person with a tongue and a seat to hold: what the ordering is done by. */
 type PatronHost = Stuff & Container & Dining & Employed & Palate & Posed;
 
 export interface Patron {
@@ -67,6 +64,11 @@ export interface Patron {
   orderRound(): Promise<Serving | null>;
   /** Eat or drink what was served, and set down the glass or the plate for the house to find. */
   haveServing(serving: Serving): Promise<void>;
+  /**
+   * ⭐ They were just handed `amount` of coin. They have no purse (alpha-money
+   * D6), so it goes into the coffers of the ground they work on.
+   */
+  passOn(amount: Money): Promise<void>;
   /** The kinds of food they have only when there is nothing else, by the tags a material's row states. */
   getLastResort(): readonly string[];
   setLastResort(tags: string[]): void;
@@ -175,7 +177,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
 
     /**
      * ⭐⭐ **What this person would have**: of everything the
-     * boards sell that costs no more than a quarter of what they have,
+     * boards that {@link feeds feed} them sell,
      * what their palate would like best, and the cheaper of two it likes alike.
      * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
      * no food. ⚠ A thing of a kind in their {@link lastResort} is had only when there is nothing
@@ -184,13 +186,13 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     private async chooseFare(boards: readonly Stuff[], want: { eaten: boolean }): Promise<Choice | null> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isPalate(self) || (MixinApi.isOrganism(self) && self.isMadeBody())) return null;
-      const ceiling = (await this.purse()) * SPEND_FRACTION;
       const now = WorldClockApi.getNow().rawValue();
       const offers: Offer[] = [];
       for (const board of boards) {
         if (!MixinApi.isPricedOffer(board) || now - (this._unserved.get(board.stuffId) ?? -Infinity) < UNSERVED_S) continue;
-        for (const fare of board.fare()) {
-          if (fare.price > ceiling || (want.eaten && !isEaten(fare))) continue;
+        const fares = board.fare().filter((fare) => !want.eaten || isEaten(fare));
+        if (fares.length === 0 || !(await this.feeds(board))) continue;
+        for (const fare of fares) {
           const offer = await this.offerOf(board, fare);
           if (offer !== null) offers.push(offer);
         }
@@ -214,71 +216,34 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     /** Boards that served nothing when asked, and when (transient). */
     private _unserved = new Map<string, number>();
 
-    /** What they have to spend, minor units: in the bank, and in coin on them. */
-    private async purse(): Promise<number> {
+    /**
+     * ⭐ Would what this board charges come straight back (alpha-money D6, D7)? It
+     * does where its till is the coffers they are paid into themselves.
+     */
+    private async feeds(board: Stuff & PricedOffer): Promise<boolean> {
+      const who = (this as unknown as Stuff).getIdentityPath();
+      const till = who === null ? null : await board.till();
+      return till !== null && (await BankingApi.receivingAccountOf(who!)) === till;
+    }
+
+    /**
+     * ⭐ See {@link Patron.passOn}. They pay it in themselves, in coin, and it is no
+     * more than they have on them: what they had no hand for lies where it fell. On
+     * ground nobody holds there is nowhere to pay it, and they keep it.
+     */
+    public async passOn(amount: Money): Promise<void> {
       const self = this as unknown as Stuff;
-      const account = await this.ownAccount();
-      return (account === null ? 0 : BankingApi.balanceOf(account).minor) + BankingApi.cashOnHand(self).minor;
-    }
-
-    /** Their own account, or null for somebody never paid. */
-    private async ownAccount(): Promise<string | null> {
-      const who = (this as unknown as Stuff).getIdentityPath();
-      return who ? BankingApi.primaryAccountIdOf(who) : null;
-    }
-
-    /**
-     * ⭐ Whose money this is, said before it is spent, as whoever buys for the house
-     * says `wallet use house`: their own card pays from their own account. ⛔ One who
-     * carries only the house's buys nothing on it, or it would be the house's supper.
-     */
-    private async spendsTheirOwn(price: number): Promise<boolean> {
-      const account = await this.ownAccount();
-      const card = BankingApi.activeCredential();
-      if (card !== null && account !== null && card.hasAccount(account)) {
-        card.setActiveAccount(account);
-        return true;
-      }
-      if (BankingApi.cashOnHand(this as unknown as Stuff).minor < price) {
-        await DiagnosticApi.record(
-          this.forTheAuthor(
-            'has wages in the bank, and no payment card of their own and no coin to spend: list /stuff/thing/PaymentCard in their props',
-          ),
-        );
-      }
-      return card === null;
-    }
-
-    /** Something the author has to see to, on this person's own diagnostics (`errors`). */
-    private forTheAuthor(what: string): { path: string | null; severity: 'warning'; message: string } {
-      const who = (this as unknown as Stuff).getIdentityPath();
-      return { path: who, severity: 'warning', message: `${who} ${what}` };
-    }
-
-    /**
-     * ⭐ The cards among what they were born holding are made out to them, on
-     * their own account: the one they have, or one opened as payroll opens it, with
-     * nothing in it. ⛔ Asked once, as their belongings are first stood up, and only
-     * of a card nobody's name is on, so never of one that came to them later.
-     */
-    protected async takeUpCards(): Promise<void> {
-      const self = this as unknown as Stuff & Container;
       const who = self.getIdentityPath();
-      const blank = self.getCarriedContents().flatMap((card) => {
-        const pay = MixinApi.isCredentialWallet(card) ? card.getCredential('payment') : undefined;
-        return pay && pay.getLinkedAccounts().size === 0 ? [{ card, pay }] : [];
+      const ground = who === null ? null : await BankingApi.receivingAccountOf(who);
+      if (ground === null) return;
+      await ExecutionContextApi.runAsSelf(async () => {
+        const had = Money.of(Math.min(amount.minor, BankingApi.cashOnHand(self).minor), amount.currency);
+        if (had.minor <= 0) return;
+        await BankingApi.settle(
+          { amount: had, reason: 'coin in hand', presented: false, payeeAccountId: ground, payeeKey: who!, category: 'transfer' },
+          { kind: 'cash' },
+        );
       });
-      if (!who || blank.length === 0) return;
-      try {
-        const account = await BankingApi.ensureVenueAccount(who, BankingApi.defaultCustodianBank(), '', BankingApi.compactCurrency());
-        for (const { card, pay } of blank) {
-          pay.linkAccount(account);
-          // Kept on them and not held: a card in the hand is a hand gone for good.
-          if (MixinApi.isCarrying(self) && self.tierOf(card) === 'hand') self.stow(card);
-        }
-      } catch (err) {
-        await DiagnosticApi.record(this.forTheAuthor(`has a payment card nobody could make out: ${err instanceof Error ? err.message : String(err)}`));
-      }
     }
 
     /**
@@ -289,11 +254,6 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     private async obtain({ board, fare }: Choice): Promise<Stuff | null> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isCommandGiver(self)) return null;
-      const leave = (): void => void this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
-      if (!(await this.spendsTheirOwn(fare.price))) {
-        leave();
-        return null;
-      }
       const had = new Set(this.nearToHand().map((x) => x.stuffId));
       if (fare.kind === 'good') {
         // By its line's own word: `loaf` would buy whichever loaf came first.
@@ -305,7 +265,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
         await self.executeCommand(`order ${CommandLineApi.word(fare.recipeId)} off #${board.stuffId}`);
       }
       const came = this.nearToHand().find((x) => !had.has(x.stuffId) && this.isServing(x, fare));
-      if (!came) leave();
+      if (!came) this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
       return came ?? null;
     }
 
@@ -319,15 +279,16 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       ];
     }
 
-    /** Whether `x` is what `fare` bought: a dish by that name, or a good of that line that is theirs now. */
+    /** Whether `x` is what `fare` bought: a dish by that name, or a good of that line that is theirs now, or the house's if they buy for it. */
     private isServing(x: Stuff, fare: Fare): boolean {
       const self = this as unknown as Stuff;
       if (fare.kind === 'dish') return MixinApi.isPalate(self) && self.dishOf(x) === fare.recipeId;
       const owner = MixinApi.isChattel(x) ? x.stampedOwner() : null;
+      if (x.getTemplatePath() !== fare.good.getTemplatePath()) return false;
+      if (owner?.kind === 'player') return owner.templatePath === self.getIdentityPath();
       return (
-        x.getTemplatePath() === fare.good.getTemplatePath() &&
-        owner?.kind === 'player' &&
-        owner.templatePath === self.getIdentityPath()
+        owner?.kind === 'organization' &&
+        this.patron.getActiveEmployments().some((e) => e.organizationPath === owner.templatePath)
       );
     }
 

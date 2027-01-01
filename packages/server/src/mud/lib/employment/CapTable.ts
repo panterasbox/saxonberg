@@ -269,7 +269,7 @@ export function CapTableMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (refused !== null) return refused;
       const price = sale.priceMinor;
       if (!Number.isInteger(price) || price < 0) throw new Error(`CapTable.sellUnits: a price is whole minor units (got ${price})`);
-      const payee = price > 0 ? await BankingApi.primaryAccountIdOf(sale.seller.path) : null;
+      const payee = price > 0 ? await BankingApi.receivingAccountOf(sale.seller.path) : null;
       if (price > 0 && !payee) {
         return { ok: false, code: 'seller-no-account', reason: `${sale.seller.name ?? 'The seller'} has no account to be paid into.` };
       }
@@ -286,6 +286,7 @@ export function CapTableMixin<TBase extends MixinConstructor>(Base: TBase) {
               reason: sale.reason,
               presented: false,
               payeeAccountId: payee!,
+              payeeKey: sale.seller.path,
               category: 'transfer',
             },
             { kind: 'credential' },

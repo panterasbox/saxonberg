@@ -1507,7 +1507,7 @@ async function endEmploymentImpl(
   // to unlink. The proprietor keeps standing authority (a cover never
   // links, so a cover's end never unlinks).
   if (organization && MixinApi.isBusiness(organization)) {
-    const account = await standingAccountOfImpl(organization);
+    const account = await BankingApi.standingAccountOf(organization.getAccountPath());
     if (account) BankingApi.unlinkAccount(actor, account);
   }
   // ⭐ Only a seat a person's decision fills has rows to stamp; one filled
@@ -2396,17 +2396,6 @@ async function operatingAccountOfImpl(
   return account;
 }
 
-/**
- * The account a house is ALREADY paid from, or null: a company's if it has
- * opened one, else its ground's coffers. For taking the account off somebody
- * (a seat ended, a body died), where opening a company's would lend it its
- * advance and a house with none has nothing to take.
- */
-async function standingAccountOfImpl(business: Business): Promise<string | null> {
-  if (business.getBanksAt()) return BankingApi.primaryAccountIdOf(business.getAccountPath());
-  return (await BankingApi.coffersOf(business.getAccountPath()))?.accountId ?? null;
-}
-
 export type WagePayment =
   | {
       ok: true;
@@ -2443,7 +2432,8 @@ async function payHouseWageImpl(
   // (money-sweep Q2) — when they are there to take it. One who is not is
   // OWED it (PG6): the wage goes on the book as an arrear, paid in coin at
   // their next `clock on` or `clock off`. Never dropped, never "settled".
-  const banked = await ensurePayableWorker(workerKey, business);
+  const payee = await BankingApi.receivingAccountOf(workerKey, business.getAccountPath());
+  const banked = payee !== null;
   const coinTo = banked ? null : (opts.coinTo ?? null);
   if (!banked && coinTo === null) {
     if (amountMinor > 0) {
@@ -2474,7 +2464,9 @@ async function payHouseWageImpl(
     }
   };
   try {
-    return await payClaimedWage(business, account, workerKey, amountMinor, arrearsOwed, restoreArrears, category, memo, coinTo);
+    // Paid out of coffers and into the same ones, it clears with nothing in them.
+    const comesBack = payee === account;
+    return await payClaimedWage(business, account, workerKey, amountMinor, arrearsOwed, restoreArrears, category, memo, coinTo, comesBack);
   } catch (err) {
     restoreArrears();
     throw err;
@@ -2543,13 +2535,14 @@ async function payClaimedWage(
   category: PnlCategoryArg,
   memo: string,
   coinTo: (Stuff & Container) | null,
+  comesBack: boolean,
 ): Promise<WagePayment> {
   const due = amountMinor + arrearsOwed;
   const currency = BankingApi.compactCurrency();
   if (due <= 0) return { ok: true, paidMinor: 0, drewMinor: 0, discharged: [], inCoin: coinTo !== null };
   let drewMinor = 0;
   let held = BankingApi.balanceOf(account).minor;
-  if (held < due) {
+  if (!comesBack && held < due) {
     const shortfall = due - held;
     const counter = BankingApi.branchOf(business.getBanksAt());
     if (counter) {
@@ -2579,7 +2572,7 @@ async function payClaimedWage(
     // worker's hands in one conversion.
     await BankingApi.disburse(account, coinTo, Money.of(due, currency), category === 'piecework' ? 'piecework' : 'wages');
   } else {
-    await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo);
+    await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo, business.getAccountPath());
   }
   // ⭐ A wage in coin is a wage that landed (Treasury Credit Act 3.1:
   // "forgiven when the character's first wage lands") — the Note discharges
@@ -2651,35 +2644,6 @@ async function refuseWage(
 }
 
 /**
- * Ensure a worker can be paid into an account, **payer-derived**: an NPC
- * with no account gets one opened at the *employer's* bank (your first
- * account opens where your first money comes from — the business's
- * authored `banksAt`). A **player** is never silently signed up for a
- * bank: no primary account → not payable (false); they open their own at
- * a branch.
- */
-async function ensurePayableWorker(
-  employeeKey: string,
-  business: BusinessStuff,
-): Promise<boolean> {
-  if ((await BankingApi.primaryAccountIdOf(employeeKey)) != null) return true;
-  const live = StuffApi.findByTemplatePath(employeeKey);
-  if (live && PlayerApi.isAvatarStuff(live)) return false;
-  const banksAt = business.getBanksAt();
-  if (!banksAt) return false;
-  // A worker's first account opens in the PAYER's currency — which is how
-  // company-scrip wages will eventually work. Nothing else here is scrip.
-  // It opens on nothing: a worker EARNS.
-  await BankingApi.ensureVenueAccount(
-    employeeKey,
-    banksAt,
-    '',
-    BankingApi.compactCurrency(),
-  );
-  return true;
-}
-
-/**
  * Settle the wage for a completed shift — the shift-end (on→off transition)
  * is the pay milestone: a **lump of `rate × shift-hours`, once, at the
  * boundary** (not a continuous sweep). `employment` carries the
@@ -2719,10 +2683,10 @@ async function settleShiftWageImpl(
   const amount = Math.round(BankingApi.money(position.wageRate).minor * gameHours);
   if (amount <= 0) return null;
 
-  // Payer-derived payability: an NPC worker (the terminal clerk, the bar
-  // cast) gets an account opened at the employer's own bank; a player who
-  // hasn't opened one is paid in coin when present (`coinTo`, Q2), else is
-  // owed it on the book (PG6) — never silently signed up.
+  // A worker who is not a player (the terminal clerk, the bar cast) is paid
+  // into the coffers of the ground they work on (alpha-money D6); a player who
+  // hasn't opened an account is paid in coin when present (`coinTo`, Q2), else
+  // is owed it on the book (PG6) — never silently signed up.
   // The one way a house pays (D18): arrears first, a working-capital draw
   // where earned, else a refusal on the book.
   const paid = await payHouseWageImpl(business, employeeKey, amount, 'wages', 'wage', { coinTo: opts.coinTo ?? null });
@@ -2806,7 +2770,7 @@ async function settlePieceworkImpl(
   const amount = units * rate;
   if (amount <= 0) return;
   const account = await operatingAccountOfImpl(business);
-  if (!(await ensurePayableWorker(employeeKey, business))) {
+  if ((await BankingApi.receivingAccountOf(employeeKey, business.getAccountPath())) === null) {
     throw new Error(
       'EmploymentLogic.settlePiecework: the employee has no account to be ' +
         'paid into (players open their own at a branch)',
@@ -2818,6 +2782,7 @@ async function settlePieceworkImpl(
     Money.of(amount, BankingApi.compactCurrency()),
     'piecework',
     'piecework',
+    business.getAccountPath(),
   );
 }
 
@@ -2852,11 +2817,10 @@ async function flowSplitsForImpl(
     if (total + cut >= amountMinor) break; // Σ splits stays below the flow
     const holderKey = holder.getIdentityPath() ?? '';
     if (!holderKey) continue;
-    // Payer-derived: an NPC holder gets an account at the business's own
-    // bank; a player with none is skipped (never silently signed up — the
-    // split simply doesn't fire until they open an account).
-    if (!(await ensurePayableWorker(holderKey, business))) continue;
-    const account = await BankingApi.primaryAccountIdOf(holderKey);
+    // A holder who is not a player is paid into their ground's coffers; a
+    // player with no account is skipped (never silently signed up — the
+    // split simply doesn't fire until they open one).
+    const account = await BankingApi.receivingAccountOf(holderKey, business.getAccountPath());
     if (!account) continue;
     splits.push({
       accountId: account,
@@ -3715,7 +3679,7 @@ export class EmploymentLogic extends ApiLogic {
       // ⭐ An unbanked worker owed a wage they were not there for is paid
       // it in coin as they clock on (PG6). A banked one's arrears are paid
       // at the next settlement, as always.
-      if ((business.arrearsOwedTo(key)?.amountMinor ?? 0) > 0 && (await BankingApi.primaryAccountIdOf(key)) === null) {
+      if ((business.arrearsOwedTo(key)?.amountMinor ?? 0) > 0 && (await BankingApi.receivingAccountOf(key, business.getAccountPath())) === null) {
         wage = await payHouseWageImpl(business, key, 0, 'wages', 'wage', { coinTo });
       }
     } else {

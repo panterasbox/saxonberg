@@ -155,7 +155,7 @@ describe('title transfer … shares — money and shares together, or neither (h
     vi.spyOn(GovernmentApi, 'getGovernment').mockReturnValue(gov);
     // The register kept where the act is done: the government over the room.
     vi.spyOn(GovernmentApi, 'subjectTo').mockResolvedValue([gov]);
-    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(async (k: string) => `acct:${k}`);
+    vi.spyOn(BankingApi, 'receivingAccountOf').mockImplementation(async (k: string) => `acct:${k}`);
     // Entered as she is commissioned — by the ship herself.
     // ⭐ Her company owns her; its table is Ann's, whole (the founding a
     // row or a commissioning lays down — set raw here: the setter is the

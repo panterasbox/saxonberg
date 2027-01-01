@@ -4,8 +4,8 @@
  * it pays for whoever owns that account, or buys for the house that does, and
  * for nobody else. A finder is refused, so a lost one costs a new card and no money.
  *
- * ⭐ Listed in an NPC's `props:` it is made out to that NPC, once, as their belongings
- * are first stood up (`Patron.takeUpCards`). No code deals an NPC one of its own.
+ * ⭐ An NPC keeps no account (alpha-money D6), so the only card made out to one is the
+ * house's, dealt with a purchasing seat. One listed in an NPC's `props:` draws on nothing.
  *
  * A thin {@link CredentialWalletMixin} holder over a corporeal base: it carries
  * one `payment` credential record (seeded empty, linked + capped at issue by

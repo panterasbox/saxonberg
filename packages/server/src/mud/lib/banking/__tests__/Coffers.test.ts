@@ -156,14 +156,14 @@ describe('a house with no bank of its own', () => {
       counter.terms = { wireFee: 2 };
       return counter;
     }, `${TPA}/thing/counter`);
-    const bar = (await BankingApi.coffersOf(BAR))!.accountId;
+    const elsewhere = await BankingApi.ensureVenueAccount('/test/company', 'central-bank', '', CUR());
     let payer = '';
     await as(WORKER, async () => {
       payer = await BankingApi.openAccount('goodkin', '', CUR());
       await BankingApi.mint(payer, BankingApi.money(5), 'harness');
-      await BankingApi.transfer(payer, bar, BankingApi.money(1));
+      await BankingApi.transfer(payer, elsewhere, BankingApi.money(1));
     });
-    expect(held(bar)).toBe(100);
+    expect(held(elsewhere)).toBe(100);
     expect(held(payer)).toBe(200);
     expect(held(await BankingApi.treasuryAccountId(CUR()))).toBe(5_200);
   });

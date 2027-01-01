@@ -148,12 +148,17 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return accountId ? ForSaleMixin.houseOwning(accountId, buyer) : null;
     }
 
-    /** The live Business that owns `accountId`, when it is not the buyer. */
+    /** The live Business that pays from `accountId`, when it is not the buyer. */
     private static async houseOwning(accountId: string, buyer: Stuff): Promise<Stuff | null> {
       const ownerKey = await BankingApi.ownerKeyOf(accountId);
       if (!ownerKey || ownerKey === buyer.getIdentityPath()) return null;
       const live = StuffApi.findByTemplatePath(ownerKey);
-      return live && MixinApi.isBusiness(live) ? live : null;
+      if (live && MixinApi.isBusiness(live)) return live;
+      // A ground's coffers are no one house's: it is the one they buy for there.
+      for (const house of MixinApi.isEmployed(buyer) ? await buyer.buysFor() : []) {
+        if ((await BankingApi.standingAccountOf(house.getAccountPath())) === accountId) return house;
+      }
+      return null;
     }
   }
   return ForSaleMixin;

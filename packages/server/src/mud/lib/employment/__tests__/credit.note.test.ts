@@ -42,6 +42,7 @@ import {
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   installBankingHarness,
+  onGround,
   teardownBankingHarness,
   col,
   onceAfterRead,
@@ -409,6 +410,7 @@ describe("the Arrival Note and the standing facility", () => {
     });
     const shop = standUpShop();
     const handKey = "/test/note/shop/agent/hand";
+    onGround("/test/note/shop");
     shop.rosterSlots = [{ positionKey: "keeper", assignee: handKey, schedule: [] }] as never;
     const hand = makeStuffAtPath(() => new Hand(), handKey);
     const shift = (since: number) =>
@@ -444,6 +446,7 @@ describe("the Arrival Note and the standing facility", () => {
     });
     const shop = standUpShop();
     const handKey = "/test/note/shop/agent/far-hand";
+    onGround("/test/note/shop");
     shop.rosterSlots = [{ positionKey: "keeper", assignee: handKey, schedule: [] }] as never;
     const hand = makeStuffAtPath(() => new Hand(), handKey);
     const shift = (since: number) =>

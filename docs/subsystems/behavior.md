@@ -55,18 +55,18 @@ inherits it visibly and one who must not says `{ remove:
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
 - ⭐⭐ **What they have is what they expect to like**.
-  The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the buying. `chooseFare` asks every board of a place at once for its `fare()` — a
+  The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the ordering. `chooseFare` asks every board of a place that feeds them for its `fare()` — a
   counter's food, a menu's priced dishes — and takes what the palate says it
-  would like best (`Palate.likesBest`) at or under a quarter of what they have,
+  would like best (`Palate.likesBest`),
   the cheaper of two they like alike. What their own row's `lastResort` names (raw food and a beast's, on the person kind; the
   tags are the food's) is had only when
   there is nothing else, a seasoning never. A made body chooses nothing. Then
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
-  for a game hour. ⭐ They pay with their own card or in coin: a
-  `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
-  them one, and the house's card never buys their supper: one with neither buys
-  nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
+  for a game hour. ⭐ They have no money of their own: a board feeds them when its
+  till (`PricedOffer.till()`) is the coffers of the ground they work on, and what
+  they have there goes out and comes straight back
+  ([banking.md](./banking.md) § Out and straight back). Anywhere else sells them nothing. ⚠ `order` is the one verb here that is not
   forced: it finds its patron and its maker through the acting author.
 - ⭐ **A regular has one round**. `frequents`, seated where something is
   sold, orders by the same choice (`Patron.orderRound`), has it on the next beat

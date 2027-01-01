@@ -134,7 +134,7 @@ describe('buy — two buyers of the last one (money-sweep D3)', () => {
 
   it('⭐ W5: two listings one word names — a buyer racing another for the first gets the second, not "just sold"', async () => {
     const { stock } = counter();
-    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockResolvedValue('acct-consignor');
+    vi.spyOn(BankingApi, 'receivingAccountOf').mockResolvedValue('acct-consignor');
     const lamps = ['c-1', 'c-2'].map((id, i) => {
       const lamp = makeStuffAtPath(() => {
         const l = new Lamp();

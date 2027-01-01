@@ -72,7 +72,7 @@ export default class PayController extends BankingControllerBase<PayModel> {
 
     const payeeKey = payee.getIdentityPath();
     const payeeAccountId = payeeKey
-      ? await BankingApi.primaryAccountIdOf(payeeKey)
+      ? await BankingApi.receivingAccountOf(payeeKey)
       : null;
 
     // Resolve a --from override (a corpo/bank name) to one of the payer's
@@ -112,6 +112,7 @@ export default class PayController extends BankingControllerBase<PayModel> {
       reason: `pay ${payee.getPresentation()}`,
       presented: false,
       payeeAccountId: payeeAccountId ?? "",
+      ...(payeeKey ? { payeeKey } : {}),
       category: "transfer",
       ...(MixinApi.isContainer(payee) ? { payeeContainer: payee } : {}),
     };

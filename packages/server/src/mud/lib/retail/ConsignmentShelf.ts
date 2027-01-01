@@ -286,11 +286,13 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       taxableMinor: number,
       splits: RemittanceSplit[] = [],
     ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
+      const venuePath = (this as unknown as Stuff).getIdentityPath();
       if (this.tradeOnly) {
-        const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()));
+        const house = venuePath ? await EmploymentApi.ensureOperatorAt(venuePath) : null;
+        const till = house ? await BankingApi.standingAccountOf(house.getAccountPath()) : null;
+        const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()), null, till);
         if (quote?.by !== "credential") return null;
       }
-      const venuePath = (this as unknown as Stuff).getIdentityPath();
       return EmploymentApi.settleSale(venuePath, amountMinor, taxableMinor, "a purchase", splits);
     }
 
@@ -454,7 +456,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       if (!nobodys && !(await this.mayDisposeOf(actor, item))) {
         return { ok: false, reason: "not-owner" };
       }
-      if (!consignorKey || (await BankingApi.primaryAccountIdOf(consignorKey)) == null) {
+      if (!consignorKey || (await BankingApi.receivingAccountOf(consignorKey)) === null) {
         return { ok: false, reason: "no-account" };
       }
       const cap = this.getListingCapOverride() ?? ConsignmentShelfMixin.globalListingCap();
@@ -544,7 +546,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         owner?.kind === "player" || owner?.kind === "organization"
           ? owner.templatePath
           : listing.consignorKey;
-      const consignorPrimary = await BankingApi.primaryAccountIdOf(consignorKey);
+      const consignorPrimary = await BankingApi.receivingAccountOf(consignorKey);
       if (!consignorPrimary) {
         return this.refused(Mml.compose`${Mml.thing(item)} can't be sold right now.`, "consignor-no-account", sale.word);
       }
@@ -644,6 +646,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           supplierAccountId,
           Money.of(owedMinor, BankingApi.compactCurrency()),
           `terms: ${item.getPresentation()}`,
+          "terms",
+          supplierKey,
         );
         return;
       } catch (err) {

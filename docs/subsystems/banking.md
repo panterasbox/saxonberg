@@ -956,9 +956,6 @@ Goodkin bank runs.
   the supply chain stops at the first `buy`. A live drive found Dave's Bar at
   −349 with a world money supply of **zero**.
 
-  ⚠ **Not for a worker or a payee.** `ensureVenueAccount` also opens accounts
-  for payer-derived NPC workers and gig payees; both pass an explicit `0`. A
-  worker earns.
 - **The overdraft line.** `reconcile` reports `overdraft` — Σ of the negative
   balances, as a positive number — and `reserve supply` prints it when it is
   nonzero. ⭐ `accountTotal` **nets**, so an overdraft cancels itself out of the
@@ -1089,12 +1086,11 @@ custodian of each account class is derived from who the account is for:
   shipped Business seeds author `banksAt: goodkin` (one edit each to
   defect); the counting-houses Business banks at Goodkin — itself (the
   legitimate self-custody: the custodian IS a bank).
-- **A worker's first account opens at the payer's bank** — the
-  employer's `banksAt` (`ensurePayableWorker`): an **NPC** with no
-  account is set up where its money first comes from. A **player is
-  never silently signed up for a bank**: no primary account → the wage
-  is skipped with a warning / the piecework settle refuses / the
-  flow-split doesn't fire — they open their own at a branch.
+- ⭐ **Nobody but a player, a house or a piece of ground keeps an account**
+  (alpha-money D6) — see *Out and straight back* below. A **player is never
+  silently signed up for a bank**: no primary account → a wage is paid in
+  coin or owed / the piecework settle refuses / the flow-split doesn't
+  fire — they open their own at a branch.
 - **Escrow is custodied at the ISSUER'S bank** — the per-contract
   account opens wherever the funding account is custodied (*your* bank
   holds *your* stake), pre-positioning escrow-as-a-bank-product on
@@ -1144,6 +1140,41 @@ and only once. So, of coffers, never assume:
   (`BankingLogic`'s `isCoffersOwner` knows both kinds);
 - that *what the Land Bank holds is not the state's* covers all of them: it
   covers every ground's but the state's own.
+
+### ⭐⭐ Out and straight back (alpha-money D6–D8)
+
+*A purse moves only when a player is at one end.* A person who is not a player
+has no account, no card of their own and no purse: what they are paid goes into
+the **coffers of the ground they work on**, and what they spend comes out of the
+same ones.
+
+- **`BankingApi.receivingAccountOf(key, at?)`** is where money sent to anybody
+  lands, and the one place that asks what the payee is: an account of their own
+  if they have one; a player with none → null (coin); a house → its own, or its
+  ground's; anybody else → the coffers of the house `at` (what they are paid for),
+  else of whoever employs them, else of the ground their path lies on; null on
+  ground nobody holds. Ask it of a **payee**; `primaryAccountIdOf` is for a payer.
+- **Where payer and payee are one piece of ground's coffers**, `legBetween` makes
+  a leg whose two ends are the same account and whose `toParty` is the person. It
+  is a whole ledger row — kind, category, act, who — and moves nothing, so it
+  clears with the coffers at zero. `assertConserving` admits `from === to` only
+  with a `toParty`, and `postWithin` only on coffers: a company still cannot pay
+  itself. ⭐ A new reader of `bank_ledger` uses `row.deltaFor(accountId)` (0 for
+  such a row) and `row.cameStraightBack()`, never `toAccount === mine ? + : −`.
+- **Nothing changed hands, so nobody has a share of it**: no sales tax, no
+  creditor's split, no commission (`settleImpl`).
+- **What they order** (`Patron`) is paid that way, so the bar's people eat and
+  drink where their own ground's coffers are the till and buy nothing next door.
+  A charge part of which would really leave (a player's consigned good) is refused
+  them.
+- **A company** (`banksAt` authored) still pays its hands' wages for real, into the
+  coffers of the ground it stands on.
+- **Coin** put in their hand is banked the same way: `settle`'s cash leg does it for
+  a payment, and `give` asks them to `passOn` the coin once it has changed hands (`Patron`). Coin
+  they `collect` from a jar, or pick up, they carry.
+- **Into the Land Bank a transfer costs nothing** (`transferFeeFor`). A card payment
+  never cost a fee; a transfer does by the payer's bank's Terms, and a tip to one of
+  the bar's people, who used to bank beside the payer, would have begun to.
 
 > **History (work-contracts build, `3969a34e..d8389518`).** This build
 > added the closed `LEDGER_KINDS` vocabulary + the escrow family +
@@ -1300,7 +1331,8 @@ wizard's `eval` and a pack's code get one answer
 ## Tropes build 1 (2026-11) — legs name people and the act
 
 Every leg stamps `actId` / `causeId`, `fromParty` / `toParty` (each
-account's recorded owner — a person's identity path or an institution's;
+account's recorded owner — a person's identity path or an institution's, or
+the person paid where they keep no account of their own;
 `''` for a sentinel or escrow leg, read off the warmed index, no await) and
 `heldBefore` (what the paying account held before the posting — the share
 of means a gift was). A `transfer` leg between two people is a `give` beat,
@@ -1338,7 +1370,7 @@ The relationship table:
 |---|---|
 | A company's operating account | its authored `banksAt` (a term on the Business seed) |
 | A house with no `banksAt` | its ground's coffers, wherever those are kept |
-| An NPC worker/payee with no account | the **payer's** bank (employer's `banksAt`; a contract payout, the escrow's custodian) |
+| A person who is not a player | none: they keep no account (`receivingAccountOf` → their ground's coffers) |
 | A **player** with no account | nobody — refuse; players open their own accounts (never silently signed up) |
 | Contract escrow | the **issuer's** funding account's bank |
 | The `treasury` (the one state account) | the CB (`Account.CENTRAL_BANK_INSTITUTION`) |

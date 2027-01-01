@@ -56,6 +56,7 @@ import {
   col,
   heldBalance,
   installBankingHarness,
+  onGround,
   teardownBankingHarness,
   asModule,
   DOOR_CALLERS,
@@ -64,6 +65,9 @@ import {
 const COIN_ROW = "/stuff/thing/Coin";
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
+const GROUND = "/test/bar";
+/** Somebody who is not a player, and so keeps no account. */
+const TOLLA = `${GROUND}/agent/tolla`;
 
 /** A person: an acting body that can carry coin, and keeps a record of itself (W6). */
 class TestOwner extends PersistableMixin(ContainerMixin(ContainableMixin(Idea))) {
@@ -157,17 +161,21 @@ interface World {
   people: Record<string, string>;
   /** Bare accounts the faucet and the drain touch. */
   bare: string[];
+  /** The coffers of the ground {@link TOLLA} works on. */
+  coffers: string;
   /** Fresh ids handed out by first touch. */
   fresh: number;
 }
 
 async function buildWorld(): Promise<World> {
+  onGround(GROUND);
   const bank = BankingApi.defaultCustodianBank();
   const people: Record<string, string> = {};
   for (const who of [DAVE, IFFY]) {
     people[who] = await asActor(who, () => BankingApi.ensureVenueAccount(who, bank, "", currency()));
   }
-  return { people, bare: ["acct-a", "acct-b"], fresh: 0 };
+  const coffers = (await BankingApi.coffersOf(GROUND))!.accountId;
+  return { people, bare: ["acct-a", "acct-b"], coffers, fresh: 0 };
 }
 
 /* ─────────────────────── value, computed independently ─────────────────────── */
@@ -434,6 +442,26 @@ const OPERATIONS: Record<string, Operation> = {
       await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms(w.people[from]!, w.people[to]!, zm(n), "property"));
       return 0;
     }),
+  // ── alpha-money D6, D7: out and straight back; paid to somebody with no account ──
+  "a wage that comes straight back": async (w, rand) => {
+    await BankingApi.payWage(w.coffers, TOLLA, zm(amountFrom(rand)));
+    return 0;
+  },
+  "terms that come straight back": async (w, rand) => {
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms(w.coffers, w.coffers, zm(amountFrom(rand)), "property"));
+    return 0;
+  },
+  "a tip to somebody who keeps no account": (w, rand) =>
+    refusable(async () => {
+      const n = amountFrom(rand);
+      await asActor(DAVE, () => BankingApi.transfer(w.people[DAVE]!, w.coffers, zm(n), "a tip", TOLLA));
+      return 0;
+    }),
+  "a wage out of coffers to somebody with an account": (w, rand) =>
+    refusable(async () => {
+      await BankingApi.payWage(w.coffers, IFFY, zm(amountFrom(rand)));
+      return 0;
+    }),
   disburse: (w, rand) =>
     refusable(async () => {
       const who = rand() < 0.5 ? DAVE : IFFY;
@@ -557,7 +585,7 @@ const READS: ReadonlySet<string> = new Set([
   "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "settleRefusal", "quoteSettle",
   "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
   "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
-  "treasuryAccountId", "coffersOf", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
+  "treasuryAccountId", "coffersOf", "receivingAccountOf", "standingAccountOf", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
   "unlinkAccount", "discardScopeOverlay", "enrollCircle", "lastBootAudit",
 ]);
 
@@ -570,6 +598,7 @@ const COVERED: ReadonlySet<string> = new Set([
   "bootAudit",
   "reconcilePerpetual",
   "payTerms",
+  "payWage",
 ]);
 
 /* ───────────────────────────────── tests ───────────────────────────────── */

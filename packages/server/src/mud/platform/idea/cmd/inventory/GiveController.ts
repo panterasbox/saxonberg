@@ -22,6 +22,7 @@ import type { MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Container } from '../../../../lib/spatial/Container';
 import type { Containable } from '../../../../lib/spatial/Containable';
+import { Money } from '../../../../api/banking';
 import { ContainmentApi } from '../../../../api/containment';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
@@ -164,7 +165,10 @@ export default class GiveController extends CommandController<GiveModel> {
       .topic('sense.survey')
       .toSelf(Mml.compose`${Mml.actor(giver)} gives you ${Mml.thing(item)}.`)
       .send();
+    // Read while it is still in the giver's hand: a stack folds away on arrival.
+    const coin = !lend && MixinApi.isCash(item) ? Money.of(item.getValueMinor(), item.getCurrency()) : null;
     ContainmentApi.move(item as Stuff & Containable, recipient);
+    if (coin !== null && MixinApi.isPatron(recipient)) await recipient.passOn(coin);
     // ⭐ A gift (tropes D7): the good decides whether its title follows it.
     if (MixinApi.isChattel(item)) {
       await item.handedOver(giver, recipient, { lend });

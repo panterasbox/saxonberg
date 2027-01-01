@@ -45,7 +45,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import { makeStuffAtPath, makeStuff, withRootContext, asSystem, asModule } from "../../security/__tests__/test-setup";
 import { ModuleApi } from "../../../api/module";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
-import { installBankingHarness, teardownBankingHarness } from "../../banking/__tests__/banking-test-harness";
+import { installBankingHarness, onGround, teardownBankingHarness } from "../../banking/__tests__/banking-test-harness";
 
 const HOUSE = "/test/authority/idea/house";
 const BAR = "/test/authority/place/bar";
@@ -110,12 +110,15 @@ function coinOn(holder: Stuff): number {
 beforeEach(async () => {
   installV1QuantityMarshallers();
   installBankingHarness();
+  // The house is a company with a bank of its own, on ground somebody holds:
+  // its hands, who are not players, are paid into that ground's coffers.
+  onGround("/test/authority");
   now = 10 * HOUR;
   vi.spyOn(WorldClockApi, "getNow").mockImplementation(() => Quantity.of(now, "s"));
   // A coin clone with no domain collection behind it (the issuance stamps it).
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
     makeStuffAtPath(() => new Coin(), path)) as never);
-  // Iffy is a player (no account is ever opened for one); everyone else is not.
+  // Iffy is a player; everyone else is not.
   vi.spyOn(PlayerApi, "isAvatarStuff").mockImplementation(
     ((s: Stuff | null | undefined) => s?.getTemplatePath?.() === IFFY) as never,
   );
@@ -378,9 +381,11 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
 describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D206; owner: \"yes pay them for the hours\")", () => {
   const HAND = "/test/authority/agent/hand";
   const held = (): number => asSystem(() => BankingApi.balanceOf(houseAccount)).minor;
-  const bankOf = async (key: string): Promise<number> => {
-    const id = await BankingApi.primaryAccountIdOf(key);
-    return id ? asSystem(() => BankingApi.balanceOf(id)).minor : 0;
+  /** What the ground the hands work on was paid. They keep no account themselves. */
+  const groundHolds = async (): Promise<number> => {
+    expect(await BankingApi.primaryAccountIdOf(HAND)).toBeNull();
+    const id = (await BankingApi.coffersOf(HOUSE))!.accountId;
+    return asSystem(() => BankingApi.balanceOf(id)).minor;
   };
   const balanced = (): boolean => BankingApi.reconcile(BankingApi.compactCurrency()).balanced;
   const statusAt = (p: Person): string | undefined => p.getEmployment(HOUSE)?.status;
@@ -396,7 +401,7 @@ describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D
     seat(hand, "bartender", "on-shift", now - 2 * HOUR);
     await withRootContext(null, "test", () => end(hand));
     expect(statusAt(hand)).toBe(status);
-    expect(await bankOf(HAND)).toBe(600);
+    expect(await groundHolds()).toBe(600);
     expect(held()).toBe(10_000 - 600);
     expect(house.arrearsOwedTo(HAND)).toBeNull();
     // Asked again, and the world leaving with them: nothing more.
@@ -471,7 +476,7 @@ describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D
       ]),
     );
     expect(held()).toBe(10_000 - 600);
-    expect(await bankOf(HAND)).toBe(600);
+    expect(await groundHolds()).toBe(600);
     expect(statusAt(hand)).toBe("fired");
     expect(saved).toBe("fired");
   });
@@ -511,7 +516,7 @@ describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D
       { organizationPath: OTHER, positionKey: "sweep", status: "on-shift", hiredAt: 0, onShiftSince: now - HOUR },
     ] as never;
     await withRootContext(null, "test", () => house.dismiss(hand as never));
-    expect(await bankOf(HAND)).toBe(600);
+    expect(await groundHolds()).toBe(600);
     expect(hand.getEmployment(OTHER)).toMatchObject({ status: "on-shift", onShiftSince: now - HOUR });
   });
 

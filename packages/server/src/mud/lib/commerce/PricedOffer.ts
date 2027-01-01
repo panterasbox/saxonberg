@@ -236,6 +236,8 @@ export interface PricedOffer {
   house(): Promise<BusinessStuff | null>;
   /** The house's operating account, or null when there is none. */
   houseAccount(): Promise<string | null>;
+  /** The account a sale here WOULD be paid into, or null: asked before one, and it opens nothing. */
+  till(): Promise<string | null>;
   /**
    * ⭐ Can the person asking pay `amount` (minor units) — by credential or
    * coin? Asked BEFORE a service is performed (repair P1): a mend nobody
@@ -359,7 +361,7 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public async canSettle(amount: number): Promise<boolean> {
       if (amount <= 0) return true;
-      return BankingApi.canSettle(Money.of(amount, BankingApi.compactCurrency()));
+      return BankingApi.canSettle(Money.of(amount, BankingApi.compactCurrency()), null, await this.till());
     }
 
     public async payRefusal(amount: number): Promise<string | null> {
@@ -373,6 +375,11 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
         return "Your implant has no account linked to it — `bank open` at your bank links it again.";
       }
       return "You haven't the money for that.";
+    }
+
+    public async till(): Promise<string | null> {
+      const house = await this.house();
+      return house === null ? null : BankingApi.standingAccountOf(house.getAccountPath());
     }
 
     /** The house, and the place the fee is attributed to. */

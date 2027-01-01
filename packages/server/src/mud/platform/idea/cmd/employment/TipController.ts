@@ -6,7 +6,8 @@
  * on-shift bartender collects it later. **EFT** (`--eft`, or the automatic
  * fallback when the patron is short of coin — only then, C46): a direct transfer to the
  * on-shift server's account — recorded income on the *server's* ledger, but
- * the bar's account is untouched (never the bar's P&L). The patron is never
+ * the bar's account is untouched (never the bar's P&L). A server who is not a
+ * player keeps no account: theirs lands in their ground's coffers. The patron is never
  * blocked from tipping; the cash/EFT choice is the anonymous-vs-recorded
  * story. See docs/subsystems/employment.md § Tips.
  */
@@ -114,7 +115,7 @@ export default class TipController extends CommandController<TipModel> {
     }
     const recipientKey = recipient.getIdentityPath();
     const recipientAccount = recipientKey
-      ? await BankingApi.primaryAccountIdOf(recipientKey)
+      ? await BankingApi.receivingAccountOf(recipientKey)
       : null;
     if (!recipientAccount) {
       MessageApi.scene(giver)
@@ -150,6 +151,7 @@ export default class TipController extends CommandController<TipModel> {
         recipientAccount,
         BankingApi.money(units),
         'a tip',
+        recipientKey ?? undefined,
       );
       MessageApi.scene(giver)
         .topic(TOPIC)

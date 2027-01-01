@@ -39,6 +39,14 @@ export interface LedgerLeg {
   category?: PnlCategory;
   /** Free-text note for the row. */
   memo?: string;
+  /**
+   * ⭐ The person at this leg's end, when they keep no account and the money
+   * is their ground's (alpha-money D6): who was paid, or who paid. The row's
+   * `toParty`. ⭐⭐ A leg whose two ends are ONE account names them always: it
+   * is money that went out to them and came straight back (D7), which moves
+   * nothing and is a line all the same.
+   */
+  toParty?: string;
 }
 
 /**
@@ -91,9 +99,10 @@ export class BankTransaction {
           `BankTransaction: leg amount must be a positive integer (got ${leg.amount})`
         );
       }
-      if (leg.from === leg.to) {
+      if (leg.from === leg.to && !leg.toParty) {
         throw new Error(
-          `BankTransaction: a leg cannot move money to itself (${leg.from})`
+          `BankTransaction: a leg cannot move money to itself (${leg.from}) ` +
+            `unless it says who it went out to and came back from`
         );
       }
       BankTransaction.assertLegKind(kind, leg);

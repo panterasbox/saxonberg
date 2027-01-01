@@ -21,6 +21,7 @@ import { Quantity } from "../../../../lib/quantity";
 import { makeStuffAtPath, asSystem } from "../../../../lib/security/__tests__/test-setup";
 import {
   installBankingHarness,
+  onGround,
   teardownBankingHarness,
 } from "../../../../lib/banking/__tests__/banking-test-harness";
 
@@ -72,12 +73,16 @@ async function bizAccount(b: BusinessEntity): Promise<string> {
 }
 
 async function balanceOfKey(key: string): Promise<number> {
-  const acct = await BankingApi.primaryAccountIdOf(key);
+  const acct = await BankingApi.receivingAccountOf(key);
   return acct ? asSystem(() => BankingApi.balanceOf(acct)).minor : 0;
 }
 
 describe("compensation bases", () => {
-  beforeEach(() => installBankingHarness());
+  beforeEach(() => {
+    installBankingHarness();
+    // Nobody here is a player: each is paid into the coffers of this ground.
+    onGround("/world/test");
+  });
   afterEach(() => {
     vi.restoreAllMocks();
     teardownBankingHarness();
@@ -86,7 +91,7 @@ describe("compensation bases", () => {
   it("a business with no authored banksAt cannot open an operating account", async () => {
     const bare = makeStuffAtPath(
       () => new BusinessEntity(),
-      "/world/test/bankless",
+      "/nowhere/bankless",
     );
     bare.positions = [];
     await expect(EmploymentApi.operatingAccountOf(bare)).rejects.toThrow(
@@ -104,7 +109,7 @@ describe("compensation bases", () => {
     await EmploymentApi.settlePiecework(biz, HEWER, 4);
     expect(await balanceOfKey(HEWER)).toBe(1200); // 4 × 3 z, in minor
     expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(8800);
-    const hewerAcct = (await BankingApi.primaryAccountIdOf(HEWER))!;
+    const hewerAcct = (await BankingApi.receivingAccountOf(HEWER))!;
     const rows = await asSystem(() => BankingApi.entriesFor(hewerAcct));
     const leg = rows.find((r) => r.kind === "wage");
     expect(leg?.category).toBe("piecework");
@@ -193,7 +198,8 @@ describe("compensation bases", () => {
         onShiftSince: 8 * HOUR,
       }),
     );
-    expect(await balanceOfKey(HEWER)).toBe(0);
+    // The same ground's coffers: nothing was added.
+    expect(await balanceOfKey(HEWER)).toBe(2400);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 });

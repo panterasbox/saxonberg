@@ -43,8 +43,15 @@ invariants:
     — a person's identity path or an institution's path; `''` for a
     sentinel or escrow leg) and `heldBefore` (what the paying account held
     before the posting, so a gift reads as a share of the giver's means).
-    Stamped by the chokepoint from execution context and the warmed index —
-    never passed in.
+    Stamped by the chokepoint from execution context and the warmed index.
+    One is passed in: `toParty`, for a person who keeps no account and is
+    paid through their ground's coffers (alpha-money D6) — checked against
+    where their money lands, never taken on a caller's word.
+  - >-
+    ⭐⭐ A row whose `fromAccount` IS its `toAccount` is money that went out of
+    a piece of ground's coffers and came straight back (alpha-money D7):
+    `toParty` says to whom. It changes no balance and no supply, and only
+    coffers may have one. Sum an account with `LedgerEntry.deltaFor`.
 sandbox: stamp
 reset: wipe
 indexes:

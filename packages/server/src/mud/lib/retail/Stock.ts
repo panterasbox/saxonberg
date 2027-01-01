@@ -1040,7 +1040,7 @@ export default class Stock extends StockBase {
     const line = this.lineForWord(word);
     if (line === null || this.sourceOf(line).kind !== "store") return true;
     const price = this.priceFor(line.itemTemplatePath);
-    return price == null || BankingApi.canSettle(Money.of(price * count, BankingApi.compactCurrency()));
+    return price == null || this.canSettle(price * count);
   }
 
   /**
@@ -1100,7 +1100,7 @@ export default class Stock extends StockBase {
     }
     const bid = this.bidFor(path);
     if (bid === null) return no("not-priced", "The house will not put a price on that.");
-    const sellerAccount = await BankingApi.primaryAccountIdOf(who);
+    const sellerAccount = await BankingApi.receivingAccountOf(who);
     if (!sellerAccount) return no("no-account", "You have no bank account to be paid into.");
     // ⭐ Claimed before the house pays (money-sweep D3): the same good sold
     // twice at once is bought once — the second finds it the house's.
@@ -1134,7 +1134,7 @@ export default class Stock extends StockBase {
     let boughtTx = "";
     try {
       const houseAccount = await EmploymentApi.operatingAccountOf(business);
-      boughtTx = await BankingApi.payTerms(houseAccount, sellerAccount, Money.of(bid, BankingApi.compactCurrency()), `bought: ${item.getPresentation()}`);
+      boughtTx = await BankingApi.payTerms(houseAccount, sellerAccount, Money.of(bid, BankingApi.compactCurrency()), `bought: ${item.getPresentation()}`, 'terms', who);
     } catch (err) {
       // ⭐ Only a refusal is the house not paying (P3); a defect propagates.
       if (!(err instanceof Refusal)) throw err;

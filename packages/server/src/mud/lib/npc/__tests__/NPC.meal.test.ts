@@ -1,8 +1,8 @@
 /**
  * What a hungry hand has, and what a regular has at the bar. ⭐ A loaf is several
  * meals, so it finishes the one it bought before it buys
- * another; and of what the boards sell it takes what it expects to like best, at
- * a quarter of its purse and under. The verbs are stubbed; what this proves
+ * another; and of what the boards that feed it sell it takes what it expects to
+ * like best. The verbs are stubbed; what this proves
  * is the choice.
  */
 
@@ -23,7 +23,6 @@ import { Quantity } from '../../quantity';
 import { PerceptionApi } from '../../../api/perception';
 import { effectiveRow, inheritanceIndex } from '../../../../../scripts/pack-roots';
 import { BankingApi } from '../../../api/banking';
-import { DiagnosticApi } from '../../../api/diagnostics';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
@@ -96,30 +95,18 @@ describe('⭐⭐ what they would have', () => {
   let menu: Board;
   let lines: string[];
   let now: number;
-  let linked: string[];
-  let paysFrom: string;
-  let paid: string[];
-  /** A card: theirs, when `acct` is on it, though it may have bought for the house last. */
-  const card = {
-    hasAccount: (id: string) => linked.includes(id),
-    setActiveAccount: (id: string) => {
-      paysFrom = id;
-    },
-  };
+  /** The account the board's money goes into. */
+  let till: string | null;
 
   beforeEach(() => {
     installV1QuantityMarshallers();
     buildAllModalities();
     now = 5000;
     vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
-    // Forty in the bank: ten is the most a round may cost.
-    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockResolvedValue('acct');
-    vi.spyOn(BankingApi, 'balanceOf').mockReturnValue({ minor: 40 } as never);
-    vi.spyOn(BankingApi, 'activeCredential').mockReturnValue(card as never);
-    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue({ minor: 0 } as never);
-    linked = ['acct', 'house'];
-    paysFrom = 'acct';
-    paid = [];
+    // They work on the ground the bar pays from.
+    till = 'coffers';
+    vi.spyOn(BankingApi, 'receivingAccountOf').mockResolvedValue('coffers');
+    vi.spyOn(Board.prototype, 'till').mockImplementation(async () => till);
     bar = makeStuffAtPath(() => new Location(), '/test/npc-fare/place/bar');
     menu = makeStuff(() => new Board());
     ContainmentApi.move(menu as never, bar as never);
@@ -137,7 +124,6 @@ describe('⭐⭐ what they would have', () => {
     ContainmentApi.move(p as never, bar as never);
     const run = async (line: string) => {
       lines.push(line);
-      paid.push(paysFrom);
       const came = serves(line);
       if (came) ContainmentApi.move(came as never, bar as never);
       return { ok: true } as never;
@@ -145,12 +131,6 @@ describe('⭐⭐ what they would have', () => {
     vi.spyOn(p, 'forceCommand').mockImplementation(run);
     vi.spyOn(p, 'executeCommand').mockImplementation(run);
     return p;
-  }
-
-  /** What the author has been told of people with no way to pay. */
-  function cardless(): () => unknown[] {
-    const told = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
-    return () => told.mock.calls.map(([d]) => d).filter((d) => d.message.includes('/stuff/thing/PaymentCard'));
   }
 
   function plate(of = 'supper'): Provision {
@@ -175,56 +155,24 @@ describe('⭐⭐ what they would have', () => {
     expect(lines).toEqual([`order gin-tonic off #${menu.stuffId}`]);
   });
 
-  it('⭐ says whose money it is before it spends it: its own card pays from its own account, whatever it bought for last', async () => {
-    menu.selling = [drink('coffee', 3)];
-    paysFrom = 'house';
+  it('⭐ has nothing of its own, and never asks for it: no account, no card and no coin is read or spent', async () => {
+    menu.selling = [drink('champagne', 9000)];
+    const spies = (['primaryAccountIdOf', 'balanceOf', 'activeCredential', 'cashOnHand'] as const).map((m) => vi.spyOn(BankingApi, m));
     await patron().orderRound();
-    expect(paid).toEqual(['acct']);
+    expect(lines).toEqual([`order champagne off #${menu.stuffId}`]);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 
-  it('⛔ with only the house’s card it buys nothing on it, and with no card and no coin it is refused; the author is told of both', async () => {
+  it('⛔ and nothing off a board whose till is not the ground it works on, a company’s, or nobody’s', async () => {
     menu.selling = [drink('coffee', 3)];
-    const ofCards = cardless();
-    linked = ['house'];
-    paysFrom = 'house';
+    for (const next of ['the-shop-next-door', null]) {
+      till = next;
+      expect(await patron().orderRound()).toBeNull();
+    }
+    till = 'coffers';
+    vi.mocked(BankingApi.receivingAccountOf).mockResolvedValue(null);
     expect(await patron().orderRound()).toBeNull();
     expect(lines).toEqual([]);
-    expect(ofCards()).toHaveLength(1);
-    // Not every beat: the board is left alone for a while.
-    const hand = patron();
-    await hand.orderRound();
-    await hand.orderRound();
-    expect(ofCards()).toHaveLength(2);
-    lines = [];
-    vi.mocked(BankingApi.activeCredential).mockReturnValue(null);
-    expect(await patron().orderRound()).toBeNull();
-    // It asks, as anybody would, and the bar says no.
-    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
-    expect(ofCards()).toHaveLength(3);
-    expect(ofCards()[2]).toMatchObject({ path: HAND, severity: 'warning' });
-  });
-
-  it('⭐ with coin and no card it pays in coin, and there is nothing to tell', async () => {
-    menu.selling = [drink('coffee', 3)];
-    const ofCards = cardless();
-    vi.mocked(BankingApi.activeCredential).mockReturnValue(null);
-    vi.mocked(BankingApi.primaryAccountIdOf).mockResolvedValue(null);
-    vi.mocked(BankingApi.cashOnHand).mockReturnValue({ minor: 20 } as never);
-    await patron().orderRound();
-    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
-    expect(ofCards()).toEqual([]);
-  });
-
-  it('takes nothing off the menu it cannot afford, however much it likes it', async () => {
-    menu.selling = [drink('champagne', 11), drink('coffee', 3)];
-    const p = patron();
-    p.recordExposure([], { dish: 'champagne', liked: 1 });
-    p.recordExposure([], { dish: 'coffee', liked: 0.1 });
-    await p.orderRound();
-    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
-    menu.selling = [drink('champagne', 11)];
-    expect(await p.orderRound()).toBeNull();
-    expect(lines).toHaveLength(1);
   });
 
   it('between two it likes alike, the cheaper', async () => {

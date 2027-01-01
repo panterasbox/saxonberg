@@ -31,7 +31,7 @@ export default class BankTransferController extends BankControllerBase {
     }
     const fromAccount = await this.accountHere(at.bank, context, "transfer");
     if (!fromAccount) return;
-    const toAccount = await BankingApi.primaryAccountIdOf(payeeKey);
+    const toAccount = await BankingApi.receivingAccountOf(payeeKey);
     if (!toAccount) {
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -41,7 +41,7 @@ export default class BankTransferController extends BankControllerBase {
       return;
     }
     try {
-      await BankingApi.transfer(fromAccount, toAccount, BankingApi.money(units));
+      await BankingApi.transfer(fromAccount, toAccount, BankingApi.money(units), "", payeeKey);
     } catch (err) {
       return this.declineScene(context, "transfer-refused", err);
     }

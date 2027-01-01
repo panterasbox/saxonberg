@@ -45,6 +45,7 @@ import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { NarrativeApi } from '../../api/narrative';
 import { PerceptionApi } from '../../api/perception';
+import { PlayerApi } from '../../api/player';
 import { SchedulerApi } from '../../api/scheduler';
 import { WorldClockApi } from '../../api/worldclock';
 
@@ -349,11 +350,15 @@ export function DiningMixin<
       return level !== undefined && level.current.rawValue() < HUNGRY_PCT;
     }
 
-    /** Anything at all to buy supper with: coin on them, or money in the bank. */
+    /**
+     * Anything at all to buy supper with: coin on them, or money in the bank. Somebody
+     * who is not a player keeps none, and the house they work for stands theirs.
+     */
     private async hasMeans(): Promise<boolean> {
       return ExecutionContextApi.runAsSelf(async () => {
         try {
           if (BankingApi.cashOnHand(this).minor > 0) return true;
+          if (!PlayerApi.isAvatarStuff(this)) return MixinApi.isEmployed(this) && this.getActiveEmployments().length > 0;
           const account = await BankingApi.primaryAccountIdOf(idOf(this));
           return account !== null && BankingApi.balanceOf(account).minor > 0;
         } catch {

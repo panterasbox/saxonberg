@@ -305,7 +305,8 @@ export class BankingApi {
    * utility paying a source for what it supplied — power-utility S12).
    * A `utility` leg's `memo` is one neutral body (`12.4 kWh at the general
    * store`) that each side reads with its own prefix
-   * (`LedgerEntry.memoFor`).
+   * (`LedgerEntry.memoFor`). `payeeKey` is who is being paid, for the row of
+   * somebody who keeps no account.
    */
   @CallSecurity(PayTermsCallers)
   public static async payTerms(
@@ -314,8 +315,35 @@ export class BankingApi {
     amount: Money,
     memo: string,
     category: "terms" | "utility" = "terms",
+    payeeKey?: string,
   ): Promise<string> {
-    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
+    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category, payeeKey);
+  }
+
+  /**
+   * ⭐⭐ Where money sent to `key` lands (alpha-money D6) — a player, a house,
+   * an institution or anybody else, by identity path. A player's own account,
+   * or null when they have none (they are paid in coin); a house's own, or
+   * its ground's coffers; for a person who is not a player, the coffers of
+   * the ground they work on (`at`, the house this is paid for work at, else
+   * whoever employs them, else where they belong). Null on ground nobody
+   * holds. Ask this of a payee, and `primaryAccountIdOf` of a payer.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async receivingAccountOf(key: string, at?: string): Promise<string | null> {
+    return logic().receivingAccountOf(key, at);
+  }
+
+  /**
+   * The account the house at `key` (its account path) is ALREADY paid from, or
+   * null: a company's if it has opened one, else its ground's coffers.
+   * `EmploymentApi.operatingAccountOf` for asking without acting: it opens no
+   * company's account and lends nothing, so it is the read before a sale, and
+   * the one that takes the account off somebody (a seat ended, a body died).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async standingAccountOf(key: string): Promise<string | null> {
+    return logic().standingAccountOf(key);
   }
 
   /**
@@ -673,14 +701,18 @@ export class BankingApi {
     return logic().unlinkAccount(actor, accountId);
   }
 
-  /** Transfer balance → balance (conserving); only from your own account. */
+  /**
+   * Transfer balance → balance (conserving); only from your own account.
+   * `payeeKey` is who it is for, named on the row when they keep no account.
+   */
   public static async transfer(
     fromAccountId: string,
     toAccountId: string,
     amount: Money,
     memo = "",
+    payeeKey?: string,
   ): Promise<void> {
-    return logic().transfer(fromAccountId, toAccountId, amount, memo);
+    return logic().transfer(fromAccountId, toAccountId, amount, memo, payeeKey);
   }
 
   /* ──────────────── settlement + the credential ladder ──────────────── */
@@ -703,10 +735,11 @@ export class BankingApi {
    * ⭐ Could the person acting pay `amount` now — by their payment
    * credential's balance, or by coin in hand? Read-only; asked BEFORE a
    * service is performed, so a mend nobody can pay for is refused rather
-   * than done on the house (repair P1).
+   * than done on the house (repair P1). Name the `payee` account where it is
+   * known: what would come straight back needs no money behind it.
    */
-  public static canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
-    return logic().canSettle(amount, reader);
+  public static canSettle(amount: Money, reader: Stuff | null = null, payee: string | null = null): Promise<boolean> {
+    return logic().canSettle(amount, reader, payee);
   }
 
   /**
@@ -729,8 +762,13 @@ export class BankingApi {
    * preconditions `settle` checks, the frozen holder included — read
    * without acting, so a price can be shown as the amount it will take.
    */
-  public static quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return logic().quoteSettle(payer, amount, reader);
+  public static quoteSettle(
+    payer: Stuff,
+    amount: Money,
+    reader: Stuff | null = null,
+    payee: string | null = null,
+  ): Promise<SettleQuote | null> {
+    return logic().quoteSettle(payer, amount, reader, payee);
   }
 
   /**
@@ -780,9 +818,10 @@ export class BankingApi {
   }
 
   /**
-   * Pay a wage from an employer account to a worker's primary account — the
-   * P&L's labor line (`wage`/`wages`). *Who* is employed is authored; this
-   * is the payment only. Developer/employer-gated at the verb layer.
+   * Pay a wage from an employer account to a worker — the P&L's labor line
+   * (`wage`/`wages`) — wherever {@link receivingAccountOf} says they are paid
+   * for work at the house `at`. *Who* is employed is authored; this is the
+   * payment only. Developer/employer-gated at the verb layer.
    */
   public static async payWage(
     employerAccountId: string,
@@ -790,8 +829,9 @@ export class BankingApi {
     amount: Money,
     category: PnlCategory = "wages",
     memo = "wage",
+    at?: string,
   ): Promise<void> {
-    return logic().payWage(employerAccountId, workerKey, amount, category, memo);
+    return logic().payWage(employerAccountId, workerKey, amount, category, memo, at);
   }
 
   /**
@@ -834,13 +874,15 @@ export class BankingApi {
    * Release held funds to the contractor (`escrow-release`). Throws on an
    * over-release — the per-contract account makes the invariant breach
    * loud instead of silently commingling another contract's stake.
+   * `payeeKey` is who earned it, for the row of somebody with no account.
    */
   public static async escrowRelease(
     contractId: string,
     toAccountId: string,
     amount: Money,
+    payeeKey?: string,
   ): Promise<string> {
-    return logic().escrowRelease(contractId, toAccountId, amount);
+    return logic().escrowRelease(contractId, toAccountId, amount, payeeKey);
   }
 
   /** Revert held funds to the issuer (`escrow-revert`; breach/expiry). */

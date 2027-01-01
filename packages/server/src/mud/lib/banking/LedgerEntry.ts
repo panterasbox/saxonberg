@@ -356,7 +356,11 @@ export default class LedgerEntry extends Document implements BeatSource {
    * a sentinel or escrow leg.
    */
   fromParty = "";
-  /** WHO was paid — the receiving account's recorded owner (tropes D6). */
+  /**
+   * WHO was paid — the receiving account's recorded owner (tropes D6), or the
+   * person paid where they keep no account of their own (alpha-money D6). On a
+   * row that {@link cameStraightBack} it is who the money went out to.
+   */
   toParty = "";
   /**
    * What the paying account held just before this posting, minor units —
@@ -364,6 +368,19 @@ export default class LedgerEntry extends Document implements BeatSource {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+
+  /**
+   * ⭐⭐ Did this money go out and come straight back (alpha-money D7)? Both
+   * ends are one account: a line in its book, and nothing to its balance.
+   */
+  cameStraightBack(): boolean {
+    return this.fromAccount === this.toAccount;
+  }
+
+  /** What this leg did to `accountId`, signed minor units: in, out, or 0 for money that came straight back. */
+  deltaFor(accountId: string): number {
+    return (this.toAccount === accountId ? this.amount : 0) - (this.fromAccount === accountId ? this.amount : 0);
+  }
 
   /**
    * ⭐ The note as the holder of `accountId` reads it — the ONE place a leg
@@ -396,12 +413,13 @@ export default class LedgerEntry extends Document implements BeatSource {
   /**
    * The leg as a line in the books of `accountId` — signed from its side,
    * to the currency's least unit, then its memo as the book reads it:
-   * `+2.06  power: 12.4 kWh at the general store`.
+   * `+2.06  power: 12.4 kWh at the general store`. Money that came straight
+   * back has no side, and so no sign.
    */
   async bookLineFor(accountId: string): Promise<string> {
     const per = Currency.of(this.currency).minorPerUnit;
     const digits = String(per - 1).length;
-    const sign = accountId === this.toAccount ? "+" : "-";
+    const sign = this.cameStraightBack() ? "" : accountId === this.toAccount ? "+" : "-";
     return `${sign}${(this.amount / per).toFixed(digits)}  ${await this.memoFor(accountId, "book")}`;
   }
 
@@ -414,9 +432,10 @@ export default class LedgerEntry extends Document implements BeatSource {
    * ⭐ What this leg was, as a beat (tropes D13): a `transfer` between two
    * different people is a `give` (money — what they held before makes the
    * share); a `sales` leg is an `exchange`. Every other leg — a wage, an
-   * escrow hold, a mint — is no beat.
+   * escrow hold, a mint, money that came straight back — is no beat.
    */
   occurrences(): BeatOccurrence[] {
+    if (this.cameStraightBack()) return [];
     if (!this.fromParty || !this.toParty || this.fromParty === this.toParty) return [];
     const common = {
       witnesses: [],

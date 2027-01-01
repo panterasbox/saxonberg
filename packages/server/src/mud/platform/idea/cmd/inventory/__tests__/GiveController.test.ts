@@ -29,6 +29,7 @@ import {
 import type { MqlOneResult } from '../../../../../api/mql';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import Coin from '../../../../thing/Coin';
+import { NPC } from '../../../../../lib/npc/NPC';
 import { MixinApi } from '../../../../../api/mixin';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
@@ -196,6 +197,34 @@ describe('GiveController', () => {
     ).toBe(true);
     // Item stayed in giver's inventory.
     expect(apple.getContainer()).toBe(giver);
+  });
+
+  it('⭐ coin handed to one of the world’s own people is passed on, the sum given; a loan is not', async () => {
+    try {
+      const loc = makeStuff(() => new Place());
+      const giver = makeStuff(() => new TestGiver());
+      ContainmentApi.move(giver, loc);
+      const tolla = makeStuff(() => new NPC());
+      ContainmentApi.move(tolla as never, loc);
+      const passed = vi.spyOn(tolla, 'passOn').mockResolvedValue(undefined);
+      const give = async (lend: boolean): Promise<void> => {
+        const purse = makeStuffAtPath(() => {
+          const c = new Coin();
+          c._stampForTesting({ currency: 'zorkmid', quantity: 300 });
+          return c;
+        }, '/stuff/thing/Coin');
+        ContainmentApi.move(purse, giver);
+        const model = { ...makeModel(one(purse, 'coin'), one(tolla, 'tolla', 'to')), lend } as GiveExecModel;
+        const controller = makeStuff(() => new GiveController());
+        await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model, ctx$)))(makeContext(giver, loc));
+      };
+      await give(true);
+      expect(passed).not.toHaveBeenCalled();
+      await give(false);
+      expect(passed.mock.calls.map(([m]) => m.minor)).toEqual([300]);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('⭐ give 50 zorkmids: coin is named by VALUE — ⊙50 changes hands (PG2)', async () => {

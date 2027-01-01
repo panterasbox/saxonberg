@@ -113,7 +113,7 @@ export interface BusinessTrade {
    */
   openingChangeAfter(nowS: number, season?: Season): OpeningChange | null;
   getAccountPath(): string;
-  /** The bank branch custodying the operating account ('' = unauthored). */
+  /** The bank custodying the operating account ('' = it uses its ground's coffers). */
   getBanksAt(): string;
   /** The charters this business holds (`bank` — it may lend and present paper at the window). */
   getCharters(): readonly Charter[];

@@ -39,7 +39,7 @@ export default class BankStatementController extends BankControllerBase {
     );
     let running = 0;
     const annotated = ordered.map((r) => {
-      const delta = r.toAccount === accountId ? r.amount : -r.amount;
+      const delta = r.deltaFor(accountId);
       running += delta;
       return { r, delta, running };
     });

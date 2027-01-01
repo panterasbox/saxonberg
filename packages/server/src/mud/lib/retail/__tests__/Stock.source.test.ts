@@ -184,7 +184,7 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
     seller = { getIdentityPath: () => SELLER } as unknown as Stuff;
     vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue({ getOrganizationPath: () => HOUSE, getIdentityPath: () => HOUSE } as never);
     vi.spyOn(EmploymentApi, "operatingAccountOf").mockResolvedValue("acct-house");
-    vi.spyOn(BankingApi, "primaryAccountIdOf").mockResolvedValue("acct-seller");
+    vi.spyOn(BankingApi, "receivingAccountOf").mockResolvedValue("acct-seller");
     vi.spyOn(BankingApi, "payTerms").mockImplementation((async (_from: string, _to: string, m: { minor: number }) => {
       paid.push(m.minor);
       return "tx";

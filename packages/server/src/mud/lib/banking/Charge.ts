@@ -40,6 +40,11 @@ export interface Charge {
   presented: boolean;
   /** On-ledger destination — the payee's account. */
   payeeAccountId: string;
+  /**
+   * The person being paid, when it is one: the row names them where the
+   * account is their ground's and not their own (alpha-money D6).
+   */
+  payeeKey?: string;
   /** Off-ledger destination — the receiver of cash (for the cash method). */
   payeeContainer?: Stuff & Container;
   /** Cuts routed to third-party accounts alongside the main leg. */

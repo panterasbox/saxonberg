@@ -235,6 +235,7 @@ import type { ElementIdentity } from '../lib/material/Element';
 import type { CompoundIdentity } from '../lib/material/Compound';
 import type { Olfactory } from '../lib/perception/Olfactory';
 import type { Palate } from '../lib/metabolism/Palate';
+import type { Patron } from '../lib/npc/Patron';
 import type { Muscle } from '../lib/butchery/Muscle';
 import type { Cut } from '../lib/butchery/Cut';
 import type { Workspace } from '../lib/shell/Workspace';
@@ -2219,6 +2220,11 @@ export class MixinApi {
 
   public static isRespiration(obj: Stuff): obj is Stuff & Respiration {
     return this.hasMixin(obj, Mixins.Respiration);
+  }
+
+  @CallSecurity(SecurityPolicies.Public)
+  public static isPatron(obj: Stuff): obj is Stuff & Patron {
+    return this.hasMixin(obj, Mixins.Patron);
   }
 
   public static isPalate(obj: Stuff): obj is Stuff & Palate {

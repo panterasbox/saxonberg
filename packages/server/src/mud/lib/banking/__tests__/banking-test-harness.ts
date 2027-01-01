@@ -20,6 +20,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { asModule } from "../../security/__tests__/test-setup";
 import { BankingApi } from "../../../api/banking";
+import { ParcelApi } from "../../../api/parcel";
 import { TrackedApi } from "../../../api/tracked";
 import { BankingLogic } from "../../../platform/idea/api/BankingLogic";
 
@@ -164,6 +165,18 @@ export function onceAfterRead(
 export function seedRow(row: Record<string, unknown>): void {
   const id = `seeded-${String(row.path)}`;
   col(Collections.Content).set(id, { ...row, _id: id });
+}
+
+/**
+ * Somebody holds the ground at `extent`, so it has coffers: every path under it
+ * pays from them and is paid into them. For a suite that is not about whose
+ * ground is whose (`Coffers.test` stands the real registry up).
+ */
+export function onGround(...extents: string[]): void {
+  vi.spyOn(ParcelApi, "coffersOf").mockImplementation((path: string) => ({
+    extent: extents.find((e) => path === e || path.startsWith(`${e}/`)) ?? null,
+    parcel: null,
+  }));
 }
 
 /** Tear down the harness (mirror of {@link installBankingHarness}). */

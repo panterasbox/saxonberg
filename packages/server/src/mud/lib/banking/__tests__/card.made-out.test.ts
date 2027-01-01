@@ -2,8 +2,7 @@
  * ⭐⭐ A payment card is made out to one person: it pays for
  * whoever owns the account, or buys for the house that does, whoever's hand it is in.
  * A stolen one, a found one and a dead man's pay nobody; one lent and handed back
- * pays its owner as before. An NPC's own is made out as its belongings are first
- * stood up, and never by whoever holds a blank one later.
+ * pays its owner as before. An NPC keeps no account, and no card makes them one.
  */
 
 import "../../../../test-bootstrap";
@@ -50,13 +49,16 @@ const charge = (n: number): Charge => ({ amount: zm(n), reason: "supper", presen
 const pay = (who: Stuff, n = 10): Promise<unknown> => as(who, () => BankingApi.settle(charge(n), { kind: "credential" }));
 const money = (accountId: string): number => asSystem(() => BankingApi.balanceOf(accountId)).minor;
 
-/** Born with a card in their `props:`, as a row's are stood up. */
+/** Somebody with an account, and the card the bank made out to them on it. */
 async function born(name: string): Promise<{ p: NPC; card: PaymentCard; account: string }> {
   const p = person(name);
+  const who = p.getIdentityPath()!;
+  const account = await BankingApi.ensureVenueAccount(who, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
   const card = makeStuff(() => new PaymentCard());
-  vi.spyOn(Template, "_stageEntries").mockImplementation(async () => ContainmentApi.move(card, p));
-  await p.applyProps(["/stuff/thing/PaymentCard"]);
-  const account = (await BankingApi.primaryAccountIdOf(p.getIdentityPath()!))!;
+  const pay = card.ensureCredential("payment");
+  pay.linkAccount(account);
+  pay.setActiveAccount(account);
+  ContainmentApi.move(card, p);
   return { p, card, account };
 }
 
@@ -68,16 +70,6 @@ describe("a card made out to one person", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     teardownBankingHarness();
-  });
-
-  it("⭐ is theirs from their row, on an account of their own with nothing in it, and pays", async () => {
-    const { p, card, account } = await born("tolla");
-    expect(account).toBeTruthy();
-    expect(money(account)).toBe(0);
-    expect([...card.getCredential("payment")!.getLinkedAccounts()]).toEqual([account]);
-    await BankingApi.mint(account, zm(50));
-    await pay(p);
-    expect(money(account)).toBe(40);
   });
 
   it("⭐⭐ stolen, found, or off a dead man, it pays nobody, and says whose account it is to nobody", async () => {
@@ -139,23 +131,14 @@ describe("a card made out to one person", () => {
     expect(money(account)).toBe(30);
   });
 
-  it("⛔ a blank one that came to them later is made out to nobody", async () => {
+  it("⛔ one listed in an NPC's own row is made out to nobody, and opens no account", async () => {
     const p = person("keeper");
     const blank = makeStuff(() => new PaymentCard());
-    await p.applyProps([]);
-    ContainmentApi.move(blank, p);
+    vi.spyOn(Template, "_stageEntries").mockImplementation(async () => ContainmentApi.move(blank, p));
     await p.applyProps(["/stuff/thing/PaymentCard"]);
+    expect(blank.getContainer()).toBe(p);
     expect(blank.getCredential("payment")!.getLinkedAccounts().size).toBe(0);
-  });
-
-  it("⭐ after a restart the row makes it out again, on the account they had", async () => {
-    const { p, account } = await born("tolla");
-    await BankingApi.mint(account, zm(50));
-    await StuffApi.destruct(p);
-    const again = await born("tolla");
-    expect(again.account).toBe(account);
-    await pay(again.p);
-    expect(money(account)).toBe(40);
+    expect(await BankingApi.primaryAccountIdOf(p.getIdentityPath()!)).toBeNull();
   });
 
   it("⭐ somebody with their own card and another's pays with their own, whichever they took up first", async () => {
