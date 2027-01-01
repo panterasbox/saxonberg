@@ -1,7 +1,7 @@
 # Three folders in every pack — implementation plan
 
 Executes [pack-folders-requirements](../requirements/pack-folders-requirements.md) (AGREED 2026-12-31). **Kind:** refactor/sweep · **Leads
-from:** content. Every pack's files move into `content/` · `documents/` · `source/` (and `elsewhere/`), every document says its kind in its
+from:** content. Every pack's files move into `content/` · `documents/` · `source/` (and `elsewhere/`), every document says its kind on a line inside it and, by convention, in its
 name, and the installer, the lint family's reader and every tool learn the layout **in one merge**. The one law: **no address changes** — not
 a row path, a document path, a record key, a module id — and a database installed from the old layout reports nothing changed.
 
@@ -11,16 +11,11 @@ Surveyed read-only on `build/american-spelling` at `7b8ab0bcca`, merged since as
 
 Conflicts between the requirements and the code, and product gaps (P16). The plan is written on the recommendation in each; none is decided.
 
-1. **⚠ CONFLICT — "the folders under `documents/` … mean nothing" against "not one path".** A document's stored path today *is* its folder
-   path: `<root>/aromas/works/smoke/peat-smoke`, `/platform/cmd/perception/look`, `/religion/jeruelism/texts/jeruel/the-judges/9`. Counted:
-   of 2,699 path-addressed documents only **586** have an address that is `<root>/<kind's folder>/<file name>`; **2,113** carry more of the
-   folder in it (reasons 923 · command views 419 · aromas 174 · laws 134 · recipes 131 · kinds 63 · texts 59 · 22 more kinds). And flat names
-   collide (23 files: eight chapters named `1`…`9` in two books, one pen).
-   - **A (recommended, and what the plan does):** under `documents/` the folder path **is the address from the pack's ground**, exactly as
-     under `content/`. What stops meaning anything is the folder as a statement of **kind**: the kind is read from the name and nowhere else.
-     No file gains a line. The requirements' own first example is already this (`documents/recipes/martini.recipe.yaml`); its second becomes
-     `documents/msh/last-call.msh.yaml`. Only settings files (98) are truly free of their folder (their address is the keys inside).
-   - **B:** folders free; the script writes a `path:` into 2,113 files. That changes document files' content, which the requirements rule out.
+1. ✅ **SETTLED (owner, 2026-12-31) — the folder is the address; the record says what it is; the name only shows it.** *"its my content I
+   should be able to organize it how I want. but everything is still path addressed"* · *"that's a naming convention the record itself should be
+   explicit about what it is so you can easily search"*. Every document file gains one line, `document: <kind>` (about 3,000 files; no file and no
+   kind's field uses that word today, while 18 documents have a `kind:` of their own). The kind comes from that line **only**. The old rule
+   — a kind's folder name decides — is deleted, not kept as a fallback in the installer.
 2. **A row at the pack's own root has no name under `content/`.** 14 packs ship one (`/trade/hospitality` itself), and platform ships four at
    the top of the tree (`/home` `/wiki` `/studio` `/address`). Proposed: `content.yaml` beside `content/` (the repo's own folder-row shape,
    `lounge.yaml` beside `lounge/`), and `elsewhere/home/content.yaml`.
@@ -97,7 +92,7 @@ No mixin, no Api, no hook, no registry, no document kind, no field, no event.
   offline only (`CommandLogic`'s preload before a store exists); cached and cleared with `clearCache` as `offlineRoots` is. P36: one walk a
   process. Not P12: no existing call returns files by kind. **Retired:** `PackApi.contentRoots`.
 - **Value classes.** `PackLayout` — *where a pack's file sits says which tree it is in and what its address is*. Built with a root
-  (`new PackLayout(root)`) by `resolvePack` and by pack-roots. Methods: `read(rel, kindNames)` → `{ tree, ground, address, kind?, stem }`
+  (`new PackLayout(root)`) by `resolvePack` and by pack-roots. Methods: `read(rel, says?)` (`says`: the file's `document:` word) → `{ tree, ground, address, kind?, stem }`
   or throws the refusal; `fileOf(tree, address, kind?)` → the pack-relative file; `isData(rel)`. Constants `PackTrees` (`content`
   `documents` `source` `elsewhere`). Imports nothing outside `lib/`. P10: holds no metadata. P11: one `read` for every tree, callers do
   not branch. P12: nothing else maps both ways. P13: every member is the header sentence.
@@ -163,11 +158,19 @@ after; each gate's set, carried through the move map, must be the same set.
 - **D1 — One rule for every tree: position is address.** `<tree>/<rel><suffix>` → `<root>/<rel>`; `elsewhere/<ground>/<tree>/<rel><suffix>`
   → `/<ground>/<rel>`, where `<ground>` is **one segment** (`elsewhere/stuff/content/idea/species/carp.yaml`, the requirements' own
   example). The row at a ground itself is `content.yaml` beside the tree folder (gap 2). Suffix: `.yaml` under `content/`,
-  `.<kind>.yaml` under `documents/`, `.ts` under `source/`. *Why one segment:* the script needs no knowledge of other packs, so a re-run gives
+  `.yaml` under `documents/`, less the ending D2 drops, `.ts` under `source/`. *Why one segment:* the script needs no knowledge of other packs, so a re-run gives
   the same file, and the reader finds the tree folder at a fixed depth (addresses do contain a segment `source`: `/platform/idea/source/…`).
-- **D2 — Kind is the last dot-part before `.yaml`**, among the declared kinds, `kind`, and the installer's two own words `settings` and
-  `wiki`. Names with dots are whole (`sense.smell.topic.yaml`; 34 exist). Bootstrap order as today: pass one reads every discoverable pack's
-  `*.kind.yaml` (the kind `kind` is in code), pass two reads the rest.
+- **D2 — Kind is the file's `document:` line**, a declared kind, `kind`, or the installer's two own words `settings` and `wiki`. The line is taken
+  off before the body is checked, hashed and stored, so no stored record changes. **The name:** if the last dot-part before `.yaml` is the same word
+  as the file's own line, it is dropped from the address; any other ending is part of the name. So `act.emote.topic.yaml` and `act.emote.yaml`, both saying
+  `document: topic`, are `act.emote` (five topics end in another kind's name today). Two files that come to one address are refused. `lint:pack-layout`
+  holds *our* packs to the ending; the installer never asks for it. Bootstrap order as today: pass one reads the files that say `document: kind` (the kind
+  `kind` is in code), pass two the rest; files are parsed once.
+- **D2b — Nothing else may read a folder name as a kind.** In the installer: `kindDirOfKey` finds a gone file's kind from its record key; it asks the
+  stored document's `kind` by path instead. In the running game: `DocumentKind.madeAt` / `DocumentKindCatalogue.madeAt` (`CmsLogic:1141`, a new document
+  saved in the editor) reads the line; with no line the folder is today's guess, kept for the editor alone. `DocumentKind.parentOf`'s folder rule stops at the
+  kind's shipped folder; it stops instead where no document of the kind is one folder up. `PackLayout.read` therefore takes the declared word as an argument and
+  holds no list of kind names.
 - **D3 — Per case** (record keys by today's formulas, from kind and address, so none changes):
 
   | case | new file | address · record key |
@@ -183,7 +186,7 @@ after; each gate's set, carried through the move map, must be the same set.
   | wiki page | `documents/<ns>/<slug>.wiki.yaml` in a pack rooted `/wiki`, else `elsewhere/wiki/documents/<ns>/<slug>.wiki.yaml` | `/wiki/<ns>/<slug>`; exactly two segments |
   | script | `documents/msh/last-call.msh.yaml`, `source: \|` | a dir kind like any other |
 
-  Nothing's address fails to derive from position + root + its own fields, once gap 1 is A.
+  Nothing's address fails to derive from position + root + its own fields. Every file above under `documents/` carries its `document:` line.
 - **D4 — Wiki and script files.** A wiki page is its front matter's lines **verbatim** as top-level keys, then `body:` as a literal block.
   A script is `source:` as a literal block. Chomping by the text's own ending (`|`, `|-`, `|+`); the script refuses a text a block cannot
   hold (CR, control characters) rather than quoting it. Line numbers: a script's errors already count from `source` (the interpreter is
@@ -199,7 +202,7 @@ after; each gate's set, carried through the move map, must be the same set.
   them trades a file between packs (`sourcePack` changes, which is a reported change), so they wait for the reorganization. None of
   the rest has a home that keeps its address.
 - **D6 — Collisions.** With D1: **none** (checked case-blind, all 7,953 files). `content.yaml` for 18 rows. No row has a dotted name, so a
-  file under `content/` ending `.<kind>.yaml` can be refused as a misplaced document without a false alarm.
+  file under `content/` with a `document:` line is refused as a misplaced document.
 - **D7 — Stored state when a file moves** (nothing is migrated; P22):
 
   | stored | holds | on the move |
@@ -214,7 +217,7 @@ after; each gate's set, carried through the move map, must be the same set.
   | `src/schema/law-verification.json` | digests of bindings and their tests | no pack path in it today; `pnpm gen:laws` if `lint:laws` asks after tests are edited |
 - **D8 — Authorship keeps today's coverage** (gap 4): `gen-authorship` reads rows and in-tree-kind documents, keyed by
   `PackLayout.read(...).address`. Every move commit carries a `Mechanical:` trailer.
-- **D9 — Move first, rewrite second.** Commit 1 is `git mv` only (every file byte-identical). Commit 2 wraps the 217 wiki pages and
+- **D9 — Move first, rewrite second.** Commit 1 is `git mv` only (every file byte-identical). Commit 2 adds the `document:` line, wraps the 217 wiki pages and
   scripts and makes every other text edit. The tree between them does not install; nothing runs it.
 - **D10 — The oracle** (`tools/pack-folders/addresses.oracle.test.ts`, run by vitest with `PACK_ADDRESSES_OUT` set, skipped otherwise; no
   world, no database). It runs the real `PackApi.install()` over every shipped pack on `pack-harness`'s in-memory store and writes:
@@ -247,9 +250,11 @@ after; each gate's set, carried through the move map, must be the same set.
 Proposed, not decided (gap 5). Each is prefixed `PackApi: pack '<id>': ` as today's are.
 
 - `'src/' is not one of content/, documents/, source/ or elsewhere/.`
-- `documents/recipes/martini.yaml does not say its kind. Name it martini.<kind>.yaml.`
-- `documents/thing/back-bar.widget.yaml says it is a 'widget', and no pack declares that kind.`
-- `content/recipes/martini.recipe.yaml is a recipe document. Documents go in documents/.`
+- `documents/recipes/martini.yaml does not say what it is. Give it a line: document: <kind>.`
+- `documents/thing/back-bar.yaml says it is a 'widget', and no pack declares that kind.`
+- `content/recipes/martini.yaml says it is a recipe. Documents go in documents/.`
+- `documents/recipes/martini.yaml and documents/recipes/martini.recipe.yaml are both /trade/hospitality/recipes/martini.`
+- `lint:pack-layout`: `documents/recipes/martini.yaml is a recipe. In our packs its name says so: martini.recipe.yaml.`
 - `content/notes.md is not a row. Only .yaml files go in content/.`
 - `source/thing/back-bar.yaml is not code. Rows go in content/.`
 - `elsewhere/trade/content/hospitality/thing/x.yaml is on this pack's own ground. It goes in content/thing/x.yaml.`
@@ -330,13 +335,13 @@ No capability is added. The five links, for the one path that matters: **verb** 
 | requirement | wave |
 |---|---|
 | 1 three folders · 3 paths from the pack's ground, said once | W1 `PackLayout`, W2, D13 |
-| 2 kind in the name; folders under `documents/` | W1–W2; **gap 1** |
+| 2 the `document:` line decides; the folder is the address; the name shows it | W1–W2; D2, D2b |
 | 4 `elsewhere/`, the count, test-fixtures | D5, `lint:pack-layout` |
 | 5 a wrong folder stops the install, named | D11; lines above |
 | not one path · no content but a script's · no pack trades | D10 (a), (b); D5 |
 | `pack` and the editor show the three folders | file mentions in `pack`'s lines; the editor's trees are named so already |
 | a script that can be run again; one merge; stays, then goes | D12; W1+W2 |
-| drive 1–7 | below |
+| drive 1–7 and 6b | below |
 
 ## Test & gate strategy
 
@@ -350,7 +355,8 @@ running world. **Drive paces** — all blocking, none span, no soak drive:
 | 3 | short | `reset:db`, boot HEAD; the database's `content` and `documents` equal step 2's |
 | 4 | short | the walk, in a browser: lounge, bar, Market Street; order; a wiki page; `help` a verb; `do` a script; an emote |
 | 5 | short | edit a row and a document in the editor; edit a file under `content/` and one under `documents/`, `pack sync` |
-| 6 | instant | a `documents/x.yaml` and a row in `documents/` in a fixture pack: each fails its pack by name (can fail: remove the check and it installs) |
+| 6 | instant | a `documents/x.yaml` with no `document:` line and a row in `documents/` in a fixture pack: each fails its pack by name (can fail: remove the check and it installs) |
+| 6b | short | a recipe at `documents/desserts/tart.yaml` in a fixture pack, and one saved in the editor in a folder of no kind's name: both are recipes at those addresses (can fail: rename the line) |
 | 7 | staged | the follow drive in the testharness: a world started at the W0 commit follows this branch — the old code reads the merge (51 `tsconfig.json`, unknown paths) as **restart**; it comes back on the new code and reads as step 2. Run last: a follow drive detaches the tree |
 
 `pnpm test` runs once, at `/finalize`; before that `test:near`, the touched packs' suites and the gates.
