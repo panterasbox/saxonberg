@@ -5,7 +5,8 @@
  * pack by name. Nothing a player reaches by an address moved.
  *
  *   4   what a player reaches by an address still answers: a row, a command's
- *       view and its help, a wiki page, a script, an emote
+ *       view and its help, a wiki page, a script, an emote; a good left in another
+ *       place is found by its name, from the root it is kept under now
  *   5   a row's file and a document's are edited, `pack sync`, and both are live
  *   6   a document whose name says no kind, and a row in documents/: each stops
  *       the pack, named, and what was installed stands
@@ -23,12 +24,12 @@ import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { PLAZA, SERVER_URL, Session, TESTBED, declareFile, expectOk, hand, plain, standIn } from '../src/harness';
+import { PLAZA, SERVER_URL, Session, TESTBED, YARD, declareFile, expectOk, hand, plain, standIn } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 declareFile({
   file: 'pack-folders.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'trade-hospitality', 'wiki-starter', 'expression'],
+  packs: ['platform', 'test-fixtures', 'trade-hospitality', 'wiki-starter', 'expression', 'tools'],
   dirtyReason: 'syncs edited files of trade-hospitality into the world (put back after, and synced again) and leaves one text a person wrote',
 });
 
@@ -97,7 +98,8 @@ afterAll(async () => {
   pm.close();
 });
 
-const sync = (): Promise<CommandResult> => pm.cmd('pack sync trade-hospitality');
+/** A sync reads every pack first: many seconds on a busy machine. */
+const sync = (): Promise<CommandResult> => pm.cmd('pack sync trade-hospitality', { timeoutMs: 120_000 });
 /** A sync that lands, or what it said. */
 async function synced(): Promise<void> {
   const r = await sync();
@@ -110,6 +112,16 @@ suite('step 4 — what a player reaches by an address is where it was', () => {
     expect(await said(await w.cmd('help look'))).toMatch(/look/i);
     expectOk(await w.cmd('wiki guide:being-asked'));
     expectOk(await w.cmd(';smile'));
+  });
+
+  it('a good left behind is found by its name from another place', async () => {
+    await hand(w, '/goods/tools/thing/dotted-slate');
+    expectOk(await w.cmd('drop dots'));
+    const plaza = await said(await w.cmd('look'));
+    expectOk(await w.cmd(`goto ${YARD}`));
+    expect(await said(await w.cmd('look')), 'somewhere else').not.toBe(plaza);
+    expectOk(await w.cmd('goto dots'));
+    expect(await said(await w.cmd('look')), 'back where it lies').toMatch(/slate/i);
   });
 
   it('a script\'s file is YAML, and the script in it comes out as it was written', async () => {
