@@ -768,7 +768,7 @@ from an air source — no new bulk machinery.
 - Holders: one `Receptacle` class (`obj/Receptacle.ts` =
   `BulkableMixin(Good)`, fluid-only — not a discrete `Container`, and
   named to stay clear of the existing enterable-`Vessel`) backing four
-  rows (`/stuff/thing/vessel/`): the unbounded coffee `urn`, the portable
+  rows (`/goods/tableware/thing/vessel/`): the unbounded coffee `urn`, the portable
   `thermos`, the destination `mug`, and the `open`-closure `colander`.
 
 ## Deferred tails
@@ -806,7 +806,7 @@ Each lands in a named home later; none is in this slice.
 | `obj/Floor.ts` | surface-bulk on the floor |
 | `documents/cmd/bulk/`, `platform/idea/cmd/bulk/` | the verb roster |
 | `lib/creature/Creature.ts` | the `ingest` seam |
-| `/nature/idea/material/bulk/`, `/stuff/thing/vessel/` | demo content |
+| `/nature/idea/material/bulk/`, `/goods/tableware/thing/vessel/` | demo content |
 
 ## Cross-references
 

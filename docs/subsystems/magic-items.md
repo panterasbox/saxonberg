@@ -175,7 +175,7 @@ template path; the executor clones what it is told (no default, no
 fallback) and refuses a locus of the wrong shape (not a light source /
 not energized) as an authoring error. A row without one fails
 `MagicEffects.validate` and the catalogue drops it. The glowlight mote
-and the spark locus are the **arcane library's** classes
+and the spark locus are **arcana's** classes
 (`/system/arcana/thing/GlowlightMote`, `SparkLocus`; rows at
 `/system/arcana/thing/magic/glowlight-mote`, `spark-locus`) — only its spell
 rows name them — so a pack ships a new emitter kind with no kernel edit,
@@ -1342,7 +1342,7 @@ The demand itself is the shared targeting floor
 `Consumable.ts` · `Potable.ts` · `Charge.ts` · `Dose.ts` · `Conduit.ts`;
 the **arcana** pack: `packages/content/arcana/source/thing/{Wand,Scroll,
 Spellbook,Conduit,Ring,Amulet,Potion}.ts` · `source/idea/material/PotionMaterial.ts`;
-the **arcane library**: `packages/content/arcane-library/source/thing/{GlowlightMote,SparkLocus}.ts`
+the library, in arcana: `packages/content/arcana/source/thing/{GlowlightMote,SparkLocus}.ts`
 
 **BUC** — `lib/magic/Blessing.ts` (`draw`/`hasOdds`) · `Blessable.ts`
 (`applyMintOdds`) · `platform/idea/api/ResidencyLogic.ts` (the mint-site roll) ·

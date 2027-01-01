@@ -109,8 +109,8 @@ never inherited — is a **kind**: rows extend it and nothing clones it
 (agent-taxonomy, 2026-11).
 
 ⭐ **Three kinds ship for creatures.** The person kind,
-`/platform/agent/person` (generic-objects), is the one every NPC person
-row extends; the **animal kind**, `/platform/agent/animal` (generic-objects,
+`/platform/agent/person`, is the one every NPC person
+row extends; the **animal kind**, `/platform/agent/animal` (the platform's,
 class `Beast`), is the one every authored animal extends; and the **fish
 kind**, `/trade/fishing/agent/fish` (trade-fishing, under the animal
 kind), states the feeding brain every fish shares. The person kind and
@@ -292,7 +292,7 @@ difference and nothing else.
    the rows to read first.
 6. **A place starts from how it is built, or from its building.** A
    place row extends a **construction kind** — an abstract row in the
-   commons at `/stuff/place/<kind>` that states walls and roof and nothing
+   platform at `/platform/place/<kind>` that states walls and roof and nothing
    else (`open-ground`, `brick-and-slate`, `thick-brick-and-slate`,
    `timber-shed`, `stone-steading`, `sawdust-packed`, `granite-and-slate`;
    [construction.md](construction.md)) — or, when it is one room of a
@@ -314,7 +314,7 @@ difference and nothing else.
    stool is `Furniture`, an axe head is a `Part`, field stone is a
    `Lump`) and extends a **family kind** when one fits: an abstract row
    that states only the lines the family shares. The commons kinds sit at
-   `/stuff/thing/<family>` — the garments (`top`, `vest`, `long-coat`,
+   `/platform/thing/<family>` — the garments (`top`, `vest`, `long-coat`,
    `legwear`, `footwear`, `handwear`, `headwear`, `belt`, `apron`), `pack`,
    the tools and weapons (`edge-tool`, `pick`, `sledge`, `blade-weapon`,
    `bludgeon`, `firearm`), `wand`, `lantern`, `firewood`, `sack`,

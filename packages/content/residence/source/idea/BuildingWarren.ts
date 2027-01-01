@@ -31,10 +31,8 @@ import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
 /**
- * The exit-kind ROWS this warren's edges are cloned from. ⚠ `residence`
- * does not depend on `generic-objects`, so the plain legs use the
- * PLATFORM's default passage rather than that pack's stair row — a
- * system pack stays dependency-light.
+ * The exit-kind ROWS this warren's edges are cloned from. The plain legs
+ * use the platform's default passage.
  */
 const WAY_OUT_KIND = '/system/residence/idea/exits/way-out';
 const STAIR_KIND = '/platform/idea/exits/passage';

@@ -5,8 +5,8 @@
 # `Candle` builds its descriptions off the material and the recipe
 # derives the material from whatever was in the pot.
 #
-# ⚠ It moved here from `/stuff/thing/candle` in `generic-objects`, where
-# it had **beeswax welded into three fields** — `shortDescription:
+# ⚠ The commons candle it replaced
+# had **beeswax welded into three fields** — `shortDescription:
 # beeswax candle`, `_materialPath: …/beeswax`, and a long description
 # that said *pale wax* and *smelling of honey*. A tallow candle was
 # therefore unauthorable without a second row.

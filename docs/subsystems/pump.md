@@ -241,7 +241,7 @@ and the ship's `BilgeWell` joined the `LiftSource` implementers, and one
 
 Pump build, 2026-10-09, `4bd010214..` on `reqs/pumps`. The drive found:
 a pail that could not hold water (`closure: open` means not liquid-tight;
-fixed in generic-objects), `Conduit.resolveHead` with no production
+fixed on its row), `Conduit.resolveHead` with no production
 caller (every live conduit's head "never surveyed"), the bank's
 `aqueduct` detail shadowing the aqueduct, and a verb that fell through
 the shape on two words. A browser walk then found sentences opening

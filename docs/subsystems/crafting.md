@@ -1458,7 +1458,7 @@ reset on restart).
 | Kind | Form | Lifetime |
 |---|---|---|
 | Room / NPC / bottles / tools / Materials | **templates** (cloned) | re-seeded; cloned fresh |
-| Recipe knowledge | **`documents {kind: recipe}`** (the `generic-objects` pack) | persisted reference data, pack-installed |
+| Recipe knowledge | **`documents {kind: recipe}`** (each trade's pack, and the packs of goods) | persisted reference data, pack-installed |
 | Crafted drinks | transient runtime matter | reset on restart |
 
 ### ✅ A made good is where it was left — custody is derived in `move`

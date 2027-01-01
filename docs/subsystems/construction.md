@@ -48,7 +48,7 @@ what is its own](templates.md)), so walls and roof are usually
 **inherited**:
 
 - **A construction kind** is an abstract row in the commons,
-  `/stuff/place/<kind>`, class `Location`, that states `enclosure:` and
+  `/platform/place/<kind>`, class `Location`, that states `enclosure:` and
   `roof:` and nothing else — a way of building, never a building:
   `open-ground` (none · none — a yard, a riverbank, a reach of water; it
   is about walls and roof, not what you stand on, which is

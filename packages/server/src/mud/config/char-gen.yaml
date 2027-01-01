@@ -4,7 +4,7 @@
 # change.
 #
 # `species[].path` must point at a real Species template — these live in
-# the `@saxonberg/content-species` content pack
+# the `@saxonberg/content-nature` content pack
 # (`/nature/idea/species/**`).
 #
 # `species[].image` (OPTIONAL) — a resolvable

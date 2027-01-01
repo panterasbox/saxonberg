@@ -311,7 +311,7 @@ Four archetypes ship, and they are four *different kinds of answer*:
 They add **zero new classes, mixins or verbs** — a test enumerates the six
 shipped classes every fixture uses.
 
-A fifth, **gym** (`generic-objects/archetypes/gym.yaml`, nutrition-and-
+A fifth, **gym** (furniture's `gym.archetype.yaml`, nutrition-and-
 fitness), is a **function** archetype like the bedroom: a room is a gym
 exactly when something in it is a `load` you can lift or a surface you
 can work on — a barbell dropped on a dorm floor makes the corner a gym

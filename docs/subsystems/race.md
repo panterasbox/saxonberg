@@ -716,7 +716,7 @@ shows a chip that opens the nearest wiki page at or above the rung
 ([media.md](./media.md), [wiki.md](./wiki.md)).
 
 The roster (`/nature/idea/species/...`), installed from the
-`@saxonberg/content-species` content pack — see
+`@saxonberg/content-nature` content pack — see
 [content-packs.md](./content-packs.md). ⭐ **Eighteen peoples, eight
 playable** (species build, 2026-12): the playable list is
 `config/char-gen.yaml`'s roster — human, elf, dwarf, halfling, gnome, orc,

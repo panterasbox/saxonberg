@@ -148,7 +148,7 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
   refuses a second agent; a shut booth is the room's for light and smell,
   never for sound (the flush is overheard, *uses the toilet* is not).
   `go stall` takes a free one. `TpaBooth` is `Singleton(Booth)`.
-- **`Stall`** (generic-objects, `packages/content/generic-objects/source/thing/Stall.ts`)
+- **`Stall`** (`packages/content/furniture/source/thing/Stall.ts`)
   = `Props(Lockable(Booth))`: an inside latch; `out` from a latched stall
   unlatches. There is no `wash` inside (no water).
 - **A dropped body stays put.** A dropped connection is nothing special in a
@@ -162,7 +162,7 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
 ## The drop-in door
 
 A café's *door marked RESTROOM* is a way whose far side is minted per
-door (generic-objects): the kind row `/goods/furniture/idea/exits/restroom-door`
+door (furniture's): the kind row `/goods/furniture/idea/exits/restroom-door`
 on `DropInDoor` (the premises names it as where you go from the place — an
 `amenitiesAt:` entry on its title claim, `{ restroom: { via: restroom } }` —
 and the way carries no such word); with no destination it mints through

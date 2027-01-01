@@ -1003,8 +1003,8 @@ wave 2, D11), with one base case on top:
    covering title through `ParcelApi.ownerOf(path)` (rung 1 a parcel,
    rung 2 the self-home, rung 3 the state) and that owner's `can()`
    dispatch, verbatim. No zone walk, no `core` literal: the state default
-   IS `ownerOf`'s third rung. A pack's document branch (`/expression`,
-   `/generic-objects`) is untitled, so the state's group decides; an
+   IS `ownerOf`'s third rung. A document
+   branch no pack claims is untitled, so the state's group decides; an
    author-minted emote or blueprint lands on the platform's own
    `/emotes/` / `/blueprints/` branch for the same reason.
 

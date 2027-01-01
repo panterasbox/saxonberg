@@ -350,8 +350,7 @@ export default class DormWarren extends DormWarrenBase {
     // that floor's own FloorStairExit / the lobby's).
     const below = n === 1 ? await this.lobby() : await this.ensureFloor(n - 1);
     if (below && MixinApi.isExitable(below)) {
-      // ⭐ The ROOM installs, from a kind ROW. Duncan Hall depends on
-      // generic-objects, so the plain legs use its authored `stair`.
+      // ⭐ The ROOM installs, from a kind ROW: the plain legs use the platform's `stair`.
       await corrEx.installExit(STAIR_KIND, {
         direction: 'down',
         source: corridor,

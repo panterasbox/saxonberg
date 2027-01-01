@@ -72,7 +72,7 @@ data:
     # and had none. Now the first thing a distiller does is feed the
     # firebox, and the wood has to be somewhere they can reach.
     #
-    # ⚠ Deliberately `generic-objects`' split oak log rather than the
+    # ⚠ Deliberately the tools pack's split oak log rather than the
     # forestry pack's cordwood: a prop that names a pack this locality
     # does not already ship would not install, and the boot would die
     # cloning this floor (see the malting note below — same failure, one

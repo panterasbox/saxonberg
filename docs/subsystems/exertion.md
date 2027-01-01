@@ -290,7 +290,7 @@ own slate at 14.
   `platform/idea/cmd/perception/AssessController.ts`
 - `lib/config/AppSettings.ts` + `platform/documents/settings/body/body.settings.yaml`
 - content: `platform/idea/Condition/metabolism/scurvy.yaml`,
-  `platform/idea/Discipline/wind.yaml`, `generic-objects/archetypes/
+  `platform/idea/Discipline/wind.yaml`, `furniture/documents/archetypes/
   gym.yaml`, `trade-smithing/…/barbell.yaml` + `recipes/barbell.yaml`,
   the `cuisine` fruit rows and `wholemeal-loaf.
   yaml`, rejection's `winze-ladder` + `winze-foot`

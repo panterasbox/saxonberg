@@ -518,7 +518,7 @@ products. ⭐⭐ **Three products by competence, not three grades of one** —
 the three hooping joints are the ladder, because what the trade's
 competence IS is how tight the hoops are driven:
 
-| hand | joint | product (commons, `/stuff/thing/vessel/`) | holds |
+| hand | joint | product (`/trade/coopering/thing/`) | holds |
 |---|---|---|---|
 | novice | `slack-hooped` | `slack-barrel` — a `Barrel` | things (nails, apples); you cannot pour into it — it is not a vessel |
 | competent | `hooped` | `dry-cask` — a `Vat` with a bill, `closure: dryTight` | granular bulk (`requiredClosureFor` asks `dryTight` of a `granular` material; the flours carry the tag) |

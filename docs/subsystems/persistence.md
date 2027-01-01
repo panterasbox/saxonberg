@@ -1321,7 +1321,7 @@ names rather than one tolerant function.
 
 ⭐⭐ **A continuity family is out of the row read's reach, both ways, and
 deliberately.** Individuation nests identities under the row
-(`/stuff/agent/Corpse/<...>`), so a prefix read finds them. Continuity
+(`/platform/thing/issued/Corpse/<...>`), so a prefix read finds them. Continuity
 goes the other way: several lineages (`PrimaryAvatar`, `ShadeAvatar`, the
 sandbox wire body) wear ONE identity under a family namespace
 (`/platform/agent/Avatar/<playerId>`) that is not any of their rows.

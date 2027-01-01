@@ -7,9 +7,7 @@
  * no heat — the sim decouples them (the Light-split-from-Fire carve), so
  * a glowlight warms nothing and never ignites anything.
  *
- * The arcane library's, not arcana's: nothing but the glowlight row
- * names it (D3 — a class only one pack's own rows name is that pack's).
- * Cloned from `/system/arcana/thing/magic/glowlight-mote` by the emit-field
+ * Nothing but the glowlight row names it. Cloned from `/system/arcana/thing/magic/glowlight-mote` by the emit-field
  * executor, which clones whatever `locus:` the row says; its flux is
  * written only by the sustained-effect reconcile arm.
  */

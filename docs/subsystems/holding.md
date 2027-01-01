@@ -573,7 +573,7 @@ distinguishes it from a venue archetype. Two needs joined the vocabulary:
 `presence: <keyword>` (deliberately the weakest need available, and the
 honest one for a toilet that composes no capability mixin on purpose).
 
-Four room archetypes ship in `generic-objects`: bedroom, kitchen,
+Four room archetypes ship in `furniture`: bedroom, kitchen,
 bathroom, living.
 
 ⚠ **Nothing consumes a satisfaction.** An unrecognized room provisions,

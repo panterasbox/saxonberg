@@ -363,7 +363,7 @@ Senses first: the ferment augmenter derives the vat's face from state
 (bubbling / sweet-and-silent / still / the vinegar edge / the creaming
 or dead culture) — never a number. Numbers cost the **hydrometer**
 (`measure density <vessel>`, a measure SUBCOMMAND; instrument class +
-generic-objects row): a Fermenting vessel answers its batch's specific
+platform's kind): a Fermenting vessel answers its batch's specific
 gravity — the two-vat experiment recovers the authored slopes.
 Credits: recipes carry `discipline: fermenting|distilling` (craft-
 resolve credits at the act); the rack and the bottling credit

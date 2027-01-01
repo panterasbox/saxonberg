@@ -14,7 +14,7 @@
 # warmth.
 #
 # ⚠ Its keyword `straw` must stay a word some species' `cover` names, or
-# no animal ever lies in it (the generic-objects row test pins that).
+# no animal ever lies in it (a row test pins that).
 # Fixed in place, as `Furniture` is (and as the `Chair` it was before
 # thing-rows already made it): you fork it about with `place`, you do not
 # pocket fifteen kilos of straw.

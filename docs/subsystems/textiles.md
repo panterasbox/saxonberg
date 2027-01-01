@@ -216,7 +216,7 @@ authors a clo.
 ### ⭐ The garment kinds — a row extends what it covers (thing-rows)
 
 What a garment covers is its family's, not its own: the commons
-(`generic-objects`, `/stuff/thing/<kind>`) holds abstract `Garment` kinds
+(the platform's, `/platform/thing/clothes/kind/<kind>`) holds abstract `Garment` kinds
 that state only the biped `slotClaims`, and a garment row `extends:` the
 one that is true of it — `top` `[torso, arms]` · `vest` `[torso]` ·
 `long-coat` `[torso, arms, legs]` · `legwear` `[legs]` · `footwear`

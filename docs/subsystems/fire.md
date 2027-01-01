@@ -666,7 +666,7 @@ bill:
 
 Shipped counts: the smelting furnace 8, the limekiln 24, the retort 12, the
 commons `Kiln` (the Rejection glasshouse's) 30. The member row is the
-COMMONS `/platform/thing/issued/firebrick` (generic-objects), so packs that do not
+platform's `/platform/thing/issued/firebrick`, so packs that do not
 depend on the ceramics trade can name it; the potter's made firebrick
 `extends:` it and fits the same line by row lineage.
 

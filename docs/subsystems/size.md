@@ -272,7 +272,7 @@ min of the face (the source place's extent, square), the way's own
 authorable on the kind row or per site) is the longest rigid length that
 swings round the bend; unset = unbounded.
 
-| kind row (`generic-objects/…/idea/exits/`) | gap | note |
+| kind row (`platform/content/idea/exits/`) | gap | note |
 |---|---|---|
 | `crawlway` | 0.8 × 0.8 | a hands-and-knees body clears it bare; a pack on the back does not |
 | `ladder` | 0.7 × 0.7 | `media: [vertical]`; climbing takes both hands |
