@@ -58,8 +58,7 @@ beforeEach(() => {
   WorldClockApi._setNowProviderForTesting(() => 1000);
   vi.spyOn(CraftingApi, "recipes").mockReturnValue({
     getRecipeAt: (path: string) => {
-      const leaf = path.split("/").pop()!;
-      return Recipe.fromData(YAML.parse(readFileSync(documentFile(`/trade/tailoring/recipes/${leaf}`), "utf8")) as never, path);
+      return Recipe.fromData(YAML.parse(readFileSync(documentFile(path), "utf8")) as never, path);
     },
   } as never);
   cloned = [];

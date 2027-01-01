@@ -44,9 +44,9 @@ interface Recipe {
   inputSlots?: Array<{ category: string; count?: number; minGrade?: string }>;
 }
 
-/** Every shipped recipe of the three trades that make metal. */
+/** Every shipped recipe made on an anvil: the three trades' that make metal, and the arms. */
 function anvilRecipes(): Recipe[] {
-  return ['trade-smithing', 'trade-mining', 'trade-smelting'].flatMap(recipesOf).filter((r) => (r.toolCapabilities ?? []).includes('anvil'));
+  return ['trade-smithing', 'trade-mining', 'trade-smelting', 'arms', 'tableware'].flatMap(recipesOf).filter((r) => (r.toolCapabilities ?? []).includes('anvil'));
 }
 
 /** A pack's recipes, each under the word it is asked for by (its path's leaf). */
@@ -152,7 +152,7 @@ describe('the anvil ladder', () => {
     // ⭐ assembly W6: a spear is a head on a shaft, a shield is boards
     // under a face with a boss riveted through. What the anvil makes is
     // the metal PART; the arm is raised from parts, cold.
-    const all = new Map(recipesOf('trade-smithing').map((r) => [r.recipeId, r]));
+    const all = new Map([...recipesOf('trade-smithing'), ...recipesOf('arms')].map((r) => [r.recipeId, r]));
     const anvil = new Map(recipes.map((r) => [r.recipeId, r]));
     const assembled: Record<string, string> = {
       spear: 'spear-head',

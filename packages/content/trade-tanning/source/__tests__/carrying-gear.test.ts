@@ -19,9 +19,10 @@ const FROM = '/platform/placements/from';
 
 // A row sits in its family's folder (row-folders W4: pack/, garment/).
 const fileOf = (name: string): string => {
-  const at = ['', 'pack/', 'garment/'].map((d) => `/trade/tanning/thing/${d}${name}`);
+  // The two that hold a weapon are the arms pack's goods.
+  const at = [...['', 'pack/', 'garment/'].map((d) => `/trade/tanning/thing/${d}${name}`), `/goods/arms/thing/${name}`];
   const found = packFiles().find((f) => f.tree === 'content' && at.includes(f.address));
-  if (!found) throw new Error(`no tanning row '${name}'`);
+  if (!found) throw new Error(`no carrying gear '${name}'`);
   return found.file;
 };
 function row(name: string): { class: string; data: Record<string, unknown> } {

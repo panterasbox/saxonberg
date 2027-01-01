@@ -91,7 +91,7 @@ describe('⭐⭐ the draw picks its dirt by kind', () => {
 
 describe('the two rows answer the two remedies differently', () => {
   const data = (leaf: string): Record<string, unknown> =>
-    (YAML.parse(readFileSync(rowFile(`/nature/idea/material/bulk/${leaf}`), 'utf8')) as { data: Record<string, unknown> }).data;
+    (YAML.parse(readFileSync(rowFile(`/system/water/idea/material/bulk/${leaf}`), 'utf8')) as { data: Record<string, unknown> }).data;
 
   it('fouled water boils AND filters to water', () => {
     expect(data('fouled-water').purifiedByBoiling).toBe(FRESH);
