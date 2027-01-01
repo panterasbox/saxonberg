@@ -1,6 +1,7 @@
 # Packs and homes, part one: one person publishes a place — requirements
 
-> **Status: AGREED — the owner, 2026-12-31.** Starts after the rename (!957) and the three-folder move.
+> **Status: AGREED — the owner, 2026-12-31, but for three topics reopened 2027-01-01: § *Still open*, at the end. No plan until they are answered.**
+> Starts after the rename (!957) and the three-folder move.
 > **Kind:** feature · **Leads from:** kernel (first consumer: the hut, a stranger's one-room place)
 > **Seeded by:** [publication-slate](../slates/platform/publication-slate.md) §§ 7–11 ·
 > [gitlab-and-packs-slate](../slates/platform/gitlab-and-packs-slate.md) ·
@@ -342,3 +343,49 @@ publish is the summary with the changes under it, as it is in the inbox.
 
 Kernel-led. One mechanism is shared by everything that stands on ground (stopping and starting), so its other users are
 driven too: the whole-game reboot is one of the drive's steps. Twenty-six blocking steps. The plan decides the waves.
+
+## Still open (2027-01-01) **[PROPOSED, all of it: the owner has answered none of these]**
+
+Taken one at a time, in this order. Each goes into the sections above when it is answered, and this section goes.
+
+### 1. A pack that reaches onto ground its author does not hold
+
+Today's text refuses the whole publish (the transcript, and step 16). The note under the 2026-12-31 ruling
+([pipeline-edge-cases-slate](../slates/platform/pipeline-edge-cases-slate.md) § 19) says the rest installs meanwhile.
+
+| the pack has | what happens |
+|---|---|
+| a wiki page | goes in under the author's own name, with the rights they have on that page by hand; without them, it is asked for as below |
+| a file on ground somebody else holds | the rest goes in, that file waits, and the holder is asked in their inbox; the yes can be taken back |
+| a file on the realm's own ground (laws, offices, settings) | refused |
+
+- When the yes comes the file goes in by itself and the author hears. Changed later, it is asked about again.
+- ⚠ **Title Act 0.4**: no act yet lets a member read who holds another parcel, and the agreed refusal names the holder (*held by the
+  City of Terminus*). *Proposed:* an office, an organization or a city is named; a person is not (*ground somebody else holds*), and the
+  request still reaches them. The Act gets that line.
+
+### 2. Which kinds of naming need a yes
+
+The sorting is § 19's. Citing, copying and extending are free; so is pointing at something or buying from it. Eight kinds do something *to* what they name, or in
+its name: a way in, a lock, a supply, money, a person, a name, their books, a rule about their ground.
+
+- **All eight are checked in this build**, since this is the build in which somebody who is not us publishes.
+- **One request carries them and the files of topic 1**: one thing in the inbox, each line saying what it would do. ⚠ This brings *asking a neighbor for a door* into part
+  one, which the split put in part two. The reason: the inbox, the yes and the waiting are the same work, and doing them for files alone builds them twice.
+- **Until the yes, that part stands and does not work**, and the author is told which: the door does not open, the pump runs dry, the till refuses.
+- **A way in answers for the way back.** When a neighbor puts in a door to your place, your door out to theirs needs no second yes. Without this every first
+  place asks twice for one doorway.
+- **Left for part two:** a place that says yes to everybody in advance (a square, a dock).
+
+### 3. How shutdown works
+
+The table and its bullets above are proposed as written, with these points to settle:
+
+| point | what is there | proposed |
+|---|---|---|
+| who may | the table says *whoever holds it, or holds the ground it is part of*; the rule quoted from the owner further down says nobody by holding the ground around it | the owner's rule; the table's words go |
+| the bare word | `shutdown` alone stops where you stand, in ten minutes; `reboot` alone asks *The whole game?*. As shipped, `reboot` alone only says when the next one is, to anybody | a bare word never stops anything: both say what is scheduled. `shutdown here` is the ground you stand on, and the whole game is stopped only by naming it |
+| limits | not said | the shipped ones: at least a minute unless `now`, at most a week away, and a second time replaces the first |
+| being seen out | to the nearest way, else the lounge | the same; somebody signed out inside wakes at the entrance |
+| a constable | may close somebody else's place for a day | the same, once: a second day is the court's. ⚠ The Moderation Act lets a moderator put a person out of a place and says nothing of closing one, so it has to be given the power first |
+| one kind of thing | every copy stops, in the hand | the same. It is the one part not about a place, so if this build is split it can go by itself |
