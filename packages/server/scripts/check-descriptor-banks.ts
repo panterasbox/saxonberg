@@ -123,11 +123,16 @@ interface Finding {
   where: string;
 }
 
-/** Every word the materials vocabulary reserves, with its source. */
+/**
+ * Every word the materials vocabulary reserves, with its source: the names and
+ * keywords of every material, whichever pack ships it. ⚠ The words of its
+ * appearance are read in `/nature` only: twenty of the trades' collide with the
+ * banks, and which side gives way is not settled (#483).
+ */
 function collectMaterialWords(): Map<string, string> {
   const reserved = new Map<string, string>();
   for (const { file, path, raw } of templateRows().values()) {
-    if (!path.startsWith('/nature/idea/material/')) continue;
+    if (!path.includes('/idea/material/')) continue; // every root's, as the roster reads them
     const data = raw.data as Record<string, unknown> | undefined;
     if (!data) continue;
     const label = basename(file);
@@ -140,7 +145,7 @@ function collectMaterialWords(): Map<string, string> {
     if (typeof data.name === 'string') {
       for (const w of words(data.name)) add(w, 'name');
     }
-    if (typeof data.appearance === 'string') {
+    if (typeof data.appearance === 'string' && path.startsWith('/nature/')) {
       for (const w of words(data.appearance)) add(w, 'appearance');
     }
     if (Array.isArray(data.keywords)) {

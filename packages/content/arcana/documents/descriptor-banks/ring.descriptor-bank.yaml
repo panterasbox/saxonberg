@@ -1,7 +1,7 @@
 # Rings — band form × marking.
 primaryAxis: band form
 primary:
-  [flat, rounded, braided, split, coiled, wide, narrow, ridged,
+  [slender, rounded, braided, split, coiled, wide, narrow, ridged,
    pinched, stepped, doubled, hexed]
 secondaryAxis: marking
 secondary:

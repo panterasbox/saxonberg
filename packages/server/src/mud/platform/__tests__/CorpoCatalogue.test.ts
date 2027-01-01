@@ -71,6 +71,22 @@ describe("CorpoCatalogue", () => {
     expect(cat.allBrands()).toHaveLength(3);
   });
 
+  it("⭐ only the row in a firm's own folder speaks for it: one saved in a person's home is no firm", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    stubTemplates([], BRANDS);
+    const row = (path: string, label: string): Loose => ({ path, class: Corpo.CLASS_PATH, data: { key: "hollis", label } });
+    vi.spyOn(Template, "findByClass").mockImplementation(
+      async (classPath: string) =>
+        (classPath === Corpo.CLASS_PATH
+          ? [row("/corpo/hollis/idea/hollis", "Hollis"), row("/home/ada/hollis", "Ada's Hollis"), row("/corpo/vionne/idea/hollis", "Vionne's Hollis")]
+          : []) as unknown as Template[],
+    );
+    const cat = makeStuff(() => new CorpoCatalogue());
+    await cat.onCreate();
+    expect(cat.allCorpos().map((c) => c.label)).toEqual(["Hollis"]);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
   it("⭐ a mark is named by path, or by its word while the word names one mark (paths W5)", async () => {
     const cat = await warm(CORPOS, BRANDS);
     expect(cat.getBrand("volk")?.path).toBe("/corpo/veshko/brands/volk");
@@ -117,9 +133,18 @@ describe("CorpoCatalogue", () => {
     expect(cat.rivalsOf("goodkin")).toEqual([]);
   });
 
-  it("drops malformed corpo entries (no key)", async () => {
-    const cat = await warm([{ key: "veshko" }, { label: "no key" }], BRANDS);
-    expect(cat.allCorpos()).toHaveLength(1);
+  it("a firm is keyed by its folder, whatever its row says its key is", async () => {
+    stubTemplates([], BRANDS);
+    vi.spyOn(Template, "findByClass").mockImplementation(
+      async (classPath: string) =>
+        (classPath === Corpo.CLASS_PATH
+          ? [{ path: "/corpo/veshko/idea/veshko", class: Corpo.CLASS_PATH, data: { key: "hollis", label: "Veshko" } }]
+          : []) as unknown as Template[],
+    );
+    const cat = makeStuff(() => new CorpoCatalogue());
+    await cat.onCreate();
+    expect(cat.hasCorpo("hollis")).toBe(false);
+    expect(cat.getCorpo("veshko")?.label).toBe("Veshko");
   });
 
   it("⚠ a cold (un-warmed) read throws — never reads as empty (documents D7)", () => {

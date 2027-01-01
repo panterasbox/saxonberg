@@ -20,7 +20,7 @@
  * frost, a burst, a mend, lead standing in it overnight — and `repair` needs
  * a thing to work on. The room stands its run up ONCE, on the first read
  * that needs it ({@link Plumbed.plumbingRun}), from the run row its word
- * names (`/goods/furniture/thing/fixture/<word>-run`); it is part of the room's
+ * names (`/platform/thing/issued/<word>-run`); it is part of the room's
  * structure, so the listing leaves it out. A run an author or a plumber put
  * in the room is that room's run, and none is stood up beside it.
  *

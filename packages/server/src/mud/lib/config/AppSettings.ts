@@ -1863,7 +1863,7 @@ export const AppSettingKeys = {
   /**
    * ⭐ Plumbing — the run a plumbed place stands up when its row says
    * nothing (water-supply review): a word naming
-   * `/goods/furniture/thing/fixture/<word>-run`. A tap implies its pipe; the author
+   * `/platform/thing/issued/<word>-run`. A tap implies its pipe; the author
    * writes `plumbing:` only to say something else.
    */
   plumbingDefaultRun: "plumbing.defaultRun",

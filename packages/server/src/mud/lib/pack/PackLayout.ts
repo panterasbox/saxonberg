@@ -63,16 +63,26 @@ const OF_TREE: ReadonlySet<string> = new Set<string>([PackTrees.content, PackTre
 /** The other ground a pack stands on: a folder's name to the address it means (`{ wiki: '/wiki' }`). */
 export type PackGrounds = Readonly<Record<string, string>>;
 
+/** Another pack of the same install. */
+export interface PackNeighbor {
+  id: string;
+  layout: PackLayout;
+  /** It depends on the pack asking, however far. */
+  dependsOnUs: boolean;
+}
+
 const ABSOLUTE = /^\/[^\s]*[^/\s]$/;
 
 export class PackLayout {
   /**
    * @param root the pack's own ground, from `pack.yaml` (`/trade/hospitality`).
    * @param grounds the manifest's `grounds:`, when it has one.
+   * @param registers the manifest's `registers:`, paths on that ground any pack may file entries in.
    */
   constructor(
     private readonly root: string,
     private readonly grounds: PackGrounds = {},
+    private readonly registers: readonly string[] = [],
   ) {
     if (!ABSOLUTE.test(root)) throw new Error(`a pack's root is an absolute path, not '${root}'`);
     for (const [folder, address] of Object.entries(grounds)) {
@@ -85,6 +95,30 @@ export class PackLayout {
     if (new Set(Object.values(grounds)).size !== Object.keys(grounds).length) {
       throw new Error('grounds: two folders name one address');
     }
+    for (const r of registers) {
+      if (![root, ...Object.values(grounds)].some((g) => on(g, r))) throw new Error(`registers: ${r} is not on the pack's own ground`);
+    }
+  }
+
+  /**
+   * ⭐ What is wrong with the ground this pack names, among the others installed
+   * with it: one sentence each. A ground is one pack's, or lies in a register its
+   * keeper opens. A host may found ground its dependents stand on (`/compact`),
+   * and never ground inside theirs.
+   */
+  trespasses(others: readonly PackNeighbor[]): string[] {
+    const registers = [this, ...others.map((o) => o.layout)].flatMap((l) => l.registers);
+    const open = (at: string): boolean => registers.some((r) => on(r, at));
+    return Object.entries(this.grounds).flatMap(([folder, at]) =>
+      open(at)
+        ? []
+        : others.flatMap(({ id, layout, dependsOnUs }) => {
+            const theirs = [layout.root, ...Object.values(layout.grounds).filter((g) => !open(g))].find((g) =>
+              dependsOnUs ? g !== at && on(g, at) : on(g, at) || on(at, g),
+            );
+            return theirs === undefined ? [] : [`grounds: '${folder}' (${at}) is not this pack's: ${theirs} is ${id}'s`];
+          }),
+    );
   }
 
   /** The pack's own ground. */

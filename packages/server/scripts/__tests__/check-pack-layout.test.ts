@@ -77,13 +77,19 @@ describe("arm 4 — the grounds a manifest names", () => {
   });
   it("a neighbor's ground is refused, root or stated, from above or below", () => {
     expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { b: "/trade/b/thing" } }).pack("b", "/trade/b"))).toEqual([
-      "a names /trade/b/thing as its ground (grounds: b), and /trade/b is b's.",
+      "a: grounds: 'b' (/trade/b/thing) is not this pack's: /trade/b is b's.",
     ]);
-    expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { trades: "/trade" } }).pack("b", "/trade/b"))[0]).toMatch(/and \/trade\/b is b's/);
+    expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { trades: "/trade" } }).pack("b", "/trade/b"))[0]).toMatch(/\/trade\/b is b's/);
     expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { home: "/home" } }).pack("b", "/trade/b", { grounds: { home: "/home" } }))).toHaveLength(2);
   });
+  it("a host founds ground under its dependents, never inside one, however far down the chain", () => {
+    const chain = (at: string) => (p: PackFixture): PackFixture =>
+      p.pack("host", "/nature", { grounds: { x: at } }).pack("mid", "/trade/m", { depends: ["host"] }).pack("leaf", "/trade/leaf", { depends: ["mid"] });
+    expect(wrong(chain("/trade/leaf/thing"))).toEqual(["host: grounds: 'x' (/trade/leaf/thing) is not this pack's: /trade/leaf is leaf's."]);
+    expect(wrong(chain("/trade/leaf"))).toEqual([]);
+  });
   it("a register is opened only by the pack that stands on it", () => {
-    expect(wrong((p) => p.pack("a", "/trade/a", { manifest: "registers: [/nature]\n" }))).toEqual(["a opens /nature as a register, and it is not on its ground."]);
+    expect(() => wrong((p) => p.pack("a", "/trade/a", { manifest: "registers: [/nature]\n" }))).toThrow("registers: /nature is not on the pack's own ground");
   });
   it("the packs we ship", () => {
     expect(judgeGrounds(packManifests())).toEqual([]);

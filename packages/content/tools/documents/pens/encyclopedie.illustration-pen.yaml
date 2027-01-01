@@ -20,4 +20,12 @@ statement: >-
   study.
 draws: kinds of things
 defaultFor:
+  - under: /platform/thing
+  - under: /nature/thing
+  - under: /goods/arms/thing
+  - under: /goods/clothing/thing
+  - under: /goods/furniture/thing
+  - under: /goods/tableware/thing
+  - under: /goods/tools/thing
+  - under: /system/arcana/thing
   - under: /stuff/thing

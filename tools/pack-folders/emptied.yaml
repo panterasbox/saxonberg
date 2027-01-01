@@ -1317,3 +1317,4 @@ moves:
   - { from: /wiki/main/the-signing, pack: jeruelism }
   - { from: /wiki/main/the-wandering, pack: jeruelism }
   - { from: /system/transport/archetypes/passenger-conveyance, to: /goods/furniture/archetypes/passenger-conveyance, pack: furniture }
+  - { from: /stuff/idea/corpo/Corpo/greywater-line, to: /corpo/greywater-line/idea/greywater-line, pack: test-fixtures }

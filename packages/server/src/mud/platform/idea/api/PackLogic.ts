@@ -752,7 +752,7 @@ function readRegisters(m: Record<string, unknown>, file: string): readonly strin
 /** Which of a pack's files is what, on the ground its manifest names. */
 function layoutOf(manifest: PackManifest): PackLayout {
   try {
-    return new PackLayout(manifest.root, manifest.grounds);
+    return new PackLayout(manifest.root, manifest.grounds, manifest.registers);
   } catch (err) {
     throw new Error(`PackApi: pack '${manifest.id}': pack.yaml: ${(err as Error).message}`);
   }
@@ -3379,6 +3379,15 @@ function gateRequires(
 ): void {
   const manifest = rp.pack.manifest;
   const hosts = hostChainOf(manifest, installSet);
+  // ⭐ The ground its manifest names is its own, or a register's. (A test-only
+  // pack stands rows wherever a test needs them, and is nobody's neighbor.)
+  if (!manifest.testOnly) {
+    const others = [...installSet.values()]
+      .filter((m) => m.id !== manifest.id && !m.testOnly)
+      .map((m) => ({ id: m.id, layout: layoutOf(m), dependsOnUs: hostChainOf(m, installSet).some((h) => h.id === manifest.id) }));
+    const wrong = rp.pack.layout.trespasses(others);
+    if (wrong.length > 0) throw new Error(`PackApi: pack '${manifest.id}': ${wrong.join('; ')}`);
+  }
   const declaredGroups = new Set<string>();
   for (const m of hosts) for (const g of m.requires.groups) declaredGroups.add(g.path);
   // Every pack's own maintainers group is filed by its install (the default included).

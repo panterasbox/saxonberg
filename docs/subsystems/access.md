@@ -790,13 +790,8 @@ against the template tree most-specific-first:
 - `lib/security/SecurityPolicies.ts` → walks up → no FolderZone
   match → returns `null` (the caller's title check then fails closed).
 
-The lounge holds **two** titles — `/studio` (the template
-namespace; `/lib/lounge` before the taxonomy refactor) and
-`/world/lounge` (the content). Only the `domain/` one has a matching
-*source* directory, so only that one is reachable by this walk. The
-namespace title is live and load-bearing as a `parcels` row; its
-source-tree half has always been vestigial, and no
-`src/mud/lib/lounge/` directory ever existed.
+The lounge holds one title, `/world/lounge`, which has a matching
+*source* directory and so is reachable by this walk.
 
 Workspace mutation controllers in source/mirror mode pass the
 resolved zone as the access resource; source paths inherit the

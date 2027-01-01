@@ -19,8 +19,9 @@ primary:
   # answers) and a modeling lie besides. The color survives as
   # `ochre`; the substance is now a thing you can grow.
   # ⚠ And `ochre` went the same way (the paint build): ochre is a pigment
-  # you dig and grind now, so the color survives as `tawny`.
-  [azure, crimson, viridian, violet, umber, tawny, magenta,
+  # you dig and grind now, so the color survives as `tawny`. `crimson` is the
+  # kermes dye's own word, so the red is `maroon`.
+  [azure, maroon, viridian, violet, umber, tawny, magenta,
    cerulean, russet, chartreuse, indigo]
 secondaryAxis: clarity
 secondary:

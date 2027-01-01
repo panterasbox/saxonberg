@@ -9,6 +9,7 @@ import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { rowFile } from '../../../../scripts/pack-roots';
 import IllustratePensController from '../../platform/idea/cmd/author/illustrate/IllustratePensController';
 import PenCatalogue from '../../platform/idea/catalogue/PenCatalogue';
 import IllustrationCatalogue from '../../platform/idea/catalogue/IllustrationCatalogue';
@@ -70,6 +71,22 @@ async function run(): Promise<string[]> {
   await TestHarnessApi.actAs(context.commandGiver, () => ctrl.execute({} as never, context));
   return told.join('\n').split('\n');
 }
+
+describe('the pen a thing is drawn in when nobody says', () => {
+  it.each([
+    '/goods/arms/thing/sword',
+    '/goods/clothing/thing/blazer',
+    '/goods/furniture/thing/fixture/sconce-lamp',
+    '/goods/tableware/thing/bowl',
+    '/goods/tools/thing/gear/broom',
+    '/platform/thing/issued/Coin',
+    '/nature/thing/sherds',
+    '/system/arcana/thing/magic/wand-of-firebolt',
+  ])('%s, a kind of thing, is the Encyclopédie\'s', (path) => {
+    expect(rowFile(path)).toBeTruthy();
+    expect(catalogue().defaultFor(path, 'thing')?.pen.getName()).toBe('the Encyclopédie');
+  });
+});
 
 describe('illustrate pens', () => {
   it('lists the plain pen and the six content pens, in the transcript\'s order and words', async () => {

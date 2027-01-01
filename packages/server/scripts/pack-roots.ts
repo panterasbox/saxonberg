@@ -788,7 +788,7 @@ export function packFiles(contentDir: string = CONTENT): PackFile[] {
   const kinds = kindNames(contentDir);
   const out: PackFile[] = [];
   for (const m of packManifests(contentDir)) {
-    const layout = new PackLayout(m.root, m.grounds);
+    const layout = new PackLayout(m.root, m.grounds, m.registers);
     for (const file of filesUnder(m.dir)) {
       const rel = relative(m.dir, file).split(sep).join("/");
       let place: PackPlace | null;

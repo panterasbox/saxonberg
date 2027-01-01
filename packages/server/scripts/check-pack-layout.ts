@@ -27,7 +27,8 @@
  *      (`registers:`).
  *      Any other ground is stated by one pack, and lies on no other pack's —
  *      unless that pack depends on this one: a host may found ground its
- *      dependents stand on (`/compact`). So `grounds:` is never a second
+ *      dependents stand on (`/compact`), never ground inside theirs. The
+ *      installer refuses the same (`PackLayout.trespasses`). So `grounds:` is never a second
  *      `elsewhere/`: a good on a neighbor's ground goes to the neighbor.
  *
  * What counts as spelling one (arm 3): a folder's name as an argument of
@@ -46,7 +47,7 @@ import { existsSync, readFileSync } from "fs";
 import { join, resolve } from "path";
 import { pathToFileURL } from "url";
 import ts from "typescript";
-import { PackTrees } from "../src/mud/lib/pack/PackLayout";
+import { PackLayout, PackTrees } from "../src/mud/lib/pack/PackLayout";
 import {
   CONTENT,
   packFiles,
@@ -144,28 +145,17 @@ export function judgeCounts(found: ReadonlyMap<string, number>, lines: ReadonlyM
 
 // ─── arm 4: the grounds a manifest names ───────────────────────────────
 
-const over = (a: string, b: string): boolean => a === b || b.startsWith(`${a}/`);
-
-/** What is wrong with the grounds the manifests name. */
-export function judgeGrounds(packs: readonly Pick<PackManifestSummary, "id" | "root" | "grounds" | "registers" | "depends" | "testOnly">[]): string[] {
-  const registers = packs.flatMap((p) => p.registers);
-  const isRegister = (at: string): boolean => registers.some((r) => over(r, at));
-  const out: string[] = [];
-  for (const p of packs) {
-    if (p.testOnly) continue;
-    for (const [folder, at] of Object.entries(p.grounds)) {
-      if (isRegister(at)) continue;
-      for (const q of packs) {
-        if (q === p || q.testOnly || q.depends.includes(p.id)) continue;
-        const theirs = [q.root, ...Object.values(q.grounds).filter((g) => !isRegister(g))].find((g) => over(g, at) || over(at, g));
-        if (theirs) out.push(`${p.id} names ${at} as its ground (grounds: ${folder}), and ${theirs} is ${q.id}'s.`);
-      }
-    }
-    for (const r of p.registers) {
-      if (![p.root, ...Object.values(p.grounds)].some((g) => over(g, r))) out.push(`${p.id} opens ${r} as a register, and it is not on its ground.`);
-    }
-  }
-  return out;
+/** What is wrong with the grounds the manifests name: the installer's own judgment, over every pack at once. */
+export function judgeGrounds(packs: readonly PackManifestSummary[]): string[] {
+  const live = packs.filter((p) => !p.testOnly).map((p) => ({ ...p, layout: new PackLayout(p.root, p.grounds, p.registers) }));
+  const byId = new Map(live.map((p) => [p.id, p]));
+  const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
+    (byId.get(from)?.depends ?? []).some((d) => d === to || (!seen.has(d) && reaches(d, to, seen.add(d))));
+  return live.flatMap((p) =>
+    p.layout
+      .trespasses(live.filter((q) => q !== p).map((q) => ({ id: q.id, layout: q.layout, dependsOnUs: reaches(q.id, p.id) })))
+      .map((wrong) => `${p.id}: ${wrong}.`),
+  );
 }
 
 // ─── arm 3: who spells the folders ─────────────────────────────────────

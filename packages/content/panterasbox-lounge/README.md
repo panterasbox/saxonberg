@@ -11,10 +11,9 @@ packs wave 4b). Root `/world/lounge`; the `lounge` group holds title over
 | `content/thing/` | `terminal` (the TPA node — the pack's boot entry), `bar-menu`, `back-bar`, `bar-counter`, the four bottles, `cocktail-glass`, `mixing-glass`, `shaker`, `tip-jar`, the two neons, `bandage` |
 | `content/idea/` | `warren`, `business` |
 | `content/agent/` | the cast: `ambrose`, `bev`, `dave`, `jory`, `tolla`, `wren` |
-| `elsewhere/stuff/content/idea/lounge.yaml` | the library root |
 | `content/idea/warren.yaml` | what the lounge is made of: its kinds of room, and what stands in the main one |
 | `content/place/{lounge,side-room}.yaml` | the kinds of room, on `kind/lounge-room`, which gives each its light, its cushioned floor and its brass table: the one with the bookshelf, and the plain one |
-| `content/thing/bookshelf/main-room.yaml` | the bookshelf. It keeps its books, open where they lay |
+| `content/thing/bookshelf/main-room.yaml` | the bookshelf. It keeps its books, open where they lay. The Book of Jeruel on it is the `jeruelism` pack's, which depends on this one: install both |
 | `documents/texts/constitution.text.yaml` | the Constitution as a book to read: it presents the law, and copies none of it |
 | `documents/msh/` | `martini`, `daiquiri`, `last-call` — the `msh` document kind, run with `run /world/lounge/msh/<name>` |
 | `documents/settings/lounge.settings.yaml` | `defaultStartLocation: /world/lounge/idea/warren` |

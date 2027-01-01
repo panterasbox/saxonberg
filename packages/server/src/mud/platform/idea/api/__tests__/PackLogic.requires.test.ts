@@ -443,6 +443,21 @@ describe('the requires phase — the non-bootstrap precondition', () => {
   });
 });
 
+describe('the ground a manifest names', () => {
+  const host = (): string => writePack('host', [ROW('host/thing/h.yaml')], { root: '/host', manifest: { registers: ['/host/roll'], requires: { title: [{ extent: '/host' }] } } });
+
+  it('⭐ ground that is another pack\'s stops the install of the pack that names it, by name, and a register does not', async () => {
+    const thief = writePack('thief', [ROW('thief/thing/t.yaml')], { root: '/thief', dependsOn: ['host'], manifest: { grounds: { x: '/host/thing' } } });
+    const clerk = writePack('clerk', [ROW('clerk/thing/c.yaml')], { root: '/clerk', dependsOn: ['host'], manifest: { grounds: { roll: '/host/roll' }, requires: { title: [{ extent: '/clerk' }] } } });
+    const results = await PackApi.install([host(), thief, clerk]);
+    const of = (id: string) => results.find((r) => r.packId === id)!;
+    expect(of('host').failure).toBeNull();
+    expect(of('thief').failure?.error).toBe("PackApi: pack 'thief': grounds: 'x' (/host/thing) is not this pack's: /host is host's");
+    expect(of('clerk').failure).toBeNull();
+    expect(store.rows.some((r) => r.path === '/thief/thing/t')).toBe(false);
+  });
+});
+
 describe('the manifest', () => {
   // A manifest is read at discovery, before any pack is reconciled — a
   // malformed one throws out of `install` (nothing is written), exactly

@@ -361,8 +361,8 @@ describe('the rows author what the trade needs', () => {
     // fact; a row per band would make 0.61 and 0.62 identical.
     const shipped = packFiles().filter((f) => f.tree === 'content').map((f) => f.address);
     expect(shipped).toContain('/trade/milling/idea/material/food/cereal/wheat-flour');
-    expect(shipped).not.toContain('/nature/idea/material/food/cereal/wholemeal-flour');
-    expect(shipped).not.toContain('/nature/idea/material/food/cereal/white-flour');
+    expect(shipped).not.toContain('/trade/milling/idea/material/food/cereal/wholemeal-flour');
+    expect(shipped).not.toContain('/trade/milling/idea/material/food/cereal/white-flour');
   });
 
   it('⭐ only WHEAT flour carries `gluten` — the honest reason barley bread is flat', () => {

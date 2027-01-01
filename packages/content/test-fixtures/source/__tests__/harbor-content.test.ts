@@ -165,7 +165,7 @@ describe('the line’s regulars (harbors A2)', () => {
     const office = data('/world/terminus/city/harbor/line/idea/office') as { operatingLocations: string[]; appointingAuthority: { office: string } };
     expect(office.operatingLocations).toEqual(['/world/terminus/city/harbor/line-desk']);
     expect(office.appointingAuthority.office).toBe('prime-minister');
-    expect(data('/stuff/idea/corpo/Corpo/greywater-line').key).toBe('greywater-line');
+    expect(data('/corpo/greywater-line/idea/greywater-line').key).toBe('greywater-line');
     expect(data('/world/terminus/city/harbor/line/idea/greywater-line').owner).toBe('greywater-line');
   });
 
