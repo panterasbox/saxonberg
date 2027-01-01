@@ -295,10 +295,13 @@ export default class FerryExit extends Exit {
   public override async applyTraversal(mover: Stuff & Containable): Promise<boolean> {
     const ferry = this.ferryHere();
     if (ferry === null) return false;
+    // The far landing stands before the fare is taken: one that cannot be
+    // made costs nobody a ride they never had.
+    const dest = await this.resolveDestination();
     // ⭐ On a cable the current takes her across and nobody poles: she
     // lands where the cable does, every time.
     if (this.cableHere() !== null) {
-      ContainmentApi.move(ferry, this.getDestination() as unknown as Stuff & Container);
+      ContainmentApi.move(ferry, dest);
       FerryExit.tell(mover, 'She swings out on the cable, sets her shoulder to the current, and the river itself walks her across to the far landing.');
       return false;
     }
@@ -334,15 +337,14 @@ export default class FerryExit extends Exit {
     const current = Math.abs(water?.currentMps ?? 0);
     const t = (water?.widthM ?? 0) / Math.max(0.1, POLE_MPS * Math.cos(angle));
     const driftM = (current - POLE_MPS * Math.sin(angle)) * t;
-    const dest = this.getDestination();
-    ContainmentApi.move(ferry, dest as unknown as Stuff & Container);
-    if (poler !== mover && MixinApi.isContainable(poler)) ContainmentApi.move(poler, dest as unknown as Stuff & Container);
+    ContainmentApi.move(ferry, dest);
+    if (poler !== mover && MixinApi.isContainable(poler)) ContainmentApi.move(poler, dest);
     if (driftM <= LANDS_WITHIN_M || water === null) {
       FerryExit.tell(mover, `${poler === mover ? 'You set' : `${poler.getPresentation()} sets`} the pole and hold${poler === mover ? '' : 's'} her bow up into the current, and she crabs across and comes in square to the landing.`);
       return false;
     }
     // ⭐ Landed downstream: the current had her the whole way over.
-    const landed = await this.downstreamOf(dest as unknown as Stuff, driftM);
+    const landed = await this.downstreamOf(dest, driftM);
     if (landed === null) return false;
     // The way's own words say it on both banks (W9): aboard here, ashore there.
     const move = new Move({ mover, from: this.getSource(), to: landed, way: this });

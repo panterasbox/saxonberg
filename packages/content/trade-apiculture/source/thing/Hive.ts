@@ -26,6 +26,7 @@
  */
 
 import { Traversal } from '@saxonberg/server/mud/lib/place/Traversal';
+import type Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import { Vessel } from '@saxonberg/server/mud/lib/stuff/Vessel';
 import { AtmosphericMixin } from '@saxonberg/server/mud/lib/biome/Atmospheric';
 import { DetailedMixin } from '@saxonberg/server/mud/lib/description/Detailed';
@@ -662,6 +663,7 @@ export default class Hive extends HiveBase implements Splittable {
     _tool: (Stuff & Tooled) | null,
     _what: string | null,
   ): Promise<WorkPlan<SplitBegin, SplitDone, SplitRefusal> | SplitRefusal> {
+    await this.rangeStood();
     this.reconcileColony();
     if (this.strength <= 0) return { ok: false, reason: 'no-colony' };
     if (!this.hasQueen) return { ok: false, reason: 'no-queen' };
@@ -710,6 +712,117 @@ export default class Hive extends HiveBase implements Splittable {
 
   // ---------- the range ----------
 
+  /** The range being stood, so two readers stand it once. */
+  private standingRange: Promise<void> | null = null;
+  /** Ways in range whose far side would not be made: no edge, as ever. */
+  private lostWays: Set<Exit> = new Set();
+
+  /**
+   * ⭐ The ways in range to a place nobody has stood, as far as the census
+   * will walk: bees work fields whether or not anybody has walked them.
+   */
+  private waysNotStanding(): Exit[] {
+    const start = (this as unknown as Stuff & Containable).getContainer();
+    if (start === null) return [];
+    const rangeMinutes = this.dial('apiculture.forageRangeMinutes', 40);
+    const defaultEdge = this.dial('apiculture.defaultEdgeMinutes', 5);
+    const waiting: Exit[] = [];
+    // The places the census will reach, in the order it will reach them: one
+    // that does not stand takes its turn, so nothing past the cap is stood.
+    const turns = new Set<string>([start.stuffId]);
+    const walk = new Traversal<Stuff, void, number>({
+      order: 'breadth-first',
+      keyOf: (at) => at.stuffId,
+      neighbors: (at) => this.placesFrom(at, defaultEdge),
+      bound: { nodes: FORAGE_HOP_CAP },
+      descend: (minutes, leg) => flownTo(minutes, leg.minutes ?? defaultEdge, rangeMinutes),
+      enter: (at, _depth, minutes) => {
+        if (!MixinApi.isExitable(at)) return undefined;
+        const unstood = at.getUnstoodWays({ through: 'all' });
+        for (const way of at.getObviousExits()) {
+          if (flownTo(minutes, minutesOf(way, defaultEdge), rangeMinutes) === null) continue;
+          const waits = unstood.includes(way) && !this.lostWays.has(way);
+          const turn = waits ? way.getDestinationTemplatePath() : way.peekDestination()?.stuffId;
+          if (turn == null || turns.has(turn)) continue;
+          if (turns.size >= FORAGE_HOP_CAP) break;
+          turns.add(turn);
+          if (waits) waiting.push(way);
+        }
+        return undefined;
+      },
+      fold: () => undefined,
+    });
+    walk.walk(start, { carry: 0 });
+    return waiting;
+  }
+
+  /** ⭐ Every place in range stands, for somebody at the hive. */
+  private rangeStood(): Promise<void> {
+    this.standingRange ??= this.standRange().finally(() => {
+      this.standingRange = null;
+    });
+    return this.standingRange;
+  }
+
+  private async standRange(): Promise<void> {
+    this.lostWays.clear(); // each time somebody asks, a way that failed is tried again
+    for (let ways = this.waysNotStanding(); ways.length > 0; ways = this.waysNotStanding()) {
+      await Promise.all(
+        ways.map((way) =>
+          way.resolveDestination().catch((err: unknown) =>
+            console.warn(`Hive: '${way.getDestinationTemplatePath()}', in range, did not stand:`, err),
+          ),
+        ),
+      );
+      for (const way of ways) if (way.peekDestination() === null) this.lostWays.add(way);
+    }
+  }
+
+  /**
+   * ⭐ Is the whole range standing, so the time gone by can be reckoned? A
+   * reader that finds it is not sets it standing and reckons nothing: the
+   * colony's clocks wait where they are, and the next read pays the whole
+   * stretch. Reckoned against half a landscape, a colony would starve beside
+   * a field in flower because nobody had walked it.
+   */
+  private rangeKnown(): boolean {
+    if (this.strength <= 0 || this.freshCensus() !== null || this.waysNotStanding().length === 0) return true;
+    this.rangeStood().catch((err: unknown) => console.warn('Hive: its range did not stand:', err));
+    return false;
+  }
+
+  /** See {@link rangeKnown}. */
+  public override reconcileColony(): void {
+    if (this.rangeKnown()) super.reconcileColony();
+  }
+
+  /** See {@link rangeKnown}. */
+  public override reconcileProduction(): void {
+    if (this.rangeKnown()) super.reconcileProduction();
+  }
+
+  /** ⭐ A rob's window is the bloom in range, so the range stands with the air. */
+  public override async bringTapAirCurrent(): Promise<void> {
+    await this.rangeStood();
+    await super.bringTapAirCurrent();
+  }
+
+  /** The census if it is under an hour old. */
+  private freshCensus(): ForageCensus | null {
+    const nowS = this.nowGameSeconds();
+    const kept = this._forage;
+    return kept !== null && nowS !== null && nowS - kept.stamp < 3600 ? kept : null;
+  }
+
+  /** What one leg from `at` reaches, and what it costs a bee. */
+  private placesFrom(at: Stuff, defaultEdge: number): Array<{ node: Stuff; minutes: number }> {
+    if (!MixinApi.isExitable(at)) return [];
+    return at.getObviousExits().flatMap((way) => {
+      const node = way.peekDestination();
+      return node === null ? [] : [{ node, minutes: minutesOf(way, defaultEdge) }];
+    });
+  }
+
   /** The last census, or `null`. Recomputed when it goes stale. */
   private _forage: ForageCensus | null = null;
 
@@ -737,12 +850,13 @@ export default class Hive extends HiveBase implements Splittable {
    *
    * ⚠ An exit whose destination does not resolve is not an edge. A
    * deferred destination, a reaped room and a broken clone must not take
-   * a colony's forage down with them.
+   * a colony's forage down with them. ⭐ One that merely does not stand yet is
+   * stood first, by {@link rangeStood}: this read takes the landscape it finds.
    */
   public forageCensus(): ForageCensus {
     const nowS = this.nowGameSeconds();
-    const fresh = this._forage;
-    if (fresh && nowS !== null && nowS - fresh.stamp < 3600) return fresh;
+    const fresh = this.freshCensus();
+    if (fresh !== null) return fresh;
 
     const sources = new Map<string, number>();
     const flowering: Stuff[] = [];
@@ -773,33 +887,14 @@ export default class Hive extends HiveBase implements Splittable {
     const walk = new Traversal<Stuff, void, number>({
       order: 'breadth-first',
       keyOf: (at) => at.stuffId,
-      neighbors: (at) => {
-        if (!MixinApi.isExitable(at)) return [];
-        const out: Array<{ node: Stuff; minutes: number }> = [];
-        for (const exit of at.getObviousExits()) {
-          let dest: Stuff | null = null;
-          try {
-            dest = exit.getDestination() as unknown as Stuff | null;
-          } catch {
-            continue;
-          }
-          if (dest === null) continue;
-          const cost = exit.getEdgeMinutes() ?? defaultEdge;
-          out.push({ node: dest, minutes: cost > 0 ? cost : defaultEdge });
-        }
-        return out;
-      },
+      neighbors: (at) => this.placesFrom(at, defaultEdge),
       // `FORAGE_HOP_CAP` counts DEQUEUED unique nodes, which is what
       // the skeleton's node budget counts.
       bound: { nodes: FORAGE_HOP_CAP },
       // Both inequalities, exactly as they were: a patch at or past the
       // range stops expanding, and a leg that would cross the range is
       // refused rather than clamped.
-      descend: (minutes, leg) => {
-        if (minutes >= rangeMinutes) return null;
-        const next = minutes + (leg.minutes ?? defaultEdge);
-        return next > rangeMinutes ? null : next;
-      },
+      descend: (minutes, leg) => flownTo(minutes, leg.minutes ?? defaultEdge, rangeMinutes),
       fold: (at) => {
         // The sward under this patch of ground: a tract's grass is its
         // marked fields' (tracts build D24), each in flower by its own
@@ -959,6 +1054,18 @@ export default class Hive extends HiveBase implements Splittable {
     }
     return out;
   }
+}
+
+/** Minutes out after one more leg, or `null` when it would pass the range. */
+function flownTo(minutes: number, leg: number, rangeMinutes: number): number | null {
+  const next = minutes + leg;
+  return minutes >= rangeMinutes || next > rangeMinutes ? null : next;
+}
+
+/** What a way costs a bee, in minutes. */
+function minutesOf(way: Exit, defaultEdge: number): number {
+  const cost = way.getEdgeMinutes() ?? defaultEdge;
+  return cost > 0 ? cost : defaultEdge;
 }
 
 function clamp01(v: number): number {

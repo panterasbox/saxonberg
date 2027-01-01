@@ -41,7 +41,11 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import {
   makeStuff,
   makeStuffAtPath,
+  seedKernelContentStore,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import { AppSettings } from '@saxonberg/server/mud/lib/config/AppSettings';
+import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
+import { attachGraph } from '@saxonberg/server/mud/lib/place/__tests__/attachments-fixture';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
@@ -361,5 +365,73 @@ describe('the forage read', () => {
     expect(parts).toHaveLength(1);
     expect(parts[0]!.path).toBe(CLOVER);
     expect(parts[0]!.share).toBeCloseTo(1, 6);
+  });
+});
+
+/**
+ * ⭐ Bees work the fields whether or not anybody has walked them
+ * (lazy-places W-B1). The yard stands; the lane and the field beyond it are
+ * rows, and the lane has a way out of range and one that is not built.
+ */
+describe('a range nobody has walked', () => {
+  const LAND = '/world/_bees/land';
+  const placeRow = (leaf: string, x: number, y: number, exits: Record<string, unknown>) => ({
+    path: `${LAND}/${leaf}`,
+    class: '/platform/place/Location',
+    data: { coords: { x, y, z: 0 }, exits },
+  });
+  const to = (leaf: string, edgeMinutes: number) => ({ destination: `${LAND}/${leaf}`, edgeMinutes });
+  const stands = (leaf: string): boolean => StuffApi.findByTemplatePath(`${LAND}/${leaf}`) !== undefined;
+
+  beforeEach(async () => {
+    StuffApi.clearAll();
+    installV1QuantityMarshallers();
+    singleton('/platform/idea/registry/WorldClockRegistry', () => new WorldClockRegistry());
+    base = 700_000_000;
+    clock = vi.spyOn(WorldClockApi, 'getNow');
+    clock.mockReturnValue(Quantity.of(base, 's'));
+    beeSpecies();
+    attachGraph();
+    seedKernelContentStore([
+      { path: LAND, class: '/platform/idea/zone/CartesianZone', data: {} },
+      placeRow('yard', 0, 0, { east: to('lane', 3) }),
+      placeRow('lane', 1, 0, { west: to('yard', 3), east: to('field', 3), north: to('far', 50), south: to('nowhere', 3) }),
+      placeRow('field', 2, 0, { west: to('lane', 3) }),
+      placeRow('far', 1, 1, { south: to('lane', 50) }),
+    ]);
+    await AppSettings.warm();
+    vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
+  });
+  afterEach(() => {
+    AppSettings._resetForTesting();
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  async function standingHive(): Promise<Hive> {
+    const h = hive();
+    ContainmentApi.move(h as never, (await StuffApi.singleton(`${LAND}/yard`)) as never);
+    h.colonyStamp = base;
+    return h;
+  }
+
+  it('⭐ an act at the hive stands the places in range, and no farther', async () => {
+    const h = await standingHive();
+    expect(stands('lane')).toBe(false);
+    await h.bringTapAirCurrent();
+    expect([stands('lane'), stands('field'), stands('far')]).toEqual([true, true, false]);
+  });
+
+  it('⭐⭐ a colony is not reckoned against half a landscape: its clock waits, then pays the whole stretch', async () => {
+    const h = await standingHive();
+    advance(10);
+    // The first read finds the range unknown, and charges the colony nothing.
+    expect(h.getStrength()).toBe(0.7);
+    expect(h.colonyStamp).toBe(base - 10 * DAY);
+    await vi.waitFor(() => expect(stands('field')).toBe(true));
+    await vi.waitFor(() => {
+      h.reconcileColony();
+      expect(h.colonyStamp).toBe(base);
+    });
   });
 });

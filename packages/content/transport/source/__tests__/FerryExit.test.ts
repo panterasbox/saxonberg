@@ -36,7 +36,11 @@ function exitFor(): FerryExit {
   e.setFareMinor(2);
   e.setCrossesAt({ frame: '/stuff/idea/Watercourse/kestrel', cite: 'confluence+0.4' });
   vi.spyOn(e, 'getSource').mockReturnValue(landing as never);
-  vi.spyOn(e, 'getDestination').mockReturnValue(far as never);
+  // Nobody has stood the far landing: only the act's own fetch answers.
+  vi.spyOn(e, 'getDestination').mockImplementation(() => {
+    throw new Error('the far landing does not stand');
+  });
+  vi.spyOn(e, 'resolveDestination').mockResolvedValue(far as never);
   return e;
 }
 
@@ -146,6 +150,16 @@ describe('FerryExit (river D31)', () => {
     expect(sale).toHaveBeenCalledWith('/here', 2, 2, 'a ferry fare', []);
     expect(moves).toContainEqual(['ferry', '/there']);
     expect(moves).toContainEqual(['nesbit', '/there']);
+  });
+
+  it('⭐ the far landing stands before the fare is taken: one that cannot be made costs nobody anything', async () => {
+    const sale = vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue({ tail: '', receipt: {} } as never);
+    contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
+    const e = exitFor();
+    vi.spyOn(e, 'resolveDestination').mockRejectedValue(new Error('the landing cannot be made'));
+    await expect(e.applyTraversal(person('me') as never)).rejects.toThrow(/cannot be made/);
+    expect(sale).not.toHaveBeenCalled();
+    expect(moves).toEqual([]);
   });
 
   it('⭐⭐ #278: a fare that does not settle is no ride — refused in the short-of-cash words, and nobody moves', async () => {

@@ -69,6 +69,8 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import type { SampleAnswer, SampleRequest } from '@saxonberg/server/mud/lib/instrument/Sampleable';
 import { NavigationApi, type CardinalDirection } from '@saxonberg/server/mud/api/navigation';
 import type { NestingConstructor, FieldMeta } from '@saxonberg/server/mud/lib/mixin';
+import type Exit from '@saxonberg/server/mud/lib/boundary/Exit';
+import DeferredDestinationExit from '@saxonberg/server/mud/lib/boundary/DeferredDestinationExit';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { Durable } from '@saxonberg/server/mud/lib/material/Durable';
@@ -509,13 +511,37 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * would read as fresh air everywhere — the exemplar claim quietly
      * false in the one place nobody would test.
      *
+     * ⭐ Settled from what already stands, for making a gallery makes no
+     * other. When the answer waits on a gallery nobody has stood it is left
+     * unsettled, and the first body to come in settles it
+     * ({@link onContainableAdded}).
+     *
      * @hook Chained from `Stuff.onCreate`.
      */
     public async onCreate(context?: unknown): Promise<void> {
       // The `Persistable` chain shape: reach the base's own hook off the
       // prototype, because a mixin's `super` is not a class.
       await super.onCreate(context);
-      await this.airAt();
+      const { air, waiting } = this.readAir();
+      if (waiting.length === 0) this.settleAir(air);
+      this.made = true;
+    }
+
+    /** Is this working finished? Its own row's people are laid down before it is. */
+    private made = false;
+
+    /**
+     * ⭐ A body that has come in needs the air of this place, however it
+     * came: walked, carried, or woken here after a restart.
+     *
+     * @hook Chained from `Container.onContainableAdded`.
+     */
+    public onContainableAdded(thing: Stuff & Containable, from?: Stuff | null): void {
+      super.onContainableAdded?.(thing, from);
+      if (!this.made || !thing.isAgent()) return;
+      this.airAt().catch((err: unknown) =>
+        console.warn(`Working: the air in '${(this as unknown as Stuff).getTemplatePath()}' was not settled:`, err),
+      );
     }
 
     // ───────────────────── the place, resolved ─────────────────────
@@ -605,7 +631,6 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
 
     public async facesOf(): Promise<Face[]> {
       const d = await this.ground.getDeposit();
-      const zone = (this as unknown as { getZone(): { hasRoomAt(x: number, y: number, z: number): boolean } | null }).getZone();
       if (!d) return [];
       const seed = await this.ground.getGroundSeed();
       const here = this.ground.getCell();
@@ -620,7 +645,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
         out.push({
           direction: dir,
           cell,
-          open: zone?.hasRoomAt(cell[0], cell[1], cell[2]) ?? false,
+          open: this.isCut(dir, cell),
           kind: ore ? 'seam' : 'carve-face',
           grade: s.grade,
           hardnessMPa: s.hardnessMPa,
@@ -629,6 +654,19 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
         });
       }
       return out;
+    }
+
+    /**
+     * Is the ground at `cell`, one step `dir`, already cut? A room stands
+     * there, or this working has a way on into it: a heading is as open when
+     * nobody has stood the gallery it leads to.
+     */
+    private isCut(dir: CardinalDirection, cell: Cell): boolean {
+      const zone = (this as unknown as { getZone(): { hasRoomAt(x: number, y: number, z: number): boolean } | null }).getZone();
+      if (zone?.hasRoomAt(cell[0], cell[1], cell[2])) return true;
+      const self = this as unknown as Stuff;
+      const way = MixinApi.isExitable(self) ? self.getExit(dir) : undefined;
+      return way !== undefined && !way.isUnbuilt() && !way.crossesZone();
     }
 
     /**
@@ -646,7 +684,6 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      */
     public async stabilityAt(): Promise<Stability> {
       const sample = await this.ground.sampleHere();
-      const zone = (this as unknown as { getZone(): { hasRoomAt(x: number, y: number, z: number): boolean } | null }).getZone();
       const here = this.ground.getCell();
 
       let span = 0;
@@ -654,7 +691,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
         if (dir === 'up' || dir === 'down') continue;
         const off = NavigationApi.directionOffset(dir);
         if (!off) continue;
-        if (zone?.hasRoomAt(here[0] + off[0], here[1] + off[1], here[2] + off[2])) span++;
+        if (this.isCut(dir, [here[0] + off[0], here[1] + off[1], here[2] + off[2]])) span++;
       }
 
       const groundMPa = sample?.hardnessMPa ?? GROUND_REFERENCE_MPA;
@@ -723,9 +760,38 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * an obvious unilateral escape, and needs no rescue.
      *
      * 1 is fresh; 0 is unbreathable.
+     *
+     * ⭐ It is asked for somebody's breath, so it stands the galleries the
+     * answer lies through, nearest first and no farther than the first that
+     * breathes: whether a place is in memory never suffocates a miner, and
+     * never keeps one breathing.
      */
     public async airAt(): Promise<number> {
+      const lost = new Set<Exit>();
+      for (;;) {
+        const { air, waiting } = this.readAir(lost);
+        if (waiting.length === 0) return this.settleAir(air);
+        await Promise.all(
+          waiting.map((way) =>
+            way.resolveDestination().catch((err: unknown) =>
+              console.warn(`Working: '${way.getDestinationTemplatePath()}' did not stand for its air:`, err),
+            ),
+          ),
+        );
+        // A gallery that will not stand leads nowhere, as a way to a place not
+        // built does.
+        for (const way of waiting) if (way.peekDestination() === null) lost.add(way);
+      }
+    }
+
+    /**
+     * The air by the galleries that stand, and the ways the answer still
+     * waits on: the nearest that lead on into the workings to a gallery
+     * nobody has stood, when it could lie nearer the air than what was found.
+     */
+    private readAir(lost: ReadonlySet<Exit> = new Set()): { air: number; waiting: Exit[] } {
       const start = this as unknown as Stuff & Container;
+      const unstood: { way: Exit; depth: number }[] = [];
       // ⭐ One traversal, or none (`docs/lint-family.md`
       // § `lint:graph-walks`). What is this walk's own and therefore
       // stayed: `breathes` as the halt condition, `AIR_REACH` as both
@@ -738,13 +804,20 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
         keyOf: (room) => room.stuffId,
         neighbors: (room) => neighborsOf(room).map((node) => ({ node })),
         bound: { hops: AIR_REACH },
-        enter: (room) => (breathes(room) ? ('halt' as const) : undefined),
+        enter: (room, depth) => {
+          if (breathes(room)) return 'halt' as const;
+          for (const way of waysNotStanding(room)) if (!lost.has(way)) unstood.push({ way, depth });
+          return undefined;
+        },
         fold: (_room, depth) => depth,
       });
       const { result, halted } = walk.walk(start, { carry: undefined });
-      return halted === undefined
-        ? this.settleAir(0)
-        : this.settleAir(clamp01(1 - result / AIR_REACH));
+      const steps = halted === undefined ? AIR_REACH : result;
+      const nearest = Math.min(...unstood.map((u) => u.depth));
+      return {
+        air: clamp01(1 - steps / AIR_REACH),
+        waiting: nearest + 1 < steps ? unstood.filter((u) => u.depth === nearest).map((u) => u.way) : [],
+      };
     }
 
     /**
@@ -980,6 +1053,9 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       if (tool === null) return { ok: false, reason: 'no-tool' };
       if (!MixinApi.isTool(tool) || !tool.hasCapability('winning')) return { ok: false, reason: 'no-pick' };
       const pick = tool;
+      // Somebody works here, and breathes here: a hand his row put in the
+      // gallery never came in by a way.
+      await this.airAt();
       const face = this.faceNamed(await this.facesOf(), named);
       if (!face) return { ok: false, reason: 'no-such-face', facts: { named: named ?? null } };
       if (face.open) return { ok: false, reason: 'face-is-open' };
@@ -1197,7 +1273,8 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * Re-settle the air here and in every working within reach along the
      * exit graph. Called after the topology CHANGES (a carve, an abandon,
      * a hole-through), which is the only time it can change — the shape
-     * of the workings is the whole of the model.
+     * of the workings is the whole of the model. A gallery nobody has stood
+     * has no air to settle; it is settled when somebody comes in.
      */
     public async refreshAir(): Promise<void> {
       const start = this as unknown as Stuff & Container;
@@ -1323,14 +1400,24 @@ function workingNowSeconds(): number | null {
 
 /** Does this room have a way OUT of the workings — or say it breathes? */
 function breathes(room: Stuff & Container): boolean {
-  const myZone = (room as unknown as { getZone?(): unknown }).getZone?.() ?? null;
-  for (const dest of destinationsOf(room)) {
-    const theirZone = (dest as unknown as { getZone?(): unknown }).getZone?.() ?? null;
-    // A way out of the workings' own zone is a way to the air. The adit
-    // is the canonical one; a shaft would be another.
-    if (theirZone !== myZone) return true;
-  }
-  return false;
+  if (!MixinApi.isExitable(room)) return false;
+  // A way out of the workings' own zone is a way to the air. The adit is the
+  // canonical one; a shaft would be another. The way says it by its own
+  // path, so the open air need not be in memory to be breathed.
+  return [...room.getExits().values()].some((way) => !way.isUnbuilt() && way.crossesZone());
+}
+
+/** The ways on into the workings whose gallery nobody has stood. */
+function waysNotStanding(room: Stuff & Container): Exit[] {
+  if (!MixinApi.isExitable(room)) return [];
+  return [...room.getExits().values()].filter(
+    (way) =>
+      way.peekDestination() === null &&
+      way.getDestinationTemplatePath() !== null &&
+      !(way instanceof DeferredDestinationExit) &&
+      !way.isUnbuilt() &&
+      !way.crossesZone(),
+  );
 }
 
 /** The rooms one step along the exit graph. */

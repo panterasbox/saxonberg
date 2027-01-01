@@ -45,6 +45,10 @@ export default class Hoist extends PullableMixin(Tool) {
    * bell comes no higher than that on the cable.
    */
   public override async pullBy(puller: Stuff, sense: PullSense | null): Promise<PullOutcome> {
+    // The bell hangs in the water off the edge the hoist stands on, which may
+    // be somewhere nobody has been: working the hoist stands it.
+    const edge = this.getContainer();
+    if (this.getBell() === null && edge !== null && MixinApi.isShore(edge)) await edge.wayIntoWater(puller);
     const bell = this.getBell();
     if (bell === null || !MixinApi.isContainable(bell)) {
       return { ok: false, reason: 'no-bell', line: 'There is no bell on the hoist.' };

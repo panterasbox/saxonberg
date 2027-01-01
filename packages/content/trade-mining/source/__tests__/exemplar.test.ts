@@ -48,7 +48,7 @@ function venueFiles(): PackFile[] {
   );
 }
 
-type Row = { class?: string; data?: Record<string, unknown> };
+type Row = { class?: string; extends?: string; data?: Record<string, unknown> };
 const parsed = (f: PackFile): Row => YAML.parse(readFileSync(f.file, 'utf8')) as Row;
 
 /** One of the reference world's own rows. */
@@ -56,6 +56,12 @@ function row(address: string): Row {
   const f = shippedBy('test-fixtures').find((x) => x.tree === 'content' && x.address === address);
   if (!f) throw new Error(`test-fixtures ships no row at ${address}`);
   return parsed(f);
+}
+
+/** A row's class: its own, or the one its parent row gives it. */
+function classOf(address: string): string | undefined {
+  const r = row(address);
+  return r.class ?? (r.extends === undefined ? undefined : classOf(r.extends));
 }
 
 describe('⭐⭐ a second mining town needs zero pack code', () => {
@@ -244,12 +250,12 @@ describe('the venue itself', () => {
     // one-particular interior — for the buildings. The four TYPE rows take
     // the permissive class instead, because they are minted many times.
     for (const n of ['pithead-yard', 'adit']) {
-      expect(row(`/world/terminus/hills/rejection/place/${n}`).class).toBe(
+      expect(classOf(`/world/terminus/hills/rejection/place/${n}`)).toBe(
         '/platform/place/Locale',
       );
     }
     for (const n of ['claims-office', 'assay-shed', 'provisioning', 'the-dry']) {
-      expect(row(`/world/terminus/hills/rejection/place/${n}`).class).toBe(
+      expect(classOf(`/world/terminus/hills/rejection/place/${n}`)).toBe(
         '/platform/place/Hall',
       );
     }
@@ -261,7 +267,7 @@ describe('the venue itself', () => {
     // working. ⭐ `AuthoredWorking` is also the class that makes *a
     // bespoke mine works with no warren* a thing an author can DO.
     for (const n of ['cage-bottom', 'timbered-drift', 'winze-head', 'hush-mouth']) {
-      expect(row(`/world/terminus/hills/rejection/ferrow/${n}`).class).toBe(
+      expect(classOf(`/world/terminus/hills/rejection/ferrow/${n}`)).toBe(
         '/trade/mining/place/AuthoredWorking',
       );
     }

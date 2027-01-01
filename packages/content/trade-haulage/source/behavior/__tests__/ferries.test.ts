@@ -16,6 +16,7 @@ const B = '/landing/b';
 let rungAt = Number.NEGATIVE_INFINITY;
 let gate: { ok: boolean; reason?: string } = { ok: true };
 let ferryHere = true;
+let bellsStand = true;
 const said: string[] = [];
 
 const room = {
@@ -53,8 +54,12 @@ beforeEach(() => {
   vi.spyOn(MixinApi, 'isCommandGiver').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isExitable').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isRingable').mockReturnValue(true);
-  vi.spyOn(StuffApi, 'singleton').mockImplementation((async (p: string) =>
-    p === '/bell/b' ? { getLastRungAtS: () => rungAt } : { getLastRungAtS: () => Number.NEGATIVE_INFINITY }) as never);
+  bellsStand = true;
+  vi.spyOn(StuffApi, 'singleton').mockResolvedValue({} as never);
+  vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) => {
+    if (!bellsStand) return undefined;
+    return { getLastRungAtS: () => (p === '/bell/b' ? rungAt : Number.NEGATIVE_INFINITY) };
+  }) as never);
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -72,6 +77,14 @@ describe('the ferries brain (river D31)', () => {
     expect(said).toEqual(['go across']);
     await brain.act(ctx(state));
     expect(said).toEqual(['go across']);
+  });
+
+  it('⭐ the far landing does not stand: nobody rang, he stays, and no second bell is hung to ask', async () => {
+    bellsStand = false;
+    rungAt = 100;
+    await brain.act(ctx());
+    expect(said).toEqual([]);
+    expect(StuffApi.singleton).not.toHaveBeenCalled();
   });
 
   it('⭐ at high water he shouts it across instead of going', async () => {
@@ -111,7 +124,7 @@ describe('⭐ to the timetable (river W12)', () => {
             wantedAt: (l: string) => phase === `boarding:${l}`,
             lastDepartureFrom: () => lastDepart,
           })
-        : { getLastRungAtS: () => (p === '/bell/b' ? rungAt : Number.NEGATIVE_INFINITY) }) as never);
+        : {}) as never);
   });
 
   it('boarding called at the other landing, and she is here with him: he takes her over to it', async () => {

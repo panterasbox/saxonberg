@@ -504,7 +504,8 @@ export default class MineWarren extends MineWarrenBase {
    * meets one must still wire to it.
    */
   private async spineAt(cell: Cell): Promise<MemberStuff | null> {
-    const adit = this.aditPath ? StuffApi.findByTemplatePath<MemberStuff>(this.aditPath) : null;
+    // A carve is somebody's act, so the adit it may meet is stood for it.
+    const adit = this.aditPath ? await StuffApi.singleton<MemberStuff>(this.aditPath) : null;
     if (!adit) return null;
     const c = (adit as unknown as { getCoordinates?(): [number, number, number] }).getCoordinates?.();
     if (c && c[0] === cell[0] && c[1] === cell[1] && c[2] === cell[2]) return adit;

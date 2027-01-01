@@ -83,9 +83,11 @@ export const brain = class {
       return;
     }
 
-    // Rung on the far side since he last answered it?
-    const bell = await StuffApi.singleton(bells[other]!).catch(() => null);
-    const rung = bell !== null && MixinApi.isRingable(bell) ? bell.getLastRungAtS() : Number.NEGATIVE_INFINITY;
+    // Rung on the far side since he last answered it? A bell that does not
+    // stand has had nobody at it: fetching it would hang a second one, in
+    // no place, beside the post its landing makes.
+    const bell = StuffApi.findByTemplatePath(bells[other]!);
+    const rung = bell !== undefined && MixinApi.isRingable(bell) ? bell.getLastRungAtS() : Number.NEGATIVE_INFINITY;
     const answered = typeof ctx.state.answeredAtS === 'number' ? ctx.state.answeredAtS : Number.NEGATIVE_INFINITY;
     if (!(rung > answered)) return;
     ctx.state.answeredAtS = rung;
