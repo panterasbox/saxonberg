@@ -26,6 +26,7 @@ import { AccessApi } from "../../api/access";
 import { GroupApi } from "../../api/group";
 import { StuffApi } from "../../api/stuff";
 import { ExecutionContextApi } from "../../api/execution-context";
+import { DiagnosticApi } from "../../api/diagnostics";
 import { SecurityError } from "../../lib/security/errors";
 import { ParcelRecord, type ParcelOwner } from "../../lib/parcel/ParcelRecord";
 import { LandUses, type LandUse } from "../../lib/parcel/LandUse";
@@ -117,6 +118,8 @@ function seedParcel(entry: {
   powerBand?: string | null;
   waterSource?: string;
   wasteSink?: string;
+  coffers?: string;
+  coffersServe?: string[];
   powerSource?: string;
   powerOrder?: string[];
   demandResponse?: boolean;
@@ -138,6 +141,8 @@ function seedParcel(entry: {
     powerBand: entry.powerBand ?? null,
     waterSource: entry.waterSource ?? "",
     ...(entry.wasteSink !== undefined ? { wasteSink: entry.wasteSink } : {}),
+    ...(entry.coffers !== undefined ? { coffers: entry.coffers } : {}),
+    ...(entry.coffersServe !== undefined ? { coffersServe: entry.coffersServe } : {}),
     ...(entry.powerSource !== undefined ? { powerSource: entry.powerSource } : {}),
     ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
     ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
@@ -1055,6 +1060,157 @@ describe("ParcelApi.wasteOf — the premises drain citation (sanitation D9)", ()
 
   it("a malformed citation throws naming the value", () => {
     expect(() => new ParcelRecord().setWasteSink("city-outfall")).toThrow(/city-outfall/);
+  });
+});
+
+describe("ParcelApi.coffersOf — whose coffers the ground uses (alpha-money D3)", () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  const TOWN: ParcelOwner = { kind: "group", path: "/test/groups/town" };
+  const SHOPS: ParcelOwner = { kind: "group", path: "/test/groups/shops" };
+  const BUYER: ParcelOwner = { kind: "player", templatePath: "/platform/agent/Avatar/bea" };
+  const whose = (path: string): string | null => ParcelApi.coffersOf(path).extent;
+  const as = <T>(who: Avatar | null, fn: () => Promise<T>): Promise<T> =>
+    withRootContext(null, "test", () => {
+      if (who) ExecutionContextApi.tagActingAuthor(who);
+      return fn();
+    });
+
+  it("ground given to a holder has its own; a part of it uses those around it, at any depth", async () => {
+    seedParcel({ extent: "/town", owner: TOWN });
+    seedParcel({ extent: "/town/hall", owner: TOWN, parentParcel: "/town" });
+    seedParcel({ extent: "/town/hall/attic", owner: TOWN, parentParcel: "/town/hall" });
+    await boot();
+    expect(whose("/town/place/square")).toBe("/town");
+    expect(whose("/town/hall/attic/place/beam")).toBe("/town");
+  });
+
+  it("a part may say it has its own", async () => {
+    seedParcel({ extent: "/town", owner: TOWN });
+    seedParcel({ extent: "/town/hall", owner: TOWN, parentParcel: "/town", coffers: "own" });
+    seedParcel({ extent: "/town/hall/attic", owner: TOWN, parentParcel: "/town/hall" });
+    await boot();
+    expect(whose("/town/hall/attic")).toBe("/town/hall");
+  });
+
+  it("⭐ a part held by somebody else was given to them: their money is never the neighbor's", async () => {
+    seedParcel({ extent: "/town", owner: TOWN });
+    seedParcel({ extent: "/town/lot", owner: TOWN, parentParcel: "/town" });
+    await boot();
+    expect(whose("/town/lot/house")).toBe("/town");
+    await ParcelApi.transfer("/town/lot", BUYER);
+    expect(whose("/town/lot/house")).toBe("/town/lot");
+  });
+
+  it("⛔ ground nobody holds has none, and neither does a home under the platform's title", async () => {
+    seedParcel({ extent: "/home", owner: TOWN });
+    seedParcel({ extent: "/home/shared", owner: SHOPS });
+    await boot();
+    expect(whose("/nowhere")).toBeNull();
+    expect(whose("/home/iris")).toBeNull();
+    expect(whose("/home/iris/idea/stall")).toBeNull();
+    expect(whose("/home/shared/room")).toBe("/home/shared");
+  });
+
+  it("⭐⭐ a citation is honored only when both ends say so, and its parts follow it", async () => {
+    seedParcel({ extent: "/bar", owner: TOWN, coffersServe: ["/street"] });
+    seedParcel({ extent: "/street", owner: SHOPS, coffers: "/bar" });
+    seedParcel({ extent: "/street/grocer", owner: SHOPS, parentParcel: "/street" });
+    seedParcel({ extent: "/thief", owner: BUYER, coffers: "/bar" });
+    await boot();
+    const told = vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined);
+    expect(whose("/street/grocer/idea/business")).toBe("/bar");
+    expect(told).not.toHaveBeenCalled();
+    expect(whose("/thief")).toBe("/thief");
+    expect(whose("/thief/den")).toBe("/thief");
+    expect(told).toHaveBeenCalledTimes(1);
+    expect(told.mock.calls[0]![0]).toMatchObject({ path: "/thief", channel: "content-error" });
+  });
+
+  it("⭐ one hop: ground that cites another, or uses those around it, has none to share", async () => {
+    seedParcel({ extent: "/a", owner: TOWN, coffersServe: ["/b"] });
+    seedParcel({ extent: "/b", owner: SHOPS, coffers: "/a", coffersServe: ["/c"] });
+    seedParcel({ extent: "/c", owner: BUYER, coffers: "/b" });
+    seedParcel({ extent: "/a/part", owner: TOWN, parentParcel: "/a", coffersServe: ["/d"] });
+    seedParcel({ extent: "/d", owner: BUYER, coffers: "/a/part" });
+    await boot();
+    expect(whose("/b")).toBe("/a");
+    expect(whose("/c")).toBe("/c");
+    expect(whose("/d")).toBe("/d");
+  });
+
+  it("⭐ two grounds that cite each other answer, each with its own", async () => {
+    seedParcel({ extent: "/a", owner: TOWN, coffers: "/b", coffersServe: ["/b"] });
+    seedParcel({ extent: "/b", owner: SHOPS, coffers: "/a", coffersServe: ["/a"] });
+    await boot();
+    expect(whose("/a")).toBe("/a");
+    expect(whose("/b")).toBe("/b");
+  });
+
+  it("⭐⭐ sharing is the holder's word: sold, neither end's outlives them, and the buyer cannot cite back", async () => {
+    seedParcel({ extent: "/bar", owner: TOWN, coffersServe: ["/street", "/well"] });
+    seedParcel({ extent: "/street", owner: SHOPS, coffers: "/bar" });
+    seedParcel({ extent: "/well", owner: SHOPS, coffers: "/bar" });
+    await bootWithAccess();
+    const bea = makeAvatar("bea");
+    await ParcelApi.transfer("/street", BUYER);
+    expect(whose("/street")).toBe("/street");
+    await as(bea, () => ParcelApi.citeCoffers("/street", "/bar"));
+    expect(whose("/street")).toBe("/street");
+    // The one not sold keeps its leave, until the bar itself is sold.
+    expect(whose("/well")).toBe("/bar");
+    await ParcelApi.transfer("/bar", BUYER);
+    expect(whose("/well")).toBe("/well");
+  });
+
+  it("a transfer to the same holder takes nothing away", async () => {
+    seedParcel({ extent: "/bar", owner: TOWN, coffersServe: ["/street"] });
+    seedParcel({ extent: "/street", owner: SHOPS, coffers: "/bar" });
+    await boot();
+    await ParcelApi.transfer("/street", SHOPS);
+    await ParcelApi.transfer("/bar", TOWN);
+    expect(whose("/street")).toBe("/bar");
+  });
+
+  it("retired: what it served falls back, its part stands alone, and a new row at its path has no leave", async () => {
+    seedParcel({ extent: "/bar", owner: TOWN, coffersServe: ["/street"] });
+    seedParcel({ extent: "/street", owner: SHOPS, coffers: "/bar" });
+    seedParcel({ extent: "/street/grocer", owner: SHOPS, parentParcel: "/street" });
+    await boot();
+    await ParcelApi.retire("/street");
+    expect(whose("/street/grocer")).toBe("/street/grocer");
+    expect((await ParcelRecord.findByExtent("/bar"))!.getCoffersServe()).toEqual([]);
+    await ParcelApi.retire("/bar");
+    expect(whose("/bar")).toBeNull();
+  });
+
+  it("⛔ citeCoffers asks who is acting: each end is its own holder's, and nobody else's", async () => {
+    seedParcel({ extent: "/bar", owner: BUYER });
+    seedParcel({ extent: "/street", owner: { kind: "player", templatePath: "/platform/agent/Avatar/cal" } });
+    await bootWithAccess();
+    const bea = makeAvatar("bea");
+    const cal = makeAvatar("cal");
+    await expect(as(cal, () => ParcelApi.citeCoffers("/bar", "", ["/street"]))).rejects.toThrow(SecurityError);
+    await expect(as(null, () => ParcelApi.citeCoffers("/bar", "", ["/street"]))).rejects.toThrow(SecurityError);
+    await as(cal, () => ParcelApi.citeCoffers("/street", "/bar"));
+    expect(whose("/street")).toBe("/street");
+    await as(bea, () => ParcelApi.citeCoffers("/bar", "", ["/street"]));
+    expect(whose("/street")).toBe("/bar");
+    // Kept on the rows, so a restart reads the same.
+    await ParcelApi.rebuildCoverageIndex();
+    expect(whose("/street")).toBe("/bar");
+  });
+
+  it("a malformed half throws naming the value", () => {
+    const row = new ParcelRecord();
+    row.extent = "/bar";
+    expect(() => row.setCoffers("the bar")).toThrow(/the bar/);
+    expect(() => row.setCoffers("/bar")).toThrow(/another ground/);
+    expect(() => row.setCoffersServe(["street"])).toThrow(/street/);
   });
 });
 

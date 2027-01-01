@@ -51,6 +51,8 @@ class ParcelRecord extends Document {
   powerOrder: string[];         // seed: the posted order a new meter starts with
   demandResponse: boolean;      // seed: whether a new meter starts enrolled
   powerPayer: string;           // who pays the premises' power bill (an identity path); '' = inherit → the holder
+  coffers: string;              // whose coffers it uses: '' (the default), 'own', or another ground's extent
+  coffersServe: string[];       // the other half: the extents that may use its own
   amenities: AmenityRecord | null;                     // where a body's need is met, premises-wide; null = walk on
   amenitiesAt: Record<string, AmenityRecord> | null;   // …at one place of it, keyed by its path (a door by `via`)
 }
@@ -67,6 +69,29 @@ fills one that says nothing of them, never overwriting.
 `ParcelApi.amenityOf(premises, need, place?)` → `{ via, answer }` is the
 `wasteOf` walk (covering row, then each `parentParcel`). See
 [sanitation.md](./sanitation.md).
+
+⭐⭐ **`coffers` + `coffersServe` say whose money this ground uses**
+(alpha-money D3). `ParcelApi.coffersOf(path)` → `{ extent, parcel }` is the
+`wasteOf` walk with one difference, the holder:
+
+- ground given to a holder has coffers of its **own**;
+- a **part** of it (a `parentParcel` under the *same* holder) uses those
+  around it, unless it says `own`. A part under *another* holder was given to
+  them, so a sold lot's money is never the seller's;
+- a citation of another ground's extent is honored only while **both ends say
+  so**: that ground lists this one in `coffersServe`, and has coffers of its
+  own (one hop). One that is not falls back to the default, and the citing
+  ground's holder gets one `content-error` diagnostic;
+- ground nobody holds has none (`extent: null`), and neither does a person's
+  `/home/<key>`, which lies under the platform's title to `/home`.
+
+Sharing is the **holder's** word. When the title changes hands the row's
+citation and its `coffersServe` are cleared (`own` stays), and every row that
+served it stops: otherwise the buyer could cite back into money the last
+holder was let use. `retire` withdraws the same way. `ParcelApi.citeCoffers`
+writes either end and asks the acting principal's title itself
+(`SecurityError` otherwise). It says whose, never how much: the account is
+[banking.md](./banking.md)'s.
 
 ⭐ **`feeder` + `powerBand` are the ENERGY meter** (energy build) — the same
 citation shape as `reach`, for the same reason. `ParcelApi.powerOf(path)` →

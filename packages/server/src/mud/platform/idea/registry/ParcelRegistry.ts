@@ -50,7 +50,8 @@ import type { VetoResult } from "../../../lib/errors";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
-import type { PowerCitation, SubdivisionRefusal } from "../../../api/parcel";
+import type { CoffersCitation, PowerCitation, SubdivisionRefusal } from "../../../api/parcel";
+import { DiagnosticApi } from "../../../api/diagnostics";
 const ParcelRegistryBase = Idea;
 
 // Admit both the Api face module and the logic singleton's template path,
@@ -100,8 +101,8 @@ function ownerOfKey(key: string): ParcelOwner | null {
 
 /**
  * Every key a parcel row's extent sits under in {@link ParcelRegistry.EXTENTS}:
- * `''` (every titled extent), its owner, each lease holder, and the
- * reach, feeder and water source it cites.
+ * `''` (every titled extent), its owner, each lease holder, the reach,
+ * feeder and water source it cites, and each extent its coffers serve.
  */
 function keysOfRecord(record: ParcelRecord): string[] {
   const keys = [""];
@@ -114,6 +115,7 @@ function keysOfRecord(record: ParcelRecord): string[] {
   if (feeder.length > 0) keys.push(`feeder:${feeder}`);
   const water = record.getWaterSource();
   if (water.length > 0) keys.push(`water:${water}`);
+  for (const served of record.getCoffersServe()) keys.push(`serves:${served}`);
   return keys;
 }
 
@@ -125,7 +127,8 @@ function isInstitution(owner: ParcelOwner | null): owner is ParcelOwner {
 export default class ParcelRegistry extends ParcelRegistryBase {
   /**
    * ⭐ **The titled extents, tracked by key** (sweep-2 K14) — by owner, by
-   * lease holder, and by the reach, feeder and water source a row cites.
+   * lease holder, by the reach, feeder and water source a row cites, and by
+   * each extent its coffers serve.
    * Written by the title acts that change a row (`grant`, `transfer`,
    * `subdivide`, `grantUse`, `revokeUse`, the citations, `retire`), each
    * after its row is saved; the reverse map drops an extent from every key
@@ -193,6 +196,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   private since: Set<string> | null = null;
   /** How many re-reads are under way: they share {@link since}. */
   private rereads = 0;
+  /** The coffers citations already reported as not honored, `<citer> <cited>`: once each. */
+  private readonly reportedCoffers = new Set<string>();
 
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.rebuildIndex();
@@ -351,6 +356,83 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       record = this.coverage.exact(parent)[0] ?? null;
     }
     return { sink: "", parcel };
+  }
+
+  /**
+   * ⭐⭐ **The coffers read** (alpha-money D3): the extent whose coffers the
+   * ground at `path` uses. Ground given to a holder has its own, and a part
+   * of it uses those around it — a part held by SOMEBODY ELSE was given to
+   * them, so its money is never the neighbor's. A citation of another
+   * ground's is honored when that ground serves it ({@link servesCoffers});
+   * one that is not falls back to the default and its holder is told.
+   * `null` where nobody holds title — no coffers, and nothing is paid there.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public coffersOf(path: string): CoffersCitation {
+    const parcel = this.coveringImpl(path);
+    const home = ParcelRecord.selfHomeOwnerOf(`${path}/`);
+    // A person's home with no row of its own lies under the platform's title
+    // to `/home`, and is not the platform's: it has no coffers.
+    if (home?.kind === "player" && parcel && !parcel.getExtent().startsWith(home.templatePath)) {
+      return { extent: null, parcel };
+    }
+    let record: ParcelRecord | null = parcel;
+    const seen = new Set<string>();
+    while (record && !seen.has(record.getExtent())) {
+      seen.add(record.getExtent());
+      const stated = record.getCoffers();
+      if (stated !== "" && stated !== "own") {
+        if (this.servesCoffers(stated, record.getExtent())) return { extent: stated, parcel };
+        this.reportCoffers(record.getExtent(), stated);
+      }
+      const around = stated === "own" ? null : this.groundAround(record);
+      if (around === null) return { extent: record.getExtent(), parcel };
+      record = around;
+    }
+    return { extent: null, parcel };
+  }
+
+  /** The parcel `record` is a PART of: its parent, under the same holder — else null, it was given. */
+  private groundAround(record: ParcelRecord): ParcelRecord | null {
+    const parent = record.getParentParcel();
+    const around = parent === null ? null : (this.coverage.exact(parent)[0] ?? null);
+    const holder = record.getOwner();
+    const other = around?.getOwner() ?? null;
+    return holder && other && ownerKeyOf(holder) === ownerKeyOf(other) ? around : null;
+  }
+
+  /** Does `cited` have coffers of its OWN (one hop: it cites nobody), and say `citer` may use them? */
+  private servesCoffers(cited: string, citer: string): boolean {
+    const record = this.coverage.exact(cited)[0] ?? null;
+    if (!record || !record.getCoffersServe().includes(citer)) return false;
+    return record.getCoffers() === "own" || (record.getCoffers() === "" && this.groundAround(record) === null);
+  }
+
+  /** Tell the citing ground's holder, once, that its citation is not honored. */
+  private reportCoffers(citer: string, cited: string): void {
+    const key = `${citer} ${cited}`;
+    if (this.reportedCoffers.has(key)) return;
+    this.reportedCoffers.add(key);
+    void DiagnosticApi.record({
+      path: citer,
+      channel: "content-error",
+      severity: "warning",
+      message:
+        `'${citer}' says it uses the coffers of '${cited}', which does not ` +
+        `say so back (or has none of its own) — it uses its default instead.`,
+    }).catch((err: unknown) => console.warn(`ParcelRegistry: no diagnostic for ${citer}'s coffers:`, err));
+  }
+
+  /**
+   * `extent` changes hands or is gone: no ground serves it any more. The
+   * consent was to its holder, and the next one could cite it back.
+   */
+  private async withdrawCoffersFrom(extent: string): Promise<void> {
+    for (const record of await this.recordsUnder(`serves:${extent}`)) {
+      record.setCoffersServe(record.getCoffersServe().filter((served) => served !== extent));
+      await record.save();
+      this.reindex(record.getExtent(), record);
+    }
   }
 
   /**
@@ -550,9 +632,14 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       this.coverage.exact(childPath)[0] ??
       (await ParcelRecord.findByExtent(childPath)) ??
       new ParcelRecord();
+    const before = record.getOwner();
+    if (before === null) record.owner = owner;
+    else if (ownerKeyOf(before) !== ownerKeyOf(owner)) {
+      await this.withdrawCoffersFrom(childPath);
+      record.passTo(owner);
+    }
     record.extent = childPath;
     record.zonePath = childPath;
-    record.owner = owner;
     record.parentParcel = parentExtent.length > 0 ? parentExtent : null;
     record.area = area;
     record.levels = levels;
@@ -654,8 +741,10 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       this.reindex(extent, record);
     }
     const prior = record.getOwner();
+    const handed = prior === null || ownerKeyOf(prior) !== ownerKeyOf(newOwner);
+    if (handed) await this.withdrawCoffersFrom(extent);
     await this.appendEvent("transfer", extent, prior, newOwner);
-    record.owner = newOwner;
+    if (handed) record.passTo(newOwner);
     await record.save();
     // ⚠ The tracked owner moves with the owner (found by the scan sweep: a
     // bought lot stayed indexed under the subdivision's holder, so
@@ -696,6 +785,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
         }
         // ⭐ Title drift: a pack's holder changed, nobody bought the
         // ground — the record follows the claim, and the chain says so.
+        await this.withdrawCoffersFrom(claim.extent);
         await existing.writeOwner(claim.holder);
         await this.appendEvent("grant", claim.extent, current, claim.holder);
         this.reindex(claim.extent, existing);
@@ -886,6 +976,25 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setWaterSource(source);
     await record.save();
     this.reindex(extent, record);
+    return record;
+  }
+
+  /** See {@link ParcelApi.citeCoffers}. */
+  @CallSecurity(ParcelApiCallers)
+  public async citeCoffers(
+    extent: string,
+    value: string,
+    serve?: readonly string[],
+  ): Promise<ParcelRecord | null> {
+    SecurityApi.assertFieldMutation(this, 'citeCoffers');
+    const record = await this.recordFor(extent);
+    if (!record) return null;
+    record.setCoffers(value);
+    if (serve !== undefined) record.setCoffersServe(serve);
+    await record.save();
+    this.reindex(extent, record);
+    // Said anew, so a citation that is still not honored is reported anew.
+    this.reportedCoffers.delete(`${extent} ${record.getCoffers()}`);
     return record;
   }
 
@@ -1088,6 +1197,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // shared state; denied under circle scope with a receipt.
     SecurityApi.assertFieldMutation(this, 'retire');
     const holders = (await this.recordFor(extent))?.getGrants().map((g) => g.holder) ?? [];
+    await this.withdrawCoffersFrom(extent);
     await ParcelRecord.deleteByExtent(extent);
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);

@@ -64,6 +64,14 @@ purpose: |
   pays. Declared once on a city's parcel (Saxonberg's names the
   Treasury). Title-gated field data the energy pack's settle resolves.
 
+  ⭐⭐ `coffers` and `coffersServe` (alpha-money D3) — whose money this
+  ground uses. `coffers` is `''` (ground given to a holder has its own, and
+  a part of it under the same holder uses those around it), `own`, or
+  another ground's extent; `coffersServe` is the other half, the extents
+  this ground lets use its own. A citation is honored only when both ends
+  say so. Title-gated field data, and the holder's word: both are cleared
+  when the title changes hands (`own` stays).
+
   ⭐ `powerOrder` and `demandResponse` (power-utility S11) — seeds a
   premises' power meter is read from ONCE, when its book is opened: the
   order its posted loads start in (appliance template paths) and whether

@@ -190,6 +190,8 @@ export class ParcelRecord extends Document {
     powerOrder: { persistent: true },
     demandResponse: { persistent: true },
     powerPayer: { persistent: true },
+    coffers: { persistent: true },
+    coffersServe: { persistent: true },
     published: { persistent: true },
   };
 
@@ -414,6 +416,22 @@ export class ParcelRecord extends Document {
    */
   powerPayer: string = "";
 
+  /**
+   * ⭐⭐ **Whose coffers this ground uses** (alpha-money D3) — the one account
+   * every house on it is paid into and pays out of. `''` is the ordinary
+   * case: ground given to a holder has coffers of its own, and a part of it
+   * under the same holder uses those around it. `own` gives a part its own.
+   * An extent names **another ground's**, and is honored only while that
+   * ground's {@link coffersServe} names this one back: a row can claim
+   * anybody's money, and gets none by claiming it.
+   *
+   * See [docs/subsystems/parcel.md].
+   */
+  coffers: string = "";
+
+  /** …and the other half: the extents this ground lets use its own coffers. */
+  coffersServe: string[] = [];
+
   getExtent(): string {
     return this.extent;
   }
@@ -616,6 +634,41 @@ export class ParcelRecord extends Document {
     this.powerPayer = v;
   }
 
+  /** Whose coffers this ground states it uses: an extent, `own`, or `''` (the default). */
+  getCoffers(): string {
+    return this.coffers;
+  }
+
+  /**
+   * State whose coffers this ground uses. `own` and `''` stand alone;
+   * anything else must be another ground's absolute extent, or the call
+   * throws naming the value.
+   */
+  setCoffers(value: string): void {
+    const v = typeof value === "string" ? value.trim() : "";
+    if (v !== "" && v !== "own" && (!v.startsWith("/") || v === this.extent)) {
+      throw new RangeError(
+        `ParcelRecord.setCoffers: '${value}' is neither 'own', '' nor another ground's absolute extent`,
+      );
+    }
+    this.coffers = v;
+  }
+
+  /** The extents that may use this ground's coffers. */
+  getCoffersServe(): readonly string[] {
+    return [...this.coffersServe];
+  }
+
+  /** Say which extents may use this ground's coffers: absolute extents, or the call throws. */
+  setCoffersServe(value: readonly string[]): void {
+    if (!Array.isArray(value) || value.some((v) => typeof v !== "string" || !v.startsWith("/"))) {
+      throw new RangeError(
+        `ParcelRecord.setCoffersServe: ${JSON.stringify(value)} is not a list of absolute extents`,
+      );
+    }
+    this.coffersServe = [...new Set(value)];
+  }
+
   getKeyway(): string {
     return this.keyway;
   }
@@ -741,14 +794,26 @@ export class ParcelRecord extends Document {
   }
 
   /**
-   * The title passes to `owner`: set it, and write that one field — the row
-   * found by its extent, never inserted, nothing else on it touched. (A
-   * whole-record save would put back whatever else this copy holds.)
+   * The title passes to `owner`, and what the last holder said about coffers
+   * goes with them ({@link passTo}): write those fields — the row found by its
+   * extent, never inserted, nothing else on it touched. (A whole-record save
+   * would put back whatever else this copy holds.)
    */
   async writeOwner(owner: ParcelOwner): Promise<void> {
-    this.owner = owner;
-    const write = await this.toBatchWrite({ key: ["extent"], fields: ["owner"], insert: false });
+    this.passTo(owner);
+    const write = await this.toBatchWrite({ key: ["extent"], fields: ["owner", "coffers", "coffersServe"], insert: false });
     await PersistApi.saveMany(Collections.Parcels, [write]);
+  }
+
+  /**
+   * Set the holder. Sharing coffers is the HOLDER's word, so neither a
+   * citation of another ground's nor the list of who may use these outlives
+   * them; `own` is the ground's and stays.
+   */
+  passTo(owner: ParcelOwner): void {
+    this.owner = owner;
+    if (this.coffers !== "own") this.coffers = "";
+    this.coffersServe = [];
   }
 
   /** The one parcel claiming exactly `extent`, or null. */

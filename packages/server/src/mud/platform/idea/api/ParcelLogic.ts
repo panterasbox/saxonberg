@@ -4,6 +4,7 @@
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
+import { SecurityError } from "../../../lib/security/errors";
 import { StuffApi } from "../../../api/stuff";
 import { NavigationApi } from "../../../api/navigation";
 import { ContainmentApi } from "../../../api/containment";
@@ -27,7 +28,7 @@ import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
 import type { Amenity, AmenityCitation } from "../../../lib/parcel/Amenity";
 import type ParcelRegistry from "../registry/ParcelRegistry";
-import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
+import type { CoffersCitation, PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
 const REGISTRY_PATH = TemplatePaths.parcelRegistry;
 
@@ -119,6 +120,13 @@ export class ParcelLogic extends ApiLogic {
   public wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
     const reg = lookupRegistry();
     return reg ? reg.wasteOf(path) : { sink: "", parcel: null };
+  }
+
+  /** See {@link ParcelApi.coffersOf}. */
+  @CallSecurity(ParcelApiCallers)
+  public coffersOf(path: string): CoffersCitation {
+    const reg = lookupRegistry();
+    return reg ? reg.coffersOf(path) : { extent: null, parcel: null };
   }
 
   /** See {@link ParcelApi.amenityOf}. */
@@ -480,6 +488,25 @@ export class ParcelLogic extends ApiLogic {
   ): Promise<ParcelRecord | null> {
     const reg = lookupRegistry();
     return reg ? reg.citeWaterSource(extent, source) : null;
+  }
+
+  /** See {@link ParcelApi.citeCoffers}. */
+  @CallSecurity(ParcelApiCallers)
+  public async citeCoffers(
+    extent: string,
+    value: string,
+    serve?: readonly string[],
+  ): Promise<ParcelRecord | null> {
+    const reg = lookupRegistry();
+    if (!reg) return null;
+    // Money follows this row, so the pen is asked here and not of the caller:
+    // whoever is acting must hold exactly this ground (`setPublished`'s gate).
+    const actor = (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
+    const { AccessApi } = await import("../../../api/access");
+    if (!(await AccessApi.canAtPath(actor, "write-template", extent))) {
+      throw new SecurityError(`ParcelApi.citeCoffers: the actor does not hold '${extent}'`);
+    }
+    return reg.citeCoffers(extent, value, serve);
   }
 
   /** See {@link ParcelApi.grantUse}. */

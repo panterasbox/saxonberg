@@ -105,6 +105,16 @@ export interface PowerCitation {
   payer?: string | null;
 }
 
+/**
+ * ⭐ Whose coffers the ground at a path uses (`ParcelApi.coffersOf`): the
+ * extent whose account it is, or `null` for ground with none, and the
+ * covering parcel.
+ */
+export interface CoffersCitation {
+  extent: string | null;
+  parcel: ParcelRecord | null;
+}
+
 export class ParcelApi {
   /**
    * The total three-rung title chain — explicit parcel title → self-home
@@ -207,6 +217,19 @@ export class ParcelApi {
   @CallSecurity(SecurityPolicies.Public)
   public static wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
     return logic().wasteOf(path);
+  }
+
+  /**
+   * ⭐⭐ **The coffers read** (alpha-money): whose coffers the ground at
+   * `path` uses — the extent that has them. Ground given to a holder has its
+   * own; a part of it under the same holder uses those around it unless it
+   * says `own`; ground may use another's only while that ground says so back.
+   * `null` where nobody holds title. {@link wasteOf}'s twin: it says whose,
+   * never how much.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static coffersOf(path: string): CoffersCitation {
+    return logic().coffersOf(path);
   }
 
   /**
@@ -407,6 +430,23 @@ export class ParcelApi {
     source: string,
   ): Promise<ParcelRecord | null> {
     return logic().citeWaterSource(extent, source);
+  }
+
+  /**
+   * State whose coffers `extent` uses — another ground's extent, `own`, or
+   * `''` (the default) — and, with `serve`, replace the list of extents that
+   * may use its own. Each end is its own holder's to say, so the acting
+   * principal must hold `extent`; anybody else is a `SecurityError`. Null
+   * when no parcel claims it. Both halves are cleared when the title changes
+   * hands.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async citeCoffers(
+    extent: string,
+    value: string,
+    serve?: readonly string[],
+  ): Promise<ParcelRecord | null> {
+    return logic().citeCoffers(extent, value, serve);
   }
 
   /**

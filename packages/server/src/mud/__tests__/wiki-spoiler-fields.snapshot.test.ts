@@ -40,6 +40,11 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Alpha money W0 (2026-12-31).**
+ *   - `ParcelRecord.coffers` · `coffersServe` — level 0, `powerPayer`'s
+ *     level: whose money a piece of ground uses is a line of the title
+ *     register, which is public. What the coffers hold is not here.
+ *
  * **Sanitation finalize (2026-12-23).**
  *   - `SoilableMixin.carried` — **2**, its sibling `stains`' level: what a
  *     site's dirt carries and whose it was (an infected waste's pathogen,

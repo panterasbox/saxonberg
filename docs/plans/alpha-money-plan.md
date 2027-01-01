@@ -442,8 +442,11 @@ there. **One ground is different: the treasury's.** `coffersAccountOf(extent)` a
 
 **D2 — One seam.** Census 2. ⚠ *No `banksAt`* now means *on coffers* where today it throws. For the owner's eye.
 
-**D3 — Whose coffers.** `ParcelApi.coffersOf(path)`: the covering parcel, then up. A row with no `parentParcel` (ground
-somebody was given) has its own unless it cites another; a part inherits unless it says `own` or cites. A citation is
+**D3 — Whose coffers.** `ParcelApi.coffersOf(path)`: the covering parcel, then up. Ground somebody was given has its own
+unless it cites another; a part inherits unless it says `own` or cites. ⭐ *Re-planned in W0:* *given* is a row with no
+`parentParcel` **or one whose holder is not its parent's**. A sold lot keeps its `parentParcel`, so by the edge alone the
+buyer's takings went to the seller. And both halves of a citation are cleared when a title changes hands, with every list
+that served the ground sold: consent is the holder's (as the power meter's order is). A citation is
 honored only if the cited row has its own and lists the citer in `coffersServe`; otherwise the citing ground falls back
 to its default and a diagnostic goes to its holder. One hop. *(Answers 7 and 8; vetoable; the default is one line.)*
 
@@ -653,6 +656,9 @@ merge and nothing more.
 **W0 — The ground's citation.** D3. `lib/parcel/ParcelRecord.ts`, `platform/idea/registry/ParcelRegistry.ts`,
 `ParcelLogic.ts`, `api/parcel.ts`, `src/schema/parcels.yaml` + `pnpm gen:schema`. *Accepts:* the default for given ground
 and for a part; one-hop citation; both ends; retire with a child. *Commit:* `feat(parcel): ground cites its coffers`.
+✅ **Done.** Two fields, `coffersOf`, `citeCoffers`, and a `serves:` key on the tracked extents so a sale finds who served
+it. *Surprises:* the sold lot above; and `/home/<key>` is covered by the platform's title to `/home`, so a house in
+somebody's home would have been paid into the platform's coffers. It has none.
 
 **W1 — Coffers are an account; the treasury is one.** D1, D2. `lib/banking/Account.ts`; `BankingLogic.ts` (opening,
 `isRealCustodian`, `isCoffers`, `coffersAccountOf`, `coffersOf`, `resolveBranchAccountImpl` onto the seam);
