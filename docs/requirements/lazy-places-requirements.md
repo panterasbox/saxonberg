@@ -66,7 +66,7 @@ does. Each of them may load content of its own.
 | you | what comes into memory |
 |---|---|
 | go through a way, or look through it | the place on the other side |
-| look around where you are | nothing more, if the place has light of its own. If its light comes from next door, the place the light comes from |
+| look around where you are | nothing more, if the place has light of its own. If its light comes from next door, the place the light comes from. At a shore, the water at its edge |
 | listen, smell, call out | nothing. A place that is not loaded has nobody in it to hear or be heard |
 | read a map, a route, a travel board or a way's name | nothing. These read records |
 | do something that names a far place (call, travel, send goods) | that place |
@@ -117,7 +117,7 @@ What a zone loads with a room today (the house that runs it, its building, its h
 
 ## Surface decisions
 
-1. **Light is the one thing a look may fetch from next door.** A shop lit by its street reads as dark when the street is missing,
+1. **A look may fetch two things from next door: its light, and the water at a shore's edge.** A shop lit by its street reads as dark when the street is missing,
    which is a wrong answer to something you did. *Decided by lens 3a (the fiction cannot betray itself).* It fetches the place the
    light comes from, and that place fetches nothing.
 2. **Sound and smell fetch nothing.** *Decided by the ruling of 2026-10-14: a place not in memory does not exist to you until
