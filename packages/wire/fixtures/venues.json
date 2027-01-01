@@ -25,7 +25,7 @@
             "go northwest",
             "go northeast"
           ],
-          "until": "Dave's Bar",
+          "until": "citrus peel",
           "max": 3
         }
       ],
@@ -57,7 +57,7 @@
             "go northwest",
             "go northeast"
           ],
-          "until": "Dave's Bar",
+          "until": "citrus peel",
           "max": 3
         },
         {

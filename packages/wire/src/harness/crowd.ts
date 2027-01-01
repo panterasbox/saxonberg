@@ -945,11 +945,16 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         }
       }
     };
+    // ⭐ Whoever walks on goes before whoever stays: a full lounge seats the
+    // next arrival in an overflow room with no way to the bar (#411).
+    const order = Array.from({ length: opts.players }, (_, i) => venues[i % venues.length]!)
+      .sort((a, b) => Number(b.way.length > 0) - Number(a.way.length > 0));
     const seat = async (i: number): Promise<void> => {
       // ⭐ A refused way closes its venue, and this place goes to the next one.
       for (;;) {
         const still = venues.filter(isOpen);
-        const venue = still[i % still.length]!;
+        const meant = order[i % order.length]!;
+        const venue = isOpen(meant) ? meant : still[i % still.length]!;
         try {
           return await arrive(i, venue);
         } catch (e) {
