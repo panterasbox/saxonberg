@@ -43,6 +43,42 @@ describe('PackLayout: a file to its address, and back', () => {
   });
 });
 
+describe('PackLayout: the other ground a manifest names', () => {
+  const stands = new PackLayout('/world/saxonberg', { wiki: '/wiki', address: '/address/saxonberg', forum: '/forum', laws: '/wiki/laws' });
+  const cases: Array<[string, PackTree, string, string?]> = [
+    ['documents/wiki/guide/scrolls.wiki.yaml', 'documents', '/wiki/guide/scrolls', 'wiki'],
+    ['content/address.yaml', 'content', '/address/saxonberg'],
+    ['content/address/b-street.yaml', 'content', '/address/saxonberg/b-street'],
+    ['documents/forum.subject.yaml', 'documents', '/forum', 'subject'],
+    ['documents/laws/x.wiki.yaml', 'documents', '/wiki/laws/x', 'wiki'], // the nearest ground
+    ['content/thing/address.yaml', 'content', '/world/saxonberg/thing/address'], // only the first folder
+    ['elsewhere/address/content/market-street.yaml', 'content', '/address/market-street'],
+  ];
+  it.each(cases)('%s', (file, tree, address, kind) => {
+    const place = stands.read(file, KINDS)!;
+    expect([place.tree, place.address, place.kind]).toEqual([tree, address, kind]);
+    expect(stands.fileOf(tree, address, kind)).toBe(file);
+  });
+
+  it('code is on the pack\'s own ground whatever its folder is called', () => {
+    expect(stands.read('source/wiki/Page.ts', KINDS)!.address).toBe('/world/saxonberg/wiki/Page');
+  });
+
+  it('what is on stated ground is not elsewhere, and a stated name cannot mean two things', () => {
+    expect(() => stands.read('elsewhere/wiki/documents/guide/scrolls.wiki.yaml', KINDS)).toThrow('It goes in documents/wiki/guide/scrolls.wiki.yaml.');
+    expect(() => stands.fileOf('content', '/world/saxonberg/wiki/x')).toThrow(`a folder 'wiki' means /wiki`);
+  });
+
+  it.each([
+    [{ wiki: 'wiki' }, 'is an absolute path'],
+    [{ 'a/b': '/wiki' }, `is not a folder's name`],
+    [{ own: '/world/saxonberg/thing' }, `is on the pack's own ground`],
+    [{ a: '/wiki', b: '/wiki' }, 'two folders name one address'],
+  ])('%j is refused', (grounds, says) => {
+    expect(() => new PackLayout('/world/saxonberg', grounds as Record<string, string>)).toThrow(says);
+  });
+});
+
 describe('PackLayout: what is wrong is refused, by name', () => {
   it.each([
     ['src/thing/BackBar.ts', `'src/' is not one of content/, documents/, source/ or elsewhere/.`],

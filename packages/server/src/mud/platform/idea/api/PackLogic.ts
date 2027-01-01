@@ -374,7 +374,7 @@ function dependsOnOf(root: string): string[] {
 /** Parse + validate a pack root's `pack.yaml`. */
 /** The closed manifest key set — anything else is a typo, and a typo is an error. */
 const MANIFEST_KEYS: ReadonlySet<string> = new Set([
-  'id', 'version', 'description', 'root', 'requires', 'boot', 'maintainers', 'testOnly',
+  'id', 'version', 'description', 'root', 'grounds', 'registers', 'requires', 'boot', 'maintainers', 'testOnly',
 ]);
 const BOOT_ROLES: ReadonlySet<string> = new Set(['sync-read', 'producer']);
 const GROUP_ROLES: ReadonlySet<string> = new Set(['admin', 'member']);
@@ -722,11 +722,40 @@ function readManifest(root: string): PackManifest {
     // Derived from `package.json` by `resolvePack` — never a manifest key.
     dependsOn: [],
     root: docRoot,
+    grounds: readGrounds(m, file),
+    registers: readRegisters(m, file),
     requires: readRequires(m, file),
     boot: readBoot(m, file),
     maintainers: readMaintainers(m, docRoot, file),
     testOnly: m.testOnly === true,
   };
+}
+
+/** The manifest's `grounds:` — a folder's name to an address; `PackLayout` says what is wrong with one. */
+function readGrounds(m: Record<string, unknown>, file: string): Readonly<Record<string, string>> {
+  if (m.grounds === undefined) return {};
+  if (!m.grounds || typeof m.grounds !== 'object' || Array.isArray(m.grounds)) {
+    throw new Error(`PackApi: manifest at ${file} has a malformed 'grounds' (want { <folder>: </address> })`);
+  }
+  return m.grounds as Record<string, string>;
+}
+
+/** The manifest's `registers:` — paths of its own that any pack may file entries in. */
+function readRegisters(m: Record<string, unknown>, file: string): readonly string[] {
+  if (m.registers === undefined) return [];
+  if (!Array.isArray(m.registers) || !m.registers.every(isAbsolutePath)) {
+    throw new Error(`PackApi: manifest at ${file} has a malformed 'registers' (want a list of absolute paths)`);
+  }
+  return m.registers;
+}
+
+/** Which of a pack's files is what, on the ground its manifest names. */
+function layoutOf(manifest: PackManifest): PackLayout {
+  try {
+    return new PackLayout(manifest.root, manifest.grounds);
+  } catch (err) {
+    throw new Error(`PackApi: pack '${manifest.id}': pack.yaml: ${(err as Error).message}`);
+  }
 }
 
 /** Resolve a pack root dir to a {@link ResolvedPack}. */
@@ -735,7 +764,7 @@ function resolvePack(root: string): ResolvedPack {
   manifest.dependsOn = dependsOnOf(root);
   const src = join(root, PackTrees.source);
   const srcRoot = existsSync(src) && statSync(src).isDirectory() ? src : null;
-  return { manifest, root, layout: new PackLayout(manifest.root), srcRoot };
+  return { manifest, root, layout: layoutOf(manifest), srcRoot };
 }
 
 /**

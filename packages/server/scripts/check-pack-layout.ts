@@ -2,7 +2,7 @@
  * lint:pack-layout — ⭐ **a pack's file says where the game finds it, and one
  * rule reads it** (`PackLayout`).
  *
- * Three arms:
+ * Four arms:
  *
  *   1. **Every file reads.** Every file of every pack is a row, a document of a
  *      declared kind, or code, at the address its path says. One in no tree, or
@@ -20,6 +20,15 @@
  *      `pack-roots.ts` (a script, a test), `PackApi.shippedDocuments` (the
  *      game), or `scripts/pack-files.ts` (a tool that is not TypeScript).
  *      Tests are counted, with a ceiling.
+ *
+ *   4. **A stated ground is one pack's, or a register's.** `grounds:` in a
+ *      manifest names other ground the pack stands on. A register (the
+ *      wiki, the addresses) is one its keeper's manifest opens to every pack
+ *      (`registers:`).
+ *      Any other ground is stated by one pack, and lies on no other pack's —
+ *      unless that pack depends on this one: a host may found ground its
+ *      dependents stand on (`/compact`). So `grounds:` is never a second
+ *      `elsewhere/`: a good on a neighbor's ground goes to the neighbor.
  *
  * What counts as spelling one (arm 3): a folder's name as an argument of
  * `join`/`resolve`, or as a whole step of a path in a string, a template or a
@@ -44,6 +53,7 @@ import {
   packManifests,
   ratchet,
   type PackFile,
+  type PackManifestSummary,
 } from "./pack-roots";
 
 const GATE = "lint:pack-layout";
@@ -128,6 +138,32 @@ export function judgeCounts(found: ReadonlyMap<string, number>, lines: ReadonlyM
   }
   for (const pack of lines.keys()) {
     if (!found.has(pack)) out.push(`${pack} has nothing in elsewhere/ now. Take its line out of ${BASELINE}.`);
+  }
+  return out;
+}
+
+// ─── arm 4: the grounds a manifest names ───────────────────────────────
+
+const over = (a: string, b: string): boolean => a === b || b.startsWith(`${a}/`);
+
+/** What is wrong with the grounds the manifests name. */
+export function judgeGrounds(packs: readonly Pick<PackManifestSummary, "id" | "root" | "grounds" | "registers" | "depends" | "testOnly">[]): string[] {
+  const registers = packs.flatMap((p) => p.registers);
+  const isRegister = (at: string): boolean => registers.some((r) => over(r, at));
+  const out: string[] = [];
+  for (const p of packs) {
+    if (p.testOnly) continue;
+    for (const [folder, at] of Object.entries(p.grounds)) {
+      if (isRegister(at)) continue;
+      for (const q of packs) {
+        if (q === p || q.testOnly || q.depends.includes(p.id)) continue;
+        const theirs = [q.root, ...Object.values(q.grounds).filter((g) => !isRegister(g))].find((g) => over(g, at) || over(at, g));
+        if (theirs) out.push(`${p.id} names ${at} as its ground (grounds: ${folder}), and ${theirs} is ${q.id}'s.`);
+      }
+    }
+    for (const r of p.registers) {
+      if (![p.root, ...Object.values(p.grounds)].some((g) => over(g, r))) out.push(`${p.id} opens ${r} as a register, and it is not on its ground.`);
+    }
   }
   return out;
 }
@@ -276,7 +312,7 @@ function main(): void {
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
   console.log(`${GATE}: ${files.length} pack file(s), every one in its tree; ${total} in elsewhere/ across ${counts.size} pack(s).`);
   let ok = true;
-  const wrong = [...sharedAddresses(), ...judgeCounts(counts, lines)];
+  const wrong = [...sharedAddresses(), ...judgeCounts(counts, lines), ...judgeGrounds(packManifests())];
   if (wrong.length > 0) {
     for (const w of wrong) console.error(`  ✗ ${w}`);
     ok = false;

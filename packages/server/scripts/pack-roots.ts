@@ -20,7 +20,7 @@ import { dirname, join, relative, resolve, sep } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
 import YAML from "yaml";
-import { InstallerKinds, PackLayout, PackTrees, type PackPlace, type PackTree } from "../src/mud/lib/pack/PackLayout";
+import { InstallerKinds, PackLayout, PackTrees, type PackGrounds, type PackPlace, type PackTree } from "../src/mud/lib/pack/PackLayout";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SERVER_SRC = join(HERE, "..", "src");
@@ -43,6 +43,8 @@ export interface PackSource {
 interface Manifest {
   id: string;
   root?: string;
+  grounds?: PackGrounds;
+  registers?: string[];
   testOnly?: boolean;
   requires?: { title?: Array<{ extent: string }> };
 }
@@ -786,7 +788,7 @@ export function packFiles(contentDir: string = CONTENT): PackFile[] {
   const kinds = kindNames(contentDir);
   const out: PackFile[] = [];
   for (const m of packManifests(contentDir)) {
-    const layout = new PackLayout(m.root);
+    const layout = new PackLayout(m.root, m.grounds);
     for (const file of filesUnder(m.dir)) {
       const rel = relative(m.dir, file).split(sep).join("/");
       if (PackLayout.mayBeCodesOwnData(rel, kinds) && !PackLayout.isRow(YAML.parse(readFileSync(file, "utf8")))) continue;
@@ -1691,6 +1693,10 @@ export interface KindDeclarationFile {
 export interface PackManifestSummary {
   id: string;
   root: string;
+  /** The other ground its manifest names: a folder to an address. */
+  grounds: PackGrounds;
+  /** Paths on its ground that any pack may file entries in. */
+  registers: string[];
   dir: string;
   /** Pack ids this pack depends on (`@saxonberg/content-<id>`). */
   depends: string[];
@@ -1715,7 +1721,7 @@ export function packManifests(contentDir: string = CONTENT): PackManifestSummary
         if (d.startsWith("@saxonberg/content-")) depends.push(d.slice("@saxonberg/content-".length));
       }
     }
-    out.push({ id: m.id, root: rootOf(m, manifestFile), dir, depends, testOnly: m.testOnly === true });
+    out.push({ id: m.id, root: rootOf(m, manifestFile), grounds: m.grounds ?? {}, registers: m.registers ?? [], dir, depends, testOnly: m.testOnly === true });
   }
   return out;
 }

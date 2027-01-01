@@ -1,6 +1,7 @@
 id: platform
 version: 0.2.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /platform
+registers: [/wiki, /address, /platform/programs]   # kept here, and any pack files entries in them
 description: >-
   Pack zero — the platform: controller templates, registries and
   catalogues, marshallers, the closed vocabularies, the Compact's

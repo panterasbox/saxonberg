@@ -7,22 +7,22 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
-import { PackLayout, type PackTree } from '../../src/mud/lib/pack/PackLayout';
+import { PackLayout, type PackGrounds, type PackTree } from '../../src/mud/lib/pack/PackLayout';
 
 /** A file's text, or the value to write as YAML. */
 type Body = string | object;
 
 export class PackFixture {
-  private readonly roots = new Map<string, string>();
+  private readonly layouts = new Map<string, PackLayout>();
 
   /** @param contentDir where the packs stand; a new directory when not given. */
   constructor(readonly contentDir: string = mkdtempSync(join(tmpdir(), 'packs-'))) {}
 
   /** A pack: its manifest and its `package.json`. */
-  pack(id: string, root: string, more: { depends?: string[]; dev?: string[]; manifest?: string } = {}): this {
+  pack(id: string, root: string, more: { depends?: string[]; dev?: string[]; manifest?: string; grounds?: PackGrounds } = {}): this {
     const deps = (ids: string[] = []): object => Object.fromEntries(ids.map((d) => [`@saxonberg/content-${d}`, 'workspace:*']));
-    this.roots.set(id, root);
-    this.put(join(this.contentDir, id, 'pack.yaml'), `id: ${id}\nroot: ${root}\n${more.manifest ?? ''}`);
+    this.layouts.set(id, new PackLayout(root, more.grounds));
+    this.put(join(this.contentDir, id, 'pack.yaml'), `id: ${id}\nroot: ${root}\n${more.grounds ? YAML.stringify({ grounds: more.grounds }) : ''}${more.manifest ?? ''}`);
     this.put(
       join(this.contentDir, id, 'package.json'),
       JSON.stringify({ name: `@saxonberg/content-${id}`, dependencies: deps(more.depends), devDependencies: deps(more.dev) }),
@@ -47,9 +47,9 @@ export class PackFixture {
 
   /** The absolute file an address sits in, written or not. */
   fileOf(pack: string, tree: PackTree, address: string, kind?: string): string {
-    const root = this.roots.get(pack);
-    if (root === undefined) throw new Error(`the fixture has no pack '${pack}'`);
-    return join(this.contentDir, pack, new PackLayout(root).fileOf(tree, address, kind));
+    const layout = this.layouts.get(pack);
+    if (layout === undefined) throw new Error(`the fixture has no pack '${pack}'`);
+    return join(this.contentDir, pack, layout.fileOf(tree, address, kind));
   }
 
   private put(file: string, body: Body): string {

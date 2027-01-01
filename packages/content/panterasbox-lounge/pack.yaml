@@ -4,8 +4,7 @@ root: /world/lounge
 description: >-
   The lounge — Dave's Bar and its warren, whole: the venue rows under
   /world/lounge/{location,thing,idea,agent} (the rooms, the back-bar and
-  its stock, the cast, the business, the TPA terminal), its library root
-  (/stuff/idea/lounge), its three world scripts (msh) and the landing
+  its stock, the cast, the business, the TPA terminal), its three world scripts (msh) and the landing
   setting. The bar stations and cocktail recipes are the hospitality
   trade's; the bar populates them by reference. Content packs wave 4b.
 # The lounge team maintains the lounge.
@@ -24,7 +23,6 @@ requires:
       purpose: heads the Jeruelites, and appoints their scribe
       holder: { group: /world/lounge/groups/lounge }
   title:
-    - { extent: /stuff/idea/lounge, holder: { group: /world/lounge/groups/lounge } }
     # ⭐ Jeruelism, whose book is on the lounge's shelf: carried here until there is
     # a realm for it (the owner, 2026-12-29: "like putting a gideons bible in a motel").
     # It is the faith's own, in its own keeping: its committee holds the ground, and

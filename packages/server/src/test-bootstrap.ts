@@ -50,7 +50,7 @@ import { readdirSync, readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
-import { PackLayout, PackTrees } from "./mud/lib/pack/PackLayout";
+import { PackLayout, PackTrees, type PackGrounds } from "./mud/lib/pack/PackLayout";
 import { MaterialApi } from "./mud/api/material";
 import { ConditionApi } from "./mud/api/condition";
 import { BiomeApi } from "./mud/api/biome";
@@ -269,8 +269,10 @@ function rememberKernelDocuments(): void {
           ).map((f) => `${tree}/${f.split("\\").join("/")}`)
         : [],
     );
-  const layoutOf = (pack: string): PackLayout =>
-    new PackLayout(String(read(pack, "pack.yaml").root));
+  const layoutOf = (pack: string): PackLayout => {
+    const { root, grounds } = read(pack, "pack.yaml");
+    return new PackLayout(String(root), grounds as PackGrounds | undefined);
+  };
 
   // ⭐ Every pack's kind declarations, resident as `DocumentApi`'s need
   // leaves them in a running world — so a suite's writes meet the same

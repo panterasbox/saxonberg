@@ -86,6 +86,7 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
   const say = (file: string, why: string): void => void problems.push(`${relative(content, file)}: ${why}`);
   const manifests = packManifests(content);
   const rootOf = new Map(manifests.map((m) => [m.id, m.root]));
+  const layoutOf = new Map(manifests.map((m) => [m.id, new PackLayout(m.root, m.grounds)]));
 
   /** Every document of a kind the packs ship. */
   const docsOf = (kind: string): Shipped[] =>
@@ -178,7 +179,7 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
     const word = wordOf(t);
     const shippedPage = pages.find((p) => p.pack === t.pack && p.path === `/wiki/main/${word}`);
     if (!shippedPage) {
-      say(t.file, `has no wiki page: write ${t.pack}/${new PackLayout(rootOf.get(t.pack)!).fileOf('documents', `/wiki/main/${word}`, 'wiki')}`);
+      say(t.file, `has no wiki page: write ${t.pack}/${layoutOf.get(t.pack)!.fileOf('documents', `/wiki/main/${word}`, 'wiki')}`);
       continue;
     }
     const { file: page, data: matter } = shippedPage;

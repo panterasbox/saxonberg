@@ -138,6 +138,16 @@ export interface PackManifest {
    * Optional in `pack.yaml` (defaults to `/<id>`); must start with `/`.
    */
   root: string;
+  /**
+   * The other ground it stands on: a folder's name to the address it means
+   * (`{ wiki: '/wiki' }`), for its rows and documents. See `PackLayout`.
+   */
+  grounds: Readonly<Record<string, string>>;
+  /**
+   * Paths on its ground that any pack may file entries in, each at the address
+   * of the thing it is about (the wiki, the addresses). `lint:pack-layout` holds it.
+   */
+  registers: readonly string[];
   /** What the registries grant this pack at install (wave 3). */
   requires: PackRequires;
   /** The pack's eager-at-boot templates (wave 3). */

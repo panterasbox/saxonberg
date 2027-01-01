@@ -17,7 +17,7 @@ import { GroupApi } from '../../../../api/group';
 import { ParcelApi } from '../../../../api/parcel';
 import type { PackInstallRecord } from '../../../../api/pack';
 import type { ParcelOwner, TitleClaim } from '../../../../lib/parcel/ParcelRecord';
-import { PackLayout } from '../../../../lib/pack/PackLayout';
+import { PackLayout, type PackGrounds } from '../../../../lib/pack/PackLayout';
 import { matchesDocumentQuery } from '../../../../lib/document/__tests__/document-query';
 
 export const MATERIAL = '/platform/idea/material/Residue';
@@ -288,9 +288,9 @@ export function writePack(
  * An address with no first slash is on the pack's own ground (`emotes/grin`).
  */
 export function packFile(root: string, address: string, kind?: string): string {
-  const ground = (YAML.parse(readFileSync(join(root, 'pack.yaml'), 'utf-8')) as { root: string }).root;
+  const { root: ground, grounds } = YAML.parse(readFileSync(join(root, 'pack.yaml'), 'utf-8')) as { root: string; grounds?: PackGrounds };
   const full = address.startsWith('/') ? address : `${ground}/${address}`;
-  return join(root, new PackLayout(ground).fileOf(kind === undefined ? 'content' : 'documents', full, kind));
+  return join(root, new PackLayout(ground, grounds).fileOf(kind === undefined ? 'content' : 'documents', full, kind));
 }
 
 /** Write a file and the folders above it. */

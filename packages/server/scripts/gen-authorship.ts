@@ -64,7 +64,7 @@ import { cpus, tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import YAML from 'yaml';
-import { InstallerKinds, PackLayout, PackTrees, type PackPlace } from '../src/mud/lib/pack/PackLayout';
+import { InstallerKinds, PackLayout, PackTrees, type PackGrounds, type PackPlace } from '../src/mud/lib/pack/PackLayout';
 import { bindingsIn, isVerified, lawClauses, readVerification, type LawBindingSite } from './law-bindings';
 
 /** One identity's surviving lines in a row. */
@@ -350,9 +350,9 @@ export async function generateAuthorship(opts: GenAuthorshipOptions): Promise<Ge
   ]);
   for (const manifest of shipped.filter((f) => f.rel === 'pack.yaml')) {
     if (packs && !packs.has(manifest.pack)) continue;
-    const { root } = YAML.parse(await git(repo, ['show', `HEAD:${manifest.path}`])) as { root?: unknown };
+    const { root, grounds } = YAML.parse(await git(repo, ['show', `HEAD:${manifest.path}`])) as { root?: unknown; grounds?: PackGrounds };
     if (typeof root !== 'string') throw new Error(`${manifest.path} does not say its root.`);
-    const layout = new PackLayout(root);
+    const layout = new PackLayout(root, grounds);
     for (const { path, blob, pack, rel } of shipped) {
       // Code is credited by its bindings, and data beside it has no address.
       if (pack !== manifest.pack || rel.startsWith(`${PackTrees.source}/`)) continue;

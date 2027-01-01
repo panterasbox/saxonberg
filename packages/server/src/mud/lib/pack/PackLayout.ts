@@ -8,15 +8,17 @@
  * content.yaml                                 a row       <root>
  * documents/desserts/tart.recipe.yaml          a recipe    <root>/desserts/tart
  * source/thing/BackBar.ts                      code        <root>/thing/BackBar
+ * documents/wiki/guide/scrolls.wiki.yaml       a page      /wiki/guide/scrolls    (`grounds: { wiki: /wiki }`)
  * elsewhere/stuff/content/thing/cup.yaml       a row       /stuff/thing/cup
- * elsewhere/home/content.yaml                  a row       /home
- * elsewhere/forum/documents.subject.yaml       a subject   /forum
  * ```
  *
- * The folder is the address and no folder's name means anything more. A
- * document's kind is the last part of its name, before `.yaml`, and is not part
- * of its address. `elsewhere/<first segment>/` holds what a pack still puts on
- * ground that is not its own; code never is.
+ * The folder is the address and no folder's name means anything more, unless
+ * the pack's manifest says so: `grounds:` names the other ground the pack
+ * stands on, a folder to an address — the registers many packs write in (the
+ * wiki, the addresses), and a root a pack founds beside its own. A document's
+ * kind is the last part of its name, before `.yaml`, and is not part of its
+ * address. `elsewhere/<first segment>/` holds what a pack puts on ground its
+ * manifest does not name; code is always on the pack's own.
  *
  * ⛔ Nothing is guessed and nothing is skipped: a file that is none of these
  * throws, saying what is wrong with it. Pure path arithmetic — it reads no file.
@@ -58,10 +60,31 @@ const LOOSE: ReadonlySet<string> = new Set(['pack.yaml', 'quantity-tags.yaml']);
 
 const OF_TREE: ReadonlySet<string> = new Set<string>([PackTrees.content, PackTrees.documents, PackTrees.source]);
 
+/** The other ground a pack stands on: a folder's name to the address it means (`{ wiki: '/wiki' }`). */
+export type PackGrounds = Readonly<Record<string, string>>;
+
+const ABSOLUTE = /^\/[^\s]*[^/\s]$/;
+
 export class PackLayout {
-  /** @param root the pack's own ground, from `pack.yaml` (`/trade/hospitality`). */
-  constructor(private readonly root: string) {
-    if (!/^\/[^\s]*[^/\s]$/.test(root)) throw new Error(`a pack's root is an absolute path, not '${root}'`);
+  /**
+   * @param root the pack's own ground, from `pack.yaml` (`/trade/hospitality`).
+   * @param grounds the manifest's `grounds:`, when it has one.
+   */
+  constructor(
+    private readonly root: string,
+    private readonly grounds: PackGrounds = {},
+  ) {
+    if (!ABSOLUTE.test(root)) throw new Error(`a pack's root is an absolute path, not '${root}'`);
+    for (const [folder, address] of Object.entries(grounds)) {
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(folder)) throw new Error(`grounds: '${folder}' is not a folder's name`);
+      if (typeof address !== 'string' || !ABSOLUTE.test(address)) {
+        throw new Error(`grounds: '${folder}' is an absolute path, not '${String(address)}'`);
+      }
+      if (on(root, address)) throw new Error(`grounds: '${folder}' (${address}) is on the pack's own ground, ${root}`);
+    }
+    if (new Set(Object.values(grounds)).size !== Object.keys(grounds).length) {
+      throw new Error('grounds: two folders name one address');
+    }
   }
 
   /** The pack's own ground. */
@@ -124,10 +147,21 @@ export class PackLayout {
     const end = tree === 'content' ? '.yaml' : tree === 'documents' ? `.${kind}.yaml` : '.ts';
     if (tree === 'documents' && kind === undefined) throw new Error(`a document's file says its kind: ${address}`);
     if (address === this.root && tree !== 'source') return `${tree}${end}`;
-    if (address.startsWith(`${this.root}/`)) return `${tree}${address.slice(this.root.length)}${end}`;
+    if (address.startsWith(`${this.root}/`)) {
+      const under = address.slice(this.root.length + 1);
+      const named = under.split('/')[0]!;
+      if (tree !== 'source' && Object.hasOwn(this.grounds, named)) {
+        throw new Error(`${address}: in this pack a folder '${named}' means ${this.grounds[named]}.`);
+      }
+      return `${tree}/${under}${end}`;
+    }
     const [, ground, ...rest] = address.split('/');
     if (!ground) throw new Error(`'${address}' is not an absolute address`);
     if (tree === 'source') throw new Error(`${address}: a pack's code is on its own ground, ${this.root}.`);
+    const stated = Object.entries(this.grounds)
+      .filter(([, at]) => on(at, address))
+      .sort((a, b) => b[1].length - a[1].length)[0];
+    if (stated) return `${tree}/${stated[0]}${address.slice(stated[1].length)}${end}`;
     if (rest.length === 0) return `${PackTrees.elsewhere}/${ground}/${tree}${end}`;
     return `${PackTrees.elsewhere}/${ground}/${tree}/${rest.join('/')}${end}`;
   }
@@ -150,7 +184,11 @@ export class PackLayout {
     offGround: boolean,
   ): PackPlace {
     const name = under[under.length - 1]!;
-    const at = (leaf: string): string => [ground, ...under.slice(0, -1), leaf].join('/');
+    const at = (leaf: string): string => {
+      const [first, ...rest] = [...under.slice(0, -1), leaf];
+      const named = tree !== 'source' && !offGround && Object.hasOwn(this.grounds, first!);
+      return [named ? this.grounds[first!]! : `${ground}/${first}`, ...rest].join('/');
+    };
     if (tree === 'source') {
       const code = /^(.+?)(?:\.d)?\.tsx?$/.exec(name);
       if (code) return { tree, address: at(code[1]!), offGround };
@@ -181,10 +219,15 @@ export class PackLayout {
     return { tree, address: at(stem.slice(0, dot)), kind: says, offGround };
   }
 
-  /** `elsewhere/` holds what is NOT on the pack's own ground, and nothing that is. */
+  /** `elsewhere/` holds what is on NO ground the pack's manifest names, and nothing that is. */
   private offGround(rel: string, place: PackPlace): PackPlace {
-    if (place.address !== this.root && !place.address.startsWith(`${this.root}/`)) return place;
     const home = this.fileOf(place.tree, place.address, place.kind);
+    if (home.startsWith(`${PackTrees.elsewhere}/`)) return place;
     throw new Error(`${rel} is on this pack's own ground. It goes in ${home}.`);
   }
+}
+
+/** Whether `address` is `ground` or lies under it. */
+function on(ground: string, address: string): boolean {
+  return address === ground || address.startsWith(`${ground}/`);
 }
