@@ -855,6 +855,78 @@ layout after it is merged in.
 | `ParcelApi` | W5 adds `sameHolder` | **no longer used** — a citation needs both ends, always | none |
 | `lint:no-authored-faucet` | must pass it | W10 edits the script | ours after |
 
+## Owed once the pack move lands
+
+Found in Stage A, and each in a file Stage A may not touch (`packages/content`, `scripts/`).
+
+- **The fixture test** `packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts` still expects a clerk who is
+  not a player to be opened an account (D6 ended that in W2), so it is red until this is applied:
+
+````diff
+diff --git a/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts b/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
+index a5047568c7..500e3eaef3 100644
+--- a/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
++++ b/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
+@@ -4,9 +4,8 @@
+  * would), drive a shift on→off boundary, and the terminal clerk is paid from
+  * the city budget: clerk balance up, city budget down, money conserved.
+  *
+- * Also covers the worker-account guard ([DECIDE-W]): the clerk never opened an
+- * account, yet `settleShiftWage` provisions one and pays — closing the loop
+- * for NPC workers that the bar mechanism left open.
++ * The clerk is not a player and keeps no account (alpha-money D6): the wage
++ * lands in the coffers of the ground they work on, and none is opened.
+  */
+ 
+ import "@saxonberg/server/test-bootstrap";
+@@ -23,6 +22,7 @@ import {
+ } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
+ import {
+   installBankingHarness,
++  onGround,
+   teardownBankingHarness,
+ } from "@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness";
+ 
+@@ -58,14 +58,10 @@ function shift(onSince: number): Employment {
+   });
+ }
+ 
+-async function balanceOf(ownerKey: string): Promise<number> {
+-  const acct = await BankingApi.primaryAccountIdOf(ownerKey);
+-  return acct ? BankingApi.balanceOf(acct).minor : 0;
+-}
+-
+ describe("Terminus city-budget wage loop", () => {
+   beforeEach(() => {
+     installBankingHarness();
++    onGround("/world/terminus");
+     setGameClock(8 * HOUR);
+   });
+   afterEach(() => teardownBankingHarness());
+@@ -85,13 +81,13 @@ describe("Terminus city-budget wage loop", () => {
+     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
+     const cityBefore = BankingApi.balanceOf(cityAccount).minor;
+ 
+-    // The clerk has NO account — the worker-account guard must provision one.
+     expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
+ 
+     // onShiftSince = 0, now = 8h → 8 game-hours × 4 = 32 zorkmids (3200 minor).
+     await EmploymentApi.settleShiftWage(biz, CLERK, shift(0));
+ 
+-    expect(await balanceOf(CLERK)).toBe(3200); // paid (account auto-provisioned)
++    expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
++    expect(BankingApi.balanceOf((await BankingApi.coffersOf(BUDGET))!.accountId).minor).toBe(3200);
+     expect(BankingApi.balanceOf(cityAccount).minor).toBe(cityBefore - 3200);
+     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // no mint on wage
+     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+````
+
+- **`packages/server/scripts/cohesion-baseline.txt`**, lowered to what the code now measures: `PricedOfferMixin` 2 to 1,
+  `ParcelRecord` 3 to 2.
+- **The ash round in `trade-potash`** pays nobody: it paid out of the hand's own account, and somebody who is not a player
+  keeps none (W2). W9 gives it the seam.
+- **The packs `transport` and `water`**: their tests were not rerun after W3.
+
 ## Deferred seams
 
 - Lending between places, rent, banks lending against coffers → capital-allocation-slate.
