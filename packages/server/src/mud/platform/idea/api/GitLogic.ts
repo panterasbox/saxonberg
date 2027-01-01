@@ -13,6 +13,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { ModuleApi } from '../../../api/module';
 import { MixinApi } from '../../../api/mixin';
 import type { Refusal } from '../../../lib/errors';
+import { PackTrees } from '../../../lib/pack/PackLayout';
 import { GitError, type FollowedMerge, type UpstreamRead } from '../../../api/git';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
@@ -178,9 +179,11 @@ function isSafeRef(sha: string): boolean {
  * pack source (the import graph, the state checks) and a build's raise.
  */
 function classifierReads(repoRel: string): boolean {
+  const [top, content, pack, tree] = repoRel.split('/');
+  const inPackSource = top === 'packages' && content === 'content' && pack !== undefined && tree === PackTrees.source;
   return (
     /^packages\/server\/src\/mud\/.+\.(?:ts|js|mjs)$/.test(repoRel) ||
-    /^packages\/content\/[^/]+\/src\/.+\.(?:ts|js|mjs)$/.test(repoRel) ||
+    (inPackSource && /\.(?:ts|js|mjs)$/.test(repoRel)) ||
     /^deploy\/needs\/[^/]+\.ya?ml$/.test(repoRel)
   );
 }

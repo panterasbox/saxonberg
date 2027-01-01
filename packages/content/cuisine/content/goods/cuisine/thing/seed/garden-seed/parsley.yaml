@@ -1,9 +1,0 @@
-# Parsley seed.
-extends: /goods/cuisine/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of parsley seed
-  keywords: [seed, seeds, packet, parsley, "parsley seed"]
-  longDescription: |
-    Small gray-brown crescents. They take so long to come up that people used to say they went to the devil and back first.
-  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/parsley
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum

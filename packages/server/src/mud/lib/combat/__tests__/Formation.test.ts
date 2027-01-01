@@ -7,16 +7,12 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse } from "yaml";
 import { DEFAULT_FORMATION_PATH, DEFAULT_FORMATION_POLICY } from "../Formation";
 import { DocumentNotResidentError } from "../../errors";
 import { PartyApi } from "../../../api/party";
-
-const DIR = fileURLToPath(
-  new URL("../../../../../../content/platform/content/formations/", import.meta.url),
-);
+import { documentFile, shippedDocuments } from "../../../../../scripts/pack-roots";
 
 describe("Formation — the documents", () => {
   it("rejects out-of-vocabulary tokens and malformed role lists", () => {
@@ -35,16 +31,16 @@ describe("Formation — the documents", () => {
   });
 
   it("⭐ DEFAULT_POLICY is value-equal to the shipped default preset", () => {
-    const data = parse(readFileSync(DIR + "default.yaml", "utf8")) as Record<string, unknown>;
+    const data = parse(readFileSync(documentFile(DEFAULT_FORMATION_PATH), "utf8")) as Record<string, unknown>;
     expect(PartyApi.formations().parse(data, DEFAULT_FORMATION_PATH)).toEqual(DEFAULT_FORMATION_POLICY);
   });
 
   it("every shipped preset reads into its policy", () => {
-    const files = readdirSync(DIR).filter((f) => f.endsWith(".yaml"));
-    expect(files.length).toBeGreaterThanOrEqual(4);
-    for (const file of files) {
-      const data = parse(readFileSync(DIR + file, "utf8")) as Record<string, unknown>;
-      const p = PartyApi.formations().parse(data, `/platform/formations/${file.slice(0, -5)}`);
+    const presets = shippedDocuments("formation");
+    expect(presets.length).toBeGreaterThanOrEqual(4);
+    for (const { file, path } of presets) {
+      const data = parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      const p = PartyApi.formations().parse(data, path);
       expect(p.allocation).toBe(data.allocation);
       expect(p.roles).toEqual(data.roles ?? []);
     }

@@ -1,0 +1,8 @@
+# The common bean. Bacteria in the lumps on its roots take nitrogen out of the
+# air, though it is the laziest of the pulses about it.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus
+  binomial: Phaseolus vulgaris
+  commonNames: [bean, beans, common bean, kidney bean]
+  lifespanMax: 1

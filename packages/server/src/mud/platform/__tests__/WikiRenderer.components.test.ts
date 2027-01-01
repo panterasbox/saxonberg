@@ -645,7 +645,7 @@ describe('⭐ a subject writes its own tail (cms D12) — through the one pipeli
   });
 
   it('any other subject, or none, adds nothing', () => {
-    expect(page({ kind: 'template', ref: '/stuff/idea/material/oak' }).subjectTail('https://x')).toBe('');
+    expect(page({ kind: 'template', ref: '/nature/idea/material/oak' }).subjectTail('https://x')).toBe('');
     expect(page(null).subjectTail('https://x')).toBe('');
   });
 });

@@ -1,0 +1,12 @@
+# Tongs — for holding what is too hot to hold. The rung that makes
+# smelting possible at all.
+class: /platform/thing/Tool
+data:
+  keywords: [tongs, pair, long]
+  shortDescription: pair of long tongs
+  longDescription: >-
+    Long-jawed iron tongs, the reins sprung so they hold themselves shut
+    on whatever you have gripped.
+  mass: 1.4
+  capabilities: ["gripping"]
+  _materialPath: /nature/idea/material/element/iron

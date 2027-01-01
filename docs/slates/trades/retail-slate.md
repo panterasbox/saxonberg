@@ -37,7 +37,7 @@ unreachable rows; both are stocked now.
 
 ⚠ **The census is 4, and only 2 were defects** — which is why there is no
 gate. The other two are `/trade/cooking/thing/cut-loin` and
-`/stuff/thing/items/stew-meat`: meat a player brings IN, priced so the
+`/nature/thing/stew-meat`: meat a player brings IN, priced so the
 shop can buy it, legitimately with no par. Nothing in the authoring
 vocabulary distinguishes *"I sell this"* from *"I buy this"*, so a gate
 would have to invent the field first.

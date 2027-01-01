@@ -70,14 +70,14 @@ function makeFixture(): { giver: ReceivingGiver; location: TestLocation } {
   StuffApi.clearAll();
   const bp = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/test-taste',
+    '/nature/idea/species/BodyPlan/test-taste',
   );
   setFlatSenses(bp, [
     { modality: 'taste', count: 1, position: 'forward' },
   ]);
   const sp = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/test/taste-only',
+    '/nature/idea/species/test/taste-only',
   );
   sp.setBodyPlan(bp);
   const location = makeStuff(() => new TestLocation()) as TestLocation & {

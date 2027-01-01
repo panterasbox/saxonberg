@@ -1,0 +1,16 @@
+# Mustard seed through a quern. Breaking it is what lets the fire out.
+name: Mustard powder
+keywords: ["mustard-powder", "ground mustard"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: mustard
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /goods/tableware/thing/bowl
+outputMaterial: /goods/cuisine/idea/material/spice/mustard
+massYield: 1
+outputAppearance: a pale yellow powder flecked with husk

@@ -35,14 +35,10 @@
  * Self-enrolls: `lint:family` derives its roster from package.json.
  */
 
-import { readdirSync, readFileSync, statSync, existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT,
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from './pack-roots';
+import { CONTENT, effectiveDoc, inheritanceIndex, packYaml, type InheritanceIndex } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -57,48 +53,27 @@ const EXIT_ON_FINDINGS = true; // CI-gating
 
 const REPO_ROOT = join(CONTENT, '..', '..');
 
-function walk(dir: string, out: string[] = []): string[] {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (entry.endsWith('.yaml')) out.push(full);
-  }
-  return out;
-}
-
 /** Every template path any pack ships a row for. */
 const rows = new Set<string>();
 /** Every absolute `controller:` a command view names, with its view. */
 const refs: { view: string; path: string }[] = [];
 
-for (const pack of readdirSync(CONTENT)) {
-  const contentDir = join(CONTENT, pack, 'content');
-  if (!existsSync(contentDir)) continue;
-  for (const file of walk(contentDir)) {
-    let doc: Record<string, unknown> | null;
-    try {
-      doc = effectiveDoc(file, YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>, inheritIdx());
-    } catch {
-      continue; // a malformed row is another gate's finding
-    }
-    if (!doc || typeof doc !== 'object') continue;
-    const path = `/${relative(contentDir, file).replace(/\.yaml$/, '')}`;
-    if (typeof doc.class === 'string') rows.add(path);
+for (const { file, tree, kind, address } of packYaml()) {
+  const raw = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null;
+  if (!raw || typeof raw !== 'object') continue;
+  const doc = effectiveDoc(file, raw, inheritIdx());
+  if (tree === 'content' && typeof doc.class === 'string') rows.add(address);
 
-    // ⚠ A `cmd` dir is VIEWS unless its parent is `idea`.
-    const isView = file.includes('/cmd/') && !file.includes('/idea/cmd/');
-    if (!isView) continue;
-    const harvest = (node: unknown): void => {
-      if (!node || typeof node !== 'object') return;
-      const obj = node as Record<string, unknown>;
-      if (typeof obj.controller === 'string' && obj.controller.startsWith('/')) {
-        refs.push({ view: relative(REPO_ROOT, file), path: obj.controller });
-      }
-      for (const value of Object.values(obj)) harvest(value);
-    };
-    harvest(doc);
-  }
+  if (kind !== 'command-view') continue;
+  const harvest = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    const obj = node as Record<string, unknown>;
+    if (typeof obj.controller === 'string' && obj.controller.startsWith('/')) {
+      refs.push({ view: relative(REPO_ROOT, file), path: obj.controller });
+    }
+    for (const value of Object.values(obj)) harvest(value);
+  };
+  harvest(doc);
 }
 
 const missing = refs.filter((r) => !rows.has(r.path));
@@ -122,7 +97,7 @@ console.error(
     `every time, for everybody, forever — while its controller tests stay\n` +
     `green, because they instantiate the class directly.\n\n` +
     `Write the row beside its siblings:\n` +
-    `  packages/content/<pack>/content/<root>/idea/cmd/<category>/<Name>Controller.yaml\n` +
+    `  packages/content/<pack>/content/idea/cmd/<category>/<Name>Controller.yaml\n` +
     `    class: <the controller's template path>\n` +
     `    data: {}\n\n` +
     `See docs/subsystems/command-routing.md and command-spec.md.`,

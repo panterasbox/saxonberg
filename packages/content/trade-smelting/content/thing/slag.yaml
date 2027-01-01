@@ -1,0 +1,13 @@
+# Slag — ⚠ the gangue, fluxed off and thrown out. It is here because a
+# smelt that produced only metal would be lying about where the rest of
+# the rock went: a lump of ore is mostly not ore, and the heap outside a
+# smelter is the visible proof.
+class: /platform/thing/Lump
+data:
+  shortDescription: lump of cooled slag
+  keywords: [slag, dross, lump, cooled]
+  longDescription: >-
+    Glassy, black-green, blistered where the gas came out of it. Worth
+    nothing, and there is always far more of it than there is metal.
+  _materialPath: /nature/idea/material/mineral/quartz
+  mass: 2

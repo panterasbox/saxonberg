@@ -66,15 +66,15 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 function skyRoom(): TestRoom {
   const biome = makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/outdoor/field');
+  }, '/nature/idea/biome/outdoor/field');
   const room = makeStuff(() => new TestRoom());
   room.setBiome(biome);
   return room;
@@ -88,7 +88,7 @@ function conductiveRod(room: TestRoom): Good {
     m.setName(`rod-metal-${matSeq}`);
     m.setElectricalConductivity(Quantity.of(5, 'S/m'));
     return m;
-  }, `/stuff/idea/material/_strike/metal-${matSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_strike/metal-${matSeq}`) as unknown as Material;
   const rod = makeStuff(() => new Good());
   rod.setMaterial(mat);
   return rod;

@@ -1,0 +1,8 @@
+class: /platform/thing/Provision
+data:
+  shortDescription: bundle of noodles
+  keywords: [noodles, noodle, bundle]
+  longDescription: |
+    Flat yellow noodles, floured and coiled loosely so that they will not stick to each other. They are a little uneven, because a hand cut them.
+  _materialPath: /trade/baking/idea/material/food/dough/dough
+  mass: 0.45

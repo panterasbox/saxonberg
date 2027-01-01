@@ -615,7 +615,7 @@ can trust, and above it a market of lists people care about getting onto.
 
 ## 11. Collisions with what shipped
 
-- **`who`** ([who.yaml](../../../packages/content/platform/content/platform/cmd/social/people/who.yaml)) lists
+- **`who`** ([who.yaml](../../../packages/content/platform/documents/cmd/social/people/who.command-view.yaml)) lists
   everyone online with *"country of origin always shown"* and filters `--country`. ⚠ **That country is
   resolved from the player's IP address** (`SocialLogic.relayPresence` →
   `HasInteractiveMixin.getConnectionCountry()`) and also rides presence notifications. Under § 1 it becomes **private

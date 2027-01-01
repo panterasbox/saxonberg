@@ -1,0 +1,37 @@
+# Wool — animal-fiber textile. Low conductivity (it traps air): the
+# insulating cloth a warm garment is woven from. Its low
+# thermalConductivity is why a wool layer authors meaningful `clo`.
+class: /platform/idea/material/StructuralTissue
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.06 } }
+  smells: [{ aroma: /nature/aromas/living/animal/sheep/wet-wool, strength: 20 }]
+  name: wool
+  keywords: [wool]
+  # ⚠ A material must not assert a CONSTRUCTION — `woven` is a form a
+  # garment carries, not something wool IS. Wool is also felted, knitted
+  # and fulled, and the row said none of those were possible.
+  appearance: soft springy wool
+  density: 1310
+  thermalConductivity: 0.04
+  # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.
+  hardness: 3
+  toughness: 4
+  specificHeat: 1360
+  # Electrical conductivity (S/m) — dry wool insulates (~1×10⁻¹¹).
+  electricalConductivity: 1.0e-11
+  # Water absorption capacity (% of dry mass, ASTM D570): wool holds ~a third of its weight in water.
+  waterAbsorptionCapacity: 33
+  # Elasticity (% strain it springs back from; rubber build).
+  elasticity: 30
+  # ⚠ `protein` is load-bearing, not decoration: a protein fiber takes a
+  # metal mordant DIRECTLY, where cellulose needs a tannin pre-mordant
+  # first. It is why wool was the colored cloth and linen was not.
+  tags: ["textile", "fiber", "organic", "protein", "insulating", "once-living"]
+  # ⭐⭐ It came off a SHEEP, and it says so. This row shipped with
+  # `biologicalSource: null` and a scutching controller deliberately
+  # written so that naming a flax row in it would have been *the one line
+  # that stops wool* — the faucet the farmstead build exists to close.
+  biologicalSource:
+    speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries
+    tissueType: fleece

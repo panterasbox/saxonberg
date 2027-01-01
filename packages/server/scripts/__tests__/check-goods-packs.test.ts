@@ -3,38 +3,38 @@
  * come to need a pack of goods, and stays quiet on the ways it may not.
  */
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { dirname, join } from 'path';
+import { PackFixture } from './pack-fixture';
 import { checkGoodsPacks } from '../check-goods-packs';
 
-type Pack = { root: string; depends?: string[]; dev?: string[]; files?: Record<string, string> };
-const deps = (ids: string[] = []) => Object.fromEntries(ids.map((d) => [`@saxonberg/content-${d}`, 'workspace:*']));
+type Pack = {
+  root: string;
+  depends?: string[];
+  dev?: string[];
+  manifest?: string;
+  rows?: Record<string, string>;
+  recipes?: Record<string, string>;
+  code?: Record<string, string>;
+};
 
-/** The kernel's pack, a pack of goods with one loaf and its recipe, and whatever the case adds. */
+/** A pack of goods with one loaf and its recipe, and whatever the case adds: each thing by its path under its pack's root. */
 function tree(packs: Record<string, Pack>): string {
-  const content = mkdtempSync(join(tmpdir(), 'goods-packs-'));
+  const fixture = new PackFixture().pack('platform', '/platform');
   const all: Record<string, Pack> = {
-    platform: { root: '/platform', files: { 'content/kinds/recipe.yaml': 'title: Recipe\ntraits: { shipped: { dir: recipes } }\n' } },
     larder: {
       root: '/goods/larder',
       depends: ['trade-baking'],
-      files: { 'content/goods/larder/thing/loaf.yaml': 'class: /platform/thing/Thing\n', 'content/recipes/plain-loaf.yaml': 'name: Loaf\n' },
+      rows: { 'thing/loaf': 'class: /platform/thing/Thing\n' },
+      recipes: { 'plain-loaf': 'name: Loaf\n' },
     },
     ...packs,
   };
   for (const [id, p] of Object.entries(all)) {
-    const files: Record<string, string> = {
-      'pack.yaml': `id: ${id}\nroot: ${p.root}\n`,
-      'package.json': JSON.stringify({ dependencies: deps(p.depends), devDependencies: deps(p.dev) }),
-      ...p.files,
-    };
-    for (const [rel, body] of Object.entries(files)) {
-      mkdirSync(dirname(join(content, id, rel)), { recursive: true });
-      writeFileSync(join(content, id, rel), body);
-    }
+    fixture.pack(id, p.root, p);
+    for (const [at, body] of Object.entries(p.rows ?? {})) fixture.row(id, `${p.root}/${at}`, body);
+    for (const [at, body] of Object.entries(p.recipes ?? {})) fixture.document(id, `${p.root}/recipes/${at}`, 'recipe', body);
+    for (const [at, body] of Object.entries(p.code ?? {})) fixture.code(id, `${p.root}/${at}`, body);
   }
-  return content;
+  return fixture.contentDir;
 }
 
 const details = (packs: Record<string, Pack>): string[] => checkGoodsPacks(tree(packs)).findings.map((f) => `${f.where}: ${f.detail}`);
@@ -42,7 +42,7 @@ const baking = (rest: Partial<Pack>): Record<string, Pack> => ({ 'trade-baking':
 
 describe('lint:goods-packs', () => {
   it('quiet when the goods name the trade, and the trade asks by tag', () => {
-    expect(details(baking({ files: { 'content/recipes/dough.yaml': 'inputSlots: [{ slot: flour, category: flour }]\n' } }))).toEqual([]);
+    expect(details(baking({ recipes: { dough: 'inputSlots: [{ slot: flour, category: flour }]\n' } }))).toEqual([]);
   });
 
   it('fires on a dependency, and on a dev dependency', () => {
@@ -59,44 +59,44 @@ describe('lint:goods-packs', () => {
   it('fires on a row, on its `extends:`, on a manifest and on code', () => {
     const found = details(
       baking({
-        files: {
-          'content/trade/baking/thing/roll.yaml': 'extends: /goods/larder/thing/loaf\ndata:\n  props: [{ template: /goods/larder/thing/loaf }]\n',
-          'pack.yaml': 'id: trade-baking\nroot: /trade/baking\nboot: [/goods/larder/thing/loaf]\n',
-          'src/thing/Oven.ts': "const LOAF = '/goods/larder/thing/loaf';\nimport x from '@saxonberg/content-larder/src/x';\n",
-        },
+        manifest: 'boot: [/goods/larder/thing/loaf]\n',
+        rows: { 'thing/roll': 'extends: /goods/larder/thing/loaf\ndata:\n  props: [{ template: /goods/larder/thing/loaf }]\n' },
+        code: { 'thing/Oven': "const LOAF = '/goods/larder/thing/loaf';\nimport x from '@saxonberg/content-larder/x';\n" },
       }),
     );
     expect(found).toHaveLength(5);
-    expect(found).toContain('trade-baking/src/thing/Oven.ts:1: names /goods/larder/thing/loaf');
-    expect(found).toContain('trade-baking/src/thing/Oven.ts:2: names @saxonberg/content-larder');
+    expect(found).toContain('trade-baking/source/thing/Oven.ts:1: names /goods/larder/thing/loaf');
+    expect(found).toContain('trade-baking/source/thing/Oven.ts:2: names @saxonberg/content-larder');
   });
 
   it('fires on a recipe word only the goods ship, and not on one a trade ships too', () => {
-    const row = { 'content/trade/baking/thing/board.yaml': 'data:\n  jobs:\n    - recipe: plain-loaf\n' };
-    expect(details(baking({ files: row }))).toEqual([
-      "trade-baking/content/trade/baking/thing/board.yaml:3: names the recipe 'plain-loaf', which only a pack of goods ships",
+    const rows = { 'thing/board': 'data:\n  jobs:\n    - recipe: plain-loaf\n' };
+    expect(details(baking({ rows }))).toEqual([
+      "trade-baking/content/thing/board.yaml:3: names the recipe 'plain-loaf', which only a pack of goods ships",
     ]);
-    expect(details(baking({ files: { ...row, 'content/recipes/plain-loaf.yaml': 'name: Loaf\n' } }))).toEqual([]);
+    expect(details(baking({ rows, recipes: { 'plain-loaf': 'name: Loaf\n' } }))).toEqual([]);
   });
 
   it('fires on a goods pack’s folder in shipped code, and lets a manifest say where the food went', () => {
-    expect(details(baking({ files: { 'src/thing/Oven.ts': "const at = join(CONTENT, 'larder', 'content');\n" } }))).toEqual([
-      'trade-baking/src/thing/Oven.ts:1: names larder',
+    expect(details(baking({ code: { 'thing/Oven': "const at = join(CONTENT, 'larder');\n" } }))).toEqual([
+      'trade-baking/source/thing/Oven.ts:1: names larder',
     ]);
-    expect(details(baking({ files: { 'pack.yaml': 'id: trade-baking\nroot: /trade/baking\ndescription: the loaves are the `larder` pack’s\n' } }))).toEqual([]);
+    expect(details(baking({ manifest: 'description: the loaves are the `larder` pack’s\n' }))).toEqual([]);
   });
 
   it('does not read a comment, a test, or a pack that is no trade', () => {
     expect(
       details({
         ...baking({
-          files: {
-            'content/trade/baking/thing/roll.yaml': '# the loaf is /goods/larder/thing/loaf\nclass: /platform/thing/Thing # /goods/larder/x\n',
-            'src/thing/Oven.ts': "/** makes `/goods/larder/thing/loaf` */\n// '/goods/larder/thing/loaf'\n",
-            'src/__tests__/oven.test.ts': "const LOAF = '/goods/larder/thing/loaf';\n",
+          rows: {
+            'thing/roll': '# the loaf is /goods/larder/thing/loaf\nclass: /platform/thing/Thing # /goods/larder/x\n',
+          },
+          code: {
+            'thing/Oven': "/** makes `/goods/larder/thing/loaf` */\n// '/goods/larder/thing/loaf'\n",
+            '__tests__/oven.test': "const LOAF = '/goods/larder/thing/loaf';\n",
           },
         }),
-        town: { root: '/guild/town', depends: ['larder'], files: { 'content/guild/town/thing/loaf.yaml': 'extends: /goods/larder/thing/loaf\n' } },
+        town: { root: '/guild/town', depends: ['larder'], rows: { 'thing/loaf': 'extends: /goods/larder/thing/loaf\n' } },
       }),
     ).toEqual([]);
   });

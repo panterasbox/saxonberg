@@ -51,11 +51,11 @@ import {
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { GrammarApi } from '../../../../../api/grammar';
 
-const FEED = '/stuff/idea/material/_mold/feed';
-const AGENT = '/stuff/idea/material/_mold/agent';
-const CURED = '/stuff/idea/material/_mold/cured';
-const OVER = '/stuff/idea/material/_mold/over';
-const SCORCHED = '/stuff/idea/material/_mold/scorched';
+const FEED = '/nature/idea/material/_mold/feed';
+const AGENT = '/nature/idea/material/_mold/agent';
+const CURED = '/nature/idea/material/_mold/cured';
+const OVER = '/nature/idea/material/_mold/over';
+const SCORCHED = '/nature/idea/material/_mold/scorched';
 const CAST_ROW = '/stuff/thing/_mold/boot';
 const LUMP_ROW = '/stuff/thing/_mold/lump';
 const STOCK_ROW = '/stuff/thing/_mold/stock';

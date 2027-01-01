@@ -30,13 +30,13 @@ function torso(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/embed-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/embed-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/embed-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/embed-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

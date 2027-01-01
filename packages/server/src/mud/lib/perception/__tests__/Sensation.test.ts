@@ -32,7 +32,7 @@ import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegist
 import { TemplatePaths } from '../../../lib/paths';
 import { Quantity } from '../../quantity';
 
-const ROOT = '/stuff/idea/material/_test/mouth';
+const ROOT = '/nature/idea/material/_test/mouth';
 let now = 5000;
 
 beforeEach(() => {

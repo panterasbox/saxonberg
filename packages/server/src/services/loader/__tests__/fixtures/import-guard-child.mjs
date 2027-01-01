@@ -22,8 +22,8 @@ const files = {
   dyn: 'srv/src/mud/world/testbed/dyn.ts',
   nestedApi: 'srv/src/mud/world/testbed/api/Foo.ts',
   apiTier: 'srv/src/mud/api/fsok.ts',
-  packBad: 'packages/content/fx/src/idea/bad.ts',
-  packGood: 'packages/content/fx/src/idea/good.ts',
+  packBad: 'packages/content/fx/source/idea/bad.ts',
+  packGood: 'packages/content/fx/source/idea/good.ts',
 };
 
 const out = {};

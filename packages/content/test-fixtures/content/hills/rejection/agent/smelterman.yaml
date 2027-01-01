@@ -1,0 +1,40 @@
+# The smelterman — the last hand in the chain.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  bornStature: 1.86
+  keywords: [smelterman, smelter, founder]
+  shortDescription: smelterman
+  register: definite
+  longDescription: >-
+    A tall, deliberate man with no eyebrows and burn scars on both
+    forearms in the same place. He watches the color in the shaft the way
+    other people watch a clock.
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: smelterman
+  competence:
+    - { discipline: smelting, asserting: proficient }
+    - { discipline: geology, asserting: competent }
+  dispositions:
+    - { disposition: patience, valence: 70 }
+    - { disposition: diligence, valence: 65 }
+  behaviors:
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "leans on the bellows and lets it go three times, listening." }
+          - { kind: free, value: "reads the color at the top of the shaft and says nothing." }
+          - { kind: free, value: "says, \"What comes out is what was in it. That is the whole trade.\"" }

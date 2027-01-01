@@ -1,0 +1,20 @@
+{
+  "name": "@saxonberg/content-jeruelism",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Jeruelites and the Book of Jeruel.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@saxonberg/content-panterasbox-lounge": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0",
+    "yaml": "^2.8.2"
+  }
+}

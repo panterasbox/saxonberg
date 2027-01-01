@@ -3,7 +3,7 @@
  *
  * Lives at `/platform/idea/catalogue/ArchetypeCatalogue` (the `RecipeCatalogue`
  * shape). The source of truth is `documents {kind: 'archetype'}` (each
- * industry pack ships its own under `content/archetypes/`); this
+ * industry pack ships its own under `*.archetype.yaml`); this
  * catalogue warms a transient cache from it and resolves archetypes by
  * id. The installer's go-live re-warms it after a live `pack sync`
  * touches the kind.

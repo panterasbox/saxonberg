@@ -421,7 +421,7 @@ refuse), the stamp cleared, and a scene that says the treasury paid.
 `estate.dormantAfterDays`, `estate.escheatAfterDays`,
 `employment.absenceVacatesAfterDays`. `retail.stockingElasticity`,
 `retail.termsMargin`. `press.indexEditionGameHours`. Every one lives in
-`packages/content/platform/content/settings/*.yaml`; every one is read
+`packages/content/platform/documents/settings/*.settings.yaml`; every one is read
 by `AppApi.setting` with a code floor that equals the shipped value.
 
 ## The two lints

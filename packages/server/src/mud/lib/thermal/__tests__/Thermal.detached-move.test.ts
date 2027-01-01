@@ -44,7 +44,7 @@ function water(): Water {
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     return m;
-  }, '/stuff/idea/material/_detached-move/water') as unknown as Water;
+  }, '/nature/idea/material/_detached-move/water') as unknown as Water;
 }
 
 describe('#134 — a freezing can moved to nowhere', () => {

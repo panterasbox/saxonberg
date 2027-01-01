@@ -47,7 +47,7 @@ import { PumpSourceMixin, type PumpSource } from '../../lib/pump/PumpSource';
 import type { CommandContributions } from '../../api/command';
 
 /** What lies in a bilge: the water she let in. */
-const WATER_PATH = '/stuff/idea/material/bulk/water';
+const WATER_PATH = '/nature/idea/material/bulk/water';
 
 const BilgeWellBase = StagedMixin(
   PumpSourceMixin(

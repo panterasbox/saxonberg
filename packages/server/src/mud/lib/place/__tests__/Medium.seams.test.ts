@@ -48,7 +48,7 @@ function wood(): Firewood {
     mat.setAutoignitionTemperature(Quantity.of(570, 'K'));
     mat.setHeatOfCombustion(Quantity.of(16, 'MJ/kg'));
     return mat;
-  }, '/stuff/idea/material/_test/medium-test-wood') as unknown as Material;
+  }, '/nature/idea/material/_test/medium-test-wood') as unknown as Material;
   return makeStuff(() => {
     const f = new Firewood();
     f.setMass(Quantity.of(1, 'kg'));

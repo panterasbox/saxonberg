@@ -43,8 +43,8 @@ import { standRootBiome } from '../../biome/__tests__/root-biome';
 beforeEach(() => void standRootBiome());
 
 const BIOME_K = 290;
-const INDOOR = '/stuff/idea/biome/_cc/indoor';
-const INSULATION = '/stuff/idea/material/_cc/panel';
+const INDOOR = '/nature/idea/biome/_cc/indoor';
+const INSULATION = '/nature/idea/material/_cc/panel';
 
 /** A test supply: powered unless a cut is scheduled; publishes the trajectory. */
 function FakePoweredMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {

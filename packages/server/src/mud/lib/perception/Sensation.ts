@@ -4,7 +4,7 @@
  *
  * The five tastes are the tongue's own closed list. What a chili, a mint leaf,
  * a strong tea or a glass of soda does to a mouth is felt by other nerves, and
- * a new one is a row: `/base-library/sensations/heat`. ⭐ Named by its PATH,
+ * a new one is a row: `/nature/sensations/heat`. ⭐ Named by its PATH,
  * a document's only identity, as an aroma is.
  *
  * A row states its `threshold` (g/kg at which a mouth first notices), the
@@ -28,11 +28,11 @@ export const SENSATION_PATH_SHAPE = /^(\/[a-z0-9][a-z0-9._-]*)+\/sensations\/[a-
 /** The ones the kernel puts in a mouthful itself, because no row should say them twice. */
 export const KernelSensations = {
   /** Alcohol's, worked out from the dose. */
-  BURN: '/base-library/sensations/burn',
+  BURN: '/nature/sensations/burn',
   /** Fat's, worked out from the nutrient amounts. */
-  RICH: '/base-library/sensations/rich',
-  SCALDING: '/base-library/sensations/scalding',
-  STONE_COLD: '/base-library/sensations/stone-cold',
+  RICH: '/nature/sensations/rich',
+  SCALDING: '/nature/sensations/scalding',
+  STONE_COLD: '/nature/sensations/stone-cold',
 } as const;
 
 /** What a `sensation` document says. */

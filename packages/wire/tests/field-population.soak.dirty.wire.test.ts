@@ -74,7 +74,8 @@ declareFile({
     'trade-farming',
     'trade-ranching',
     'test-fixtures',
-    'generic-objects',
+    'furniture',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -99,7 +100,7 @@ const CANE_PIECE = '/world/terminus/country/waponi-woo/place/cane-piece';
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 
 /**
  * The founder's jurisdiction for staging the home field. ⚠ Not

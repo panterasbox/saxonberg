@@ -14,9 +14,7 @@ import { chargeHot } from '../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../lib/fire/Burner';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import Vat from '../../platform/thing/Vat';
 import MaturationProfile from '../../lib/maturation/MaturationProfile';
@@ -37,17 +35,14 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 import '../../platform/idea/registry/WorldClockRegistry';
 import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/profiles';
+import { rowFile, documentFile, packFiles } from '../../../../scripts/pack-roots';
 
 // The profile and schedule documents outlive a test (load-on-use W4).
 afterEach(() => forgetProfiles());
 
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const DISTILLING = join(PACKS, 'trade-distilling');
 // A spirit sits in its family's folder (row-folders W4).
 const spiritRel = (leaf: string): string =>
-  existsSync(join(DISTILLING, 'content/trade/distilling/idea/material/spirit', `${leaf}.yaml`)) ? `spirit/${leaf}` : leaf;
-
-const WINEMAKING = join(PACKS, 'trade-winemaking');
+  packFiles().some((f) => f.tree === 'content' && f.address === `/trade/distilling/idea/material/spirit/${leaf}`) ? `spirit/${leaf}` : leaf;
 
 const DAY = 86_400;
 const BASE = 50_000_000;
@@ -67,28 +62,18 @@ function effective(raw: { class?: string; extends?: string; data?: Record<string
   data?: Record<string, unknown>;
 } {
   if (typeof raw.extends !== 'string') return raw;
-  for (const p of readdirSync(PACKS)) {
-    const file = join(PACKS, p, 'content', `${raw.extends}.yaml`);
-    if (!existsSync(file)) continue;
-    const kind = effective(parse(readFileSync(file, 'utf8')) as typeof raw);
-    return { class: raw.class ?? kind.class, data: { ...(kind.data ?? {}), ...(raw.data ?? {}) } };
-  }
-  throw new Error(`no row ships ${raw.extends}`);
+  const kind = effective(parse(readFileSync(rowFile(raw.extends), 'utf8')) as typeof raw);
+  return { class: raw.class ?? kind.class, data: { ...(kind.data ?? {}), ...(raw.data ?? {}) } };
 }
-function rowData(pack: string, rel: string): Record<string, unknown> {
-  const raw = effective(parse(readFileSync(join(pack, rel), 'utf8'))) as {
-    data: Record<string, unknown>;
-  };
-  // A document (load-on-use W4) has no `data:` wrapper.
-  return raw.data ?? (raw as unknown as Record<string, unknown>);
+function rowData(path: string): Record<string, unknown> {
+  return effective(parse(readFileSync(rowFile(path), 'utf8'))).data ?? {};
 }
-function recipeOf(pack: string, id: string): Recipe {
-  return Recipe.fromData(
-    parse(
-      readFileSync(join(pack, 'content', 'recipes', `${id}.yaml`), 'utf8'),
-    ) as Record<string, unknown>,
-    `/test/recipes/${id}`,
-  );
+/** A document's data: the file IS the data, with no `data:` wrapper. */
+function doc(path: string): Record<string, unknown> {
+  return parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
+}
+function recipeOf(path: string): Recipe {
+  return Recipe.fromData(parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>, path);
 }
 
 let seq = 0;
@@ -111,10 +96,7 @@ afterEach(() => {
 
 describe('the wash (real rows)', () => {
   it("ferments the still-house's rough wort", () => {
-    const profileData = rowData(
-      DISTILLING,
-      'content/maturation-profiles/wash.yaml',
-    );
+    const profileData = doc('/trade/distilling/maturation-profiles/wash');
     // ⛔ This used to assert `foreshotCharacter` was non-empty — the one
     // reader of an inert seam. The whiskey build shipped the cuts rung,
     // so the character is per FRACTION on the fraction schedule and this
@@ -124,10 +106,7 @@ describe('the wash (real rows)', () => {
     expect(profileData.inputCategory).toBe('distillers-wort');
 
     const root = `/stuff/idea/distilling-w6-${seq}/idea`;
-    const wortData = rowData(
-      DISTILLING,
-      'content/trade/distilling/idea/material/distillers-wort.yaml',
-    );
+    const wortData = rowData('/trade/distilling/idea/material/distillers-wort');
     const wort = makeStuffAtPath(() => {
       const m = new Food();
       m.setName(wortData.name as string);
@@ -160,9 +139,7 @@ describe('the wash (real rows)', () => {
     vat.getMaturationPhase();
     setNow(5 * DAY); // 0.3/day → finished
     expect(vat.getMaturationPhase()).toBe('finished');
-    expect(vat.getBulkMaterialPath('interior')).toBe(
-      '/trade/distilling/idea/material/wash',
-    );
+    expect(vat.getBulkMaterialPath('interior')).toBe('/trade/distilling/idea/material/wash');
   });
 });
 
@@ -176,10 +153,7 @@ describe('the still recipes (real rows)', () => {
   // it on four outputs instead of one.
   it("the SCHEDULES carry ethanol's boiling point, which the retired recipes could never reach", () => {
     for (const key of ['wash', 'rectify', 'wine']) {
-      const row = rowData(
-        DISTILLING,
-        `content/fraction-schedules/${key}.yaml`,
-      );
+      const row = doc(`/trade/distilling/fraction-schedules/${key}`);
       expect(row.requiresHeatK, key).toBe(351);
       expect(row.discipline, key).toBe('distilling');
     }
@@ -189,10 +163,7 @@ describe('the still recipes (real rows)', () => {
     // POWER, and somebody `stoke`s them. The still's firebox is
     // deliberately NOT its interior, which is the wash.
     for (const row of ['still', 'small-still']) {
-      const data = rowData(
-        DISTILLING,
-        `content/trade/distilling/thing/${row}.yaml`,
-      );
+      const data = rowData(`/trade/distilling/thing/${row}`);
       expect(data.reserves, row).toBeUndefined();
       expect(data.fuelCapacityKg, row).toBeGreaterThan(0);
       expect(data.maxBurnPowerW, row).toBeGreaterThan(0);
@@ -204,14 +175,8 @@ describe('the still recipes (real rows)', () => {
   });
 
   it('⭐ the wash schedule is calibrated so a good cut harms nobody', () => {
-    const schedule = rowData(
-      DISTILLING,
-      'content/fraction-schedules/wash.yaml',
-    );
-    const methanol = rowData(
-      join(PACKS, 'platform'),
-      'content/platform/idea/Condition/metabolism/methanol.yaml',
-    );
+    const schedule = doc('/trade/distilling/fraction-schedules/wash');
+    const methanol = rowData('/platform/idea/Condition/metabolism/methanol');
     const behavior = methanol.toxinBehavior as {
       potency: number;
       bands: { threshold: number }[];
@@ -249,18 +214,12 @@ describe('the still recipes (real rows)', () => {
   it('⚠ whiskey is no longer the safest drink in the house', () => {
     // It authored `alcohol: 19` against neutral-spirit's 45 and the
     // wash's 8 — a 40 % spirit at half the dose of an 8 % wash.
-    const whiskey = rowData(
-      DISTILLING,
-      'content/trade/distilling/idea/material/spirit/whiskey.yaml',
-    );
-    const wash = rowData(
-      DISTILLING,
-      'content/trade/distilling/idea/material/wash.yaml',
-    );
+    const whiskey = rowData('/trade/distilling/idea/material/spirit/whiskey');
+    const wash = rowData('/trade/distilling/idea/material/wash');
     // A dose is per SERVING, and the servings differ (a spirit's dram, a wash's liter — row-folders
     // W7 made the washes dose by strength), so compare grams of ethanol per liter drunk.
-    const spiritKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/spirit.yaml');
-    const washKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/wash.yaml');
+    const spiritKind = rowData('/trade/distilling/idea/material/kind/spirit');
+    const washKind = rowData('/trade/distilling/idea/material/kind/wash');
     const doseOf = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
       (((d.toxicity ?? kind.toxicity) as { type: string; amount: number }[]) ?? []).find(
         (t) => t.type === 'alcohol',
@@ -271,14 +230,11 @@ describe('the still recipes (real rows)', () => {
   });
 
   it("compounding and fortification consume the SAME neutral spirit (the B2B, D7)", () => {
-    const spirit = rowData(
-      DISTILLING,
-      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
-    );
+    const spirit = rowData('/trade/distilling/idea/material/spirit/neutral-spirit');
     const tags = spirit.tags as string[];
-    const gin = recipeOf(DISTILLING, 'compound-gin');
-    const dry = recipeOf(WINEMAKING, 'dry-vermouth');
-    const sweet = recipeOf(WINEMAKING, 'sweet-vermouth');
+    const gin = recipeOf('/trade/distilling/recipes/compound-gin');
+    const dry = recipeOf('/trade/winemaking/recipes/dry-vermouth');
+    const sweet = recipeOf('/trade/winemaking/recipes/sweet-vermouth');
     for (const [r, name] of [
       [gin, 'compound-gin'],
       [dry, 'dry-vermouth'],
@@ -291,9 +247,7 @@ describe('the still recipes (real rows)', () => {
     }
     // The martini's base: compound-gin outputs the shipped gin material
     // the bar's recipe already pours by category.
-    expect(gin.getOutputMaterial()).toBe(
-      '/trade/distilling/idea/material/spirit/gin',
-    );
+    expect(gin.getOutputMaterial()).toBe('/trade/distilling/idea/material/spirit/gin');
   });
 });
 
@@ -311,20 +265,14 @@ describe('the spirit burns (P10)', () => {
       'grappa',
     ];
     for (const name of spirits) {
-      const data = rowData(
-        DISTILLING,
-        `content/trade/distilling/idea/material/${spiritRel(name)}.yaml`,
-      );
+      const data = rowData(`/trade/distilling/idea/material/${spiritRel(name)}`);
       expect(Number(data.autoignitionTemperature), name).toBeGreaterThan(0);
       expect(Number(data.heatOfCombustion), name).toBeGreaterThan(0);
     }
 
     // The spill: a Combustible whose matter is the neutral spirit,
     // heated past the authored autoignition — it catches.
-    const spiritData = rowData(
-      DISTILLING,
-      'content/trade/distilling/idea/material/spirit/neutral-spirit.yaml',
-    );
+    const spiritData = rowData('/trade/distilling/idea/material/spirit/neutral-spirit');
     const material = makeStuffAtPath(() => {
       const m = new Spirit();
       m.setName('neutral spirit');

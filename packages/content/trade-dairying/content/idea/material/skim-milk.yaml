@@ -1,0 +1,18 @@
+# Skim milk — what drains from under the cream (dairy D4). Thin and blue,
+# a drink and a pig-feed. ⚠ NOT tagged `milk`: a setting pan does not set
+# it again and a vat does not take it for cheese (a skim cheese is real,
+# and is a row for whoever wants one).
+extends: /nature/idea/material/kind/dairy
+data:
+  smells: [{ aroma: /nature/aromas/food/milk, strength: 30 }]
+  name: "skim milk"
+  keywords: [skim, "skim milk", skim-milk, milk]
+  appearance: thin and faintly blue
+  density: 1030
+  tastes: [{ type: sweet, amount: 45 }]
+  nutrientAmounts: { fat: 3000, protein: 34000, sugar: 49000, water: 905000 }
+  spoilActivationEnergy: 60000
+  waterActivity: 0.99
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 6.7
+  tags: ["food", "dairy", "liquid", "perishable", "skim-milk"]

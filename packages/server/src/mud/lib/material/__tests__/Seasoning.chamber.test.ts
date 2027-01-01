@@ -33,7 +33,7 @@ class Yard extends Place {}
 const DAY = 86_400;
 const BASE = 10_000_000;
 let now = BASE;
-const OAK = '/stuff/idea/material/_test/seasoning-chamber-oak';
+const OAK = '/nature/idea/material/_test/seasoning-chamber-oak';
 
 function advanceGameDays(d: number): void {
   const g0 = WorldClockApi.getNow().rawValue();

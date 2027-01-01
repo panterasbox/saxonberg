@@ -41,7 +41,7 @@ function wood(): Material {
     m.setSpecificHeat(Quantity.of(2000, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(0.2, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_fire/ash-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_fire/ash-${matCounter}`) as unknown as Material;
 }
 
 function campfire(fuelPct: number): Campfire {

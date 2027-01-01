@@ -38,8 +38,8 @@ const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn
 const MAIN = '/test/thing/main';
 const SINK = '/test/thing/sewer';
 const PREMISES = '/test/place/house/wc';
-const URINE = '/stuff/idea/material/bulk/urine';
-const WASTE = '/stuff/idea/material/organic/waste';
+const URINE = '/nature/idea/material/bulk/urine';
+const WASTE = '/nature/idea/material/organic/waste';
 
 /** A main in the `WaterSupply` shape. */
 class FakeSupply extends Good {
@@ -200,7 +200,7 @@ describe('the flush (D9)', () => {
   it('⭐ a billed toilet wears in its VALVE, and a worn valve is a toilet that will not flush (W9, D26)', async () => {
     const t = toilet();
     t.setBill({
-      parts: [{ part: 'valve', template: '/stuff/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
+      parts: [{ part: 'valve', template: '/trade/plumbing/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
     });
     await t.take(use());
     const valve = t.getParts().find((l) => l.part === 'valve');
@@ -224,7 +224,7 @@ describe('the flush (D9)', () => {
   it('⭐ worn thin, it will not flush while the valve is still there to mend — never worn through first (W10)', async () => {
     const t = toilet();
     t.setBill({
-      parts: [{ part: 'valve', template: '/stuff/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
+      parts: [{ part: 'valve', template: '/trade/plumbing/thing/flush-valve', count: 1, role: 'wear', material: '/m/leather' }],
     });
     t.wear(0.75);
     const valve = t.getParts().find((l) => l.part === 'valve');
@@ -307,7 +307,7 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
 
 describe('the basin gets dirty (N6)', () => {
   it('a wash at it leaves a film', async () => {
-    const water = '/stuff/idea/material/bulk/water';
+    const water = '/nature/idea/material/bulk/water';
     material(water);
     StuffApi.findByTemplatePath<Material>(water)!.setTags(['water', 'liquid']);
     const b = makeStuff(() => {
@@ -327,7 +327,7 @@ describe('the basin gets dirty (N6)', () => {
   it('⭐ somebody else\'s dirt on it is found by the next one who washes there (D158, basins too)', async () => {
     const ANN = '/platform/agent/Avatar/ann';
     const BO = '/platform/agent/Avatar/bo';
-    const water = '/stuff/idea/material/bulk/water';
+    const water = '/nature/idea/material/bulk/water';
     material(water);
     StuffApi.findByTemplatePath<Material>(water)!.setTags(['water', 'liquid']);
     const beats: BeatOccurrence[] = [];
@@ -365,7 +365,7 @@ describe('the basin gets dirty (N6)', () => {
 
 describe('the midden is a sink (D10)', () => {
   it('serves its own parcel, heaps the waste as compost, and lets the flush water soak away', async () => {
-    material('/stuff/idea/material/bulk/compost');
+    material('/nature/idea/material/bulk/compost');
     const yard = makeStuffAtPath(() => new Room(), '/test/place/farm/yard') as Room;
     const heap = makeStuff(() => {
       const m = new Midden();

@@ -15,14 +15,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { rowFile, packFiles } from '../../../../scripts/pack-roots';
 
 // A32.2 scaffolding: a kernel test reading shipped content by path. The
 // two organizations are the platform pack's rows (content-packs wave 3).
-const SEEDS = fileURLToPath(new URL('../../../../../content/platform/content/', import.meta.url));
 
 interface Seed {
   class?: string;
@@ -38,22 +37,24 @@ interface PositionSeed {
   reportsTo?: string;
 }
 
-const read = (rel: string): Seed =>
-  parse(readFileSync(join(SEEDS, rel), 'utf8')) as Seed;
+const read = (address: string): Seed =>
+  parse(readFileSync(rowFile(address), 'utf8')) as Seed;
 
-const press = read('compact/executive/organization/press.yaml');
-const executive = read('compact/executive/organization/prime-minister.yaml');
+const press = read('/compact/executive/organization/press');
+const executive = read('/compact/executive/organization/prime-minister');
 
 const positionsOf = (seed: Seed): PositionSeed[] =>
   (seed.data?.positions ?? []) as PositionSeed[];
 
 describe('the sign-in screen', () => {
   it('⭐ is the Prime Minister’s office’s and the press office’s, and no other ministry’s', () => {
-    const dir = 'compact/executive/organization';
-    const says = readdirSync(join(SEEDS, dir))
-      .filter((f) => f.endsWith('.yaml') && read(`${dir}/${f}`).data?.signInScreen === true)
+    const dir = '/compact/executive/organization/';
+    const says = packFiles()
+      .filter((f) => f.tree === 'content' && f.address.startsWith(dir) && !f.address.slice(dir.length).includes('/'))
+      .filter((f) => read(f.address).data?.signInScreen === true)
+      .map((f) => f.address.slice(dir.length))
       .sort();
-    expect(says).toEqual(['press.yaml', 'prime-minister.yaml']);
+    expect(says).toEqual(['press', 'prime-minister']);
   });
 });
 
@@ -104,7 +105,7 @@ describe('the Office of the Prime Minister', () => {
   it('⭐ names an OFFICE authority — so staff follows the seat', () => {
     // Its kind's to say (`office-led`), which the row extends.
     expect(executive.extends).toBe('/platform/idea/kind/office-led');
-    expect(read('platform/idea/kind/office-led.yaml').data?.appointingAuthority).toEqual({
+    expect(read('/platform/idea/kind/office-led').data?.appointingAuthority).toEqual({
       kind: 'office',
       office: 'prime-minister',
     });
@@ -136,7 +137,7 @@ describe('the Office of the Prime Minister', () => {
 
 describe('the /compact title', () => {
   const manifest = parse(
-    readFileSync(join(SEEDS, '..', 'pack.yaml'), 'utf8'),
+    readFileSync(fileURLToPath(new URL('../../../../../content/platform/pack.yaml', import.meta.url)), 'utf8'),
   ) as {
     maintainers: unknown;
     requires: { title: Array<Record<string, unknown>> };

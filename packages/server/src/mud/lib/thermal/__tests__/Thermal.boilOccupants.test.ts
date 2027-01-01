@@ -42,7 +42,7 @@ function water(): Water {
     m.setBoilingPoint(Quantity.of(373, 'K'));
     m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/boil-occupants-${seq}`) as unknown as Water;
+  }, `/nature/idea/material/_test/boil-occupants-${seq}`) as unknown as Water;
 }
 
 /** A pot of water held at `startK` in a room at `roomK`, and a bandage. */

@@ -3,7 +3,7 @@
  *
  * The player-trapper's one verb (the `disarm` sibling; `device` category —
  * operating a built mechanism). It clones the kit's `trapTemplate` (a
- * `/stuff/thing/traps/` generic), sets the deployed trap's concealment from the
+ * `/goods/arms/thing/traps/` generic), sets the deployed trap's concealment from the
  * placer's own `stealth` competence via `PerceptionApi.hideLevelFor` (the
  * shared spine with self-hiding), stamps the placer on it
  * (`HazardMixin.placedBy` — so a spring is attributable through the unified

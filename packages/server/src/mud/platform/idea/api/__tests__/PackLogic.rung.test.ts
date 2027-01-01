@@ -1,14 +1,14 @@
 /**
- * The capability rung (content-packs, D4): a pack that ships a `src/`
+ * The capability rung (content-packs, D4): a pack that ships a `source/`
  * is a capability pack; the installer CHECKS the rung rather than
  * taking a claim.
  *
- *   - a `src/`-less pack whose `class:` lies in its own namespace fails
+ *   - a `source/`-less pack whose `class:` lies in its own namespace fails
  *     `requires-kernel` with the rung message ("claims data but ships
  *     code");
- *   - a pack with `src/thing/X.ts` and a row naming `/<id>/thing/X`
+ *   - a pack with `source/thing/X.ts` and a row naming `/<id>/thing/X`
  *     installs; its record says `capability`; the class resolved into
- *     the tmp `src/`;
+ *     the tmp `source/`;
  *   - a pack naming another pack's class without the dependency line
  *     fails, naming both;
  *   - `dependsOn` derives from `package.json` (the harness writes it
@@ -55,29 +55,29 @@ afterEach(() => {
 const ROW = (rel: string, cls: string) => ({ rel, class: cls, data: { name: rel } });
 
 describe('the rung check', () => {
-  it('a src/-less pack whose class lies in its own namespace fails: claims data, ships code', async () => {
+  it('a source/-less pack whose class lies in its own namespace fails: claims data, ships code', async () => {
     const root = writePack('mis', [ROW('mis/thing/x.yaml', '/mis/thing/X')]);
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('requires-kernel');
     expect(r!.failure?.error).toMatch(
-      /pack 'mis' claims data but ships code: '\/mis\/thing\/X' lies in its own namespace '\/mis' and the pack has no src\//,
+      /pack 'mis' claims data but ships code: '\/mis\/thing\/X' lies in its own namespace '\/mis' and the pack has no source\//,
     );
     expect(contentRows()).toHaveLength(0);
   });
 
-  it('a pack with src/thing/X.ts installs as a capability pack, the class resolved into its src/', async () => {
+  it('a pack with source/thing/X.ts installs as a capability pack, the class resolved into its source/', async () => {
     const root = writePack('cap', [ROW('cap/thing/x.yaml', '/cap/thing/X')], {
       src: { 'thing/X.ts': CLASS_SRC },
     });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     expect(r!.rung).toBe('capability');
-    expect(r!.classOrigins['/cap/thing/X']).toBe(join(root, 'src', 'thing', 'X.ts').replace(/\\/g, '/'));
+    expect(r!.classOrigins['/cap/thing/X']).toBe(join(root, 'source', 'thing', 'X.ts').replace(/\\/g, '/'));
     // ⭐ The `classOrigins[HYDRATOR] === 'kernel'` assertion that used to
     // sit here went with `hydratorClass` (2026-10-01). The origin map
     // covers classes a ROW names, and no row names the applier any more
     // — so the kernel arm is proved by the pack's own class resolving
-    // into its `src/` while nothing else appears in the map at all.
+    // into its `source/` while nothing else appears in the map at all.
     expect(Object.keys(r!.classOrigins)).toEqual(['/cap/thing/X']);
     const rec = recordOf('cap')!;
     expect(rec.rung).toBe('capability');
@@ -123,19 +123,19 @@ describe('the rung check', () => {
     expect(status.find((s) => s.packId === 'beta')!.dependsOn).toEqual(['alpha']);
   });
 
-  it('pack status says stale once a src/ file changes on disk, and sync makes it current again', async () => {
+  it('pack status says stale once a source/ file changes on disk, and sync makes it current again', async () => {
     const root = writePack('drift', [ROW('drift/thing/x.yaml', '/drift/thing/X')], {
       src: { 'thing/X.ts': CLASS_SRC },
     });
     await PackApi.install([root]);
-    writeFileSync(join(root, 'src', 'thing', 'X.ts'), 'export default class X { hum(): string { return "hum"; } }\n');
+    writeFileSync(join(root, 'source', 'thing', 'X.ts'), 'export default class X { hum(): string { return "hum"; } }\n');
     expect((await PackApi.status('drift', [root]))[0]!.code).toBe('stale');
     const synced = await PackApi.sync('drift', root);
     expect(synced.codeReloaded).toEqual(['thing/X.ts']);
     expect((await PackApi.status('drift', [root]))[0]!.code).toBe('current');
   });
 
-  it('a src/ class no row names is reported, never a failure', async () => {
+  it('a source/ class no row names is reported, never a failure', async () => {
     const root = writePack('spare', [ROW('spare/thing/x.yaml', '/spare/thing/X')], {
       src: { 'thing/X.ts': CLASS_SRC, 'thing/Unused.ts': 'export default class Unused {}\n' },
     });

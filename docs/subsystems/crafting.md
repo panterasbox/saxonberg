@@ -310,8 +310,8 @@ a **`Document`** managed by a catalogue singleton — the
   are ungated** (the topic vocabulary's "public knowledge" precedent — a
   catalogued recipe is openly resolvable; v1 has no minting verb, so no
   `RecipeApi` and no dangling gate string).
-- **The `generic-objects` pack** (`packages/content/generic-objects/
-  content/recipes/<word>.yaml`, one file per recipe; the basename IS the
+- **The trades' packs and `cuisine`** (a pack's
+  `documents/recipes/<family>/<word>.recipe.yaml`, one file per recipe; the basename IS the
   word, and the file carries no `recipeId:` line) — installed by `PackApi.install` and reconciled
   three-way; a file with an empty `inputSlots` or no `outputTemplate`
   fails the pack at `read`. The former `RecipeSeeder` +
@@ -830,7 +830,7 @@ heats; a basin washes; mending is any trade's); `menu`/`order` are platform
 `garnish`, `mix`, `serve` are `trade-hospitality`'s; `cook`, `plate`
 are `trade-cooking`'s; `forge`, `hammer`, `quench`, `sharpen`
 are `trade-smithing`'s — each a capability pack with its controllers in
-`src/idea/cmd/crafting/` and the tests beside them. The kitchen bundle
+`source/idea/cmd/crafting/` and the tests beside them. The kitchen bundle
 and the cook-pot row are cooking's too (the bundle collects the
 trade's instruments).
 
@@ -860,7 +860,7 @@ venue-generic: a smithy with a menu and an on-shift maker just works.
 
 ## Verbs (the `crafting` command category)
 
-`content/platform/cmd/crafting/*.yaml` views + `mud/platform/idea/cmd/crafting/*Controller.ts`.
+`documents/cmd/crafting/*.command-view.yaml` views + `mud/platform/idea/cmd/crafting/*Controller.ts`.
 A `CraftController` base centralizes decline rendering
 (`declineToScene`) **and the can-make deed gate** (`requireDeed` — the
 one gate `forge`/`cook`/`mix`/`serve`/`bake` share; a non-catalogue ref
@@ -995,7 +995,7 @@ standing near a saucepan the power to take a hog apart, and stopped that
 class's name from predicting its own surface. It is the
 `wash`-on-`UnboundedReceptacle` mistake exactly — *an urn is not a
 degraded basin*, and a pot is not a degraded butcher's block. Pinned by
-`src/__tests__/kitchen-affordances.test.ts`, because **affordance is
+`source/__tests__/kitchen-affordances.test.ts`, because **affordance is
 wiring and wiring needs its own assertion**.
 
 ⭐ Each keeps the fixture/instrument split `wash` documents: the station
@@ -1281,7 +1281,7 @@ against it at the mint; reset by `clearBuild`).
   mint — `mintFromBuild` with `workpiece`: a matched tangible recipe
   clones its output and the workpiece's Material + mass flow onto it,
   the workpiece consumed; an off-spec build mints a **generic worked
-  lump** — a re-meltable `/stuff/thing/casting/Casting`, `recipeId ''`, no mark).
+  lump** — a re-meltable `/platform/thing/casting/Casting`, `recipeId ''`, no mark).
 - **Cooking** — the pot is the vessel (`CookPot` — `ManualBuild` +
   `Tool(pot)` + `Crafted`, itself a smithing recipe output): the
   existing `pour` verb grew a **discrete-ingredient branch** (a
@@ -1373,7 +1373,7 @@ help. The controller's cast-iron sentence was unreachable by any route.
 Fixed 2026-09-16 (the gate is `AlloyedMixin`; the cast-iron check also
 now sits ahead of the heat check, because *"heat it first"* is advice
 that cannot work on a pig). Pinned by
-`trade-smithing/src/__tests__/verb-gates.test.ts`, which checks the YAML
+`trade-smithing/source/__tests__/verb-gates.test.ts`, which checks the YAML
 against the classes — see [antipatterns.md § A view's `requires:` naming
 a mixin the verb's targets don't compose](../antipatterns.md).
 
@@ -1436,18 +1436,18 @@ homed by what they *are*:
   which pack its recipe came from.
 
 **Seeds:** the station templates are the hospitality trade's
-(`trade-hospitality/content/trade/hospitality/thing/` — back-bar, well,
+(`trade-hospitality/content/thing/` — back-bar, well,
 shaker, mixing-glass, muddler, bar-spoon, strainer, juicer, tap, ice-bin,
 water-tap, basin, glass-rack, house-tablet, tip-jar, the nine pool
-glasses + the juice bottle; `src/thing/{IceBin,Tap}.ts` — hospitality is
+glasses + the juice bottle; `source/thing/{IceBin,Tap}.ts` — hospitality is
 a capability pack since libations); the venue's own rows sit in
-`panterasbox-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
+`panterasbox-lounge/content/thing/` (bar-menu, house-tablet,
 tv, remote) and `agent/` (dave and the five bartenders). **The `Bar` populates NO bottle**
 — the rail is stocked by the head bartender's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).
 Every libation `Material` lives with the trade whose PROCESS makes it
 (`/trade/{distilling,brewing,winemaking,bottling,hospitality}/idea/material/`; coffee, tea and the syrup are `cuisine`'s);
-base-library keeps water, air, salt-water. `trade-hospitality/content/
+nature keeps water, air, salt-water. `trade-hospitality/content/
 archetypes/hospitality.yaml` is the venue archetype its own `menu.test.ts`
 materializes a bar from (`archetype.materialize()`) to order every
 line. Crafted drinks are transient runtime matter (persisted nowhere;
@@ -1458,7 +1458,7 @@ reset on restart).
 | Kind | Form | Lifetime |
 |---|---|---|
 | Room / NPC / bottles / tools / Materials | **templates** (cloned) | re-seeded; cloned fresh |
-| Recipe knowledge | **`documents {kind: recipe}`** (the `generic-objects` pack) | persisted reference data, pack-installed |
+| Recipe knowledge | **`documents {kind: recipe}`** (each trade's pack, and the packs of goods) | persisted reference data, pack-installed |
 | Crafted drinks | transient runtime matter | reset on restart |
 
 ### ✅ A made good is where it was left — custody is derived in `move`
@@ -1635,14 +1635,14 @@ every fault, whether this hand can mend it here, and what it would draw.
 **`salvage <item>`** (`CraftingApi.salvage` — the one generic lossy
 melt-down, the entropy sink): flatten the item's Material composition;
 each constituent above the dust floor yields in its natural raw form —
-`metal` → a re-meltable `/stuff/thing/casting/metal-casting` (`AlloyedMixin`:
+`metal` → a re-meltable `/platform/thing/casting/metal-casting` (`AlloyedMixin`:
 composition AND temper) at `crafting.salvageRate`; a **meltable
 non-metal** (a material with a melting point and no `metal` tag — glass,
-wax) → a re-meltable `/stuff/thing/casting/Casting` (`CompositionMixin` only —
+wax) → a re-meltable `/platform/thing/casting/Casting` (`CompositionMixin` only —
 see [glass.md](./glass.md) § Composition vs temper) **whole** (rate
 1.0), carrying the piece's instance alloying, because breaking is not melting and glass pays its
 entropy in color rather than mass (the one-way-toward-green arrow, not
-a mass sink — glass build D7); anything else → an `/stuff/thing/Scrap`
+a mass sink — glass build D7); anything else → an `/platform/thing/issued/Scrap`
 stack (a `StackableMixin(Good)`, material-stamped, **quantity by mass**
 at 0.1 kg units). Conservation asserted **per branch** (Σ output ≤ Σ
 branch ceilings, throw on breach); provenance, grade, and the chattel id die with the form
@@ -1671,7 +1671,7 @@ kit: whetstone, iron ingots, sewing kit.
 **The Business wiring is load-bearing, not decoration** (learned in
 this build): `order` resolves its maker off the SHIFT, so a venue with no
 rostered on-shift position has **nobody to serve it** —
-`hearthworks/content/world/terminus/city/hearthworks/idea/business.yaml` rosters
+`/world/terminus/city/hearthworks/idea/business` rosters
 the smith + cook 24/7, and since trades-and-labor each names the
 discipline it serves (`fulfills: [smithing]` / `[cooking]`) rather than a
 bare flag, because this house is precisely the one that runs two trades
@@ -1733,7 +1733,7 @@ never a free lunch.
 
 ### The roster — one ingredient, four outcomes
 
-`cuisine/content/recipes/` fills the method × difficulty grid the
+`cuisine/documents/recipes/` fills the method × difficulty grid the
 medium rule implies, and every rung teaches one thing. **Wet** —
 `boiled-roots` (trivial: you cannot ruin it, and it never browns),
 `root-mash` · `stewed-orchard-fruit` · `simple-syrup` (easy),

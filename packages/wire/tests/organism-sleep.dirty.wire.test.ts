@@ -67,11 +67,11 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'organism-sleep.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'trade-fishing', 'transport', 'trade-ranching'],
+  packs: ['platform', 'test-fixtures', 'nature', 'trade-fishing', 'transport', 'trade-ranching'],
   dirtyReason: DIRTY_REASON,
 });
 
-const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
+const CONSTRUCT = '/nature/idea/species/constructa/constructa/sapiens';
 const WHALE = '/trade/fishing/agent/sperm-whale';
 /** A mild night (the testbed's own air runs 5–12 °C): nobody here goes for the fire. */
 const MILD_K = 293;

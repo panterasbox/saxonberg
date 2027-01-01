@@ -73,14 +73,14 @@ function makeFixture(): { giver: ReceivingGiver; location: TestLocation } {
   buildAllModalities();
   const bp = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/test-listen',
+    '/nature/idea/species/BodyPlan/test-listen',
   );
   setFlatSenses(bp, [
     { modality: 'hearing', count: 2, position: 'lateral' },
   ]);
   const sp = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/test/hearing-only',
+    '/nature/idea/species/test/hearing-only',
   );
   sp.setBodyPlan(bp);
   const location = makeStuff(() => new TestLocation()) as TestLocation & {

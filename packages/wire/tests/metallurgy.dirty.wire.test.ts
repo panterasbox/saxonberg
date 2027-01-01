@@ -42,10 +42,9 @@ declareFile({
     'trade-forestry',
     'trade-smelting',
     'trade-smithing',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

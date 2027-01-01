@@ -1,0 +1,14 @@
+# A flask of naphtha (cleanliness D25) — the solvent for grease water will
+# not move. ⚠ Keep it from a flame: the vapor flashes.
+class: /platform/thing/Package
+data:
+  shortDescription: flask of naphtha
+  keywords: [flask, naphtha, solvent, "flask of naphtha"]
+  longDescription: A stoppered tin flask that smells sharply even closed.
+  interiorCapacity: 0.5
+  interiorMaterial: /trade/fuel/idea/material/naphtha
+  interiorAmount: 0.5
+  _materialPath: /nature/idea/material/element/tin
+  mass: 0.3
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: flask

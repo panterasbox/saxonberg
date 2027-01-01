@@ -1,0 +1,16 @@
+# Grapefruit soda — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
+extends: /trade/bottling/idea/material/kind/soda
+data:
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 100 }]
+  tastes: [{ type: sweet, amount: 90 }, { type: sour, amount: 3 }, { type: bitter, amount: 0.02 }]
+  # Carbon dioxide, g/kg.
+  sensations: [{ type: /nature/sensations/fizz, amount: 6.5 }]
+  name: grapefruit soda
+  keywords: [grapefruit, grapefruit-soda, soda]
+  appearance: "pink, tart, fizzing grapefruit soda"
+  density: 1035
+  nutrientAmounts: { water: 900000, sugar: 90000 }
+  tags: ["liquid", "beverage", "drinkable", "grapefruit-soda", "mixer", "carbonated"]
+  # Grapefruit, let down: 3.
+  ph: 3.0
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, tissueType: fruit }

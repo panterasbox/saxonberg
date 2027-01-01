@@ -2,11 +2,10 @@
   "name": "@saxonberg/content-trade-winemaking",
   "version": "0.1.0",
   "private": true,
-  "description": "The winemaking trade \u2014 the press, the vats and the conditioning bottle, the musts, wines, mead, vermouths and vinegar, their ferments, and the empty wine bottle. The glasses of wine are cuisine's.",
+  "description": "The winemaking trade — the press, the vats and the conditioning bottle, the musts, wines, mead, vermouths and vinegar, their ferments, and the empty wine bottle. The glasses of wine are cuisine's.",
   "type": "module",
   "dependencies": {
     "@saxonberg/content-distribution": "workspace:*",
-    "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/server": "workspace:*",
     "@saxonberg/types": "workspace:*"

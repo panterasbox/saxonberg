@@ -35,7 +35,7 @@ class Named extends SingletonMixin(Creature) {
 }
 class Shoe extends WearableMixin(SlottableMixin(Good)) {}
 
-const PLAN = '/stuff/idea/species/BodyPlan/born';
+const PLAN = '/nature/idea/species/BodyPlan/born';
 const ROW = '/test/agent/regular';
 let people: Fauna;
 
@@ -54,7 +54,7 @@ beforeEach(() => {
   people = makeStuff(() => new Fauna());
   people.setBodyPlan(plan);
   people.setBloodGroups({ alleles: { A: 0.3, B: 0.1, O: 0.6 } });
-  stampTemplatePathForTest(people, '/stuff/idea/species/test/born');
+  stampTemplatePathForTest(people, '/nature/idea/species/test/born');
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -124,7 +124,7 @@ describe('who is what size', () => {
   it('a kind with no physiology — a construct — is made to its plan', () => {
     const made = makeStuff(() => new Species());
     made.setBodyPlan(people.getBodyPlan());
-    stampTemplatePathForTest(made, '/stuff/idea/species/test/made');
+    stampTemplatePathForTest(made, '/nature/idea/species/test/made');
     const c = of(player('one'), made);
     expect(c.getStature()).toBe(1.75);
     expect(c.statureWord()).toBeNull();
@@ -172,7 +172,7 @@ describe('a size once drawn is kept, and never past what it was drawn by', () =>
   const sizeOf = (c: Creature): (number | null)[] => [c.getStature(), c.getFootLength()];
   let kind: Fauna;
   beforeEach(() => {
-    kind = kindAt('/stuff/idea/species/test/kept', 1.75);
+    kind = kindAt('/nature/idea/species/test/kept', 1.75);
   });
 
   it('⭐ it is drawn once, however often it is read', () => {
@@ -218,7 +218,7 @@ describe('a size once drawn is kept, and never past what it was drawn by', () =>
   });
 
   it('another species, set or restored off a record', () => {
-    const small = kindAt('/stuff/idea/species/test/small', 0.9);
+    const small = kindAt('/nature/idea/species/test/small', 0.9);
     const c = of(player('one'), kind);
     const tall = sizeOf(c);
     c.setSpecies(small);
@@ -246,7 +246,7 @@ describe('a size once drawn is kept, and never past what it was drawn by', () =>
     const [was] = sizeOf(c);
     StuffApi.destruct(kind);
     expect(c.getStature()).toBeNull();
-    kindAt('/stuff/idea/species/test/kept', 3.5);
+    kindAt('/nature/idea/species/test/kept', 3.5);
     expect(c.getStature()).toBeCloseTo(was! * 2, 9);
   });
 

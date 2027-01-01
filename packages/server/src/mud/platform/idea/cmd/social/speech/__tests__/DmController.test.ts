@@ -67,7 +67,7 @@ let seq = 0;
 function makeActor(name: string, attuned: boolean): Actor & HasLine & Comms {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/biped-dm-test-${seq}`,
+    `/nature/idea/species/BodyPlan/biped-dm-test-${seq}`,
   );
   setFlatSenses(biped, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -76,7 +76,7 @@ function makeActor(name: string, attuned: boolean): Actor & HasLine & Comms {
   biped.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const species = withPath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/animalia/dm-test-${seq}`,
+    `/nature/idea/species/animalia/dm-test-${seq}`,
   );
   seq += 1;
   species.setBodyPlan(biped);

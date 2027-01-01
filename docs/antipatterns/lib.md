@@ -115,7 +115,7 @@ own.** Write to it as though somebody else already has.
 const ADDRESS_PREFIX = TemplatePathPrefixes.address; // '<root>/idea/Locality/'
 const LOCALITY_CLASS = `${ADDRESS_PREFIX}Locality`;  // ✗
 // …and its cousin, filtering rows on the class's DIRECTORY:
-if (!tpl.class.startsWith('/stuff/idea/material/')) continue; // ✗
+if (!tpl.class.startsWith('/nature/idea/material/')) continue; // ✗
 ```
 
 **Do:** name the class outright.
@@ -1515,7 +1515,7 @@ instance's state comes from a live source, not from authored data" is not
 a reason to skip the template — it is the `StackableApi.split` shape.
 Clone at a template, then copy the derived fields in. The corpse a death
 leaves behind does exactly this: what a corpse *is* is authored
-(`/stuff/thing/Corpse`), whose it *was* is poured in through a gated
+(`/platform/thing/issued/Corpse`), whose it *was* is poured in through a gated
 applier. `byTemplatePath` is a multi-bucket, so many instances sharing one
 path is ordinary — only `StuffApi.singleton()` objects to it.
 

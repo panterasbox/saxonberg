@@ -1,0 +1,11 @@
+# Wool socks — knitted, thick at the heel (cast-in-winter W3). A boot is
+# not warm; what is inside it is.
+extends: /platform/thing/clothes/kind/footwear
+data:
+  shortDescription: pair of wool socks
+  keywords: [socks, "wool socks", stockings, wool, knit]
+  longDescription: >
+    Thick knitted socks of undyed wool, darned at the heel.
+  _materialPath: /nature/idea/material/textile/wool
+  constructionForm: /platform/fabrics/knit
+  mass: 0.1

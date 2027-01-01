@@ -1,0 +1,24 @@
+# Gut — intestine, and what a sausage casing is made of before it is
+# scraped.
+#
+# ⚠⚠ Edible only after work: a casing is gut that has been scraped,
+# turned and rinsed. The `food` and `meat` tags are what let the shipped
+# cures and recipes see it at all; `raw` is the spoilage seam.
+extends: /nature/idea/material/kind/soft-tissue
+data:
+  smells: [{ aroma: /nature/aromas/food/flesh/offal, strength: 300 }]
+  name: gut
+  keywords: [gut, casing, intestine]
+  density: 1050
+  hardness: 1
+  toughness: 2
+  waterAbsorptionCapacity: 30
+  # ⭐ The fastest-spoiling thing off a carcass, and it is the honest
+  # figure: gut goes off while you are still holding it.
+  spoilActivationEnergy: 50000
+  nutrients: [protein, water]
+  nutrientAmounts:
+    water: 790000
+    protein: 180000
+    fat: 20000
+  tags: [food, meat, offal, organic, edible, raw, once-living]

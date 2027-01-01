@@ -117,7 +117,7 @@ wrought bar is never taken as a froe's blade.
 `lib/craft/Joint.ts` — the value class over the `joint` document kind
 ([document-store.md](./document-store.md); an Idea until the documents
 path identity build, 2026-11). Any pack ships one at
-`content/joints/<word>.yaml`, stored at `<pack root>/joints/<word>`
+`documents/joints/<word>.joint.yaml`, stored at `<pack root>/joints/<word>`
 (`/platform/joints/wedged`); the file IS the data. ⭐ **A bill names a
 joint by PATH** (`method: /platform/joints/wedged`), and a made
 assembly's `JointState.method` records the path.
@@ -518,7 +518,7 @@ products. ⭐⭐ **Three products by competence, not three grades of one** —
 the three hooping joints are the ladder, because what the trade's
 competence IS is how tight the hoops are driven:
 
-| hand | joint | product (commons, `/stuff/thing/vessel/`) | holds |
+| hand | joint | product (`/trade/coopering/thing/`) | holds |
 |---|---|---|---|
 | novice | `slack-hooped` | `slack-barrel` — a `Barrel` | things (nails, apples); you cannot pour into it — it is not a vessel |
 | competent | `hooped` | `dry-cask` — a `Vat` with a bill, `closure: dryTight` | granular bulk (`requiredClosureFor` asks `dryTight` of a `granular` material; the flours carry the tag) |
@@ -562,7 +562,7 @@ are untouched.
   re-fires a cask whose inside has nothing left (`wallGiveLeft('inside') ===
   0`): a fire at `crafting.refireHeatK`, a shaving tool and the joint's band,
   then `Faced.refireFace('inside', bill.refire)` — the commons cask's bill
-  names `refire: /stuff/idea/material/wood/charred-oak`, so re-firing a
+  names `refire: /nature/idea/material/wood/charred-oak`, so re-firing a
   plain cask MAKES a charred one. Oak is `absorbent`: a cask remembers what
   it held, and `wash <cask>` (a `Vat` is `Soilable`) spends that memory.
   The brewing cask is pitched inside — the pitch coat seals, and its ale
@@ -609,7 +609,7 @@ half is the slate's.
 
 ### The sawmill
 
-`trade-carpentry/src/thing/Sawmill.ts` = `ToolMixin(Good)`, **one class,
+`trade-carpentry/source/thing/Sawmill.ts` = `ToolMixin(Good)`, **one class,
 two rungs, both rows**: `pit-saw` (30 kg/h, holds your hands for the cut)
 and `sawmill` (20 kg/h per kW off the race, ≤ 300; holds nothing of yours
 — the boards are on the floor when you come back). The power read is the
@@ -624,7 +624,7 @@ is cast there. A second sawmill is rows.
 
 - **`lint:bills`** (`scripts/check-bills.ts`) — (1) every bill part's
   `template` resolves; (2) every joint `method` is the path of a joint
-  document (`check-bills` indexes every pack's `content/joints/`),
+  document (`check-bills` indexes every pack's `documents/joints/`),
   members/fastener name parts, a fastener is `role: fastener`;
   (3) ⭐ every recipe whose output has a bill covers each structural and
   fastener part by an item slot of the same name and count — *one
@@ -787,7 +787,7 @@ go at, and whether `salvage` gets the parts back. See
 
 Documents path identity: `Joint` moved from a leaf Idea read by
 `JointCatalogue` (deleted) to the `joint` document kind at
-`content/joints/`; every bill's `joints[].method` and every
+`documents/joints/`; every bill's `joints[].method` and every
 `JointState.method` is a path, and a cited joint is resident whenever its
 bill or record is. See git log for the `reqs/documents-path-identity`
 branch.

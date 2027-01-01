@@ -1,0 +1,8 @@
+# The hop. It climbs by turning, always the same way, and dies back to the root
+# every winter. Hemp's only cousin.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus
+  binomial: Humulus lupulus
+  commonNames: [hop, hops]
+  lifespanMax: 30

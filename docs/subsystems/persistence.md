@@ -806,7 +806,7 @@ containers already).
   `WaterLedger` ([watershed.md](./watershed.md)), a company's `cap-table`
   paper ([employment.md](./employment.md)), the hull book's `hull-sale`
   paper ([ship.md](./ship.md)). A ledger is a declared document kind
-  (`content/kinds/<name>.yaml`), so it survives the nightly reset like
+  (`documents/kinds/<name>.kind.yaml`), so it survives the nightly reset like
   every declared document — the plan's per-kind `onReset: 'wipe'` was
   dropped when kinds became rows.
 - **The residency pin rides the record**: capture writes `pinned: true`
@@ -1321,7 +1321,7 @@ names rather than one tolerant function.
 
 ⭐⭐ **A continuity family is out of the row read's reach, both ways, and
 deliberately.** Individuation nests identities under the row
-(`/stuff/agent/Corpse/<...>`), so a prefix read finds them. Continuity
+(`/platform/thing/issued/Corpse/<...>`), so a prefix read finds them. Continuity
 goes the other way: several lineages (`PrimaryAvatar`, `ShadeAvatar`, the
 sandbox wire body) wear ONE identity under a family namespace
 (`/platform/agent/Avatar/<playerId>`) that is not any of their rows.

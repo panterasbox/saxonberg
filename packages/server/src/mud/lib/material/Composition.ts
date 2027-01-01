@@ -9,7 +9,7 @@
  *
  * The field is `makeup` and it speaks the same `{materialPath, fraction}`
  * vocabulary `Material.composition` does — the KIND's, which keeps its
- * name. Carbon in iron is `fractionOf('/stuff/idea/material/element/carbon')`;
+ * name. Carbon in iron is `fractionOf('/nature/idea/material/element/carbon')`;
  * iron in glass is `fractionOf(<iron>)`; bran in a loaf is
  * `fractionOf(<bran>)`.
  *

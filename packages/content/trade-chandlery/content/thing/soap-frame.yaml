@@ -1,0 +1,19 @@
+# A soap frame — a shallow wooden mold the curd is poured into to set
+# (cleanliness D24), a ROW over the kernel's Mold: the frame keeps the
+# curd in its shape while the brine drains out of it, and what comes out
+# is a bar to cut and cure.
+class: /platform/thing/Mold
+data:
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
+  gradeBand: fine
+  shortDescription: soap frame
+  keywords: [frame, "soap frame", mold]
+  longDescription: >-
+    A shallow box of planed boards with a loose bottom, the inside
+    rubbed white with old soap.
+  interiorBulk: true
+  interiorCapacity: 4
+  castTemplate: /trade/chandlery/thing/soap-bar
+  discipline: chemistry
+  _materialPath: /nature/idea/material/wood/pine
+  mass: 3

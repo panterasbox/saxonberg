@@ -2,7 +2,7 @@
  * Blood — the stored-unit payload and the dials the draw/transfuse loop
  * runs on (blood build D4/D11).
  *
- * A drawn unit is a perishable Material (`/stuff/idea/material/tissue/
+ * A drawn unit is a perishable Material (`/nature/idea/material/tissue/
  * blood`) in any bulk holder; what cannot derive from the Material — the
  * donor's species, the true ABO type, whether anyone has labeled it, and
  * whose it was — rides here on `BulkPayload.blood`, the per-module

@@ -19,11 +19,10 @@
  *
  * Three populations, summed:
  *
- *   (a) **content**: any `openingCapital:` key in a shipped row
- *       (`packages/content/*\/content/**\/*.yaml`);
- *   (b) **settings**: the three retired keys, wherever a `settings/*.yaml`
- *       still declares them;
- *   (c) **code**: a line in the kernel's `src/mud/**` or a pack's `src/**`
+ *   (a) **content**: any `openingCapital:` key in a shipped row or document;
+ *   (b) **settings**: the three retired keys, wherever a `settings`
+ *       document still declares them;
+ *   (c) **code**: a line in the kernel's `src/mud/**` or a pack's `source/**`
  *       (tests excluded) that posts a `mint` or issues coin —
  *       `postTransaction("mint"`, `BankingApi.mint(`, `BankingApi.float(`,
  *       `issueCash(` / `issueCashImpl(` as a CALL, `seedFloatImpl(` as a
@@ -49,11 +48,11 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join, dirname, relative, basename } from "path";
 import { fileURLToPath } from "url";
+import { packSources, packSrcFiles, packYaml } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, "..", "..", "..");
 const KERNEL = join(HERE, "..", "src", "mud");
-const CONTENT = join(HERE, "..", "..", "content");
 
 /** The ceiling: the census this gate holds. It may fall; it may never rise. */
 export const FAUCET_CEILING = 0;
@@ -172,20 +171,12 @@ export function census(): FaucetSite[] {
   for (const f of walk(KERNEL)) {
     if (f.endsWith(".ts") && !f.endsWith(".test.ts")) out.push(...codeSitesOf(rel(f), readFileSync(f, "utf8")));
   }
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT).sort()) {
-      const src = join(CONTENT, pack, "src");
-      for (const f of walk(src)) {
-        if (f.endsWith(".ts") && !f.endsWith(".test.ts")) out.push(...codeSitesOf(rel(f), readFileSync(f, "utf8")));
-      }
-      const content = join(CONTENT, pack, "content");
-      for (const f of walk(content)) {
-        if (!f.endsWith(".yaml")) continue;
-        const text = readFileSync(f, "utf8");
-        if (f.includes(`${join(content, "settings")}`)) out.push(...settingSitesOf(rel(f), text));
-        else out.push(...contentSitesOf(rel(f), text));
-      }
-    }
+  for (const { srcDir } of packSources()) {
+    for (const f of packSrcFiles(srcDir)) if (!f.endsWith(".test.ts")) out.push(...codeSitesOf(rel(f), readFileSync(f, "utf8")));
+  }
+  for (const { file, kind } of packYaml()) {
+    const text = readFileSync(file, "utf8");
+    out.push(...(kind === "settings" ? settingSitesOf(rel(file), text) : contentSitesOf(rel(file), text)));
   }
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }

@@ -1,0 +1,8 @@
+# Pork belly. ⭐ Half fat, in layers. Cured, it is bacon.
+extends: /nature/idea/material/kind/pork
+data:
+  name: pork belly
+  keywords: [belly, pork, "pork belly"]
+  work: 0.5
+  composition:
+    - { materialPath: /trade/ranching/idea/material/organic/animal-fat, fraction: 0.45 }

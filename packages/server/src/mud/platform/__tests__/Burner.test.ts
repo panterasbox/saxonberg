@@ -43,7 +43,7 @@ function ironMaterial(): Metal {
     m.setMeltingPoint(Quantity.of(1811, 'K'));
     m.setLatentHeatOfFusion(Quantity.of(247000, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/forge-iron-${seq}`) as unknown as Metal;
+  }, `/nature/idea/material/_test/forge-iron-${seq}`) as unknown as Metal;
 }
 
 function forge(burnTempK: number, bellowsMult = 1): Firebox {

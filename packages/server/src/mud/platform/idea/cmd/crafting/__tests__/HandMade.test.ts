@@ -62,7 +62,7 @@ class Olives extends StackableMixin(Good) {
   static _mixinName = 'HandMadeOlives';
 }
 
-const F = '/stuff/idea/material/_hand';
+const F = '/nature/idea/material/_hand';
 let harness: BranchHarness;
 let room: TestActor;
 let actor: TestActor;

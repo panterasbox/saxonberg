@@ -184,6 +184,13 @@ describe('DiagnosticApi.typecheck (one file, out of process)', () => {
     expect(store.filter((r) => r.path === scratch)).toHaveLength(0);
   }, 60_000);
 
+  it("⭐ takes a real pack's code for what it is, and a pack file in no source tree for none", async () => {
+    const pack = fileURLToPath(new URL('../../../../../../../content/trade-glass/', import.meta.url));
+    // Past the question of where it lies: the one thing wrong with it is that it is not there.
+    await expect(DiagnosticApi.typecheck(`${pack}source/thing/NoSuchThing.ts`, { live: false })).rejects.toThrow(/no such file/);
+    await expect(DiagnosticApi.typecheck(`${pack}src/thing/NoSuchThing.ts`, { live: false })).rejects.toThrow(/outside the server and pack sources/);
+  });
+
   it('refuses a file outside the server and pack sources, and a non-.ts file', async () => {
     await expect(
       DiagnosticApi.typecheck('/etc/hosts.ts', { live: false })

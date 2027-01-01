@@ -6,7 +6,7 @@
  * step `requires-kernel`) and refuses the WHOLE pack when it fails — which
  * is the right rule and the wrong moment to learn it: the assembly build's
  * first drive never reached a checkpoint because `trade-brewing`'s cask
- * gained `extends: /stuff/thing/vessel/cask` (a generic-objects row) and
+ * gained `extends: /platform/thing/issued/cask` (another pack's row) and
  * brewing did not depend on generic-objects. Every test was green; the
  * boot was not. This is the same check, read off the checkout, so it fails
  * where the change is made.

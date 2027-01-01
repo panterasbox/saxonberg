@@ -159,7 +159,7 @@ dusk; sunrise; `sever`/`splice`; an order, enrollment, arrears or title
 change) and **source events** (the hour tick; a setter).
 
 ⭐ **The rate follows the marginal source.** A `Utility` (a `Business`
-subclass, `src/idea/Utility.ts`) posts its `pricing`:
+subclass, `source/idea/Utility.ts`) posts its `pricing`:
 
 - **`moving`** (the default) — the marginal source's rate + the utility's
   `margin`. Terminus Power: the aqueduct house alone, 0.03 + 0.12 =
@@ -241,7 +241,7 @@ appliance's place is metered against its premises; a `ColdRoom` (a
 Location) is metered against itself. ⭐ **A composer that moves re-resolves**:
 a charger bought at the store is powered by the dorm it is carried to.
 
-`PowerLedger` (`src/idea/PowerLedger.ts`, a registrar singleton at
+`PowerLedger` (`source/idea/PowerLedger.ts`, a registrar singleton at
 `/system/energy/idea/meter/power`) keeps one **`PowerMeter`** (pack `lib/`,
 a value class) per live premises and files each as a **`power-ledger`**
 document — the `WaterLedger` shape, no new collection. An appliance whose
@@ -271,7 +271,7 @@ concern). The kernel class **`PowerApp`** (`platform/idea/PowerApp.ts`, the
 `BankApp` shape) affords the view through `self`; Terminus Power publishes
 one as two rows in the terminus pack — the App row
 `/world/terminus/idea/app/power` (`appName: Terminus Power`) and the free
-store listing `content/apps/terminus-power.yaml` (`publisher:` the utility's
+store listing `documents/apps/terminus-power.app-listing.yaml` (`publisher:` the utility's
 row). `apps install terminus-power` puts it on your line — installing is
 buying, and at 0 it costs nothing — and it reaches you wherever your line
 does ([exchange.md](./exchange.md)). Without it, `power` gets the platform's
@@ -322,7 +322,7 @@ billed*) · `free` (no cost column). Refusals are reason rows: `no-meter` is
 the platform's (it must word itself with no keeper installed);
 `not-your-meter`, `which-meter`, `no-such-premises`, `no-such-load`,
 `bad-position`, `already-enrolled` and `no-utility` are the energy pack's
-(`content/reasons/`). ⚠ The `which-meter` and `no-such-premises` wordings are
+(`documents/reasons/`). ⚠ The `which-meter` and `no-such-premises` wordings are
 the build's proposal, pending the owner's ruling.
 
 ## The midnight settle and the pen rule

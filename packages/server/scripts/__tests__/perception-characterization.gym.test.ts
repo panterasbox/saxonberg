@@ -69,7 +69,7 @@ import {
 } from "../../src/mud/lib/persistence/__tests__/backend-store";
 import TemplateApplier from "../../src/mud/platform/idea/TemplateApplier";
 import { installV1QuantityTagTables } from "../../src/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
-import { CONTENT, effectiveRow, inheritanceIndex } from "../pack-roots";
+import { CONTENT, effectiveRow, inheritanceIndex, shippedDocuments } from "../pack-roots";
 import { scanLocationGraph } from "../check-location-graph";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -156,22 +156,13 @@ function installEveryRow(): void {
  * ⚠ The aromas are DOCUMENTS (kind `aroma`, named by path), which this store does not
  * hold, and a material naming a path with no document fails to hydrate, so its
  * place reads no smell at all. Every pack's aromas are read off disk instead, at
- * the path each is stored at (the pack's `root:`, else `/<id>`), parents before
+ * the path each is stored at, parents before
  * children, exactly what `Aroma.ensure` builds from documents.
  */
 function primeAromas(): void {
   const pending: { word: string; data: AromaData }[] = [];
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const dir = join(CONTENT, pack, "content", "aromas");
-    if (!existsSync(dir)) continue;
-    const manifest = (YAML.parse(readFileSync(join(CONTENT, pack, "pack.yaml"), "utf8")) ?? {}) as { root?: string };
-    const root = manifest.root ?? `/${pack}`;
-    for (const f of readdirSync(dir, { recursive: true }) as string[]) {
-      if (!f.endsWith(".yaml")) continue;
-      const data = (YAML.parse(readFileSync(join(dir, f), "utf8")) ?? {}) as AromaData;
-      const rel = f.replace(/\.yaml$/, "").split(/[\\/]/).join("/");
-      pending.push({ word: `${root}/aromas/${rel}`, data });
-    }
+  for (const { file, path } of shippedDocuments("aroma")) {
+    pending.push({ word: path, data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as AromaData });
   }
   while (pending.length > 0) {
     const i = pending.findIndex((p) => !p.data.parent || PerceptionApi.aromas().resolveKnown(p.data.parent));

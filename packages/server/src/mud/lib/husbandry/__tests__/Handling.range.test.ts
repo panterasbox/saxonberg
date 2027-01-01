@@ -31,7 +31,7 @@ function speciesWith(range: { floor: number; ceiling: number } | null): Domestic
   seq += 1;
   const sp = makeStuffAtPath(
     () => new Domesticate(),
-    `/stuff/idea/species/_test/range-${seq}`,
+    `/nature/idea/species/_test/range-${seq}`,
   ) as Domesticate;
   sp.setHandlingRange(range);
   return sp;

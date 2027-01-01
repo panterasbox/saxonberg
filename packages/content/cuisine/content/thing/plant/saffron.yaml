@@ -1,0 +1,23 @@
+# Saffron crocus — ⭐ tiny land, enormous labor. The inverse of barley
+# in every term, which is the agricultural-economics lesson the build
+# could not otherwise teach.
+extends: /trade/farming/thing/plant/kind/plant
+data:
+  shortDescription: bed of saffron crocus
+  keywords: [saffron, crop, bed, crocus]
+  longDescription: |
+    Low purple flowers open in the cold, three crimson threads standing out of every throat.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus
+  seedTemplatePath: /goods/cuisine/thing/seed/saffron
+  harvestTemplatePath: /goods/cuisine/thing/crop/saffron
+  nutrientDraw: 4
+  profile:
+    moistureHappyAt: 0.3
+    moistureWiltAt: 0.05
+    litersPerGameDay: 0.14
+    luxHappyAt: 200
+    luxDarkAt: 20
+    coldStopK: 278
+    warmHappyK: 289
+    rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 }
+    daysToStage: { young: 15, established: 45, mature: 90 }

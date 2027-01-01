@@ -1,8 +1,0 @@
-# Roe — the eggs, a cut of their own off a fish in season. Rich, and it
-# will not keep: the same clock as the flesh, a smaller mass.
-class: /platform/thing/Provision
-data:
-  shortDescription: skein of roe
-  keywords: [roe, eggs, skein]
-  _materialPath: /stuff/idea/material/food/meat/fish-flesh
-  mass: 0.1

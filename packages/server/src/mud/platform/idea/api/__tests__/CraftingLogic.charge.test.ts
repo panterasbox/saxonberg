@@ -30,7 +30,7 @@ import {
 } from "../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 
-const ROOT = "/stuff/idea/material/_charge";
+const ROOT = "/nature/idea/material/_charge";
 const CURD = `${ROOT}/curd`;
 const HERB = `${ROOT}/herb`;
 const WATER = `${ROOT}/water`;

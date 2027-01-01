@@ -28,7 +28,7 @@
  *      pattern `<root>/<branch>/…` (content packs wave 4a). Document
  *      kinds (`recipes/`, a tree's `cmd/` views) are never walked here.
  *      A capability pack's own root (`/arcana/`) is a rooted tree too.
- *   8. A capability pack's `src/` has the kernel's taxonomy and nothing
+ *   8. A capability pack's `source/` has the kernel's taxonomy and nothing
  *      else: every module under a branch directory — or under
  *      `behavior/`, the Brain category's home inside a pack (mirroring
  *      the kernel's `lib/behavior/`; libations 1g), where a module must
@@ -37,7 +37,7 @@
  *      SUBSTRATE, exactly as the kernel's does: mixin factories and
  *      value objects, never an Api, never a logic singleton, never a
  *      free helper function (TPA reform P2a). A `class:` under a pack
- *      namespace resolves into that pack's `src/` (invariant 3, through
+ *      namespace resolves into that pack's `source/` (invariant 3, through
  *      the same table `StuffApi.resolveClassFile` reads —
  *      `scripts/pack-roots.ts`).
  *   9. Every curated blueprint's `classPath:` resolves (blueprints carry
@@ -117,13 +117,13 @@ import {
   packSources,
   classFileOf,
   packSrcFiles,
-  templateRows,
   effectiveRow,
   inheritanceIndex,
   declaredFields,
   composesMixin,
   extendsAny,
   isAbstractRow,
+  packYaml,
   type PackSource,
 } from './pack-roots';
 
@@ -140,8 +140,6 @@ const EXIT_ON_FINDINGS = true;
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
 const MUD = join(SERVER_ROOT, 'src/mud');
-const SEEDS = join(MUD, 'seeds');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 interface Finding {
   invariant: number;
@@ -167,28 +165,15 @@ function* walk(dir: string, ext: string): Generator<string> {
   }
 }
 
-/** Every template file in the repo, with the template path it seeds. */
+/** Every row and document the packs ship, at its address. */
 function templateFiles(): Array<{ file: string; path: string }> {
-  const out: Array<{ file: string; path: string }> = [];
-  for (const f of walk(SEEDS, '.yaml')) {
-    out.push({ file: f, path: '/' + relative(SEEDS, f).replace(/\.yaml$/, '').split('\\').join('/') });
-  }
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const root = join(CONTENT, pack, 'content');
-      if (!existsSync(root)) continue;
-      for (const f of walk(root, '.yaml')) {
-        out.push({ file: f, path: '/' + relative(root, f).replace(/\.yaml$/, '').split('\\').join('/') });
-      }
-    }
-  }
-  return out;
+  return packYaml().map((f) => ({ file: f.file, path: f.address }));
 }
 
 /**
  * Does `classPath` name a real module with a matching or default export?
  * A path under a capability pack's namespace resolves into that pack's
- * `src/` (never the kernel); everything else is the kernel tree's.
+ * `source/` (never the kernel); everything else is the kernel tree's.
  */
 function classResolves(classPath: string, sources: readonly PackSource[]): boolean {
   const file = classFileOf(classPath, sources, MUD);
@@ -257,7 +242,7 @@ export function tradePlacementOk(
 }
 
 /**
- * Invariant 8, the pure decision: a capability pack's `src/` has the
+ * Invariant 8, the pure decision: a capability pack's `source/` has the
  * kernel's taxonomy and nothing else — every module under a branch
  * directory (`thing/`, `idea/`, `agent/`, `place/`), or the pack's
  * `behavior/` (a brain — one file per brain, flat), or `lib/`
@@ -370,7 +355,7 @@ export function packBrainShapeOk(source: string): boolean {
 // inherited as a second orphan.
 // 387 → 362 (the silk build, 2026-10-18): `declaredFields` now follows a
 // cross-pack base imported by package specifier
-// (`@saxonberg/content-<pack>/src/…`). Unfollowed, every key a row
+// (`@saxonberg/content-<pack>/source/…`). Unfollowed, every key a row
 // inherited from another pack's class read as an orphan — 25 findings the
 // reader invented.
 // Both landed (silk merged rubber, 2026-10-19): 362 − 1.
@@ -682,35 +667,22 @@ function main(): void {
     }
   }
 
-  // 2 (structural) — the trees themselves must be gone
-  if (existsSync(join(SEEDS, 'lib'))) {
-    findings.push({ invariant: 2, file: join(SEEDS, 'lib'), detail: 'seeds/lib/ still exists' });
-  }
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const libDir = join(CONTENT, pack, 'content/lib');
-      if (existsSync(libDir)) {
-        findings.push({ invariant: 2, file: libDir, detail: `pack ${pack} still has content/lib/` });
-      }
-    }
-  }
-
-  // 8 — a capability pack's src/ has the kernel's taxonomy: every module
+  // 8 — a capability pack's source/ has the kernel's taxonomy: every module
   // under a branch directory, behavior/ (brain-shaped) or lib/ (only
   // inherited substrate).
   for (const pack of sources) {
-    // A locality pack's src/ mirrors its rows (roots[0] is the manifest
+    // A locality pack's source/ mirrors its rows (roots[0] is the manifest
     // root — insertion order in packSources).
     const locality = (pack.roots[0] ?? '').startsWith('/world/');
     for (const f of packSrcFiles(pack.srcDir)) {
       const rel = relative(pack.srcDir, f).split('\\').join('/');
       if (!packSrcPlacementOk(rel, locality)) {
-        findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: src/${rel} is outside a branch directory (thing|idea|agent|location), behavior/ or lib/` });
+        findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: source/${rel} is outside a branch directory (thing|idea|agent|location), behavior/ or lib/` });
       } else if (rel.startsWith('behavior/') && !packBrainShapeOk(readFileSync(f, 'utf8'))) {
-        findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: src/${rel} is not brain-shaped (sole export \`brain\`, a named class-expression)` });
+        findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: source/${rel} is not brain-shaped (sole export \`brain\`, a named class-expression)` });
       } else if (rel.startsWith('lib/')) {
         const why = packLibShapeOk(rel.slice('lib/'.length), readFileSync(f, 'utf8'));
-        if (why) findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: src/${rel} is ${why}` });
+        if (why) findings.push({ invariant: 8, file: f, detail: `pack ${pack.id}: source/${rel} is ${why}` });
       }
     }
   }
@@ -800,7 +772,7 @@ function main(): void {
     5: '(retired 2026-10-01 with the hydratorClass field)',
     6: '(retired 2026-10-01 with the hydratorClass field)',
     7: 'instanceable template not under a branch segment (thing|idea|agent|location)',
-    8: 'a capability pack src/ outside the taxonomy (a module not under a branch, behavior/ or lib/; a behavior/ module not brain-shaped; a lib/ module that is not inherited substrate)',
+    8: 'a capability pack source/ outside the taxonomy (a module not under a branch, behavior/ or lib/; a behavior/ module not brain-shaped; a lib/ module that is not inherited substrate)',
     9: 'classPath: does not resolve (a curated blueprint pointing at nothing)',
     10: 'retired `populates:` key (split into props:/cast: 2026-09-01) — the applier discards it silently',
     11: 'a row that clones into nothing (no class, and no extends chain that states one)',

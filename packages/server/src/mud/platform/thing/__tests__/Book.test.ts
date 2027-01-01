@@ -23,7 +23,7 @@ class Pot extends BulkableMixin(Good) {
   static _mixinName = 'BookTestInkPot';
 }
 
-const INK = '/stuff/idea/material/_book/ink';
+const INK = '/nature/idea/material/_book/ink';
 
 function inkPot(): Pot {
   return makeStuff(() => {

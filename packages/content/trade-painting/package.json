@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The colorman's trade — binders, pigments, paint, glue, turpentine and varnish, made from what the world produces.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-chandlery": "workspace:*",
     "@saxonberg/content-trade-cooking": "workspace:*",

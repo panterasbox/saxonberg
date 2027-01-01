@@ -1,0 +1,22 @@
+# Ginger: eight warm wet months in the shade. It is lifted once, when the top
+# has said all it has to say.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: ginger plant
+  keywords: [ginger, crop, plant]
+  longDescription: |
+    Reedy green stems with leaves up both sides like the teeth of a comb. Everything anybody wants from it is underground.
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/ginger
+  harvestTemplatePath: /goods/cuisine/thing/crop/ginger
+  nutrientDraw: 10
+  profile:
+    moistureHappyAt: 0.5
+    moistureWiltAt: 0.18
+    litersPerGameDay: 0.2
+    luxHappyAt: 60
+    luxDarkAt: 8
+    coldStopK: 286
+    warmHappyK: 299
+    rootDemand: { seedling: 0.2, young: 0.8, established: 1.6, mature: 2.6 }
+    daysToStage: { young: 30, established: 120, mature: 240 }

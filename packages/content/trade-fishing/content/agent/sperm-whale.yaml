@@ -1,0 +1,14 @@
+# A sperm whale (organism-biology D13): a Beast on its own species and
+# plan, breathing air and surfacing to do it.
+extends: /platform/agent/animal
+data:
+  shortDescription: sperm whale
+  keywords: [whale, sperm, cachalot]
+  longDescription: >-
+    A sperm whale, vast and slate-gray, its blunt head breaking the water
+    as it blows.
+  _speciesPath: /nature/idea/species/sperm-whale
+  behaviors:
+    - brain: /lib/behavior/surfaces
+      trigger: candidate
+      config: { restS: 1800 }

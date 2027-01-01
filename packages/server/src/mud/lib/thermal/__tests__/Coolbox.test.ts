@@ -67,7 +67,7 @@ function iceMaterial(): Material {
     m.setMeltingPoint(Quantity.of(273, "K"));
     m.setLatentHeatOfFusion(Quantity.of(334000, "J/kg"));
     return m;
-  }, `/stuff/idea/material/_coolbox/ice-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_coolbox/ice-${matCounter}`) as unknown as Material;
 }
 
 function foodMaterial(): Material {
@@ -78,7 +78,7 @@ function foodMaterial(): Material {
     m.setSpecificHeat(Quantity.of(3500, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(0.5, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_coolbox/food-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_coolbox/food-${matCounter}`) as unknown as Material;
 }
 
 let boxCounter = 0;

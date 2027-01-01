@@ -46,7 +46,7 @@ describe('the aromas', () => {
   it('an aroma is named by its path', () => {
     expect(DissolvedAromatics.isAromaPath(aromaPath('peat-smoke'))).toBe(true);
     expect(DissolvedAromatics.isAromaPath('peat-smoke')).toBe(false);
-    expect(DissolvedAromatics.isAromaPath('/base-library/aromas/Peat Smoke')).toBe(false);
+    expect(DissolvedAromatics.isAromaPath('/nature/aromas/Peat Smoke')).toBe(false);
     expect(DissolvedAromatics.isAromaPath('')).toBe(false);
   });
 

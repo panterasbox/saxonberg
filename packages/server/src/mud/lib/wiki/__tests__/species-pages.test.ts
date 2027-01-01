@@ -7,13 +7,12 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
+import { documentFile, shippedDocuments, packFiles } from '../../../../../scripts/pack-roots';
 
-const PACK = fileURLToPath(new URL('../../../../../../content/species/content/', import.meta.url));
-const PAGES = join(PACK, 'wiki/main');
+const PAGES = '/wiki/main/';
+const SPECIES = '/nature/idea/species/';
 
 interface Front {
   title: string;
@@ -21,22 +20,15 @@ interface Front {
 }
 
 function front(slug: string): { front: Front; body: string } {
-  const text = readFileSync(join(PAGES, `${slug}.md`), 'utf8');
-  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text)!;
-  return { front: parse(m[1]!) as Front, body: m[2]! };
+  const page = parse(readFileSync(documentFile(`${PAGES}${slug}`), 'utf8')) as Front & { body: string };
+  return { front: page, body: page.body };
 }
 
-function rows(dir = join(PACK, 'stuff/idea/species')): string[] {
-  const out: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...rows(p));
-    else if (name.endsWith('.yaml')) out.push(p);
-  }
-  return out;
-}
-
-const slugs = readdirSync(PAGES).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
+const ROWS = packFiles().filter((f) => f.tree === 'content' && f.pack === 'nature' && f.address.startsWith(SPECIES));
+const ADDRESSES = new Set(ROWS.map((f) => f.address));
+const slugs = shippedDocuments('wiki')
+  .filter((d) => d.pack === 'nature' && d.path.startsWith(PAGES) && ((parse(readFileSync(d.file, 'utf8')) as Front).subject?.ref ?? '').startsWith(SPECIES))
+  .map((d) => d.path.slice(PAGES.length));
 const subjects = new Map(slugs.map((s) => [front(s).front.subject?.ref, s]));
 
 describe('⭐ the species pages', () => {
@@ -44,22 +36,22 @@ describe('⭐ the species pages', () => {
     const { front: f, body } = front(slug);
     expect(f.subject?.kind).toBe('template');
     const ref = f.subject!.ref;
-    expect(existsSync(join(PACK, `${ref}.yaml`)), `${ref} has no row`).toBe(true);
+    expect(ADDRESSES.has(ref), `${ref} has no row`).toBe(true);
     expect(body).toContain(`<composition kind="template" of="${ref}"/>`);
   });
 
   it('`wiki troll` names the troll', () => {
     expect(front('troll').front.subject?.ref).toBe(
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius',
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius',
     );
   });
 
   it('every people of the kit, and every rung with a folk name, has its page', () => {
-    for (const file of rows()) {
+    expect(ROWS.length).toBeGreaterThan(0);
+    for (const { file, address: path } of ROWS) {
       const text = readFileSync(file, 'utf8');
       const row = parse(text) as { extends?: string; class?: string; data?: { folkName?: string } };
-      const path = '/' + relative(PACK, file).replace(/\.yaml$/, '');
-      const people = row.extends === '/stuff/idea/species/kind/hominid' || row.class === '/platform/idea/species/ConstructedPerson';
+      const people = row.extends === '/nature/idea/species/kind/hominid' || row.class === '/platform/idea/species/ConstructedPerson';
       const named = typeof row.data?.folkName === 'string';
       if (people || named) expect(subjects.get(path), `no page about ${path}`).toBeDefined();
     }

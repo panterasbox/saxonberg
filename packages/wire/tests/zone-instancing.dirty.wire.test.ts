@@ -59,7 +59,7 @@ declareFile({
     'residence',
     'trade-farming',
     'test-fixtures',
-    'generic-objects',
+    'nature',
     'water',
     'transport',
     'trade-diving',

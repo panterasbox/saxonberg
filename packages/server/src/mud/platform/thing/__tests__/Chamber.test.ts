@@ -67,7 +67,7 @@ function cheese(stampedK: number): Cheese {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.4, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_chamber/cheese-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_chamber/cheese-${matCounter}`) as unknown as Material;
   return makeStuff(() => {
     const c = new Cheese();
     c.setMass(Quantity.of(0.5, 'kg'));

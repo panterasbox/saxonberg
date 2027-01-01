@@ -18,18 +18,18 @@ D19), afforded by the reel.
 
 ## What is here
 
-- `src/lib/Rearing.ts` — `RearingMixin`: the population as the tray's
+- `source/lib/Rearing.ts` — `RearingMixin`: the population as the tray's
   state. Degree-day ages off the tray's own temperature trajectory,
   feeding as a soft limit, molts, wandering and the spin; the seeded
   disease nothing reports; three heft stacks and frass at the end.
-- `src/thing/RearingTray.ts` — the host. Adopts an egg lot on `put`,
+- `source/thing/RearingTray.ts` — the host. Adopts an egg lot on `put`,
   reads the worms in words on `look`. `KeptRearingTray` is the persistable,
   singleton fixture a silk house props.
-- `src/thing/EggLot.ts` — strain, where and when; the winter a one-brood
+- `source/thing/EggLot.ts` — strain, where and when; the winter a one-brood
   race needs; the spoiler load.
-- `src/thing/Cocoons.ts` — a heft stack, with every fact about it as
+- `source/thing/Cocoons.ts` — a heft stack, with every fact about it as
   stack identity.
-- `src/idea/Strain.ts` — reference data: color, broods, h², mean and
+- `source/idea/Strain.ts` — reference data: color, broods, h², mean and
   spread of the shell.
 
 Subsystem doc: [docs/subsystems/sericulture.md](../../../docs/subsystems/sericulture.md).

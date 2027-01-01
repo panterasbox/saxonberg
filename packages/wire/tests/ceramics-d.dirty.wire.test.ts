@@ -64,8 +64,8 @@ declareFile({
   file: 'ceramics-d.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'arms',
     'test-fixtures',
     'trade-smelting',
     'trade-smithing',
@@ -76,7 +76,7 @@ declareFile({
     'trade-dairying',
     'trade-chandlery',
     'trade-rubber',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -93,8 +93,8 @@ const T = {
   flask: '/trade/smelting/thing/flask',
   waxBlock: '/trade/smelting/thing/wax-block',
   crucible: '/trade/smelting/thing/crucible',
-  sword: '/stuff/thing/arms/sword',
-  key: '/stuff/thing/Key',
+  sword: '/goods/arms/thing/sword',
+  key: '/platform/thing/issued/Key',
   board: '/trade/carpentry/thing/timber/board',
   pommel: '/trade/smithing/thing/part/pommel',
   gypsum: '/trade/quarrying/thing/gypsum',
@@ -106,11 +106,11 @@ const T = {
   charcoal: '/trade/fuel/thing/charcoal',
 };
 const M = {
-  pewter: '/stuff/idea/material/alloy/pewter',
-  brass: '/stuff/idea/material/alloy/brass',
-  bronze: '/stuff/idea/material/alloy/bronze',
-  castIron: '/stuff/idea/material/alloy/cast-iron',
-  lead: '/stuff/idea/material/element/lead',
+  pewter: '/nature/idea/material/alloy/pewter',
+  brass: '/nature/idea/material/alloy/brass',
+  bronze: '/nature/idea/material/alloy/bronze',
+  castIron: '/nature/idea/material/alloy/cast-iron',
+  lead: '/nature/idea/material/element/lead',
   firmCurd: '/trade/dairying/idea/material/firm-curd',
 };
 
@@ -891,7 +891,7 @@ suite('⭐⭐ 32 — crystallize', () => {
       // boundary denied peek()" here and named no caller.
       `return (() => { try { const pan = self.getContainer().getContents()` +
         `.find(o => o.getTemplatePath() === '/trade/quarrying/thing/salt-pan');` +
-        ` const brine = StuffApi.findByTemplatePath('/stuff/idea/material/bulk/salt-water');` +
+        ` const brine = StuffApi.findByTemplatePath('/nature/idea/material/bulk/salt-water');` +
         ` if (!(pan && brine)) return 'no pan or no brine';` +
         ` pan.setBulkMaterial('interior', brine);` +
         ` pan.setBulkAmount('interior', pan.getBulkAmount('interior').constructor.of(20, 'L'));` +

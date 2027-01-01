@@ -1,0 +1,9 @@
+# Garlic. It hardly ever sets a seed: every head in the world is grown from a
+# clove of the head before it, so a garlic bed is one plant that has been
+# moved about for five thousand years.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium
+  binomial: Allium sativum
+  commonNames: [garlic]
+  lifespanMax: 1

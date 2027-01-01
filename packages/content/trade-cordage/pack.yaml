@@ -1,6 +1,8 @@
 id: trade-cordage
 version: 0.1.0
 root: /trade/cordage
+grounds:
+  wiki: /wiki
 description: >-
   Cordage — ⭐⭐ **rope laid at a walk.** The rope itself is the kernel's
   (`/platform/thing/Rope`): one rope, whose use is where its ends are tied,

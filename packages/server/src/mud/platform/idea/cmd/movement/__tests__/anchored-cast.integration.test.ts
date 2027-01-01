@@ -15,9 +15,7 @@
 
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import TeleportController from '../TeleportController';
 import { AccessApi } from '../../../../../api/access';
@@ -45,6 +43,7 @@ import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { CompetenceBandName } from '../../../../../lib/advancement/CompetenceBand';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import Person from '../../../species/Person';
+import { packFiles } from '../../../../../../../scripts/pack-roots';
 
 class TestCharacter extends Character {
   override async competenceBandFor(): Promise<CompetenceBandName> {
@@ -53,11 +52,7 @@ class TestCharacter extends Character {
 }
 
 const SPELL_CLASS = '/platform/idea/magic/Spell';
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
-const SPELL_SEEDS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
@@ -65,12 +60,12 @@ let notes: Array<Record<string, unknown>> = [];
 const elevations = new Map<Stuff, number | null>();
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,

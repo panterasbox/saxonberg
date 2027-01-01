@@ -21,7 +21,7 @@
  *   - **every part, from every page** — the sidebar opens with the kernel
  *     and every pack, each linking its part's index. That is how a reader
  *     gets from the root to a pack's mixin: the root's sidebar names the
- *     pack, its group's index lists its folders (`<pack>/src/lib/…`), and
+ *     pack, its group's index lists its folders (`<pack>/source/lib/…`), and
  *     the mixin's page is under them. A pack group's pages lead back to the
  *     root the same way.
  *   - **a mixin's page opens with its wiki page** — *"About Container on

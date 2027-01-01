@@ -130,14 +130,14 @@ afterEach(() => {
 describe('⭐ the template panel — what is this thing made of (12)', () => {
   beforeEach(() => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/material/oak', '/stuff/idea/material/Oak', OAK_DATA),
+      template('/nature/idea/material/oak', '/nature/idea/material/Oak', OAK_DATA),
     );
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Oak as never);
   });
 
   it('names the class and the composed mixins', async () => {
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
-    expect(out).toContain('/stuff/idea/material/Oak');
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
+    expect(out).toContain('/nature/idea/material/Oak');
     expect(out).toContain('composes');
   });
 
@@ -146,7 +146,7 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
     // a material meant a column reading `persistent` twenty-six times.
     // The schema view is what `help` and the generated API docs are
     // for; a reader of an oak article wants oak's density.
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(out).toContain('density');
     expect(out).toContain('750');
     expect(out).toContain('1360');
@@ -154,7 +154,7 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
   });
 
   it('renders a boolean as an answer, not a literal', async () => {
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(out).toContain('edible');
     expect(out).toContain('no');
   });
@@ -163,14 +163,14 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
     // Oak has no melting point — wood chars rather than melts. A blank
     // row states that no better than its absence does, and twenty of
     // them bury the fields that do have values.
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(out).not.toContain('meltingPoint');
   });
 
   it('⭐ CHANGES when the subject changes, with no edit to the page', async () => {
     // Criterion 12. The panel is derived at read time, so it cannot go
     // stale — which is the whole reason the wiki carries one at all.
-    const before = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const before = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(before).not.toContain('flammable');
 
     class OakV2 extends Idea {
@@ -182,15 +182,15 @@ describe('⭐ the template panel — what is this thing made of (12)', () => {
     }
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(OakV2 as never);
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/material/oak', '/stuff/idea/material/Oak', { ...OAK_DATA, flammable: true }),
+      template('/nature/idea/material/oak', '/nature/idea/material/Oak', { ...OAK_DATA, flammable: true }),
     );
 
-    const after = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const after = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(after).toContain('flammable');
   });
 
   it('infers the kind from a `/`-rooted reference', async () => {
-    const out = await panel({ of: '/stuff/idea/material/oak' });
+    const out = await panel({ of: '/nature/idea/material/oak' });
     expect(out).toContain('density');
   });
 });
@@ -202,48 +202,48 @@ describe('⭐ the subject\'s own picture and what it is (species D18)', () => {
 
   it('renders the image hung on the subject\'s OWN node (images D2)', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/species/troll', '/platform/idea/species/Person', {}),
+      template('/nature/idea/species/troll', '/platform/idea/species/Person', {}),
     );
     vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
-      p === '/stuff/idea/species/troll' ? 'species/trollius.png' : null,
+      p === '/nature/idea/species/troll' ? 'species/trollius.png' : null,
     );
-    const nodes = await composition.render({ kind: 'template', of: '/stuff/idea/species/troll' }, [], ctx);
+    const nodes = await composition.render({ kind: 'template', of: '/nature/idea/species/troll' }, [], ctx);
     expect(nodes[0]).toEqual({ kind: 'tag', tag: 'image', attrs: { key: 'species/trollius.png' }, children: [] });
   });
 
   it('⛔ never one hung on a row it `extends:` — an inherited image is not its own', async () => {
     const inherited = {
-      path: '/stuff/idea/species/pilot',
+      path: '/nature/idea/species/pilot',
       class: '/platform/idea/species/Domesticate',
-      chain: ['/stuff/idea/species/lambret'],
+      chain: ['/nature/idea/species/lambret'],
       data: {},
       own: { data: {} },
     } as unknown as Template;
     vi.spyOn(Template, 'findByPath').mockResolvedValue(inherited);
     vi.spyOn(IllustrationApi, 'hungKey').mockImplementation((p) =>
-      p === '/stuff/idea/species/lambret' ? 'species/lambret.png' : null,
+      p === '/nature/idea/species/lambret' ? 'species/lambret.png' : null,
     );
-    const out = await panel({ kind: 'template', of: '/stuff/idea/species/pilot' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/species/pilot' });
     expect(out).not.toContain('"tag":"image"');
   });
 
   it('says what the subject is — only the lines true of it', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/species/lambret', '/platform/idea/species/Domesticate'),
+      template('/nature/idea/species/lambret', '/platform/idea/species/Domesticate'),
     );
     const real = MixinApi.hasMixin.bind(MixinApi);
     vi.spyOn(MixinApi, 'hasMixin').mockImplementation(((c: never, name: string) =>
       name === 'MindMixin' || name === 'SentienceMixin' ? true : real(c, name as never)) as never);
-    const out = await panel({ kind: 'template', of: '/stuff/idea/species/lambret' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/species/lambret' });
     expect(out).toContain('has a mind · can suffer');
     expect(out).not.toContain('a person');
   });
 
   it('a thing that is none of the three says none of them', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/material/oak', '/stuff/idea/material/Oak', OAK_DATA),
+      template('/nature/idea/material/oak', '/nature/idea/material/Oak', OAK_DATA),
     );
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/oak' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/oak' });
     expect(out).not.toContain('has a mind');
     expect(out).not.toContain('"tag":"image"');
   });
@@ -252,7 +252,7 @@ describe('⭐ the subject\'s own picture and what it is (species D18)', () => {
 describe('a dangling subject still renders (65)', () => {
   it('a missing template is a NOTE, not a failure', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
-    const out = await panel({ kind: 'template', of: '/stuff/idea/material/gone' });
+    const out = await panel({ kind: 'template', of: '/nature/idea/material/gone' });
     expect(out).toContain('no template');
     expect(out).toContain('renamed or removed');
   });
@@ -708,7 +708,7 @@ describe('SpoilerLevels.ofField — the one seam', () => {
 describe('the node shape', () => {
   it('returns MML nodes, never a string', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/x', '/stuff/idea/material/Oak'),
+      template('/stuff/idea/x', '/nature/idea/material/Oak'),
     );
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Oak as never);
     const nodes = await composition.render({ of: '/stuff/idea/x' }, [], ctx);
@@ -739,7 +739,7 @@ describe('the node shape', () => {
 describe('per-cell reveal levels', () => {
   beforeEach(() => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/material/timber', '/stuff/idea/material/Timber', TIMBER_DATA),
+      template('/nature/idea/material/timber', '/nature/idea/material/Timber', TIMBER_DATA),
     );
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Timber as never);
   });
@@ -747,7 +747,7 @@ describe('per-cell reveal levels', () => {
   /** The row whose first text anywhere inside it is `label`. */
   async function rowFor(label: string): Promise<MmlNode> {
     const nodes = await composition.render(
-      { kind: 'template', of: '/stuff/idea/material/timber' },
+      { kind: 'template', of: '/nature/idea/material/timber' },
       [],
       ctx,
     );
@@ -790,7 +790,7 @@ describe('per-cell reveal levels', () => {
     const tr = await rowFor('weakness');
     expect(childTags(tr)).toEqual(['td', 'td']);
     const nodes = await composition.render(
-      { kind: 'template', of: '/stuff/idea/material/timber' },
+      { kind: 'template', of: '/nature/idea/material/timber' },
       [],
       ctx,
     );
@@ -831,10 +831,10 @@ describe('nested values are spelled out, to a floor', () => {
 
   async function frogPanel(data: Record<string, unknown>): Promise<string> {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      template('/stuff/idea/species/frog', '/platform/agent/Frog', data),
+      template('/nature/idea/species/frog', '/platform/agent/Frog', data),
     );
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(Frog as never);
-    return panel({ kind: 'template', of: '/stuff/idea/species/frog' });
+    return panel({ kind: 'template', of: '/nature/idea/species/frog' });
   }
 
   it('renders one level of nesting rather than [object Object]', async () => {

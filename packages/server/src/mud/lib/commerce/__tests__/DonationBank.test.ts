@@ -49,7 +49,7 @@ class TestWindow extends DonationBankMixin(Tariff) {
 let seq = 0;
 let store: Map<string, Record<string, unknown>>;
 let idc = 0;
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 
 function seedBloodMaterial(): Material {
   const existing = StuffApi.findByTemplatePath<Material>(BLOOD_MATERIAL);

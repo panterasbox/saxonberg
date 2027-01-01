@@ -26,7 +26,7 @@
  * This counts each in **game code outside the Api tier**: the kernel's
  * `src/mud/` (less `mud/api/**` and `mud/platform/idea/api/**`, the tier
  * that may read the host, and less tests) and every capability pack's
- * `src/` (less tests). A legitimate use moves to the Api tier, or carries
+ * `source/` (less tests). A legitimate use moves to the Api tier, or carries
  * a marker with its reason on its line or the line above —
  *
  *     // host-escape: <reason>

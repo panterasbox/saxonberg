@@ -454,7 +454,7 @@ describe('what a palate reads of the making (matter-model-overlaps D2)', () => {
       m.setName('whiskey');
       m.setDensity(Quantity.of(950, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_palate/whiskey');
+    }, '/nature/idea/material/_palate/whiskey');
     const flask = makeStuff(() => new Flask());
     flask.interiorBulk = true;
     flask.setInteriorCapacity(Quantity.of(2, 'L'));

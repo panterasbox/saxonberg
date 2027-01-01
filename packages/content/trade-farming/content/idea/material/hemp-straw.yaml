@@ -1,0 +1,18 @@
+# Hemp straw (cordage D14) — the cut stalks of fiber hemp, the bast still
+# glued to the hurd. Tagged `retting-hemp`, not `retting`, so the pit
+# runs the hemp profile on it and never the flax one (two profiles matching
+# one material is an authoring error).
+extends: /nature/idea/material/kind/bast-fiber
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.1 }, mold: { perYear: 0.08 } }
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/straw, strength: 15 }]
+  name: hemp straw
+  keywords: [hemp, straw, hemp-straw, stalks, hurds]
+  appearance: tall gray-green hemp stalks
+  density: 380
+  hardness: 4
+  toughness: 3
+  waterAbsorptionCapacity: 60
+  tags: ["plant", "organic", "once-living", "fiber-stock", "retting-hemp"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

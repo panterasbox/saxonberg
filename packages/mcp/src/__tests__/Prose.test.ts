@@ -10,12 +10,12 @@ import { describe, expect, it } from 'vitest';
 import type { PromptEnvelope } from '@saxonberg/types';
 import { Prose } from '../Prose';
 
-const REASONS = fileURLToPath(new URL('../../../content/platform/content/reasons/', import.meta.url));
+const REASONS = fileURLToPath(new URL('../../../content/platform/documents/reasons/', import.meta.url));
 
 /** A reason row's `says:`, unquoted. */
 function says(reason: string): string {
   const family = reason === 'agent-refused' ? 'command' : 'token';
-  const row = readFileSync(`${REASONS}${family}/${reason}.yaml`, 'utf8');
+  const row = readFileSync(`${REASONS}${family}/${reason}.reason.yaml`, 'utf8');
   const line = /^says:\s*(.*)$/m.exec(row)?.[1]?.trim() ?? '';
   const quote = line[0];
   return quote === '"' || quote === "'" ? line.slice(1, -1).replace(/\\"/g, '"') : line;
@@ -167,7 +167,7 @@ describe('Prose — the transcript, line by line', () => {
 describe('Prose — illustrate (images D15): the game’s own lines, said as they came', () => {
   /** A reason row's `says:` by family — the illustrate rows are whole lines, never prefixed. */
   const row = (family: string, reason: string): string => {
-    const text = readFileSync(`${REASONS}${family}/${reason}.yaml`, 'utf8');
+    const text = readFileSync(`${REASONS}${family}/${reason}.reason.yaml`, 'utf8');
     const line = /^says:\s*(.*)$/m.exec(text)?.[1]?.trim() ?? '';
     return line.slice(1, -1);
   };

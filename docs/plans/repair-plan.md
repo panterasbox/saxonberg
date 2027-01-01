@@ -167,8 +167,8 @@ below is the current tree's (paths under `packages/`).
   `RepairController:55`, `FitController:88,156` (`wholeFor` → no lines →
   null), `CraftingLogic:2304,2314,2365,3088,3245,3411,3757,3812,3881`,
   `ConditionLogic:1201,1260`, `Assembled.ts:312`,
-  `trade-coopering/src/idea/reading/CapacityReading.ts:99`,
-  `trade-farming/src/idea/cmd/farming/PlowController.ts:88`. `fit`
+  `trade-coopering/source/idea/reading/CapacityReading.ts:99`,
+  `trade-farming/source/idea/cmd/farming/PlowController.ts:88`. `fit`
   on an empty record refuses `no-line`. (Recounted 2026-10-17: the same
   seventeen sites; dairy added none.)
 
@@ -213,7 +213,7 @@ below is the current tree's (paths under `packages/`).
   `Seasoning(Stackable(Constructed(Crafted(Good))))` — **not Durable**,
   so a loose haft cannot be worn today; `constructionForm` is a
   `stackIdentity` field (the restatement precedent).
-- `content/trade-smithing/src/idea/cmd/crafting/SharpenController.ts:57–72`
+- `content/trade-smithing/source/idea/cmd/crafting/SharpenController.ts:57–72`
   refuses unless `isConstructed && construction.isWeapon() && isKeen &&
   primaryChannel ∈ {edge, point}`; needs a carried `whetstone`
   capability; `hone()` to 1. `sharpen.yaml` arg `requires: KeenMixin`.
@@ -283,7 +283,7 @@ these files changed in dairy.
   glass bench, a board by the saw) — the arm cannot know that, which is
   why it is a ceiling and not a zero.
 - Anvil recipes discriminate on the exact slot signature
-  (`content/trade-smithing/src/__tests__/anvil-ladder.test.ts:68` —
+  (`content/trade-smithing/source/__tests__/anvil-ladder.test.ts:68` —
   `category×count:minGrade… @heat`; `KNOWN_TIES` `:37` =
   `assay-kit+miners-dial`, `pick-head+tongs`). The taken list, computed
   2026-10-17 over smithing + mining + smelting (29 anvil recipes):
@@ -296,9 +296,9 @@ these files changed in dairy.
   1250 flail-head; `3:fair@` 1100 mail-hauberk · 1250 plow-share;
   `4:fair@1350` breastplate; plus the `wood` two-slot ones (shovel,
   sledge, assay-kit, miners-dial). Dairy added no anvil recipe. The
-  sword recipe (`trade-smithing/content/recipes/sword.yaml`)
+  sword recipe (`trade-smithing/documents/recipes/sword.recipe.yaml`)
   is one slot `forgeable×2 @1450`, hard, smithing; the row
-  (`generic-objects/content/stuff/thing/arms/sword.yaml`) is a `Weapon`,
+  (`generic-objects/elsewhere/stuff/content/thing/arms/sword.yaml`) is a `Weapon`,
   `bladed`, `fine`, no bill.
 - Edged tool rows: scythe (`trade-farming`, Tool, `mowing`, no recipe),
   billhook (`trade-forestry`, Tool, `cutting`; recipe is 2 slots
@@ -342,7 +342,7 @@ these files changed in dairy.
   (Container(Good))))))` — rows `generic-objects/…/vessel/ice-pan.yaml`
   (no discipline) and `trade-smelting/…/thing/ingot-mold.yaml`
   (`discipline: smelting`, `castTemplate: /trade/smelting/thing/ingot`,
-  ceramic, 6 kg). `trade-dairying/src/thing/Hoop.ts` =
+  ceramic, 6 kg). `trade-dairying/source/thing/Hoop.ts` =
   `Placing(Mold(Durable(CraftVessel)))` — row `hoop.yaml`
   (`discipline: dairying`, `castTemplate: …/wheel`, beech, keywords
   `hoop · cheese hoop · mold · mold`). **No recipe outputs a `Mold`,
@@ -516,9 +516,9 @@ these files changed in dairy.
   `tailor/thing/counter.yaml` · `tailor/agent/tailor.yaml`; the street
   (`mayfield-row/street.yaml`) exits `avenue · house · realty · graves`
   (the tailor's shop exits to the street by `row`). Boots:
-  `generic-objects/content/stuff/thing/armor/leather-boots.yaml` (bill
+  `generic-objects/elsewhere/stuff/content/thing/armor/leather-boots.yaml` (bill
   upper×2 structural + sole×2 wear, `welting: stitched`); recipe
-  `trade-tailoring/content/recipes/leather-boots.yaml` (tailoring,
+  `trade-tailoring/documents/recipes/leather-boots.recipe.yaml` (tailoring,
   `mending`). General store counter stock lines
   (`general-store/counter.yaml:31–58,323`) sell torch, rations,
   clasp-knife, lantern, whetstone, boots, pick-haft; the pick is at
@@ -534,7 +534,7 @@ these files changed in dairy.
 
 ### Building upkeep (W7) — master today, and the rubber PLAN
 
-- **The shell clock** — `content/residence/src/idea/HoldingWarren.ts`:
+- **The shell clock** — `content/residence/source/idea/HoldingWarren.ts`:
   `UPKEEP_TERMS` `:76`; `CONDITION_BANDS` `:83` (≥ .9 sound · .7
   weathered · .5 worn · .25 shabby · dilapidated); fieldMeta `:100–106`
   (`shellCondition`, `shellStamp` persistent; the class composes
@@ -619,7 +619,7 @@ these files changed in dairy.
   under `<pack>/content/trade/<x>/idea/Discipline/`; **no masonry, no
   thatching.** `GrammarApi.inWords(n)` (`api/grammar.ts:278`) is the
   number-to-words reader; `GRADE_BANDS` `lib/craft/Grade.ts:25`.
-- **The two-clocks regression** — `content/residence/src/__tests__/
+- **The two-clocks regression** — `content/residence/source/__tests__/
   HoldingWarren.test.ts:611` (a `Tool` in the hall, one game year,
   `reconcileShell()` → dilapidated, `tool.getCondition()` unchanged);
   `:366` the stamp-honest decline; `:528/:547` maintain restores /
@@ -1453,8 +1453,8 @@ tinker's rows.)
   stack; Lantern already sat outside it).
 - Delete: `platform/thing/{AssembledTool,AssembledChair,Cask,Lantern}.ts`,
   `platform/thing/equipment/{AssembledWeapon,AssembledLauncher,AssembledGarment}.ts`,
-  `content/trade-mining/src/thing/instrument/AssembledSurveyInstrument.ts`,
-  `content/trade-textiles/src/thing/AssembledSpinningTool.ts`, and
+  `content/trade-mining/source/thing/instrument/AssembledSurveyInstrument.ts`,
+  `content/trade-textiles/source/thing/AssembledSpinningTool.ts`, and
   their tests (move the behavior tests onto Vat/Lamp/Chair).
 - Re-point rows (`class:` only): the 7 `AssembledTool` → `/platform/thing/Tool`;
   armchair, bed → `/platform/thing/Chair`; the 5 `Cask` →
@@ -1472,7 +1472,7 @@ tinker's rows.)
   rewritten. ⚠ Arm 7d needs the recipe corpus (`recipes/*.yaml` across
   packs — `anvil-ladder.test.ts:52` shows the walk) joined to the row
   index `effectiveRow` already builds.
-- `content/trade-cooking/src/thing/CookPot.ts` —
+- `content/trade-cooking/source/thing/CookPot.ts` —
   `AssembledMixin(ManualBuild(ToolMixin(Durable(ServingVessel))))` (D4;
   the cook pot is one piece; its suite green).
 - ⛔ `lib/npc/NPC.ts` is NOT touched (D14 revised) — the tinker's class
@@ -1556,10 +1556,10 @@ part inside a whole. Implements D8, D9, D10 (augmenter), D11, D3
 - `server/src/mud/platform/idea/cmd/crafting/RepairController.ts` —
   renders `mended`/`skipped` (*You mend the head; the haft wants an
   edge.*); the pacer picks the kit, anvil or a `cutting` tool.
-- `content/trade-smithing/src/idea/cmd/crafting/SharpenController.ts` —
+- `content/trade-smithing/source/idea/cmd/crafting/SharpenController.ts` —
   the edge test by form only (D3); a whole with `edgedLines()` hones
   its lines; the stone wears as before. `sharpen.yaml` help text.
-- `content/platform/content/platform/cmd/crafting/repair.yaml` — help:
+- `content/platform/documents/cmd/crafting/repair.command-view.yaml` — help:
   *how well it comes back is the hand's*. The `kit` default adds
   `capability.cutting`.
 - Tests: `CraftingLogic.repair.test.ts` (new): the band table per band
@@ -1568,7 +1568,7 @@ part inside a whole. Implements D8, D9, D10 (augmenter), D11, D3
   is skipped naming carpentry (AC 3), reforge clears a name and grants,
   a monolith mends under its recipe's trade, a found pick's head under
   smithing; `Durable.test.ts` augmenter words; `ConditionReading.test.ts`
-  per band; `Sharpen` tests in `trade-smithing/src/__tests__`.
+  per band; `Sharpen` tests in `trade-smithing/source/__tests__`.
 - Docs: `crafting.md § The lifecycle` (the band table, the reforge),
   `instrumentation.md` (the `condition` channel), `assembly.md § repair`.
 
@@ -1728,11 +1728,11 @@ D14 (the tinker's class), D15–D18, the edge rows, AC 7–10, 12, 14
   recipe becomes blade + handle (carpentry, easy, no tools).
 - Sword: rows `sword-blade`, `crossguard`, `pommel` (smithing),
   `grip` (carpentry, `Timber`); recipes `sword-blade`, `crossguard`,
-  `pommel`, `grip`; `trade-smithing/content/recipes/sword.yaml`
+  `pommel`, `grip`; `trade-smithing/documents/recipes/sword.recipe.yaml`
   becomes the fit; `generic-objects/…/arms/sword.yaml` gains the bill
   (D17). Run `anvil-ladder.test.ts` and adjust heats on collision.
-- Soles: `trade-tanning/content/recipes/sole.yaml` (leatherwork),
-  `trade-tailoring/content/recipes/boot-upper.yaml` (tailoring);
+- Soles: `trade-tanning/documents/recipes/sole.recipe.yaml` (leatherwork),
+  `trade-tailoring/documents/recipes/boot-upper.recipe.yaml` (tailoring);
   `trade-tanning/…/thing/round-knife.yaml` (Tool, `cutting`, `bladed`).
   Lower `check-bills` arm 8's ceiling to **15** (17 − sole − boot-upper; D7, P8).
 - General store: `general-store/counter.yaml` stock line
@@ -2375,16 +2375,16 @@ Read first, in this order:
 8. `packages/server/src/mud/platform/idea/cmd/retail/OrderController.ts`, `platform/thing/Tariff.ts`, `lib/commerce/PricedOffer.ts`
 9. `packages/server/src/mud/platform/idea/api/EmploymentLogic.ts:925–1010, 1630–1730, 2030–2110`, `lib/employment/{Roster,Employed}.ts`
 10. `packages/server/src/mud/lib/stuff/{Staged,Stuff}.ts`, `lib/npc/NPC.ts`, `platform/agent/Gus.ts:1–40` (the Staged split, filed), `packages/content/terminus/src/mayfield-row/agent/Walter.ts` (the chain the tinker copies)
-10a. **The mold system**: `packages/server/src/mud/lib/mold/Mold.ts` (`carryPayload` — D1's one-line write site), `platform/thing/Mold.ts`, `packages/content/trade-dairying/src/thing/Hoop.ts`, `docs/subsystems/mold.md`, `docs/slates/trades/molding-slate.md § 0, § 7`, `packages/content/trade-cooking/src/thing/CookPot.ts` (D4's one pack line)
+10a. **The mold system**: `packages/server/src/mud/lib/mold/Mold.ts` (`carryPayload` — D1's one-line write site), `platform/thing/Mold.ts`, `packages/content/trade-dairying/source/thing/Hoop.ts`, `docs/subsystems/mold.md`, `docs/slates/trades/molding-slate.md § 0, § 7`, `packages/content/trade-cooking/source/thing/CookPot.ts` (D4's one pack line)
 11. `packages/server/src/mud/lib/instrument/Reading.ts`, `platform/idea/reading/PumpReading.ts`
 12. `packages/server/src/mud/platform/idea/cmd/social/NameController.ts`
-13. `packages/content/trade-smithing/src/idea/cmd/crafting/SharpenController.ts`
+13. `packages/content/trade-smithing/source/idea/cmd/crafting/SharpenController.ts`
 14. The exemplar rows: `terminus/…/mayfield-row/tailor/**`, `hearthworks/…/{idea/business,thing/smithy-tariff,agent/smith,location/smithy}.yaml`, `generic-objects/…/armor/leather-boots.yaml`, `trade-mining/…/thing/pick.yaml`, `trade-forestry/…/thing/felling-axe.yaml`
 15. `packages/wire/tests/assembly.dirty.wire.test.ts`, `packages/wire/src/harness/session.ts:800–840`
 
 For W7, additionally:
 
-16. `packages/content/residence/src/idea/HoldingWarren.ts:60–130, 540–600`, `src/idea/cmd/crafting/MaintainController.ts`, `src/behavior/maintains.ts`, `src/thing/HouseholdersKit.ts`, `content/system/residence/cmd/crafting/maintain.yaml`, `content/system/residence/thing/householders-kit.yaml`, `src/__tests__/HoldingWarren.test.ts:360–640`
+16. `packages/content/residence/source/idea/HoldingWarren.ts:60–130, 540–600`, `src/idea/cmd/crafting/MaintainController.ts`, `src/behavior/maintains.ts`, `src/thing/HouseholdersKit.ts`, `content/system/residence/cmd/crafting/maintain.yaml`, `content/system/residence/thing/householders-kit.yaml`, `src/__tests__/HoldingWarren.test.ts:360–640`
 17. `packages/server/src/mud/platform/idea/cmd/perception/SurveyController.ts`, `lib/place/CirculationWarren.ts:340–361`, `lib/behavior/restocks.ts`, `lib/spatial/Enclosed.ts`, `lib/biome/Atmospheric.ts:420–540, 1100–1160`, `lib/material/Material.ts:800–880`, `platform/idea/Business.ts`, `lib/employment/Position.ts`, `api/grammar.ts:270–300`
 18. `docs/subsystems/construction.md` (rubber's D1–D4, D14 and host placement — `roof`/`exposure()` on `AtmosphericMixin` — and its deferred seams; the plan retired at rubber's sweep), then the MERGED files (re-ground, § W7)
 19. `eternal-university/…/duncan-hall/{idea/college, idea/dorm-programme, location/dormroom, agent/katie}.yaml`, `terminus/…/mayfield-row/{idea/agency, agent/walter, seznick-house/unit-programme, seznick-house/place/*}.yaml`, `hinkley-hills/…/idea/house-programme.yaml`, `general-store/{business, counter}.yaml`, `trade-apiculture/…/thick-hive.yaml` (the Good that authors `enclosure:`)

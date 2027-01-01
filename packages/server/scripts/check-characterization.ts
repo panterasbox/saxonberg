@@ -6,7 +6,7 @@
  * (`NarrativeLogic`), reading a row a roster pack ships. A number written
  * into code beside an act decides in the kernel what is generous or cruel;
  * this gate makes that unwriteable. Counts, across the kernel and every
- * pack `src/` (tests excluded), by the TypeScript AST:
+ * pack `source/` (tests excluded), by the TypeScript AST:
  *
  *   - `.imprintFromTrope(` outside `NarrativeLogic` — ceiling 0;
  *   - `RenownApi.append(` outside `NarrativeLogic` / `RenownLogic` /
@@ -32,7 +32,7 @@
 import { readFileSync } from 'fs';
 import { join, relative } from 'path';
 import ts from 'typescript';
-import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet, walkYamlFiles } from './pack-roots';
+import { MUD, mudSourceFiles, parseTs, ratchet, packYaml } from './pack-roots';
 
 const REPO_ROOT = join(MUD, '../../../..');
 
@@ -136,7 +136,7 @@ function census(): { traits: Site[]; renown: Site[]; regard: Site[] } {
 /** `verb: regard` effects in content rows — the authored residual. */
 function regardRows(): Site[] {
   const out: Site[] = [];
-  for (const file of walkYamlFiles(CONTENT)) {
+  for (const { file } of packYaml()) {
     const text = readFileSync(file, 'utf8');
     text.split('\n').forEach((line, i) => {
       if (/verb:\s*regard\b/.test(line)) out.push({ rel: relative(REPO_ROOT, file), line: i + 1, what: 'verb: regard' });

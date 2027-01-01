@@ -48,25 +48,23 @@ declareFile({
     'cuisine',
     'test-fixtures',
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
     'trade-ranching',
     'trade-cooking',
     'trade-medicine',
     'trade-fishing',
     'trade-sericulture',
     'trade-tanning',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
 // ---- rows ----
 const LIVESTOCK = '/trade/ranching/agent/livestock';
 const OX = '/trade/ranching/agent/ox';
-const CATTLE = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus';
-const SHEEP = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries';
-const HEN = '/stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus';
+const CATTLE = '/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus';
+const SHEEP = '/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries';
+const HEN = '/nature/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus';
 const CRAB_AGENT = '/trade/fishing/agent/shore-crab';
 const WHALE_AGENT = '/trade/fishing/agent/sperm-whale';
 const STOCK_KNIFE = '/trade/ranching/thing/stock-knife';
@@ -75,13 +73,13 @@ const BONING_KNIFE = '/trade/cooking/thing/boning-knife';
 const TRAY = '/trade/sericulture/thing/tray';
 const EGGS = '/trade/sericulture/thing/imported-eggs';
 const BLOCK = '/trade/cooking/thing/butcher-block';
-const WOLF = '/stuff/idea/species/wolf';
-const PAIL = '/stuff/thing/vessel/pail';
+const WOLF = '/nature/idea/species/wolf';
+const PAIL = '/trade/coopering/thing/pail';
 const SALT_SACK = '/goods/cuisine/thing/larder/salt-sack';
 const SALTING_TROUGH = '/trade/cooking/thing/salting-trough';
 const TANPIT = '/trade/tanning/thing/tanpit';
 // The ranching animal row, staged as a bullfrog (a drive stands in the scaffold; its name follows its species).
-const BULLFROG = '/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus';
+const BULLFROG = '/nature/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus';
 
 const record: string[] = [];
 const open: Session[] = [];

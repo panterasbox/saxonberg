@@ -40,7 +40,7 @@ The shape lives in:
   abstract base controllers extend.
 - `packages/server/src/mud/lib/command/validators/<name>.ts` —
   per-validator modules (no registry; YAML references them by path).
-- `packages/content/platform/content/platform/cmd/**/*.yaml` — command views
+- `packages/content/platform/documents/cmd/**/*.command-view.yaml` — command views
   (declarative; the `command-view` document kind, served store-first —
   see [command-spec.md](./command-spec.md)).
 - `packages/server/src/mud/lib/command/command.schema.json` — Ajv schema the
@@ -122,13 +122,13 @@ The MVC mapping inside that pipeline:
 
 | MVC role | Concrete artifact | Lives in |
 |---|---|---|
-| **View** | YAML file declaring verbs, args, options, subcommands | the platform pack's `content/platform/cmd/**/*.yaml` (a `command-view` document at runtime) |
+| **View** | YAML file declaring verbs, args, options, subcommands | the platform pack's `documents/cmd/**/*.command-view.yaml` (a `command-view` document at runtime) |
 | **Model** | `CommandModel` — `Record<string, FieldValue \| undefined> & { subcommand? }` | runtime only |
 | **Controller** | `CommandController<T>` subclass extending `Idea`; `execute()` returns `void` and emits outcome via `ctx.note(...)` | `mud/platform/idea/cmd/*Controller.ts` |
 
 Controllers are templated `Idea` Stuff. Each controller file has a
 matching template row shipped by the **platform pack** at
-`packages/content/platform/content/platform/idea/cmd/<category>/<Name>Controller.yaml`
+`packages/content/platform/content/idea/cmd/<category>/<Name>Controller.yaml`
 (installed at `/platform/idea/cmd/<category>/<Name>Controller` by
 `PackApi.install` — there is no `mud/seeds/` tree and no
 `SeederManager` since content-packs wave 3). Dispatch
@@ -1533,7 +1533,7 @@ dispatched stay in lockstep.
 
 ## YAML view shape
 
-Each file under the platform pack's `content/platform/cmd/` declares one
+Each file under the platform pack's `documents/cmd/` declares one
 `CommandView`. The schema lives at `mud/lib/command/command.schema.json`
 and is enforced by Ajv on load — schema failures throw with the full
 error trail at boot, not at first verb invocation — and again at the
@@ -1600,7 +1600,7 @@ option or arg name.
 ## Adding a new command
 
 1. **Define the YAML** in the platform pack's
-   `content/platform/cmd/<category>/<verb>.yaml` (one of the
+   `documents/cmd/<category>/<verb>.command-view.yaml` (one of the
    command categories — see [command-spec.md](./command-spec.md)).
    Pick `args:` *or* `subcommands:` (never both). Lowercase filename.
    The schema check surfaces typos / missing fields at boot.
@@ -1610,7 +1610,7 @@ option or arg name.
    the category prefix (`<category>/<Name>Controller`). Define a model
    interface that declares the typed fields the matcher will hand you.
 3. **Add the template row** at the platform pack's
-   `content/platform/idea/cmd/<category>/<Name>Controller.yaml` with the
+   `content/idea/cmd/<category>/<Name>Controller.yaml` with the
    correct `class:` path. `PackApi.install` writes it into `content` at
    boot; `StuffApi.clone` picks it up on dispatch.
 4. **Wire discovery.** Decide which class or mixin should expose the

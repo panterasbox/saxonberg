@@ -69,8 +69,7 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'species',
-    'generic-objects',
+    'nature',
     'test-fixtures',
     'trade-farming',
     'trade-ranching',
@@ -83,9 +82,9 @@ declareFile({
 const PILOT = '/world/testbed/agent/lambret';
 const JUNIPER = '/goods/cuisine/thing/plant/juniper';
 const FARM_DOG = '/trade/ranching/agent/farm-dog';
-const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
-const HUMAN = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
-const ELF = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
+const CONSTRUCT = '/nature/idea/species/constructa/constructa/sapiens';
+const HUMAN = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+const ELF = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
 /** The eight peoples char-gen offers (`config/char-gen.yaml`), in its order. */
 const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'gnome', 'orc', 'tiefling', 'troll'];
 

@@ -30,11 +30,11 @@ import { attachGraph } from '../../place/__tests__/attachments-fixture';
 import type { Exposure } from '../Exposure';
 import type { RoofSpec, EnclosurePartSpec } from '../Enclosed';
 
-const BRICK = '/stuff/idea/material/_exp/brick';
-const SLATE = '/stuff/idea/material/_exp/slate';
-const GLASS = '/stuff/idea/material/_exp/glass';
-const INDOOR = '/stuff/idea/biome/_exp/indoor';
-const OUTDOOR = '/stuff/idea/biome/_exp/outdoor';
+const BRICK = '/nature/idea/material/_exp/brick';
+const SLATE = '/nature/idea/material/_exp/slate';
+const GLASS = '/nature/idea/material/_exp/glass';
+const INDOOR = '/nature/idea/biome/_exp/indoor';
+const OUTDOOR = '/nature/idea/biome/_exp/outdoor';
 const WORKS = '/world/_exp/works';
 
 class SkyBiome extends SkyExposedMixin(Biome) {}
@@ -291,7 +291,7 @@ describe('W1 — the readers answer from the construction', () => {
     }) as Air;
     expect(awning.airChangesPerHour()).toBe(Infinity);
     expect(awning.envelopeApplies()).toBe(false);
-    expect(awning.addAtmosphereContent('/stuff/idea/material/gas/smoke', 10)).toBe(0);
+    expect(awning.addAtmosphereContent('/nature/idea/material/gas/smoke', 10)).toBe(0);
   });
 
   it('a walled hut under the sky biome holds air of its own — the biome no longer decides', () => {

@@ -1,0 +1,25 @@
+# The kitchen's oven: hot enough for a pizza, on the
+# lounge's own mana line, so there is no wood to carry and no smoke to clear. With the
+# line shut it goes dark, and no pie comes.
+class: /system/arcana/thing/ManaOven
+data:
+  shortDescription: mana oven
+  keywords: [oven, "mana oven", dome, furnace]
+  longDescription: |
+    A dome of black iron banded in brass, standing on four clawed feet like something that might wander off. The mouth is wide enough for a pie and not much else. Inside, the floor is a single slab of white stone, and the air over it shakes. A slim conduit comes down the wall and goes in at the back, and where it enters the iron there is a thread of blue light you can only see from the side.
+  _materialPath: /nature/idea/material/element/iron
+  mainsRef: /world/lounge/thing/mana-main
+  # What it holds between draws, and what keeping hot costs.
+  capacityTau: 200
+  standbyWatts: 1500
+  burnTemperatureK: 700
+  maxBurnPowerW: 9000
+  lit: true
+  emittedIntensity: 60
+  emittedColorTemperature: 3200
+  mass: 340
+  details:
+    bay:
+      keywords: [bay, slot, socket]
+      description: |
+        A shallow brass socket in the side of the dome, sized for one cell, for a night when the line is down.

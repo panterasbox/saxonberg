@@ -26,7 +26,7 @@ describe('testharness stage — arguments that name live objects', () => {
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue(target);
     vi.spyOn(StuffApi, 'findById').mockImplementation((id: string) => (id === 'p1' ? person : undefined) as never);
 
-    await TestHarnessApi.stage('/stuff/agent/cat', 'setRegard', [{ $stuff: 'p1' }, 90]);
+    await TestHarnessApi.stage('/nature/agent/cat', 'setRegard', [{ $stuff: 'p1' }, 90]);
 
     expect(setRegard).toHaveBeenCalledWith(person, 90);
   });
@@ -36,7 +36,7 @@ describe('testharness stage — arguments that name live objects', () => {
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue(target);
     vi.spyOn(StuffApi, 'findById').mockReturnValue(undefined as never);
 
-    await expect(TestHarnessApi.stage('/stuff/agent/cat', 'setRegard', [{ $stuff: 'nobody' }, 90])).rejects.toThrow(
+    await expect(TestHarnessApi.stage('/nature/agent/cat', 'setRegard', [{ $stuff: 'nobody' }, 90])).rejects.toThrow(
       /no live object 'nobody'/,
     );
     expect(setRegard).not.toHaveBeenCalled();

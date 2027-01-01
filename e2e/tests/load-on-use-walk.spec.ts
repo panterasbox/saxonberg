@@ -68,8 +68,8 @@ test('a person reaches every roster this build stopped booting', async ({ browse
     await sayAwaiting(lobby.page, 'look', /Duncan Hall|lobby/i);
     await sayAwaiting(lobby.page, 'look floor', /floor/i);
     await sayAwaiting(lobby.page, 'government', /City of Terminus/);
-    await hand(lobby.handle, '/stuff/thing/items/bowl', {
-      interiorMaterial: '/stuff/idea/material/bulk/salt-water',
+    await hand(lobby.handle, '/goods/tableware/thing/bowl', {
+      interiorMaterial: '/nature/idea/material/bulk/salt-water',
       interiorAmount: 0.3,
     });
     await sayAwaiting(lobby.page, 'taste me:i:bowl', /salty/);

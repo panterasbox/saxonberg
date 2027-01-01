@@ -94,7 +94,7 @@ last segment.
 - ⭐ **The app store is documents a pack PUBLISHES**, never a search of
   the template table (stream arrival, 2026-11-24 — the owner: *"template
   paths aren't what make an app an app"*). A pack ships
-  `content/apps/<key>.yaml` (kind `app-listing`, `app: <App row>`); the
+  `documents/apps/<key>.app-listing.yaml` (kind `app-listing`, `app: <App row>`); the
   listing is named by the shortest unique suffix of its path — its leaf
   while one pack lists that word, more of the path when two do (paths W4:
   the kind's `unique` was dropped, so two packs may each list one word;

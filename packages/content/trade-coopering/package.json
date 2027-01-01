@@ -5,8 +5,6 @@
   "type": "module",
   "description": "The cooper's trade — staves, hoops, casks by competence, the re-fire, and the gauger's reading.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-carpentry": "workspace:*",
     "@saxonberg/content-trade-forestry": "workspace:*",

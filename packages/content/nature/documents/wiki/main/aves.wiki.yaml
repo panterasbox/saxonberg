@@ -1,0 +1,13 @@
+title: Aves
+subject:
+  kind: template
+  ref: /nature/idea/species/animalia/chordata/aves
+tags:
+- species
+- rung
+body: |
+  # Aves {#aves}
+
+  The birds. Anyone who sees feathers but cannot place the kind reads *a bird*.
+
+  <composition kind="template" of="/nature/idea/species/animalia/chordata/aves"/>

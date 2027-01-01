@@ -122,7 +122,7 @@ their kind** to this sweep. The owner: *"we'll do em together so it's less expen
 path renames whose cost is the same thing, rewriting every reference in every pack, so one pass with
 one rewrite tool and one drop-the-database is cheaper than two.
 
-- **What moves:** the material rows under `/stuff/idea/material/` (199 sit at its top, unfoldered) and
+- **What moves:** the material rows under `/nature/idea/material/` (199 sit at its top, unfoldered) and
   the packs' own `<root>/idea/material/` rows, each into its kind's folder (`…/material/mineral/metal/
   iron`, `…/material/organic/plant/wood/oak` — the folder tree mirrors the class tree).
 - **What references them:** every `_materialPath`, `interiorMaterial`, `extends:`, recipe input,

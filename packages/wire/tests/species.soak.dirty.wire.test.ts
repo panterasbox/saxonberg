@@ -24,7 +24,7 @@ export const DIRTY_REASON = 'leans the testbed cat for a game month; clones Pilo
 
 declareFile({
   file: 'species.soak.dirty.wire.test.ts',
-  packs: ['platform', 'species', 'generic-objects', 'test-fixtures'],
+  packs: ['platform', 'nature', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

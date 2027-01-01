@@ -39,7 +39,7 @@ function timedSpecies(): Species {
   timedSeq += 1;
   const sp = makeStuffAtPath(
     () => new Species(),
-    `/stuff/idea/species/_test/timed-${timedSeq}`,
+    `/nature/idea/species/_test/timed-${timedSeq}`,
   ) as Species;
   sp.setAgeCurve({ weanedAt: 60, matureAt: 400, agedAt: 3000, senescentAt: 5000 });
   return sp;
@@ -67,13 +67,13 @@ describe('OrganismMixin', () => {
     sapiens.setBinomial('Homo sapiens');
     stampTemplatePathForTest(
       sapiens,
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
     );
 
     const organism = makeStuff(() => new OrganismThing());
     organism.setSpecies(sapiens);
     expect(organism._speciesPath).toBe(
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
     );
     expect(organism.getSpecies()).toBe(sapiens);
   });

@@ -48,7 +48,7 @@ import { buildModality } from '../../../../lib/perception/modalities/__tests__/t
 import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { effectiveRow, inheritanceIndex } from '../../../../../../scripts/pack-roots';
 
-const SP = '/stuff/idea/species';
+const SP = '/nature/idea/species';
 const CLADE = '/platform/idea/species/Clade';
 const BODY_PLAN = '/platform/idea/species/BodyPlan';
 /** The classes the three rows name. */
@@ -60,7 +60,7 @@ const CLASSES: Record<string, () => Species> = {
 const FIXTURE_DOORS = ['body', 'variants', 'phenology'] as const;
 /** The realm's list, as species ships it. */
 const REALM_LIST = new URL(
-  '../../../../../../../content/species/content/known-by-sight/realm.yaml',
+  '../../../../../../../content/nature/documents/known-by-sight/realm.known-by-sight.yaml',
   import.meta.url,
 );
 

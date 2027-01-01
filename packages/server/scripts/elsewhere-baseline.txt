@@ -1,0 +1,1 @@
+# `<pack> <n>`: how many files a pack keeps in elsewhere/. None keeps any now, and a pack may not start.

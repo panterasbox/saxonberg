@@ -150,7 +150,7 @@ describe('⭐⭐ what they would have', () => {
   /** What the author has been told of people with no way to pay. */
   function cardless(): () => unknown[] {
     const told = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
-    return () => told.mock.calls.map(([d]) => d).filter((d) => d.message.includes('/stuff/thing/PaymentCard'));
+    return () => told.mock.calls.map(([d]) => d).filter((d) => d.message.includes('/platform/thing/issued/PaymentCard'));
   }
 
   function plate(of = 'supper'): Provision {
@@ -285,13 +285,13 @@ describe('⭐⭐ what they would have', () => {
   /** Somebody who has what every person's row states. */
   function person(): NPC {
     const p = patron();
-    p.setLastResort(shipped('/stuff/agent/person').lastResort as string[]);
+    p.setLastResort(shipped('/platform/agent/person').lastResort as string[]);
     return p;
   }
 
   it.each([
-    ['raw meat', '/stuff/idea/material/tissue/muscles/pork/loin'],
-    ['a raw fish', '/stuff/idea/material/food/meat/fish-flesh'],
+    ['raw meat', '/nature/idea/material/tissue/muscles/pork/loin'],
+    ['a raw fish', '/trade/fishing/idea/material/fish-flesh'],
     ['a beast’s feed', '/goods/cuisine/idea/material/cereal/oats'],
     ['a dog’s bread', '/goods/cuisine/idea/material/dog-bread'],
   ])('⭐ %s only when there is nothing else', async (_what, path) => {
@@ -311,7 +311,7 @@ describe('⭐⭐ what they would have', () => {
 
   it('of its own food it has a meal first, a last resort after, and never the salt', () => {
     const p = person();
-    const [raw, bread, salt] = [goodOf('/stuff/idea/material/food/meat/fish-flesh', 'raw'), goodOf('/stuff/idea/material/food/bread', 'bread'), plate('salt')];
+    const [raw, bread, salt] = [goodOf('/trade/fishing/idea/material/fish-flesh', 'raw'), goodOf('/trade/baking/idea/material/food/bread', 'bread'), plate('salt')];
     vi.spyOn(salt.getMaterial() as unknown as { getPinch(): unknown }, 'getPinch').mockReturnValue({ word: 'pinch', grams: 2 });
     const carrying = (...food: Provision[]): Stuff | null => {
       for (const f of food) vi.spyOn(f, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: p.getIdentityPath()! });
@@ -324,7 +324,7 @@ describe('⭐⭐ what they would have', () => {
   });
 
   it('somebody whose row says otherwise has it as they like it', async () => {
-    menu.selling = [{ kind: 'good', good: goodOf('/stuff/idea/material/food/meat/fish-flesh'), price: 1 }, dish('hearty-stew', 9)];
+    menu.selling = [{ kind: 'good', good: goodOf('/trade/fishing/idea/material/fish-flesh'), price: 1 }, dish('hearty-stew', 9)];
     const p = person();
     p.setLastResort([]);
     p.recordExposure([], { dish: 'hearty-stew', liked: -0.9 });
@@ -332,7 +332,7 @@ describe('⭐⭐ what they would have', () => {
     expect(lines).not.toEqual([`order hearty-stew off #${menu.stuffId}`]);
   });
 
-  it.each(['/stuff/idea/material/food/bread', '/goods/cuisine/idea/material/fruit/orange', '/goods/cuisine/idea/material/black-pudding'])(
+  it.each(['/trade/baking/idea/material/food/bread', '/goods/cuisine/idea/material/fruit/orange', '/goods/cuisine/idea/material/black-pudding'])(
     'a meal as it comes is chosen by taste, off a shelf as off a menu: %s',
     async (path) => {
       menu.selling = [{ kind: 'good', good: goodOf(path), price: 1 }, dish('hearty-stew', 9)];

@@ -1,0 +1,72 @@
+# DormRoom — the ONE template every leased dorm room is a clone of. Many
+# live rooms share this path yet keep distinct persisted state (their tenant
+# theme prose + fixtures), keyed by the unit parcel (D1 multi-instance).
+#
+# The born-with fixtures are DATA (`props:` below) — the university-owned
+# bed / desk / footlocker. On a persistable host the spine retains these specs
+# at hydration and lays them down exactly ONCE (`DormWarren.admit` →
+# `seedBornWith` on the no-record branch), then captures; every later wake
+# restores the captured prose instead of re-seeding. Edit the fixture set here
+# in content — no code change. Rooms are runtime clones minted by
+# `DormWarren.admit`. A plain non-coordinate Location; generic label, no Named.
+class: /world/terminus/eternal/duncan-hall/place/DormRoom
+data:
+  # Its cell on its copy's grid (zone-instancing D9) — every copy is a zone of its own.
+  coords:
+    x: 0
+    y: 0
+    z: 0
+  # ⭐ Daylight reaches this room through a real opening, and the
+  # opening is named so the claim is something a player can walk up
+  # to and look at. The room follows the sun: bright at noon, dark
+  # at night unless somebody lights something.
+  ambientSource: sky
+  ambientOpening: window
+  _address: terminus/city/campus/duncan-hall
+  shortDescription: dorm room
+  keywords: [room, dorm]
+  longDescription: |
+    A narrow single room — a bed against one wall, a desk under the window, a footlocker at the foot of the bed, a cold tap in the corner, and a tall wardrobe wedged in beside the door whose inside does not appear to have a back. Daylight comes in over the desk. The kind of blank the university hands every new arrival, waiting to be made someone's.
+  # Enough daylight over the desk to keep a houseplant honest (the `lit`
+  # band starts at 20 lux, and a plain Location's size scale is 1 m²), and
+  # the dimmest place a plant can reach is the footlocker — a closed
+  # container reads pitch-black, which is the light lever for free.
+  # ⚠ A FLUX, read over the room's area — its zone's 3 m cell in the dorm's hall
+  # (9 m²): 270 reads the 30 lux this row was tuned to (B54).
+  ambientIntensity: 270
+  # Order matters: the desk must be populated BEFORE the pot that rests
+  # `onto` it.
+  # ⭐⭐ **The sandbox's door.** A circle belongs to the player who owns
+  # it, so the door stands in the room they hold — and a dorm room IS
+  # the bedroom, the whole room being the whole home. This is the FIRST
+  # home on the ladder, so it is also the first place a new tenant can
+  # reach their circle at all.
+  props:
+    # ⭐ The mana lamp — university-owned, and the domestic half of the
+    # device category (TPA reform AC6). It composes exactly what the
+    # Teleport Authority's terminal composes and shares nothing else
+    # with it, which is what makes `ManaPoweredMixin` a category rather
+    # than a terminal wearing a costume.
+    #
+    # It ships with an EMPTY bay on purpose: D5's third row is that *a
+    # resident is a sufficient battery*, so a tenant who can cast pours
+    # a little of their own reserve in, and one who cannot buys a cell
+    # at the general store. Either way the room gets lit, and neither is
+    # a special case in the lamp.
+    - /system/arcana/thing/mana-lamp
+    # ⭐ A phone charger (aether-devices D12): the dorms are on the grid, so
+    # `put phone on charger` fills it — and keeps filling while you sleep.
+    - /system/energy/thing/charger
+    - /platform/thing/sandbox/wardrobe
+    - /world/terminus/eternal/duncan-hall/thing/bed
+    - /world/terminus/eternal/duncan-hall/thing/desk
+    - /world/terminus/eternal/duncan-hall/thing/footlocker
+    - /world/terminus/eternal/duncan-hall/thing/tap
+    - /goods/tableware/thing/vessel/watering-can
+    - template: /trade/farming/thing/pot/starter
+      on: /world/terminus/eternal/duncan-hall/thing/desk
+  details:
+    window:
+      keywords: [window, glass, light]
+      description: |
+        A narrow window over the desk, the standard-issue view of the standard-issue courtyard.

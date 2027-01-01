@@ -29,7 +29,7 @@
  *   - 1 (the boot list) is `scripts/__tests__/check-boot-entries.test.ts`.
  *   - 5's *unvisited* half: the only Kestrel shore room props the outfall,
  *     so a wire session cannot read that reach without loading it; the
- *     row-fouls half is `water/src/__tests__/Contamination.test.ts`.
+ *     row-fouls half is `water/source/__tests__/Contamination.test.ts`.
  *   - Ricky's list (a dialogue wheel) is `terminus/src/city/realty/__tests__/
  *     Realtor.test.ts`. ⚠ 8 (log back in to a keyed room after a
  *     restart) was NEVER run — a wire file cannot restart the server, and

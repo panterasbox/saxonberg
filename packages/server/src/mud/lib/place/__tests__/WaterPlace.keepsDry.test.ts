@@ -50,7 +50,7 @@ function cloth(absorbs: number): Material {
     m.setName(`keeps-dry-${absorbs}`);
     m.setWaterAbsorptionCapacity(Quantity.of(absorbs, '%'));
     return m;
-  }, `/stuff/idea/material/_test/keeps-dry-${absorbs}`) as unknown as Material;
+  }, `/nature/idea/material/_test/keeps-dry-${absorbs}`) as unknown as Material;
 }
 
 function bag(material: Material): Bag {
@@ -71,10 +71,10 @@ function body(statureM: number): Creature {
   plan.setName(`wade-${statureM}`);
   plan.setBaseMass(70);
   plan.setBaseStature(statureM);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/wade-${statureM}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/wade-${statureM}`);
   const sp = makeStuff(() => new Species());
   sp.setBodyPlan(plan);
-  stampTemplatePathForTest(sp, `/stuff/idea/species/test/wade-${statureM}`);
+  stampTemplatePathForTest(sp, `/nature/idea/species/test/wade-${statureM}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(sp);
   return c;

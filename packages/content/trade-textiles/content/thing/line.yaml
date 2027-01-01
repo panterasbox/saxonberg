@@ -1,0 +1,14 @@
+# Line — the long clean fiber, and what everything good is made of.
+#
+# ⭐ Its GRADE is the staple length, carried from the field's worst
+# stretch by the shipped weakest-link rule. There is no separate staple
+# number, because a second number saying the same thing would drift from
+# the first.
+class: /trade/textiles/thing/TextileStock
+data:
+  shortDescription: hank of flax line
+  keywords: [line, flax, fiber, hank, strick]
+  longDescription: |
+    Combed flax, pale and heavy and cool, hanging in a long unbroken switch. It has the weight of hair and none of the give.
+  _materialPath: /nature/idea/material/textile/linen
+  mass: 0.5

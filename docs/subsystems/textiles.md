@@ -104,7 +104,7 @@ A padded gambeson *is* quilted cloth, so a shirt is not armor but it
 | | where | may a pack add one? |
 |---|---|---|
 | **resist-bearing** — `plate` `mail` `padded` `quilted` `hide` | a closed kernel `as const` | **no** |
-| **non-resisting textile** — `woven` `knit` `felted`, lace or netting later | `fabric` **documents**, cited by PATH — the kernel's three at `/platform/fabrics/{woven,knit,felted}`, `trade-textiles`' `/trade/textiles/fabrics/{sackcloth,fine-woven}` | **yes** — a pack ships `content/fabrics/<word>.yaml` |
+| **non-resisting textile** — `woven` `knit` `felted`, lace or netting later | `fabric` **documents**, cited by PATH — the kernel's three at `/platform/fabrics/{woven,knit,felted}`, `trade-textiles`' `/trade/textiles/fabrics/{sackcloth,fine-woven}` | **yes** — a pack ships `documents/fabrics/<word>.fabric.yaml` |
 
 ⭐ **Content never authors a resist profile.** One kernel constant —
 `TEXTILE_RESIST_PROFILE`, `poor` on all three mechanical channels —
@@ -216,7 +216,7 @@ authors a clo.
 ### ⭐ The garment kinds — a row extends what it covers (thing-rows)
 
 What a garment covers is its family's, not its own: the commons
-(`generic-objects`, `/stuff/thing/<kind>`) holds abstract `Garment` kinds
+(the platform's, `/platform/thing/clothes/kind/<kind>`) holds abstract `Garment` kinds
 that state only the biped `slotClaims`, and a garment row `extends:` the
 one that is true of it — `top` `[torso, arms]` · `vest` `[torso]` ·
 `long-coat` `[torso, arms, legs]` · `legwear` `[legs]` · `footwear`
@@ -286,7 +286,7 @@ fade rate of its own; an authored `fade` band is a bleach dose
 `[{dyestuff, mordant, strength, transmitR/G/B}]` — and a `fastness`,
 never a color word. Overdyeing is arithmetic, fading is desaturation,
 and authors author dyes rather than colors. ⭐ A **dyestuff** is a
-`dyestuff` document of `trade-dyeing`'s (`content/dyestuffs/<word>.yaml`,
+`dyestuff` document of `trade-dyeing`'s (`documents/dyestuffs/<word>.dyestuff.yaml`,
 at `/trade/dyeing/dyestuffs/<word>` — woad, weld, madder, kermes): its
 `material`, its `chemistry` and a shade per mordant. It is found by its
 material — the kind's derived card key `material`, read by the dye act
@@ -355,7 +355,7 @@ one plan on `TextileWork(actor, instrument)` — the good is minted before
 its inputs are consumed (C29), and yarn is whatever has a count (C23, so
 hemp yarn weaves).
 
-**`jute`** is in the fiber vocabulary (`base-library/…/material/textile/jute.yaml`)
+**`jute`** is in the fiber vocabulary (`nature/…/material/textile/jute.yaml`)
 — hessian is jute, and the sack rows in `trade-cooking` and `trade-bottling`
 name it (graduated from the bulkable slate, 2026-09).
 
@@ -561,7 +561,7 @@ for a new verb in this chain is a new decision, never a new motion.
 the harvest stamped off the plant's worst stretch rides `Crafted`
 through line → yarn → bolt by the shipped weakest-link rule, and that
 band *is* the staple length — a second number saying the same thing
-would drift from the first (`trade-textiles/src/thing/TextileStock.ts`).
+would drift from the first (`trade-textiles/source/thing/TextileStock.ts`).
 `scutch` trades purity against it, and no amount of skill lengthens a
 staple. `yarnCount` is the one number only yarn carries, because the
 count is `spin`'s whole decision.
@@ -842,7 +842,7 @@ contradicting Kell, not extending it.
   and the bolt take the fiber, answer to its name, and derive their short
   description from it (*skein of wool yarn*, *bolt of raw silk*); line,
   tow and a reeled skein (`yarnCount` 0) keep their authored words.
-- ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
+- ⭐ **`FinishingMixin`** (`trade-textiles/source/lib/Finishing.ts`) on
   `ClothBolt` (which is now `Thermal` too): a bolt is finished by a
   `MaturationProfile` matched on its material tag, integrated over its own
   temperature — raw silk degums in a **copper** (`thing/ScouringCopper.ts`, 12 L,
@@ -869,9 +869,9 @@ is told to go to the pit. Rope yarn is the cordage pack's.
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Fabrics and dyestuffs
-  became documents: the five fabric rows moved to `content/fabrics/` (the
+  became documents: the five fabric rows moved to `documents/fabrics/` (the
   kernel's three into the platform pack) and the 20 garment rows that
   named a fabric word now cite its path; `Construction`'s fabric registry
   (`registerFabric`, the `FABRICS` map) and the `Fabric` Idea went; the
-  four dyestuffs moved to `trade-dyeing`'s `content/dyestuffs/`, found by
+  four dyestuffs moved to `trade-dyeing`'s `documents/dyestuffs/`, found by
   their material card (§ The covering vocabulary, § Dye, wash and fade).

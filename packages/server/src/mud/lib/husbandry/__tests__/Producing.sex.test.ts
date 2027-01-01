@@ -19,7 +19,7 @@ import { setFlatTaps } from '../../species/__tests__/flat-body';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const DAY = 86_400;
-const SPECIES_PATH = '/stuff/idea/species/_test/milker';
+const SPECIES_PATH = '/nature/idea/species/_test/milker';
 
 const TAPS: TapSpec[] = [
   {

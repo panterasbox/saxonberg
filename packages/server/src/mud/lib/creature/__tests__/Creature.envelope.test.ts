@@ -38,10 +38,10 @@ function species(statureM: number, massKg: number, slots: SlotSpec[] = BIPED_SLO
   plan.setBaseStature(statureM);
   plan.setSlots(slots);
   setFlatGaits(plan, ['walk', 'stoop', 'crawl']);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/envelope-${n}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/envelope-${n}`);
   const sp = makeStuff(() => new Species());
   sp.setBodyPlan(plan);
-  stampTemplatePathForTest(sp, `/stuff/idea/species/test/envelope-${n}`);
+  stampTemplatePathForTest(sp, `/nature/idea/species/test/envelope-${n}`);
   return sp;
 }
 

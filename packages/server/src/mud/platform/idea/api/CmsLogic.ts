@@ -17,6 +17,7 @@ import { CompactApi } from '../../../api/compact';
 import { GroupApi } from '../../../api/group';
 import { MixinApi } from '../../../api/mixin';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { GrammarApi } from '../../../api/grammar';
 import { ZoneApi } from '../../../api/zone';
 import { StuffApi } from '../../../api/stuff';
 import { ScriptApi } from '../../../api/script';
@@ -37,6 +38,7 @@ import { ContentVersion } from '../../../lib/persistence/ContentVersion';
 import { Refusal } from '../../../lib/errors';
 import type {
   CmsBackend,
+  CmsDocumentKind,
   CmsNodeKind,
   CmsNodeRef,
   CmsRowForm,
@@ -243,22 +245,47 @@ async function validateBehaviorPaths(
 }
 
 /**
- * ⭐ Who holds title over `path`, as a content-write refusal names them —
- * ` — it is held by the Surveyor General (Dana)` — so the refused author
- * knows whose pen it is (paths W11; the W6 source-write refusal's shape).
- * A seat in its words, a group or an organization by name; `''` for a
- * person's title (a holder a line never names) and for no title at all.
+ * Who holds title over `path`, by name: a seat in its words, a group or an
+ * organization. Null for a person's title (a holder a line never names) and
+ * for no title at all.
+ */
+async function titleHolderNamed(path: string): Promise<string | null> {
+  const holder = await ParcelApi.ownerOf(path);
+  if (holder?.kind === 'office') return CompactApi.seatWords(holder.office);
+  if (holder?.kind === 'group') return GroupApi.nameOf(holder.path);
+  if (holder?.kind === 'organization') {
+    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
+    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? org.getName() : null;
+  }
+  return null;
+}
+
+/**
+ * ⭐ The holder as a content-write refusal names them — ` — it is held by the
+ * Surveyor General (Dana)` — so the refused author knows whose pen it is
+ * (paths W11; the W6 source-write refusal's shape); `''` when nobody is named.
  */
 async function heldByWords(path: string): Promise<string> {
-  const holder = await ParcelApi.ownerOf(path);
-  if (holder === null) return '';
-  if (holder.kind === 'office') return ` — it is held by ${await CompactApi.seatWords(holder.office)}`;
-  if (holder.kind === 'group') return ` — it is held by ${await GroupApi.nameOf(holder.path)}`;
-  if (holder.kind === 'organization') {
-    const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
-    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? ` — it is held by ${org.getName()}` : '';
-  }
-  return '';
+  const named = await titleHolderNamed(path);
+  return named === null ? '' : ` — it is held by ${named}`;
+}
+
+/**
+ * Who holds title to `path`, as the reader is told it: a seat, a group or an
+ * organization by name — the same words a refused write uses. For a person's
+ * title, what `AccessApi.readersOf` may say of it: *you*, or *its member* of
+ * somebody else's home. Absent when nobody can be named.
+ */
+async function ownerTold(path: string): Promise<{ owner?: string }> {
+  const named = await titleHolderNamed(path);
+  if (named !== null) return { owner: named };
+  const holder = (await AccessApi.readersOf(path)).told.holder;
+  return holder === null ? {} : { owner: holder.kind === 'you' ? 'you' : holder.name };
+}
+
+/** A document's kind by name and title. A kind nobody declares any more is called by its name. */
+function kindShown(name: string): CmsDocumentKind {
+  return { name, title: DocumentApi.kinds().byName(name)?.getTitle() ?? name };
 }
 
 /**
@@ -1005,6 +1032,8 @@ export class CmsLogic extends ApiLogic {
         version: doc.getVersion().toString(),
         writable: await mayWriteLeaf(requireCharacter(), backend, path),
         ...(card !== null ? { card } : {}),
+        documentKind: kindShown(doc.getKind()),
+        ...(await ownerTold(path)),
       };
     }
     // source — rooted at the mudlib
@@ -1061,6 +1090,7 @@ export class CmsLogic extends ApiLogic {
     }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
+      const owner = await ownerTold(path);
       return doc
         ? {
             backend,
@@ -1068,8 +1098,9 @@ export class CmsLogic extends ApiLogic {
             exists: true,
             kind: 'leaf',
             version: doc.getVersion().toString(),
+            ...owner,
           }
-        : { backend, path, exists: false, version: ContentVersion.ABSENT };
+        : { backend, path, exists: false, version: ContentVersion.ABSENT, ...owner };
     }
     // source — rooted at the mudlib
     const abs = sourceAbs(path);
@@ -1095,11 +1126,14 @@ export class CmsLogic extends ApiLogic {
     path: string,
     body: string,
     version: string,
-    form: CmsRowForm = 'json'
+    form: CmsRowForm = 'json',
+    kind?: string
   ): Promise<CmsWriteResult> {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
     refuseRowFormOff(backend, form);
+    // Only a document has a kind; said of anything else it is refused, never ignored.
+    if (kind !== undefined && backend !== 'document') throw new CmsError('invalid', 'bad write request');
     // ⭐ G8 (paths W10): a wiki page is read-only here — its revision log,
     // summary and edit gate are the `wiki` verb's.
     if (backend === 'document' && isWikiPath(path)) {
@@ -1114,15 +1148,42 @@ export class CmsLogic extends ApiLogic {
     // ⭐ The version is compared by the store's own write funnel, inside
     // that path's write section (cms D6) — never here.
     if (backend === 'content') return this._writeContent(actor, path, body, form, version);
-    if (backend === 'document') return this._writeDocument(path, body, version);
+    if (backend === 'document') return this._writeDocument(path, body, version, kind);
     return this._writeSource(actor, path, body, version);
   }
 
+  /** See {@link CmsApi.documentKinds}. */
+  @CallSecurity(CmsApiCallers)
+  public documentKinds(): CmsDocumentKind[] {
+    requireCharacter();
+    return this.makeable().map(kindShown);
+  }
+
+  /** The names of the kinds a person may make: a script's, then each declared `authored`. */
+  private makeable(): string[] {
+    return [SCRIPT_KIND, ...DocumentApi.kinds().declared().filter((k) => k.isAuthored()).map((k) => k.getName()).sort()];
+  }
+
   /**
-   * Document write, routed by the record's `kind`. ⭐ A NEW document is of the
-   * kind whose folder it is saved in, when that kind says a person may make one
-   * (`shipped … authored`, `DocumentKind.madeAt`: a file under `…/texts/` is a
-   * text); anywhere else it is a script. A **script** goes through
+   * ⭐ The kind a write at `path` is of: the one the document there is, or for
+   * a new one the one the writer named. ⛔ Nothing is guessed: a new document
+   * with no kind, or one a person may not make, and a kind that is not the
+   * stored document's, are refused.
+   */
+  private kindToWrite(existing: StoredDocument | null, named: string | undefined): string {
+    if (existing !== null) {
+      const is = existing.getKind();
+      if (named === undefined || named === is) return is;
+      throw new CmsError('invalid', `Nothing was saved: this is ${GrammarApi.articleFor(is)} ${is}, and the write says ${named}.`);
+    }
+    const makeable = this.makeable();
+    if (named !== undefined && makeable.includes(named)) return named;
+    throw new CmsError('invalid', `Nothing was saved: say what kind of document it is. You can make: ${makeable.join(', ')}.`);
+  }
+
+  /**
+   * Document write, routed by the record's `kind` ({@link kindToWrite}). A
+   * **script** goes through
    * `ScriptApi.saveScript`, the script chokepoint: it persists the source as
    * `kind: 'msh'` `data: { source }`, gates on owner access, records provenance,
    * and runs the script go-live (invalidate the AST cache). Any other kind
@@ -1135,10 +1196,15 @@ export class CmsLogic extends ApiLogic {
   private async _writeDocument(
     path: string,
     body: string,
-    version: string
+    version: string,
+    named: string | undefined
   ): Promise<CmsWriteResult> {
     const existing = await DocumentApi.read(path);
-    const kind = existing?.getKind() ?? DocumentApi.kinds().madeAt(path)?.getName() ?? SCRIPT_KIND;
+    // A writer who read a document that is gone since is told that, before they
+    // are asked what kind a new one would be.
+    const gone = existing === null ? new ContentVersion(null).staleFor(version) : null;
+    if (gone !== null) throw gone;
+    const kind = this.kindToWrite(existing, named);
     if (kind === SCRIPT_KIND) {
       let saved: string;
       try {

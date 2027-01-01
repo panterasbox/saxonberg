@@ -116,7 +116,7 @@ by **one named follow-up** (`potash-on-sugar`, Deferred seams).
 | `PackLogic.discover.test.ts` | 64 → 65 | +1 (`trade-sugar`) | +1 (`trade-potash`) | *whoever lands second recounts — the sum, whatever git says* (silk's own comment); recount at every master merge |
 | `lib/config/AppSettings.ts` + settings yaml | — | `employmentUnpaidStandGameDays` (W0, `treasury.yaml`) | `fireAshHeapKg` beside `fireAshChoke*` (`fire.yaml`) | different regions |
 | root `package.json` / `pnpm-lock.yaml` | `content-trade-sericulture` | `content-trade-sugar` | `content-trade-potash` | union the dependency block; **never hand-merge the lockfile** — resolve it by `pnpm install` |
-| `trade-chandlery/src/thing/Hopper.ts` | — | untouched (D3: *stays its own until the potash build*) | the strength derivation, spent ash, passes (D6) | potash owns it; adopting `PercolatingMixin` is the convergence step, not this build |
+| `trade-chandlery/source/thing/Hopper.ts` | — | untouched (D3: *stays its own until the potash build*) | the strength derivation, spent ash, passes (D6) | potash owns it; adopting `PercolatingMixin` is the convergence step, not this build |
 | `trade-chandlery/…/material/lye.yaml` | — | names the fix, does not make it | `latentHeatOfVaporization 2260000` | potash makes it (W5); if sugar lands it first, the merge is a no-op |
 | `heat.yaml` / `BoilController` | deleted / aliased | — | nothing; the drive types `put pot on hearth` (master) and may type `heat pot` after silk | take silk's deletion at the merge |
 
@@ -227,7 +227,7 @@ the requirements or the task brief, it says so inline.
   figure. `beech.yaml` is the shape (tags `[wood, mixture, organic,
   flammable, once-living]`). ⭐ Material rows support `extends:`
   (`material/organic/rubber-scorched.yaml` extends `organic/rubber`).
-- The ash rows: `packages/content/trade-fuel/content/trade/fuel/thing/wood-ash.yaml`
+- The ash rows: `packages/content/trade-fuel/content/thing/wood-ash.yaml`
   (`/platform/thing/Provision`, mass 0.6, `gradeBand: poor`, material
   `/stuff/idea/material/organic/ash`) and `…/thing/ash.yaml` (the clamp's
   "drift of pale ash", same class, same material, mass 0.6). The material
@@ -241,8 +241,8 @@ the requirements or the task brief, it says so inline.
   keys in `packages/server/src/mud/lib/config/AppSettings.ts`
   (`fireAshChokeStartShare` line 1798, `cleanlinessAshTemplate` line 2367).
   A pack ships its own dials under `content/settings/<x>.yaml`
-  (`trade-glass/content/settings/glass.yaml`).
-- The sweep: `packages/content/platform/content/platform/cmd/inventory/sweep.yaml`
+  (`trade-glass/documents/settings/glass.settings.yaml`).
+- The sweep: `packages/content/platform/documents/cmd/inventory/sweep.command-view.yaml`
   (target `requires: any`, tool default on `capability.sweeping`) →
   `platform/idea/cmd/inventory/SweepController.ts` → `Burner.rakeGrate`.
   `stoke.yaml` (`fuel` arg `requires: TangibleMixin`; `burner` default
@@ -267,13 +267,13 @@ the requirements or the task brief, it says so inline.
 
 ### The clamp
 
-- `packages/content/trade-fuel/src/idea/cmd/fuel/CharController.ts` —
+- `packages/content/trade-fuel/source/idea/cmd/fuel/CharController.ts` —
   `openClamp` (module function): `outcome = pit.outcomeFor()`; for `ash`
   the count is **1** and the row is `pit.getAshTemplate()`
   (`/trade/fuel/thing/ash`, fixed mass 0.6). The charge is every
   `cordwood`-keyword item in the pit; each is destructed after. Credits
   `colliery`.
-- `packages/content/trade-fuel/src/thing/CharcoalPit.ts` —
+- `packages/content/trade-fuel/source/thing/CharcoalPit.ts` —
   `ContainerMixin(Firebox)`, affords `trade/fuel/cmd/fuel/char.yaml` from
   its own `commandContributions` (environment + peers); `outcomeFor`,
   `yieldFor`, three template fields. `clamp.yaml` row: `maxBurnPowerW
@@ -281,7 +281,7 @@ the requirements or the task brief, it says so inline.
 
 ### The hopper, the soap, the misnamed profile
 
-- `packages/content/trade-chandlery/src/thing/Hopper.ts` —
+- `packages/content/trade-chandlery/source/thing/Hopper.ts` —
   `ContainerMixin(Vat)`; overrides `matchProfile(material)`: only water
   matches, only while a `potash`-tagged item is in it, and **every ash
   item is destructed** (`StuffApi.destruct`) when the match fires; returns
@@ -359,7 +359,7 @@ the requirements or the task brief, it says so inline.
 - `packages/server/src/mud/lib/mold/Mold.ts` — `castTemplateFor`,
   `castInto(pool: SetPool {material, massKg, payload, stampMaterial})`,
   the mold's grade → the cast's grade; composer precedent
-  `packages/content/trade-dairying/src/thing/Hoop.ts` =
+  `packages/content/trade-dairying/source/thing/Hoop.ts` =
   `PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`; the ingot mold
   row `trade-smelting/…/thing/ingot-mold.yaml` (`castTemplate`,
   `reusable`, `discipline`).
@@ -377,10 +377,10 @@ the requirements or the task brief, it says so inline.
   `/trade/glass/thing/melt`.
 - ⚠⚠ **The `flux` tag is already taken, by the METAL chain.**
   `base-library/…/material/rock/limestone.yaml` tags `[rock, sedimentary,
-  carbonate, flux]`; `trade-smelting/src/idea/cmd/smelting/SmeltController.ts:962`
+  carbonate, flux]`; `trade-smelting/source/idea/cmd/smelting/SmeltController.ts:962`
   reads `item.hasMaterialTag('flux')` for the smelt's flux;
   `trade-quarrying/content/recipes/burn-lime.yaml` slots its charge as
-  `category: flux`; `trade-quarrying/src/__tests__/OpenWorking.test.ts:75`
+  `category: flux`; `trade-quarrying/source/__tests__/OpenWorking.test.ts:75`
   pins the tag list. Tagging potash `flux` as the requirements say would
   let potash satisfy `burn-lime` and the smelt, and limestone satisfy the
   glass batch's flux slot. **STOP-AND-ASK #1** (Risks).
@@ -448,13 +448,13 @@ the requirements or the task brief, it says so inline.
 
 ### `fell` and brash
 
-- `packages/content/trade-forestry/src/idea/cmd/forestry/FellController.ts`
+- `packages/content/trade-forestry/source/idea/cmd/forestry/FellController.ts`
   — `dropStandard(giver, room, woodMaterialPath, seedPath, barkPath)` (line
   ~300): bole (`BOLE_M3 0.9` × density → ~650 kg for beech), 4 logs, bark
   as **4 bundles of `boleKg × 0.08 / 4`** (≈13 kg) when the stand entry
   authors `barkPath`, the seed. `takeLength` prints *"a knotted butt and a
   heap of brash"* and destructs the bole — **brash is prose only**.
-- `trade-forestry/src/lib/Stand.ts` — `StandSpecies {speciesPath, name,
+- `trade-forestry/source/lib/Stand.ts` — `StandSpecies {speciesPath, name,
   woodMaterialPath, seedPath, barkPath?, standing, capacity,
   incrementPerYear}` (line 100); `setMix` normalizes `barkPath`.
   Rows: `rejection/…/hanging-wood/{oak-clearing,ride}.yaml` carry `mix:`
@@ -562,7 +562,7 @@ Numbered so the build and the sweep can cite them. Where the requirements
 left a fork, the lens that chose is named.
 
 - **D1 — Ash is a `Composition` good, and `trade-fuel` owns the class.**
-  A new instanceable `packages/content/trade-fuel/src/thing/Ash.ts`
+  A new instanceable `packages/content/trade-fuel/source/thing/Ash.ts`
   (`/trade/fuel/thing/Ash`) = `CompositionMixin(CraftedMixin(Good))`. Its
   strength is `fractionOf(POTASH)` where `POTASH` is the commons material
   `/stuff/idea/material/mineral/potash` (D9); its band is the Crafted
@@ -865,8 +865,8 @@ helper, collection or module category; **nothing in `Thermal.ts` or
 ## Convention conformance
 
 - **Module categories** — new files are: pack Stuff classes
-  (`trade-fuel/src/thing/Ash.ts`, `trade-potash/src/thing/{AshPit,IronPot}.ts`),
-  one pack brain (`trade-potash/src/behavior/ashes.ts`), one kernel
+  (`trade-fuel/source/thing/Ash.ts`, `trade-potash/source/thing/{AshPit,IronPot}.ts`),
+  one pack brain (`trade-potash/source/behavior/ashes.ts`), one kernel
   value-object (`lib/cleanliness/LyeStrength.ts` — the `WaterHardness`
   category), tests. No Api, no logic singleton, no free helper, no
   `lib/` statics (`LyeStrength` is instance methods; the band thresholds
@@ -893,7 +893,7 @@ helper, collection or module category; **nothing in `Thermal.ts` or
   specifiers only; `FromModule` gates absolute. `lint:imports`.
 - **No migrations, no new collections** — a wood-ash row changing class is
   a template change; a warm dev DB is dropped and rebooted.
-- **Settings** — new dials ship in `trade-potash/content/settings/potash.yaml`
+- **Settings** — new dials ship in `trade-potash/documents/settings/potash.settings.yaml`
   (`potash.lye.*`, `potash.lime.slakingJPerKg`, `potash.round.*`) and
   `fire.ash.heapKg` in the platform's `fire.yaml` (with its `AppSettingKeys`
   entry).
@@ -966,7 +966,7 @@ rushes/sweepings/manure — pre-existing on master, rows untouched here.
   as a module `const` (declares, does not execute).
 - `packages/content/platform/content/settings/fire.yaml` +
   `lib/config/AppSettings.ts` — `fire.ash.heapKg` (0.6).
-- `packages/content/base-library/content/stuff/idea/material/mineral/potash.yaml`
+- `packages/content/base-library/elsewhere/stuff/content/idea/material/mineral/potash.yaml`
   — the commons material (D9; the `cleanser:` pointer lands in W3 — leave
   it `''` here; the pack skeleton is W2, so W0 ships potash with no
   cleanser and W3 fills it).
@@ -974,16 +974,16 @@ rushes/sweepings/manure — pre-existing on master, rows untouched here.
   elm 0.17, oak 0.15, ash 0.15, maple 0.15, hazel 0.14, birch 0.12,
   willow 0.12, yew 0.10, pine 0.08; oak bark 0.20). Grain, with a
   comment: an author's numbers.
-- `packages/content/trade-fuel/src/thing/Ash.ts` — the class (D1) with
+- `packages/content/trade-fuel/source/thing/Ash.ts` — the class (D1) with
   `gradeFromStrength()` and the look augmenter; `wood-ash.yaml`,
   `ash.yaml` → `class: /trade/fuel/thing/Ash`, keep mass 0.6, author
   `alloying: [{materialPath: /stuff/idea/material/mineral/potash, fraction: 0.12}]`
   as the row default; new `spent-ash.yaml` row + `material/organic/spent-ash.yaml`.
-- `packages/content/trade-fuel/src/idea/cmd/fuel/CharController.ts` —
+- `packages/content/trade-fuel/source/idea/cmd/fuel/CharController.ts` —
   the ash branch mints by mass and alkali (D3).
 - Tests: `lib/fire/__tests__/Burner.worked.test.ts` (accrual of alkali,
-  heap count, fraction on the heap); `trade-fuel/src/__tests__/burn.test.ts`
-  (the clamp's ash sized to the charge); `trade-fuel/src/__tests__/Ash.test.ts`
+  heap count, fraction on the heap); `trade-fuel/source/__tests__/burn.test.ts`
+  (the clamp's ash sized to the charge); `trade-fuel/source/__tests__/Ash.test.ts`
   (band words, no digit).
 
 **Acceptance** — a 1000 kg beech burn in a test burner (10 kg of ash) rakes 17 heaps whose
@@ -996,7 +996,7 @@ kg of ash in heaps; `lint:family` green; `pnpm test:near`.
 ### W1 — brash, the felling's fourth yield
 
 **Files**
-- `packages/content/trade-forestry/src/lib/Stand.ts` — `brashMaterialPath?`
+- `packages/content/trade-forestry/source/lib/Stand.ts` — `brashMaterialPath?`
   on `StandSpecies`, normalized in `setMix`.
 - `…/src/idea/cmd/forestry/FellController.ts` — `BRASH_BUNDLES_PER_STANDARD`,
   `BRASH_FRACTION_OF_BOLE`, `BRASH_PATH`; `dropStandard` mints the
@@ -1013,7 +1013,7 @@ kg of ash in heaps; `lint:family` green; `pnpm test:near`.
   added under `trade-forestry/content/stuff/idea/species/plantae/…` only
   if `grep -rl "fagus/sylvatica\|pinus/sylvestris" packages/content/*/content/stuff/idea/species`
   finds none.
-- Tests: `trade-forestry/src/__tests__/fell.test.ts` (brash count, mass,
+- Tests: `trade-forestry/source/__tests__/fell.test.ts` (brash count, mass,
   material; a species with no `brashMaterialPath` drops brash of its own
   wood); `wood-vocabulary.test.ts` learns the brash rows.
 
@@ -1060,8 +1060,8 @@ fresh ash (the second pass), adding to the strength it carried.
   `blendScalar('dissolvedSolidsKgPerL')` replacing the inline hardness
   block (the second line is the one dropped at the sugar merge);
   `BulkPayload.test.ts` covers both, in a new `describe` at the end.
-- `trade-chandlery/src/thing/Hopper.ts` — D6; `lye-leach.yaml` header
-  updated; `trade-chandlery/src/__tests__/soap.test.ts` gains the leach
+- `trade-chandlery/source/thing/Hopper.ts` — D6; `lye-leach.yaml` header
+  updated; `trade-chandlery/source/__tests__/soap.test.ts` gains the leach
   cases (strength from mass and liters; a second pass raises it; hard
   water lowers it; spent ash left; the hopper's grade band).
 - `platform/content/platform/idea/reading/density.yaml` (`handTool:
@@ -1070,7 +1070,7 @@ fresh ash (the second pass), adding to the strength it carried.
   still prints on a must).
 - `trade-potash/content/trade/potash/thing/{test-egg,rain-butt,lye-flask?}.yaml`
   (the flask is the chandlery's — reuse `/trade/chandlery/thing/lye-flask`),
-  `trade-potash/content/settings/potash.yaml` (`potash.lye.weakBelowGPerL
+  `trade-potash/documents/settings/potash.settings.yaml` (`potash.lye.weakBelowGPerL
   15`, `soapAtGPerL 30`, `strongAtGPerL 60`, `hardnessWastePerDgh 0.04`).
 
 **Acceptance** — in the chandlery test: 3 kg of 0.15 ash in 20 L of
@@ -1107,7 +1107,7 @@ comment line in it; potash's tests go in a new `describe` at the end).
   `FireController.test.ts` (fraction concentrates by `1/massYield`; the
   output's grade is the weakest input's; an ungraded output is untouched).
   Re-pin any glass color assertion that moved
-  (`trade-glass/src/__tests__/*`).
+  (`trade-glass/source/__tests__/*`).
 - `trade-potash/content/recipes/calcine.yaml`;
   `trade-potash/content/trade/potash/{thing/pearl-ash.yaml,idea/Discipline/ashery.yaml,idea/Cleanser/potash.yaml}`;
   the potash material's `cleanser:` filled; black-salts material tags.
@@ -1116,9 +1116,9 @@ comment line in it; potash's tests go in a new `describe` at the end).
   `base-library/…/caustic/quicklime.yaml` gains `stabilizer`;
   `rock/limestone.yaml` `flux` → `smelting-flux`;
   `trade-quarrying/content/recipes/burn-lime.yaml` slot → `carbonate`;
-  `trade-smelting/src/idea/cmd/smelting/SmeltController.ts:962` reads
-  `smelting-flux`; `trade-quarrying/src/__tests__/OpenWorking.test.ts:75`
-  follows. Verify `trade-glass/src/thing/Melt.ts` composes `Crafted`;
+  `trade-smelting/source/idea/cmd/smelting/SmeltController.ts:962` reads
+  `smelting-flux`; `trade-quarrying/source/__tests__/OpenWorking.test.ts:75`
+  follows. Verify `trade-glass/source/thing/Melt.ts` composes `Crafted`;
   compose it if not.
 - The black-salts material and the two `thing` rows (cake, pearl ash —
   over `/trade/fuel/thing/Ash`, D9) land HERE so the recipe has an input
@@ -1150,17 +1150,17 @@ not already author — so the kettle at the boil behaves on master as the
 cleanliness drive proved it does.
 
 **Files**
-- `trade-chandlery/src/thing/SoapKettle.ts` — D14; `soap.test.ts`:
+- `trade-chandlery/source/thing/SoapKettle.ts` — D14; `soap.test.ts`:
   quicklime in water heats the kettle and leaves milk of lime; a bare hand
   is corroded, a gloved one not; lye + milk of lime → caustic lye; tallow +
   caustic lye → hard-soap paste → curd in an hour at the boil → the frame
   sets hard soap; tallow + plain lye still → soft soap → salt → curd.
 - `trade-chandlery/content/trade/chandlery/idea/material/{milk-of-lime,caustic-lye,hard-soap-paste}.yaml`,
   `idea/maturation/saponification-caustic.yaml`.
-- `trade-potash/content/settings/potash.yaml` — `potash.lime.slakingJPerKg`
+- `trade-potash/documents/settings/potash.settings.yaml` — `potash.lime.slakingJPerKg`
   (or the chandlery's own settings file if the dial is the kettle's —
   put it where the reader is: the kettle is chandlery's, so
-  `trade-chandlery/content/settings/chandlery.yaml`).
+  `trade-chandlery/documents/settings/chandlery.settings.yaml`).
 
 **Acceptance** — both soap routes end in a bar in the frame; the direct
 route's bar is graded by the lye's band.
@@ -1202,7 +1202,7 @@ already given it latent heat?).
 **Files**
 - `trade-chandlery/content/trade/chandlery/idea/material/lye.yaml` —
   `latentHeatOfVaporization: 2260000` (D10).
-- `trade-potash/src/thing/IronPot.ts` (D11) + `__tests__/IronPot.test.ts`:
+- `trade-potash/source/thing/IronPot.ts` (D11) + `__tests__/IronPot.test.ts`:
   on a lit hearth stub, 30 L of lye at 0.06 kg/L read every game-hour
   boils down (the plateau), the payload's `dissolvedSolidsKgPerL` climbs
   as `1.8 / liters`, the egg's words climb a band, and at dry a
@@ -1210,7 +1210,7 @@ already given it latent heat?).
   the lye, its alloying the purity; the same reads on 30 L at 0.02 kg/L
   give a cake a third the mass in the same reads; a pour INTO a working
   pot re-bases the count; an empty pot with no count mints nothing.
-- `trade-potash/content/trade/potash/thing/iron-pot.yaml`.
+- `trade-potash/content/thing/iron-pot.yaml`.
 - `docs/subsystems/potash.md` draft note on the plateau's read-cadence
   limit and the named convergence (W7 finishes it).
 
@@ -1244,7 +1244,7 @@ ash-burner`, a free string).
 `package.json`.
 
 **Files**
-- `trade-potash/src/thing/AshPit.ts` + `content/trade/potash/thing/ash-pit.yaml`
+- `trade-potash/source/thing/AshPit.ts` + `content/trade/potash/thing/ash-pit.yaml`
   (D2), `agent`-less; `rejection/…/hanging-wood/ashery.yaml`,
   `agent/ash-burner.yaml`, `idea/ashery-business.yaml`, the ride's exit;
   `glasshouse.yaml` props → wood-ash, `glasshouse/thing/counter.yaml`,
@@ -1255,7 +1255,7 @@ ash-burner`, a free string).
   `buys`), `chandlery/idea/ash-round.yaml`, `chandlery/agent/ash-man.yaml`,
   `terminus/package.json` dep on trade-potash; the chandlery floor props
   a test egg.
-- `trade-potash/src/behavior/ashes.ts` (D17) + `__tests__/ashes.test.ts`
+- `trade-potash/source/behavior/ashes.ts` (D17) + `__tests__/ashes.test.ts`
   (one beat at a hearth stop sweeps and pays; one beat at the counter
   sells; a hearth with no owner account is taken and logged).
 - `potash.yaml` settings: `potash.round.minKg 0.05`, `ownerShare 0.5`.
@@ -1542,13 +1542,13 @@ Kernel
 - `packages/content/platform/content/platform/idea/reading/density.yaml`
 
 Packs
-- `packages/content/trade-fuel/src/thing/Ash.ts`; `…/thing/{wood-ash,ash,spent-ash}.yaml`; `…/material/organic/spent-ash.yaml`; `src/idea/cmd/fuel/CharController.ts`; `soda-from-lye.yaml` (deleted)
+- `packages/content/trade-fuel/source/thing/Ash.ts`; `…/thing/{wood-ash,ash,spent-ash}.yaml`; `…/material/organic/spent-ash.yaml`; `src/idea/cmd/fuel/CharController.ts`; `soda-from-lye.yaml` (deleted)
 - `packages/content/base-library/content/stuff/idea/material/{mineral/potash.yaml, wood/*.yaml, wood/*-brash.yaml, organic/oak-bark.yaml, caustic/quicklime.yaml}`
-- `packages/content/trade-forestry/src/{lib/Stand.ts, idea/cmd/forestry/FellController.ts}`; `…/thing/brash.yaml`
-- `packages/content/trade-chandlery/src/thing/{Hopper,SoapKettle}.ts`; `…/idea/material/{lye (latent heat),milk-of-lime,caustic-lye,hard-soap-paste}.yaml`; `…/idea/maturation/saponification-caustic.yaml`
-- `packages/content/trade-smelting/src/idea/cmd/smelting/SmeltController.ts:962` (`smelting-flux`); `trade-quarrying/content/recipes/burn-lime.yaml` (`carbonate`); `trade-quarrying/src/__tests__/OpenWorking.test.ts:75`; `base-library/…/rock/limestone.yaml`
+- `packages/content/trade-forestry/source/{lib/Stand.ts, idea/cmd/forestry/FellController.ts}`; `…/thing/brash.yaml`
+- `packages/content/trade-chandlery/source/thing/{Hopper,SoapKettle}.ts`; `…/idea/material/{lye (latent heat),milk-of-lime,caustic-lye,hard-soap-paste}.yaml`; `…/idea/maturation/saponification-caustic.yaml`
+- `packages/content/trade-smelting/source/idea/cmd/smelting/SmeltController.ts:962` (`smelting-flux`); `trade-quarrying/content/recipes/burn-lime.yaml` (`carbonate`); `trade-quarrying/source/__tests__/OpenWorking.test.ts:75`; `base-library/…/rock/limestone.yaml`
 - `packages/content/trade-potash/**` — new pack: `src/thing/{AshPit,IronPot}.ts`, `src/behavior/ashes.ts`, `content/trade/potash/{thing/*,idea/*}`, `content/recipes/calcine.yaml`, `content/settings/potash.yaml`
-- `packages/content/trade-glass/content/recipes/glass-batch{,-amber}.yaml`; `trade-glass/src/thing/Melt.ts` (verify Graded)
+- `packages/content/trade-glass/content/recipes/glass-batch{,-amber}.yaml`; `trade-glass/source/thing/Melt.ts` (verify Graded)
 - `packages/content/rejection/content/world/terminus/rejection/hanging-wood/{ashery,glasshouse,ride,oak-clearing}.yaml`, `…/agent/ash-burner.yaml`, `…/idea/ashery-business.yaml`, `…/hanging-wood/glasshouse/thing/counter.yaml`; `rejection/{package.json,pack.yaml}`
 - `packages/content/terminus/content/world/terminus/wharfside/chandlery/{thing/counter.yaml,idea/ash-round.yaml,agent/ash-man.yaml,location/floor.yaml}`; `terminus/package.json`
 - root `package.json` (the deployment manifest)

@@ -82,7 +82,7 @@ describe('a pen row', () => {
 
   it('refuses a second pen under a key another pen holds', () => {
     keep('/world/testbed/lounge/pens/poster', ROW);
-    expect(() => keep('/stuff/pens/poster', ROW)).toThrow(/already the pen at '\/world\/testbed\/lounge\/pens\/poster'/);
+    expect(() => keep('/nature/pens/poster', ROW)).toThrow(/already the pen at '\/world\/testbed\/lounge\/pens\/poster'/);
     // The same path read again is the same pen, not a duplicate.
     expect(() => keep('/world/testbed/lounge/pens/poster', ROW)).not.toThrow();
   });
@@ -106,24 +106,24 @@ describe('the default pen (D10)', () => {
       statement: 'Bare.',
       defaultFor: [{ under: '/world/testbed/lounge' }],
     });
-    keep('/stuff/pens/audubon', {
+    keep('/nature/pens/audubon', {
       ...ROW,
       name: 'Audubon',
       grade: 'after',
       author: 'John James Audubon',
-      defaultFor: [{ under: '/stuff/idea/species', statement: 'A field-guide plate.' }],
+      defaultFor: [{ under: '/nature/idea/species', statement: 'A field-guide plate.' }],
     });
-    keep('/stuff/pens/portrait', {
+    keep('/nature/pens/portrait', {
       ...ROW,
       name: 'the Deco portrait set',
-      defaultFor: [{ under: '/stuff/idea/species/homo' }],
+      defaultFor: [{ under: '/nature/idea/species/homo' }],
     });
   };
 
   it('the longest under wins', () => {
     stand();
-    expect(catalogue().defaultFor('/stuff/idea/species/lambret', 'idea')?.pen.getKey()).toBe('audubon');
-    expect(catalogue().defaultFor('/stuff/idea/species/homo/orcus', 'idea')?.pen.getKey()).toBe('portrait');
+    expect(catalogue().defaultFor('/nature/idea/species/lambret', 'idea')?.pen.getKey()).toBe('audubon');
+    expect(catalogue().defaultFor('/nature/idea/species/homo/orcus', 'idea')?.pen.getKey()).toBe('portrait');
   });
 
   it('a kinded entry beats a bare one at equal length', () => {
@@ -143,7 +143,7 @@ describe('the default pen (D10)', () => {
 
   it("the statement is the entry's, else the pen's", () => {
     stand();
-    expect(catalogue().defaultFor('/stuff/idea/species/lambret', 'idea')?.statement).toBe('A field-guide plate.');
+    expect(catalogue().defaultFor('/nature/idea/species/lambret', 'idea')?.statement).toBe('A field-guide plate.');
     expect(catalogue().defaultFor('/world/testbed/lounge/agent/dave', 'agent')?.statement).toBe('The bar in its own hand.');
   });
 
@@ -155,7 +155,7 @@ describe('the default pen (D10)', () => {
   });
 
   it('with no pen at /, nothing is the default', () => {
-    keep('/stuff/pens/audubon', { ...ROW, name: 'Audubon', defaultFor: [{ under: '/stuff/idea/species' }] });
+    keep('/nature/pens/audubon', { ...ROW, name: 'Audubon', defaultFor: [{ under: '/nature/idea/species' }] });
     expect(catalogue().defaultFor('/test/x', 'location')).toBeNull();
   });
 });

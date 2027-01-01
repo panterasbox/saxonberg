@@ -1,6 +1,8 @@
 id: trade-plumbing
 version: 0.1.0
 root: /trade/plumbing
+grounds:
+  wiki: /wiki
 description: >-
   Plumbing — ⭐⭐ **the pipe that brings water into a room.** The run itself
   is the kernel's (`/platform/thing/PipeRun`): a durable thing in a room

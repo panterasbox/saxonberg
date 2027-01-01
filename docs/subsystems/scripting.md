@@ -99,7 +99,7 @@ Everything else is honored by **delegation**:
   shell-fallback — below). `$` *extends* the shell variable namespace, it
   does not fork it.
 - **`#` at a token boundary is a line comment** (the bash rule), skipped
-  to end-of-line so authored `.msh` files can be annotated. A glued `#`
+  to end-of-line so authored scripts can be annotated. A glued `#`
   mid-word stays literal; comments never reach the AST, so `format()`
   drops them.
 
@@ -331,17 +331,17 @@ did not even work: the transcript was written under the shared lineage
 ## Authored demo content (P10)
 
 The **`panterasbox-lounge` content pack** (`packages/content/panterasbox-lounge/
-content/msh/`) holds the authored exemplars — all **content** over general
+documents/msh/`) holds the authored exemplars — all **content** over general
 substrate, **no bar-specific engine class**:
 
-- `martini.msh` / `daiquiri.msh` — parameterized recipe-scripts
+- `martini.msh.yaml` / `daiquiri.msh.yaml` — parameterized recipe-scripts
   (`def <name> ($brand) { … }`), the authored-as-content twin of what the
   Transcriber emits;
-- `last-call.msh` — the closing-time coroutine (the shift-change
+- `last-call.msh.yaml` — the closing-time coroutine (the shift-change
   exemplar): `say` → `wait 5m` → `say` → a perpetual `every` reminder.
 
-The installer's **`msh` document kind** (`kind: 'msh'`, `data: { source }`
-verbatim) lands each at `/world/lounge/msh/<name>` (the pack's `root:`)
+The installer's **`msh` document kind** (`kind: 'msh'`, `data: { source }`,
+the file's `source:` text) lands each at `/world/lounge/msh/<name>` (the pack's `root:`)
 and reconciles it three-way at boot — the live wire (the former
 `ScriptSeeder` and the `.script` extension are gone; a one-time boot
 migration renamed `kind: 'script'` → `'msh'` and moved the rows). These world scripts are the **`invokeByPath`**
@@ -467,7 +467,7 @@ late envelope when the script settles. `--sync` is accepted and strips.
 | Api façade | `api/script.ts` |
 | Logic singleton (`/platform/idea/api/script`) | `platform/idea/api/ScriptLogic.ts` |
 | `do` verb | `platform/idea/cmd/shell/DoController.ts` + `cmd/shell/do.yaml` |
-| Authored demo scripts | `packages/content/panterasbox-lounge/content/msh/*.msh` (the `msh` document kind, [content-packs.md](./content-packs.md)) |
+| Authored demo scripts | `packages/content/panterasbox-lounge/documents/msh/*.msh.yaml` (the `msh` document kind, [content-packs.md](./content-packs.md)) |
 
 ## `ScriptApi.mintEvalScratch`
 

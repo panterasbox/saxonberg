@@ -14,10 +14,10 @@ import { BiomeApi } from '../../../api/biome';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const UNIVERSE = '/stuff/idea/biome/universe';
+const UNIVERSE = '/nature/idea/biome/universe';
 
 /** The blank wall a suite's default stands as — no conductivity, density or heat authored. */
-const BLANK_WALL = '/stuff/idea/material/_test/default-wall';
+const BLANK_WALL = '/nature/idea/material/_test/default-wall';
 
 /** Stand the blank default wall in (unless live) and name it — the harness's stand-in. */
 export function blankDefaultWall(): string {

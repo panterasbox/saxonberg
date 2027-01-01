@@ -1,9 +1,0 @@
-# Seed soybeans.
-extends: /goods/cuisine/thing/seed/kind/field-seed
-data:
-  shortDescription: sack of seed soybeans
-  keywords: [seed, seeds, soybeans, soybean, soy, sack, "seed soybeans", "sack of seed soybeans"]
-  longDescription: |
-    Round cream-colored beans, dusted with something brown and dry from the roots of last year's crop. Without that dust, on new ground, they would starve.
-  growsIntoPath: /goods/cuisine/thing/plant/field-crop/soybean
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max

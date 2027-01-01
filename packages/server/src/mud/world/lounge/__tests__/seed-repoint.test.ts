@@ -27,8 +27,8 @@ function appSettings(): Record<string, string> {
   // carry defaultStartLocation — merge-missing means first-merged wins).
   const out: Record<string, string> = {};
   for (const rel of [
-    '../../../../../../content/platform/content/settings/platform/core.yaml',
-    '../../../../../../content/panterasbox-lounge/content/settings/lounge.yaml',
+    '../../../../../../content/platform/documents/settings/platform/core.settings.yaml',
+    '../../../../../../content/panterasbox-lounge/documents/settings/lounge.settings.yaml',
   ]) {
     const parsed = readYaml(rel) as { settings: Array<{ key: string; value: string }> };
     for (const s of parsed.settings) out[s.key] = s.value;
@@ -38,7 +38,7 @@ function appSettings(): Record<string, string> {
 
 describe('avatar seed landing repoint', () => {
   it('no longer carries a spawn literal in the seed (injected at mint)', () => {
-    const seed = readYaml('../../../../../../content/platform/content/platform/agent/PrimaryAvatar.yaml') as {
+    const seed = readYaml('../../../../../../content/platform/content/agent/PrimaryAvatar.yaml') as {
       data: Record<string, unknown>;
     };
     expect('startLocation' in seed.data).toBe(false);

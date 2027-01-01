@@ -47,7 +47,7 @@ export class DialogueEffectRegistry {
    * @internal a **`onCreate` boot seam**, not author surface — the same
    * ruling as `Construction.registerFabric`. Its callers are
    * `BankCounter.onCreate` and (in the terminus pack) `Realtor`'s;
-   * pack `src/` is CODE at the capability rung, not content, so a pack
+   * pack `source/` is CODE at the capability rung, not content, so a pack
    * caller does not make a registration seam something a content author
    * reaches for. Advertising it in the generated docs would say otherwise.
    */

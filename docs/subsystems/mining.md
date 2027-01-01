@@ -5,7 +5,7 @@ and the venue pattern `rejection` is the reference implementation of.
 
 Four packs:
 
-| Pack | Ships `src/`? | Root | What it is |
+| Pack | Ships `source/`? | Root | What it is |
 |---|---|---|---|
 | `trade-mining` | yes | `/trade/mining` | how a mine WORKS |
 | `trade-fuel` | yes | `/trade/fuel` | the coppice, the burn, the charcoal |
@@ -19,7 +19,7 @@ Four packs:
 > **Reads go to the space. Mutation goes to the warren.**
 
 Every read a mine needs lives on **`WorkingMixin`**
-(`trade-mining/src/place/Working.ts`) and derives from the room and
+(`trade-mining/source/lib/Working.ts`) and derives from the room and
 its zone:
 
 | Read | Derived from |
@@ -546,7 +546,7 @@ cast, its zones and spine rooms.
 The check a reviewer can run:
 
 ```bash
-find packages/content/rejection -name '*.ts' | wc -l   # 0
+find packages/content/test-fixtures/source -path '*/rejection/*' -name '*.ts' | wc -l   # 0
 ```
 
 ⭐ **The demonstration is the archetype's `light` slot, which ships with
@@ -645,7 +645,7 @@ read at dispatch) rather than overriding a hook.
 ⭐ **Supply must not be a function of concurrency.** A smelter whose
 input dries up on a quiet night is a demo that only works while somebody
 is watching, so the mine ships an NPC crew: the `delves` brain
-(`trade-mining/src/behavior/delves.ts`) works a face, carries the take to
+(`trade-mining/source/behavior/delves.ts`) works a face, carries the take to
 the assay shed and consigns it — shore if the ground says so, hew the
 best reachable face, `wallet use house`, `shelf consign` each lot bounded by
 the shelf's headroom. ⭐⭐ **Nothing the brain does is unavailable to a
@@ -678,7 +678,7 @@ places Stage A deliberately shaped itself for a later one:
 than a project line: **an adit drains by gravity and the oxide cap sits
 above the water table**, so there is no shaft, hoist, pump or drainage
 commons, no sulfides and therefore no roasting. Iron wants the bellows.
-Tin has chemistry (`/stuff/idea/material/element/tin`) but no ore, which
+Tin has chemistry (`/nature/idea/material/element/tin`) but no ore, which
 is exactly what keeps bronze a later stage rather than a missing row.
 
 ⚠ **One acceptance criterion is only partly met**, recorded here rather

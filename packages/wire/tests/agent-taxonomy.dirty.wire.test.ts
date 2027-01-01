@@ -44,7 +44,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-taxonomy.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'panterasbox-lounge', 'trade-cooking', 'trade-fuel'],
+  packs: ['platform', 'test-fixtures', 'nature', 'panterasbox-lounge', 'trade-cooking', 'trade-fuel'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -53,7 +53,7 @@ const WORKS = '/world/testbed/place/works';
 const WORKS_HOUSE = '/world/testbed/idea/works';
 const SMITH = '/world/testbed/agent/smith';
 const STOKES = '/lib/behavior/stokes';
-const JACKET = '/stuff/thing/clothes/field-jacket';
+const JACKET = '/trade/tailoring/thing/field-jacket';
 const BAR = '/world/lounge/place/bar';
 const OFFICE = '/world/lounge/place/office';
 const LOUNGE_HOUSE = '/world/lounge/idea/business';
@@ -247,14 +247,14 @@ suite('9, 10 — a kind cannot be cloned; no student is left', () => {
     // kind, by the founder, who holds the commons (`clone` checks title first).
     for (const [who, kind] of [
       [wiz, '/world/testbed/agent/kind-fixture'],
-      [founder, '/stuff/agent/person'],
+      [founder, '/platform/agent/person'],
     ] as const) {
       const r = await who.cmd(`clone ${kind} --here`);
       const said = await r.said();
       expect(said, said).toMatch(/is a kind, not a thing/);
       expect(r.status).not.toBe('ok');
     }
-    expect(await wiz.prose('cat /stuff/agent/person')).toMatch(/abstract:\s+true/);
+    expect(await wiz.prose('cat /platform/agent/person')).toMatch(/abstract:\s+true/);
   });
 
   it('10: the student row is gone; the carcass and the key ring are things now', async () => {

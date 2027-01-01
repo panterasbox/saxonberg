@@ -1,0 +1,34 @@
+# A spoiled ration — edible (you CAN eat it) but carrying a ptomaine
+# dose. The food declares only the per-serving amount; the rate params
+# (absorption / clearance / band map) live on the ptomaine Condition
+# seed. Eating it routes the carbs to satiation AND the ptomaine dose
+# into the digestion pool, which absorbs into the burden over time —
+# leaving a window to `vomit` it before it absorbs.
+extends: /goods/cuisine/idea/material/trail-ration
+data:
+  smells: [{ aroma: /nature/aromas/living/rot, strength: 100 }]
+  name: spoiled ration
+  keywords: [spoiled, ration, food]
+  appearance: a graying, sour-smelling ration
+  density: 900
+  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
+  # DISH tastes like — `taste` derives that from what went in, projected
+  # through the taster's own palate. See docs/subsystems/crafting.md.
+  # The sour is the spoilage. It is not a warning label — it is what the bacteria made.
+  tastes: [{ type: salty, amount: 20 }, { type: sour, amount: 5 }]
+  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
+  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
+  # steeply this food answers to warmth; `waterActivity` is how much of its
+  # water a microbe can actually use. Under the 0.60 floor nothing grows.
+  # It is already off, and it keeps going: the authored ptomaine dose above
+  # is the head start, and the gauge adds what grows from here.
+  spoilActivationEnergy: 80000
+  waterActivity: 0.95
+  toxicity:
+    - { type: ptomaine, amount: 700 }
+  # The ration it was, gone soft with the damp that turned it; and what the
+  # bacteria made is acid.
+  hardness: 1
+  waterAbsorptionCapacity: 40
+  ph: 4.8
+  tags: [food, spoiled]

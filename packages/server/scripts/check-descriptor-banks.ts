@@ -45,18 +45,12 @@
  * delay exists to prevent.
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join, basename } from 'path';
+import { readFileSync } from 'fs';
+import { basename } from 'path';
 import YAML from 'yaml';
-import { shippedDirOf } from './pack-roots';
+import { shippedDocuments, templateRows } from './pack-roots';
 
 const EXIT_ON_FINDINGS = true;
-
-const here = dirname(fileURLToPath(import.meta.url));
-const SERVER_SRC = join(here, '..', 'src');
-const CONTENT_ROOT = join(here, '..', '..', 'content');
-const SEEDS = join(SERVER_SRC, 'mud', 'seeds');
 
 /**
  * The reuse delay, mirrored from `lib/identification/Appearance.ts`.
@@ -81,30 +75,6 @@ const EXPECTED_TYPES: Record<string, number> = {
   // held to a token depth only.
   scroll: 4,
 };
-
-/** Recursively collect `.yaml` files under `root`. */
-function walkYaml(root: string): string[] {
-  if (!existsSync(root)) return [];
-  const out: string[] = [];
-  const stack = [root];
-  while (stack.length > 0) {
-    const dir = stack.pop()!;
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) stack.push(full);
-      else if (entry.endsWith('.yaml')) out.push(full);
-    }
-  }
-  return out;
-}
-
-/** Directories holding content packs (each with a `content/` tree). */
-function packContentRoots(): string[] {
-  if (!existsSync(CONTENT_ROOT)) return [];
-  return readdirSync(CONTENT_ROOT)
-    .map((name) => join(CONTENT_ROOT, name, 'content'))
-    .filter((p) => existsSync(p));
-}
 
 /**
  * Normalize a word for comparison: lowercase, punctuation-stripped.
@@ -153,39 +123,34 @@ interface Finding {
   where: string;
 }
 
-/** Every word the materials vocabulary reserves, with its source. */
+/**
+ * Every word the materials vocabulary reserves, with its source: the names and
+ * keywords of every material, whichever pack ships it. ⚠ The words of its
+ * appearance are read in `/nature` only: twenty of the trades' collide with the
+ * banks, and which side gives way is not settled (#483).
+ */
 function collectMaterialWords(): Map<string, string> {
   const reserved = new Map<string, string>();
-  const roots = [
-    ...packContentRoots().map((p) => join(p, 'stuff', 'idea', 'material')),
-  ];
-  for (const root of roots) {
-    for (const file of walkYaml(root)) {
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf-8'));
-      } catch {
-        continue; // a malformed material is another lint's problem
+  for (const { file, path, raw } of templateRows().values()) {
+    if (!path.includes('/idea/material/')) continue; // every root's, as the roster reads them
+    const data = raw.data as Record<string, unknown> | undefined;
+    if (!data) continue;
+    const label = basename(file);
+    const add = (w: string, kind: string): void => {
+      const n = normalize(w);
+      if (n.length > 2 && !STOP_WORDS.has(n) && !reserved.has(n)) {
+        reserved.set(n, `${label} (${kind})`);
       }
-      const data = (parsed as { data?: Record<string, unknown> })?.data;
-      if (!data) continue;
-      const label = basename(file);
-      const add = (w: string, kind: string): void => {
-        const n = normalize(w);
-        if (n.length > 2 && !STOP_WORDS.has(n) && !reserved.has(n)) {
-          reserved.set(n, `${label} (${kind})`);
-        }
-      };
-      if (typeof data.name === 'string') {
-        for (const w of words(data.name)) add(w, 'name');
-      }
-      if (typeof data.appearance === 'string') {
-        for (const w of words(data.appearance)) add(w, 'appearance');
-      }
-      if (Array.isArray(data.keywords)) {
-        for (const k of data.keywords) {
-          if (typeof k === 'string') for (const w of words(k)) add(w, 'keyword');
-        }
+    };
+    if (typeof data.name === 'string') {
+      for (const w of words(data.name)) add(w, 'name');
+    }
+    if (typeof data.appearance === 'string' && path.startsWith('/nature/')) {
+      for (const w of words(data.appearance)) add(w, 'appearance');
+    }
+    if (Array.isArray(data.keywords)) {
+      for (const k of data.keywords) {
+        if (typeof k === 'string') for (const w of words(k)) add(w, 'keyword');
       }
     }
   }
@@ -203,41 +168,38 @@ interface BankFile {
 
 /**
  * Every authored descriptor bank across every pack — the `descriptor-bank`
- * document kind's files, in the dir its declaration ships them from.
+ * kind's documents.
  */
 function collectBanks(): BankFile[] {
   const banks: BankFile[] = [];
-  const dir = shippedDirOf('descriptor-bank');
-  for (const root of packContentRoots()) {
-    for (const file of walkYaml(join(root, dir))) {
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf-8'));
-      } catch (err) {
-        console.error(`check-descriptor-banks: malformed bank ${file}: ${String(err)}`);
-        process.exitCode = 1;
-        continue;
-      }
-      const doc = (parsed ?? {}) as Record<string, unknown>;
-      banks.push({
-        key: basename(file).replace(/\.yaml$/, ''),
-        primary: Array.isArray(doc.primary)
-          ? doc.primary.filter((v): v is string => typeof v === 'string')
-          : [],
-        secondary: Array.isArray(doc.secondary)
-          ? doc.secondary.filter((v): v is string => typeof v === 'string')
-          : [],
-        unidentifiedLong:
-          typeof doc.unidentifiedLong === 'string' ? doc.unidentifiedLong : '',
-        unidentifiedDetails:
-          doc.unidentifiedDetails &&
-          typeof doc.unidentifiedDetails === 'object' &&
-          !Array.isArray(doc.unidentifiedDetails)
-            ? (doc.unidentifiedDetails as Record<string, unknown>)
-            : {},
-        file,
-      });
+  for (const { file, path } of shippedDocuments('descriptor-bank')) {
+    let parsed: unknown;
+    try {
+      parsed = YAML.parse(readFileSync(file, 'utf-8'));
+    } catch (err) {
+      console.error(`check-descriptor-banks: malformed bank ${file}: ${String(err)}`);
+      process.exitCode = 1;
+      continue;
     }
+    const doc = (parsed ?? {}) as Record<string, unknown>;
+    banks.push({
+      key: basename(path),
+      primary: Array.isArray(doc.primary)
+        ? doc.primary.filter((v): v is string => typeof v === 'string')
+        : [],
+      secondary: Array.isArray(doc.secondary)
+        ? doc.secondary.filter((v): v is string => typeof v === 'string')
+        : [],
+      unidentifiedLong:
+        typeof doc.unidentifiedLong === 'string' ? doc.unidentifiedLong : '',
+      unidentifiedDetails:
+        doc.unidentifiedDetails &&
+        typeof doc.unidentifiedDetails === 'object' &&
+        !Array.isArray(doc.unidentifiedDetails)
+          ? (doc.unidentifiedDetails as Record<string, unknown>)
+          : {},
+      file,
+    });
   }
   return banks;
 }

@@ -558,7 +558,7 @@ function emitExhaustInto(
   const atm = room as unknown as Stuff & Container & Atmospheric;
   const co2 = dialStr(
     AppSettingKeys.fireExhaustCarbonDioxideMaterial,
-    '/stuff/idea/material/gas/carbon-dioxide',
+    '/nature/idea/material/gas/carbon-dioxide',
   );
   atm.addAtmosphereContent(
     co2,
@@ -567,7 +567,7 @@ function emitExhaustInto(
   if (complete) return;
   const smoke = dialStr(
     AppSettingKeys.fireExhaustSmokeMaterial,
-    '/stuff/idea/material/gas/smoke',
+    '/nature/idea/material/gas/smoke',
   );
   atm.addAtmosphereContent(
     smoke,

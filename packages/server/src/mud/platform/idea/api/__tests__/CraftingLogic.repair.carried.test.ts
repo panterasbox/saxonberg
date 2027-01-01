@@ -33,7 +33,7 @@ class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomRepairCarried';
 }
 
-const LEATHER = '/stuff/idea/material/_test/rpc-leather';
+const LEATHER = '/nature/idea/material/_test/rpc-leather';
 
 async function repairAs(hand: Stuff, item: Stuff): Promise<RepairOutcome> {
   return ExecutionContextApi.runRoot(null, 'test', () => {

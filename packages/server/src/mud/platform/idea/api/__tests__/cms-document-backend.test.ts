@@ -19,6 +19,8 @@ import { DocumentApi } from "../../../../api/document";
 import { WikiApi } from "../../../../api/wiki";
 import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { AccessApi } from "../../../../api/access";
+import { GroupApi } from "../../../../api/group";
+import { ParcelApi } from "../../../../api/parcel";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { WorldClockApi } from "../../../../api/worldclock";
 import { PersistenceManager } from "../../../../../backend/PersistenceManager";
@@ -81,7 +83,7 @@ afterEach(() => {
 describe("CMS document backend (scripts as kind=msh)", () => {
   it("write creates a script and reports go-live", async () => {
     const result = await runAs(() =>
-      CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION),
+      CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION, "json", "msh"),
     );
     expect(result.backend).toBe("document");
     expect(result.reloaded).toBe(true);
@@ -91,7 +93,7 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("read returns the stored source as plain-text leaf", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION, "json", "msh"));
     const read = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
     expect(read.kind).toBe("leaf");
     expect(read.body).toBe("ping; stir");
@@ -99,7 +101,7 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("stat reflects existence", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION, "json", "msh"));
     const exists = await runAs(() => CmsApi.stat("document", SCRIPT_PATH));
     expect(exists).toMatchObject({ exists: true, kind: "leaf" });
     const missing = await runAs(() =>
@@ -115,8 +117,8 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("listTree lists immediate children of a prefix", async () => {
-    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION));
-    await runAs(() => CmsApi.write("document", "/home/test/scripts/wave", "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION, "json", "msh"));
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/wave", "ping", CMS_ABSENT_VERSION, "json", "msh"));
     const listing = await runAs(() =>
       CmsApi.listTree("document", "/home/test/scripts"),
     );
@@ -137,48 +139,102 @@ describe("CMS document backend (scripts as kind=msh)", () => {
     vi.spyOn(DocumentApi, "mayWrite").mockResolvedValue(false);
     expect(await list("/home/test")).toEqual({ entries: [], writable: false });
     // Once there is something in it, it is one folder and not two.
-    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION, "json", "msh"));
     expect((await list("/home")).entries).toEqual(["/home/test"]);
   });
 });
 
-describe("⭐ a new document is of the kind its folder makes", () => {
-  const TEXT = "/home/test/texts/quietword";
+describe("⭐ a new document is of the kind its writer names", () => {
+  const TEXT = "/home/test/winter/quietword";
+  const ASK = "Nothing was saved: say what kind of document it is. You can make: msh, text.";
   const body = (data: unknown): string => JSON.stringify(data);
-  const write = (path: string, what: string): Promise<unknown> =>
-    runAs(() => CmsApi.write("document", path, what, CMS_ABSENT_VERSION));
+  const write = (path: string, what: string, kind?: string, version = CMS_ABSENT_VERSION): Promise<unknown> =>
+    runAs(() => CmsApi.write("document", path, what, version, "json", kind));
 
-  it("one saved in a folder of texts is a text, and so is a part of it", async () => {
-    await write(TEXT, body({ title: "A Quiet Word", divisions: ["chapter"], parts: [{ id: 1 }] }));
-    await write(`${TEXT}/1`, body({ lines: ["the heron knows"] }));
-    expect(scripts.map((d) => [d.path, d.kind])).toEqual([[TEXT, "text"], [`${TEXT}/1`, "text"]]);
+  it("in any folder: a text and its part are texts, and a script beside them is a script", async () => {
+    await write(TEXT, body({ title: "A Quiet Word", divisions: ["chapter"], parts: [{ id: 1 }] }), "text");
+    await write(`${TEXT}/1`, body({ lines: ["the heron knows"] }), "text");
+    await write("/home/test/texts/greet", "ping", "msh");
+    expect(scripts.map((d) => [d.path, d.kind])).toEqual([[TEXT, "text"], [`${TEXT}/1`, "text"], ["/home/test/texts/greet", "msh"]]);
     const head = await runAs(() => CmsApi.read("document", TEXT));
     expect(head.body).toContain("A Quiet Word");
     // ⭐ Its head is a folder of its parts, and says it is a document too; the folder above is only a folder.
     const at = async (path: string) => (await runAs(() => CmsApi.listTree("document", path))).entries;
-    expect(await at("/home/test/texts")).toEqual([expect.objectContaining({ path: TEXT, kind: "folder", version: head.version })]);
+    expect(await at("/home/test/winter")).toEqual([expect.objectContaining({ path: TEXT, kind: "folder", version: head.version })]);
     expect((await at("/home/test"))[0]).not.toHaveProperty("version");
   });
 
-  it("one that does not read is refused, saying why, and nothing is saved", async () => {
-    await expect(write(TEXT, body({ title: "Bad", parts: [{ id: 2 }, { id: 1 }] }))).rejects.toMatchObject({
-      code: "invalid", message: expect.stringMatching(/numbers run upward/),
-    });
-    await expect(write(TEXT, body({ title: "Bad", color: "red" }))).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/unknown key 'color'/) });
-    await expect(write(TEXT, "title: A Quiet Word")).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/a text is saved as JSON/) });
+  it("⛔ one with no kind is refused wherever it is put, and nothing is saved", async () => {
+    for (const path of [TEXT, "/home/test/texts/quietword", "/home/test/scripts/greet", "/home/test/recipes/tart"]) {
+      await expect(write(path, body({ title: "A Quiet Word" }))).rejects.toMatchObject({ code: "invalid", message: ASK });
+    }
     expect(scripts).toEqual([]);
   });
 
-  it("⛔ everything else is a script, as it was: a law, a reason or an emote is not made by naming its folder", async () => {
-    const { DocumentApi: Docs } = await import("../../../../api/document");
-    const made = Docs.kinds().declared().filter((k) => k.shipped()?.authored === true).map((k) => k.getName());
+  it("⛔ one of a kind a person may not make, or that nobody declares, is refused and nothing is saved", async () => {
+    const declared = DocumentApi.kinds().declared().map((k) => k.getName()).filter((k) => k !== "msh" && k !== "text");
+    expect(declared).toEqual(expect.arrayContaining(["law", "kind", "reason", "emote", "trope", "recipe"]));
+    for (const kind of [...declared, "widget", ""]) {
+      await expect(write("/home/test/thing", body({}), kind), kind).rejects.toMatchObject({ code: "invalid", message: ASK });
+    }
+    expect(scripts).toEqual([]);
+  });
+
+  it("⛔ a kind that is not the stored document's is refused; its own, or none, saves and keeps it", async () => {
+    await write(TEXT, body({ title: "A Quiet Word" }), "text");
+    scripts.push({ path: "/home/test/tart", kind: "recipe", owner: OWNER, data: { name: "tart" }, _id: "r" });
+    const versionOf = async (path: string): Promise<string> => (await runAs(() => CmsApi.stat("document", path))).version!;
+    await expect(write("/home/test/tart", body({}), "reason", await versionOf("/home/test/tart"))).rejects.toMatchObject({
+      code: "invalid", message: "Nothing was saved: this is a recipe, and the write says reason.",
+    });
+    await expect(write(TEXT, "ping", "msh", await versionOf(TEXT))).rejects.toMatchObject({
+      message: "Nothing was saved: this is a text, and the write says msh.",
+    });
+    expect(scripts.map((d) => [d.kind, d.data])).toEqual([["text", { title: "A Quiet Word" }], ["recipe", { name: "tart" }]]);
+    await write(TEXT, body({ title: "Louder" }), "text", await versionOf(TEXT));
+    await write(TEXT, body({ title: "Louder Still" }), undefined, await versionOf(TEXT));
+    expect(scripts[0]).toMatchObject({ kind: "text", data: { title: "Louder Still" } });
+  });
+
+  it("⛔ a kind named for a row or a code file is refused, never ignored", async () => {
+    for (const backend of ["content", "source"] as const) {
+      await expect(runAs(() => CmsApi.write(backend, "/home/test/x", "{}", CMS_ABSENT_VERSION, "json", "text"))).rejects.toMatchObject({ code: "invalid" });
+    }
+  });
+
+  it("one that does not read is refused, saying why, and nothing is saved", async () => {
+    await expect(write(TEXT, body({ title: "Bad", parts: [{ id: 2 }, { id: 1 }] }), "text")).rejects.toMatchObject({
+      code: "invalid", message: expect.stringMatching(/numbers run upward/),
+    });
+    await expect(write(TEXT, body({ title: "Bad", color: "red" }), "text")).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/unknown key 'color'/) });
+    await expect(write(TEXT, "title: A Quiet Word", "text")).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/a text is saved as JSON/) });
+    expect(scripts).toEqual([]);
+  });
+
+  it("the kinds a person may make are a script and the declared ones, by title; a guest is offered none", async () => {
     // ⚠ Another name here is a decision: read `ShippedTrait.authored` before adding it.
-    expect(made).toEqual(["text"]);
-    const dirs = Docs.kinds().declared().flatMap((k) => (k.shipped()?.dir !== undefined && k.getName() !== "text" ? [k.shipped()!.dir!] : []));
-    expect(dirs).toEqual(expect.arrayContaining(["law", "kinds", "reasons", "emotes", "tropes", "apps", "scripts"]));
-    for (const dir of dirs) await write(`/home/test/${dir}/thing`, "ping");
-    expect(new Set(scripts.map((d) => d.kind))).toEqual(new Set(["msh"]));
-    expect(scripts).toHaveLength(dirs.length);
+    expect(await runAs(() => CmsApi.documentKinds())).toEqual([{ name: "msh", title: "Msh script" }, { name: "text", title: "Text" }]);
+    await expect(
+      ExecutionContextApi.runRoot(Stuff, "test", async () => CmsApi.documentKinds(), { acting: { boundary: "test" } }) as Promise<unknown>,
+    ).rejects.toMatchObject({ reason: "cms-needs-character" });
+  });
+
+  it("a read says what it is and who holds it, and so does a stat of where nothing is yet", async () => {
+    await write(TEXT, body({ title: "A Quiet Word" }), "text");
+    expect(await runAs(() => CmsApi.read("document", TEXT))).toMatchObject({ documentKind: { name: "text", title: "Text" }, owner: "you" });
+    expect(await runAs(() => CmsApi.stat("document", "/home/test/none"))).toMatchObject({ exists: false, owner: "you" });
+  });
+
+  it("the owner is the title's holder, whatever a readers' rule says; a person's title is never named", async () => {
+    const owner = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/shed/groups/keepers" } as never);
+    vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the shed's keepers");
+    expect(await runAs(() => CmsApi.stat("document", "/test/shed/none"))).toMatchObject({ owner: "the shed's keepers" });
+    // Another's setting on a folder above does not make them the owner.
+    const readers = vi.spyOn(AccessApi, "readersOf").mockResolvedValue({ told: { holder: { kind: "group", name: "somebody else" } } } as never);
+    expect(await runAs(() => CmsApi.stat("document", "/test/shed/none"))).toMatchObject({ owner: "the shed's keepers" });
+    readers.mockRestore();
+    owner.mockResolvedValue({ kind: "player", templatePath: "/platform/agent/Avatar/wren" } as never);
+    expect(await runAs(() => CmsApi.stat("document", "/test/shed/none"))).not.toHaveProperty("owner");
   });
 
   it("⛔ nobody makes one where they may not write, however it reads", async () => {
@@ -186,17 +242,17 @@ describe("⭐ a new document is of the kind its folder makes", () => {
     const other = makeStuffAtPath(() => new Idea(), "/platform/agent/Avatar/other") as unknown as Stuff;
     actor = other;
     for (const data of [{ title: "Mine Now" }, { parts: "no" }]) {
-      await expect(write(TEXT, body(data))).rejects.toThrow(/permission|not public|may not/i);
+      await expect(write(TEXT, body(data), "text")).rejects.toThrow(/permission|not public|may not/i);
     }
     // …nor on open land somebody else holds the title to.
-    await expect(write("/studio/texts/mine", body({ title: "Mine Now" }))).rejects.toMatchObject({ code: "denied" });
+    await expect(write("/studio/texts/mine", body({ title: "Mine Now" }), "text")).rejects.toMatchObject({ code: "denied" });
     expect(scripts).toEqual([]);
   });
 });
 
 describe("⭐ versions on the document backend (mcp D8)", () => {
   it("read → write passes with a new version; the old one is stale", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION, "json", "msh"));
     const { version: v1 } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
     expect(v1).toMatch(/^[0-9a-f]{12}$/);
     const listed = await runAs(() => CmsApi.listTree("document", "/home/test/scripts"));
@@ -211,7 +267,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
   });
 
   it("a write by another door between read and write is stale", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION, "json", "msh"));
     const { version } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
     await runAs(() => DocumentApi.save(SCRIPT_PATH, "msh", { source: "by another door" }));
     await expect(
@@ -221,7 +277,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
   });
 
   it("two concurrent writes naming one version — exactly one lands", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION, "json", "msh"));
     const { version } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
     const settled = await Promise.allSettled([
       runAs(() => CmsApi.write("document", SCRIPT_PATH, "left", version)),
@@ -235,7 +291,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
       runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", "abcdefabcdef")),
     ).rejects.toMatchObject({ reason: "stale-version", facts: { version: CMS_ABSENT_VERSION } });
     expect(scripts).toHaveLength(0);
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION, "json", "msh"));
     expect(scripts).toHaveLength(1);
   });
 });

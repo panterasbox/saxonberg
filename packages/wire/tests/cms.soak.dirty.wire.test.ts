@@ -57,7 +57,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'cms.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'species', 'wiki-starter'],
+  packs: ['platform', 'test-fixtures', 'nature', 'wiki-starter'],
   dirtyReason: DIRTY_REASON,
 });
 

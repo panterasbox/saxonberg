@@ -40,7 +40,7 @@ function withTemplatePath<T extends Stuff>(obj: T, path: string): T {
 function makeActor(channels: string[]): Stuff {
   const bp = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/scene-modality-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/BodyPlan/scene-modality-${channels.join('-') || 'sessile'}`,
   );
   setFlatSenses(bp, 
     channels.map((ch) => ({
@@ -51,7 +51,7 @@ function makeActor(channels: string[]): Stuff {
   );
   const sp = withTemplatePath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/test/scene-modality-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/test/scene-modality-${channels.join('-') || 'sessile'}`,
   );
   sp.setBodyPlan(bp);
   const actor = makeStuff(() => new ReceivingActor()) as ReceivingActor & {

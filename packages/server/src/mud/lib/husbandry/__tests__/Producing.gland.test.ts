@@ -19,9 +19,9 @@ import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegist
 import { setFlatParts } from '../../species/__tests__/flat-body';
 
 const DAY = 86_400;
-const SPECIES = '/stuff/idea/species/_test/glanded';
-const PLAN = '/stuff/idea/species/BodyPlan/_test-glanded';
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const SPECIES = '/nature/idea/species/_test/glanded';
+const PLAN = '/nature/idea/species/BodyPlan/_test-glanded';
+const FLESH = '/nature/idea/material/tissue/flesh';
 
 const MILK: TapSpec = { key: 'milk', yieldRow: '/x/milk', perGameDay: 10, behavior: 'accrue', windowDays: 10 };
 

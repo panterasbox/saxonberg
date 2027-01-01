@@ -279,7 +279,7 @@ start `packages/` or `docs/`.
 - **Whose:** `owner` = identity path (`Persona.ts:92-94`); `who[]` names others (shared data).
 - **Public/private:** method doc: *"the public, contestable record (ungated read)"* (`Persona.ts:376`); the verb refuses
   another player's (`ChronicleController.ts:112-117`). ⚠ trade-medicine's `custodyTrail` queries every owner by `where`
-  and prints others' deed text (`packages/content/trade-medicine/src/idea/reading/BankReading.ts:97`; unindexed scan).
+  and prints others' deed text (`packages/content/trade-medicine/source/idea/reading/BankReading.ts:97`; unindexed scan).
 - **Writers:** once per deed, awaited. `recordChronicleOnce` is find-then-save (`Persona.ts:370`; race unverified).
   **Growth:** unbounded. **Reset:** wipe.
 

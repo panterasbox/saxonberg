@@ -9,7 +9,7 @@ packs' content names. Nothing here is one locality's — Hinkley Hills,
 the Terminus apartments and Duncan Hall all cite these classes from
 their own packs.
 
-## `src/` — the classes (`/residence/<branch>/…`)
+## `source/` — the classes (`/residence/<branch>/…`)
 
 | class | backs |
 |---|---|

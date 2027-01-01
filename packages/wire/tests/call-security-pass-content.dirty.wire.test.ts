@@ -25,11 +25,10 @@ export const DIRTY_REASON =
 declareFile({
   file: "call-security-pass-content.dirty.wire.test.ts",
   packs: [
-    "test-fixtures",
-    "residence",
-    "generic-objects",
-    "trade-ceramics",
-    "base-library",
+    'test-fixtures',
+    'residence',
+    'nature',
+    'trade-ceramics',
   ],
   dirtyReason: DIRTY_REASON,
 });

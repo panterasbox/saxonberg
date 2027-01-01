@@ -19,7 +19,7 @@ Seeding slates: `docs/slates/world/culture-slate.md` (rulings 1–31) and
 
 ## A culture is a row of keyed claims
 
-`culture` is a **document kind** (`packages/content/platform/content/kinds/people/culture.yaml`:
+`culture` is a **document kind** (`packages/content/platform/documents/kinds/people/culture.kind.yaml`:
 `shipped: { dir: cultures }`, `catalogued` by `CultureCatalogue`
 `load: per-path`, `titled: { field: name }`). It has no state, nothing acts
 on it and no query links through it, so it is a document, not an `Idea`
@@ -101,9 +101,9 @@ and nothing ties the two.
 ## Where the rows live — one folder per culture
 
 The canonical cultures ship in the **`cultures` pack** (`root: /culture`, no
-`src/`), **one folder per culture** (ruling 30): each folder holds the
-culture row, its language, script and name bank, each in its kind's own
-folder, so a folder is a people and `lint:folders`' one-family rule holds.
+`source/`), **one folder per culture** (ruling 30): each folder holds the
+culture row, its language, script and name bank, each in a folder of its
+kind, so a folder is a people and `lint:folders`' one-family rule holds.
 
 ```
 /culture/ninefold-hold/cultures/ninefold-hold
@@ -118,15 +118,10 @@ folder, so a folder is a people and `lint:folders`' one-family rule holds.
 /address/terminus        (moved here from test-fixtures; its fixture children stay there)
 ```
 
-⭐ **D13 — the installer recognizes a declared kind dir at a pack's content
-root and ONE folder below it**, not at any depth
-(content-packs.md § The contribution kinds). Deeper, a folder named like a
-kind dir is a template folder (`world/terminus/ships/`,
-`idea/cmd/system/conduct/`). `lint:folders` arm K refuses a template row
-(a file stating `class:` or `extends:`) in a kind-named folder one level
-down. ⚠ A local culture at `/world/<town>/culture/<people>/cultures/…`
-would sit deeper than that, so the rule needs widening when the first one
-ships.
+The folders are the pack's choice: a document's kind is in its name
+(`documents/ninefold-hold/languages/hold-tongue.language.yaml`), so a local
+culture may sit at any depth, `/world/<town>/culture/<people>/…` included
+([content-packs.md § The shape of a pack](./content-packs.md)).
 
 **Who holds `/culture`.** The cultures pack's `requires.title` holds the
 extent for the **Ministry of Culture** organization
@@ -315,8 +310,8 @@ See [lint-family.md](../lint-family.md).
 
 ## Pitfalls
 
-- ⚠ **A kind dir two folders down is a template folder**, not documents
-  (D13). Put a culture's rows at `content/<people>/<kind>/`.
+- A culture and its documents go in `documents/<people>/`; a template row of
+  the same people in `content/<people>/`.
 - ⚠ **A snapshot that cites a deleted `language` row throws on restore**
   (an authored citation, P3): dropping a language from content needs a
   reset. The deploy of this build takes a content reset anyway (`content`
@@ -345,7 +340,6 @@ See [lint-family.md](../lint-family.md).
 | a polity's own holidays | a second source beside `CultureCatalogue.holidays` |
 | biome and anthrome rows | `lint:cultures`' vocabulary arm |
 | Gullwater, the Fellmarch, Harrowdown | rows in a pack, no code |
-| local cultures deeper than one folder | the installer's kind-dir rule (D13) |
 
 ## History
 

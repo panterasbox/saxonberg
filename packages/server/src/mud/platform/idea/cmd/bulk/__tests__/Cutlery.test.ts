@@ -43,9 +43,6 @@ import { MetabolicMixin } from "../../../../../lib/metabolism/Metabolic";
 import { VitalsMixin } from "../../../../../lib/vitals/Vitals";
 import { EatingMixin } from "../../../../../lib/metabolism/Eating";
 import { Idea } from "../../../../../lib/stuff/Idea";
-import { existsSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
 import {
   makeStuff,
   makeStuffAtPath,
@@ -55,6 +52,7 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 import { typed } from '../../../../../lib/command/__tests__/typed-line';
 import PortionedFood from '../../../../thing/PortionedFood';
 import Lump from '../../../../thing/Lump';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 // ⭐ `NamedMixin` is composed EXPLICITLY, which is what a class that has
 // a proper name now does — it is off the creature base, because a body
@@ -63,7 +61,7 @@ class TestEater extends SensorMixin(CommandGiverMixin(NamedMixin(CarryingMixin(C
   static _mixinName = "TestEaterCutlery";
 }
 
-const APPLE = "/stuff/idea/material/_test/cutlery-apple";
+const APPLE = "/nature/idea/material/_test/cutlery-apple";
 
 let self: string | null;
 let peers: string | null;
@@ -272,12 +270,8 @@ describe('⚠⚠ the verbs are actually AFFORDED (the binder, not the controller
   });
 
   it('…and the shipped views those names point at exist', () => {
-    const views = join(
-      fileURLToPath(new URL('../../../../../../../../', import.meta.url)),
-      'content/platform/content/platform/cmd/bulk',
-    );
-    expect(existsSync(join(views, 'eat.yaml'))).toBe(true);
-    expect(existsSync(join(views, 'vomit.yaml'))).toBe(true);
+    expect(() => documentFile('/platform/cmd/bulk/eat')).not.toThrow();
+    expect(() => documentFile('/platform/cmd/bulk/vomit')).not.toThrow();
   });
 });
 
@@ -393,7 +387,7 @@ describe('⭐ eating a MEAL out of the dish it came in', () => {
 });
 
 describe('⭐⭐ how much, off what, and with what: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/bulk/eat.yaml';
+  const VIEW = 'platform/documents/cmd/bulk/eat.command-view.yaml';
   let me: TestEater;
   let room: Stuff;
   let pizza: PortionedFood;

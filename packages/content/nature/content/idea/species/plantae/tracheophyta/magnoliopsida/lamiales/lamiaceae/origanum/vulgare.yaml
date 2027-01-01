@@ -1,0 +1,8 @@
+# Oregano, called wild marjoram where it grows wild on chalk. The hotter and
+# drier the ground, the stronger the leaf.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum
+  binomial: Origanum vulgare
+  commonNames: [oregano, wild marjoram]
+  lifespanMax: 10

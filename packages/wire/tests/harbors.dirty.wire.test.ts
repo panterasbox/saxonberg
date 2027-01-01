@@ -85,7 +85,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'harbors.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'water', 'transport', 'trade-diving', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'water', 'transport', 'trade-diving', 'tools', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -445,8 +445,8 @@ const SHED = '/world/terminus/city/harbor/yard/shed';
 const YARD = '/world/terminus/city/harbor/yard/quay';
 const CHANDLER = '/world/terminus/city/harbor/chandler/shop';
 const PUT_IN = '/world/terminus/hills/rejection/put-in/landing';
-const STONE = '/stuff/thing/gear/press-stone';
-const AIR_TANK = '/stuff/thing/gear/air-tank';
+const STONE = '/goods/tools/thing/gear/press-stone';
+const AIR_TANK = '/goods/tools/thing/gear/air-tank';
 
 // ⭐ A name the register has never seen, every run (a kept world is driven
 // again; a name already entered is refused, which is step 11's other half).

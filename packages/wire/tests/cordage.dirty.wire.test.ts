@@ -44,7 +44,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'cordage.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'trade-cordage', 'trade-diving', 'trade-textiles', 'water', 'generic-objects'],
+  packs: ['test-fixtures', 'trade-cordage', 'trade-diving', 'trade-textiles', 'water', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

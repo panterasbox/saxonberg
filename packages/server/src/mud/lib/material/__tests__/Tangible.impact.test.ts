@@ -45,7 +45,7 @@ function mat<K extends Material>(
     m.setThermalConductivity(Quantity.of(1.5, 'W/(m·K)'));
     fill(m);
     return m;
-  }, `/stuff/idea/material/_impact/${name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_impact/${name}-${seq}`) as unknown as Material;
 }
 
 let stoneware: Material;

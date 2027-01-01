@@ -315,10 +315,10 @@ describe("HelpCatalogue — the reference's packs and site (cms W3)", () => {
       ...SURFACE.consumer,
       {
         kind: "stuff-method",
-        module: "arcana/src/lib/ManaPowered",
+        module: "arcana/source/lib/ManaPowered",
         face: "ManaPowered",
         name: "drawMana",
-        qualified: "arcana/src/lib/ManaPowered#ManaPowered.drawMana",
+        qualified: "arcana/source/lib/ManaPowered#ManaPowered.drawMana",
         signature: "drawMana(amount: number): boolean",
         summary: "Draw mana from the wall.",
         signatureTypes: [],

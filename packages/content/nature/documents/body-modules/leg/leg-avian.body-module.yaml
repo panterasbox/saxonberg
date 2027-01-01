@@ -1,0 +1,11 @@
+# leg-avian — a body module (organism-biology D1): a subtree of parts with
+# relative keys ('' is the instance's own key) and tissue weights.
+parts:
+- key: ''
+  severable: true
+  serves: [locomotion]
+  tissues:
+  - {tissue: /nature/idea/material/tissue/bone, weight: 0.027}
+  gait: [walk]
+integument:
+  skin: {material: /nature/idea/material/tissue/skin}

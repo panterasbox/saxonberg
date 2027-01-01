@@ -262,7 +262,7 @@ describe('the take as an act', () => {
     });
     ContainmentApi.move(giver as never, room as never);
 
-    const speciesPath = freshPath('/stuff/idea/species/_test/tapped');
+    const speciesPath = freshPath('/nature/idea/species/_test/tapped');
     makeStuffAtPath(() => {
       const sp = new Species();
       setFlatTaps(sp, taps);
@@ -397,7 +397,7 @@ describe('the take as an act', () => {
     const { giver, room, producer } = scene([
       {
         key: 'stuff',
-        yieldRow: '/stuff/idea/material/_test/nonexistent',
+        yieldRow: '/nature/idea/material/_test/nonexistent',
         perGameDay: 2,
         behavior: 'continuous',
         windowDays: 0,

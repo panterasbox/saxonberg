@@ -36,12 +36,12 @@ function room(): TestRoom {
     b.setDefaultWind(Quantity.of(0, "m/s"));
     b.setDefaultAtmosphere("air");
     return b;
-  }, "/stuff/idea/biome/universe");
+  }, "/nature/idea/biome/universe");
   const biome = makeStuffAtPath(() => {
     const b = new Biome();
-    b.setExtendsBiomePath("/stuff/idea/biome/universe");
+    b.setExtendsBiomePath("/nature/idea/biome/universe");
     return b;
-  }, "/stuff/idea/biome/indoor/bedroom");
+  }, "/nature/idea/biome/indoor/bedroom");
   const r = makeStuff(() => new TestRoom());
   r.setBiome(biome);
   return r;

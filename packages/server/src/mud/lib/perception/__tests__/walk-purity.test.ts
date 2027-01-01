@@ -179,12 +179,12 @@ describe('⭐⭐ the room’s reading never writes (crowded-rooms D9)', () => {
     const place = makeStuff(() => new Location());
     zone.addLocation(place, 0, 0, 0);
 
-    const cheese = syrup('/stuff/idea/material/_purity/cheese', () => {});
-    const curd = syrup('/stuff/idea/material/_purity/curd', (m) => {
+    const cheese = syrup('/nature/idea/material/_purity/cheese', () => {});
+    const curd = syrup('/nature/idea/material/_purity/curd', (m) => {
       m.setNutrientAmounts({ fat: 60000, protein: 60000, water: 800000 });
       m.setDrainSetting({ days: 0.5, becomes: cheese.getTemplatePath()!, moisture: { unloaded: 0.8, loaded: 0.55 }, loadRef: 2 });
     });
-    const water = syrup('/stuff/idea/material/_purity/water', (m) => {
+    const water = syrup('/nature/idea/material/_purity/water', (m) => {
       (m as unknown as { meltingPoint: Quantity<'K'> }).meltingPoint = Quantity.of(273, 'K');
       (m as unknown as { latentHeatOfFusion: Quantity<'J/kg'> }).latentHeatOfFusion = Quantity.of(334_000, 'J/kg');
     });

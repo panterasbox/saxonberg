@@ -37,7 +37,7 @@ import type { SenseChannel } from '../description/Perceiver';
 
 /** One instance list in a plan: which module, where, and how big. */
 export interface ModuleRef {
-  /** The module document's path (`/stuff/body-modules/limb-fore`). */
+  /** The module document's path (`/nature/body-modules/limb-fore`). */
   module: string;
   /** The absolute key of each instance's root; its length is the count. */
   as: string[];

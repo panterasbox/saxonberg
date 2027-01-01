@@ -1,0 +1,12 @@
+# Oregano. ⭐ The one herb most cooks like better dried than fresh: the drying
+# takes the grass out of it and leaves the rest.
+extends: /goods/cuisine/idea/material/kind/woody-herb
+data:
+  name: oregano
+  keywords: [oregano, marjoram]
+  appearance: "small furred leaves in pairs"
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/oregano, strength: 800 }]
+  tastes: [{ type: sweet, amount: 2 }, { type: bitter, amount: 0.04 }]
+  nutrientAmounts: { water: 780000, fiber: 104000, carb: 55000, sugar: 10000, protein: 22000, fat: 10500, vitamin-c: 450 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare, tissueType: leaf }
+  tags: [food, produce, herb, oregano]

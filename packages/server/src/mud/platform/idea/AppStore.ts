@@ -3,7 +3,7 @@
  * `TemplateApi.appStore()`.
  *
  * ⭐ **An app is in the store because a pack PUBLISHED it** — it ships an
- * `app-listing` document (`content/apps/<key>.yaml`) naming the `App` row a
+ * `app-listing` document (`<key>.app-listing.yaml`) naming the `App` row a
  * device installs. Nothing searches the template table for apps: a row is
  * not an app because of where it is filed or what a field says, and the
  * store is what the packs declared when they were installed. A newly

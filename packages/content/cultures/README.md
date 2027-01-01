@@ -9,21 +9,20 @@ Everything that is one culture's own sits in its folder under `/culture`,
 each piece in its kind's own folder inside (culture-slate ruling 30):
 
 ```
-content/ninefold-hold/cultures/ninefold-hold.yaml   → /culture/ninefold-hold/cultures/ninefold-hold
-content/ninefold-hold/languages/hold-tongue.yaml    → /culture/ninefold-hold/languages/hold-tongue
-content/ninefold-hold/scripts/tally.yaml            → /culture/ninefold-hold/scripts/tally
-content/ninefold-hold/name-banks/ninefold-hold.yaml → /culture/ninefold-hold/name-banks/ninefold-hold
-content/terminus/cultures/terminus.yaml             → /culture/terminus/cultures/terminus
-content/terminus/name-banks/terminus.yaml           → /culture/terminus/name-banks/terminus
+documents/ninefold-hold/cultures/ninefold-hold.culture.yaml     → /culture/ninefold-hold/cultures/ninefold-hold
+documents/ninefold-hold/languages/hold-tongue.language.yaml     → /culture/ninefold-hold/languages/hold-tongue
+documents/ninefold-hold/scripts/tally.script.yaml               → /culture/ninefold-hold/scripts/tally
+documents/ninefold-hold/name-banks/ninefold-hold.name-bank.yaml → /culture/ninefold-hold/name-banks/ninefold-hold
+documents/terminus/cultures/terminus.culture.yaml               → /culture/terminus/cultures/terminus
+documents/terminus/name-banks/terminus.name-bank.yaml           → /culture/terminus/name-banks/terminus
 ```
 
 A folder means only who may edit it: the Minister may give a deputy one
 culture, which is then one title over one extent. The map link is the
 culture's `homeland:` field, and kinship is `relations:` — never the folder.
-The installer recognizes a kind's folder (`cultures`, `languages`,
-`scripts`, `name-banks`, `recipes` …) at a pack's content root and one folder
-below it, so nothing in those is a template row. A culture's rows sit at their
-own path under `content/culture/` (`content/culture/ninefold-hold/idea/material/brakk.yaml`).
+A document's kind is the last part of its name (`.culture.yaml`,
+`.language.yaml`) and never its folder, which is only its address. A culture's
+rows sit at their own path under `content/` (`content/ninefold-hold/idea/material/brakk.yaml`).
 
 ## What ships
 

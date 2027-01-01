@@ -1,0 +1,20 @@
+# The pig book — four sows on the register. ⚠ TEST-ONLY.
+class: /trade/ranching/thing/Herdbook
+data:
+  shortDescription: pig book
+  keywords: [book, "pig book", herdbook, register, pigs]
+  register: definite
+  longDescription: >-
+    A damp notebook on a string, tied to the hurdle where the pigs cannot reach it.
+    Something has reached it. Four lines are left, numbered one to four.
+  mass: 0.2
+  herdId: testbed-sows
+  herdName: the testbed sows
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
+  tally: 4
+  foundingMeanAgeDays: 300
+  femaleFraction: 1
+  holderRef: organization:/world/testbed/idea/venue
+  homeExtent: /world/testbed/place/pigpen
+  grazing: /world/testbed/place/pigpen
+  grazingField: pen

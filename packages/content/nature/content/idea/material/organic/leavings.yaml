@@ -1,0 +1,13 @@
+# Leavings — what is left of a plant when the good of it has been pressed or steeped
+# out: grounds, wet leaves, skins, string. ⭐ There is nitrogen in it yet, so a grower
+# takes it (`compost`), and there is no supper in it.
+class: /platform/idea/material/Residue
+data:
+  name: leavings
+  keywords: [leavings, grounds, skins]
+  appearance: a wet brown mass with nothing left in it
+  density: 900
+  thermalConductivity: 0.42
+  specificHeat: 3350
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 10 }]
+  tags: [solid, compost, organic, once-living]

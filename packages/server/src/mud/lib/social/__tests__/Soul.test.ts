@@ -59,7 +59,7 @@ class Listener extends SensorMixin(ContainableMixin(NamedMixin(Idea))) {
 class TunedCharacter extends OrganismMixin(AetherMixin(CharacterStuff)) {}
 let tunedSeq = 0;
 function tuned(): TunedCharacter {
-  const path = `/stuff/idea/species/_test/soul-tuned-${(tunedSeq += 1)}`;
+  const path = `/nature/idea/species/_test/soul-tuned-${(tunedSeq += 1)}`;
   makeStuffAtPath(() => {
     const s = new Species();
     s.setInnateMixins(['AetherMixin']);

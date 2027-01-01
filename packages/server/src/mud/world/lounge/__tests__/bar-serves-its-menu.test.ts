@@ -7,9 +7,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse } from 'yaml';
 import { rememberDisciplines } from '../../../lib/advancement/__tests__/discipline-fixtures';
 import { Recipe } from '../../../lib/craft/Recipe';
@@ -45,26 +43,17 @@ import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath, withRootContext } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { rowFile, documentFile } from '../../../../../scripts/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-const LOUNGE = join(PACKS, 'panterasbox-lounge/content/world/lounge');
-const row = (rel: string): Record<string, unknown> => parse(readFileSync(join(LOUNGE, rel), 'utf8')).data;
+const row = (rel: string): Record<string, unknown> => parse(readFileSync(rowFile(`/world/lounge/${rel}`), 'utf8')).data;
 
-/** The shipped recipe at a menu's path: `/trade/<x>/recipes/<leaf>` is that pack's own. */
+/** The shipped recipe at a menu's path. */
 function recipeAt(path: string): Recipe {
-  const leaf = path.split('/').pop()!;
-  for (const pack of readdirSync(PACKS)) {
-    const [, kind, name] = path.split('/');
-    const root = kind === 'world' ? 'panterasbox-lounge' : kind === 'goods' ? name! : kind === 'culture' ? 'cultures' : `trade-${name}`;
-    const own = kind === 'world' ? `recipes/${leaf}` : path.split('/').slice(kind === 'culture' ? 2 : 3).join('/');
-    const file = join(PACKS, root, 'content', `${own}.yaml`);
-    if (pack === root && existsSync(file)) return Recipe.fromData(parse(readFileSync(file, 'utf8')), path);
-  }
-  throw new Error(`no recipe ships at ${path}`);
+  return Recipe.fromData(parse(readFileSync(documentFile(path), 'utf8')), path);
 }
 
 const STAFF = ['tolla', 'ambrose', 'wren', 'bev', 'jory', 'dave'];
-const MENU = row('thing/bar-menu.yaml').offeredRecipes as string[];
+const MENU = row('thing/bar-menu').offeredRecipes as string[];
 
 class Barkeep extends AdvancementMixin(PersonaMixin(Idea)) {
   static _mixinName = 'MenuTestBarkeep';
@@ -82,7 +71,7 @@ describe('⭐⭐ every drink on the menu can be made by somebody, and all but th
     vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
     // The dossiers as the ledger holds them: what the seeder writes for a band is a run of claims.
     const rows = STAFF.flatMap((who) =>
-      (row(`agent/${who}.yaml`).competence as { discipline: string; asserting: CompetenceBandName }[]).flatMap(({ discipline, asserting }) => {
+      (row(`agent/${who}`).competence as { discipline: string; asserting: CompetenceBandName }[]).flatMap(({ discipline, asserting }) => {
         const run = Competence.seedRunFor(asserting)!;
         return Array.from({ length: run.count }, () => ({
           owner: `/world/lounge/agent/${who}`, discipline, difficulty: run.difficulty, outcome: 'success', when: null, kind: 'claim',
@@ -115,7 +104,7 @@ describe('⭐⭐ every drink on the menu can be made by somebody, and all but th
 
   it('brakk is on it, at three, by a recipe of its own', () => {
     expect(MENU).toContain('/culture/ninefold-hold/recipes/brakk');
-    expect((row('thing/bar-menu.yaml').prices as Record<string, number>).brakk).toBe(3);
+    expect((row('thing/bar-menu').prices as Record<string, number>).brakk).toBe(3);
     const brakk = recipeAt('/culture/ninefold-hold/recipes/brakk');
     expect([brakk.getRecipeId(), brakk.getInputSlots()[0]!.category]).toEqual(['brakk', 'brakk']);
   });
@@ -146,7 +135,7 @@ function bottle(of: Material, liters: number, where: Stuff): Receptacle {
 describe('⭐ the day’s juice', () => {
   /** The bartender's seat as the bar's row lends it. */
   const duty = (): { brain: string; config: Record<string, unknown> } =>
-    ((row('idea/business.yaml').positions as { key: string; duties?: unknown[] }[]).find((p) => p.key === 'bartender')!.duties![0] as never);
+    ((row('idea/business').positions as { key: string; duties?: unknown[] }[]).find((p) => p.key === 'bartender')!.duties![0] as never);
   let bar: Place;
   let jory: Hand;
   let lime: Receptacle;
@@ -249,10 +238,10 @@ describe('⭐ a finished glass goes on the bar', () => {
   });
 
   it('⚠ the bar itself fits in the room: a prop too wide for it is left out without a word', () => {
-    const zone = parse(readFileSync(`${LOUNGE}.yaml`, 'utf8')) as { data: { cellSize: number } };
-    expect((row('thing/bar-counter.yaml').dimensions as { width: number }).width).toBeLessThan(zone.data.cellSize);
+    const zone = parse(readFileSync(rowFile('/world/lounge'), 'utf8')) as { data: { cellSize: number } };
+    expect((row('thing/bar-counter').dimensions as { width: number }).width).toBeLessThan(zone.data.cellSize);
     for (const thing of ['prep-counter', 'brass-table']) {
-      expect((row(`thing/${thing}.yaml`).dimensions as { width: number }).width).toBeLessThan(zone.data.cellSize);
+      expect((row(`thing/${thing}`).dimensions as { width: number }).width).toBeLessThan(zone.data.cellSize);
     }
   });
 

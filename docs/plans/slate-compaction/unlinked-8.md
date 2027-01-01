@@ -132,7 +132,7 @@ feature); `potencyFactor` (`platform/idea/api/MagicLogic.ts:2230-2251`)
 reads the caster's two competence bands and nothing else;
 `suppressesMagic` (`MagicLogic.ts:1083`) is still the one world→caster
 field. ⚠ **The nearest shipped kin is `ConduitMixin`**
-(`packages/content/arcana/src/lib/magic/Conduit.ts`, `brass-conduit.yaml`,
+(`packages/content/arcana/source/lib/magic/Conduit.ts`, `brass-conduit.yaml`,
 `magic-items.md § The three item classes` + the `delivered = committed ×
 coupling × competence` table): passive, held, nothing to top up, wears
 through `Durable`, *specialization by inventory, never by guild* — its
@@ -314,7 +314,7 @@ rendering / tanning / chandling pack exists (`ls packages/content`); no
 (`hide.yaml:1-8`: *a SEAM rather than a product… nothing tans it*). **Two
 of the slate's premises have moved.** (1) The ranching seam the slate asked
 to be *left open, not built* was built exactly as asked:
-`trade-ranching/src/idea/cmd/ranching/ButcherController.ts:59-68` yields
+`trade-ranching/source/idea/cmd/ranching/ButcherController.ts:59-68` yields
 meat · offal · tallow · hide · bone as fractions of live mass, the hide is
 authored as a seam with no `leather` row, no knacker / tannery / chandler
 lives in the ranching pack, and `ranching.md:285-297` documents it. (2)
@@ -324,7 +324,7 @@ lives in the ranching pack, and `ranching.md:285-297` documents it. (2)
 and ranching's `/trade/ranching/thing/tallow` (the pail of fat, *the
 render-tallow recipe finally has something to render*). Soap and candle
 are still absent; leather is still unmade. ⚠ One thing the slate did not
-anticipate: `trade-tailoring/content/recipes/leather-jerkin.yaml:24-29`
+anticipate: `trade-tailoring/documents/recipes/leather-jerkin.recipe.yaml:24-29`
 takes `category: hide` directly — a jerkin off a raw hide, no tanning
 step — which is the *close the loop with a faucet* the hide row warns
 against, one trade over. Two cuts; the file shrank by one line because the

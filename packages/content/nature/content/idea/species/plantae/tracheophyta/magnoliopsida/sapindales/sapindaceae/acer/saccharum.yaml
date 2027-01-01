@@ -1,0 +1,36 @@
+# Acer saccharum — the sugar maple, and the climate slate's first
+# consumer.
+#
+# A real sugar maple runs on FREEZE–THAW. Nights below freezing draw the
+# sap down and build negative pressure; days above freezing push it back
+# up; the cycle is literally driven by ice forming and melting in the
+# xylem, and it is why sugaring is a few weeks in late winter and not a
+# season.
+#
+# ⭐ Since the climate build that is what this row says: a `freeze-thaw`
+# window, open on a game day whose AIR crossed freezing both ways at the
+# tree's own place — latitude, elevation and all. So a maple low in a warm
+# valley runs only in a hard cold snap, and one up a fell runs every
+# spring. (Before the climate build the realm's floor was ~276 K and no
+# freeze-thaw could fire ONCE, so the row carried a daylength band and a
+# warmth term instead. That compromise is gone, and nothing in the kernel
+# changed to remove it but the climate — `TapWindowSpec` was declared as
+# data for exactly this.)
+#
+# ⚠ GRAIN, not law: no daylength band. The freeze-thaw IS the sugaring
+# season, so a warm spell in November runs a maple too (it does). A sugar
+# build that wants only the spring run adds `daylightFrom`/`daylightTo` and
+# `rising: true`, which the kind still accepts.
+extends: /nature/idea/species/kind/plant
+data:
+  binomial: Acer saccharum
+  commonNames: ["maple", "sugar maple", "hard maple"]
+  # ⭐ What this species' body adds to its plan, for every form (D1, D2):
+  # the gland its tap comes from.
+  body:
+    add:
+      - { module: /trade/forestry/body-modules/sapwood-maple, as: [body.sapwood] }
+  lifespanMax: 300
+  longDescription: >-
+    A broad-crowned maple with gray furrowed bark and big five-lobed
+    leaves that go the color of a fire in autumn.

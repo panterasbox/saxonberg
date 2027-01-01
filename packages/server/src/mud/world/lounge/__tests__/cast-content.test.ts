@@ -17,22 +17,25 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { StuffApi } from '../../../api/stuff';
 import { DialogueEffectRegistry } from '../../../lib/npc/DialogueEffects';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../../../lib/employment/VenueEffects';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const NPC_DIR = fileURLToPath(
-  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/agent/', import.meta.url)
-);
-const PLACE_DIR = fileURLToPath(
-  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/place/', import.meta.url)
-);
-const BAR_YAML = `${PLACE_DIR}bar.yaml`;
+/** The rows of one of the lounge's folders, by their name there. */
+const rowsIn = (prefix: string): Map<string, string> =>
+  new Map(
+    packFiles()
+      .filter((f) => f.tree === 'content' && f.address.startsWith(prefix) && !f.address.slice(prefix.length).includes('/'))
+      .map((f) => [f.address.slice(prefix.length), f.file]),
+  );
+const PLACES = rowsIn('/world/lounge/place/');
+const BAR_YAML = rowFile('/world/lounge/place/bar');
 const AGENT_PREFIX = '/world/lounge/agent/';
+const AGENTS = rowsIn(AGENT_PREFIX);
 
 interface Spec {
   brain: string;
@@ -47,27 +50,27 @@ interface CastDoc {
 /** Every row path a lounge place names under `cast:`. */
 function castPaths(): string[] {
   const paths = new Set<string>();
-  for (const f of readdirSync(PLACE_DIR).filter((n) => n.endsWith('.yaml'))) {
-    const doc = YAML.parse(readFileSync(`${PLACE_DIR}${f}`, 'utf8')) as {
+  for (const file of PLACES.values()) {
+    const doc = YAML.parse(readFileSync(file, 'utf8')) as {
       data?: { cast?: string[] };
     };
     for (const p of doc.data?.cast ?? []) paths.add(p);
   }
   return [...paths];
 }
-/** The cast's row files — who the rooms place, not the whole folder. */
+/** The cast's rows — who the rooms place, not the whole folder. */
 function castFiles(): string[] {
   return castPaths()
     .filter((p) => p.startsWith(AGENT_PREFIX))
-    .map((p) => `${p.slice(AGENT_PREFIX.length)}.yaml`);
+    .map((p) => p.slice(AGENT_PREFIX.length));
 }
 /** Rows in the agent folder that no room casts. */
 function uncastFiles(): string[] {
   const cast = new Set(castFiles());
-  return readdirSync(NPC_DIR).filter((f) => f.endsWith('.yaml') && !cast.has(f));
+  return [...AGENTS.keys()].filter((f) => !cast.has(f));
 }
-function load(file: string): CastDoc {
-  return YAML.parse(readFileSync(`${NPC_DIR}${file}`, 'utf8')) as CastDoc;
+function load(name: string): CastDoc {
+  return YAML.parse(readFileSync(rowFile(`${AGENT_PREFIX}${name}`), 'utf8')) as CastDoc;
 }
 
 describe("Dave's Bar cast seeds", () => {
@@ -79,8 +82,7 @@ describe("Dave's Bar cast seeds", () => {
   });
 
   it('every place-cast row exists in the agent folder', () => {
-    const present = new Set(readdirSync(NPC_DIR));
-    for (const f of castFiles()) expect(present.has(f), f).toBe(true);
+    for (const f of castFiles()) expect(AGENTS.has(f), f).toBe(true);
   });
 
   it('every cast member uses a shared archetype class (no bespoke per-NPC subclass)', () => {
@@ -109,7 +111,7 @@ describe("Dave's Bar cast seeds", () => {
     for (const f of castFiles()) {
       const specs = load(f).data.behaviors ?? [];
       // ⭐ Stew has none of his own: his round is the cleaner seat's duty (sanitation W9).
-      if (f !== 'stew.yaml') expect(specs.length).toBeGreaterThan(0);
+      if (f !== 'stew') expect(specs.length).toBeGreaterThan(0);
       for (const spec of specs) {
         const resolved = await StuffApi.resolveExport(spec.brain, 'brain');
         expect(resolved, `${f}: ${spec.brain}`).not.toBeNull();
@@ -140,7 +142,7 @@ describe("Dave's Bar cast seeds", () => {
   // ticket must come before the list — a newcomer is never listed without
   // one, and can ask again (the /finalize audit of eternal-city).
   it("Dave hands the ticket BEFORE he lists a runner, joining that same list", () => {
-    const text = readFileSync(`${NPC_DIR}dave.yaml`, 'utf8');
+    const text = readFileSync(rowFile(`${AGENT_PREFIX}dave`), 'utf8');
     const doc = YAML.parse(text) as { data: { behaviors?: Spec[] } };
     let hires = 0;
     const walk = (x: unknown): void => {
@@ -170,7 +172,7 @@ describe("Dave's Bar cast seeds", () => {
     // placed later (go-live #4) rather than cast now. A PERSON row left
     // out of every `cast:` list would be a lost cast member; this catches it.
     const uncast = uncastFiles();
-    expect(uncast).toEqual(['pilot.yaml']);
+    expect(uncast).toEqual(['pilot']);
     for (const f of uncast) {
       const doc = load(f);
       expect(doc.class, f).toBe('/platform/agent/KeptAnimal');

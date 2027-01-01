@@ -1,0 +1,15 @@
+# ⭐ The VERGE escapement — a crown wheel pushed back at every beat. It keeps
+# time to a few minutes a day, and no better care makes it a good one.
+#
+# ABSTRACT: a kind of movement, not a thing. A timepiece `extends:` it and
+# names its own class, the case it is in. Each figure is seconds a day: how far
+# out of beat it is at a fair grade (either way), what a degree over 20° does to
+# a plain steel balance spring (it goes soft, and loses), what it loses worn
+# right out, and what being carried on a moving wrist does.
+abstract: true
+extends: /platform/thing/kind/timepiece
+data:
+  beatError: 300
+  tempCoeff: -11
+  wearError: 1800
+  motionError: -120

@@ -60,7 +60,7 @@ handle)`, `byEmail(email, provider?)`.
 
 **Which sites exist is data** — a `provider` document each at
 `/platform/providers/<key>` (the platform pack's
-`content/platform/providers/`), served by `ProviderCatalogue` and read
+`documents/providers/`), served by `ProviderCatalogue` and read
 through `ConnectionApi.provider(key)` / `providers()`: its `name`, its
 `purposes` (`login` · `broadcast` · `contribution`, copied onto a link
 when it is made — and what the rest of the game reads: the arrival keys

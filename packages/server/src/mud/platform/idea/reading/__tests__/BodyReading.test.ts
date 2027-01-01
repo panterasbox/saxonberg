@@ -57,13 +57,13 @@ beforeEach(() => {
     { name: 'hand:left', accepts: 'WieldableMixin', bodyPart: 'body.hand' },
   ]);
   setFlatParts(plan, [
-    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }] },
+    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }] },
     { key: 'body.hand', parent: 'body.torso', tissues: [], serves: ['manipulation'] },
   ]);
-  stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/wristed');
+  stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/wristed');
   people = makeStuff(() => new Fauna());
   people.setBodyPlan(plan);
-  stampTemplatePathForTest(people, `/stuff/idea/species/test/wristed-${++n}`);
+  stampTemplatePathForTest(people, `/nature/idea/species/test/wristed-${++n}`);
   place = makeStuff(() => new Place());
 });
 afterEach(() => {
@@ -86,7 +86,7 @@ function smartwatch(): Smartwatch {
   const w = makeStuff(() => new Smartwatch());
   w.setShortDescription('smartwatch');
   w.setLongDescription('Dark glass.');
-  w.setSlotClaim('/stuff/idea/species/BodyPlan/wristed', ['wrist:left']);
+  w.setSlotClaim('/nature/idea/species/BodyPlan/wristed', ['wrist:left']);
   w.setCapabilities(['vitals']);
   w.setCapacityWh(1.2);
   w.standbyW = 0.02;
@@ -222,7 +222,7 @@ describe('a pulse by touch', () => {
     expect((await read('analyze', 'pulse', me, { of: far })).said).not.toMatch(/pulse is/);
     const kind = makeStuff(() => new Species());
     kind.setBodyPlan(people.getBodyPlan()!);
-    stampTemplatePathForTest(kind, `/stuff/idea/species/test/made-${++n}`);
+    stampTemplatePathForTest(kind, `/nature/idea/species/test/made-${++n}`);
     const made = person('golem', kind);
     expect(made.pulse()).toBeNull();
     expect((await read('analyze', 'pulse', me, { of: made })).said).toMatch(/There is nothing to read in/);

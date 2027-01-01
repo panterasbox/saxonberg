@@ -43,7 +43,7 @@ gauge), the spoilage model on `MaterialApi` → `MaterialLogic`
 `lib/material/Moisture.ts` (the water state), `lib/material/Material.ts`
 (the two tabulated constants), the `freshness.*` / `cure.*` dials in
 `lib/config/AppSettings.ts` and their seeds in the platform pack's
-`content/settings/`. The pathogen roster is authored as `Condition` rows
+`documents/settings/`. The pathogen roster is authored as `Condition` rows
 under `/platform/idea/Condition/pathogen/`. Read alongside
 [thermal.md](./thermal.md) (the gauge asks its host what temperature it
 is), [metabolism.md](./metabolism.md) (where the dose lands and where an

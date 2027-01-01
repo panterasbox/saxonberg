@@ -1,0 +1,14 @@
+# A wool jumper — knitted, and the garment the wash teaches with
+# (cleanliness D10, D26): boil it and it felts and shrinks, and never
+# stretches back. A competent laundress washes it lukewarm; a bath
+# attendant who boils everything ruins it, and the house pays.
+extends: /platform/thing/clothes/kind/top
+data:
+  shortDescription: wool jumper
+  keywords: [jumper, "wool jumper", sweater, wool, knit]
+  longDescription: >
+    A thick knitted jumper of undyed gray wool, a little long in the arms,
+    with a rolled neck and elbows going thin.
+  _materialPath: /nature/idea/material/textile/wool
+  constructionForm: /platform/fabrics/knit
+  mass: 0.6

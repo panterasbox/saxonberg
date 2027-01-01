@@ -69,9 +69,9 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'generic-objects',
-    'base-library',
-    'species',
+    'tableware',
+    'tools',
+    'nature',
     'trade-distilling',
     'trade-hospitality',
     'trade-dairying',
@@ -127,18 +127,18 @@ const M = {
   turpentine: '/trade/painting/idea/material/turpentine',
   whaleOil: '/trade/fishing/idea/material/whale-oil',
   butter: '/trade/dairying/idea/material/butter',
-  water: '/stuff/idea/material/bulk/water',
-  wine: '/stuff/idea/material/bulk/water',
-  oak: '/stuff/idea/material/wood/oak',
+  water: '/nature/idea/material/bulk/water',
+  wine: '/nature/idea/material/bulk/water',
+  oak: '/nature/idea/material/wood/oak',
 };
 
 const R = {
   highball: '/trade/hospitality/thing/serving-vessel/highball',
   lantern: `${T}/city/general-store/thing/lantern`,
-  saucer: '/stuff/thing/vessel/saucer',
+  saucer: '/goods/tableware/thing/vessel/saucer',
   rations: `${T}/city/general-store/thing/rations`,
   crock: '/trade/dairying/thing/butter-crock',
-  pail: '/stuff/thing/vessel/pail',
+  pail: '/trade/coopering/thing/pail',
   fishSkins: '/trade/fishing/thing/fish-skins',
   hideScraps: '/trade/tanning/thing/hide-scraps',
   leather: '/trade/tanning/thing/leather-offcuts',
@@ -149,11 +149,11 @@ const R = {
 };
 
 const SP = {
-  sapiens: '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens',
-  pig: '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus',
-  bee: '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
-  silkworm: '/stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
-  animalia: '/stuff/idea/species/animalia',
+  sapiens: '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens',
+  pig: '/nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus',
+  bee: '/nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
+  silkworm: '/nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
+  animalia: '/nature/idea/species/animalia',
 };
 
 /** The eight peoples `embody species` offers (`config/char-gen.yaml`). */
@@ -695,9 +695,9 @@ suite('9 — turpentine vapor', () => {
     const volumeL = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getVolume().rawValue() * 1000`);
     const pourL = Math.min(38, Math.ceil((volumeL * 0.004) / 5));
     note(`9: the cellar holds ${volumeL.toFixed(0)} L of air — pouring ${pourL} L`);
-    const jar = await hand(s, '/stuff/thing/vessel/trough', { interiorMaterial: M.turpentine, interiorAmount: pourL });
+    const jar = await hand(s, '/goods/tableware/thing/vessel/trough', { interiorMaterial: M.turpentine, interiorAmount: pourL });
     await act(s, `drop #${jar}`);
-    const dish = await hand(s, '/stuff/thing/vessel/trough', { closure: 'open' });
+    const dish = await hand(s, '/goods/tableware/thing/vessel/trough', { closure: 'open' });
     await act(s, `drop #${dish}`);
     await ok(s, `pour #${jar} into #${dish}`);
     const contents = await ev<{ type: string; amount: number }[]>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getAtmosphereContents()`);
@@ -708,7 +708,7 @@ suite('9 — turpentine vapor', () => {
     );
     // A trained eye, and the instrument.
     for (let i = 0; i < 8; i++) await act(s, 'practice awareness formidable success');
-    await hand(s, '/stuff/thing/instrument/gas-analyzer');
+    await hand(s, '/goods/tools/thing/instrument/gas-analyzer');
     const air = await act(s, 'measure atmosphere');
     note(`9: air ${JSON.stringify(contents)} · vapor row ${JSON.stringify(fuel)} | before ${before.said.slice(0, 100)} | measured ${air.said.slice(0, 300)}`);
     let read = air.said;
@@ -976,7 +976,7 @@ suite('16 — a business’s name', () => {
     note(`16: ${said.slice(0, 500)}`);
     expect(said).toMatch(/by the Moderators' Guild/);
     expect(said).toMatch(/the Constabulary/);
-    expect(said).not.toMatch(/\/stuff\/idea\/Organization|\/compact\//);
+    expect(said).not.toMatch(/\/(?:stuff|platform)\/idea\/Organization|\/compact\//);
   }, 600_000);
 });
 
@@ -1092,8 +1092,8 @@ const PASTED_WOOD = (name: string): string[] => [
 ];
 
 const WOOD_ROWS = {
-  'stuff/idea/material/wood/planted-elm.yaml': PASTED_WOOD('planted elm'),
-  'stuff/idea/material/wood/planted-yew.yaml': PASTED_WOOD('planted yew'),
+  'nature/idea/material/wood/planted-elm.yaml': PASTED_WOOD('planted elm'),
+  'nature/idea/material/wood/planted-yew.yaml': PASTED_WOOD('planted yew'),
 };
 
 const DEAD_REQUIRES = {
@@ -1113,7 +1113,7 @@ suite('18 — the gate', () => {
     note(`18: planted woods → exit ${status}; ${out.split('\n').filter((l) => /planted|wood/.test(l)).slice(0, 4).join(' / ').slice(0, 400)}`);
     expect(status, out).not.toBe(0);
     expect(out, out).toMatch(/planted-(elm|yew)/);
-    expect(out, out).toMatch(/\/stuff\/idea\/material\/kind\/wood/);
+    expect(out, out).toMatch(/\/nature\/idea\/material\/kind\/wood/);
   }, 300_000);
 
   it('⭐ a planted `requires: []` is reported dead', () => {
@@ -1162,7 +1162,7 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
     // kingdom staged away: the same `say` must be refused as inanimate.
     const s = await Session.open(uniqueHandle('irb2cat'), { startLocation: PLAZA });
     await wakeUp(s);
-    const cat = '/stuff/idea/species/cat';
+    const cat = '/nature/idea/species/cat';
     await wizAt(PLAZA);
     await act(wiz!, `testharness species ${s.handle} ${cat}`);
     const ok1 = await act(s, 'say hello');
@@ -1212,10 +1212,10 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
 
   it('18: the gate against the same woods extending their kind', async () => {
     await red('18 · extends the kind', () => {
-      const ext = (n: string): string[] => ['extends: /stuff/idea/material/kind/wood', 'data:', `  name: ${n}`];
+      const ext = (n: string): string[] => ['extends: /nature/idea/material/kind/wood', 'data:', `  name: ${n}`];
       const { status, out } = plantedGate({
-        'stuff/idea/material/wood/planted-elm.yaml': ext('planted elm'),
-        'stuff/idea/material/wood/planted-yew.yaml': ext('planted yew'),
+        'nature/idea/material/wood/planted-elm.yaml': ext('planted elm'),
+        'nature/idea/material/wood/planted-yew.yaml': ext('planted yew'),
       });
       expect(status, out).not.toBe(0);
     });

@@ -255,7 +255,7 @@ chest-compressions · warmth · cooling · water · food`) names the first.
   them time, not a life.
 
 The words are reason rows in the platform pack
-(`content/reasons/medicine/first-aid-*`, `warm-dying`, `no-wound`) — the
+(`documents/reasons/medicine/first-aid-*`, `warm-dying`, `no-wound`) — the
 kernel's innate verb words a rescue in a copy of the game without
 trade-medicine.
 
@@ -327,7 +327,7 @@ design — see [antipatterns.md](../antipatterns.md).
 
 ## The corpse
 
-The corpse is cloned from the authored template `/stuff/thing/Corpse`,
+The corpse is cloned from the authored template `/platform/thing/issued/Corpse`,
 backed by **`platform/thing/Corpse.ts`**.
 
 ⭐⭐⭐ **It is a `Thing`, and that is the first question the taxonomy
@@ -633,7 +633,7 @@ registration is not merely safe: it is the point.
 
 **Attuned with no hardware.** A ghost wearing a cranial implant would be
 silly. ⭐ You lose your body when you die, and every shade is ONE species
-(`/stuff/idea/species/shade`, the owner's ruling in aether-devices,
+(`/nature/idea/species/shade`, the owner's ruling in aether-devices,
 2026-11-18): `ConditionLogic.mintShadeFrom` overlays it, and its
 `innateMixins` carry `AetherMixin`, so the shade is tuned by the same species
 leg as any born-attuned species. The per-host conferral seam it used to
@@ -749,7 +749,7 @@ MINTED identity of its own** — `getIdentityPath()` is `#identityPath ??
 getTemplatePath()`, so when the two are equal nothing was ever minted and
 a key built from it would name a ROW the whole flock shares, meaning only
 *the Nth body off the ewe row in game-second T*. A beast's corpse is
-therefore an ordinary multi-instance clone of `/stuff/thing/Corpse`, as
+therefore an ordinary multi-instance clone of `/platform/thing/issued/Corpse`, as
 cuts and logs are; nothing reads that row as a singleton.
 
 ⚠ **The mint survives where the identity is genuine**, and that case is
@@ -1051,7 +1051,7 @@ not here.
 
 `mintCorpseFrom` cloned the authored template and stamped **no
 identity**, so every corpse in the world shared one
-(`/stuff/thing/Corpse`). Per-instance facts survived as hydrated
+(`/platform/thing/issued/Corpse`). Per-instance facts survived as hydrated
 *fields*, which is exactly why nothing looked broken — but two bodies in
 a room were **one object** to every identity-keyed ledger: to the
 chronicle, to belief, to chattel, to anything that asks *whose is this*.

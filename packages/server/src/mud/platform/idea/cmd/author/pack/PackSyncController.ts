@@ -15,7 +15,7 @@ import type { PackReconcileResult } from '../../../../../api/pack';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { PackControllerBase, type PackModel } from './PackControllerBase';
 
-const DEFAULT_PACK = 'base-library';
+const DEFAULT_PACK = 'nature';
 
 export default class PackSyncController extends PackControllerBase {
   async execute(model: PackModel, context: CommandContext): Promise<void> {

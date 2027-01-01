@@ -1,7 +1,7 @@
 /**
  * DecayEnvironmentCatalogue — the singleton that serves the
  * `decay-environment` documents (a peat bog, salt water, a dry shelter;
- * any pack's `content/decay-environments/`), reached as
+ * any pack's `*.decay-environment.yaml`), reached as
  * `MaterialApi.decayEnvironments()`. What an environment IS:
  * `lib/material/DecayEnvironment.ts`.
  *

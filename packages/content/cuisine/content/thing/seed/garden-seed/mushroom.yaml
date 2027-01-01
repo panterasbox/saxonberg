@@ -1,0 +1,11 @@
+# Mushroom spawn: not a seed or a spore but the living fungus, run through a
+# jar of boiled grain and ready to be crumbled into a bed.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: jar of mushroom spawn
+  keywords: [spawn, jar, mushroom, "mushroom spawn", seed]
+  longDescription: |
+    A jar of rye grains bound together by white fluff, as if they had been left out in a frost. It smells sweet and clean, like the woods after rain.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/mushroom
+  _speciesPath: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus
+  mass: 0.5

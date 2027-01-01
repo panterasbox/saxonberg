@@ -79,7 +79,7 @@ function heatCapableMaterial(): Material {
     m.setSpecificHeat(Quantity.of(4186, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(0.6, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_couple/m-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_couple/m-${matCounter}`) as unknown as Material;
 }
 
 function loaf(stampedK = 293): ThermalThing {

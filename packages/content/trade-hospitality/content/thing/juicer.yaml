@@ -1,0 +1,9 @@
+# a citrus press — a bar tool offering the `juicer` capability.
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: citrus press
+  keywords: [juicer, press, citrus-press, citrus]
+  longDescription: A hinged hand press that halves a lime and squeezes it in one squeeze.
+  capabilities: [juicer]
+  _materialPath: /nature/idea/material/element/iron
+  mass: 0.6

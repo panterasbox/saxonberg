@@ -41,7 +41,7 @@ let seq = 0;
 function makeAvatarOfSpecies(innate: string[], opts: { guest?: boolean } = {}): Avatar {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/biped-loadout-${seq}`,
+    `/nature/idea/species/BodyPlan/biped-loadout-${seq}`,
   );
   setFlatSenses(biped, [
     { modality: "vision", count: 2, position: "frontal" },
@@ -50,7 +50,7 @@ function makeAvatarOfSpecies(innate: string[], opts: { guest?: boolean } = {}): 
   biped.setSlots([{ name: "cranial", accepts: "SlottableMixin" }]);
   const species = withPath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/animalia/loadout-test-${seq}`,
+    `/nature/idea/species/animalia/loadout-test-${seq}`,
   );
   seq += 1;
   species.setBodyPlan(biped);

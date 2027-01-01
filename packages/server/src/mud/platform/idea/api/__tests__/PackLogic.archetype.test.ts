@@ -1,6 +1,6 @@
 /**
  * The `archetype` document kind (libations 1e / content-packs A13–A14):
- * a pack ships `content/archetypes/<id>.yaml`; the installer validates
+ * a pack ships `<id>.archetype.yaml`; the installer validates
  * it at read (a malformed floor fails the pack before any write) and
  * stores it flat-keyed by `archetypeId` at `<root>/archetypes/<id>`.
  */
@@ -8,7 +8,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rmSync } from 'fs';
-import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -19,6 +18,7 @@ import {
   writePack,
   writeDocumentFile,
   rowsOfKind,
+  packFile,
 } from './pack-harness';
 
 beforeEach(() => {
@@ -45,9 +45,9 @@ const SMITHY = {
 };
 
 describe('the archetype document kind', () => {
-  it('installs from content/archetypes/, flat-keyed by archetypeId under the pack root', async () => {
+  it('installs, flat-keyed by archetypeId under the pack root', async () => {
     const root = writePack('fx', [], { root: '/trade/fx' });
-    writeDocumentFile(root, 'archetypes', 'smithy', SMITHY);
+    writeDocumentFile(root, 'archetype', 'archetypes/smithy', SMITHY);
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     const rows = rowsOfKind('archetype');
@@ -58,7 +58,7 @@ describe('the archetype document kind', () => {
 
   it('a malformed floor fails the pack before any write', async () => {
     const root = writePack('fx', [], { root: '/trade/fx' });
-    writeDocumentFile(root, 'archetypes', 'bad', {
+    writeDocumentFile(root, 'archetype', 'archetypes/bad', {
       archetypeId: 'bad',
       industry: 'smithing',
       capabilities: [{ key: 'x', needs: { heatK: 1400, tool: 'anvil' } }],
@@ -70,24 +70,24 @@ describe('the archetype document kind', () => {
 
   it('⭐ a second pack shipping an archetype by the same name is refused, naming both packs (paths W4)', async () => {
     const first = writePack('trade-hospitality', [], { root: '/trade/hospitality' });
-    writeDocumentFile(first, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a taproom' });
+    writeDocumentFile(first, 'archetype', 'archetypes/taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a taproom' });
     const second = writePack('trade-x', [], { root: '/trade/x' });
-    writeDocumentFile(second, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a tap house' });
+    writeDocumentFile(second, 'archetype', 'archetypes/taproom', { ...SMITHY, archetypeId: 'taproom', label: 'a tap house' });
     const [ra, rb] = await PackApi.install([first, second]);
     expect(ra!.failure).toBeNull();
     expect(rb!.failure?.step).toBe('flat-key');
     // The requirements' install-log line, then the two files.
     expect(rb!.failure?.error).toMatch(/^trade-x: archetype "taproom" is already shipped by trade-hospitality — refused\. /);
-    expect(rb!.failure?.error).toContain('archetypes/taproom.yaml');
+    expect(rb!.failure?.error).toContain('archetypes/taproom.archetype.yaml');
     expect(rowsOfKind('archetype').map((r) => r.path)).toEqual(['/trade/hospitality/archetypes/taproom']);
   });
 
   it('⭐ … and against the STORE: a pack synced live is refused by the one already installed', async () => {
     const first = writePack('trade-hospitality', [], { root: '/trade/hospitality' });
-    writeDocumentFile(first, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom' });
+    writeDocumentFile(first, 'archetype', 'archetypes/taproom', { ...SMITHY, archetypeId: 'taproom' });
     await PackApi.install([first]);
     const second = writePack('trade-x', [], { root: '/trade/x' });
-    writeDocumentFile(second, 'archetypes', 'taproom', { ...SMITHY, archetypeId: 'taproom' });
+    writeDocumentFile(second, 'archetype', 'archetypes/taproom', { ...SMITHY, archetypeId: 'taproom' });
     await expect(PackApi.sync('trade-x', second)).rejects.toThrow(
       /trade-x: archetype "taproom" is already shipped by trade-hospitality — refused\./,
     );
@@ -96,10 +96,10 @@ describe('the archetype document kind', () => {
 
   it('a vanished file deletes its row (onVanish: delete)', async () => {
     const root = writePack('fx', [], { root: '/trade/fx' });
-    writeDocumentFile(root, 'archetypes', 'smithy', SMITHY);
+    writeDocumentFile(root, 'archetype', 'archetypes/smithy', SMITHY);
     await PackApi.install([root]);
     expect(rowsOfKind('archetype').length).toBe(1);
-    rmSync(join(root, 'content', 'archetypes', 'smithy.yaml'));
+    rmSync(packFile(root, 'archetypes/smithy', 'archetype'));
     const [r] = await PackApi.install([root]);
     expect(r!.deleted).toEqual(['/archetypes/smithy']);
     expect(rowsOfKind('archetype').length).toBe(0);

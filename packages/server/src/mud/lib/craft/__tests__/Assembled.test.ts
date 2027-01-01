@@ -41,8 +41,8 @@ function material(
   return m;
 }
 
-const IRON = '/stuff/idea/material/test/iron';
-const ASH = '/stuff/idea/material/test/ash';
+const IRON = '/nature/idea/material/test/iron';
+const ASH = '/nature/idea/material/test/ash';
 
 function line(part: string, mat: string, over: Partial<PartLine> = {}): PartLine {
   return {
@@ -336,8 +336,8 @@ describe('AssembledMixin — the parts restore door (soak lane, 2026-12-06)', ()
     vi.spyOn(MaterialApi.fabrics(), 'has').mockReturnValue(false);
     const fabric = vi.spyOn(MaterialApi.fabrics(), 'ensure').mockResolvedValue(undefined as never);
     const lines = [
-      line('stave', '/stuff/idea/material/oak'),
-      line('cover', '/stuff/idea/material/wool', { form: '/stuff/idea/fabric/felt' }),
+      line('stave', '/nature/idea/material/oak'),
+      line('cover', '/nature/idea/material/wool', { form: '/stuff/idea/fabric/felt' }),
     ];
 
     await cask.setParts(lines);
@@ -346,8 +346,8 @@ describe('AssembledMixin — the parts restore door (soak lane, 2026-12-06)', ()
     expect(fabric).toHaveBeenCalledWith('/stuff/idea/fabric/felt');
     expect(fabric).toHaveBeenCalledTimes(1);
     expect(cask.getParts().map((l) => l.material)).toEqual([
-      '/stuff/idea/material/oak',
-      '/stuff/idea/material/wool',
+      '/nature/idea/material/oak',
+      '/nature/idea/material/wool',
     ]);
     vi.restoreAllMocks();
   });

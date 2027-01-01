@@ -25,14 +25,14 @@ import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
 afterEach(() => StuffApi.clearAll());
 
-const FAT = '/stuff/idea/material/organic/animal-fat';
-const LOIN = '/stuff/idea/material/tissue/muscles/loin';
-const BONE = '/stuff/idea/material/tissue/bone';
+const FAT = '/trade/ranching/idea/material/organic/animal-fat';
+const LOIN = '/nature/idea/material/tissue/muscles/loin';
+const BONE = '/nature/idea/material/tissue/bone';
 
 function speciesWithPlan(): Species {
   const plan = makeStuffAtPath(
     () => new BodyPlan(),
-    '/stuff/idea/species/BodyPlan/test-quad',
+    '/nature/idea/species/BodyPlan/test-quad',
   );
   plan.setName('test-quad');
   setFlatParts(plan, [
@@ -52,7 +52,7 @@ function speciesWithPlan(): Species {
     },
   ]);
   const sp = makeStuff(() => new Species());
-  sp._bodyPlanPath = '/stuff/idea/species/BodyPlan/test-quad';
+  sp._bodyPlanPath = '/nature/idea/species/BodyPlan/test-quad';
   return sp;
 }
 
@@ -73,14 +73,14 @@ describe('Species.resolvedTissues', () => {
     // rather than as a body that is mostly missing.
     const plan = makeStuffAtPath(
       () => new BodyPlan(),
-      '/stuff/idea/species/BodyPlan/test-partial',
+      '/nature/idea/species/BodyPlan/test-partial',
     );
     plan.setName('test-partial');
     setFlatParts(plan, [
       { key: 'body.torso', parent: null, tissues: [{ tissuePath: LOIN, share: 0.3 }] },
     ]);
     const sp = makeStuff(() => new Species());
-    sp._bodyPlanPath = '/stuff/idea/species/BodyPlan/test-partial';
+    sp._bodyPlanPath = '/nature/idea/species/BodyPlan/test-partial';
     expect(sp.bodyFor()!.tissueShareOf(LOIN)).toBeCloseTo(1, 9);
   });
 

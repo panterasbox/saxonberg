@@ -635,13 +635,10 @@ With `core` gone an untitled path is *untitled*: `ownerOf` answers
 row nobody can edit, broadcast over or teleport within — silently.
 `pnpm lint:untitled` (`scripts/check-untitled-paths.ts`, CI-gating)
 reads every shipped `pack.yaml`, collects the claims
-(`requires.title[].extent`) and every path the packs ship (the
-installer's template walk mirrored — every `content/**/*.yaml` outside
-the kind dirs, `cmd/` skipped at any depth — plus every document path
-and command view), and reports any path under one of the eight title
-roots (`/obj /domain /cmd /compact /studio /wiki /home /corpo`) with no
-claim as a prefix. Zero is green. It does not import the mudlib, so
-the walk rule is duplicated minimally.
+(`requires.title[].extent`) and every address the packs ship, rows and
+documents alike (`pack-roots.ts`'s `packFiles`, which reads a file by the
+installer's own rule), and reports any address under a title root (the
+first segment of any claim) with no claim as a prefix. Zero is green.
 
 ### Rejected — `pool: 'threads'`, ~7%
 

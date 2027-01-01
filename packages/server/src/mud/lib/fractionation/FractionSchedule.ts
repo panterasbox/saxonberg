@@ -33,7 +33,7 @@
  *
  * A `fraction-schedule` DOCUMENT (load-on-use W4) in the
  * {@link MaturationProfile} shape: named by its path under any pack's
- * `content/fraction-schedules/`, read by `FractionScheduleCatalogue`
+ * `*.fraction-schedule.yaml`, read by `FractionScheduleCatalogue`
  * (`BulkableApi.fractionSchedules()`) into this value, matched to a charge
  * by the charge material's TAGS against `inputCategory`. A second feedstock — a
  * rectification, a wine for brandy, a crude oil — is rows and more

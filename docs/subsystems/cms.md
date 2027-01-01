@@ -51,11 +51,12 @@ Three backends, one navigation model:
 - **`document`** — the path-addressed **document store** (`StoredDocument`
   in the `documents` collection) via `DocumentApi` — the generic
   owner-claimed JSON tree ([document-store.md](./document-store.md)). Each
-  record carries a **`kind`** that drives the editor treatment: a `script`
-  kind is a plain-text code leaf (its write funnels through
+  record carries a **`kind`** that drives the editor treatment: a script
+  (`msh`) is a plain-text code leaf (its write funnels through
   `ScriptApi.saveScript` — the script chokepoint: gate + provenance + AST
-  go-live); any other kind is its `data` pretty-printed as JSON. Scripts
-  ride it today; dorm-room customization is the deferred next kind.
+  go-live); any other kind is its `data` pretty-printed as JSON. What you
+  edit is the body; the kind, the owner and the address are the record's,
+  and the interface holds them (*§ A new document*).
 
 A **node ref** is `{ backend: 'content' | 'source' | 'document'; path }`.
 `path` is the canonical identifier *within that backend* (a template path
@@ -86,6 +87,25 @@ A **document** folder is read one level at a time (sweep-2 Q5): its own
 documents (`DocumentApi.documentsIn`) and the names of its folders
 (`foldersUnder`, a skip-scan), never the tree beneath it.
 
+### A new document
+
+A new document's kind is said by whoever makes it, never read off its
+folder. In a folder you may save in, the explorer shows **New document**:
+one form with **Folder** (this one until you type another), **Name** and
+**Kind**, and its button works only when all three are filled. The picker's
+list is `GET /api/cms/kinds`: a script (`msh`), then every kind whose
+declaration says `authored: true`, which today is `text` alone
+([document-store.md](./document-store.md)). An open document shows its kind
+and its owner on a line beside the body, read-only.
+
+A write carries `kind` for a document that does not exist yet, in the
+browser, over REST and from the MCP `write` alike. Without one, or with one
+a person may not make, nothing is saved and the answer lists the kinds:
+*Nothing was saved: say what kind of document it is. You can make: msh,
+text.* Naming another kind for a document that exists is refused too
+(*Nothing was saved: this is a recipe, and the write says reason.*), and
+`kind` on a content row or a source file is a bad request.
+
 ## `CmsApi` / `CmsLogic`
 
 `CmsApi` (`mud/api/cms.ts`) is a thin, security-gated forwarding shell —
@@ -97,7 +117,8 @@ synchronously via `StuffApi.singletonSync`):
 listTree(backend, path)                     → CmsTreeListing  // immediate children; a row's or a document's version (not a source file's, #342)
 read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version + writable + card
 stat(backend, path)                         → CmsStatResult   // existence/kind probe + version
-write(backend, path, body, version, form?)  → CmsWriteResult  // compare, gate, go-live; the new version
+write(backend, path, body, version, form?, kind?) → CmsWriteResult  // compare, gate, go-live; the new version; `kind` for a new document
+documentKinds()                             → CmsDocumentKind[] // the kinds of document a person may make
 search(query)                               → CmsSearchResult // names and paths in all three trees, each pruned by its read rule
 locate(path?)                               → CmsLocated      // which trees hold a path the reader may read (`cms <path>`)
 readableRows(rows)  · readableClasses(cls)  → string[]        // the wiki's composers panel only (gated to WikiRegistry)
@@ -138,6 +159,7 @@ GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
 GET  /api/cms/read?backend=&path=   → CmsApi.read
 GET  /api/cms/stat?backend=&path=   → CmsApi.stat
 GET  /api/cms/search?q=             → CmsApi.search
+GET  /api/cms/kinds                 → CmsApi.documentKinds
 POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
 GET  /api/cms/csrf                  → mint a double-submit token
 GET  /api/cms/diagnostics           → DiagnosticApi.list  (diagnostics.md § Reader B)
@@ -500,7 +522,7 @@ a door. See [sandbox.md](./sandbox.md).
 
 ## ⭐ The CMS is a CARD now
 
-`cms` is a verb (`content/platform/cmd/author/cms.yaml`, no validator) and it
+`cms` is a verb (`documents/cmd/author/cms.command-view.yaml`, no validator) and it
 opens a `client`-source card. The **server** owns the card's existence,
 identity, lifetime and pinned-ness; only the BODY is the client's,
 because the explorer, the tree and Monaco all speak the `/api/cms/*`

@@ -36,13 +36,13 @@ describe('MQL subscription — projectFocus', () => {
 
   it('merges DetailedMixin + TangibleMixin slices at the focus key', () => {
     const oak = makeStuff(() => new Material());
-    stampTemplatePathForTest(oak, '/stuff/idea/material/oak');
+    stampTemplatePathForTest(oak, '/nature/idea/material/oak');
     oak.setName('oak');
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     iron.setName('iron');
     const steel = makeStuff(() => new Material());
-    stampTemplatePathForTest(steel, '/stuff/idea/material/steel');
+    stampTemplatePathForTest(steel, '/nature/idea/material/steel');
     steel.setName('steel');
 
     const axe = makeStuff(() => {
@@ -106,10 +106,10 @@ describe('MQL subscription — projectFocus', () => {
 
   it('Tangible prefix-walk resolves at the focus key', () => {
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     iron.setName('iron');
     const steel = makeStuff(() => new Material());
-    stampTemplatePathForTest(steel, '/stuff/idea/material/steel');
+    stampTemplatePathForTest(steel, '/nature/idea/material/steel');
     steel.setName('steel');
 
     const axe = makeStuff(() => {

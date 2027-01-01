@@ -60,7 +60,7 @@ function corpus(): Map<string, string> {
       `,
     ],
     [
-      '/repo/packages/content/some-pack/src/idea/PackHost.ts',
+      '/repo/packages/content/some-pack/source/idea/PackHost.ts',
       `
       export class PackHost extends Base {
         public onOverridden(): void { this.doSomethingReal(); }

@@ -27,8 +27,6 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { ContainableMixin } from '../../spatial/Containable';
 import { SensorMixin } from '../Sensor';
@@ -45,8 +43,8 @@ import { StuffApi } from '../../../api/stuff';
 import type { Language } from '../../culture/Language';
 import { makeStuff, withRootContext, seedKernelContentStore } from '../../security/__tests__/test-setup';
 import type { MessageFrame } from '@saxonberg/types';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
-const CULTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/cultures/content');
 const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
 const TRADE = '/platform/languages/trade';
 
@@ -85,7 +83,7 @@ const text = (f: MessageFrame | undefined) => (f?.payload as { text?: unknown } 
 
 beforeEach(async () => {
   StuffApi.clearAll();
-  const data = parseYaml(readFileSync(join(CULTURES, 'ninefold-hold/languages/hold-tongue.yaml'), 'utf8')) as Record<string, unknown>;
+  const data = parseYaml(readFileSync(documentFile(HOLD), 'utf8')) as Record<string, unknown>;
   hold = CultureApi.languages().remember(HOLD, CultureApi.languages().parse(data, HOLD));
   trade = CultureApi.languages().remember(
     TRADE,

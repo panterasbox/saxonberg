@@ -13,8 +13,8 @@ import { Placements } from '../Placement';
 import { installShapes, material, thing, place, Item, OpenBox, Chest, Surface } from './size-fixture';
 import { installV1QuantityMarshallers, installV1QuantityTagTables } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const CORK = '/stuff/idea/material/_press/cork';
-const IRON = '/stuff/idea/material/_press/iron';
+const CORK = '/nature/idea/material/_press/cork';
+const IRON = '/nature/idea/material/_press/iron';
 
 function underWater(): void {
   vi.spyOn(BiomeApi, 'mediumFor').mockReturnValue({

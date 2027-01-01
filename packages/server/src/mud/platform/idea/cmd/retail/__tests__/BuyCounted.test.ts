@@ -35,8 +35,7 @@ import { StackableApi } from "../../../../../api/stackable";
 import { Idea } from "../../../../../lib/stuff/Idea";
 import { EmployedMixin } from "../../../../../lib/employment/Employed";
 import { Mml } from "../../../../../api/mml";
-import { readdirSync, readFileSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse as parseYaml } from "yaml";
 import ReasonCatalogue from "../../../catalogue/ReasonCatalogue";
 import Place from "../../../../../lib/stuff/Place";
@@ -56,6 +55,7 @@ import {
   teardownBankingHarness,
 } from "../../../../../lib/banking/__tests__/banking-test-harness";
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { shippedDocuments } from "../../../../../../../scripts/pack-roots";
 // The counter mechanism is kernel substrate; the instanceable twin is
 // the shopkeeping pack's, which the kernel may not import. A local
 // fixture over the base is the whole of what these tests need.
@@ -295,11 +295,10 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
     StackableApi.installMergeOnArrival();
     // The shipped rows word the refusals — so a test asserts the transcript's words.
     vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, facts: Record<string, unknown>) => {
-      const dir = fileURLToPath(new URL("../../../../../../../../content/platform/content/reasons/", import.meta.url));
-      const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r.endsWith(`${code}.yaml`) && (r === `${code}.yaml` || r.endsWith(`/${code}.yaml`)));
-      if (!rel) return null;
-      const data = parseYaml(readFileSync(`${dir}${rel}`, "utf8")) as Record<string, unknown>;
-      const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`);
+      const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+      if (!shipped) return null;
+      const data = parseYaml(readFileSync(shipped.file, "utf8")) as Record<string, unknown>;
+      const row = makeStuff(() => new ReasonCatalogue()).parse(data, shipped.path);
       return { line: row.say(facts), topic: "act.deed" };
     }) as never);
     const loc = makeStuff(() => new Place());

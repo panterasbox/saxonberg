@@ -39,15 +39,8 @@
  *   tsx scripts/check-spell-cost.ts --list    # every row and its verdict
  */
 
-import { readdirSync, readFileSync, statSync, existsSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
-import { parse } from "yaml";
-import {
-  effectiveDoc,
-  inheritanceIndex,
-  type InheritanceIndex,
-} from "./pack-roots";
+import { relative } from "path";
+import { effectiveDoc, inheritanceIndex, type InheritanceIndex, CONTENT } from "./pack-roots";
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -57,7 +50,6 @@ function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
 }
 
-const CONTENT_DIR = fileURLToPath(new URL("../../content", import.meta.url));
 const SPELL_CLASS = "/platform/idea/magic/Spell";
 
 /**
@@ -90,30 +82,6 @@ const COOLING_CHANNELS = new Set(["cold"]);
  * pinned there so the next 45× spell fails CI instead of shipping.
  */
 const CEILING = 0;
-
-function* walkYaml(dir: string): Generator<string> {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    const p = join(dir, e);
-    let st;
-    try {
-      st = statSync(p);
-    } catch {
-      continue;
-    }
-    if (st.isDirectory()) {
-      if (e === "node_modules" || e === "dist") continue;
-      yield* walkYaml(p);
-    } else if (e.endsWith(".yaml") || e.endsWith(".yml")) {
-      yield p;
-    }
-  }
-}
 
 /** The largest value an authored scalar-or-band-array can take. */
 function peak(value: unknown): number | null {
@@ -187,29 +155,15 @@ export function findingsIn(
 
 function main(): void {
   const list = process.argv.includes("--list");
-  if (!existsSync(CONTENT_DIR)) {
-    console.log("check-spell-cost: no content directory — nothing to check.");
-    return;
-  }
-
   const findings: string[] = [];
   let rows = 0;
   const seen: string[] = [];
 
-  for (const file of walkYaml(CONTENT_DIR)) {
-    let doc: { class?: string; data?: Record<string, unknown> };
-    try {
-      doc = effectiveDoc(
-        file,
-        (parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>,
-        inheritIdx(),
-      ) as typeof doc;
-    } catch {
-      continue;
-    }
+  for (const { file, raw } of inheritIdx().rows.values()) {
+    const doc = effectiveDoc(file, raw, inheritIdx()) as { class?: string; data?: Record<string, unknown> };
     if (doc?.class !== SPELL_CLASS) continue;
     rows++;
-    const rel = file.replace(CONTENT_DIR, "content");
+    const rel = relative(CONTENT, file);
     const rowFindings = findingsIn(rel, doc);
     findings.push(...rowFindings);
     if (list) {

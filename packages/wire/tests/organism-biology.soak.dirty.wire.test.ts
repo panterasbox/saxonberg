@@ -26,9 +26,7 @@ declareFile({
   packs: [
     'test-fixtures',
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
     'trade-ranching',
     'trade-cooking',
     'trade-sericulture',
@@ -37,9 +35,9 @@ declareFile({
 });
 
 const LIVESTOCK = '/trade/ranching/agent/livestock';
-const SHEEP = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries';
+const SHEEP = '/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries';
 // The ranching animal row, staged as a bullfrog (a drive stands in the scaffold).
-const BULLFROG = '/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus';
+const BULLFROG = '/nature/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus';
 const TRAY = '/trade/sericulture/thing/tray';
 const EGGS = '/trade/sericulture/thing/imported-eggs';
 

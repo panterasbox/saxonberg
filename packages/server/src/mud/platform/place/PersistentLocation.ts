@@ -88,7 +88,7 @@ export const UNRESTRICTED = "unrestricted";
 // ⭐ And its SIZE is its zone's cell, like every Location's (the user: a
 // room's size bound to anything else is a bug). Its holding names each
 // room by its key (`…/lots/lot-7/bedroom`), so a room takes the zone its
-// HOLDING stands in, not its row's — the generic `/stuff/place/room/*`
+// HOLDING stands in, not its row's — the generic `/goods/furniture/place/room/*`
 // rows have no zone of their own. ⚠ An authored `ambientIntensity` is a
 // FLUX, read over that area: this class was cartesian once before, for
 // one commit, and a Hinkley yard tuned at 600 for 1 m² read 16.7 lux on

@@ -5,7 +5,7 @@
  *
  * ## Why split
  *
- * One TypeDoc run over the kernel and all fifty-one pack `src/` trees does
+ * One TypeDoc run over the kernel and all fifty-one pack `source/` trees does
  * not fit a runner (W0: out of memory at a 6 GB heap; unfinished after
  * 44 min at 8 GB). So the reference is several runs, one at a time, each in
  * its own process with the heap `NODE_OPTIONS` gives it:
@@ -36,11 +36,11 @@
  */
 
 import { spawnSync } from "child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
-import { basename, dirname, join, relative, resolve } from "path";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { dirname, join, relative, resolve } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
-import { CONTENT, packSources } from "./pack-roots";
+import { CONTENT, packSources, shippedDocuments } from "./pack-roots";
 import type { ReferenceRun } from "./project-author-surface";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -126,23 +126,13 @@ function wikiName(raw: string): string {
 /** Every pack wiki page whose subject is a mixin, by the mixin's concept → its path. */
 export function authoredMixinPages(contentDir: string = CONTENT): Record<string, string> {
   const pages: Record<string, string> = {};
-  for (const pack of readdirSync(contentDir).sort()) {
-    const wikiDir = join(contentDir, pack, "content", "wiki");
-    if (!existsSync(wikiDir)) continue;
-    for (const ns of readdirSync(wikiDir).sort()) {
-      const nsDir = join(wikiDir, ns);
-      if (!statSync(nsDir).isDirectory()) continue;
-      for (const file of readdirSync(nsDir).filter((f) => f.endsWith(".md")).sort()) {
-        const text = readFileSync(join(nsDir, file), "utf8");
-        const front = /^---\n([\s\S]*?)\n---/.exec(text);
-        if (!front) continue;
-        const data = YAML.parse(front[1]!) as { subject?: { kind?: string; ref?: string } } | null;
-        const ref = data?.subject?.kind === "mixin" ? data.subject.ref : undefined;
-        if (typeof ref !== "string") continue;
-        const concept = ref.replace(/Mixin$/, "");
-        pages[concept] ??= `/wiki/${wikiName(ns)}/${wikiName(basename(file, ".md"))}`;
-      }
-    }
+  for (const { file, path } of shippedDocuments("wiki", contentDir)) {
+    const data = YAML.parse(readFileSync(file, "utf8")) as { subject?: { kind?: string; ref?: string } } | null;
+    const ref = data?.subject?.kind === "mixin" ? data.subject.ref : undefined;
+    if (typeof ref !== "string") continue;
+    const concept = ref.replace(/Mixin$/, "");
+    const [, , ns, slug] = path.split("/");
+    pages[concept] ??= `/wiki/${wikiName(ns!)}/${wikiName(slug!)}`;
   }
   return pages;
 }

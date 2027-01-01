@@ -226,7 +226,7 @@ describe('ContractApi.frontGoods — Play\'s goods (front-page D81)', () => {
   it('B6: the answer carries words, a house\'s name and numbers only — no id, claimant, path or person', async () => {
     live = [gig('g1', 'ale', 'L', 18, 33)];
     const text = JSON.stringify(await ContractApi.frontGoods(3));
-    expect(text).not.toMatch(/g1|Avatar|\/test\/|\/stuff\//);
+    expect(text).not.toMatch(/g1|Avatar|\/test\/|\/(?:stuff|goods|nature|platform)\//);
   });
 });
 
@@ -276,6 +276,6 @@ describe("ContractApi.frontCouriers — Play's courier runs, as posted (front-pa
     expect(await ContractApi.frontCouriers(3)).toEqual({ rows: [{ words: TITLE, house: "Dave's Bar", pay: '3z' }], total: 1 });
     expect(warn.mock.calls.some((c) => /cannot word courier run r2/.test(String(c[0])))).toBe(true);
     const text = JSON.stringify(await ContractApi.frontCouriers(3));
-    expect(text).not.toMatch(/\/test\/|\/stuff\/|r3/);
+    expect(text).not.toMatch(/\/test\/|\/(?:stuff|goods|nature|platform)\/|r3/);
   });
 });

@@ -106,10 +106,9 @@
  * composition, no statics, nothing distinguishing them in code at all.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "fs";
-import { join } from "path";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import YAML from "yaml";
-import { CONTENT, classFileOf, effectiveDoc, inheritanceIndex, packSources } from "./pack-roots";
+import { classFileOf, effectiveDoc, inheritanceIndex, packSources, packYaml } from "./pack-roots";
 import "../src/test-bootstrap";
 
 let censusIdx: ReturnType<typeof inheritanceIndex> | undefined;
@@ -163,15 +162,6 @@ interface Layer {
   authorable: string[];
 }
 
-function* walkYaml(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, e.name);
-    if (e.isDirectory()) yield* walkYaml(full);
-    else if (e.name.endsWith(".yaml") || e.name.endsWith(".yml")) yield full;
-  }
-}
-
 /**
  * Every content row that names a class, with the keys its `data:` block
  * sets.
@@ -184,39 +174,25 @@ function* walkYaml(dir: string): Generator<string> {
 function readRows(): Row[] {
   const byPath = new Map<string, Row>();
   const raw: Array<{ row: Row; extends?: string }> = [];
-  if (!existsSync(CONTENT)) return [];
-
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const root = join(CONTENT, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYaml(root)) {
-      let doc: unknown;
-      try {
-        doc = YAML.parse(readFileSync(file, "utf8"));
-      } catch {
-        continue; // a malformed row is `lint:census`'s business, not ours
-      }
-      if (!doc || typeof doc !== "object") continue;
-      // ⭐ Through the shim: a child row's class is its parent's (agent-rows).
-      const d = effectiveDoc(file, doc as Record<string, unknown>, (censusIdx ??= inheritanceIndex()));
-      const classPath = typeof d.class === "string" ? d.class : "";
-      if (!classPath) continue;
-      const data = (d.data ?? {}) as Record<string, unknown>;
-      // The template path is the file's position under `content/`.
-      const rel = file.split("\\").join("/").split("/content/").pop() ?? file;
-      const path = "/" + rel.replace(/\.(yaml|yml)$/, "");
-      const row: Row = {
-        file,
-        path,
-        classPath,
-        dataKeys: new Set(Object.keys(data)),
-      };
-      byPath.set(path, row);
-      raw.push({
-        row,
-        ...(typeof d.extends === "string" ? { extends: d.extends } : {}),
-      });
-    }
+  for (const { file, address: path } of packYaml()) {
+    const doc: unknown = YAML.parse(readFileSync(file, "utf8"));
+    if (!doc || typeof doc !== "object") continue;
+    // ⭐ Through the shim: a child row's class is its parent's (agent-rows).
+    const d = effectiveDoc(file, doc as Record<string, unknown>, (censusIdx ??= inheritanceIndex()));
+    const classPath = typeof d.class === "string" ? d.class : "";
+    if (!classPath) continue;
+    const data = (d.data ?? {}) as Record<string, unknown>;
+    const row: Row = {
+      file,
+      path,
+      classPath,
+      dataKeys: new Set(Object.keys(data)),
+    };
+    byPath.set(path, row);
+    raw.push({
+      row,
+      ...(typeof d.extends === "string" ? { extends: d.extends } : {}),
+    });
   }
 
   // Fold each child's inherited keys in, one level at a time until

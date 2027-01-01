@@ -125,7 +125,7 @@ describe('a piece in a size', () => {
 
   it('what is cut to one body has no size, and neither has a ring', () => {
     const hers = shoes();
-    hers.setCutTo('/stuff/idea/species/BodyPlan/biped', 0, 0, 0.27);
+    hers.setCutTo('/nature/idea/species/BodyPlan/biped', 0, 0, 0.27);
     expect(hers.sizeLabel()).toBeNull();
     expect(hers.sizePhrase(body('human'))).toBe('');
     expect(piece(['neck']).sizeLabel()).toBeNull();
@@ -234,7 +234,7 @@ describe('⭐ issued clothes', () => {
 
   it('a piece whose row states its cut keeps it', async () => {
     const hers = shoes();
-    hers.setCutTo('/stuff/idea/species/BodyPlan/biped', 0, 0, 0.2);
+    hers.setCutTo('/nature/idea/species/BodyPlan/biped', 0, 0, 0.2);
     await hers.cutToWearer(body('human'));
     expect(hers.getCutToFoot()).toBe(0.2);
   });

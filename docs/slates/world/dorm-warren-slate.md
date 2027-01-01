@@ -171,7 +171,7 @@ editable:
     SmellSource: [smell]
     SoundSource: [sound]
     AmbientLit:  [light]
-    Tangible:    { material: [ /stuff/idea/material/wood/**, /stuff/idea/material/textile/** ] }  # value-bounded
+    Tangible:    { material: [ /nature/idea/material/wood/**, /nature/idea/material/textile/** ] }  # value-bounded
   # NOT here: Atmospheric (room biome → apartment tier); composing new mixins (sandbox)
 ```
 

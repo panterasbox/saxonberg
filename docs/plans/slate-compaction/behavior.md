@@ -21,7 +21,7 @@ with quoted globs after zsh ate the first pass):
 - `brain.ts:155–161`: `ParsedTrigger` is `cadence | witness | engage` — no
   `addressed`, no `given`;
 - `BehavedMixin(` composes only on `lib/npc/NPC.ts`, `lib/creature/KeptAnimal.ts`,
-  `transport/src/agent/DraftHorse.ts`, `trade-mining/src/agent/PitPony.ts` — all
+  `transport/source/agent/DraftHorse.ts`, `trade-mining/source/agent/PitPony.ts` — all
   Creature-class hosts; no `Thing`/`Location` reactive scenery;
 - no `behaviors`/`brain` in `packages/client/src` — no CMS behavior editor;
 - `lib/trait/*`: no `equilibrium`/`expressed`; `Disposition.ts` has **19**

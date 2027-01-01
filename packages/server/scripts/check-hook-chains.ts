@@ -20,7 +20,7 @@
  *
  * ## What it counts (the TypeScript AST, syntax only)
  *
- * Over the kernel's `src/mud/**` and every capability pack's `src/**`, tests
+ * Over the kernel's `src/mud/**` and every capability pack's `source/**`, tests
  * excluded:
  *
  *   1. **The witness hooks are READ from their declarations**: a method whose

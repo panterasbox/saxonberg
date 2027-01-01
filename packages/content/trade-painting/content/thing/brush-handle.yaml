@@ -1,0 +1,9 @@
+# A brush handle — a turned beech handle with a socket for a knot of
+# bristle (paint D11).
+class: /platform/thing/Part
+data:
+  shortDescription: brush handle
+  keywords: [handle, "brush handle"]
+  longDescription: A turned beech handle, socketed at one end.
+  _materialPath: /nature/idea/material/wood/beech
+  mass: 0.1

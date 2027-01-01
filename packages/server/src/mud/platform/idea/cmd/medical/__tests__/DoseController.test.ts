@@ -54,7 +54,7 @@ function captureBody(): void {
 const ctxFor = (actor: unknown): CommandContext =>
   ({ commandGiver: actor, location: null, note } as unknown as CommandContext);
 
-const ANTIVENIN = '/stuff/idea/material/_test/antivenin';
+const ANTIVENIN = '/nature/idea/material/_test/antivenin';
 
 /** A material tagged `antidote:venom`. */
 function ensureAntivenin(): Material {
@@ -216,7 +216,7 @@ describe('DoseController — the active branch', () => {
     const me = carrier();
     ContainmentApi.move(me, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/willow-tea', 'analgesia', 2),
+      activeVial('/nature/idea/material/_test/willow-tea', 'analgesia', 2),
       me,
     );
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DoseController()).execute({ with: firstOf(reachable(me)), prescription: reachable(me) }, ctx$)))(ctxFor(me));
@@ -229,7 +229,7 @@ describe('DoseController — the active branch', () => {
     const me = carrier();
     ContainmentApi.move(me, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught', 'anesthesia', 4),
+      activeVial('/nature/idea/material/_test/gray-draught', 'anesthesia', 4),
       me,
     );
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DoseController()).execute({ with: firstOf(reachable(me)), prescription: reachable(me) }, ctx$)))(ctxFor(me));
@@ -248,7 +248,7 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught-2', 'anesthesia', 4),
+      activeVial('/nature/idea/material/_test/gray-draught-2', 'anesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());
@@ -279,7 +279,7 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught-3', 'anesthesia', 4),
+      activeVial('/nature/idea/material/_test/gray-draught-3', 'anesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());

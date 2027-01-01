@@ -6,8 +6,7 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
-import { writeFileSync, rmSync } from 'fs';
-import { join } from 'path';
+import { rmSync } from 'fs';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -26,6 +25,7 @@ import {
   writeDomainFile,
   writeBankFile,
   cleanupPacks,
+  packFile,
 } from './pack-harness';
 
 let diag: MockInstance<typeof DiagnosticApi.record>;
@@ -42,8 +42,8 @@ afterEach(() => {
   cleanupPacks();
 });
 
-const GIN_REL = 'stuff/idea/material/spirit/gin.yaml';
-const GIN = '/stuff/idea/material/spirit/gin';
+const GIN_REL = 'nature/idea/material/spirit/gin.yaml';
+const GIN = '/nature/idea/material/spirit/gin';
 const BANK = '/name-banks/common';
 
 /** A kind under test: how to install, edit the file, edit the DB, and read. */
@@ -74,7 +74,7 @@ const domainKind: KindUnderTest = {
     row.data = { name: 'gin', v };
   },
   removeFile(root) {
-    rmSync(join(root, 'content', GIN_REL));
+    rmSync(packFile(root, `/${GIN_REL.replace(/\.yaml$/, '')}`));
   },
   dbValue() {
     return (contentRows().find((r) => r.path === GIN)?.data as { v: number } | undefined)?.v;
@@ -99,7 +99,7 @@ const bankKind: KindUnderTest = {
     bankData('common').given = { common: [`v${v}`] };
   },
   removeFile(root) {
-    rmSync(join(root, 'content', 'name-banks', 'common.yaml'));
+    rmSync(packFile(root, 'name-banks/common', 'name-bank'));
   },
   dbValue() {
     return nameBankRows().length ? bankData('common').given.common[0] : undefined;

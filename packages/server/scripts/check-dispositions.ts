@@ -61,11 +61,11 @@
  *   tsx scripts/check-dispositions.ts --report   # the inventory
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { packSources, effectiveDoc, inheritanceIndex, type InheritanceIndex } from './pack-roots';
+import { packSources, packYaml, effectiveDoc, inheritanceIndex, type InheritanceIndex } from './pack-roots';
 import { reaches } from './check-mass';
 import { DISPOSITION_KEYS } from '../src/mud/lib/trait/Disposition';
 
@@ -80,22 +80,9 @@ interface Finding {
   message: string;
 }
 
-/** Every `*.yaml` under `packages/content/<pack>/content/`. */
+/** Every row and document the packs ship. */
 function contentFiles(): string[] {
-  const out: string[] = [];
-  if (!existsSync(CONTENT)) return out;
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const abs = join(dir, entry);
-      if (statSync(abs).isDirectory()) walk(abs);
-      else if (entry.endsWith('.yaml')) out.push(abs);
-    }
-  };
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const abs = join(CONTENT, pack, 'content');
-    if (existsSync(abs) && statSync(abs).isDirectory()) walk(abs);
-  }
-  return out;
+  return packYaml().map((f) => f.file);
 }
 
 /** The nearest hint of which axis an unknown key was reaching for. */

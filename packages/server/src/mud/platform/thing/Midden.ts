@@ -29,7 +29,7 @@ import Location from '../../lib/place/Location';
 
 /** A heap's kilograms as liters of compost on the midden. */
 const LITERS_PER_KG = 1.5;
-const COMPOST = '/stuff/idea/material/bulk/compost';
+const COMPOST = '/nature/idea/material/bulk/compost';
 
 /** What throwing something on the midden did — or why not. */
 export type RefuseOutcome =

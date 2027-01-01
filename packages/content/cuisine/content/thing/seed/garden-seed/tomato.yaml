@@ -1,0 +1,9 @@
+# Tomato seed, washed out of the pulp and dried on paper.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of tomato seed
+  keywords: [seed, seeds, packet, tomato, "tomato seed"]
+  longDescription: |
+    Flat, furry little discs the color of straw, a few of them stuck together where the pulp dried.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/tomato
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum

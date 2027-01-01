@@ -1,0 +1,29 @@
+# The potter — ⭐ keeps the Delight pottery (ceramics S20): throws at the
+# wheel, fires the updraft kiln, lead-glazes the jars and crocks, salt-glazes
+# the jugs and mugs, shelves the ware and carries it to the Terminus stall
+# to consign. She relines her own kiln with the brickfield's firebrick when
+# it wears thin (D20).
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  name: Wenna Hale
+  keywords: [wenna, hale, potter]
+  alternateNames: ["wenna", "hale"]
+  pronouns: she
+  shortDescription: potter with slip to the elbow
+  register: definite
+  longDescription: >-
+    A lean, sharp-eyed woman with gray slip dried to the elbow and a pencil
+    behind one ear, who can tell you what a pot weighs before you hand it to
+    her and will, whether you asked or not.
+  archetype: proprietor
+  prologue:
+    - "Throws a pint mug in the time it takes to say so."
+    - "Stamps a running hare on everything she makes."
+  competence:
+    - { discipline: pottery, asserting: proficient }
+    - { discipline: masonry, asserting: competent }
+    - { discipline: retail-sales, asserting: competent }
+  dispositions:
+    - { disposition: diligence, valence: 70 }

@@ -1,0 +1,13 @@
+title: Ogre
+subject:
+  kind: template
+  ref: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus
+tags:
+- species
+- people
+body: |
+  # Ogre {#ogre}
+
+  One of the realm's peoples, the largest of the hominid rung. Like every people of it, [[mammalia|a mammal]].
+
+  <composition kind="template" of="/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus"/>

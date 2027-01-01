@@ -1,7 +1,7 @@
 /**
  * FractionScheduleCatalogue — the singleton that serves the
  * `fraction-schedule` documents (how a still's run divides into cuts, how
- * crude divides into fractions; any pack's `content/fraction-schedules/`),
+ * crude divides into fractions; any pack's `*.fraction-schedule.yaml`),
  * reached as `BulkableApi.fractionSchedules()`. What a schedule IS:
  * `lib/fractionation/FractionSchedule.ts`.
  *

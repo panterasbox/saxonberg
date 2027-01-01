@@ -1,6 +1,8 @@
 id: morality-commons
 version: 0.1.0          # reserved; nothing reads/enforces it
 root: /morality
+grounds:
+  wiki: /wiki
 description: >-
   The commons roster — one community's readings of what people do: the
   tropes that turn beats into characterization, and the beats only a person

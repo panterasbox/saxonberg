@@ -63,8 +63,8 @@ class BandedCondition extends ConditionReading {
   }
 }
 
-const IRON = '/stuff/idea/material/_test/sr-iron';
-const ASH = '/stuff/idea/material/_test/sr-ash';
+const IRON = '/nature/idea/material/_test/sr-iron';
+const ASH = '/nature/idea/material/_test/sr-ash';
 const BILL = {
   parts: [
     { part: 'head', template: '/x/thing/head', count: 1, role: 'structural', material: IRON },

@@ -1,0 +1,11 @@
+# A spice jar: what a blend is kept in. `category` ties the empty jar to the recipe.
+class: /platform/thing/ServingVessel
+data:
+  shortDescription: spice jar
+  keywords: [spice-jar, jar, spice, "spice jar"]
+  longDescription: |
+    A squat brown jar with a cork as wide as itself. It has held one thing for so long that the clay smells of it empty.
+  category: spice-jar
+  interiorCapacity: 0.25
+  _materialPath: /nature/idea/material/ceramic/stoneware
+  mass: 0.3

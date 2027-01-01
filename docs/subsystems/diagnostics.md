@@ -144,7 +144,7 @@ closes that gap for **one file at a time, out of process**:
 - Checks run **one at a time** on the logic singleton's queue, because a
   burst of saves must not become a burst of processes.
 - It refuses anything that is not a `.ts` source inside the kernel's
-  `src/` or a pack's `src/`.
+  `src/` or a pack's `source/`.
 - It runs in **every environment, prod included**. Prod runs from
   TypeScript source too (`hot-reload.md`), and the image installs the dev
   dependencies (tsx is the runtime), so `typescript` is present. A reload
@@ -259,7 +259,7 @@ reach a guarded `runRoot` uncaught — command-controller throws (via the
 
 ## Reader A — the `errors` verb
 
-`content/platform/cmd/system/errors.yaml` + `Errors{List,Raw,Clear}Controller` (category `system`,
+`documents/cmd/system/errors.command-view.yaml` + `Errors{List,Raw,Clear}Controller` (category `system`,
 AuthorMixin-afforded, no validator; the per-op gates above).
 Subcommands: `list` (default) —
 `--channel` / `--severity` / `--source` / `--mine` / `--ref` / `--limit` filters and

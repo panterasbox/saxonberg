@@ -32,8 +32,8 @@ describe('TestHooks.handCharacter', () => {
     vi.spyOn(MixinApi, 'isContainable').mockReturnValue(true);
     const clone = vi.spyOn(StuffApi, 'clone').mockResolvedValue(coat as never);
     const move = vi.spyOn(ContainmentApi, 'move').mockImplementation(() => undefined);
-    await expect(TestHooks.handCharacter('wire-brickmaker', '/stuff/thing/clothes/greatcoat')).resolves.toBe('coat-1');
-    expect(clone).toHaveBeenCalledWith('/stuff/thing/clothes/greatcoat', undefined, undefined);
+    await expect(TestHooks.handCharacter('wire-brickmaker', '/goods/clothing/thing/greatcoat')).resolves.toBe('coat-1');
+    expect(clone).toHaveBeenCalledWith('/goods/clothing/thing/greatcoat', undefined, undefined);
     expect(move).toHaveBeenCalledWith(coat, body);
   });
 
@@ -51,7 +51,7 @@ describe('TestHooks.handCharacter', () => {
 
   it('⚠ says so when nobody answers to the handle', async () => {
     vi.spyOn(PlayerApi, 'findAvatarByName').mockReturnValue(undefined);
-    await expect(TestHooks.handCharacter('nobody', '/stuff/thing/clothes/greatcoat')).rejects.toThrow(/no resident character/i);
+    await expect(TestHooks.handCharacter('nobody', '/goods/clothing/thing/greatcoat')).rejects.toThrow(/no resident character/i);
   });
 
   it('⛔ refuses outright when AUTH_MODE is not test', async () => {

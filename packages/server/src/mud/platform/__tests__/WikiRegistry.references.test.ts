@@ -150,7 +150,7 @@ describe('[[title]] across the kinds (G1)', () => {
     const answer = await stamp('see [[Votes Act]]');
     if (answer.ok) throw new Error('expected a refusal');
     const file = fileURLToPath(
-      new URL('../../../../../content/platform/content/reasons/social/reference-ambiguous.yaml', import.meta.url),
+      new URL('../../../../../content/platform/documents/reasons/social/reference-ambiguous.reason.yaml', import.meta.url),
     );
     const row = makeStuff(() => new ReasonCatalogue()).parse(
       parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>,

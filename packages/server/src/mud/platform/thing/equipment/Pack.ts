@@ -22,8 +22,8 @@
  * pouch, a purse, a canteen clip, a saddlebag — and the shaped ones
  * (`shapedTo:` — a holster, a sheath, a quiver; drawn fast).
  *
- * Seeded as `domain` content (e.g. `/stuff/thing/gear/backpack`) with
- * `data.slotClaims: { /stuff/idea/species/BodyPlan/biped: [back] }`.
+ * Seeded as `domain` content (e.g. `/goods/tools/thing/gear/backpack`) with
+ * `data.slotClaims: { /nature/idea/species/BodyPlan/biped: [back] }`.
  */
 
 import { Vessel } from '../../../lib/stuff/Vessel';

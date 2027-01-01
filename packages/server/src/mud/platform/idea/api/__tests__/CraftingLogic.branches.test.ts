@@ -67,12 +67,12 @@ class TestProduce extends StackableMixin(Good) {
   static _mixinName = 'TestProduceBranches';
 }
 
-const IRON = '/stuff/idea/material/_test/branch-iron';
-const VEG = '/stuff/idea/material/_test/branch-veg';
-const MEAT = '/stuff/idea/material/_test/branch-meat';
-const STEW = '/stuff/idea/material/_test/branch-stew';
-const GIN = '/stuff/idea/material/_test/branch-gin';
-const VERMOUTH = '/stuff/idea/material/_test/branch-vermouth';
+const IRON = '/nature/idea/material/_test/branch-iron';
+const VEG = '/nature/idea/material/_test/branch-veg';
+const MEAT = '/nature/idea/material/_test/branch-meat';
+const STEW = '/nature/idea/material/_test/branch-stew';
+const GIN = '/nature/idea/material/_test/branch-gin';
+const VERMOUTH = '/nature/idea/material/_test/branch-vermouth';
 const MIXED = '/platform/idea/material/blend';
 const KNIFE_T = '/obj/_test/branch-knife';
 const DISH_T = '/obj/_test/branch-dish';
@@ -157,8 +157,8 @@ beforeEach(async () => {
       // 2); the fixtures keep the legacy row shape and are wrapped here.
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

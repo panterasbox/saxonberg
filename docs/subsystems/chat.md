@@ -331,7 +331,7 @@ view by opting into the new **subcommand fallthrough** flag — a
 small command-framework extension shipped alongside chat:
 
 ```yaml
-# content/platform/cmd/social/gathering/chat.yaml
+# documents/cmd/social/gathering/chat.command-view.yaml
 verbs: [chat]
 controller: /platform/idea/cmd/social/gathering/chat/ChatPostController   # the bare post
 validators:
@@ -479,7 +479,7 @@ owner's screen design session.
 ## The standing channel — Help
 
 Help is the **Saxonberg Post's** — the saxonberg pack's subject at
-`/world/saxonberg/post/channels/help` (`content/subjects/help.yaml`: `path`,
+`/world/saxonberg/post/channels/help` (`documents/post/channels/help.subject.yaml`: `path`,
 `name`, `description`, `channel: true`), written by `PackLogic`'s subject
 strategy as a `subject` document. ⭐ It moved off the platform's path in the
 standing build (W4, D41; moderation-slate § 25a′ item 3): Help is a private
@@ -593,7 +593,7 @@ into this doc as they ship.
   consumes for channel-membership reads via the Subject's `groupRef`.
 - [topics.md](./topics.md) — the `topic` documents, the source of truth
   for player-facing topic descriptors; `speech.channel` is
-  authored as `content/topics/speech/speech.channel.yaml` in the platform pack.
+  authored as `documents/topics/speech/speech.channel.topic.yaml` in the platform pack.
 - [command-routing.md](./command-routing.md) — Phase 3a and the
   `fallthrough: true` verb-level flag the chat verb relies on.
 - [command-spec.md](./command-spec.md) — the author guide for the

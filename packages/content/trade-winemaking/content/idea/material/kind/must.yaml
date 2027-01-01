@@ -1,0 +1,23 @@
+# ⭐ The MUST kind — a sweet juice waiting for its yeast.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 264000
+  castTemplate: /nature/thing/frozen-food
+  thermalConductivity: 0.5
+  specificHeat: 3700
+  nutrients: ["water", "sugar"]
+  # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,
+  # never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 1790000
+  # It boils a degree over water, for the sugar in it, and what leaves is water.
+  boilingPoint: 374
+  vaporMaterial: /nature/idea/material/gas/water-vapor
+  # A glass of it, off the press.
+  servingKg: 0.25

@@ -26,7 +26,7 @@ let now = BASE;
 const setNow = (s: number): void => {
   now = BASE + s;
 };
-const MILK = '/stuff/idea/material/_test/vessel-milk';
+const MILK = '/nature/idea/material/_test/vessel-milk';
 
 function milk(): Food {
   const found = StuffApi.findByTemplatePath<Food>(MILK);

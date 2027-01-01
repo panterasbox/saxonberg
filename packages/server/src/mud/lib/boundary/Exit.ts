@@ -332,7 +332,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * The exit-KIND hydration allowlist (the applier applies only
    * declared fields). Exits are never saved — no persistence host
    * captures them — so this list exists purely so a kind template's
-   * authored defaults (`/stuff/idea/exits/<kind>` data) hydrate onto a fresh
+   * authored defaults (`/platform/idea/exits/<kind>` data) hydrate onto a fresh
    * clone before `bind()` completes identity. Identity fields
    * (direction / source / destination) are deliberately absent:
    * they're bind-owned, never authored data.

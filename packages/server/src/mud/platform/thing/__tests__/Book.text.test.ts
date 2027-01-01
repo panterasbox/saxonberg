@@ -92,7 +92,7 @@ afterEach(() => {
 function person(): Cast {
   const c = makeStuffAtPath(() => new Cast(), `/world/_book/agent/reader-${seq++}`);
   ContainmentApi.move(c, makeStuff(() => new Location()));
-  c.setSpecies(makeStuffAtPath(() => new Person(), `/stuff/idea/species/_book/people-${seq++}`));
+  c.setSpecies(makeStuffAtPath(() => new Person(), `/nature/idea/species/_book/people-${seq++}`));
   return c;
 }
 

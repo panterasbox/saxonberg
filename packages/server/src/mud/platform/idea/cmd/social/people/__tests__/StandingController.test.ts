@@ -27,10 +27,10 @@ import {
 import type { CommandContext, CommandModel } from '../../../../../../api/command';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { CommandApi } from '../../../../../../api/command';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { Liquid } from 'liquidjs';
+import { shippedDocuments } from '../../../../../../../../scripts/pack-roots';
 
 class Actor extends Idea {}
 
@@ -58,10 +58,9 @@ function ctxFor(actor: Idea): CommandContext {
 function wordShippedRows(): void {
   const liquid = new Liquid();
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => {
-    const root = fileURLToPath(new URL('../../../../../../../../../content/platform/content/reasons/', import.meta.url));
-    const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`));
-    if (!rel) return null;
-    const row = YAML.parse(readFileSync(root + rel, 'utf8')) as { says: string; topic: string };
+    const shipped = shippedDocuments('reason').find((d) => d.path.startsWith('/platform/reasons/') && d.path.endsWith(`/${code}`));
+    if (!shipped) return null;
+    const row = YAML.parse(readFileSync(shipped.file, 'utf8')) as { says: string; topic: string };
     return { line: Mml.text(await liquid.parseAndRender(row.says, facts)), topic: row.topic };
   }) as never);
 }

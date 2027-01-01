@@ -40,7 +40,7 @@ function water(): Water {
     m.setBoilingPoint(Quantity.of(373, 'K'));
     m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/bath-water-${seq}`) as unknown as Water;
+  }, `/nature/idea/material/_test/bath-water-${seq}`) as unknown as Water;
 }
 
 function pin(t: { lastAmbientK: number; stampedTemperatureK: number }, k: number): void {

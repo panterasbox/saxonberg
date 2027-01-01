@@ -75,7 +75,7 @@ The default is `indefinite`, because 476 of the 611 rows are.
 
 `heavy iron door`, not *"a heavy iron door"*. A stem that smuggles one
 in renders *"a a heavy iron door"*. `lint:presentation` clause (a) gates
-it at a hard zero, and it walks pack `src/*.yaml` as well as template
+it at a hard zero, and it walks pack `source/**/*.yaml` as well as template
 rows — `dorm-themes.yaml` holds 28 authored descriptions that reach
 `setShortDescription` and is not a template row.
 

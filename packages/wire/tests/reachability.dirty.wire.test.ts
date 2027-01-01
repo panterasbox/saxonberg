@@ -54,8 +54,7 @@ declareFile({
   file: 'reachability.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
     'test-fixtures',
     'panterasbox-lounge',
     'trade-ranching',

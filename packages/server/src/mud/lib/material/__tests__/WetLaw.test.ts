@@ -14,14 +14,11 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
-import { parse } from 'yaml';
 import Material from '../Material';
 import { Quantity } from '../../quantity';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import Fiber from '../../../platform/idea/material/Fiber';
+import { templateRows } from '../../../../../scripts/pack-roots';
 
 const K_AIR = 0.026;
 const K_WATER = 0.6;
@@ -41,22 +38,14 @@ function oldKVoid(wac: number, wetness: number): number {
 }
 
 function materialRows(): { file: string; wac: number; tags: string[] }[] {
-  const root = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
   const out: { file: string; wac: number; tags: string[] }[] = [];
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      if (name === 'node_modules' || name === 'src') continue;
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (name.endsWith('.yaml') && p.includes('/idea/material/')) {
-        const row = parse(readFileSync(p, 'utf8')) as { data?: Record<string, unknown> } | null;
-        const wac = Number(row?.data?.waterAbsorptionCapacity);
-        if (!Number.isFinite(wac)) continue;
-        out.push({ file: p, wac, tags: (row?.data?.tags as string[] | undefined) ?? [] });
-      }
-    }
-  };
-  walk(root);
+  for (const { file, path, raw } of templateRows().values()) {
+    if (!path.includes('/idea/material/')) continue;
+    const data = raw.data as Record<string, unknown> | undefined;
+    const wac = Number(data?.waterAbsorptionCapacity);
+    if (!Number.isFinite(wac)) continue;
+    out.push({ file, wac, tags: (data?.tags as string[] | undefined) ?? [] });
+  }
   return out;
 }
 

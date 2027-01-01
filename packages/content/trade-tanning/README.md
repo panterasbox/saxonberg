@@ -10,12 +10,12 @@ individual skin while what depletes is the liquor. It is
 `MoistureMixin`'s shape: an item's own state advancing against the
 thing it is sitting in, reconciled on read.
 
-- `src/lib/Tanning.ts` — the mixin, and the dials. Composed by `Hide`
+- `source/lib/Tanning.ts` — the mixin, and the dials. Composed by `Hide`
   and by nothing else.
-- `src/thing/Hide.ts` — what a skin IS. ⚠ Not a `Provision`: a hide is
+- `source/thing/Hide.ts` — what a skin IS. ⚠ Not a `Provision`: a hide is
   not food.
-- `src/thing/Tanpit.ts` — the vessel, and the `tan` affordance.
-- `src/idea/cmd/tanning/TanController.ts` — `tan <hide> [in <pit>]`.
+- `source/thing/Tanpit.ts` — the vessel, and the `tan` affordance.
+- `source/idea/cmd/tanning/TanController.ts` — `tan <hide> [in <pit>]`.
 
 The numbers live in one table (`TANNING` in `lib/Tanning.ts`) and are
 labeled playtest-tuned. Nothing else in the pack holds a magic figure.

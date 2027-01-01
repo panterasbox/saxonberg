@@ -31,6 +31,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { MudlogApi } from '../../../api/mudlog';
 import { Mml } from '../../../api/mml';
+import { PackTrees } from '../../../lib/pack/PackLayout';
 import { DiagnosticChannel } from '../../../lib/diagnostics/DiagnosticChannel';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -81,7 +82,7 @@ const TYPECHECK_TIMEOUT_MS = 120_000;
 /**
  * Why `file` cannot be type-checked, or `null` when it can: a `.ts`
  * source file that exists inside the program the tsconfig describes (the
- * kernel's `src/` or a pack's `src/`).
+ * kernel's `src/` or a pack's `source/`).
  */
 function uncheckable(file: string): string | null {
   if (!file.endsWith('.ts') || file.endsWith('.d.ts')) {
@@ -90,7 +91,7 @@ function uncheckable(file: string): string | null {
   const inKernel = file.startsWith(KERNEL_SRC);
   const inPack =
     file.startsWith(PACKS) &&
-    file.slice(PACKS.length).split(sep)[1] === 'src';
+    file.slice(PACKS.length).split(sep)[1] === PackTrees.source;
   if (!inKernel && !inPack) {
     return `outside the server and pack sources: ${file}`;
   }

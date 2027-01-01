@@ -1,6 +1,8 @@
 id: water
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /system/water
+grounds:
+  wiki: /wiki
 description: >-
   Water — the watershed pack: the works, as distinct from the physics.
   The kernel owns what every pack's content is already subject to (zone

@@ -27,7 +27,7 @@ const ctx = {
 const def = CommandDefinition.fromYaml(
   readFileSync(
     fileURLToPath(
-      new URL('../../../../../../../../content/platform/content/platform/cmd/work/job.yaml', import.meta.url),
+      new URL('../../../../../../../../content/platform/documents/cmd/work/job.command-view.yaml', import.meta.url),
     ),
     'utf8',
   ),

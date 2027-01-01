@@ -1,0 +1,31 @@
+# Coffee as it hangs: a thin sweet fruit round two seeds, and a bird eats it for the
+# fruit. ⭐ Nothing about it says coffee.
+extends: /nature/idea/material/kind/fruit
+data:
+  name: coffee cherries
+  keywords: [coffee, cherry, cherries, "coffee cherries"]
+  appearance: "red berries the size of a fingertip, shining, on short stalks"
+  density: 950
+  smells: [{ aroma: /nature/aromas/food/fruit, strength: 6 }]
+  tastes: [{ type: sweet, amount: 45 }, { type: sour, amount: 5 }]
+  nutrients: [water, sugar, caffeine]
+  waterActivity: 0.97
+  # The pulp ferments a little as it dries, and its own acid keeps it meanwhile.
+  ph: 4.2
+  # ⭐⭐ Spread out in the warm, the fruit dries down to a husk and rubs off the bean: a
+  # week at 310 K, three at 295 K, and in the cold not at all. It wants air as well,
+  # or it molds in the heap.
+  kinetics:
+    - key: drying
+      order: 0
+      rate: [[285, 0], [295, 0.002], [303, 0.0045], [310, 0.0065], [325, 0.012], [340, 0]]
+      ladder:
+        - { atDegree: 1, becomes: /goods/cuisine/idea/material/coffee-bean }
+      massRetained: 0.2
+      words:
+        - [0, '']
+        - [0.3, 'The skins have gone dark and wrinkled.']
+        - [0.8, 'They are black and hard as raisins, and they rattle.']
+  nutrientAmounts: { water: 650000, sugar: 60000, fiber: 90000, protein: 40000, carb: 100000, fat: 30000, caffeine: 4000 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: fruit }
+  tags: [food, coffee-cherry, raw]

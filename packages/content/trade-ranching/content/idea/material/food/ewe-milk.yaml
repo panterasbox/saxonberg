@@ -1,0 +1,25 @@
+# Ewe's milk — ⭐ twice the fat of a cow's and two thirds more protein, so
+# a liter of it gives roughly twice the curd (dairy D3). Nothing authored
+# per species says so: the cream and curd shares DERIVE from these numbers
+# (`CompositionShare`), so the difference is the milk's, and the cheese
+# made from it is richer because the milk was.
+#
+# ⚠ A season, not a lactation you start: a ewe milks after lambing,
+# through the lengthening days (`aries.yaml`'s photoperiod window).
+extends: /nature/idea/material/kind/dairy
+data:
+  smells: [{ aroma: /nature/aromas/food/milk, strength: 100 }]
+  tastes: [{ type: sweet, amount: 45 }]
+  name: ewe's milk
+  keywords: [milk, "ewe's milk", ewe-milk]
+  appearance: thick, white and sweet-smelling
+  density: 1035
+  thermalConductivity: 0.53
+  electricalConductivity: 0.5
+  nutrientAmounts: { fat: 70000, protein: 55000, sugar: 48000, water: 815000 }
+  spoilActivationEnergy: 60000
+  waterActivity: 0.99
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 6.7
+  tags: ["food", "dairy", "liquid", "perishable", "once-living", "milk", "ewe-milk"]
+  biologicalSource: { speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries, tissueType: milk }

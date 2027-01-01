@@ -82,18 +82,18 @@ class TestFace extends Agent {
 
 const SWORD = '/stuff/thing/_env/sword';
 const KEY = '/stuff/thing/_env/key';
-const PEWTER = '/stuff/idea/material/_env/pewter';
-const STEEL = '/stuff/idea/material/_env/steel';
-const SAND = '/stuff/idea/material/_env/sand';
-const IRON = '/stuff/idea/material/_env/iron';
-const CAST_IRON = '/stuff/idea/material/_env/cast-iron';
-const WHITE = '/stuff/idea/material/_env/white-iron';
-const GRAY = '/stuff/idea/material/_env/gray-iron';
-const WATER = '/stuff/idea/material/_env/water';
-const PINE = '/stuff/idea/material/_env/pine';
-const TIN = '/stuff/idea/material/_env/tin';
-const LEAD = '/stuff/idea/material/_env/lead';
-const BRONZE = '/stuff/idea/material/_env/bronze';
+const PEWTER = '/nature/idea/material/_env/pewter';
+const STEEL = '/nature/idea/material/_env/steel';
+const SAND = '/nature/idea/material/_env/sand';
+const IRON = '/nature/idea/material/_env/iron';
+const CAST_IRON = '/nature/idea/material/_env/cast-iron';
+const WHITE = '/nature/idea/material/_env/white-iron';
+const GRAY = '/nature/idea/material/_env/gray-iron';
+const WATER = '/nature/idea/material/_env/water';
+const PINE = '/nature/idea/material/_env/pine';
+const TIN = '/nature/idea/material/_env/tin';
+const LEAD = '/nature/idea/material/_env/lead';
+const BRONZE = '/nature/idea/material/_env/bronze';
 const LUMP = '/stuff/thing/_env/lump';
 
 let cloned: string[] = [];

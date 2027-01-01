@@ -56,7 +56,7 @@ function person(): Creature {
       key: 'body.head.brain',
       parent: 'body.head',
       governs: ['consciousness'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
     { key: 'body.torso.liver', parent: 'body.torso', governs: ['clearance'], tissues: [] },
     { key: 'body.torso.spine.upper', parent: 'body.torso', tissues: [] },
@@ -66,10 +66,10 @@ function person(): Creature {
     { key: 'body.leg.left', parent: 'body.torso', serves: ['locomotion'], innervatedBy: ['body.torso.spine.lower'], tissues: [] },
     { key: 'body.leg.left.foot', parent: 'body.leg.left', tissues: [] },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/pain-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/pain-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/pain-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/pain-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;
@@ -310,7 +310,7 @@ describe('pain — the felt read', () => {
   it('⭐ a blunt blow can break a bone a splint will set — the compound line is above the break line', () => {
     // The shipped blunt fracture threshold, read from its settings row.
     const rows = YAML.parse(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/body/response.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/documents/settings/body/response.settings.yaml', import.meta.url)), 'utf8'),
     ).settings as { key: string; value: string }[];
     const breaks = Number(rows.find((r) => r.key === 'response.blunt.fractureThreshold')?.value);
     expect(breaks).toBeGreaterThan(0);

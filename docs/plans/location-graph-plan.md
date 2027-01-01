@@ -258,11 +258,11 @@ Verified by opening files this cycle (2026-10-04). File paths are
   yield a handle (its row) — the regression guard — while a lounge
   satellite (no key, no stamp, no Singleton) must yield none.
 - **`restoreOrSeed` callers and their key shapes** (the rule *a key is
-  relative to its manager*): `content/residence/src/idea/HoldingWarren.ts:351`
+  relative to its manager*): `content/residence/source/idea/HoldingWarren.ts:351`
   (`roomKeyOf(leaf):230` = `` `${holdingKey()}/${leaf}` ``, `holdingKey():225`
   = the warren's OWN persistence key), `BuildingWarren.ts:125`,
   `PlatWarren.ts:198`, `content/eternal-university/src/duncan-hall/idea/DormWarren.ts:184`,
-  `content/trade-mining/src/idea/MineWarren.ts:332` + `ShoreController.ts:134`
+  `content/trade-mining/source/idea/MineWarren.ts:332` + `ShoreController.ts:134`
   (`warren.memberKeyOf(cell)`), and the stall (`:120`). Plants and named
   animals key on a bare `uuid()` (no manager).
 - **MQL's path seed.** `api/mql/resolver.ts:336` (`case 'path'`:
@@ -500,7 +500,7 @@ Verified by opening files this cycle (2026-10-04). File paths are
   Pack claims: `packages/content/terminus/pack.yaml:28 requires.title[]`
   rows carry `landUse`/`feeder`/`powerBand` inline — the authoring path
   `published` joins.
-- The parcel verb: `packages/content/platform/content/platform/cmd/civics/title.yaml`
+- The parcel verb: `packages/content/platform/documents/cmd/civics/title.command-view.yaml`
   (`controller: /platform/idea/cmd/civics/TitleController`, subcommands
   `list` / `buy` with a `greedy: true` string arg);
   `platform/idea/cmd/civics/TitleController.ts:124` dispatches on
@@ -597,7 +597,7 @@ Verified by opening files this cycle (2026-10-04). File paths are
   *"the order is load-bearing"*). The node is found by shape
   (`asTravelNode`, line 500: `ride` + `renderDepartures` functions).
   `lib/travel/TravelNode.ts:71` is the kernel shape (`renderDepartures`,
-  `ride`). `packages/content/tpa/src/lib/FastTravel.ts`: `_routes:250`
+  `ride`). `packages/content/tpa/source/lib/FastTravel.ts`: `_routes:250`
   (ref → `{ref, departures, fee}`), `getRoutes():345`,
   `getArrivalRoom():399`, `getDestinationLabel()` (boardLabel, else the
   arrival room's covering locality name — line 425), `renderDepartures:433`.
@@ -1100,7 +1100,7 @@ makes AC6 true**: the boot no longer throws from `applyExits`.
 **D11 — Offline is a camera: `Tombstone`.** `platform/place/Tombstone.ts`
 (`class: /platform/place/Tombstone`; a `Location` with the exit face
 `Location` has — confirm `Exitable` composition when writing it),
-row `packages/content/platform/content/platform/place/tombstone.yaml`
+row `packages/content/platform/content/place/tombstone.yaml`
 (a KIND: cloned per offlining with `asIdentityPath: `${TOMBSTONE_ROW}/${extent stripped}``
 — re-derivable from the extent, and `pointingAt`'s diagnostics reference
 it; its census marker reads `identity-keyed-by: referenced` — and
@@ -1209,7 +1209,7 @@ handle and locality and writes a `place` claim with `channel:
 'publication'`.
 
 **D17 — The `map` verb is the read, and it is an Avatar affordance.**
-`packages/content/platform/content/platform/cmd/perception/map.yaml` +
+`packages/content/platform/documents/cmd/perception/map.command-view.yaml` +
 `platform/idea/cmd/perception/MapController.ts`, listed on
 `Avatar.commandContributions.self` beside `help`/`wiki`/`press` (players
 own `/home`; `Perceiver` is composed on NPCs too). Bare `map`: the
@@ -2001,8 +2001,8 @@ half), AC6, AC13's unbuilt case.
 event, `offline` eviction), `platform/idea/api/ParcelLogic.ts` +
 `api/parcel.ts` (`setPublished`, `isPathPublished`),
 `lib/boundary/Exit.ts` (`'unpublished'` gate), `platform/place/Tombstone.ts`
-+ `packages/content/platform/content/platform/place/tombstone.yaml`,
-`packages/content/platform/content/platform/cmd/civics/title.yaml` +
++ `packages/content/platform/content/place/tombstone.yaml`,
+`packages/content/platform/documents/cmd/civics/title.command-view.yaml` +
 `platform/idea/cmd/civics/TitleController.ts` (`publish` / `offline`),
 `packages/server/src/schema/parcels.yaml` + `parcel_events.yaml`
 (document the field and the two event kinds), `docs/subsystems/parcel.md`,
@@ -2095,16 +2095,16 @@ follows. Covers AC12, AC13.
 `platform/idea/cmd/perception/SenseController.ts`,
 `LookController.ts`, `platform/idea/cmd/movement/TeleportController.ts`
 (the three call sites); `lib/travel/TravelNode.ts` (`publishedStops`,
-`PublishedStop`); `packages/content/tpa/src/lib/FastTravel.ts`
+`PublishedStop`); `packages/content/tpa/source/lib/FastTravel.ts`
 (implementation); `platform/idea/api/NavigationLogic.ts` +
 `api/navigation.ts` (`recordWalked`, `recordPublished`,
 `recordTraversal`, `readMap(ownerKey, localityPrefix)`);
-`packages/content/platform/content/platform/cmd/perception/map.yaml` +
+`packages/content/platform/documents/cmd/perception/map.command-view.yaml` +
 `platform/idea/cmd/perception/MapController.ts`; `docs/subsystems/document-store.md`,
 `fasttravel.md`; tests: `NavigationLogic.map.test.ts` (claim dedupe,
 append-on-change, prefix aggregation, the publication claim, **a null
 handle writes no claim**), `MapController.test.ts` (no document → "no
-map of"; disagreement renders both), `tpa/src/__tests__/FastTravel.publishedStops.test.ts`,
+map of"; disagreement renders both), `tpa/source/__tests__/FastTravel.publishedStops.test.ts`,
 `Avatar.map.test.ts` (a vessel writes nothing; a forced arrival writes).
 
 **Acceptance.** Walking gate → crossing → campus gate then `map
@@ -2420,7 +2420,7 @@ Read first, in this order:
    `ancestorPaths`) · `api/zone.ts:159`
 7. `lib/parcel/ParcelRecord.ts` · `platform/idea/ParcelRegistry.ts:369` ·
    `api/parcel.ts` · `platform/idea/cmd/civics/TitleController.ts` ·
-   `packages/content/platform/content/platform/cmd/civics/title.yaml`
+   `packages/content/platform/documents/cmd/civics/title.command-view.yaml`
 8. `lib/document/DocumentKinds.ts` · `api/document.ts` ·
    `platform/idea/api/DocumentLogic.ts:38–110, 282` ·
    `api/execution-context.ts:523` · `packages/server/src/schema/documents.yaml`
@@ -2428,7 +2428,7 @@ Read first, in this order:
    603, 879` · `lib/description/Perceiver.ts:100–160` ·
    `platform/idea/cmd/perception/SenseController.ts:150–200` ·
    `LookController.ts:85–120, 230–245` · `platform/idea/cmd/movement/TeleportController.ts:100–125`
-10. `lib/travel/TravelNode.ts` · `packages/content/tpa/src/lib/FastTravel.ts:330–470`
+10. `lib/travel/TravelNode.ts` · `packages/content/tpa/source/lib/FastTravel.ts:330–470`
 11. `scripts/check-location-classes.ts` · `scripts/pack-roots.ts` ·
     `scripts/check-schema-docs.ts` · `scripts/check-object-verbs.ts` ·
     `scripts/check-person-keys.ts`

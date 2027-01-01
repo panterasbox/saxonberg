@@ -141,7 +141,7 @@ the bodies; if pure, they are settled and the count drops.
 
 # ⭐ PROGRESS
 
-*The kill list was executed in full — §A all 40 rows, §B 12 moved / 1 corrected / 1 deferred-then-ruled — and the build merged (`build/lib-statics`, 2026-09-14). The rules it paid for are in [antipatterns.md](../../antipatterns.md) § *A public `static` on a `lib/` value class* (the door pattern's cycle trap, 40→5) and [lint-family.md](../../lint-family.md) § *Three ways a census lies*; the three `private`/`@internal` rules, the door pattern, `Construction.registerFabric`'s no-door ruling and the `Lock.mintKeyway` line are in the compaction ledger's handoff. ⏸ Still undecided from §B: `GroundCharacter.forZone` / `resolve` (`trade-farming/src/idea/GroundCharacter.ts:202,233`).*
+*The kill list was executed in full — §A all 40 rows, §B 12 moved / 1 corrected / 1 deferred-then-ruled — and the build merged (`build/lib-statics`, 2026-09-14). The rules it paid for are in [antipatterns.md](../../antipatterns.md) § *A public `static` on a `lib/` value class* (the door pattern's cycle trap, 40→5) and [lint-family.md](../../lint-family.md) § *Three ways a census lies*; the three `private`/`@internal` rules, the door pattern, `Construction.registerFabric`'s no-door ruling and the `Lock.mintKeyway` line are in the compaction ledger's handoff. ⏸ Still undecided from §B: `GroundCharacter.forZone` / `resolve` (`trade-farming/source/idea/GroundCharacter.ts:202,233`).*
 
 ## ✅ The registry/cache cluster — RULED AND BUILT (2026-09-14)
 

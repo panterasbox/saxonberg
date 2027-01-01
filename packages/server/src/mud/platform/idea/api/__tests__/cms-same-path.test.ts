@@ -81,7 +81,7 @@ afterEach(() => {
 
 describe('⭐ a row and a document at one path (D148)', () => {
   it('each tree lists its own at the shared path, and each read answers its own', async () => {
-    await runAs(() => CmsApi.write('document', PAIR, 'ping', CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write('document', PAIR, 'ping', CMS_ABSENT_VERSION, 'json', 'msh'));
     expect(documents.map((d) => d.path)).toEqual([PAIR]);
     // The row is still there, untouched by the document's write.
     expect(templates.map((t) => t.path)).toEqual([PAIR]);
