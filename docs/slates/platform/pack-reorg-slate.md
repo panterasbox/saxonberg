@@ -14,7 +14,7 @@ rest of it I dont wanna forget we need to reorg our content packs."*
 
 !961 first filed what lay off its pack's ground in a folder called `elsewhere/`, 1,116 files of 37 packs, and left it for a later build. That was the design session's mistake,
 and the owner said so before it merged: *"almost everything went in elsewhere/. the whole point of the build was to put things where they belong and this elsewhere dir is
-almost all of it. what are we going to have to do to do it for real"*. So the same branch did it: *"yeah do it, /nature is fine, room kinds in platform"*.
+almost all of it. what are we going to have to do to do it for real"*. So the same branch did it: *"yeah do it, /nature is fine, room kinds in platform"*, and to the design session, *"yeah /nature is right"*.
 
 **An address may change only when it is on a one-to-one list of moves** (`tools/pack-folders/emptied.yaml`, 1,117 of them). Every other address is as it was, every mention follows, and the
 proof is the whole world installed before and after, each row and document compared word for word through that list.
