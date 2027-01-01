@@ -666,6 +666,17 @@ somebody's home would have been paid into the platform's coffers. It has none.
 anything but ground) is a typed throw. *Accepts:* a fixture house with no `banksAt` is paid into its ground's coffers; a
 house on ground that cites the treasury is paid into the treasury's one account; the treasury has exactly one row.
 *Commit:* `feat(banking): coffers, kept at the Land Bank; the treasury is the Compact's`.
+✅ **Done**, re-planned in four places. (1) *Every reader changes by not changing* was wrong where a reader tests `banksAt`
+before it asks the seam: a board's fee payee, an appropriation's payee, and the two that take a house's card off somebody
+(a seat ended, a death). Each now answers coffers too. The last two do **not** go through the seam: it throws on untitled
+ground and lends a new company its advance, in the middle of a death. (2) `resolveBranchAccountImpl` asks coffers and not
+the seam, for the second reason. (3) **An escrow's custodian follows the account that funds it**, so a stake out of coffers
+would have opened a contract's account at the Land Bank; it opens at the default custodian. (4) `coffersOwnerFor` and
+`isCoffersOwner` (both kinds) are private to `BankingLogic`, their one caller, and not statics on `Account`, which
+`lint:lib-statics` rightly refused; the constants are on `Account`. `isCoffers(accountId)` comes with its first caller, W3.
+*Left for W2, which lists both:* a fee to a board held by an organization that is no house (`ContractLogic.ts:399`) asks for
+an account at the payer's bank, so a posting out of coffers on such a board throws until then; and a worker who is not a
+player, at a house on coffers, has no account to be paid into.
 
 **W2 — Out and straight back; nobody else has an account.** D6, D7, D8's one change. `lib/banking/Transaction.ts`,
 `LedgerEntry.ts`; `BankingLogic.ts` (`receivingAccountOf`, `payWageImpl`, `payTermsImpl`, `settleLegs`, `profitAndLoss`);

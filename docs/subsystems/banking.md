@@ -1052,10 +1052,14 @@ owner with **no accountable custodian institution** (no Terms, no cash
 ops, nobody answerable if the books are disputed). The rule, aligned
 with the constitutional line:
 
-- **Only the state banks at the CB** (`Account.CENTRAL_BANK_PATH`). A
+- **Only the state banks at the CB** (`Account.CENTRAL_BANK_INSTITUTION`). A
   CB account belongs solely to an organ of the polity; the sole current
   occupant is the `treasury` (the legislature's fisc — the account the
   future appropriation build draws from).
+- ⭐⭐ **Ground banks at the Land Bank** (`Account.LAND_BANK_INSTITUTION`,
+  alpha-money D1) — see *Coffers* below. It keeps the coffers of ground and
+  nothing else: no person, no company, no escrow. Code that asks for one
+  gets a `SecurityError` (`assertMayBank`, asked by both openers).
 - **Everything else is private and banks at a commercial bank** — the
   `banking.defaultCustodianBankPath` AppSetting, seeded to the Goodkin
   branch (v1's one real commercial bank; diegetically the bank that
@@ -1073,9 +1077,10 @@ custodian of each account class is derived from who the account is for:
 - **A business banks where its authored `banksAt` says** — an
   **institution key** (`banksAt: goodkin`) on the Business seed (next to
   `proprietorPath`/`positions`), resolved through the ONE seam
-  `EmploymentApi.operatingAccountOf(business)`. A business with no
-  `banksAt` cannot open an operating account (an authoring error,
-  refused loudly — the no-operator-to-collect-the-fare precedent). This
+  `EmploymentApi.operatingAccountOf(business)`. ⭐ A house with no
+  `banksAt` uses the **coffers of the ground it lies on**; on ground nobody
+  holds it has no account (refused loudly — the
+  no-operator-to-collect-the-fare precedent). An authored bank
   is what makes the custodian choice *matter* when the other corpo
   banks land: your bank's Terms price your fees, and every fee routes a
   royalty to your bank's corpo. All seven former call-site defaults
@@ -1094,7 +1099,8 @@ custodian of each account class is derived from who the account is for:
   account opens wherever the funding account is custodied (*your* bank
   holds *your* stake), pre-positioning escrow-as-a-bank-product on
   Terms. The default is only the last resort for a legacy funding row
-  with no recorded custodian.
+  with no recorded custodian, and for a stake out of coffers: the Land
+  Bank holds no escrow.
 - **The Teleport Authority banks as a Business** — see the TPA note in
   [fasttravel.md](./fasttravel.md): a minimal TPA Business
   (`fasttravel.tpaBusinessPath`) owns the network-fee income at its
@@ -1116,6 +1122,28 @@ untouched). `banking.defaultCustodianBank` (`goodkin`) is therefore
 should pass it. Behavior-preserving: these accounts move money by
 transfer only (never the till), and liquidity≠solvency is already the
 shipped branch-book property, so Goodkin's cash physics are unchanged.
+
+### ⭐⭐ Coffers — a piece of ground's money (alpha-money D1, D2)
+
+One account per piece of ground that has coffers, owned by
+`coffers:<extent>` and opened on nothing at first
+touch. `BankingApi.coffersOf(path)` → `{ extent, accountId, bank }` asks
+`ParcelApi.coffersOf` whose they are ([parcel.md](./parcel.md)) and finds the
+account; every house on that ground with no `banksAt` is paid into it and
+pays from it. It is the only door that opens one: `ensureVenueAccount`
+refuses a `coffers:` owner, so no caller can start a ground's money at a bank
+it names.
+
+⭐ **The Compact's coffers ARE the treasury's account** — owned by
+`Account.TREASURY_OWNER`, at the Central Bank, opened by whoever asks first
+and only once. So, of coffers, never assume:
+
+- **which bank** — read `bank`. They start at the Land Bank, the treasury's
+  are at the Central Bank, and a holder may move theirs;
+- **the `coffers:` prefix** — the treasury's owner key has none
+  (`BankingLogic`'s `isCoffersOwner` knows both kinds);
+- that *what the Land Bank holds is not the state's* covers all of them: it
+  covers every ground's but the state's own.
 
 > **History (work-contracts build, `3969a34e..d8389518`).** This build
 > added the closed `LEDGER_KINDS` vocabulary + the escrow family +
@@ -1308,7 +1336,8 @@ The relationship table:
 
 | Account | Custodian derives from |
 |---|---|
-| A business's operating account | its authored `banksAt` (a term on the Business seed) |
+| A company's operating account | its authored `banksAt` (a term on the Business seed) |
+| A house with no `banksAt` | its ground's coffers, wherever those are kept |
 | An NPC worker/payee with no account | the **payer's** bank (employer's `banksAt`; a contract payout, the escrow's custodian) |
 | A **player** with no account | nobody — refuse; players open their own accounts (never silently signed up) |
 | Contract escrow | the **issuer's** funding account's bank |

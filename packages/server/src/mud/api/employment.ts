@@ -574,12 +574,13 @@ export class EmploymentApi {
   }
 
   /**
-   * The one resolution seam for a Business's operating account — custody
-   * is the business's **authored `banksAt`** (where a business banks is a
-   * fact about the business, a term of its arrangement: the branch's Terms
-   * price its fees, the fees route a royalty to that bank's corpo — never
-   * a call-site default). Throws when the Business authors no `banksAt`
-   * (an authoring error, loud). Idempotent (finds the existing account).
+   * The one resolution seam for a Business's operating account. A company
+   * names the bank that keeps its own in its **authored `banksAt`** (a term
+   * of its arrangement: the branch's Terms price its fees, the fees route a
+   * royalty to that bank's corpo — never a call-site default). ⭐ A house
+   * that names none uses the **coffers of the ground it lies on**
+   * (`BankingApi.coffersOf`). Throws on ground nobody holds. Idempotent
+   * (finds the existing account).
    */
   public static operatingAccountOf(business: BusinessStuff): Promise<string> {
     return logic().operatingAccountOf(business);

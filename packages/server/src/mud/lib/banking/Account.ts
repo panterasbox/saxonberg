@@ -41,13 +41,33 @@ export class Account {
    * The central bank as a **custodian institution** (an
    * `AccountBalance.bank` value). Only an organ of the polity banks at
    * the CB — the sole current occupant is the `treasury` (the
-   * legislature's fisc); everything else is private and banks at a
-   * commercial bank (the every-account-names-a-real-custodian rule).
+   * legislature's fisc); ground banks at the Land Bank unless its holder
+   * moves it, and everything else is private and banks at a commercial bank
+   * (the every-account-names-a-real-custodian rule).
    * (Same string as {@link Account.CENTRAL_BANK}, deliberately — one is
    * an accountId, the other an institution key; different columns read
    * them.)
    */
   public static readonly CENTRAL_BANK_INSTITUTION = "central-bank";
+
+  /**
+   * ⭐ The **Land Bank** as a custodian institution (alpha-money D1): where a
+   * piece of ground's coffers are kept, and nobody else's money — no person,
+   * no company, no escrow. It has no branch, no Terms and no app.
+   */
+  public static readonly LAND_BANK_INSTITUTION = "land-bank";
+
+  /**
+   * The owner of the state's one account: the Treasury organization, whose
+   * account IS the Compact's coffers. Kept at the Central Bank.
+   */
+  public static readonly TREASURY_OWNER = "/compact/executive/organization/treasury";
+
+  /**
+   * The owner-key prefix of a ground's coffers (`coffers:<extent>`). ⚠ Not
+   * every coffers account has it: the treasury's is {@link TREASURY_OWNER}'s.
+   */
+  public static readonly COFFERS_PREFIX = "coffers:";
 
   /** The escrow-account id-prefix (the contract system's agent accounts). */
   private static readonly ESCROW_PREFIX = "escrow:contract:";

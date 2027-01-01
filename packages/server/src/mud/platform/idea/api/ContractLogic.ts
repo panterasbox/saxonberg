@@ -389,8 +389,9 @@ async function feePayeeOf(rules: BoardRules, payerAccountId: string): Promise<st
   if (holder.kind !== "organization") return null;
   const org = await StuffApi.singleton<Stuff>(holder.templatePath);
   if (MixinApi.isBusiness(org)) {
-    // Custody is the business's authored banksAt (never a default).
-    return org.getBanksAt() ? EmploymentApi.operatingAccountOf(org) : null;
+    // Its own bank, else its ground's coffers; null where it has neither.
+    if (org.getBanksAt()) return EmploymentApi.operatingAccountOf(org);
+    return (await BankingApi.coffersOf(org.getAccountPath()))?.accountId ?? null;
   }
   const own = await BankingApi.primaryAccountIdOf(holder.templatePath);
   if (own) return own;

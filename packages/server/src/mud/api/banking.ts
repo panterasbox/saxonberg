@@ -201,6 +201,15 @@ export type BankAnswer =
       facts: Record<string, string>;
     };
 
+/** A ground's coffers (`BankingApi.coffersOf`): whose, which account, kept where. */
+export interface CoffersView {
+  /** The ground whose coffers they are — not always the ground asked about. */
+  extent: string;
+  accountId: string;
+  /** The institution keeping them now: the Land Bank, unless they were moved; the Central Bank for the treasury's. */
+  bank: string;
+}
+
 export class BankingApi {
   /**
    * Mint money into an account — the central-bank faucet. Supply grows by
@@ -307,6 +316,18 @@ export class BankingApi {
     category: "terms" | "utility" = "terms",
   ): Promise<string> {
     return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
+  }
+
+  /**
+   * ⭐⭐ The **coffers** the ground at `path` pays from and is paid into
+   * (alpha-money D1–D3): whose they are, the account, and the bank keeping
+   * it now. Opened on nothing at first touch. Null for ground nobody holds.
+   * Ground that uses the Compact's answers the treasury's own account. It
+   * says nothing of what they hold.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async coffersOf(path: string): Promise<CoffersView | null> {
+    return logic().coffersOf(path);
   }
 
   /**

@@ -26,7 +26,7 @@ import type { Bank } from "../../../lib/banking/Bank";
 import type { Terms } from "../../../lib/banking/Terms";
 import { GrammarApi } from "../../../api/grammar";
 import BankApp from "../BankApp";
-import type { BankAnswer } from "../../../api/banking";
+import type { BankAnswer, CoffersView } from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
 import type { CredentialWallet } from "../../../lib/credential/CredentialWallet";
 import PaymentCard from "../../thing/PaymentCard";
@@ -40,6 +40,7 @@ import { Refusal } from "../../../lib/errors";
 import { SecurityError } from "../../../lib/security/errors";
 import { AppApi } from "../../../api/app";
 import { AddressApi } from "../../../api/address";
+import { ParcelApi } from "../../../api/parcel";
 // The own-Api self-import (the PressLogic precedent): a free function
 // here has no dispatched frame, so it re-enters through the face to
 // acquire one before the registry-wide read.
@@ -382,6 +383,7 @@ async function openAccountWithin(
   corpoKey: string,
   currency: string,
 ): Promise<string> {
+  assertMayBank(owner, bank);
   const owned = await accountsOfImpl(owner);
   // An account is single-currency, so `(bank, currency)` is the identity: a
   // holder with zorkmid and scrip accounts at one bank has two rows.
@@ -447,13 +449,51 @@ function branchOfImpl(bank: string): (Stuff & Bank) | null {
  * only), the default custodian bank, or an institution with a live
  * branch. Rejects `""` (an account held *nowhere*) and any string that
  * names no real institution — a non-bank "custodian" is no custodian: no
- * Terms, no cash ops, nobody accountable if the books are disputed.
+ * Terms, no cash ops, nobody accountable if the books are disputed. The Land
+ * Bank is one, for ground ({@link assertMayBank} says who may use it).
  */
 function isRealCustodian(bank: string): boolean {
   if (!bank) return false;
-  if (bank === Account.CENTRAL_BANK_INSTITUTION) return true;
+  if (bank === Account.CENTRAL_BANK_INSTITUTION || bank === Account.LAND_BANK_INSTITUTION) return true;
   if (bank === defaultCustodianBankImpl()) return true;
   return branchOfImpl(bank) !== null;
+}
+
+/**
+ * The owner key of the coffers of the ground at `extent`. ⛔ Throws for the
+ * treasury: its coffers are the account it has already, and a key for them
+ * here would open a second one.
+ */
+function coffersOwnerFor(extent: string): string {
+  if (!extent.startsWith("/") || extent === Account.TREASURY_OWNER) {
+    throw new RangeError(`BankingLogic: '${extent}' has no coffers of this kind`);
+  }
+  return `${Account.COFFERS_PREFIX}${extent}`;
+}
+
+/** Is `owner`'s account some ground's coffers — the treasury's included? ⚠ Never told by the bank: coffers move. */
+function isCoffersOwner(owner: string): boolean {
+  return owner === Account.TREASURY_OWNER || owner.startsWith(Account.COFFERS_PREFIX);
+}
+
+/**
+ * ⭐ May `owner` have an account at `bank`? Asked by both functions that
+ * open one. The Land Bank keeps ground's coffers and nothing else, and the
+ * treasury's one account is at the Central Bank. Code that asks otherwise is
+ * wrong, so it throws; a person who asks is answered at the door.
+ */
+function assertMayBank(owner: string, bank: string): void {
+  const treasury = owner === Account.TREASURY_OWNER;
+  const refused = treasury
+    ? bank !== Account.CENTRAL_BANK_INSTITUTION
+    : bank === Account.LAND_BANK_INSTITUTION && !isCoffersOwner(owner);
+  if (!refused) return;
+  throw new SecurityError(
+    treasury
+      ? `BankingLogic: the treasury's account is kept at the Central Bank, not at '${bank}'`
+      : `BankingLogic: the Land Bank keeps the coffers of ground, and '${owner}' is not ground`,
+    { methodName: "openAccount", policyName: "MayBank" },
+  );
 }
 
 /**
@@ -493,6 +533,7 @@ async function ensureVenueAccountWithin(
   const owned = await accountsOfImpl(ownerPath);
   const existing = owned.find((a) => a.bank === bank) ?? owned[0];
   if (existing) return existing.accountId;
+  assertMayBank(ownerPath, bank);
   const row = new AccountBalance();
   row.accountId = SecurityApi.uuid();
   row.owner = ownerPath;
@@ -787,6 +828,7 @@ async function resolveBranchAccountImpl(
   const bankPath = bank.getBankPath();
   const corpoKey = bank.getCorpoKey();
   let ownerPath = bankPath;
+  let houseless: string | null = null;
   const institution = bank.getBank();
   try {
     const { EmploymentApi } = await import("../../../api/employment");
@@ -795,9 +837,16 @@ async function resolveBranchAccountImpl(
     // the one account keyed on the Business path.
     const business = await EmploymentApi.ensureOperatorAt(bankPath);
     if (business) ownerPath = business.getAccountPath();
+    // ⭐ A branch whose house names no bank of its own is paid from its
+    // ground's coffers, as `operatingAccountOf` answers for any house. Not
+    // asked THROUGH it: that lends a new company its opening advance, and
+    // this is asked in the middle of somebody's withdrawal.
+    if (business && !business.getBanksAt()) houseless = ownerPath;
   } catch {
     // No employment engine available (unit tests / pre-boot) → branch-keyed.
   }
+  const coffers = houseless === null ? null : await coffersOfImpl(houseless);
+  if (coffers !== null) return coffers.accountId;
   return ensureVenueAccountImpl(
     ownerPath,
     institution,
@@ -878,9 +927,6 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
 
 /* ─────────── the treasury · the reserve's two rules · the override ─────────── */
 
-/** The Treasury organization — the owner of the state's one account. */
-const TREASURY_PATH = "/compact/executive/organization/treasury";
-
 /**
  * The treasury's account id — the ONE state account, owned by
  * `/compact/executive/organization/treasury` and custodied at the Central Bank (only an organ of
@@ -889,11 +935,31 @@ const TREASURY_PATH = "/compact/executive/organization/treasury";
  */
 async function treasuryAccountIdImpl(currency: string): Promise<string> {
   return ensureVenueAccountImpl(
-    TREASURY_PATH,
+    Account.TREASURY_OWNER,
     Account.CENTRAL_BANK_INSTITUTION,
     "",
     currency,
   );
+}
+
+/**
+ * ⭐⭐ The account that IS the coffers of the ground at `extent` (alpha-money
+ * D1), opened on nothing at first touch. The treasury's ground has the
+ * treasury's own account, where it is kept already; every other starts at
+ * the Land Bank. ⚠ Found by owner, never by bank: its holder may have moved
+ * it, and it is the same account.
+ */
+async function coffersAccountOf(extent: string, currency: string): Promise<string> {
+  if (extent === Account.TREASURY_OWNER) return treasuryAccountIdImpl(currency);
+  return ensureVenueAccountImpl(coffersOwnerFor(extent), Account.LAND_BANK_INSTITUTION, "", currency);
+}
+
+/** See {@link BankingApi.coffersOf}. */
+async function coffersOfImpl(path: string): Promise<CoffersView | null> {
+  const { extent } = ParcelApi.coffersOf(path);
+  if (extent === null) return null;
+  const accountId = await coffersAccountOf(extent, BankingApi.compactCurrency());
+  return { extent, accountId, bank: (await accountByIdImpl(accountId))?.bank ?? "" };
 }
 
 /** A dial read as a non-negative number, 0 if unset/pre-warm. */
@@ -1140,7 +1206,7 @@ async function appropriateImpl(
   // the perpetual, so it is a plain transfer from what it holds.
   let treasury: string;
   const from = opts?.fromOwnerPath?.trim();
-  if (from && from !== TREASURY_PATH) {
+  if (from && from !== Account.TREASURY_OWNER) {
     const src = await accountsOfImpl(from);
     const srcAcct = (src.find((a) => a.isPrimary) ?? src[0])?.accountId ?? null;
     if (!srcAcct) {
@@ -1153,20 +1219,24 @@ async function appropriateImpl(
     await reconcilePerpetualImpl(amount.currency);
     treasury = await treasuryAccountIdImpl(amount.currency);
   }
-  let owned = await accountsOfImpl(toOwnerKey);
-  if (owned.length === 0) {
+  const owned = await accountsOfImpl(toOwnerKey);
+  let to = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
+  if (to === null) {
     // ⭐ A business that has never traded has no account yet: open it by
     // the shipped door — its authored `banksAt`, and the opening advance a
     // history-less account is owed (hiring D12) — before the leg, rather
-    // than refusing the money. The key is the business's identity path.
+    // than refusing the money. One that names no bank is paid into its
+    // ground's coffers. The key is the business's identity path.
     const payee = StuffApi.findByIdentityPath(toOwnerKey).find((s) => !s.isDestroyed());
-    if (payee && MixinApi.isBusiness(payee) && payee.getBanksAt()) {
-      const { EmploymentApi } = await import("../../../api/employment");
-      await EmploymentApi.operatingAccountOf(payee);
-      owned = await accountsOfImpl(toOwnerKey);
+    if (payee && MixinApi.isBusiness(payee)) {
+      if (payee.getBanksAt()) {
+        const { EmploymentApi } = await import("../../../api/employment");
+        to = await EmploymentApi.operatingAccountOf(payee);
+      } else {
+        to = (await coffersOfImpl(toOwnerKey))?.accountId ?? null;
+      }
     }
   }
-  const to = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
   if (!to) {
     throw new Error(`BankingLogic.appropriate: ${toOwnerKey} has no account to receive into`);
   }
@@ -2223,10 +2293,11 @@ async function escrowHoldWithin(
     // custodying the FUNDING account — *your* bank holds *your* stake (and
     // is pre-positioned as a party for the future escrow-as-a-bank-product
     // seam on Terms). The default is the last resort for a legacy funding
-    // row with no recorded custodian.
+    // row with no recorded custodian, and for a stake out of ground's
+    // coffers: the Land Bank keeps those and no escrow.
     const funding = await accountByIdImpl(fromAccountId);
     const custodian =
-      funding?.bank && isRealCustodian(funding.bank)
+      funding?.bank && funding.bank !== Account.LAND_BANK_INSTITUTION && isRealCustodian(funding.bank)
         ? funding.bank
         : defaultCustodianBankImpl();
     if (!custodian) {
@@ -2450,7 +2521,7 @@ async function restampCustodiansImpl(): Promise<void> {
     }
     // The treasury (the sole state account, `/compact/executive/organization/treasury`'s) banks
     // at the CB — stamped so at opening (economic bootstrap D9).
-    if (row.owner === TREASURY_PATH) {
+    if (row.owner === Account.TREASURY_OWNER) {
       if (row.bank !== Account.CENTRAL_BANK_INSTITUTION) {
         row.bank = Account.CENTRAL_BANK_INSTITUTION;
         dirty = true;
@@ -3681,6 +3752,12 @@ export class BankingLogic extends ApiLogic {
     return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
+  /** See {@link BankingApi.coffersOf}. */
+  @CallSecurity(BankingApiCallers)
+  public async coffersOf(path: string): Promise<CoffersView | null> {
+    return coffersOfImpl(path);
+  }
+
   /** See {@link BankingApi.treasuryAccountId}. */
   @CallSecurity(BankingApiCallers)
   public async treasuryAccountId(currency: string): Promise<string> {
@@ -4348,6 +4425,16 @@ export class BankingLogic extends ApiLogic {
     corpoKey: string,
     currency: string,
   ): Promise<string> {
+    // ⭐ Coffers open by their own door (`coffersOf`), at their own bank: a
+    // caller naming the bank could start a ground's coffers anywhere. The
+    // treasury's is found or opened where it is kept, whatever bank is named.
+    if (ownerPath === Account.TREASURY_OWNER) return treasuryAccountIdImpl(currency);
+    if (isCoffersOwner(ownerPath)) {
+      throw new SecurityError(`BankingLogic.ensureVenueAccount: '${ownerPath}' is opened by coffersOf alone`, {
+        methodName: "ensureVenueAccount",
+        policyName: "MayBank",
+      });
+    }
     return ensureVenueAccountImpl(ownerPath, bank, corpoKey, currency);
   }
 

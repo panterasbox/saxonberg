@@ -31,6 +31,8 @@ import Good from "../../../../../../lib/stuff/Good";
 import Coin from "../../../../../thing/Coin";
 import BankCounter from "../../../../../thing/BankCounter";
 import PaymentCard from "../../../../../thing/PaymentCard";
+import ParcelRegistry from "../../../../registry/ParcelRegistry";
+import { ParcelApi } from "../../../../../../api/parcel";
 import ChattelRegistry from "../../../../registry/ChattelRegistry";
 import { EmploymentApi } from "../../../../../../api/employment";
 import BusinessEntity from "../../../../Business";
@@ -351,6 +353,29 @@ describe("the house account in the wallet (D6)", () => {
       templatePath: "/platform/agent/Avatar/tolla",
     });
     expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(10000);
+  });
+
+  it("⭐ a house paid from its ground's coffers: the keeper's wallet carries them, and quitting takes them out", async () => {
+    const parcels = makeStuffAtPath(() => new ParcelRegistry(), "/platform/idea/registry/ParcelRegistry");
+    ParcelApi._resetRegistryRefForReload();
+    await parcels.onCreate();
+    await ParcelApi.grant({ extent: "/stuff/test/bar", holder: { kind: "group", path: "/test/groups/bar" } });
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 0);
+    ContainmentApi.move(tolla as never, loc as never);
+    const { biz } = await makeBarBusiness("", 0);
+    biz.banksAt = "";
+    const coffers = (await BankingApi.coffersOf("/stuff/test/bar"))!.accountId;
+    await biz.appoint(tolla, "keeper");
+
+    await walletUse(tolla, loc, "house");
+    const carried = await asOwner(tolla, async () => BankingApi.activeCredential());
+    expect(carried?.getActiveAccount()).toBe(coffers);
+    const q = ctx(tolla, loc, null, "quit");
+    await asOwner(tolla, () => TestHarnessApi.actAs(q.commandGiver, () => makeStuff(() => new JobQuitController()).execute({}, q)));
+    expect(tolla.getEmployment(BAR_BIZ)?.status).toBe("quit");
+    const after = await asOwner(tolla, async () => BankingApi.activeCredential());
+    expect(after?.hasAccount(coffers)).toBe(false);
+    ParcelApi._resetRegistryRefForReload();
   });
 
   it("quit unlinks the house account; the next buy settles personally", async () => {

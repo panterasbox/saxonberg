@@ -1556,8 +1556,9 @@ model:
    wage; see [banking.md](./banking.md) § The leg-kind vocabulary.
 
 **Custody is authored + derived, never defaulted.** A Business carries
-`banksAt` (where it banks — a term of its arrangement; missing =
-refused), and every account touchpoint routes through
+`banksAt` (where a company banks — a term of its arrangement; a house that
+names none uses its ground's coffers, [banking.md](./banking.md) § Coffers),
+and every account touchpoint routes through
 `EmploymentApi.operatingAccountOf(business)`. ⭐ **A SALE settles through
 `EmploymentApi.settleSale(venuePath, amount, taxable, reason, splits?)`**
 — the one path `buy` and `order` both run (it stands the operator up,

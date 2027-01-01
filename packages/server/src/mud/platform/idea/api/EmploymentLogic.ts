@@ -1372,8 +1372,8 @@ async function startWorkForHiredNpcImpl(
  * an Avatar is dealt a `PaymentCard` linked to the business's operating
  * account at hire — the same credential kind, the same `buy`/`consign`
  * path, a different holder class. Idempotent: a card already linked to
- * that account is left alone. A business with no `banksAt` has no
- * account to link — nothing is issued. ⭐ One deal at a time to one hand: the
+ * that account is left alone. A house with no bank and on ground nobody
+ * holds has no account to link — nothing is issued. ⭐ One deal at a time to one hand: the
  * roster's tick and the hire ask together, and each found no card on it yet.
  */
 async function issueHouseCardImpl(
@@ -1507,9 +1507,7 @@ async function endEmploymentImpl(
   // to unlink. The proprietor keeps standing authority (a cover never
   // links, so a cover's end never unlinks).
   if (organization && MixinApi.isBusiness(organization)) {
-    const account = await BankingApi.primaryAccountIdOf(
-      organization.getAccountPath(),
-    );
+    const account = await standingAccountOfImpl(organization);
     if (account) BankingApi.unlinkAccount(actor, account);
   }
   // ⭐ Only a seat a person's decision fills has rows to stamp; one filled
@@ -2334,22 +2332,24 @@ const hasLedgerRows = new Set<string>();
 const advanceOwed = new Set<string>();
 
 /**
- * The one resolution seam for a Business's operating account: custody is
- * the business's **authored** `banksAt` — where a business banks is a fact
- * about the business (a term of its arrangement), never a call-site
- * default. A business that authors no `banksAt` cannot open an operating
- * account: an authoring error, refused loudly (the
- * no-operator-to-collect-the-fare precedent).
+ * The one resolution seam for a Business's operating account. A COMPANY
+ * authors `banksAt` — where a business banks is a fact about the business (a
+ * term of its arrangement), never a call-site default. ⭐ A house that
+ * authors none pays from, and is paid into, the **coffers of the ground its
+ * path lies on** (alpha-money D2). On ground nobody holds there are none:
+ * refused loudly (the no-operator-to-collect-the-fare precedent).
  */
 async function operatingAccountOfImpl(
   business: BusinessStuff,
 ): Promise<string> {
   const banksAt = business.getBanksAt();
   if (!banksAt) {
+    const coffers = await BankingApi.coffersOf(business.getAccountPath());
+    if (coffers !== null) return coffers.accountId;
     throw new Error(
       `EmploymentLogic.operatingAccountOf: ${business.getTemplatePath()} ` +
-        `authors no banksAt — a business must name the bank that custodies ` +
-        `its operating account`,
+        `authors no banksAt and stands on ground nobody holds — there is no ` +
+        `account to pay it from`,
     );
   }
   // ⭐ A business opens on NOTHING (economic bootstrap D9). Its capital is
@@ -2394,6 +2394,17 @@ async function operatingAccountOfImpl(
     }
   }
   return account;
+}
+
+/**
+ * The account a house is ALREADY paid from, or null: a company's if it has
+ * opened one, else its ground's coffers. For taking the account off somebody
+ * (a seat ended, a body died), where opening a company's would lend it its
+ * advance and a house with none has nothing to take.
+ */
+async function standingAccountOfImpl(business: Business): Promise<string | null> {
+  if (business.getBanksAt()) return BankingApi.primaryAccountIdOf(business.getAccountPath());
+  return (await BankingApi.coffersOf(business.getAccountPath()))?.accountId ?? null;
 }
 
 export type WagePayment =

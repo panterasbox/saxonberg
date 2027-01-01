@@ -557,7 +557,7 @@ const READS: ReadonlySet<string> = new Set([
   "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "settleRefusal", "quoteSettle",
   "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
   "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
-  "treasuryAccountId", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
+  "treasuryAccountId", "coffersOf", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
   "unlinkAccount", "discardScopeOverlay", "enrollCircle", "lastBootAudit",
 ]);
 
