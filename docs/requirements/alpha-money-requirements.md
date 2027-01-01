@@ -167,7 +167,8 @@ Act (ground may have coffers, and they pass with it).
 | asked | answer | from |
 |---|---|---|
 | what the bar's people pay for supper with | nothing of theirs: it goes out of the coffers and straight back | *"a purse moves only when a player is at one end"* (review slate § 0) |
-| a tip, a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | the same |
+| a tip, a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | the same; **confirmed by the owner, 2026-12-31** |
+| a shift and the coffers running dry | the shift's wage is set aside before it starts, so nobody works one and goes unpaid | **confirmed by the owner, 2026-12-31** |
 | Market Street and the travel network, which other people hold | each says on its own page whose coffers it uses, and those coffers' page says so too. No command | *"Market Street pays from the same coffers"* |
 | does new ground have coffers | ground somebody is given has its own, empty. A part of it uses those around it | § 0: *"an outside author's ground comes with an empty purse"* |
 | sales tax between Dave and the grocer | none: nothing changed hands | § 0, and step 2 of the drive |
@@ -177,7 +178,10 @@ Act (ground may have coffers, and they pass with it).
 | a job that can spend | buys stock and posts orders for the place. It never pays a person: that is `coffers pay` | the same |
 | a bank's till, and coin lying about | a fourth line in `reserve`, *elsewhere*, so that the sum is always whole | engineering; it should read nearly nothing |
 
-## The lines nobody had written **[PROPOSED 2026-12-31 — for the owner]**
+## The lines nobody had written **[APPROVED — the owner, 2026-12-31: "yes the messages are fine and both are right"]**
+
+Seven were shown to the owner word for word: the newcomer's three, `clock on` with too little in the coffers, a request waiting, the yes, and the Land Bank's refusal. The rest are in
+the same style and were pointed to here.
 
 | when | what they read |
 |---|---|
