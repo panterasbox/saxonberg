@@ -34,6 +34,9 @@ import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { ContainmentApi, ContainmentError } from '../../../../api/containment';
 import { AccessApi } from '../../../../api/access';
+import { StuffApi } from '../../../../api/stuff';
+import { Template } from '../../../../lib/stuff/Template';
+import Place from '../../../../lib/stuff/Place';
 import type { Container } from '../../../../lib/spatial/Container';
 import type { Containable } from '../../../../lib/spatial/Containable';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -49,15 +52,22 @@ interface GotoModel extends CommandModel {
 export default class GotoController extends CommandController<GotoModel> {
   async execute(model: GotoModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const target = model.target;
-    if (!target || target.stuff === null) {
+    const named = model.target?.stuff ?? (await this.placeAt(model.target?.raw ?? '', giver));
+    if (named === 'not-yours') {
+      return this.fail(
+        context,
+        'access-denied',
+        "you don't have permission to go there",
+      );
+    }
+    if (named === null) {
       return this.fail(
         context,
         'unknown-target',
-        `no match for ${target?.raw ?? '?'}`,
+        `no match for ${model.target?.raw ?? '?'}`,
       );
     }
-    const dest = GotoController._resolveDestinationContainer(target.stuff);
+    const dest = GotoController._resolveDestinationContainer(named);
     if (!dest) {
       return this.fail(context, 'no-location', 'target has no location');
     }
@@ -95,6 +105,21 @@ export default class GotoController extends CommandController<GotoModel> {
     }
     this.tell(context, `\narrived at ${destName} (fallback)${this.slipNote(moved.slipped)}\n`);
     return;
+  }
+
+  /**
+   * ⭐ A place named by its path that nobody has stood: going there is the act
+   * that stands it, as walking in would (lazy places). Only a place: a person
+   * or a thing is made by the room it is written into, never by its own path.
+   * And only where its keeper lets `giver` go, which is asked before anything
+   * is made, and refused in the words a standing place is.
+   */
+  private async placeAt(path: string, giver: Stuff): Promise<Stuff | 'not-yours' | null> {
+    if (!path.startsWith('/') || (await Template.findByPath(path)) === null) return null;
+    const cls = (await StuffApi.classForRef(path)) as new () => Stuff;
+    if (!(cls.prototype instanceof Place)) return null;
+    if (!(await AccessApi.canAtPath(giver, 'teleport', path))) return 'not-yours';
+    return (await ContainmentApi.resolveLanding(path)).container;
   }
 
   /**
