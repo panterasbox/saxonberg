@@ -181,6 +181,14 @@ board. The owner, at the first look: *"this page is supposed to be built for our
 on the very very small ammount of content we're launching the alpha with"* — three review rounds turned it into goods
 and gigs from any house.
 
+### R14. Does any rule here let the thing we are fixing live on under a new name?
+Read every *will not change*, *stays as it is* and *goes here for now* in the requirements against the reason for the
+build, and count what each one covers. A holding place, an exemption or a compatibility name that takes in a large share
+of the problem is the problem, moved. Either the build does that part, or the owner is told the number before agreeing.
+*Evidence:* pack folders !961. *"No address changes"* was written to keep the move safe, so 1,471 files on ground their
+pack did not own went into a new folder called `elsewhere/`. The build was finished and at its sweep before the owner saw
+it: putting things where they belong was the whole point. Emptying the folder moved 1,117 addresses and took a second audit.
+
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -690,6 +698,13 @@ A mechanical change passes the compiler and still changes what the code does. Be
 listed `gray` twice; a door test whose point was refusing the misspelled key began offering the right one; `fire`'s option
 key and its field were renamed differently, with every type check green; and a test that a longer word does not wake a
 sleeper by name went on passing after the name inside it had changed.
+
+⭐ **And search for the spellings the tool cannot see, before the suite does:** a path that is percent-encoded
+(`%2Fstuff%2F…`) or escaped in a regular expression; a folder's name joined on in code (`join(PACK, 'src')`); a sorted
+list whose order the new names change; a package file that says something the move made false. *Evidence:* pack folders
+!961. The move tool rewrote every whole path and its own check for leftovers was clean; 13 tests still held the old
+folder, address or order, and only the full suite found them, 94 minutes later. Eight of them read as if a pack's code
+could import the database: the test put its file in the old folder, where the guard rightly does not look.
 
 ### P41. For anything an NPC picks up, uses or gives away, what if it belongs to a player?
 

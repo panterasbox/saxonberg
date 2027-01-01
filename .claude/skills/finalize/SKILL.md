@@ -545,6 +545,13 @@ the suite runs), compare `.suite/green` with `tools/source-fingerprint`,
 confirm the walk and drive ran after the last source commit, and that the
 drive line reads N/N steps or quotes a waiver for every missing step. If master moved
 during the suite, catch up and re-verify now. Report the nine-check table.
+⛔ **Hold each check to the letter of `/merge`'s table, and never wait on the owner with one unmet.** A family run from
+before the last source commit is not a pass, however few files changed since: run it again. Start what is missing
+*before* asking the owner anything, so their answer is the last thing outstanding. And run the lint family and a drive one
+after the other: a drive that puts a bad file in a pack on purpose turns a gate red. *Evidence:* !961. Only the gates that
+read the last test fixes were re-run, the check was marked ✔, and the session sat idle on one question; at `/merge` the
+family had to run again, for 12 minutes. The owner: *"you could have been doing this this whole time, why did you stop and
+prompt me for the merge if it wasn't ready"*.
 ⛔ A step not driven and not waived is a **?** in that table, never a ✔ —
 so the sweep is not finished, and "every check passes" is a false sentence.
 **/finalize is finished only when `/merge` would merge without a question**
