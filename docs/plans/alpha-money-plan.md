@@ -932,6 +932,9 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
   file moved into `content/`, `documents/`, `source/`, and about 12,000 files with it. Four conflicts, each my change beside a
   card's new address. When !961 lands, merging master brings the same commits. No drive had run yet, so none is stale.
 
+- 2027-01-01, 8c19116ec2..c4e365652a: the pack move's merge commit (8e3a8f2667, its tree the one merged above) and two documents
+  of review questions. Nothing but those, no check owed.
+
 ## Answers not yet given, and what is built meanwhile
 
 | asked of the owner, 2027-01-01 | built until they answer | to change it |
