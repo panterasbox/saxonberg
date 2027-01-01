@@ -189,6 +189,9 @@ pack, all absolute; **two** relative. So nothing can be installed anywhere but w
 
 ### Names **[PROPOSED 2026-12-30, in conversation]**
 
+> ⚖ **Changed 2026-12-31:** `./` and `../` count from the file's own folder and not the pack's root, and our own packs are changed over, the owner's ruling:
+> [packs-and-homes-requirements](../../requirements/packs-and-homes-requirements.md) § *How one file points at another*.
+
 | I mean | I write |
 |---|---|
 | a row of my own pack | `./thing/oven` (from the pack's root, not the file) |
