@@ -8,6 +8,7 @@ import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import DropInRoom from "../place/DropInRoom";
 import DropInDoor from "../idea/DropInDoor";
 import DropInWarren from "../idea/DropInWarren";
@@ -26,7 +27,7 @@ import { makeStuff, makeStuffAtPath, withRootContext } from "@saxonberg/server/m
 
 /** The room row as it ships — its words are the row's. */
 const ROW = YAML.parse(
-  readFileSync(new URL("../../content/stuff/place/drop-in-restroom/room.yaml", import.meta.url), "utf-8"),
+  readFileSync(rowFile("/stuff/place/drop-in-restroom/room"), "utf-8"),
 ) as { class: string; data: { occupiedReason: string; enteredWords: string; leftWords: string } };
 
 class Body extends MobileMixin(SensorMixin(CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))))) {

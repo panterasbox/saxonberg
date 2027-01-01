@@ -10,7 +10,7 @@
  * died on dispatch there with a `controller-error` note.
  *
  * They are `Reading` rows now. The pack ships
- * `content/trade/mining/idea/reading/strike.yaml` and the class beside
+ * `content/idea/reading/strike.yaml` and the class beside
  * it, and **nothing in the platform names either**: install the pack,
  * get the channel; remove it, and the channel is simply not one. The
  * home was always right and the mechanism was wrong.

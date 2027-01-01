@@ -34,9 +34,9 @@ pack still installs.
 
 | what | where |
 |---|---|
-| the materials (two flours, bran, grist) | `content/stuff/idea/material/food/` |
-| the quern and the water mill | `content/trade/milling/thing/` |
-| the sacks and the toll bin | `content/trade/milling/thing/` |
-| `mill` | `content/trade/milling/cmd/milling/` |
-| the `milling` Discipline | `content/trade/milling/idea/Discipline/` |
-| `help extraction`, `help head-and-flow` | `content/trade/milling/idea/HelpConcept/` |
+| the materials (two flours, bran, grist) | `elsewhere/stuff/content/idea/material/food/` |
+| the quern and the water mill | `content/thing/` |
+| the sacks and the toll bin | `content/thing/` |
+| `mill` | `documents/cmd/milling/` |
+| the `milling` Discipline | `content/idea/Discipline/` |
+| `help extraction`, `help head-and-flow` | `documents/concepts/` |

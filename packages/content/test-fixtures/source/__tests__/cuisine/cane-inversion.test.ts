@@ -17,13 +17,13 @@ import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 const STALK = '/goods/cuisine/idea/material/cane-stalk';
 const KINETICS = (
   YAML.parse(
-    readFileSync(fileURLToPath(new URL('../../../../cuisine/content/idea/material/cane-stalk.yaml', import.meta.url)), 'utf8'),
+    readFileSync(rowFile(STALK), 'utf8'),
   ) as { data: { kinetics: KineticSpec[] } }
 ).data.kinetics;
 

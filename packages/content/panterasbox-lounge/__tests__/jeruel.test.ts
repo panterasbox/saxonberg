@@ -11,18 +11,17 @@ import { createHash } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { PartWords, Text, type TextLayout } from '@saxonberg/server/mud/lib/document/Text';
 
-const PACK = join(__dirname, '..');
-const SLATE = join(PACK, '..', '..', '..', 'docs', 'slates', 'society', 'scripture-slate.md');
+const SLATE = join(__dirname, '..', '..', '..', '..', 'docs', 'slates', 'society', 'scripture-slate.md');
 const HEAD = '/religion/jeruelism/texts/jeruel';
-const read = (...at: string[]): Record<string, unknown> =>
-  YAML.parse(readFileSync(join(PACK, 'content', 'religion', 'jeruelism', 'texts', ...at), 'utf8')) as Record<string, unknown>;
+const read = (path: string): Record<string, unknown> => YAML.parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 
-const book = new Text(read('jeruel.yaml'), HEAD);
+const book = new Text(read(HEAD), HEAD);
 /** Each written chapter's verses, by its place. */
 const written = new Map(
-  book.ownDocuments().map((p) => [p.at, new PartWords(read('jeruel', `${p.at}.yaml`), p.path).lines]),
+  book.ownDocuments().map((p) => [p.at, new PartWords(read(p.path), p.path).lines]),
 );
 const laid: TextLayout = book.layoutOver(written);
 const versesOf = (at: string): Array<string | null> => written.get(at)!.map((l) => l.text);

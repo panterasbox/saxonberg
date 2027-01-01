@@ -19,8 +19,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Fuel from '@saxonberg/server/mud/platform/thing/Fuel';
 import SolidFuel from '@saxonberg/server/mud/platform/idea/material/SolidFuel';
 import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
@@ -30,8 +30,6 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const BASE = fileURLToPath(new URL('../../../base-library/', import.meta.url));
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const PEAT = '/stuff/idea/material/organic/peat';
 
 function rowData(absPath: string): Record<string, unknown> {
@@ -51,7 +49,7 @@ let peatRow: SolidFuel | null = null;
  */
 function peat(): SolidFuel {
   if (peatRow !== null) return peatRow;
-  const d = rowData(`${BASE}content/stuff/idea/material/organic/peat.yaml`);
+  const d = rowData(rowFile('/stuff/idea/material/organic/peat'));
   peatRow = makeStuffAtPath(() => {
     const m = new SolidFuel();
     m.setName(String(d.name));
@@ -97,7 +95,7 @@ beforeEach(() => {
 });
 
 describe('⭐⭐ the shipped peat row carries a fuel column', () => {
-  const d = rowData(`${BASE}content/stuff/idea/material/organic/peat.yaml`);
+  const d = rowData(rowFile('/stuff/idea/material/organic/peat'));
 
   it('⚠⚠ it is tagged `fuel` — and it was NOT, which is why this test exists', () => {
     // The ground build authored this row for the moor's floor and gave it no
@@ -147,7 +145,7 @@ describe('an as-cut turf will not catch; a dried one will', () => {
     const soaked = turf(1, 290).getEffectiveAutoignitionK();
     // At/below `dried` the fuel contributes no water of its own, so the
     // threshold is the material's own figure.
-    expect(at).toBeCloseTo(Number(rowData(`${BASE}content/stuff/idea/material/organic/peat.yaml`).autoignitionTemperature), 0);
+    expect(at).toBeCloseTo(Number(rowData(rowFile('/stuff/idea/material/organic/peat')).autoignitionTemperature), 0);
     expect(half).toBeGreaterThan(at);
     expect(soaked).toBeGreaterThan(half);
   });
@@ -172,10 +170,10 @@ describe('⭐ Moist WITHOUT Freshness — the anticipated case, made real', () =
 
   it('the shipped row is a kernel `Fuel` (every fuel holds its water) of the shipped peat', () => {
     const row = YAML.parse(
-      readFileSync(`${PACK}content/trade/quarrying/thing/turf.yaml`, 'utf8'),
+      readFileSync(rowFile('/trade/quarrying/thing/turf'), 'utf8'),
     ) as { class: string };
     expect(row.class).toBe('/platform/thing/Fuel');
-    const d = rowData(`${PACK}content/trade/quarrying/thing/turf.yaml`);
+    const d = rowData(rowFile('/trade/quarrying/thing/turf'));
     // ⚠⚠ `_materialPath`, and this assertion was VACUOUS until the
     // base-class narrowing's W8. It read `d.material` — a key the
     // applier has never written, because `TangibleMixin` declares

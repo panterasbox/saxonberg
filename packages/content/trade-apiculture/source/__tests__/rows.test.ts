@@ -20,13 +20,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, '..', '..', 'content');
-const TRADE = join(CONTENT, 'trade', 'apiculture');
+const TRADE = '/trade/apiculture';
+const BEE = '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera';
 
 interface Row {
   class?: string;
@@ -34,11 +32,11 @@ interface Row {
   data?: Record<string, unknown>;
 }
 
-function row(...parts: string[]): Row {
-  return YAML.parse(readFileSync(join(...parts), 'utf-8')) as Row;
+function row(address: string): Row {
+  return YAML.parse(readFileSync(rowFile(address), 'utf-8')) as Row;
 }
 
-const thing = (name: string): Row => row(TRADE, 'thing', `${name}.yaml`);
+const thing = (name: string): Row => row(`${TRADE}/thing/${name}`);
 
 describe('the hive rows', () => {
   it('⭐ the epoch ladder is `extends:` — a better box is a thicker wall', () => {
@@ -98,7 +96,7 @@ describe('the hive rows', () => {
 
 describe('the materials', () => {
   it('⭐⭐ honey is NOT sugar — the tag keeps the two chains apart', () => {
-    const honey = row(TRADE, 'idea', 'material', 'honey.yaml');
+    const honey = row(`${TRADE}/idea/material/honey`);
     const tags = honey.data?.tags as string[];
     expect(tags).toContain('honey');
     expect(tags).toContain('sweetener');
@@ -110,7 +108,7 @@ describe('the materials', () => {
   });
 
   it('⭐ water activity 0.60 — at the floor, which is why honey keeps', () => {
-    const honey = row(TRADE, 'idea', 'material', 'honey.yaml');
+    const honey = row(`${TRADE}/idea/material/honey`);
     expect(honey.data?.waterActivity).toBe(0.6);
     // It answers steeply to warmth and it does not matter: the rate is
     // multiplied by a water term of nothing.
@@ -119,14 +117,11 @@ describe('the materials', () => {
 });
 
 describe('the honeybee', () => {
-  const bee = row(
-    CONTENT, 'stuff', 'idea', 'species', 'animalia', 'arthropoda',
-    'insecta', 'hymenoptera', 'apidae', 'apis', 'mellifera.yaml',
-  );
+  const bee = row(BEE);
 
   it('⭐⭐ the tap ceiling is absurd on purpose — the BOX is the real one', () => {
     // ⭐ organism-biology W3: the honey tap is the crop gland's (its module).
-    const production = (row(CONTENT, 'body-modules', 'crop-bee.yaml') as unknown as { parts: { produces: unknown }[] }).parts[0]!.produces as Array<{
+    const production = (YAML.parse(readFileSync(documentFile(`${TRADE}/body-modules/crop-bee`), 'utf-8')) as { parts: { produces: unknown }[] }).parts[0]!.produces as Array<{
       key: string;
       yieldRow: string;
       behavior: string;
@@ -161,10 +156,7 @@ describe('the honeybee', () => {
     // commons — but it has to name an apiculture row, and pointing
     // `trade-ranching`'s content at apiculture is the arrow backwards.
     const raw = readFileSync(
-      join(
-        CONTENT, 'stuff', 'idea', 'species', 'animalia', 'arthropoda',
-        'insecta', 'hymenoptera', 'apidae', 'apis', 'mellifera.yaml',
-      ),
+      rowFile(BEE),
       'utf-8',
     );
     expect(raw).toContain('/trade/apiculture/thing/comb');

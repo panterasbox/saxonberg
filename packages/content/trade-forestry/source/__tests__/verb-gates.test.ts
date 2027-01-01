@@ -22,8 +22,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import Wood from '../place/Wood';
 import Bole from '../thing/Bole';
 import Panel from '../thing/Panel';
@@ -51,7 +51,7 @@ import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type Interactive from '@saxonberg/server/mud/platform/idea/Interactive';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const VIEW = fileURLToPath(new URL('../../content/trade/forestry/cmd/forestry/fell.yaml', import.meta.url));
+const VIEW = documentFile('/trade/forestry/cmd/forestry/fell');
 
 interface ArgSpec { name: string; type?: string; required?: boolean; requires?: string | string[]; default?: string }
 function args(): ArgSpec[] {
@@ -86,9 +86,7 @@ describe('fell.yaml — the arg gates', () => {
 
 /* ─────────────────────── tap.yaml ─────────────────────── */
 
-const TAP_VIEW = fileURLToPath(
-  new URL('../../content/trade/forestry/cmd/forestry/tap.yaml', import.meta.url),
-);
+const TAP_VIEW = documentFile('/trade/forestry/cmd/forestry/tap');
 function tapArgs(): ArgSpec[] {
   return (YAML.parse(readFileSync(TAP_VIEW, 'utf8')) as { args?: ArgSpec[] }).args ?? [];
 }

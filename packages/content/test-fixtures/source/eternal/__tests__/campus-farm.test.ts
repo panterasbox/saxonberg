@@ -8,7 +8,7 @@
  * small teaching unit — long before anybody builds a valley.
  *
  * ⚠ **Failing this is a DESIGN FINDING to report, not a problem to code
- * around.** If binding an archetype ever needs `src/`, the archetype is
+ * around.** If binding an archetype ever needs `source/`, the archetype is
  * the wrong shape.
  *
  * The check is a fact about the FILES rather than about behavior,
@@ -18,38 +18,25 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 
-const PACK = fileURLToPath(new URL('../../../', import.meta.url));
-
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = `${dir}/${entry}`;
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else out.push(full);
-  }
-  return out;
-}
-
-const FARM_DIRS = [
-  `${PACK}content/world/terminus/eternal/campus-farm`,
-  `${PACK}content/world/terminus/eternal/campus-field`,
-];
+const FARM = '/world/terminus/eternal/campus-farm';
+const FIELD = '/world/terminus/eternal/campus-field';
+/** Everything shipped under the farm and its field, code included. */
+const SHIPPED = packFiles().filter((f) => [FARM, FIELD].some((g) => f.address.startsWith(`${g}/`)));
 
 describe('the campus farm', () => {
   it('⭐⭐⭐ is ENTIRELY yaml — no pack code anywhere in it (AC 62)', () => {
-    const files = FARM_DIRS.flatMap(walk);
-    expect(files.length).toBeGreaterThan(8);
-    for (const f of files) expect(f.endsWith('.yaml')).toBe(true);
+    expect(SHIPPED.length).toBeGreaterThan(8);
+    for (const f of SHIPPED) expect(f.tree, f.rel).not.toBe('source');
   });
 
   it('⭐ and the classes it names belong to the TRADES and the SYSTEMS, not to this pack', () => {
     const classes = new Set<string>();
-    for (const f of FARM_DIRS.flatMap(walk)) {
-      const doc = parse(readFileSync(f, 'utf8')) as { class?: string };
+    for (const { file } of SHIPPED) {
+      const doc = parse(readFileSync(file, 'utf8')) as { class?: string };
       if (doc?.class) classes.add(doc.class);
     }
     // ⭐ The field is farming's class; the ground under it is the GROUND
@@ -73,13 +60,13 @@ describe('the campus farm', () => {
     // that only grows crops must not fail a byre slot. A mixed farm
     // answers both, which gives this unit two bindings to prove.
     const yard = parse(
-      readFileSync(`${FARM_DIRS[0]}/place/yard.yaml`, 'utf8'),
+      readFileSync(rowFile(`${FARM}/place/yard`), 'utf8'),
     ) as { data: { props: string[] } };
     // ⭐ The farmstead is the yard AND the home field its business works:
     // the plow lives at the field's headland (cover build), where it is
     // used, so traction is answered there.
     const field = parse(
-      readFileSync(`${FARM_DIRS[1]}/place/home-field.yaml`, 'utf8'),
+      readFileSync(rowFile(`${FIELD}/place/home-field`), 'utf8'),
     ) as { data: { props: string[] } };
     const props = [...yard.data.props, ...field.data.props].join(' ');
     // byre: shelter, enclosure, water, feed, muck
@@ -98,7 +85,7 @@ describe('the campus farm', () => {
     // and the archetype would be equally satisfied either way.
     const farm = parse(
       readFileSync(
-        `${PACK}../trade-farming/documents/archetypes/farm.archetype.yaml`,
+        documentFile('/trade/farming/archetypes/farm'),
         'utf8',
       ),
     ) as { capabilities: Array<Record<string, unknown>> };
@@ -112,7 +99,7 @@ describe('the campus farm', () => {
     // and work, and the acts you do for the wage are the same acts a
     // holder does on their own ground.
     const unit = parse(
-      readFileSync(`${FARM_DIRS[0]}/idea/farm-unit.yaml`, 'utf8'),
+      readFileSync(rowFile(`${FARM}/idea/farm-unit`), 'utf8'),
     ) as { data: { positions: Array<Record<string, unknown>> } };
     const post = unit.data.positions.find((p) => p.key === 'laborer');
     expect(post).toBeDefined();
@@ -134,23 +121,21 @@ describe('the campus farm', () => {
  */
 describe('the college ground', () => {
   const read = (p: string): Record<string, unknown> =>
-    parse(readFileSync(p, 'utf8')) as Record<string, unknown>;
+    parse(readFileSync(rowFile(p), 'utf8')) as Record<string, unknown>;
 
   it('⭐ the field\'s zone cites a ground model, and the model is shipped', () => {
-    const zone = read(`${PACK}content/world/terminus/eternal/campus-field.yaml`);
+    const zone = read(`${FIELD}`);
     const cited = (zone.data as Record<string, unknown>).groundCharacter;
     expect(cited).toBe('/world/terminus/eternal/campus-field/idea/ground');
 
-    const row = read(`${PACK}content/world/terminus/eternal/campus-field/idea/ground.yaml`);
+    const row = read(`${FIELD}/idea/ground`);
     expect(row.class).toBe('/system/ground/idea/GroundCharacter');
   });
 
   it('⭐⭐ and it teaches infield/outfield — a pin near, a lean far', () => {
-    const data = read(`${PACK}content/world/terminus/eternal/campus-field/idea/ground.yaml`)
+    const data = read(`${FIELD}/idea/ground`)
       .data as { pins: Record<string, Record<string, unknown>>; bands: unknown[] };
-    const field = read(
-      `${PACK}content/world/terminus/eternal/campus-field/place/home-field.yaml`,
-    ).data as { groundSpotX: number; groundSpotY: number };
+    const field = read(`${FIELD}/place/home-field`).data as { groundSpotX: number; groundSpotY: number };
 
     // The pin sits on the home field's OWN spot: the ground nearest the
     // yard is the ground two centuries of muck went on.

@@ -9,10 +9,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile, documentFile, packFiles } from "@saxonberg/server/pack-roots";
 import MeasureBook from "../thing/MeasureBook";
 import CutPieces from "../thing/CutPieces";
 import Garment from "@saxonberg/server/mud/platform/thing/equipment/Garment";
@@ -22,27 +21,23 @@ import { makeBody } from "@saxonberg/server/mud/lib/slot/__tests__/carrying-fixt
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { measurementsOf } from "../thing/CuttingTool";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const TAILORING = join(here, "..", "..", "content", "trade", "tailoring");
 // The shop's PREMISES sit in the city since the economic bootstrap (D6).
-const SHOP = join(here, "..", "..", "..", "test-fixtures", "content", "world", "terminus", "city", "mayfield-row", "tailor", "place", "shop.yaml");
+const SHOP = rowFile("/world/terminus/city/mayfield-row/tailor/place/shop");
 
 // The commons' garment kinds a shipped row may extend (thing-rows W7).
-const KINDS = join(here, "..", "..", "..", "generic-objects", "content", "stuff", "thing");
 
 type Doc = { class?: string; extends?: string; data?: Record<string, unknown> };
 
 /** A row as it resolves: its kind's class and lines, then its own. */
 function resolved(doc: Doc): { class?: string; data: Record<string, unknown> } {
   if (!doc.extends) return { class: doc.class, data: doc.data ?? {} };
-  const kind = doc.extends.replace(/^\/stuff\/thing\//, "");
-  const parent = resolved(YAML.parse(readFileSync(join(KINDS, `${kind}.yaml`), "utf-8")) as Doc);
+  const parent = resolved(YAML.parse(readFileSync(rowFile(doc.extends), "utf-8")) as Doc);
   return { class: doc.class ?? parent.class, data: { ...parent.data, ...(doc.data ?? {}) } };
 }
 
 function row(kind: string, name: string): Record<string, unknown> {
   const doc = YAML.parse(
-    readFileSync(join(TAILORING, kind, `${name}.yaml`), "utf-8"),
+    readFileSync(rowFile(`/trade/tailoring/${kind}/${name}`), "utf-8"),
   ) as Doc;
   const r = resolved(doc);
   return { __class: r.class, ...r.data };
@@ -196,9 +191,10 @@ describe("⭐ cut is optimization under waste", () => {
 
 describe("the shipped garments", () => {
   it("⚠ NO garment row authors `clo`", () => {
-    for (const f of readdirSync(join(TAILORING, "thing"))) {
-      if (!f.endsWith(".yaml")) continue;
-      const r = row("thing", f.replace(/\.yaml$/, ""));
+    const things = packFiles().filter((f) => f.tree === "content" && /^\/trade\/tailoring\/thing\/[^/]+$/.test(f.address));
+    expect(things).not.toHaveLength(0);
+    for (const f of things) {
+      const r = row("thing", f.address.slice("/trade/tailoring/thing/".length));
       expect(r).not.toHaveProperty("clo");
     }
   });
@@ -220,7 +216,7 @@ describe("the shipped garments", () => {
     // not invent a hide faucet — closing the gap with a spawn is the
     // quiet dishonesty the conservation rule exists to prevent.
     const recipe = YAML.parse(
-      readFileSync(join(TAILORING, "..", "..", "recipes", "leather-jerkin.yaml"), "utf-8"),
+      readFileSync(documentFile("/trade/tailoring/recipes/leather-jerkin"), "utf-8"),
     ) as { discipline: string; inputSlots: Array<{ category: string }> };
     expect(recipe.discipline).toBe("tailoring");
     expect(recipe.inputSlots[0]!.category).toBe("hide");

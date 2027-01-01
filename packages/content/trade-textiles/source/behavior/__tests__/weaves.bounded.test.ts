@@ -36,12 +36,12 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, sourceFile } from '@saxonberg/server/pack-roots';
 import { brain as weaves } from '../weaves';
 
 const SRC = readFileSync(
-  fileURLToPath(new URL('../weaves.ts', import.meta.url)),
+  sourceFile('/trade/textiles/behavior/weaves'),
   'utf8',
 );
 /**
@@ -53,34 +53,19 @@ const SRC = readFileSync(
 const CODE = SRC.replace(/\/\*[^]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 const BALE = YAML.parse(
   readFileSync(
-    fileURLToPath(
-      new URL(
-        '../../../content/trade/textiles/thing/flax-bale.yaml',
-        import.meta.url,
-      ),
-    ),
+    rowFile('/trade/textiles/thing/flax-bale'),
     'utf8',
   ),
 ) as { data: Record<string, unknown> };
 const STORE = YAML.parse(
   readFileSync(
-    fileURLToPath(
-      new URL(
-        '../../../content/trade/textiles/thing/bale-store.yaml',
-        import.meta.url,
-      ),
-    ),
+    rowFile('/trade/textiles/thing/bale-store'),
     'utf8',
   ),
 ) as { data: Record<string, unknown> };
 const MILL_FLOOR = YAML.parse(
   readFileSync(
-    fileURLToPath(
-      new URL(
-        '../../../../test-fixtures/content/city/wharfside/mill/place/floor.yaml',
-        import.meta.url,
-      ),
-    ),
+    rowFile('/world/terminus/city/wharfside/mill/place/floor'),
     'utf8',
   ),
 ) as { data: Record<string, unknown> };
@@ -88,9 +73,7 @@ const MILL_FLOOR = YAML.parse(
 const SPINNER_SEAT = (
   YAML.parse(
     readFileSync(
-      fileURLToPath(
-        new URL('../../../../test-fixtures/content/city/wharfside/mill/idea/outfit.yaml', import.meta.url),
-      ),
+      rowFile('/world/terminus/city/wharfside/mill/idea/outfit'),
       'utf8',
     ),
   ) as { data: { positions: Array<{ key: string; duties?: unknown[] }> } }

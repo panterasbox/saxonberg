@@ -8,5 +8,5 @@ firm's folder; its pen is the committee's title claim.
 **A corpo pack is capital + the mark, nothing else.** Hollis's bottling
 floor — a warehouse that distills nothing, private-labeling Veshko's
 liquid — is a product of the distilling *process* and lives in
-`trade-distilling` (the `hollis-*` rows under `content/trade/distilling/{agent,idea,location,thing}/`), owned from here
+`test-fixtures` (`content/city/goods-yards/hollis/`), owned from here
 through `parentOrganization: /corpo/hollis/organization`.

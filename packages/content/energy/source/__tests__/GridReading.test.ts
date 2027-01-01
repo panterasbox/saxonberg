@@ -12,7 +12,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { fileURLToPath } from 'url';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
@@ -62,7 +62,6 @@ class TestActor extends CommandGiverMixin(
   protected handleEnvelope(): void {}
 }
 
-const ROWS = fileURLToPath(new URL('../../content/system/energy/idea/reading/', import.meta.url));
 const stubCommand = CommandDefinition.fromYaml(
   'verbs: [analyze]\ncontroller: x\ndescription: d\n',
   '<test>',
@@ -159,7 +158,7 @@ describe('analyze grid — the dispatch', () => {
       verb: 'analyze',
       command: stubCommand,
     });
-    const reading = applyRowFrom(makeStuff(() => new GridReading()), `${ROWS}grid.yaml`);
+    const reading = applyRowFrom(makeStuff(() => new GridReading()), rowFile('/system/energy/idea/reading/grid'));
     await driveAnalyze(
       reading,
       ctx,

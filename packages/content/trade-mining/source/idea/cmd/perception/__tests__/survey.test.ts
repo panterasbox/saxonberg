@@ -24,9 +24,9 @@
 import '@saxonberg/server/test-bootstrap';
 import { AdvancementMixin } from '@saxonberg/server/mud/lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, sourceFile, packFiles } from '@saxonberg/server/pack-roots';
 import StrikeReading from '../../../reading/StrikeReading';
 import DipReading from '../../../reading/DipReading';
 import GroundReading from '../../../reading/GroundReading';
@@ -77,10 +77,6 @@ class Prospector extends AdvancementMixin(BeliefStoreMixin(TestActor)) {
     return band;
   }
 }
-/** Where this trade's channel rows live, for {@link run}. */
-const ROWS = fileURLToPath(
-  new URL('../../../../../content/trade/mining/idea/reading/', import.meta.url),
-);
 
 let surface: CartesianZone;
 let under: CartesianZone;
@@ -138,7 +134,7 @@ async function run(
   });
   const reading = applyRowFrom(
     makeStuff(() => new Channel()),
-    `${ROWS}${channel}.yaml`,
+    rowFile(`/trade/mining/idea/reading/${channel}`),
   );
   const tools = tool === undefined ? [] : [tool as Stuff];
   if (channel === 'ground') await driveAnalyze(reading, ctx, { tools });
@@ -358,15 +354,12 @@ describe('surveying', () => {
     // and resolves the channel token against whatever is installed, so
     // the honest test is that the platform does not know this trade
     // exists.
-    const PLATFORM = fileURLToPath(
-      new URL('../../../../../../platform/content/platform/cmd/perception/', import.meta.url),
-    );
-    for (const file of ['measure.yaml', 'analyze.yaml']) {
-      const raw = readFileSync(`${PLATFORM}${file}`, 'utf8');
-      const def = CommandDefinition.fromYaml(raw, file);
+    for (const verb of ['measure', 'analyze']) {
+      const raw = readFileSync(documentFile(`/platform/cmd/perception/${verb}`), 'utf8');
+      const def = CommandDefinition.fromYaml(raw, `${verb}.yaml`);
       // One flat view, one controller, no per-channel map at all.
       expect(def.controllerForSubcommand('strike')).toBe(
-        `/platform/idea/cmd/perception/${file === 'measure.yaml' ? 'Measure' : 'Analyze'}Controller`,
+        `/platform/idea/cmd/perception/${verb === 'measure' ? 'Measure' : 'Analyze'}Controller`,
       );
       expect(YAML.parse(raw)).not.toHaveProperty('subcommands');
       // Not in the help either — an install with no mine must not be
@@ -376,27 +369,23 @@ describe('surveying', () => {
   });
 
   it('⭐ the channel rows and their classes are both this pack\'s, and they agree', () => {
-    const PACK = fileURLToPath(new URL('../../../../../', import.meta.url));
     for (const channel of ['strike', 'dip', 'ground']) {
-      const file = `${PACK}content/trade/mining/idea/reading/${channel}.yaml`;
-      expect(existsSync(file), `${channel}.yaml missing`).toBe(true);
-      const row = YAML.parse(readFileSync(file, 'utf8')) as {
+      const shipped = packFiles().find((f) => f.pack === 'trade-mining' && f.tree === 'content' && f.address === `/trade/mining/idea/reading/${channel}`);
+      expect(shipped, `${channel} missing`).toBeDefined();
+      const row = YAML.parse(readFileSync(shipped!.file, 'utf8')) as {
         class: string;
         data: { channel: string };
       };
       // The row's own token is what a player types, and the class path
-      // resolves into THIS pack's `src/` by longest prefix.
+      // resolves into THIS pack's `source/` by longest prefix.
       expect(row.data.channel).toBe(channel);
       expect(row.class).toMatch(/^\/trade\/mining\/idea\/reading\//);
-      const cls = row.class.replace('/trade/mining/', '');
-      expect(existsSync(`${PACK}src/${cls.replace('idea/reading/', 'idea/reading/')}.ts`)).toBe(true);
+      expect(() => sourceFile(row.class)).not.toThrow();
     }
   });
 
   it('the analyze view declares the survey card at VERB level — recorded, not a leak', () => {
-    const PLATFORM = fileURLToPath(
-      new URL('../../../../../../platform/documents/cmd/perception/analyze.command-view.yaml', import.meta.url),
-    );
+    const PLATFORM = documentFile('/platform/cmd/perception/analyze');
     const raw = YAML.parse(readFileSync(PLATFORM, 'utf8')) as { opens_card?: string };
     // ⚠ `opens_card` is verb-level in the schema, so this licenses every
     // analyze subcommand to open `survey` and only `ground` ever will.

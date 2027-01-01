@@ -22,15 +22,10 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, sourceFile, shippedDocuments } from '@saxonberg/server/pack-roots';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}test-fixtures/content/hills/rejection/`;
-const QUARRYING = `${CONTENT}trade-quarrying/content/trade/quarrying/`;
-const BASE = `${CONTENT}base-library/content/`;
 
 function row(abs: string): Record<string, unknown> {
   return YAML.parse(readFileSync(abs, 'utf8')) as Record<string, unknown>;
@@ -44,17 +39,17 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
   it('the leg\'s fluid, the water\'s tags and the profile\'s category all agree', () => {
     // Three strings in three packs. Nothing checks them at runtime; a
     // mismatch is a pan that never starts.
-    const fluids = data(`${REJECTION}idea/deposit/ferrow.yaml`).fluids as Array<{
+    const fluids = data(rowFile('/world/terminus/hills/rejection/idea/deposit/ferrow')).fluids as Array<{
       key: string;
       fluid: string;
     }>;
     const leg = fluids.find((f) => f.key === 'salt-leg')!;
     expect(leg.fluid).toBe('/stuff/idea/material/bulk/salt-water');
 
-    const water = data(`${BASE}stuff/idea/material/bulk/salt-water.yaml`);
+    const water = data(rowFile('/stuff/idea/material/bulk/salt-water'));
     const tags = (water.tags ?? []) as string[];
 
-    const profile = data(`${CONTENT}trade-quarrying/documents/maturation-profiles/brine.maturation-profile.yaml`);
+    const profile = data(documentFile('/trade/quarrying/maturation-profiles/brine'));
     expect(tags).toContain(profile.inputCategory);
     expect(profile.mechanism).toBe('evaporative');
     // ⭐ (ceramics W8) The profile takes the WATER; the salt sets itself
@@ -69,7 +64,7 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     // Brine is ninety-odd per cent water and salt is light: you boil it
     // where it comes out of the ground and carry the salt. A fact about
     // freight, and the reason a saltern is a place rather than a shop.
-    const flat = data(`${REJECTION}place/salt-flat.yaml`);
+    const flat = data(rowFile('/world/terminus/hills/rejection/place/salt-flat'));
     const props = ((flat.props ?? []) as Array<string | { template: string; on?: string }>).map(
       (p) => (typeof p === 'string' ? p : p.template),
     );
@@ -83,15 +78,15 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     // ⚠ The mechanism is on the VESSEL, not on the fire — which is why
     // the pan on a lit hearth reconciles on read and nothing drives it.
     // ⭐ (ceramics W8) A `SaltPan`: maturing AND a mold, the crop kept.
-    const pan = row(`${QUARRYING}thing/salt-pan.yaml`);
+    const pan = row(rowFile('/trade/quarrying/thing/salt-pan'));
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
-    const hearth = row(`${QUARRYING}thing/brine-hearth.yaml`);
+    const hearth = row(rowFile('/trade/quarrying/thing/brine-hearth'));
     expect(hearth.class).toBe('/platform/thing/Hearth');
   });
 });
 
 describe('the kit is on the shelf people already buy from', () => {
-  const counter = data(`${REJECTION}thing/store-counter.yaml`);
+  const counter = data(rowFile('/world/terminus/hills/rejection/thing/store-counter'));
   const lines = (counter.stockLines ?? []) as Array<{
     itemTemplatePath: string;
   }>;
@@ -129,13 +124,10 @@ describe('the kit is on the shelf people already buy from', () => {
 describe('the recipes name rows that exist', () => {
   for (const id of ['bailer', 'liner']) {
     it(`\`make ${id}\` resolves to a shipped row`, () => {
-      const recipe = row(`${PACK}content/recipes/${id}.yaml`);
+      const recipe = row(documentFile(`/trade/drilling/recipes/${id}`));
       const out = String(recipe.outputTemplate);
       expect(out.startsWith('/trade/drilling/thing/')).toBe(true);
-      const leaf = out.split('/').pop()!;
-      expect(existsSync(`${PACK}content/trade/drilling/thing/${leaf}.yaml`)).toBe(
-        true,
-      );
+      expect(() => rowFile(out)).not.toThrow();
       // ⭐ A tangible output, and no material: the row names its own.
       expect(recipe.outputApplication).toBe('tangible');
     });
@@ -149,25 +141,27 @@ describe('the recipes name rows that exist', () => {
     // `fixedInPlace` ton-and-a-half frame arrived in somebody's pocket,
     // and six lengths of mine timber is 240 kg, which no body in this
     // game can carry to a hillside.
-    expect(existsSync(`${PACK}content/recipes/wellhead.yaml`)).toBe(false);
-    expect(existsSync(`${PACK}content/recipes/derrick.yaml`)).toBe(false);
+    const recipes = shippedDocuments('recipe').map((d) => d.path);
+    expect(recipes).toContain('/trade/drilling/recipes/bailer');
+    expect(recipes).not.toContain('/trade/drilling/recipes/wellhead');
+    expect(recipes).not.toContain('/trade/drilling/recipes/derrick');
   });
 
   it('⭐⭐ the BAILER affords `spud`, because a derrick cannot afford raising one', () => {
     // The spade/field split the kernel already blessed. The bailer is
     // the one tool on the rig from the first yard to the last, and it is
     // in your hands rather than in the ground.
-    expect(row(`${PACK}content/trade/drilling/thing/bailer.yaml`).class).toBe(
+    expect(row(rowFile('/trade/drilling/thing/bailer')).class).toBe(
       '/trade/drilling/thing/Bailer',
     );
-    const src = readFileSync(`${PACK}src/thing/Bailer.ts`, 'utf8');
+    const src = readFileSync(sourceFile('/trade/drilling/thing/Bailer'), 'utf8');
     expect(src).toMatch(/static commandContributions/);
     expect(src).toMatch(/inventory/);
     expect(src).toMatch(/spud\.yaml/);
     expect(src).toMatch(/spudPlanFor/);
     // ⚠ And the derrick keeps the `peers` rung, so putting the bailer
     // down at the wellhead costs nothing.
-    const derrick = readFileSync(`${PACK}src/thing/Derrick.ts`, 'utf8');
+    const derrick = readFileSync(sourceFile('/trade/drilling/thing/Derrick'), 'utf8');
     expect(derrick).toMatch(/peers/);
   });
 });
@@ -179,7 +173,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
     // revision — the MINE's changing shack, a different business's
     // building, and a room a brainless hand can never leave, which made
     // the trade depend on relocating somebody who cannot walk.
-    const flat = data(`${REJECTION}place/salt-flat.yaml`);
+    const flat = data(rowFile('/world/terminus/hills/rejection/place/salt-flat'));
     const cast = (flat.cast ?? []) as string[];
     expect(cast).toContain('/world/terminus/hills/rejection/agent/roustabout-a');
     expect(cast).toContain('/world/terminus/hills/rejection/agent/roustabout-b');
@@ -188,7 +182,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
       '/world/terminus/hills/rejection/agent/roustabout-a',
     );
     // ...and the Dry is a changing shack again.
-    const dry = data(`${REJECTION}place/the-dry.yaml`);
+    const dry = data(rowFile('/world/terminus/hills/rejection/place/the-dry'));
     expect((dry.cast ?? []) as string[]).not.toContain(
       '/world/terminus/hills/rejection/agent/roustabout-a',
     );
@@ -200,7 +194,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
     // and ⛔ putting a trade's goods on the CITY's shelf was refused by
     // the terminus suite — *no pack owns this prefix* — because it makes
     // a locality depend on a trade.
-    const office = data(`${REJECTION}place/claims-office.yaml`);
+    const office = data(rowFile('/world/terminus/hills/rejection/place/claims-office'));
     const props = (office.props ?? []) as string[];
     for (const path of [
       '/trade/drilling/thing/bailer',
@@ -221,11 +215,11 @@ describe('the labor pool is content, and the hands have no brain', () => {
     // be a second mechanism doing the same job worse — and would make
     // them wander off the beam.
     for (const who of ['roustabout-a', 'roustabout-b']) {
-      const d = data(`${REJECTION}agent/${who}.yaml`);
+      const d = data(rowFile(`/world/terminus/hills/rejection/agent/${who}`));
       expect(d.behaviors).toBeUndefined();
       // Alive is the person kind's, inherited — not restated (agent-rows W2).
       expect(d.lifecycleState).toBeUndefined();
-      expect(row(`${REJECTION}agent/${who}.yaml`).extends).toBe('/stuff/agent/person');
+      expect(row(rowFile(`/world/terminus/hills/rejection/agent/${who}`)).extends).toBe('/stuff/agent/person');
     }
   });
 
@@ -237,7 +231,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
     // into a throw, and the worker is never paid.* True of a seed,
     // which has no bank, no claim and no proprietor until the siting.
     const seed = data(
-      `${PACK}content/trade/drilling/idea/business/outfit.yaml`,
+      rowFile('/trade/drilling/idea/business/outfit'),
     );
     const positions = (seed.positions ?? []) as Array<{
       key: string;
@@ -259,7 +253,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
     // overlay follows. Asserted on the source because only the live
     // drive can see the overlay actually applied.
     const src = readFileSync(
-      `${PACK}src/thing/Bailer.ts`,
+      sourceFile('/trade/drilling/thing/Bailer'),
       'utf8',
     );
     expect(src).toMatch(/positions: await Bailer\.openPlaces\(\)/);

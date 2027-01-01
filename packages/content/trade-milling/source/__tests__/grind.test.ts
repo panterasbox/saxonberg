@@ -18,10 +18,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { beforeEach, describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 import Package from '@saxonberg/server/mud/platform/thing/Package';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { standMaterials, TEST_TISSUES } from '@saxonberg/server/mud/lib/material/__tests__/materials';
@@ -29,10 +28,6 @@ import { standMaterials, TEST_TISSUES } from '@saxonberg/server/mud/lib/material
 beforeEach(() => {
   standMaterials(TEST_TISSUES); // body-plan tissues (load-on-use W8)
 });
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACK = join(HERE, '..', '..');
-const PACKS = join(PACK, '..');
 
 interface RecipeDoc {
   recipeId: string;
@@ -52,43 +47,21 @@ interface RecipeDoc {
   }[];
 }
 
-function recipeIn(pack: string, id: string): RecipeDoc {
+function recipeAt(path: string): RecipeDoc {
   return YAML.parse(
-    readFileSync(join(PACKS, pack, 'content', 'recipes', `${id}.yaml`), 'utf8'),
+    readFileSync(documentFile(path), 'utf8'),
   ) as RecipeDoc;
 }
 
 /** The `data:` block of a row, found across the packs. */
 function row(path: string): Record<string, unknown> {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const candidate = join(PACKS, pack, 'content', rel);
-    try {
-      if (!statSync(candidate).isFile()) continue;
-    } catch {
-      continue;
-    }
-    const doc = YAML.parse(readFileSync(candidate, 'utf8')) as {
-      data?: Record<string, unknown>;
-    };
-    return doc.data ?? {};
-  }
-  throw new Error(`no row at ${path}`);
+  const doc = YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data?: Record<string, unknown> };
+  return doc.data ?? {};
 }
 
 /** A material row's kind — its `class:`. */
 function kindOf(path: string): string {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const candidate = join(PACKS, pack, 'content', rel);
-    try {
-      if (!statSync(candidate).isFile()) continue;
-    } catch {
-      continue;
-    }
-    return String((YAML.parse(readFileSync(candidate, 'utf8')) as { class?: string }).class ?? '');
-  }
-  throw new Error(`no row at ${path}`);
+  return String((YAML.parse(readFileSync(rowFile(path), 'utf8')) as { class?: string }).class ?? '');
 }
 
 function tags(path: string): string[] {
@@ -96,7 +69,7 @@ function tags(path: string): string[] {
 }
 
 describe('bone grinds, and what comes out feeds the ground', () => {
-  const meal = recipeIn('trade-milling', 'bone-meal');
+  const meal = recipeAt('/trade/milling/recipes/bone-meal');
 
   it('⭐ takes BONE, matched on the material\'s own tag', () => {
     // ⚠ See the chandlery's twin: a missing slot should be a NAMED
@@ -161,7 +134,7 @@ describe('bone grinds, and what comes out feeds the ground', () => {
 });
 
 describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
-  const loaf = recipeIn('cuisine', 'baking/dog-loaf');
+  const loaf = recipeAt('/goods/cuisine/recipes/baking/dog-loaf');
 
   it('⭐⭐ consumes OFFAL, which is twelve percent of every carcass', () => {
     // Edible, and nobody much wants to eat it. This is where it goes —

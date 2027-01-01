@@ -7,8 +7,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
@@ -17,9 +17,8 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGiver';
 
-const CONTENT = join(__dirname, '../../../../../../');
 const COOK = CommandDefinition.fromYaml(
-  readFileSync(join(CONTENT, 'trade-cooking/documents/cmd/crafting/cook.command-view.yaml'), 'utf8'),
+  readFileSync(documentFile('/trade/cooking/cmd/crafting/cook'), 'utf8'),
   'cook.yaml',
 );
 const bind = (line: string): unknown => {
@@ -86,7 +85,7 @@ describe('cook takes a list', () => {
 describe('the four refusals', () => {
   const say = (code: string, facts: Record<string, string>): string => {
     const row = YAML.parse(
-      readFileSync(join(CONTENT, `platform/content/reasons/craft/${code}.yaml`), 'utf8'),
+      readFileSync(documentFile(`/platform/reasons/craft/${code}`), 'utf8'),
     ) as { facts: Record<string, string>; says: string };
     expect(Object.keys(facts).sort()).toEqual(Object.keys(row.facts).sort());
     return String(ProseApi.format(row.says, facts));

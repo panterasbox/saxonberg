@@ -9,6 +9,7 @@ import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile, documentFile } from "@saxonberg/server/pack-roots";
 import Stall from "../thing/Stall";
 import Location from "@saxonberg/server/mud/lib/place/Location";
 import CartesianZone from "@saxonberg/server/mud/platform/idea/zone/CartesianZone";
@@ -38,7 +39,7 @@ import { buildAllModes } from "@saxonberg/server/mud/lib/locomotion/__tests__/te
 
 /** The stall row as it ships — its words are the row's. */
 const ROW = YAML.parse(
-  readFileSync(new URL("../../content/stuff/thing/fixture/stall.yaml", import.meta.url), "utf-8"),
+  readFileSync(rowFile("/stuff/thing/fixture/stall"), "utf-8"),
 ) as {
   class: string;
   data: {
@@ -49,7 +50,7 @@ const ROW = YAML.parse(
   };
 };
 const OCCUPIED = YAML.parse(
-  readFileSync(new URL("../../content/reasons/occupied-stall.yaml", import.meta.url), "utf-8"),
+  readFileSync(documentFile("/generic-objects/reasons/occupied-stall"), "utf-8"),
 ) as { says: string };
 
 class Body extends MobileMixin(SensorMixin(CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))))) {

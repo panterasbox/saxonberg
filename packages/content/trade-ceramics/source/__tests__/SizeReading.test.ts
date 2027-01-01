@@ -5,7 +5,7 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { fileURLToPath } from 'url';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import SizeReading from '../idea/reading/SizeReading';
 import { driveMeasure, instrumentWith } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
@@ -22,7 +22,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 
-const ROW = fileURLToPath(new URL('../../content/trade/ceramics/idea/reading/size.yaml', import.meta.url));
+const ROW = rowFile('/trade/ceramics/idea/reading/size');
 
 class Yard extends ContainerMixin(Idea) {
   static _mixinName = 'SizeTestYard';

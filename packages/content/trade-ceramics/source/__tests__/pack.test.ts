@@ -4,10 +4,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parse } from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pack = join(here, '..', '..');
@@ -20,9 +21,9 @@ describe('trade-ceramics', () => {
   });
 
   it('ships brickmaking, pottery and masonry', () => {
-    const dir = join(pack, 'content', 'trade', 'ceramics', 'idea', 'Discipline');
-    const keys = readdirSync(dir)
-      .map((f) => (parse(readFileSync(join(dir, f), 'utf8')) as { data: { key: string } }).data.key)
+    const keys = packFiles()
+      .filter((f) => f.tree === 'content' && f.address.startsWith('/trade/ceramics/idea/Discipline/'))
+      .map((f) => (parse(readFileSync(f.file, 'utf8')) as { data: { key: string } }).data.key)
       .sort();
     expect(keys).toEqual(['brickmaking', 'masonry', 'pottery']);
   });

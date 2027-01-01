@@ -8,16 +8,14 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const MATERIAL = join(here, "..", "..", "..", "..", "cuisine", "content", "goods", "cuisine", "idea", "material");
+const MATERIAL = "/goods/cuisine/idea/material";
 
 /** A produce row as the game reads it: a fruit extends the `fruit` kind (idea-rows W4), whose lines sit under its own. */
 function data(name: string): Record<string, unknown> {
-  const doc = YAML.parse(readFileSync(join(MATERIAL, `${name}.yaml`), "utf-8")) as {
+  const doc = YAML.parse(readFileSync(rowFile(`${MATERIAL}/${name}`), "utf-8")) as {
     extends?: string;
     data?: Record<string, unknown>;
   };

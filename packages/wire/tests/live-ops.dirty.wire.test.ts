@@ -708,7 +708,7 @@ suite('live ops — W6: the box follows master', () => {
 /* ─────────────────────────────── W7 — packs ─────────────────────────────── */
 
 /** The drive's three rows, landed by the first staged merge (test-fixtures, under the testbed). */
-const DRIVE_ROWS = 'packages/content/test-fixtures/content/world/testbed/thing/drive';
+const DRIVE_ROWS = 'packages/content/test-fixtures/elsewhere/world/content/testbed/thing/drive';
 const TOKEN = (name: string): string => `/world/testbed/thing/drive/token-${name}`;
 const tokenRow = (name: string, words: string): string =>
   [

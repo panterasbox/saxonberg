@@ -71,9 +71,8 @@ const SERVER = join(REPO, 'packages/server');
 
 /* ───────────────────────── the shipped text ───────────────────────── */
 
-/** Every `.yaml` under `dir`, recursively. */
+/** Every `.yaml` under `dir`, recursively; a folder that is not there throws. */
 function yamlsUnder(dir: string): string[] {
-  if (!existsSync(dir)) return [];
   const out: string[] = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -115,7 +114,7 @@ function readYaml(file: string): Record<string, unknown> {
   return out;
 }
 
-const REASONS = join(CONTENT, 'platform/content/reasons');
+const REASONS = join(CONTENT, 'platform/documents/reasons');
 
 /** A reason's leading words, before its first template tag. */
 function leadOf(file: string): string {
@@ -138,7 +137,7 @@ function leadsIn(folder: string): string[] {
 
 /** The verbs every platform view of `category` declares (views at any depth). */
 function verbsOf(category: string): string[] {
-  const dir = join(CONTENT, 'platform/content/platform/cmd', category);
+  const dir = join(CONTENT, 'platform/documents/cmd', category);
   const verbs = new Set<string>();
   for (const f of yamlsUnder(dir)) {
     const v = readYaml(f);
@@ -149,19 +148,30 @@ function verbsOf(category: string): string[] {
 }
 
 /**
- * The template path of the first concrete row under a pack's folder (any
- * depth), from where its file sits. The drive names no moved path itself,
+ * The folder a pack keeps an address's rows in: `content/` for its own ground
+ * (its manifest's `root:`), `elsewhere/<ground>/content/` for any other.
+ */
+function folderOf(pack: string, address: string): string {
+  const root = String(readYaml(join(CONTENT, pack, 'pack.yaml')).root);
+  if (address.startsWith(`${root}/`)) return join(CONTENT, pack, 'content', address.slice(root.length));
+  const [, ground, ...rest] = address.split('/');
+  return join(CONTENT, pack, 'elsewhere', ground!, 'content', ...rest);
+}
+
+/**
+ * The template path of the first concrete row a pack ships under an address
+ * (any depth), from where its file sits. The drive names no moved path itself,
  * so a later move cannot leave it citing the old one.
  */
-function firstRowUnder(pack: string, rel: string): string {
-  const root = join(CONTENT, pack, 'content');
-  const files = yamlsUnder(join(root, rel)).filter((f) => {
+function firstRowUnder(pack: string, address: string): string {
+  const dir = folderOf(pack, address);
+  const files = yamlsUnder(dir).filter((f) => {
     const y = readYaml(f);
     // A concrete row names its class, or extends a kind that does.
     return y.abstract !== true && (typeof y.class === 'string' || typeof y.extends === 'string');
   });
-  expect(files.length, `no concrete row under ${pack}/content/${rel}`).toBeGreaterThan(0);
-  return `/${relative(root, files[0]!).replace(/\.yaml$/, '')}`;
+  expect(files.length, `no concrete row of ${pack}'s under ${address}`).toBeGreaterThan(0);
+  return `${address}/${relative(dir, files[0]!).replace(/\.yaml$/, '')}`;
 }
 
 /* ───────────────────────── the record ───────────────────────── */
@@ -294,18 +304,18 @@ async function helpListsEveryVerb(s: Session, category: string): Promise<void> {
 
 /** Step 6's things: one row from each moved family folder. */
 const THINGS: readonly [string, string, string][] = [
-  ['a garment', 'trade-tanning', 'trade/tanning/thing/garment'],
-  ['a farm crate', 'cuisine', 'goods/cuisine/thing/crate'],
-  ['a cut', 'trade-cooking', 'trade/cooking/thing/cut'],
-  ['a clay vessel', 'trade-ceramics', 'trade/ceramics/thing/clay-vessel'],
-  ['a tanning pack', 'trade-tanning', 'trade/tanning/thing/pack'],
-  ["a smith's part", 'trade-smithing', 'trade/smithing/thing/part'],
-  ['a spirit bottle', 'trade-distilling', 'trade/distilling/thing/spirit-bottle'],
+  ['a garment', 'trade-tanning', '/trade/tanning/thing/garment'],
+  ['a farm crate', 'cuisine', '/goods/cuisine/thing/crate'],
+  ['a cut', 'trade-cooking', '/trade/cooking/thing/cut'],
+  ['a clay vessel', 'trade-ceramics', '/trade/ceramics/thing/clay-vessel'],
+  ['a tanning pack', 'trade-tanning', '/trade/tanning/thing/pack'],
+  ["a smith's part", 'trade-smithing', '/trade/smithing/thing/part'],
+  ['a spirit bottle', 'trade-distilling', '/trade/distilling/thing/spirit-bottle'],
 ];
 
 async function thingsReadAsBefore(s: Session): Promise<void> {
-  for (const [what, pack, rel] of THINGS) {
-    const path = firstRowUnder(pack, rel);
+  for (const [what, pack, address] of THINGS) {
+    const path = firstRowUnder(pack, address);
     const id = await hand(s, path);
     const { r, said } = await act(s, `look #${id}`);
     expect(r.status, `look at ${what} (${path})`).toBe('ok');
@@ -427,7 +437,7 @@ suite('7 — materials', () => {
     const pail = '/stuff/thing/vessel/pail';
     const subjects: [string, string][] = [
       ['hard cheese', `#${await hand(s, pail, { interiorMaterial: '/trade/dairying/idea/material/hard-cheese', interiorAmount: 0.5 })}`],
-      ['a cut', `#${await hand(s, firstRowUnder('trade-cooking', 'trade/cooking/thing/cut'))}`],
+      ['a cut', `#${await hand(s, firstRowUnder('trade-cooking', '/trade/cooking/thing/cut'))}`],
       ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 0.5 })}`],
     ];
     for (const [what, ref] of subjects) {
@@ -449,7 +459,7 @@ suite('9 — the washes', () => {
   it('⭐ a 250 ml cup of wash carries about 15 g of ethanol (W7)', async () => {
     const s = await pAt();
     const wash = '/trade/distilling/idea/material/wash';
-    await hand(s, firstRowUnder('trade-hospitality', 'trade/hospitality/thing/serving-vessel'), {
+    await hand(s, firstRowUnder('trade-hospitality', '/trade/hospitality/thing/serving-vessel'), {
       interiorMaterial: wash,
       interiorAmount: 0.25,
     });
@@ -518,7 +528,7 @@ suite('12 — the gate', () => {
   it('⭐ a 26th file in a full folder fails and names its families', () => {
     // The garden's plants are the full folder now: the bar's recipes moved to
     // cuisine, which splits them by family.
-    const dir = join(CONTENT, 'cuisine/content/goods/cuisine/thing/plant/garden-crop');
+    const dir = folderOf('cuisine', '/goods/cuisine/thing/plant/garden-crop');
     const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
     expect(files.length, 'the garden-crop folder is full').toBe(25);
     const body = readFileSync(join(dir, files[0]!), 'utf8');
@@ -529,18 +539,17 @@ suite('12 — the gate', () => {
   }, 900_000);
 
   it('⭐ a repeated reason code fails', () => {
-    const body = readFileSync(join(REASONS, 'command/no-such-verb.yaml'), 'utf8');
-    const r = planted(join(REASONS, 'time/no-such-verb.yaml'), body, 'lint:document-kinds');
+    const body = readFileSync(join(REASONS, 'command/no-such-verb.reason.yaml'), 'utf8');
+    const r = planted(join(REASONS, 'time/no-such-verb.reason.yaml'), body, 'lint:document-kinds');
     note(`12b: lint:document-kinds → ${r.status}\n${r.out.slice(-600)}`);
     expect(r.status).not.toBe(0);
     expect(r.out).toMatch(/no-such-verb/);
   }, 900_000);
 
   it('⭐ a row outside its family’s folder fails and names the folder (armed in W9)', () => {
-    const crate = firstRowUnder('cuisine', 'goods/cuisine/thing/crate');
-    const root = join(CONTENT, 'cuisine/content');
-    const body = readFileSync(join(root, `${crate}.yaml`), 'utf8');
-    const r = planted(join(root, 'goods/cuisine/thing/planted-crate-zz.yaml'), body, 'lint:folders');
+    const crate = firstRowUnder('cuisine', '/goods/cuisine/thing/crate');
+    const body = readFileSync(join(folderOf('cuisine', '/goods/cuisine/thing'), `${crate.slice('/goods/cuisine/thing/'.length)}.yaml`), 'utf8');
+    const r = planted(join(folderOf('cuisine', '/goods/cuisine/thing'), 'planted-crate-zz.yaml'), body, 'lint:folders');
     note(`12c: lint:folders → ${r.status}\n${r.out.slice(-600)}`);
     expect(r.status).not.toBe(0);
     expect(r.out).toMatch(/thing\/crate/);

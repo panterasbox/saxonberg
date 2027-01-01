@@ -15,10 +15,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import Candle from '../thing/Candle';
 import DipPot from '../thing/DipPot';
 import Lamp from '@saxonberg/server/mud/platform/thing/Lamp';
@@ -26,9 +25,6 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACK = join(HERE, '..', '..');
-const PACKS = join(PACK, '..');
 
 interface RecipeDoc {
   recipeId: string;
@@ -44,39 +40,19 @@ interface RecipeDoc {
 
 function recipe(id: string): RecipeDoc {
   return YAML.parse(
-    readFileSync(join(PACK, 'content', 'recipes', `${id}.yaml`), 'utf8'),
+    readFileSync(documentFile(`/trade/chandlery/recipes/${id}`), 'utf8'),
   ) as RecipeDoc;
 }
 
 /** Tags on a material row, found across the packs. */
 function rowTags(path: string): string[] {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const candidate = join(PACKS, pack, 'content', rel);
-    try {
-      if (!statSync(candidate).isFile()) continue;
-    } catch {
-      continue;
-    }
-    const doc = YAML.parse(readFileSync(candidate, 'utf8')) as {
-      data?: { tags?: string[] };
-    };
-    return doc.data?.tags ?? [];
-  }
-  throw new Error(`no row at ${path}`);
+  const doc = YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data?: { tags?: string[] } };
+  return doc.data?.tags ?? [];
 }
 
 /** Does any pack still ship a row at this path? */
 function rowExists(path: string): boolean {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    try {
-      if (statSync(join(PACKS, pack, 'content', rel)).isFile()) return true;
-    } catch {
-      // not this pack
-    }
-  }
-  return false;
+  return packFiles().some((f) => f.tree === 'content' && f.address === path);
 }
 
 describe('one recipe, and the empty outputMaterial IS the feature', () => {
@@ -165,7 +141,7 @@ describe('melt-wax — a STEP of the dip, not a verb of its own', () => {
     // substrate — the half of the bug that a class alone does not fix.
     const row = YAML.parse(
       readFileSync(
-        join(PACK, 'content', 'trade', 'chandlery', 'thing', 'dip-pot.yaml'),
+        rowFile('/trade/chandlery/thing/dip-pot'),
         'utf8',
       ),
     ) as { class?: string };
@@ -180,11 +156,11 @@ describe('melt-wax — a STEP of the dip, not a verb of its own', () => {
     // pack has, and the collision ladder's first rung is *unify*.
     // ⭐ (ceramics D14) the chandlery ships NO view at all now: `dip` is
     // the platform's one act, and this pack's pot is a bath that plans it.
-    expect(statExists(join(PACK, 'content', 'trade', 'chandlery', 'cmd'))).toBe(false);
+    expect(shippedDocuments('command-view').filter((d) => d.pack === 'trade-chandlery')).toEqual([]);
 
     const dip = YAML.parse(
       readFileSync(
-        join(PACKS, 'platform', 'content', 'platform', 'cmd', 'crafting', 'dip.yaml'),
+        documentFile('/platform/cmd/crafting/dip'),
         'utf8',
       ),
     ) as { verbs: string[]; args: { name: string }[] };
@@ -215,8 +191,8 @@ describe('melt-wax — a STEP of the dip, not a verb of its own', () => {
     // asymmetry the two verbs were claiming is a code path that is simply
     // not taken. Shipping a `melt-tallow` row would be a recipe for a
     // step that is already a verb.
-    const ids = readdirSync(join(PACK, 'content', 'recipes'));
-    expect(ids).not.toContain('melt-tallow.yaml');
+    const ids = shippedDocuments('recipe').filter((d) => d.pack === 'trade-chandlery').map((d) => d.path);
+    expect(ids).not.toContain('/trade/chandlery/recipes/melt-tallow');
     expect(ids).toHaveLength(2);
   });
 });
@@ -224,7 +200,7 @@ describe('melt-wax — a STEP of the dip, not a verb of its own', () => {
 describe('the candle row', () => {
   const row = YAML.parse(
     readFileSync(
-      join(PACK, 'content', 'trade', 'chandlery', 'thing', 'candle.yaml'),
+      rowFile('/trade/chandlery/thing/candle'),
       'utf8',
     ),
   ) as { class: string; data: Record<string, unknown> };
@@ -266,7 +242,7 @@ describe('the class', () => {
     // temperature at all.
     const row = YAML.parse(
       readFileSync(
-        join(PACK, 'content/trade/chandlery/thing/candle.yaml'),
+        rowFile('/trade/chandlery/thing/candle'),
         'utf8',
       ),
     ) as { data?: Record<string, unknown> };
@@ -282,12 +258,7 @@ describe('the class', () => {
     const fat = Object.keys(bed ?? {})[0]!;
     const fatRow = YAML.parse(
       readFileSync(
-        join(
-          PACK,
-          '..',
-          'trade-cooking/content',
-          `${fat.replace(/^\//, '')}.yaml`,
-        ),
+        rowFile(fat),
         'utf8',
       ),
     ) as { data?: Record<string, unknown> };
@@ -316,12 +287,3 @@ describe('the class', () => {
     expect(() => c.adoptMaterialFuel()).not.toThrow();
   });
 });
-
-function statExists(p: string): boolean {
-  try {
-    statSync(p);
-    return true;
-  } catch {
-    return false;
-  }
-}

@@ -24,10 +24,10 @@ import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm
 import { withHands } from '@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture';
 import { KERNEL_CONTENT_ROWS } from '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { ModuleApi } from '@saxonberg/server/mud/api/module';
 import YAML from 'yaml';
+import { rowFile, packFiles, packSources } from '@saxonberg/server/pack-roots';
 import DormWarren from '../idea/DormWarren';
 import DormRoom from '../place/DormRoom';
 import Desk from '../thing/Desk';
@@ -99,17 +99,6 @@ interface Doc extends Record<string, unknown> {
 const PH = TemplateApplier.templatePath;
 const DORMS = DormWarren.DORMS_EXTENT;
 
-// The rows this stand-up reads live in four packs (content-packs wave 3).
-const PACKS = fileURLToPath(new URL("../../../../../", import.meta.url));
-const SEEDS = `${PACKS}test-fixtures/content/`;
-const OBJECTS = `${PACKS}generic-objects/content/`;
-const PRODUCE = `${PACKS}trade-farming/content/`;
-const SPECIES = `${PACKS}species/content/`;
-const PLATFORM = `${PACKS}platform/content/`;
-const CONTENT = fileURLToPath(
-  new URL('../../../../../', import.meta.url),
-);
-
 const DAY = 86_400; // game-seconds per game-day
 /** The game second the clock starts at: day 2, 18:40 (the light and the season the dorm reads). */
 const BASE = 240_000;
@@ -130,18 +119,23 @@ function col(collection: string): Doc[] {
   return arr;
 }
 
-/** Load a real seed YAML from disk and register it at `path`. */
-function addSeed(path: string, file: string): void {
-  const parsed = YAML.parse(readFileSync(file, 'utf-8')) as Record<
+/** Where a pack's own code sits. */
+function codeOf(id: string): string {
+  const pack = packSources().find((p) => p.id === id);
+  if (!pack) throw new Error(`no pack '${id}' ships code`);
+  return pack.srcDir;
+}
+
+/** Register the shipped row `from` at `path` — its own path, unless it stands in for another. */
+function addSeed(path: string, from: string = path): void {
+  const parsed = YAML.parse(readFileSync(rowFile(from), 'utf-8')) as Record<
     string,
     unknown
   >;
   // ⭐ A row's kind seeds with it (idea-rows: water, a ceramic and a
   // houseplant extend their kinds, which state the family's lines).
   if (typeof parsed.extends === 'string' && !col('content').some((d) => d.path === parsed.extends)) {
-    const parent = parsed.extends;
-    const owner = readdirSync(PACKS).find((pk) => existsSync(`${PACKS}${pk}/content${parent}.yaml`));
-    if (owner) addSeed(parent, `${PACKS}${owner}/content${parent}.yaml`);
+    addSeed(parsed.extends);
   }
   col('content').push({
     _id: `d-${++idCounter}`,
@@ -182,125 +176,72 @@ function seedDomain(): void {
     col('content').push({ _id: `d-${++idCounter}`, path, class: cls, data: {} });
   }
 
-  addSeed(DormWarren.WARREN_PATH, `${SEEDS}world/terminus/eternal/duncan-hall/idea/dorm-warren.yaml`);
+  addSeed(DormWarren.WARREN_PATH);
   // D16 step 2: the unit's degenerate one-room programme row.
-  addSeed(
-    DormWarren.PROGRAMME_PATH,
-    `${SEEDS}world/terminus/eternal/duncan-hall/idea/dorm-programme.yaml`,
-  );
+  addSeed(DormWarren.PROGRAMME_PATH);
   // The one building its plan names (harbors review, 2026-11-03 — the
   // plan is the programme row's own; no blueprint row).
-  addSeed(
-    '/world/terminus/eternal/duncan-hall/idea/dorm-building',
-    `${SEEDS}world/terminus/eternal/duncan-hall/idea/dorm-building.yaml`,
-  );
-  addSeed(DormRoom.SCOPE, `${SEEDS}world/terminus/eternal/duncan-hall/unit/room.yaml`);
+  addSeed('/world/terminus/eternal/duncan-hall/idea/dorm-building');
+  addSeed(DormRoom.SCOPE);
   // The unit plan's zone — each let unit is a copy of it (zone-instancing D5).
-  addSeed(
-    DormRoom.SCOPE.slice(0, DormRoom.SCOPE.lastIndexOf('/')),
-    `${SEEDS}world/terminus/eternal/duncan-hall/unit.yaml`,
-  );
-  addSeed(
-    DormWarren.CORRIDOR_TEMPLATE,
-    `${SEEDS}world/terminus/eternal/duncan-hall/place/corridor.yaml`,
-  );
-  addSeed(
-    DormWarren.LOBBY_PATH,
-    `${SEEDS}world/terminus/eternal/duncan-hall/place/corridor.yaml`,
-  );
+  addSeed(DormRoom.SCOPE.slice(0, DormRoom.SCOPE.lastIndexOf('/')));
+  addSeed(DormWarren.CORRIDOR_TEMPLATE);
+  addSeed(DormWarren.LOBBY_PATH, '/world/terminus/eternal/duncan-hall/place/corridor');
   /*
    * ⭐ The sandbox's door. A circle belongs to the player who owns it, so
    * the crossing stands in the room they hold — and a dorm room IS the
    * bedroom, the whole room being the whole home. It is a `props:` entry
    * like the bed, so the harness has to seed it like the bed.
    */
-  addSeed(
-    '/platform/thing/sandbox/wardrobe',
-    `${PLATFORM}platform/thing/sandbox/wardrobe.yaml`,
-  );
+  addSeed('/platform/thing/sandbox/wardrobe');
   // ⭐ The bed kind the dorm bed extends (thing-rows W7).
-  addSeed('/stuff/thing/kind/bed', `${OBJECTS}stuff/thing/kind/bed.yaml`);
+  addSeed('/stuff/thing/kind/bed');
   for (const f of ['bed', 'desk', 'footlocker', 'tap']) {
-    addSeed(
-      `/world/terminus/eternal/duncan-hall/thing/${f}`,
-      `${SEEDS}world/terminus/eternal/duncan-hall/thing/${f}.yaml`,
-    );
+    addSeed(`/world/terminus/eternal/duncan-hall/thing/${f}`);
   }
   // The gardening objects.
-  addSeed('/trade/farming/thing/pot/starter', `${PRODUCE}trade/farming/thing/pot/starter.yaml`);
-  addSeed('/trade/farming/thing/pot/small', `${PRODUCE}trade/farming/thing/pot/small.yaml`);
-  addSeed('/trade/farming/thing/pot/large', `${PRODUCE}trade/farming/thing/pot/large.yaml`);
-  addSeed('/trade/farming/thing/plant/peace-lily', `${PRODUCE}trade/farming/thing/plant/peace-lily.yaml`);
-  addSeed('/trade/farming/thing/plant/snake-plant', `${PRODUCE}trade/farming/thing/plant/snake-plant.yaml`);
-  addSeed('/trade/farming/thing/seed/peace-lily', `${PRODUCE}trade/farming/thing/seed/peace-lily.yaml`);
-  addSeed('/trade/farming/thing/seed/snake-plant', `${PRODUCE}trade/farming/thing/seed/snake-plant.yaml`);
-  addSeed('/stuff/thing/vessel/watering-can', `${OBJECTS}stuff/thing/vessel/watering-can.yaml`);
+  addSeed('/trade/farming/thing/pot/starter');
+  addSeed('/trade/farming/thing/pot/small');
+  addSeed('/trade/farming/thing/pot/large');
+  addSeed('/trade/farming/thing/plant/peace-lily');
+  addSeed('/trade/farming/thing/plant/snake-plant');
+  addSeed('/trade/farming/thing/seed/peace-lily');
+  addSeed('/trade/farming/thing/seed/snake-plant');
+  addSeed('/stuff/thing/vessel/watering-can');
   // ⭐ The run the dorm room stands up for its basin (the default, `Plumbed`).
-  addSeed('/stuff/thing/fixture/iron-run', `${OBJECTS}stuff/thing/fixture/iron-run.yaml`);
+  addSeed('/stuff/thing/fixture/iron-run');
   // ⭐ The winter coat the footlocker is born with (the climate build, D18).
-  addSeed('/stuff/thing/clothes/greatcoat', `${OBJECTS}stuff/thing/clothes/greatcoat.yaml`);
+  addSeed('/stuff/thing/clothes/greatcoat');
   // …and the `long-coat` kind it extends (thing-rows W7).
-  addSeed('/stuff/thing/clothes/kind/long-coat', `${OBJECTS}stuff/thing/clothes/kind/long-coat.yaml`);
+  addSeed('/stuff/thing/clothes/kind/long-coat');
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
   // ⭐ …and the `sack` kind it extends (thing-rows W4).
-  addSeed('/stuff/thing/kind/sack', `${OBJECTS}stuff/thing/kind/sack.yaml`);
-  addSeed('/stuff/thing/vessel/soil-sack', `${OBJECTS}stuff/thing/vessel/soil-sack.yaml`);
+  addSeed('/stuff/thing/kind/sack');
+  addSeed('/stuff/thing/vessel/soil-sack');
   // Materials + taxonomy the above reference.
   // The dorm's mana lamp (TPA reform W5): the DOMESTIC half of the
   // device category, seated by the room's `props:` like the bed and the
   // desk. It needs arcana's class registered as well as its row, which
   // `registerPackSource` below does.
-  addSeed(
-    '/system/arcana/thing/mana-lamp',
-    `${CONTENT}arcana/content/thing/mana-lamp.yaml`,
-  );
+  addSeed('/system/arcana/thing/mana-lamp');
   // The dorm's phone charger (aether-devices D12) — the energy pack's row
   // and class, seated by `props:` beside the lamp.
-  addSeed(
-    '/system/energy/thing/charger',
-    `${CONTENT}energy/content/thing/charger.yaml`,
-  );
-  addSeed(
-    '/stuff/idea/material/bulk/water',
-    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/bulk/water.yaml`,
-  );
+  addSeed('/system/energy/thing/charger');
+  addSeed('/stuff/idea/material/bulk/water');
 
-  addSeed(
-    '/stuff/idea/material/bulk/potting-soil',
-    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/bulk/potting-soil.yaml`,
-  );
-  addSeed(
-    '/stuff/idea/material/ceramic/ceramic',
-    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/ceramic/ceramic.yaml`,
-  );
-  addSeed(
-    '/stuff/idea/material/alloy/steel',
-    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/alloy/steel.yaml`,
-  );
+  addSeed('/stuff/idea/material/bulk/potting-soil');
+  addSeed('/stuff/idea/material/ceramic/ceramic');
+  addSeed('/stuff/idea/material/alloy/steel');
   // The aromas those materials name, which load with them.
   const earth = PerceptionApi.aromas().remember('/base-library/aromas/living/earth', {}, null);
   PerceptionApi.aromas().remember('/base-library/aromas/living/earth/loam', {}, earth);
   PerceptionApi.aromas().remember('/base-library/aromas/living/cut-leaves', {}, null);
-  addSeed(
-    '/stuff/idea/material/tissue/plant-tissue',
-    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/tissue/plant-tissue.yaml`,
-  );
-  addSeed('/stuff/idea/species/BodyPlan/sessile', `${SPECIES}stuff/idea/species/BodyPlan/sessile.yaml`);
-  addSeed(
-    '/stuff/idea/species/plantae',
-    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae.yaml`,
-  );
-  addSeed(
-    LILY_SPECIES,
-    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae/tracheophyta/` +
-      `liliopsida/alismatales/araceae/spathiphyllum/wallisii.yaml`,
-  );
-  addSeed(
-    SNAKE_SPECIES,
-    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae/tracheophyta/` +
-      `liliopsida/asparagales/asparagaceae/dracaena/trifasciata.yaml`,
-  );
+  addSeed('/stuff/idea/material/tissue/plant-tissue');
+  addSeed('/stuff/idea/species/BodyPlan/sessile');
+  addSeed('/stuff/idea/species/plantae');
+  addSeed(LILY_SPECIES);
+  addSeed(SNAKE_SPECIES);
 }
 
 function seedUnit(floor: number, pos: number): string {
@@ -320,11 +261,11 @@ function seedUnit(floor: number, pos: number): string {
 function installStore(): void {
   store = new Map();
   idCounter = 0;
-  // The arcana pack's `src/`, so `/system/arcana/thing/ManaLamp` (the
+  // The arcana pack's code, so `/system/arcana/thing/ManaLamp` (the
   // dorm's own wall lamp) resolves — the same registration a pack test
   // makes for a sibling pack.
-  ModuleApi.registerPackSource(`${PACKS}arcana/src`, '/system/arcana');
-  ModuleApi.registerPackSource(`${PACKS}energy/src`, '/system/energy');
+  ModuleApi.registerPackSource(codeOf('arcana'), '/system/arcana');
+  ModuleApi.registerPackSource(codeOf('energy'), '/system/energy');
   seedDomain();
   // The materials the seeded rows cite — loaded with each row in a world
   // (constituents, load-on-use W8); this store ships no material rows, so
@@ -397,13 +338,13 @@ function installStore(): void {
   // a unit whose marshaller is missing falls through to a clone of a
   // template the test store doesn't hold. The shared
   // `installV1QuantityMarshallers` helper's hand-kept unit list has fallen
-  // behind the `Unit` union, so the seed directory is the honest source.
-  // A compound unit's row sits in `compound/` (row-folders W5), so the walk recurses.
-  for (const file of readdirSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/`, { recursive: true }) as string[]) {
-    if (!file.endsWith('.yaml')) continue;
+  // behind the `Unit` union, so the shipped rows are the honest source.
+  const marshallers = packFiles().filter((f) => f.tree === 'content' && f.address.startsWith('/platform/idea/persistence/QuantityMarshaller/'));
+  expect(marshallers, 'the shipped marshallers').not.toHaveLength(0);
+  for (const { file } of marshallers) {
     const unit = (
       YAML.parse(
-        readFileSync(`${PLATFORM}platform/idea/persistence/QuantityMarshaller/${file}`, 'utf-8'),
+        readFileSync(file, 'utf-8'),
       ) as { data?: { unit?: string } }
     ).data?.unit as Unit | undefined;
     if (!unit) continue;

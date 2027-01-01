@@ -18,10 +18,9 @@
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -54,16 +53,9 @@ const setNow = (s: number): void => {
   now = BASE + s;
 };
 
-const CONTENT = fileURLToPath(new URL('../../../../../../', import.meta.url));
-
 /** The SHIPPED gut roster, read off the rows rather than restated here. */
 function shippedPathogen(key: string): PathogenBehavior {
-  const file = join(
-    CONTENT,
-    'platform/content/platform/idea/Condition/pathogen',
-    `${key}.yaml`,
-  );
-  const row = YAML.parse(readFileSync(file, 'utf8')) as {
+  const row = YAML.parse(readFileSync(rowFile(`/platform/idea/Condition/pathogen/${key}`), 'utf8')) as {
     data: { pathogenBehavior: PathogenBehavior };
   };
   return row.data.pathogenBehavior;
@@ -71,11 +63,7 @@ function shippedPathogen(key: string): PathogenBehavior {
 
 /** The wolf's shipped yield — the row, not a fixture of it. */
 function shippedWolfYield(): { cut: string; units: number }[] {
-  const file = join(
-    CONTENT,
-    'species/elsewhere/stuff/content/idea/species/wolf.yaml',
-  );
-  const row = YAML.parse(readFileSync(file, 'utf8')) as {
+  const row = YAML.parse(readFileSync(rowFile('/stuff/idea/species/wolf'), 'utf8')) as {
     data: { butcheryYield?: { cut: string; units: number }[] };
   };
   return row.data.butcheryYield ?? [];
@@ -134,12 +122,12 @@ describe('butchery — the act, over the shipped rows', () => {
     // Sus domesticus now (the commons'), and its plan is the swine's: a third
     // fat, twice a sheep's belly — whose dress-out the organism-biology
     // golden pins.
-    const carcass = YAML.parse(readFileSync(join(CONTENT, 'trade-cooking/content/thing/hanging-carcass.yaml'), 'utf8')) as { data: { _speciesPath: string } };
+    const carcass = YAML.parse(readFileSync(rowFile('/trade/cooking/thing/hanging-carcass'), 'utf8')) as { data: { _speciesPath: string } };
     const SUS = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
     expect(carcass.data._speciesPath).toBe(SUS);
-    const pig = YAML.parse(readFileSync(join(CONTENT, 'species/content' + SUS + '.yaml'), 'utf8')) as { data: { _bodyPlanPath: string } };
+    const pig = YAML.parse(readFileSync(rowFile(SUS), 'utf8')) as { data: { _bodyPlanPath: string } };
     expect(pig.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/swine');
-    expect(() => readFileSync(join(CONTENT, 'species/content/stuff/idea/species/hog.yaml'))).toThrow();
+    expect(() => rowFile('/stuff/idea/species/hog')).toThrow();
   });
 
   // ---- D14: the gate ----

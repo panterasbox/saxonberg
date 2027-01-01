@@ -17,9 +17,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
@@ -27,10 +26,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGiver';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const VIEW = join(
-  HERE, '..', '..', 'content', 'trade', 'carpentry', 'cmd', 'carpentry', 'saw.yaml',
-);
+const VIEW = documentFile('/trade/carpentry/cmd/carpentry/saw');
 
 const ctx = {
   commandGiver: {} as Stuff & CommandGiver,

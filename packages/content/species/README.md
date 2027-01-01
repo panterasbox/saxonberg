@@ -6,13 +6,14 @@ name banks are the `cultures` pack's, one per culture (culture-language D2).
 
 Contents:
 
-- `content/lib/species/**` — the `Species` + `Clade` taxonomy tree
-  (`/lib/species/...`). Kingdom `Clade` folders (`animalia`, `plantae`,
+- `elsewhere/stuff/content/idea/species/` — the `Species` + `Clade` taxonomy
+  tree (`/stuff/idea/species/...`). Kingdom `Clade` folders (`animalia`, `plantae`,
   `fungi`, `constructa`) and the `Species` leaves under them. Installed
   as ordinary `domain` rows (the `domain` content kind).
 
-Files under `content/lib/` mirror the template-path namespace
-(`content/lib/species/.../sapiens.yaml` → `/lib/species/.../sapiens`).
+A file's folder is its address, and `elsewhere/stuff/` holds what this pack puts
+on `/stuff`, which is not its own ground
+(`elsewhere/stuff/content/idea/species/.../sapiens.yaml` → `/stuff/idea/species/.../sapiens`).
 
 Species reference `BodyPlan` (`/lib/body-plans/...`) and `Material`
 (`/lib/material/...`) singletons by path; those resolve on read and live

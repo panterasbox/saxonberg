@@ -8,8 +8,8 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 interface Row {
   class?: string;
@@ -17,17 +17,9 @@ interface Row {
   data?: Record<string, unknown>;
 }
 
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
-const ROWS: Record<string, string> = {
-  '/trade/diving/thing/boots': `${PACKS}trade-diving/content/thing/boots.yaml`,
-  '/trade/diving/thing/weight-belt': `${PACKS}trade-diving/content/thing/weight-belt.yaml`,
-  '/stuff/thing/clothes/kind/footwear': `${PACKS}generic-objects/elsewhere/stuff/content/thing/clothes/kind/footwear.yaml`,
-  '/stuff/thing/clothes/kind/belt': `${PACKS}generic-objects/elsewhere/stuff/content/thing/clothes/kind/belt.yaml`,
-};
-
 /** A row's effective data: its parent's, then its own on top (one level is all these have). */
 function resolved(path: string): Row {
-  const row = parse(readFileSync(ROWS[path]!, 'utf8')) as Row;
+  const row = parse(readFileSync(rowFile(path), 'utf8')) as Row;
   if (!row.extends) return row;
   const parent = resolved(row.extends);
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };

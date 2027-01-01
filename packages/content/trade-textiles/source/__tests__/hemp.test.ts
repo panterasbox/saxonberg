@@ -8,6 +8,7 @@ import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { documentFile } from "@saxonberg/server/pack-roots";
 import TextileStock from "../thing/TextileStock";
 import Material from "@saxonberg/server/mud/platform/idea/material/Residue";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
@@ -50,9 +51,9 @@ describe("hemp line (cordage D14)", () => {
   });
 
   it("⭐ the two retting profiles take two different straws", () => {
-    const row = (p: string) => parse(readFileSync(new URL(p, import.meta.url), "utf8")); // a document: no `data:` wrapper
-    const flax = row("../../content/maturation-profiles/retting.yaml");
-    const hempProfile = row("../../content/maturation-profiles/retting-hemp.yaml");
+    const row = (path: string) => parse(readFileSync(documentFile(path), "utf8")); // a document: no `data:` wrapper
+    const flax = row("/trade/textiles/maturation-profiles/retting");
+    const hempProfile = row("/trade/textiles/maturation-profiles/retting-hemp");
     expect(flax.inputCategory).not.toBe(hempProfile.inputCategory);
     expect(hempProfile.productMaterial).toBe("/stuff/idea/material/textile/hemp");
   });

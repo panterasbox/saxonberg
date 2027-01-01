@@ -12,33 +12,22 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '@saxonberg/server/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, '..', '..', '..', '..', 'content');
-const COMMONS = join(here, '..', '..', '..', '..', '..', 'generic-objects', 'content');
 const LANTERN = '/world/terminus/hills/hollow-mere/thing/lantern';
 
 type Row = { class?: string; extends?: string; data?: Record<string, unknown> };
-const read = (root: string, path: string): Row =>
-  YAML.parse(readFileSync(join(root, `${path.slice(1)}.yaml`), 'utf8')) as Row;
+const read = (path: string): Row =>
+  YAML.parse(readFileSync(rowFile(path), 'utf8')) as Row;
 
-function* yamls(dir: string): Generator<string> {
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* yamls(full);
-    else if (e.endsWith('.yaml')) yield full;
-  }
-}
 
 describe('Hollow Mere is lit at night by its lantern', () => {
   it('the lantern is a lit, full oil lamp — the commons lantern kind', () => {
-    const row = read(CONTENT, LANTERN);
+    const row = read(LANTERN);
     expect(row.extends).toBe('/stuff/thing/kind/lantern');
-    const kind = read(COMMONS, '/stuff/thing/kind/lantern');
+    const kind = read('/stuff/thing/kind/lantern');
     expect(kind.class).toBe('/platform/thing/Lamp');
     expect(kind.data?.interiorMaterial).toBe('/stuff/idea/material/bulk/lamp-oil');
     const d = row.data ?? {};
@@ -52,7 +41,7 @@ describe('Hollow Mere is lit at night by its lantern', () => {
 
   it('every place that hangs it hangs it as a fixture', () => {
     let hung = 0;
-    for (const file of yamls(join(CONTENT, 'world'))) {
+    for (const { file } of packFiles().filter((f) => f.tree === 'content' && f.address.startsWith('/world/'))) {
       const text = readFileSync(file, 'utf8');
       if (!text.includes(LANTERN)) continue;
       const row = YAML.parse(text) as { data?: { adornments?: Array<{ template: string; slot?: string }> } };

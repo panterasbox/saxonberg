@@ -5,14 +5,11 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { shippedDocuments } from '@saxonberg/server/pack-roots';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { ConditionApi } from '@saxonberg/server/mud/api/condition';
-
-const DIR = join(dirname(fileURLToPath(import.meta.url)), '../../content/operations');
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -21,14 +18,15 @@ afterEach(() => {
 
 describe('operate lists only its own rows', () => {
   it('the six operations, and none of the act rows', async () => {
-    const files = readdirSync(DIR).filter((f) => f.endsWith('.yaml'));
+    const rows = shippedDocuments('operation').filter((d) => d.pack === 'trade-medicine');
+    expect(rows).not.toHaveLength(0);
     vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async (kind: string) =>
       kind !== 'operation'
         ? []
-        : files.map((f) => ({
-            getPath: () => `/trade/medicine/operations/${f.replace(/\.yaml$/, '')}`,
+        : rows.map((d) => ({
+            getPath: () => d.path,
             getKind: () => 'operation',
-            getData: () => YAML.parse(readFileSync(join(DIR, f), 'utf8')) as Record<string, unknown>,
+            getData: () => YAML.parse(readFileSync(d.file, 'utf8')) as Record<string, unknown>,
           }))) as never);
     const keys = (await ConditionApi.operations().forAct('operate')).map((o) => o.key).sort();
     expect(keys).toEqual([

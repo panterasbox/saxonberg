@@ -21,9 +21,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Vat from '@saxonberg/server/mud/platform/thing/Vat';
 import type MaturationProfile from '@saxonberg/server/mud/lib/maturation/MaturationProfile';
 import { forgetProfiles, rememberShipped } from '@saxonberg/server/mud/lib/maturation/__tests__/profiles';
@@ -45,11 +44,6 @@ import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/Wor
 afterEach(() => forgetProfiles());
 
 const DAY = 86_400;
-const here = dirname(fileURLToPath(import.meta.url));
-const APICULTURE = join(here, '..', '..', 'content', 'trade', 'apiculture');
-const WINEMAKING = join(
-  here, '..', '..', '..', 'trade-winemaking', 'content', 'trade', 'winemaking',
-);
 
 let now = 400_000_000;
 function setNow(s: number): void {
@@ -98,10 +92,10 @@ const HONEY_MUST = '/trade/winemaking/idea/material/honey-must';
 const MEAD = '/trade/winemaking/idea/material/mead';
 
 function stand(): void {
-  material(join(APICULTURE, 'idea/material/honey.yaml'), HONEY);
-  material(join(APICULTURE, 'idea/material/fermented-honey.yaml'), FERMENTED);
-  material(join(WINEMAKING, 'idea/material/honey-must.yaml'), HONEY_MUST);
-  material(join(WINEMAKING, 'idea/material/mead.yaml'), MEAD);
+  material(rowFile(HONEY), HONEY);
+  material(rowFile(FERMENTED), FERMENTED);
+  material(rowFile(HONEY_MUST), HONEY_MUST);
+  material(rowFile(MEAD), MEAD);
   profile('/trade/apiculture/maturation-profiles/honey-wild');
   profile('/trade/winemaking/maturation-profiles/mead');
 }

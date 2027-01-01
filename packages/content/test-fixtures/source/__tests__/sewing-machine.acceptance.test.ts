@@ -15,8 +15,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { CommandApi } from "@saxonberg/server/mud/api/command";
@@ -42,12 +42,7 @@ import {
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 
-const SEED = fileURLToPath(
-  new URL(
-    "../../../test-fixtures/content/city/general-store/thing/sewing-machine.yaml",
-    import.meta.url,
-  ),
-);
+const SEED = rowFile("/world/terminus/city/general-store/thing/sewing-machine");
 const LEATHER = "/stuff/idea/material/_test/sm-leather";
 
 class Room extends ContainerMixin(Idea) {}

@@ -20,7 +20,7 @@ import "@saxonberg/server/test-bootstrap";
 import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Realtor from "../agent/Realtor";
 import PlatBook from "@saxonberg/content-residence/source/idea/PlatBook";
 import PlatWarren from "@saxonberg/content-residence/source/idea/PlatWarren";
@@ -274,12 +274,7 @@ describe("Ricky", () => {
     // Row). An agent's tree that offered one would be promising
     // something no code behind this desk can do.
     const row = readFileSync(
-      fileURLToPath(
-        new URL(
-          "../../../../content/world/terminus/city/realty/agent/ricky.yaml",
-          import.meta.url,
-        ),
-      ),
+      rowFile("/world/terminus/city/realty/agent/ricky"),
       "utf8",
     );
     const beats = row

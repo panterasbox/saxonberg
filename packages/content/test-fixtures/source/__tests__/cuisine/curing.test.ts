@@ -6,9 +6,9 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import SolidFood from '@saxonberg/server/mud/platform/idea/material/SolidFood';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
@@ -21,12 +21,11 @@ import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/Wor
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const CONTENT = fileURLToPath(new URL('../../../../cuisine/content', import.meta.url));
 const DAY = 24 * 3600;
 let clockS = 0;
 
 function shipped(path: string): void {
-  const data = (YAML.parse(readFileSync(`${CONTENT}${path}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
+  const data = (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
   makeStuffAtPath(() => {
     const m = new SolidFood();
     m.setName(data.name as string);

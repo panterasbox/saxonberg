@@ -28,36 +28,11 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACKS = join(HERE, '..', '..', '..');
-const SPECIES = join(
-  HERE,
-  '..',
-  '..',
-  'content',
-  'stuff',
-  'idea',
-  'species',
-);
-
-/** Where a `/root/rest` template path's `.yaml` lives, across the packs. */
-function rowExists(path: string): boolean {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const candidate = join(PACKS, pack, 'content', rel);
-    try {
-      if (statSync(candidate).isFile()) return true;
-    } catch {
-      // not this pack
-    }
-  }
-  return false;
-}
+const rowExists = (path: string): boolean => packFiles().some((f) => f.tree === 'content' && f.address === path);
 
 /**
  * ⭐ Every carcass line every body module names (organism-biology D5): what
@@ -66,19 +41,9 @@ function rowExists(path: string): boolean {
  */
 function carcassLines(): { file: string; cut: string }[] {
   const out: { file: string; cut: string }[] = [];
-  for (const pack of readdirSync(PACKS)) {
-    const dir = join(PACKS, pack, 'content', 'body-modules');
-    let entries: string[] = [];
-    try {
-      entries = readdirSync(dir, { recursive: true }) as string[]; // region folders (row-folders W3)
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      if (!entry.endsWith('.yaml')) continue;
-      const doc = YAML.parse(readFileSync(join(dir, entry), 'utf8')) as { comesOffAs?: { cut: string }[] } | null;
-      for (const e of doc?.comesOffAs ?? []) out.push({ file: `${pack}/${entry}`, cut: e.cut });
-    }
+  for (const { file, path } of shippedDocuments('body-module')) {
+    const doc = YAML.parse(readFileSync(file, 'utf8')) as { comesOffAs?: { cut: string }[] };
+    for (const e of doc.comesOffAs ?? []) out.push({ file: path, cut: e.cut });
   }
   return out;
 }
@@ -101,20 +66,9 @@ describe('the carcass opens onto rows that exist', () => {
   });
 
   it('⭐ no farm species authors a yield list — the field is gone', () => {
-    const authored: string[] = [];
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const full = join(dir, entry);
-        if (statSync(full).isDirectory()) {
-          walk(full);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        const doc = YAML.parse(readFileSync(full, 'utf8')) as { data?: Record<string, unknown> } | null;
-        if (doc?.data && 'butcheryYield' in doc.data) authored.push(full);
-      }
-    };
-    walk(SPECIES);
-    expect(authored).toEqual([]);
+    const species = packFiles().filter((f) => f.pack === 'trade-ranching' && f.tree === 'content' && f.address.startsWith('/stuff/idea/species/'));
+    expect(species).not.toHaveLength(0);
+    const authored = species.filter((f) => 'butcheryYield' in ((YAML.parse(readFileSync(f.file, 'utf8')) as { data?: Record<string, unknown> }).data ?? {}));
+    expect(authored.map((f) => f.address)).toEqual([]);
   });
 });

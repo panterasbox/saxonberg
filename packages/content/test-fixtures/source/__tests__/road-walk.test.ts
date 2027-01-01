@@ -28,9 +28,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import {
   GROUND_CLASS_PRECEDENCE,
   GROUND_KIND_FOLD,
@@ -39,27 +38,19 @@ import {
   type GroundMaterialClass,
 } from '@saxonberg/server/mud/lib/ground/GroundKind';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '..', '..', 'content');
-const PACKS = join(HERE, '..', '..', '..');
-const MATERIALS = join(
-  PACKS,
-  'base-library', 'content', 'stuff', 'idea', 'material',
-);
 
 interface Row {
   class?: string;
   data?: Record<string, unknown>;
 }
 
-function row(abs: string): Row {
-  return parse(readFileSync(abs, 'utf8')) as Row;
+function row(address: string): Row {
+  return parse(readFileSync(rowFile(address), 'utf8')) as Row;
 }
 
 /** A material row's tags, by its template path. */
 function tagsOf(materialPath: string): string[] {
-  const rel = materialPath.replace('/stuff/idea/material/', '') + '.yaml';
-  const doc = parse(readFileSync(join(MATERIALS, rel), 'utf8')) as {
+  const doc = parse(readFileSync(rowFile(materialPath), 'utf8')) as {
     data: { tags: string[] };
   };
   return doc.data.tags;
@@ -104,8 +95,8 @@ interface Reading {
 }
 
 /** A floor ROW (rung 1) — the crossing, the yard. */
-function fromFloorRow(rel: string): Reading {
-  const d = row(join(CONTENT, rel)).data!;
+function fromFloorRow(address: string): Reading {
+  const d = row(address).data!;
   const material = d._materialPath as string;
   return {
     material,
@@ -138,14 +129,10 @@ function fromFloorSpec(abs: string): Reading {
   };
 }
 
-const CROSSING = 'world/terminus/city/university-avenue/thing/crossing-paving.yaml';
-const YARD_PAVING = 'world/terminus/city/goods-yards/thing/yard-paving.yaml';
-const SQUARE = join(CONTENT, 'world/terminus/city/market/square.yaml');
-const LANE = join(
-  PACKS,
-  'test-fixtures', 'content', 'world', 'terminus', 'hills', 'hinkley-hills',
-  'place', 'lane.yaml',
-);
+const CROSSING = '/world/terminus/city/university-avenue/thing/crossing-paving';
+const YARD_PAVING = '/world/terminus/city/goods-yards/thing/yard-paving';
+const SQUARE = '/world/terminus/city/market/square';
+const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 
 describe('the road walk — each road reads as its own prose', () => {
   it('the university crossing: swept granite flags → set-paving', () => {
@@ -193,7 +180,7 @@ describe('⭐ AC 17 — the same ground reads the same, unchosen', () => {
 
 describe('the details the roads own', () => {
   it("the crossing's worn diagonal track is a detail OF THE FLOOR", () => {
-    const d = row(join(CONTENT, CROSSING)).data!;
+    const d = row(CROSSING).data!;
     const details = d.details as Record<string, { keywords: string[] }>;
     expect(Object.keys(details)).toContain('track');
     expect(details.track!.keywords).toContain('track');
@@ -202,8 +189,8 @@ describe('the details the roads own', () => {
   });
 
   it("⭐ the yard's gutter MOVED from the room onto the paving", () => {
-    const paving = row(join(CONTENT, YARD_PAVING)).data!;
-    const yard = row(join(CONTENT, 'world/terminus/city/goods-yards/yard.yaml')).data!;
+    const paving = row(YARD_PAVING).data!;
+    const yard = row('/world/terminus/city/goods-yards/yard').data!;
     const pavingDetails = paving.details as Record<string, unknown>;
     const yardDetails = yard.details as Record<string, unknown>;
     expect(Object.keys(pavingDetails)).toContain('gutter');
@@ -214,8 +201,8 @@ describe('the details the roads own', () => {
   it('every road floor answers to both `floor` and `ground`', () => {
     // `lint:ground` clause (d) enforces this across every floor row; asserted
     // here too because these four rooms are the drive's step 20.
-    for (const rel of [CROSSING, YARD_PAVING]) {
-      const kw = row(join(CONTENT, rel)).data!.keywords as string[];
+    for (const address of [CROSSING, YARD_PAVING]) {
+      const kw = row(address).data!.keywords as string[];
       expect(kw).toContain('floor');
       expect(kw).toContain('ground');
     }

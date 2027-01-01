@@ -2,7 +2,7 @@
 
 The Compact's own law: the `law` document kind, the constitution and the
 statutes, at `/compact/law/<leaf>` (one file per instrument under
-`content/law/`; the leaf is its citation key).
+`documents/law/`; the leaf is its citation key).
 
 - **Tiers A and C only.** What nobody may amend (the eternity clauses) and
   what the polity amends. Tier B — physics, conservation of money, the

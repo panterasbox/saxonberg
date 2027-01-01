@@ -15,10 +15,10 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { join } from 'path';
 import YAML from 'yaml';
+import { packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installRecordTestDb } from '@saxonberg/server/mud/lib/persistence/__tests__/record-test-db';
@@ -35,7 +35,6 @@ import ArchetypeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/Ar
 import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 
 const ROOT = '/trade/shopkeeping';
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url)); // packages/content/
 const PACK_SRC = fileURLToPath(new URL('../', import.meta.url));
 
 type Row = {
@@ -44,38 +43,27 @@ type Row = {
   data: Record<string, unknown>;
 };
 
-function yamlDir(pack: string, dir: string, prefix: string): Row[] {
-  const abs = join(CONTENT, pack, 'content', dir);
-  if (!existsSync(abs)) return [];
-  const out: Row[] = [];
-  for (const f of readdirSync(abs).sort()) {
-    if (!f.endsWith('.yaml')) continue;
-    const raw = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Row;
-    out.push({ ...raw, path: `${prefix}/${f.replace(/\.yaml$/, '')}` });
-  }
+/** The rows one pack ships in one folder, each at its path. */
+function rowsIn(pack: string, folder: string): Row[] {
+  const out = packFiles()
+    .filter((f) => f.pack === pack && f.tree === 'content' && f.address.slice(0, f.address.lastIndexOf('/')) === folder)
+    .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }));
+  if (out.length === 0) throw new Error(`${pack} ships no rows in ${folder}`);
   return out;
 }
 
 function archetypeDocs(): StoredDocument[] {
-  const abs = join(CONTENT, 'trade-shopkeeping', 'content', 'archetypes');
-  return readdirSync(abs)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => {
-      const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<
-        string,
-        unknown
-      >;
-      return {
-        getPath: () => `/trade-shopkeeping/archetypes/${f.replace(/\.yaml$/, '')}`,
-        getData: () => data,
-        getKind: () => 'archetype',
-      } as unknown as StoredDocument;
+  return shippedDocuments('archetype')
+    .filter((d) => d.pack === 'trade-shopkeeping')
+    .map((d) => {
+      const data = YAML.parse(readFileSync(d.file, 'utf8')) as Record<string, unknown>;
+      return { getPath: () => d.path, getData: () => data, getKind: () => 'archetype' } as unknown as StoredDocument;
     });
 }
 
 function contentRows(): Row[] {
   const rows: Row[] = [
-    ...yamlDir('platform', 'platform/idea/persistence', '/platform/idea/persistence'),
+    ...rowsIn('platform', '/platform/idea/persistence'),
     // ⚠⚠ The template applier's own row, read EXPLICITLY. It lived in
     // `platform/idea/persistence/` until 2026-10-01 and this list picked
     // it up by globbing that directory; `TemplateApplier` is flat at
@@ -84,21 +72,13 @@ function contentRows(): Row[] {
     // old directory silently stopped finding it, and the failure is
     // `Template not found: /platform/idea/TemplateApplier` from inside
     // the first clone — which is to say, every clone in the suite.
-    ...yamlDir('platform', 'platform/idea', '/platform/idea').filter(
+    ...rowsIn('platform', '/platform/idea').filter(
       (r) => r.path === '/platform/idea/TemplateApplier',
     ),
-    ...yamlDir(
-      'platform',
-      'platform/idea/persistence/QuantityMarshaller',
-      '/platform/idea/persistence/QuantityMarshaller',
-    ),
-    ...yamlDir(
-      'platform',
-      'platform/idea/persistence/QuantityMarshaller/compound',
-      '/platform/idea/persistence/QuantityMarshaller/compound',
-    ),
-    ...yamlDir('platform', 'platform/place', '/platform/place'),
-    ...yamlDir('trade-shopkeeping', 'trade/shopkeeping/thing', `${ROOT}/thing`),
+    ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller'),
+    ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller/compound'),
+    ...rowsIn('platform', '/platform/place'),
+    ...rowsIn('trade-shopkeeping', `${ROOT}/thing`),
   ];
   for (const r of rows) {
     if (r.data && 'container' in r.data) delete r.data.container;

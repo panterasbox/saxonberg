@@ -11,9 +11,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, existsSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import { DialogueTreeSchema } from "@saxonberg/server/mud/lib/npc/tree";
 // Registers the `bank-circle` dialogue effect so the officer tree validates.
 import { Currency, BankingApi } from "@saxonberg/server/mud/api/banking";
@@ -43,19 +43,14 @@ import {
 // The counting-houses rows and the avenue crossing they connect to are
 // BOTH this pack's — University Avenue is a Terminus street, not the
 // university's (the campus is what sits behind its gate).
-const ROOTS = ["test-fixtures"].map((p) =>
-  fileURLToPath(new URL(`../../../${p}/content`, import.meta.url)),
-);
-function seedData(rel: string): Record<string, unknown> {
-  const file = ROOTS.map((r) => `${r}/${rel}`).find((f) => existsSync(f));
-  if (!file) throw new Error(`no locality pack ships ${rel}`);
-  const parsed = YAML.parse(readFileSync(file, "utf-8")) as {
+function seedData(address: string): Record<string, unknown> {
+  const parsed = YAML.parse(readFileSync(rowFile(address), "utf-8")) as {
     data?: Record<string, unknown>;
   };
   return parsed.data ?? {};
 }
 
-const CH = "world/terminus/city/counting-houses";
+const CH = "/world/terminus/city/counting-houses";
 const COUNTER_PATH = "/world/terminus/city/counting-houses/bank-counter";
 const ALICE = "/platform/agent/Avatar/alice";
 
@@ -69,12 +64,12 @@ class TestAvatar extends ContainerMixin(ContainableMixin(PropertiedMixin(Idea)))
 describe("Goodkin seeds — the authored branch is well-formed", () => {
   it("the room exit chain walks crossing → avenue → hall ↔ parlor", () => {
     const crossing = seedData(
-      "world/terminus/city/university-avenue/place/crossing.yaml",
+      "/world/terminus/city/university-avenue/place/crossing",
     ) as { exits: Record<string, { destination: string }> };
     expect(crossing.exits.west?.destination).toBe(
       "/world/terminus/city/counting-houses/avenue-block",
     );
-    const avenue = seedData(`${CH}/avenue-block.yaml`) as {
+    const avenue = seedData(`${CH}/avenue-block`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(avenue.exits.east?.destination).toBe(
@@ -83,7 +78,7 @@ describe("Goodkin seeds — the authored branch is well-formed", () => {
     expect(avenue.exits.west?.destination).toBe(
       "/world/terminus/city/counting-houses/banking-hall",
     );
-    const hall = seedData(`${CH}/banking-hall.yaml`) as {
+    const hall = seedData(`${CH}/banking-hall`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(hall.exits.east?.destination).toBe(
@@ -92,7 +87,7 @@ describe("Goodkin seeds — the authored branch is well-formed", () => {
     expect(hall.exits.north?.destination).toBe(
       "/world/terminus/city/counting-houses/circle-parlor",
     );
-    const parlor = seedData(`${CH}/circle-parlor.yaml`) as {
+    const parlor = seedData(`${CH}/circle-parlor`) as {
       exits: Record<string, { destination: string }>;
     };
     expect(parlor.exits.south?.destination).toBe(
@@ -101,7 +96,7 @@ describe("Goodkin seeds — the authored branch is well-formed", () => {
   });
 
   it("the branch Business has teller + officer positions over the counter", () => {
-    const biz = seedData(`${CH}/business.yaml`) as {
+    const biz = seedData(`${CH}/business`) as {
       positions: { key: string }[];
       operatingLocations: string[];
     };
@@ -115,7 +110,7 @@ describe("Goodkin seeds — the authored branch is well-formed", () => {
   });
 
   it("the counter carries the Goodkin affiliation + a nearly-free schedule", () => {
-    const counter = seedData(`${CH}/bank-counter.yaml`) as {
+    const counter = seedData(`${CH}/bank-counter`) as {
       corpoKey: string;
       terms: Record<string, number>;
     };
@@ -127,7 +122,7 @@ describe("Goodkin seeds — the authored branch is well-formed", () => {
   });
 
   it("Halloran's enrollment tree passes the dialogue schema", () => {
-    const officer = seedData(`${CH}/agent/officer.yaml`) as {
+    const officer = seedData(`${CH}/agent/officer`) as {
       behaviors: { brain: string; config?: unknown }[];
     };
     const dlg = officer.behaviors.find((b) =>

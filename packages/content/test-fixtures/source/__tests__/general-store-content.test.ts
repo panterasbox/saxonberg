@@ -10,174 +10,13 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync, readdirSync } from "fs";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
-import { effectiveRow, inheritanceIndex, type InheritanceIndex } from "@saxonberg/server/pack-roots";
+import { effectiveRow, inheritanceIndex, type InheritanceIndex, rowFile, packFiles } from "@saxonberg/server/pack-roots";
 
-const STORE_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/city/general-store/", import.meta.url),
-);
-// The object clusters are the generic-objects pack's rows (content-packs wave 3).
-const OBJ_DIR = fileURLToPath(
-  new URL("../../../generic-objects/content/stuff/", import.meta.url),
-);
-// The homebrew kit lines (fermentation D15) live with the trades they
-// miniaturize; the carboy + culture jar ride OBJ_DIR (the commons).
-const WINE_DIR = fileURLToPath(
-  new URL("../../../trade-winemaking/content/", import.meta.url),
-);
-const BREW_DIR = fileURLToPath(
-  new URL("../../../trade-brewing/content/", import.meta.url),
-);
-const DIST_DIR = fileURLToPath(
-  new URL("../../../trade-distilling/content/", import.meta.url),
-);
-// The growing cluster (pots, seeds, plants) is the produce trade's (libations drain).
-const PRODUCE_DIR = fileURLToPath(
-  new URL("../../../trade-farming/content/", import.meta.url),
-);
-// The supplied lines (economic bootstrap D14): the coffee sack is the
-// cooking trade's row, bought at the cash-and-carry on terms and shelved
-// by the keeper — stocked cross-pack like everything else that is not the
-// store's own.
-const COOKING_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/", import.meta.url),
-);
-// The upkeep kit is the residence pack's (residences D18) — the store
-// stocks it cross-pack, the same way it stocks the farming pots.
-const RESIDENCE_DIR = fileURLToPath(
-  new URL("../../../residence/content/system/residence/", import.meta.url),
-);
-// The mana line (TPA reform W5): the cell and the lamp are arcana's —
-// the store stocks them cross-pack, the same way it stocks the farming
-// pots and the residence kit.
-const ARCANA_DIR = fileURLToPath(
-  new URL("../../../arcana/content/system/arcana/", import.meta.url),
-);
-// The haulage line (logistics W5/W6): the rigs are the transport
-// system's rows, stocked cross-pack like the farming pots.
-const TRANSPORT_DIR = fileURLToPath(
-  new URL("../../../transport/content/system/transport/", import.meta.url),
-);
-// The phone charger (aether-devices D12) is the energy pack's row.
-const ENERGY_DIR = fileURLToPath(
-  new URL("../../../energy/content/system/energy/", import.meta.url),
-);
-const FISHING_DIR = fileURLToPath(
-  new URL("../../../trade-fishing/content/trade/fishing/", import.meta.url),
-);
-// ⭐ The pick haft (assembly drive 16): a woodworker's part, a wear part
-// the shop carries so a miner can re-haft rather than buy a whole pick.
-const CARPENTRY_DIR = fileURLToPath(
-  new URL("../../../trade-carpentry/content/trade/carpentry/", import.meta.url),
-);
-const CERAMICS_DIR = fileURLToPath(
-  new URL("../../../trade-ceramics/content/trade/ceramics/", import.meta.url),
-);
-const FORESTRY_DIR = fileURLToPath(
-  new URL("../../../trade-forestry/content/trade/forestry/", import.meta.url),
-);
-const MEDICINE_DIR = fileURLToPath(
-  new URL("../../../trade-medicine/content/trade/medicine/", import.meta.url),
-);
-const APICULTURE_DIR = fileURLToPath(
-  new URL("../../../trade-apiculture/content/trade/apiculture/", import.meta.url),
-);
-const SERICULTURE_DIR = fileURLToPath(new URL("../../../trade-sericulture/content/trade/sericulture/", import.meta.url));
+const STORE = "/world/terminus/city/general-store";
 
-/**
- * ⭐ Where a stocked good's row lives, by the prefix of its template
- * path — longest prefix wins, and the commons is the fallback.
- *
- * This was an eight-deep nested ternary, doubled (one chain to pick the
- * directory, a second identical one to strip the prefix). The haulage
- * line would have made it nine, so it is a table: one row per pack, the
- * prefix written once, and adding a line to the counter is adding a row
- * here rather than threading two more branches through both chains.
- */
-// ⭐⭐ The four packs the REACHABILITY SWEEP's lines reach into. Each was
-// already a dependency of this pack; what was missing was a shelf line,
-// so these roots had never needed naming here.
-const COOKING_TOOLS_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/", import.meta.url),
-);
-const HAULAGE_DIR = fileURLToPath(
-  new URL("../../../trade-haulage/content/trade/haulage/", import.meta.url),
-);
-const TEXTILES_DIR = fileURLToPath(
-  new URL("../../../trade-textiles/content/", import.meta.url),
-);
-const DYEING_DIR = fileURLToPath(
-  new URL("../../../trade-dyeing/content/", import.meta.url),
-);
-
-// ⭐ The wear-part line (assembly W6) reaches four more trades: the
-// glasshouse's pane, the smith's share, the tanner's sole and the tailor's
-// cushion — each from the pack whose trade makes it.
-const GLASS_DIR = fileURLToPath(
-  new URL("../../../trade-glass/content/trade/glass/", import.meta.url),
-);
-const SMITHING_DIR = fileURLToPath(
-  new URL("../../../trade-smithing/content/trade/smithing/", import.meta.url),
-);
-const TANNING_DIR = fileURLToPath(
-  new URL("../../../trade-tanning/content/trade/tanning/", import.meta.url),
-);
-const TAILORING_DIR = fileURLToPath(
-  new URL("../../../trade-tailoring/content/", import.meta.url),
-);
-const RUBBER_DIR = fileURLToPath(
-  new URL("../../../trade-rubber/content/trade/rubber/", import.meta.url),
-);
-
-const GOOD_HOMES: { prefix: string; dir: () => string }[] = [
-  { prefix: "/trade/haulage/", dir: () => HAULAGE_DIR },
-  { prefix: "/trade/textiles/", dir: () => TEXTILES_DIR },
-  { prefix: "/trade/dyeing/", dir: () => DYEING_DIR },
-  { prefix: "/world/terminus/city/general-store/", dir: () => STORE_DIR },
-  { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },
-  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },
-  { prefix: "/trade/cooking/", dir: () => COOKING_DIR },
-  { prefix: "/system/residence/", dir: () => RESIDENCE_DIR },
-  { prefix: "/trade/winemaking/", dir: () => WINE_DIR },
-  { prefix: "/trade/brewing/", dir: () => BREW_DIR },
-  { prefix: "/trade/distilling/", dir: () => DIST_DIR },
-  { prefix: "/system/arcana/", dir: () => ARCANA_DIR },
-  { prefix: "/system/transport/", dir: () => TRANSPORT_DIR },
-  { prefix: "/system/energy/", dir: () => ENERGY_DIR },
-  { prefix: "/trade/fishing/", dir: () => FISHING_DIR },
-  { prefix: "/trade/medicine/", dir: () => MEDICINE_DIR },
-  { prefix: "/trade/carpentry/", dir: () => CARPENTRY_DIR },
-  // The pottery's plant pots and honey jar (ceramics W6).
-  { prefix: "/trade/ceramics/", dir: () => CERAMICS_DIR },
-  // The billhook (repair W5) — the forestry pack's tool, sold here.
-  { prefix: "/trade/forestry/", dir: () => FORESTRY_DIR },
-  // ⭐ The beekeeper's kit. It is stocked HERE rather than in the valley
-  // because a general store's job IS importing — and the one line that
-  // mints life (the nucleus) belongs in a shop for the same reason.
-  { prefix: "/trade/apiculture/", dir: () => APICULTURE_DIR },
-  { prefix: "/trade/sericulture/", dir: () => SERICULTURE_DIR },
-  // ⭐ The cane knife (cover build) — the sugar trade's tool, sold here.
-  { prefix: "/trade/sugar/", dir: () => fileURLToPath(new URL("../../../trade-sugar/content/trade/sugar/", import.meta.url)) },
-  { prefix: "/trade/glass/", dir: () => GLASS_DIR },
-  { prefix: "/trade/smithing/", dir: () => SMITHING_DIR },
-  { prefix: "/trade/tanning/", dir: () => TANNING_DIR },
-  { prefix: "/trade/cordage/", dir: () => fileURLToPath(new URL("../../../trade-cordage/content/trade/cordage/", import.meta.url)) },
-  { prefix: "/trade/tailoring/", dir: () => TAILORING_DIR },
-  // ⭐ The cleansers' shelf (cleanliness W3).
-  { prefix: "/trade/chandlery/", dir: () => fileURLToPath(new URL("../../../trade-chandlery/content/trade/chandlery/", import.meta.url)) },
-  { prefix: "/trade/fuel/", dir: () => fileURLToPath(new URL("../../../trade-fuel/content/trade/fuel/", import.meta.url)) },
-  { prefix: "/trade/quarrying/", dir: () => fileURLToPath(new URL("../../../trade-quarrying/content/trade/quarrying/", import.meta.url)) },
-  // ⭐ The rubber works' boots, gloves and coat (rubber build).
-  { prefix: "/trade/rubber/", dir: () => RUBBER_DIR },
-  // The commons — the generic-objects pack, and the fallback.
-  { prefix: "/stuff/", dir: () => OBJ_DIR },
-];
-
-const CH_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/city/counting-houses/", import.meta.url),
-);
 // The title claims are this pack's (residences D18).
 const MANIFEST = fileURLToPath(
   new URL("../../pack.yaml", import.meta.url),
@@ -188,8 +27,9 @@ interface Seed {
   data?: Record<string, unknown>;
 }
 
-function load(dir: string, file: string): Seed {
-  return YAML.parse(readFileSync(`${dir}${file}`, "utf8")) as Seed;
+/** A shipped row by its path, from whichever pack ships it. */
+function load(address: string): Seed {
+  return YAML.parse(readFileSync(rowFile(address), "utf8")) as Seed;
 }
 
 let _idx: InheritanceIndex | null = null;
@@ -212,13 +52,10 @@ function classOf(seed: Seed, file: string): string {
 
 describe("general-store content integrity", () => {
   it("the zone, room, fixtures, business, and cast are wired", () => {
-    const zone = load(
-      fileURLToPath(new URL("../../../test-fixtures/content/world/terminus/city/", import.meta.url)),
-      "general-store.yaml",
-    );
+    const zone = load(STORE);
     expect(zone.class).toBe("/platform/idea/zone/CartesianZone");
 
-    const room = load(STORE_DIR, "shop-floor.yaml");
+    const room = load(`${STORE}/shop-floor`);
     // ⭐ Persistent (cleanliness D31): a kept place's floor outlives a restart;
     // and a hall — one particular interior (the room rung).
     expect(room.class).toBe("/platform/place/PersistentHall");
@@ -254,20 +91,20 @@ describe("general-store content integrity", () => {
       "/world/terminus/city/general-store/agent/keeper",
     ]);
 
-    expect(load(STORE_DIR, "counter.yaml").class).toBe("/trade/shopkeeping/thing/Stock");
-    expect(load(STORE_DIR, "consignment-shelf.yaml").class).toBe(
+    expect(load(`${STORE}/counter`).class).toBe("/trade/shopkeeping/thing/Stock");
+    expect(load(`${STORE}/consignment-shelf`).class).toBe(
       "/trade/shopkeeping/thing/ConsignmentShelf",
     );
-    expect(load(STORE_DIR, "business.yaml").class).toBe(
+    expect(load(`${STORE}/business`).class).toBe(
       "/platform/idea/Business",
     );
     // Both are named people (Pemby, Odell Marrow), so both sit on the
     // Cast rung — one live instance per row, enforced by the throw at the
     // second clone rather than by the 39-row accident that used to hold.
-    expect(load(STORE_DIR, "agent/clerk.yaml").class).toBe(
+    expect(load(`${STORE}/agent/clerk`).class).toBe(
       "/platform/agent/Cast",
     );
-    expect(load(STORE_DIR, "agent/keeper.yaml").class).toBe(
+    expect(load(`${STORE}/agent/keeper`).class).toBe(
       "/platform/agent/Cast",
     );
   });
@@ -512,7 +349,7 @@ describe("general-store content integrity", () => {
    * a counter that says consignment owes nobody.
    */
   it("the supplied lines are bought on terms by a seated keeper, never cloned", () => {
-    const counter = load(STORE_DIR, "counter.yaml");
+    const counter = load(`${STORE}/counter`);
     const lines = counter.data?.stockLines as { itemTemplatePath: string; par: number; from?: { supplier?: string; store?: string }; pricing?: string }[];
     const prices = counter.data?.prices as Record<string, number>;
     const supplied = lines.filter((l) => l.from?.supplier);
@@ -526,13 +363,10 @@ describe("general-store content integrity", () => {
       expect(prices[line.itemTemplatePath], `${line.itemTemplatePath} has no base`).toBeGreaterThan(0);
     }
     // The supplier's counter takes goods on terms (rung 0).
-    const cashAndCarry = load(
-      fileURLToPath(new URL("../../content/world/terminus/city/counting-houses/distributor/thing/", import.meta.url)),
-      "counter.yaml",
-    );
+    const cashAndCarry = load("/world/terminus/city/counting-houses/distributor/thing/counter");
     expect(cashAndCarry.data?.purchasing).toBe("terms");
     // The keeper: a `purchases` seat on the roster, and the beat over THIS counter.
-    const business = load(STORE_DIR, "business.yaml");
+    const business = load(`${STORE}/business`);
     const positions = business.data?.positions as { key: string; purchases?: boolean }[];
     expect(positions.find((p) => p.key === "keeper")?.purchases).toBe(true);
     const slots = business.data?.rosterSlots as { positionKey: string; assignee: string }[];
@@ -548,7 +382,7 @@ describe("general-store content integrity", () => {
   });
 
   it("every priced/stocked good is a real item — discrete, or stackable ammo", () => {
-    const counter = load(STORE_DIR, "counter.yaml");
+    const counter = load(`${STORE}/counter`);
     const lines = counter.data?.stockLines as { itemTemplatePath: string; par: number }[];
     const prices = counter.data?.prices as Record<string, number>;
     expect(lines.length).toBeGreaterThan(0);
@@ -558,15 +392,8 @@ describe("general-store content integrity", () => {
       // staples live under `thing/` because they are store-specific, while
       // the gardening line points straight at the commons' templates
       // (duplicating those would mean two pots, and two seeds growing the
-      // same plant, drifting apart). Resolve whichever home owns it.
-      const home = GOOD_HOMES.find((h) =>
-        line.itemTemplatePath.startsWith(h.prefix),
-      );
-      expect(home, `${line.itemTemplatePath}: no pack owns this prefix`).toBeDefined();
-      const dir = home!.dir();
-      const rel = line.itemTemplatePath.slice(home!.prefix.length);
-      expect(existsSync(`${dir}${rel}.yaml`), line.itemTemplatePath).toBe(true);
-      const good = load(dir, `${rel}.yaml`);
+      // same plant, drifting apart). A line no pack ships throws here.
+      const good = load(line.itemTemplatePath);
       // A real item class (backed by a shipped system, not a prop):
       // discrete chattel, or the one stackable exception, ammunition.
       // ⚠ `classOf`, not `good.class`: a child row states `extends:` and
@@ -587,7 +414,7 @@ describe("general-store content integrity", () => {
 
   it("the goods are backed by real systems (not decorative props)", () => {
     // The rations are genuinely edible — their material is a food material.
-    const rations = load(STORE_DIR, "thing/rations.yaml");
+    const rations = load(`${STORE}/thing/rations`);
     expect(rations.class).toBe("/platform/thing/Provision");
     expect(String(rations.data?._materialPath)).toMatch(/^\/goods\/cuisine\/idea\/material\//);
     // ⭐ The lights actually emit, start unlit, and BURN FUEL. Since the
@@ -596,7 +423,7 @@ describe("general-store content integrity", () => {
     // forever. A light with no fuel reserve here is a light that never
     // goes out, which is the defect the class change exists to fix.
     for (const f of ["torch", "lantern"]) {
-      const light = load(STORE_DIR, `thing/${f}.yaml`);
+      const light = load(`${STORE}/thing/${f}`);
       // The lantern is the `Lamp` made of parts (its bill), the torch one piece.
       expect(light.class).toBe("/platform/thing/Lamp");
       expect(Number(light.data?.emittedIntensity)).toBeGreaterThan(0);
@@ -633,19 +460,19 @@ describe("general-store content integrity", () => {
       }
     }
     // The waterskin is a real fluid holder (a capacity to fill).
-    const skin = load(STORE_DIR, "thing/waterskin.yaml");
+    const skin = load(`${STORE}/thing/waterskin`);
     expect(skin.class).toBe("/platform/thing/Receptacle");
     expect(Number(skin.data?.interiorCapacity)).toBeGreaterThan(0);
     // The knife is a real bladed weapon (delivers an edge, wieldable).
     // ⭐ A blade weapon (thing-rows W6): its kind states the form and the hand.
-    const knife = load(STORE_DIR, "thing/clasp-knife.yaml");
+    const knife = load(`${STORE}/thing/clasp-knife`);
     expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
     expect((knife as { extends?: string }).extends).toBe("/stuff/thing/kind/blade-weapon");
-    expect(load(OBJ_DIR, "thing/kind/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
+    expect(load("/stuff/thing/kind/blade-weapon").data?.constructionForm).toBe("bladed");
   });
 
   it("the Business operates the counter AND its room, and rosters the clerk", () => {
-    const biz = load(STORE_DIR, "business.yaml");
+    const biz = load(`${STORE}/business`);
     // ⚠⚠ BOTH, and the ROOM is the load-bearing half: a supplier is
     // found by the ROOM its counter stands in (`restocks` →
     // `counterRoomOf`), so a house listing only the fixture is
@@ -666,18 +493,18 @@ describe("general-store content integrity", () => {
     const roster = biz.data?.rosterSlots as { positionKey: string; assignee: string }[];
     expect(roster[0]?.assignee).toBe("/world/terminus/city/general-store/agent/clerk");
     // The counter's businessPath points back at the Business.
-    expect(load(STORE_DIR, "counter.yaml").data?.businessPath).toBe(
+    expect(load(`${STORE}/counter`).data?.businessPath).toBe(
       "/world/terminus/city/general-store/business",
     );
   });
 
   it("the store is reciprocally exit-wired to the avenue block", () => {
-    const room = load(STORE_DIR, "shop-floor.yaml");
+    const room = load(`${STORE}/shop-floor`);
     const exits = room.data?.exits as Record<string, { destination: string }>;
     expect(exits.south?.destination).toBe(
       "/world/terminus/city/counting-houses/avenue-block",
     );
-    const avenue = load(CH_DIR, "avenue-block.yaml");
+    const avenue = load("/world/terminus/city/counting-houses/avenue-block");
     const aExits = avenue.data?.exits as Record<string, { destination: string }>;
     expect(aExits.north?.destination).toBe(
       "/world/terminus/city/general-store/shop-floor",
@@ -698,18 +525,17 @@ describe("general-store content integrity", () => {
     // ⚠ The store's own fixture (the counter's charger — power-utility W6)
     // is a prop of the shop floor, not a shelf good.
     const floorProps = new Set(
-      ((load(STORE_DIR, "shop-floor.yaml").data?.props ?? []) as Array<
+      ((load(`${STORE}/shop-floor`).data?.props ?? []) as Array<
         string | { template: string }
       >).map((p) => (typeof p === "string" ? p : p.template)),
     );
-    const goods = readdirSync(`${STORE_DIR}thing/`).filter(
-      (f) =>
-        f.endsWith(".yaml") &&
-        !floorProps.has(`/world/terminus/city/general-store/thing/${f.replace(/\.yaml$/, "")}`),
-    );
+    const goods = packFiles()
+      .filter((f) => f.tree === "content" && /^\/world\/terminus\/city\/general-store\/thing\/[^/]+$/.test(f.address))
+      .map((f) => f.address)
+      .filter((path) => !floorProps.has(path));
     expect(goods.length).toBeGreaterThan(0);
     for (const f of goods) {
-      const good = load(STORE_DIR, `thing/${f}`);
+      const good = load(f);
       // ⚠⚠ A child row states NO `class:` — it inherits one. Reading
       // `good.class ?? ""` on one is the failure `pack-roots.effectiveDoc`
       // exists for, and the reason fifteen gates had to be fixed the same

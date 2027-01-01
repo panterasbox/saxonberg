@@ -24,11 +24,9 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const BASE = fileURLToPath(new URL('../../../base-library/', import.meta.url));
 
 function row(absPath: string): Record<string, unknown> {
   return YAML.parse(readFileSync(absPath, 'utf8')) as Record<string, unknown>;
@@ -42,10 +40,10 @@ const SALT_MATERIAL = '/stuff/idea/material/mineral/salt';
 
 describe('the brine profile is wired to the water it evaporates', () => {
   const profile = data(
-    `${PACK}content/maturation-profiles/brine.yaml`,
+    documentFile('/trade/quarrying/maturation-profiles/brine'),
   );
   const seaWater = data(
-    `${BASE}content/stuff/idea/material/bulk/salt-water.yaml`,
+    rowFile('/stuff/idea/material/bulk/salt-water'),
   );
 
   it('⭐⭐ its `inputCategory` is a tag the sea water ACTUALLY carries', () => {
@@ -88,12 +86,12 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
   it('the pan — ⭐ the brine CRYSTALLIZES to it (ceramics W8)', () => {
     // The profile takes the water; what sets is the sea water's own
     // `crystallizesTo` product, and the liquor left is bittern.
-    const seaWater = data(`${BASE}content/stuff/idea/material/bulk/salt-water.yaml`);
+    const seaWater = data(rowFile('/stuff/idea/material/bulk/salt-water'));
     const into = seaWater.crystallizesTo as { product: string; residue: string };
     expect(into.product).toBe(SALT_MATERIAL);
     expect(into.residue).toBe('/stuff/idea/material/bulk/bittern');
     const profile = data(
-      `${PACK}content/maturation-profiles/brine.yaml`,
+      documentFile('/trade/quarrying/maturation-profiles/brine'),
     );
     expect(profile.productMaterial).toBe('/stuff/idea/material/bulk/salt-water');
   });
@@ -104,7 +102,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // pan salt ends up in the pan. One shape, so `cure` never learns which
     // source its salt came from.
     const column = data(
-      `${fileURLToPath(new URL('../../../test-fixtures/', import.meta.url))}content/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml`,
+      rowFile('/world/terminus/hills/rejection/idea/deposit/quarry-hill'),
     );
     const bands = (column.stratigraphy ?? []) as Array<Record<string, string>>;
     const halite = bands.find((b) => b.host?.includes('halite'));
@@ -120,7 +118,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     // Salt moved to the commons because a quarry wins it and the sea makes it.
     // The sack in a kitchen names the commons path now.
     const sack = data(
-      `${fileURLToPath(new URL('../../../cuisine/', import.meta.url))}content/goods/cuisine/thing/larder/salt-sack.yaml`,
+      rowFile('/goods/cuisine/thing/larder/salt-sack'),
     );
     expect(sack.interiorMaterial).toBe(SALT_MATERIAL);
   });
@@ -128,7 +126,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
 
 describe('the two apparatuses are ROWS, and neither is a class', () => {
   it('⭐ the pan is a `SaltPan` — maturing, and the mold its salt sets in', () => {
-    const pan = row(`${PACK}content/trade/quarrying/thing/salt-pan.yaml`);
+    const pan = row(rowFile('/trade/quarrying/thing/salt-pan'));
     // ⭐ (ceramics W8) A `SaltPan`: the kernel `Mold` keeps the crop and
     // drains the bittern below; `MaturingMixin` takes the water.
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
@@ -147,7 +145,7 @@ describe('the two apparatuses are ROWS, and neither is a class', () => {
     // already reads a thing's support for a lit furnace. So brine over a fire
     // reads the fire's temperature with no new class, no new coupling and no
     // new verb. (An `Oven` the pan went IN until thing-rows W5.)
-    const hearth = row(`${PACK}content/trade/quarrying/thing/brine-hearth.yaml`);
+    const hearth = row(rowFile('/trade/quarrying/thing/brine-hearth'));
     expect(hearth.class).toBe('/platform/thing/Hearth');
     const d = (hearth.data ?? {}) as Record<string, unknown>;
     // ⚠ Modest on purpose: hot enough to boil hard, nowhere near a kiln. A

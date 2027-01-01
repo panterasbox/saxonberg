@@ -6,13 +6,11 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Mixins } from '@saxonberg/server/mud/lib/mixin';
 import SealedCellar from '../place/SealedCellar';
-
-const PACK = fileURLToPath(new URL('../../../../', import.meta.url));
 
 describe('SealedCellar (hearthworks)', () => {
   it('composes NO Reserve — a shut stone room starves a fire by being one', () => {
@@ -30,7 +28,7 @@ describe('SealedCellar (hearthworks)', () => {
 
   it('is the class the cellar row names, at the pack path', () => {
     const row = parse(
-      readFileSync(`${PACK}content/world/terminus/city/hearthworks/place/cellar.yaml`, 'utf8'),
+      readFileSync(rowFile('/world/terminus/city/hearthworks/place/cellar'), 'utf8'),
     ) as { class: string };
     expect(row.class).toBe('/world/terminus/city/hearthworks/place/SealedCellar');
   });

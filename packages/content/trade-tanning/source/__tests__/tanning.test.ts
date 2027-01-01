@@ -33,12 +33,9 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
-/** This pack's root, for the shipped-row assertion at the foot of the file. */
-const PACK = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import {
@@ -434,7 +431,7 @@ describe('the pit', () => {
     // what broke was content agreeing with its own prose.
     const row = YAML.parse(
       readFileSync(
-        join(PACK, 'content', 'trade', 'tanning', 'thing', 'tanpit.yaml'),
+        rowFile('/trade/tanning/thing/tanpit'),
         'utf8',
       ),
     ) as { data?: Record<string, unknown> };

@@ -15,31 +15,30 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 
 // The Hinkley rows and their title claims are this pack's (residences D18).
-const SEEDS = fileURLToPath(new URL("../../../../content/", import.meta.url));
 const MANIFEST = fileURLToPath(new URL("../../../../pack.yaml", import.meta.url));
 
-const read = (rel: string): { class?: string; extends?: string; data?: Record<string, unknown> } =>
-  parse(readFileSync(join(SEEDS, rel), "utf8")) as {
+const read = (address: string): { class?: string; extends?: string; data?: Record<string, unknown> } =>
+  parse(readFileSync(rowFile(address), "utf8")) as {
     class?: string;
     extends?: string;
     data?: Record<string, unknown>;
   };
 
-const HINKLEY = "world/terminus/hills/hinkley-hills";
+const HINKLEY = "/world/terminus/hills/hinkley-hills";
 /** The house plan's rooms, by leaf. */
 const rooms: Record<string, { class?: string; data?: Record<string, unknown> }> = Object.fromEntries(
   ["yard", "indoors/hall", "indoors/kitchen", "indoors/living", "indoors/bedroom", "indoors/bathroom", "garden"].map(
-    (rel) => [rel.slice(rel.lastIndexOf("/") + 1), read(`${HINKLEY}/house/${rel}.yaml`)],
+    (rel) => [rel.slice(rel.lastIndexOf("/") + 1), read(`${HINKLEY}/house/${rel}`)],
   ),
 );
 
 describe("the yard ships the kit that makes it workable", () => {
-  const yard = read(`${HINKLEY}/house/yard.yaml`);
+  const yard = read(`${HINKLEY}/house/yard`);
   const populates = (yard.data?.props ?? []) as string[];
 
   it("⭐ ships a WATERING CAN, because `water` is tool-conferred", () => {
@@ -52,7 +51,7 @@ describe("the yard ships the kit that makes it workable", () => {
 
   it("ships the bed and the water source", () => {
     expect(populates).toContain("/trade/farming/thing/bed/garden");
-    expect(populates).toContain(`/${HINKLEY}/thing/standpipe`);
+    expect(populates).toContain(`${HINKLEY}/thing/standpipe`);
   });
 
   it("is a furnished room at the origin of its lot's own copy of the house", () => {
@@ -65,7 +64,7 @@ describe("the yard ships the kit that makes it workable", () => {
 });
 
 describe("the lane authors no exit into a lot", () => {
-  const lane = read(`${HINKLEY}/place/lane.yaml`);
+  const lane = read(`${HINKLEY}/place/lane`);
   const exits = (lane.data?.exits ?? {}) as Record<
     string,
     { destination?: string }
@@ -79,7 +78,7 @@ describe("the lane authors no exit into a lot", () => {
       expect(
         spec.destination,
         `lane exit '${dir}' names the yard template`,
-      ).not.toBe(`/${HINKLEY}/house/yard`);
+      ).not.toBe(`${HINKLEY}/house/yard`);
     }
   });
 
@@ -93,7 +92,7 @@ describe("one lot ships already sold", () => {
     requires: { title: Array<Record<string, unknown>> };
   };
   const lot1 = manifest.requires.title.find(
-    (p) => p.extent === `/${HINKLEY}/lots/lot-1`,
+    (p) => p.extent === `${HINKLEY}/lots/lot-1`,
   );
 
   it("⭐ lot-1 exists, so the lane's prose is true on a fresh world", () => {
@@ -101,18 +100,18 @@ describe("one lot ships already sold", () => {
     // fence and, behind it, somebody's roof." Without a sold lot that
     // sentence describes a house nobody can see.
     expect(lot1).toBeDefined();
-    expect(lot1?.parentParcel).toBe(`/${HINKLEY}`);
+    expect(lot1?.parentParcel).toBe(HINKLEY);
     expect(lot1?.landUse).toBe("residential");
   });
 
   it("is a quarter-acre, like every lot the book sells", () => {
-    const book = read(`${HINKLEY}/idea/plat-book.yaml`);
+    const book = read(`${HINKLEY}/idea/plat-book`);
     expect(lot1?.areaM2).toBe(book.data?.areaM2);
   });
 
   it("its leaf fits the GENERATIVE book (D10 — prefix + capacity, no roster)", () => {
-    const book = read(`${HINKLEY}/idea/plat-book.yaml`);
-    const holder = read(`${HINKLEY}/idea/lot-holder.yaml`);
+    const book = read(`${HINKLEY}/idea/plat-book`);
+    const holder = read(`${HINKLEY}/idea/lot-holder`);
     expect(book.data?.lots).toBeUndefined(); // the roster is retired
     const prefix = String(book.data?.lotPrefix ?? 'lot-');
     expect('lot-1'.startsWith(prefix)).toBe(true);
@@ -120,30 +119,30 @@ describe("one lot ships already sold", () => {
   });
 
   it("the house is a PLAN over its own rows, authored on the programme (no blueprint row)", () => {
-    const programme = read(`${HINKLEY}/idea/house-programme.yaml`);
+    const programme = read(`${HINKLEY}/idea/house-programme`);
     expect(programme.data?.blueprint).toBeUndefined();
-    expect(programme.data?.extent).toBe(`/${HINKLEY}/house`);
-    expect(programme.data?.entrance).toBe(`/${HINKLEY}/house/yard`);
+    expect(programme.data?.extent).toBe(`${HINKLEY}/house`);
+    expect(programme.data?.entrance).toBe(`${HINKLEY}/house/yard`);
     expect(Object.keys(rooms)).toHaveLength(7);
   });
 
   it("⭐ its one building is AUTHORED over the indoor rooms; the yard and garden are open ground", () => {
-    const programme = read(`${HINKLEY}/idea/house-programme.yaml`);
-    expect(programme.data?.buildings).toEqual([`/${HINKLEY}/idea/house-building`]);
-    const building = read(`${HINKLEY}/idea/house-building.yaml`);
+    const programme = read(`${HINKLEY}/idea/house-programme`);
+    expect(programme.data?.buildings).toEqual([`${HINKLEY}/idea/house-building`]);
+    const building = read(`${HINKLEY}/idea/house-building`);
     // Its class is the holding-building kind's, inherited — a row states only
     // what is its own (agent-rows W1 deleted the restated `class:`).
     expect(building.extends).toBe("/system/residence/idea/holding-building");
     expect(building.class).toBeUndefined();
-    expect(building.data?.extent).toBe(`/${HINKLEY}/house/indoors`);
-    expect(building.data?.entrance).toBe(`/${HINKLEY}/house/indoors/hall`);
+    expect(building.data?.extent).toBe(`${HINKLEY}/house/indoors`);
+    expect(building.data?.entrance).toBe(`${HINKLEY}/house/indoors/hall`);
   });
 });
 
 describe("⭐ a Hinkley house has hot water (cleanliness)", () => {
   it("its bathroom is the house's own row, with a tub, its tap and a copper", () => {
     expect(rooms.bathroom).toBeDefined();
-    const row = read(`${HINKLEY}/house/indoors/bathroom.yaml`);
+    const row = read(`${HINKLEY}/house/indoors/bathroom`);
     expect(row.class).toBe("/platform/place/PersistentRoom");
     expect(row.data?.props).toEqual(
       expect.arrayContaining([
@@ -158,23 +157,23 @@ describe("⭐ a Hinkley house has hot water (cleanliness)", () => {
 describe("⭐ a Hinkley house has a garden — a tract of its layout (tracts build W4)", () => {
   it("the garden is open ground, the lot's share of what the house leaves", () => {
     expect(rooms.garden?.data?.share).toBe(1);
-    expect(read(`${HINKLEY}/house/garden.yaml`).class).toBe("/trade/farming/place/Tract");
+    expect(read(`${HINKLEY}/house/garden`).class).toBe("/trade/farming/place/Tract");
   });
 
   it("the house and yard stand on 220 m² of a quarter-acre: the garden is about 780", () => {
-    const built = Number(read(`${HINKLEY}/idea/house-programme.yaml`).data?.footprintM2);
-    const book = read(`${HINKLEY}/idea/plat-book.yaml`);
+    const built = Number(read(`${HINKLEY}/idea/house-programme`).data?.footprintM2);
+    const book = read(`${HINKLEY}/idea/plat-book`);
     expect(built).toBe(220);
     expect(Number(book.data?.areaM2) - built).toBe(780);
   });
 
   it("the garden is west of the yard, clear of the house door and the way out", () => {
     const exits = (rooms.yard?.data?.exits ?? {}) as Record<string, { destination?: string }>;
-    expect(exits.west?.destination).toBe(`/${HINKLEY}/house/garden`);
+    expect(exits.west?.destination).toBe(`${HINKLEY}/house/garden`);
   });
 
   it("the garden takes a planting in a bed (a house lot takes beds, not fields)", () => {
-    const props = (read(`${HINKLEY}/house/garden.yaml`).data?.props ?? []) as string[];
+    const props = (read(`${HINKLEY}/house/garden`).data?.props ?? []) as string[];
     expect(props).toContain("/trade/farming/thing/bed/garden");
   });
 });

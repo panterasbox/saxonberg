@@ -16,10 +16,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Retort from '../thing/Retort';
 import Condenser from '../thing/Condenser';
 import Gasometer from '../thing/Gasometer';
@@ -44,19 +43,13 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-/** ⭐ The commons rows moved to base-library (ceramics R4). */
-const BASE = fileURLToPath(new URL('../../../base-library/', import.meta.url));
 const TAR = '/stuff/idea/material/bulk/wood-tar';
 const COAL_TAR = '/stuff/idea/material/bulk/coal-tar';
 const COAL_GAS = '/stuff/idea/material/gas/coal-gas';
 
 /** A content row, read off disk. */
-function row(rel: string): Record<string, unknown> {
-  const own = join(PACK, 'content', rel);
-  const file = existsSync(own) ? own : join(BASE, 'content', rel);
-  if (!existsSync(file)) throw new Error(`no row at ${rel}`);
-  return YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
 
 /** The shipped material row, installed at its real path. */
@@ -94,9 +87,9 @@ describe('the retort', () => {
     zone = makeStuff(() => new CartesianZone());
     yardRoom = makeStuff(() => new Location());
     zone.addLocation(yardRoom, 0, 0, 0);
-    installMaterial('stuff/idea/material/bulk/wood-tar.yaml', TAR);
-    installMaterial('stuff/idea/material/bulk/coal-tar.yaml', COAL_TAR);
-    installMaterial('stuff/idea/material/gas/coal-gas.yaml', COAL_GAS);
+    installMaterial('/stuff/idea/material/bulk/wood-tar', TAR);
+    installMaterial('/stuff/idea/material/bulk/coal-tar', COAL_TAR);
+    installMaterial('/stuff/idea/material/gas/coal-gas', COAL_GAS);
   });
   afterEach(async () => {
     // ⭐ A move re-stamps a thermal receiver off the room's air on its own
@@ -153,16 +146,16 @@ describe('the retort', () => {
       // ⭐ Ceramics ruling A: no retort recipe — wood chars and coal cokes
       // by their own heat transitions, and the tar and gas are the
       // transitions' third product, wherever the charge is held.
-      const wood = new KineticChange(transition('stuff/idea/material/wood/hazel.yaml', 'char'));
+      const wood = new KineticChange(transition('/stuff/idea/material/wood/hazel', 'char'));
       expect(wood.getVolatiles()).toEqual([{ material: TAR, litersPerKg: 0.08 }]);
-      const coal = new KineticChange(transition('stuff/idea/material/organic/coal.yaml', 'coke'));
+      const coal = new KineticChange(transition('/stuff/idea/material/organic/coal', 'coke'));
       expect(coal.getVolatiles().map((v) => v.material)).toEqual([COAL_TAR, COAL_GAS]);
     });
 
     it('⚠ a misspelled volatiles key fails at READ, not silently', () => {
       // A retort that quietly made no tar would still produce its char
       // and still look right, which is the shape of defect this refuses.
-      const base = transition('stuff/idea/material/wood/hazel.yaml', 'char');
+      const base = transition('/stuff/idea/material/wood/hazel', 'char');
       const withVolatiles = (v: unknown): KineticSpec =>
         ({ ...base, volatiles: v }) as KineticSpec;
       expect(() => new KineticChange(withVolatiles([{ material: TAR, litersPerKG: 0.08 }]))).toThrow(/litersPerKg/);
@@ -173,16 +166,16 @@ describe('the retort', () => {
       // ⚠ Coal shares `fuel` and `carbon` with charcoal and coke; nothing
       // has to tell them apart by tag any more, because each charge's own
       // material says what heat makes of it.
-      expect(transition('stuff/idea/material/wood/hazel.yaml', 'char').ladder!.at(-1)!.becomes)
+      expect(transition('/stuff/idea/material/wood/hazel', 'char').ladder!.at(-1)!.becomes)
         .toBe('/stuff/idea/material/organic/charcoal');
-      expect(transition('stuff/idea/material/organic/coal.yaml', 'coke').ladder!.at(-1)!.becomes)
+      expect(transition('/stuff/idea/material/organic/coal', 'coke').ladder!.at(-1)!.becomes)
         .toBe('/stuff/idea/material/organic/coke');
       // Both only where a flame cannot burn — a SHUT retort.
-      expect(transition('stuff/idea/material/organic/coal.yaml', 'coke').requiresStarvedAir).toBe(true);
+      expect(transition('/stuff/idea/material/organic/coal', 'coke').requiresStarvedAir).toBe(true);
     });
 
     it('⭐ coke is tagged for the smelt and NOT sulfurous', () => {
-      const tags = (row('stuff/idea/material/organic/coke.yaml').data as {
+      const tags = (row('/stuff/idea/material/organic/coke').data as {
         tags: string[];
       }).tags;
       // The smelt reads `fuel` + `carbon` for the reducing charge and
@@ -193,12 +186,11 @@ describe('the retort', () => {
     });
 
     it('⭐ tar boils to pitch through the shipped arrow — zero code', () => {
-      const tar = row('stuff/idea/material/bulk/wood-tar.yaml').data as {
+      const tar = row('/stuff/idea/material/bulk/wood-tar').data as {
         purifiedByBoiling: string;
       };
       expect(tar.purifiedByBoiling).toBe('/stuff/idea/material/bulk/pitch');
-      expect(existsSync(join(BASE, 'content/stuff/idea/material/bulk/pitch.yaml')))
-        .toBe(true);
+      expect(() => rowFile('/stuff/idea/material/bulk/pitch')).not.toThrow();
     });
   });
 

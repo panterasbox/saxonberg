@@ -14,19 +14,15 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import Anvil from "@saxonberg/content-trade-smithing/source/thing/Anvil";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const YARDS = join(here, "..", "..", "content", "world", "terminus", "city", "goods-yards");
-const SMITHING = join(
-  here, "..", "..", "..", "trade-smithing", "content", "trade", "smithing", "thing", "anvil.yaml",
-);
+const YARDS = "/world/terminus/city/goods-yards";
+const SMITHING = "/trade/smithing/thing/anvil";
 
 interface Row {
   class?: string;
@@ -34,7 +30,7 @@ interface Row {
   data: Record<string, unknown>;
 }
 
-const read = (file: string): Row => YAML.parse(readFileSync(file, "utf-8")) as Row;
+const read = (address: string): Row => YAML.parse(readFileSync(rowFile(address), "utf-8")) as Row;
 
 describe("the goods yards' anvil", () => {
   afterEach(() => {
@@ -43,9 +39,9 @@ describe("the goods yards' anvil", () => {
   });
 
   it("the yard places its own anvil, and it is a smithy anvil", () => {
-    const yard = read(join(YARDS, "yard.yaml"));
+    const yard = read(`${YARDS}/yard`);
     expect(yard.data.props).toContain("/world/terminus/city/goods-yards/thing/anvil");
-    const anvil = read(join(YARDS, "thing", "anvil.yaml"));
+    const anvil = read(`${YARDS}/thing/anvil`);
     expect(anvil.extends).toBe("/trade/smithing/thing/anvil");
     expect(anvil.data.mass).toBe(200);
     expect(read(SMITHING).class).toBe("/trade/smithing/thing/Anvil");

@@ -26,44 +26,42 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-
-function yamlAt(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(CONTENT + rel, 'utf-8')) as Record<string, unknown>;
+function yamlAt(file: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
 }
-function data(rel: string): Record<string, unknown> {
-  return (yamlAt(rel).data ?? {}) as Record<string, unknown>;
+function data(file: string): Record<string, unknown> {
+  return (yamlAt(file).data ?? {}) as Record<string, unknown>;
 }
-function dials(rel: string): Record<string, number> {
+function dials(file: string): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const { key, value } of (yamlAt(rel).settings as Array<{ key: string; value: string }>)) {
+  for (const { key, value } of (yamlAt(file).settings as Array<{ key: string; value: string }>)) {
     out[key] = Number(value);
   }
   return out;
 }
-function rate(rel: string, kind: string): number {
-  const caps = (data(rel).capabilities ?? []) as Array<{ kind: string; rate?: number }>;
+function rate(file: string, kind: string): number {
+  const caps = (data(file).capabilities ?? []) as Array<{ kind: string; rate?: number }>;
   return caps.find((c) => c.kind === kind)?.rate ?? 1;
 }
-function wage(rel: string, key: string): number {
-  const p = (data(rel).positions as Array<{ key: string; wageRate: number }>).find((x) => x.key === key);
+function wage(file: string, key: string): number {
+  const p = (data(file).positions as Array<{ key: string; wageRate: number }>).find((x) => x.key === key);
   return p!.wageRate;
 }
 
 const HOUR = 3_600_000;
-const tx = dials('trade-textiles/documents/settings/textiles-trade.settings.yaml');
-const sx = dials('trade-sericulture/documents/settings/sericulture.settings.yaml');
-const YARN_KG = Number(data('trade-textiles/content/thing/yarn.yaml').mass);
-const SPINDLE = rate('trade-textiles/content/thing/drop-spindle.yaml', 'spinning');
-const WHEEL = rate('trade-textiles/content/thing/spinning-wheel.yaml', 'spinning');
-const LOOM = rate('trade-textiles/content/thing/hand-loom.yaml', 'weaving');
-const BASIN = rate('trade-sericulture/content/thing/reeling-basin.yaml', 'reeling');
-const STRAIN_MG = Number(data('trade-sericulture/content/idea/strain/valley-gold.yaml').meanShellMg);
-const HOUSE = 'test-fixtures/content/world/terminus/country/hearts-delight/silk-house/';
-const MILL = 'test-fixtures/content/city/wharfside/mill/';
+const tx = dials(documentFile('/trade/textiles/settings/textiles-trade'));
+const sx = dials(documentFile('/trade/sericulture/settings/sericulture'));
+const YARN_KG = Number(data(rowFile('/trade/textiles/thing/yarn')).mass);
+const SPINDLE = rate(rowFile('/trade/textiles/thing/drop-spindle'), 'spinning');
+const WHEEL = rate(rowFile('/trade/textiles/thing/spinning-wheel'), 'spinning');
+const LOOM = rate(rowFile('/trade/textiles/thing/hand-loom'), 'weaving');
+const BASIN = rate(rowFile('/trade/sericulture/thing/reeling-basin'), 'reeling');
+const STRAIN_MG = Number(data(rowFile('/trade/sericulture/idea/strain/valley-gold')).meanShellMg);
+const HOUSE = '/world/terminus/country/hearts-delight/silk-house';
+const MILL = '/world/terminus/city/wharfside/mill';
 
 /** One web = one plain `weave`: its charge of yarn. */
 const YARN_PER_WEB = tx['textiles.weave.chargeUnits']!;
@@ -127,20 +125,20 @@ describe('the labor bench', () => {
   });
 
   it('⭐⭐ the house sells cocoons at the hours of rearing them — floored at one coin', () => {
-    const counter = data(HOUSE + 'thing/counter.yaml').prices as Record<string, number>;
-    const handWage = wage(HOUSE + 'idea/outfit.yaml', 'hand');
+    const counter = data(rowFile(`${HOUSE}/thing/counter`)).prices as Record<string, number>;
+    const handWage = wage(rowFile(`${HOUSE}/idea/outfit`), 'hand');
     const perCocoon = (s.trayHours! * handWage) / s.cocoonsPerTray!;
     expect(perCocoon).toBeLessThan(1); // the floor is doing work, and says so
     expect(counter['/trade/sericulture/thing/cocoons']).toBe(Math.max(1, Math.round(perCocoon)));
   });
 
   it("⭐⭐ the mill's silk bolt is the cocoons plus the reeler's hours at her wage", () => {
-    const cocoonPrice = (data(HOUSE + 'thing/counter.yaml').prices as Record<string, number>)['/trade/sericulture/thing/cocoons']!;
-    const reelerWage = wage(MILL + 'idea/outfit.yaml', 'reeler');
+    const cocoonPrice = (data(rowFile(`${HOUSE}/thing/counter`)).prices as Record<string, number>)['/trade/sericulture/thing/cocoons']!;
+    const reelerWage = wage(rowFile(`${MILL}/idea/outfit`), 'reeler');
     const boltsPerWeb = 2; // a plain weave cuts two
     const perBolt = (s.cocoonsPerWeb! * cocoonPrice + (s.reel! + s.throw! + s.weave!) * reelerWage) / boltsPerWeb;
     // ⭐ Consigning is the reeler SEAT's work (agent-taxonomy W5).
-    const seat = (data(MILL + 'idea/outfit.yaml').positions as Array<{ key: string; duties?: unknown[] }>).find(
+    const seat = (data(rowFile(`${MILL}/idea/outfit`)).positions as Array<{ key: string; duties?: unknown[] }>).find(
       (p) => p.key === 'reeler',
     )!;
     const consigns = (seat.duties as Array<{ brain: string; config: { defaultAsk?: number } }>).find((b) =>

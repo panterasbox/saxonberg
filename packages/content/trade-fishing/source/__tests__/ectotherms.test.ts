@@ -10,6 +10,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import Species from '@saxonberg/server/mud/lib/species/Species';
 import AquaticAnimal from '@saxonberg/server/mud/platform/idea/species/AquaticAnimal';
@@ -23,18 +24,14 @@ import { standShippedConditions } from '@saxonberg/server/mud/lib/vitals/__tests
 import { setFlatParts } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 
-const FISH = new URL('../../content/stuff/idea/species/', import.meta.url);
-const FROG = new URL(
-  '../../../species/elsewhere/stuff/content/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus.yaml',
-  import.meta.url,
-);
+const FROG = rowFile('/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus');
 
 interface Row { vitalProfile: Record<string, unknown>; habitat?: { tolerances?: { temperatureK?: { min: number; max: number } } } }
 
 function rows(): Array<{ name: string; data: Row; water: [number, number] }> {
   const out: Array<{ name: string; data: Row; water: [number, number] }> = [];
   for (const f of ['brown-trout', 'carp', 'eel', 'gray-mullet', 'sturgeon', 'shore-crab']) {
-    const { data } = parse(readFileSync(new URL(`${f}.yaml`, FISH), 'utf8')) as { data: Row };
+    const { data } = parse(readFileSync(rowFile(`/stuff/idea/species/${f}`), 'utf8')) as { data: Row };
     const t = data.habitat?.tolerances?.temperatureK;
     if (!t) throw new Error(`${f}: no habitat temperature`);
     out.push({ name: f, data, water: [t.min, t.max] });

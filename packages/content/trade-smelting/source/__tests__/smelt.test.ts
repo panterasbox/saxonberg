@@ -19,10 +19,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, templateRows } from '@saxonberg/server/pack-roots';
 import Ore from '@saxonberg/content-trade-mining/source/thing/Ore';
 import OreMaterial from '@saxonberg/server/mud/platform/idea/material/Ore';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -30,8 +29,6 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const MALACHITE = '/stuff/idea/material/mineral/malachite';
 const COPPER = '/stuff/idea/material/element/copper';
 
@@ -45,27 +42,9 @@ function lump(kgEach: number, count: number, grade: number): Ore {
   return o;
 }
 
-/** Every shipped `.yaml`, with its parsed body. */
-function shippedRows(): Array<{ file: string; doc: Record<string, unknown> }> {
-  const out: Array<{ file: string; doc: Record<string, unknown> }> = [];
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir)) {
-      if (entry === 'node_modules' || entry.startsWith('.')) continue;
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith('.yaml')) {
-        try {
-          const doc = YAML.parse(readFileSync(full, 'utf8')) as Record<string, unknown>;
-          if (doc && typeof doc === 'object') out.push({ file: full.slice(CONTENT.length), doc });
-        } catch {
-          /* a fixture that is not a template row */
-        }
-      }
-    }
-  };
-  walk(CONTENT);
-  return out;
-}
+/** Every shipped row, with its parsed body. */
+const shippedRows = (): Array<{ file: string; doc: Record<string, unknown> }> =>
+  [...templateRows().values()].map((r) => ({ file: r.path, doc: r.raw }));
 
 describe('the smelt', () => {
   beforeEach(() => {
@@ -106,7 +85,7 @@ describe('the smelt', () => {
 
   it('⭐⭐ the furnace’s two heats are pinned by FOUR physical facts at once', () => {
     const furnace = (
-      YAML.parse(readFileSync(`${PACK}content/trade/smelting/thing/furnace.yaml`, 'utf8')) as {
+      YAML.parse(readFileSync(rowFile('/trade/smelting/thing/furnace'), 'utf8')) as {
         data: Record<string, number>;
       }
     ).data;
@@ -135,7 +114,7 @@ describe('the smelt', () => {
 
   it('⭐ the ingot re-melts — the phase change is honest in BOTH directions', () => {
     const ingot = YAML.parse(
-      readFileSync(`${PACK}content/trade/smelting/thing/copper-ingot.yaml`, 'utf8'),
+      readFileSync(rowFile('/trade/smelting/thing/copper-ingot'), 'utf8'),
     ) as { class: string };
     // `BarStock` is an `Ingot`, which composes Meltable + Thermal, so heating a bar past 1358 K
     // runs it back to a pool. Nothing here special-cases the direction.
@@ -143,7 +122,7 @@ describe('the smelt', () => {
   });
 
   it('⚠ SLAG ships, because a smelt that produced only metal would be lying', () => {
-    expect(existsSync(`${PACK}content/trade/smelting/thing/slag.yaml`)).toBe(true);
+    expect(() => rowFile('/trade/smelting/thing/slag')).not.toThrow();
     // A lump of ore is mostly not ore, and the heap outside a smelter is
     // where the rest of the rock went.
   });
@@ -212,15 +191,15 @@ describe('⭐ the metal faucets are closed', () => {
     // PLACEHOLDER the set overwrites: it is minted only by an ingot
     // mold's set, from a pool somebody smelted — the same producer.
     expect(ingots.map((i) => i.file).sort()).toEqual([
-      'trade-smelting/content/thing/copper-ingot.yaml',
-      'trade-smelting/content/thing/ingot.yaml',
+      '/trade/smelting/thing/copper-ingot',
+      '/trade/smelting/thing/ingot',
     ]);
   });
 
   it('⭐ bronze is copper AND TIN, and the fractions sum to one', () => {
     const bronze = YAML.parse(
       readFileSync(
-        `${CONTENT}base-library/elsewhere/stuff/content/idea/material/alloy/bronze.yaml`,
+        rowFile('/stuff/idea/material/alloy/bronze'),
         'utf8',
       ),
     ) as { data: { tags: string[]; composition: Array<{ materialPath: string; fraction: number }> } };
@@ -248,10 +227,10 @@ describe('⭐ the metal faucets are closed', () => {
 
   it('⭐⭐ alloying is not averaging — bronze is harder than EITHER constituent', () => {
     const read = (f: string): { hardness: number; meltingPoint?: number } =>
-      (YAML.parse(readFileSync(`${CONTENT}base-library/content/stuff/idea/material/${f}`, 'utf8')) as
+      (YAML.parse(readFileSync(rowFile(`/stuff/idea/material/${f}`), 'utf8')) as
         { data: { hardness: number; meltingPoint?: number } }).data;
-    const bronze = read('alloy/bronze.yaml');
-    const tin = read('element/tin.yaml');
+    const bronze = read('alloy/bronze');
+    const tin = read('element/tin');
 
     /*
      * ⭐ The whole reason the metal chain ends in an alloy rather than a

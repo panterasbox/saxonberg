@@ -12,41 +12,37 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PACK = join(here, '..', '..');
-const BAKING = join(PACK, 'content', 'trade', 'baking');
-const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
+const BAKING = '/trade/baking';
+const MATS = '/stuff/idea/material/food';
 // The dough states sit in their family's folder (row-folders W4); bread stays beside them.
-const matFile = (m: string): string => join(MATS, m === 'bread' ? '' : 'dough', `${m}.yaml`);
-const RECIPES = join(PACK, 'content', 'recipes');
-const CUISINE = join(PACK, '..', 'cuisine', 'content');
-const FOOD = join(CUISINE, 'goods', 'cuisine', 'thing', 'food');
+const material = (m: string): string => `${MATS}/${m === 'bread' ? m : `dough/${m}`}`;
+const FOOD = '/goods/cuisine/thing/food';
+const shipped = (address: string): boolean => packFiles().some((f) => f.tree === 'content' && f.address === address);
 
 /** A row as the game reads it: a dough extends the `dough` kind (idea-rows W4), whose lines sit under its own. */
-function row(file: string): Record<string, unknown> {
-  const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
+function row(address: string): Record<string, unknown> {
+  const doc = YAML.parse(readFileSync(rowFile(address), 'utf-8')) as {
     class?: string;
     extends?: string;
     data?: Record<string, unknown>;
   };
-  if (typeof doc.extends === 'string') {
-    const kindFile = join(PACK, 'content', `${doc.extends}.yaml`);
-    const kind = existsSync(kindFile) ? row(kindFile) : {};
-    return { ...kind, ...(doc.data ?? {}), __class: doc.class ?? kind.__class };
-  }
-  // A document (load-on-use W4) has no `class:` and no `data:` wrapper.
-  return { __class: doc.class, ...(doc.data ?? (doc as Record<string, unknown>)) };
+  const kind = typeof doc.extends === 'string' ? row(doc.extends) : {};
+  return { ...kind, ...(doc.data ?? {}), __class: doc.class ?? kind.__class };
 }
+/** A shipped document: the file is the data. */
+function document(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(documentFile(address), 'utf-8')) as Record<string, unknown>;
+}
+/** A baking recipe: the trade's own, or the cuisine pack's. */
 function recipe(name: string): Record<string, unknown> {
-  const own = join(RECIPES, `${name}.yaml`);
-  return YAML.parse(
-    readFileSync(existsSync(own) ? own : join(CUISINE, 'recipes', 'baking', `${name}.yaml`), 'utf-8'),
-  ) as Record<string, unknown>;
+  const at = [`${BAKING}/recipes/${name}`, `/goods/cuisine/recipes/baking/${name}`];
+  const found = shippedDocuments('recipe').find((d) => at.includes(d.path));
+  if (!found) throw new Error(`no baking recipe '${name}'`);
+  return document(found.path);
 }
 
 describe('the five materials, and why there are exactly five', () => {
@@ -58,7 +54,7 @@ describe('the five materials, and why there are exactly five', () => {
       'bread',
       'levain',
     ]) {
-      expect(existsSync(matFile(m)), m).toBe(true);
+      expect(shipped(material(m)), m).toBe(true);
     }
   });
 
@@ -67,9 +63,9 @@ describe('the five materials, and why there are exactly five', () => {
     // loaf different from another is its COMPOSITION, carried from the
     // mill; a material per band would make two extractions a hundredth
     // apart produce byte-identical objects.
-    expect(existsSync(join(MATS, 'wholemeal-bread.yaml'))).toBe(false);
-    expect(existsSync(join(MATS, 'white-bread.yaml'))).toBe(false);
-    expect(existsSync(join(MATS, 'brown-bread.yaml'))).toBe(false);
+    expect(shipped(`${MATS}/wholemeal-bread`)).toBe(false);
+    expect(shipped(`${MATS}/white-bread`)).toBe(false);
+    expect(shipped(`${MATS}/brown-bread`)).toBe(false);
   });
 
   it('⭐ the `bread` tag is what lint:doneness reads', () => {
@@ -77,12 +73,12 @@ describe('the five materials, and why there are exactly five', () => {
     // STALE. A loaf on bare `Provision` would spoil and never go hard —
     // silently, and `lint:perishable` cannot see it because such a row
     // PASSES that gate.
-    expect((row(join(MATS, 'bread.yaml')).tags as string[])).toContain('bread');
+    expect((row(`${MATS}/bread`).tags as string[])).toContain('bread');
   });
 
   it('every dough state is perishable — a wet dough goes off fast', () => {
     for (const m of ['dough', 'proofed-dough', 'collapsed-dough', 'bread', 'levain']) {
-      const d = row(matFile(m));
+      const d = row(material(m));
       expect(d.spoilActivationEnergy, m).toBeGreaterThan(0);
       expect(d.waterActivity, m).toBeGreaterThan(0.6);
     }
@@ -91,12 +87,12 @@ describe('the five materials, and why there are exactly five', () => {
 
 describe('⭐ the proof is a real ferment on the shipped substrate', () => {
   const profile = () =>
-    row(join(PACK, 'content', 'maturation-profiles', 'bread-dough.yaml'));
+    document(`${BAKING}/maturation-profiles/bread-dough`);
 
   it('it rides MaturationProfile, matching the dough by TAG', () => {
-    expect(profile().__class).toBeUndefined(); // a document, not a row
+    expect(profile().class).toBeUndefined(); // a document, not a row
     expect(profile().inputCategory).toBe('dough');
-    expect((row(matFile('dough')).tags as string[])).toContain('dough');
+    expect((row(material('dough')).tags as string[])).toContain('dough');
   });
 
   it('⭐⭐ the cloth is the decision — wild flora if you leave it OFF', () => {
@@ -126,7 +122,7 @@ describe('⭐ the proof is a real ferment on the shipped substrate', () => {
   });
 
   it('the levain is a CULTURE and needier than a barm', () => {
-    const l = row(join(PACK, 'content', 'maturation-profiles', 'levain-culture.yaml'));
+    const l = document(`${BAKING}/maturation-profiles/levain-culture`);
     expect(l.kind).toBe('culture');
     expect(l.strain).toBe('sourdough');
     // A sourdough starter is famously needier than the brewer's twelve
@@ -189,7 +185,7 @@ describe('the recipes', () => {
 describe('the rows', () => {
   it('every loaf row is a `Loaf`, so every loaf can stale', () => {
     for (const l of ['lean-loaf', 'white-loaf', 'wholemeal-loaf', 'flatbread']) {
-      expect(row(join(FOOD, `${l}.yaml`)).__class, l).toBe(
+      expect(row(`${FOOD}/${l}`).__class, l).toBe(
         '/trade/baking/thing/Loaf',
       );
     }
@@ -200,12 +196,12 @@ describe('the rows', () => {
     // day one, before any player has milled anything. That is what these
     // rows are for — the white and (nutrition-and-fitness W4) the
     // wholemeal, the same three materials in different shares.
-    const white = row(join(FOOD, 'white-loaf.yaml'));
+    const white = row(`${FOOD}/white-loaf`);
     const parts = white.makeup as Array<Record<string, unknown>>;
     expect(Array.isArray(parts)).toBe(true);
     // Flour, bran, and the hundredth of salt a loaf tastes of.
     expect(parts.length).toBe(3);
-    const wholemeal = row(join(FOOD, 'wholemeal-loaf.yaml'));
+    const wholemeal = row(`${FOOD}/wholemeal-loaf`);
     const wparts = wholemeal.makeup as Array<Record<string, unknown>>;
     expect(wparts.map((p) => p.materialPath)).toEqual(parts.map((p) => p.materialPath));
     expect(wparts).not.toEqual(parts);
@@ -214,16 +210,16 @@ describe('the rows', () => {
     // chain carrying whatever the miller decided; this row does not
     // presume to say, and "not knowing what you are made of" is not the
     // same as "being pale".
-    expect(row(join(FOOD, 'lean-loaf.yaml')).makeup).toBeUndefined();
+    expect(row(`${FOOD}/lean-loaf`).makeup).toBeUndefined();
   });
 
   it('⚠ nothing anywhere reads a `white` band', () => {
     // There is no `white` in any vocabulary the engine consults. The
     // row's keywords are how a person says it; the mechanism is
     // continuous underneath.
-    const white = row(join(FOOD, 'white-loaf.yaml'));
+    const white = row(`${FOOD}/white-loaf`);
     expect(white._materialPath).toBe('/stuff/idea/material/food/bread');
-    expect(row(join(FOOD, 'lean-loaf.yaml'))._materialPath).toBe(
+    expect(row(`${FOOD}/lean-loaf`)._materialPath).toBe(
       white._materialPath,
     );
   });
@@ -234,13 +230,13 @@ describe('the rows', () => {
     // `servingKg` (`BlendLabel.amounts`, ceramics re-plan R1-D1). Same
     // arithmetic here, over the milling pack's two material rows, so the
     // claim is checked against the shipped numbers and not a stub.
-    const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
+    const MILL = `${MATS}/cereal`;
     const mats: Record<string, Record<string, unknown>> = {
-      '/stuff/idea/material/food/cereal/wheat-flour': row(join(MILL, 'wheat-flour.yaml')),
-      '/stuff/idea/material/food/cereal/bran': row(join(MILL, 'bran.yaml')),
+      '/stuff/idea/material/food/cereal/wheat-flour': row(`${MILL}/wheat-flour`),
+      '/stuff/idea/material/food/cereal/bran': row(`${MILL}/bran`),
     };
     const label = (name: string): Record<string, number> => {
-      const r = row(join(FOOD, `${name}.yaml`));
+      const r = row(`${FOOD}/${name}`);
       expect(r.nutrientAmounts).toBeUndefined();
       const out: Record<string, number> = {};
       for (const part of r.makeup as Array<{ materialPath: string; fraction: number }>) {
@@ -277,16 +273,16 @@ describe('the rows', () => {
   });
 
   it('the trough is a build vessel AND a ferment vessel', () => {
-    expect(row(join(BAKING, 'thing', 'dough-trough.yaml')).__class).toBe(
+    expect(row(`${BAKING}/thing/dough-trough`).__class).toBe(
       '/trade/baking/thing/DoughTrough',
     );
     // ⭐ The crock is a `culture-jar` kind row (thing-rows W4); the kind is a `Vat`.
-    const crock = YAML.parse(readFileSync(join(BAKING, 'thing', 'starter-crock.yaml'), 'utf-8')) as {
+    const crock = YAML.parse(readFileSync(rowFile(`${BAKING}/thing/starter-crock`), 'utf-8')) as {
       extends?: string;
     };
     expect(crock.extends).toBe('/stuff/thing/kind/culture-jar');
     const kind = YAML.parse(
-      readFileSync(join(PACK, '..', 'generic-objects', 'content', 'stuff', 'thing', 'kind', 'culture-jar.yaml'), 'utf-8'),
+      readFileSync(rowFile('/stuff/thing/kind/culture-jar'), 'utf-8'),
     ) as { class?: string };
     expect(kind.class).toBe('/platform/thing/Vat');
   });
@@ -297,7 +293,7 @@ describe('the two concepts', () => {
     // AC 19: a reader must be able to predict the bread box before ever
     // putting a loaf in one.
     const body = String(
-      (YAML.parse(readFileSync(join(PACK, 'content', 'concepts', 'retrogradation.yaml'), 'utf-8')) as { body: string }).body,
+      document(`${BAKING}/concepts/retrogradation`).body,
     ).toLowerCase();
     expect(body).toContain('counter');
     expect(body).toContain('cold');
@@ -310,7 +306,7 @@ describe('the two concepts', () => {
 
   it('⭐ `gluten` explains why barley cannot make a loaf', () => {
     const body = String(
-      (YAML.parse(readFileSync(join(PACK, 'content', 'concepts', 'gluten.yaml'), 'utf-8')) as { body: string }).body,
+      document(`${BAKING}/concepts/gluten`).body,
     ).toLowerCase();
     expect(body).toContain('barley');
     expect(body).toContain('sheet');
@@ -319,7 +315,7 @@ describe('the two concepts', () => {
 
   it('both are help-concept DOCUMENTS (the file is the data), harvested by kind', () => {
     for (const k of ['gluten', 'retrogradation']) {
-      const c = YAML.parse(readFileSync(join(PACK, 'content', 'concepts', `${k}.yaml`), 'utf-8')) as Record<string, unknown>;
+      const c = document(`${BAKING}/concepts/${k}`);
       expect(c.class).toBeUndefined();
       expect(typeof c.title).toBe('string');
     }
@@ -328,7 +324,7 @@ describe('the two concepts', () => {
 
 describe('the Discipline', () => {
   it('⭐ baking SPECIALIZES cooking — a cook can follow a recipe', () => {
-    const d = row(join(BAKING, 'idea', 'Discipline', 'baking.yaml'));
+    const d = row(`${BAKING}/idea/Discipline/baking`);
     expect(d.__class).toBe('/platform/idea/Discipline');
     expect(d.key).toBe('baking');
     expect(d.specializes).toBe('cooking');

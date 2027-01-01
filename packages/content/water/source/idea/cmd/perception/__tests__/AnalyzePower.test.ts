@@ -23,12 +23,12 @@ import { ComminutingMixin } from '@saxonberg/server/mud/lib/craft/Comminuting';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import PowerReading from '../../../reading/PowerReading';
 import {
   driveAnalyze,
 } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
-import { fileURLToPath } from 'url';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
@@ -105,8 +105,6 @@ class FakeSource extends PowerSourceMixin(Good) {
   }
 }
 
-/** This system's channel rows, read for real by `applyRowFrom`. */
-const ROWS = fileURLToPath(new URL('../../../../../content/system/water/idea/reading/', import.meta.url));
 
 const stubCommand = CommandDefinition.fromYaml(
   'verbs: [analyze]\ncontroller: x\ndescription: d\n',
@@ -131,7 +129,7 @@ function ctx(): CommandContext {
 
 async function analyze(target: Stuff | null): Promise<CommandContext> {
   const c = ctx();
-  const reading = applyRowFrom(makeStuff(() => new PowerReading()), `${ROWS}power.yaml`);
+  const reading = applyRowFrom(makeStuff(() => new PowerReading()), rowFile('/system/water/idea/reading/power'));
   await driveAnalyze(reading, c, {
     subject: target === null ? undefined : { stuff: target, raw: 'it' },
   });

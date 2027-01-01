@@ -12,10 +12,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -41,8 +40,6 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 const DAY = 86_400;
 const T0 = 720 * DAY;
 const REF = 'circlemere:mere';
-const here = dirname(fileURLToPath(import.meta.url));
-const ROWS = join(here, '..', '..', 'content', 'trade', 'ice', 'thing');
 
 class Walker extends Actor {}
 
@@ -171,9 +168,9 @@ describe('scrape and groove hand the act to the sheet', () => {
 describe('the rows', () => {
   const rows = (): Record<string, { class?: string; data?: Record<string, unknown> }> =>
     Object.fromEntries(
-      readdirSync(ROWS)
-        .filter((f) => f.endsWith('.yaml'))
-        .map((f) => [f.replace('.yaml', ''), YAML.parse(readFileSync(join(ROWS, f), 'utf8'))]),
+      packFiles()
+        .filter((f) => f.tree === 'content' && /^\/trade\/ice\/thing\/[^/]+$/.test(f.address))
+        .map((f) => [f.address.slice(f.address.lastIndexOf('/') + 1), YAML.parse(readFileSync(f.file, 'utf8'))]),
     );
 
   it('every capability an act asks for is offered by a row', () => {

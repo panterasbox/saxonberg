@@ -30,9 +30,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
@@ -45,28 +44,16 @@ import {
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACKS = join(HERE, '..', '..', '..');
-const REJECTION = join(
-  PACKS,
-  'test-fixtures',
-  'content',
-  'world',
-  'terminus',
-  'hills', 'rejection',
-);
+const REJECTION = '/world/terminus/hills/rejection';
 const FIREDAMP = '/stuff/idea/material/gas/firedamp';
 
-function row(base: string, rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(join(base, rel), 'utf8')) as Record<
-    string,
-    unknown
-  >;
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
 
 /** The SHIPPED Ferrow row, stood up as a live `Deposit`. */
 function ferrow(): Deposit {
-  const data = (row(REJECTION, 'idea/deposit/ferrow.yaml').data ??
+  const data = (row(`${REJECTION}/idea/deposit/ferrow`).data ??
     {}) as Record<string, unknown>;
   const d = makeStuff(() => new Deposit());
   d.setName(String(data.name));
@@ -82,10 +69,7 @@ function ferrow(): Deposit {
 
 /** The firedamp material, as the pack ships it. */
 function firedamp(): FuelGas {
-  const data = (row(
-    join(PACKS, 'trade-mining'),
-    'content/stuff/idea/material/gas/firedamp.yaml',
-  ).data ?? {}) as Record<string, unknown>;
+  const data = (row('/stuff/idea/material/gas/firedamp').data ?? {}) as Record<string, unknown>;
   return makeStuffAtPath(() => {
     const m = new FuelGas();
     m.setName(String(data.name));
@@ -148,7 +132,7 @@ describe('the gas is a GROUND fact in a depth band', () => {
   });
 
   it('⚠ the authored band is the one the test asserts, read off the row', () => {
-    const data = row(REJECTION, 'idea/deposit/ferrow.yaml').data as {
+    const data = row(`${REJECTION}/idea/deposit/ferrow`).data as {
       gas: { material: string; belowZ: number; strength: number };
     };
     expect(data.gas.material).toBe(FIREDAMP);
@@ -160,7 +144,7 @@ describe('the gas is a GROUND fact in a depth band', () => {
 
 describe('⭐⭐⭐ the gas is BREATHABLE, which is the whole design', () => {
   it('the canary sings through it — it is not a displacement hazard', () => {
-    const data = row(REJECTION, 'idea/deposit/ferrow.yaml').data as {
+    const data = row(`${REJECTION}/idea/deposit/ferrow`).data as {
       gas: { strength: number };
     };
     // ⭐ At the authored strength the air share stays above the
@@ -174,7 +158,7 @@ describe('⭐⭐⭐ the gas is BREATHABLE, which is the whole design', () => {
   });
 
   it('⭐ …and it is well ABOVE the share that burns', () => {
-    const data = row(REJECTION, 'idea/deposit/ferrow.yaml').data as {
+    const data = row(`${REJECTION}/idea/deposit/ferrow`).data as {
       gas: { strength: number };
     };
     // Methane's real lower explosive limit is 5 %. The authored 14 % into
@@ -200,10 +184,7 @@ describe('⭐⭐⭐ the gas is BREATHABLE, which is the whole design', () => {
 
 describe('⭐⭐ the safety lamp is a ROW, and that is the test', () => {
   it('one authored field over the shipped Lamp — no class, no mixin', () => {
-    const lamp = row(
-      join(PACKS, 'trade-mining'),
-      'content/trade/mining/thing/safety-lamp.yaml',
-    );
+    const lamp = row('/trade/mining/thing/safety-lamp');
     expect(lamp.class).toBe('/platform/thing/Lamp');
     const data = lamp.data as Record<string, unknown>;
     // ⭐ THE one fact. A naked flame is a lit Burner whose flame is not
@@ -221,7 +202,7 @@ describe('⭐⭐ the safety lamp is a ROW, and that is the test', () => {
     // ⭐ The reachability link that fails closed and silent: a remedy
     // nobody can pick up is not a remedy, and the hazard would ship with
     // no counter but *do not go in there*.
-    const drift = row(REJECTION, 'ferrow/timbered-drift.yaml').data as {
+    const drift = row(`${REJECTION}/ferrow/timbered-drift`).data as {
       props: string[];
     };
     expect(drift.props).toContain('/trade/mining/thing/safety-lamp');

@@ -11,9 +11,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import Vessel from "@saxonberg/server/mud/platform/thing/Vessel";
 import Corpse from "@saxonberg/server/mud/platform/thing/Corpse";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
@@ -25,10 +24,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { installShapes } from "@saxonberg/server/mud/lib/spatial/__tests__/size-fixture";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PLOT = join(
-  here, "..", "..", "content", "world", "terminus", "city", "necropolis", "thing", "open-plot.yaml",
-);
+const PLOT = rowFile("/world/terminus/city/necropolis/thing/open-plot");
 
 interface Row {
   class: string;

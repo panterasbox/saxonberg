@@ -18,8 +18,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Hydrocarbon from '@saxonberg/server/mud/platform/idea/material/Hydrocarbon';
 import { CategoryMeasure } from '@saxonberg/server/mud/lib/employment/CategoryMeasure';
@@ -31,10 +31,9 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
 
-function row(rel: string): { data: Record<string, unknown>; class: string } {
-  return YAML.parse(readFileSync(`${PACK}content/${rel}`, 'utf8')) as {
+function row(address: string): { data: Record<string, unknown>; class: string } {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as {
     data: Record<string, unknown>;
     class: string;
   };
@@ -42,7 +41,7 @@ function row(rel: string): { data: Record<string, unknown>; class: string } {
 
 describe('lamp oil rows', () => {
   it('the material carries a fuel value, a density, and the market tags', () => {
-    const m = row('stuff/idea/material/bulk/lamp-oil.yaml');
+    const m = row('/stuff/idea/material/bulk/lamp-oil');
     // Lamp oil is a Hydrocarbon: it burns, boils and smells (its class composes each).
     expect(m.class).toBe('/platform/idea/material/Hydrocarbon');
     expect(m.data.name).toBe('lamp-oil');
@@ -72,14 +71,14 @@ describe('lamp oil rows', () => {
    * nothing lost by its going.
    */
   it('the cask is a Package preset and states _materialPath (the mass guard)', () => {
-    const filled = row('trade/fuel/thing/lamp-oil-cask.yaml');
+    const filled = row('/trade/fuel/thing/lamp-oil-cask');
     expect(filled.class).toBe('/platform/thing/Package');
     // lint:mass: it may not inherit the SpiritBottle gap.
     expect(filled.data._materialPath).toBe('/stuff/idea/material/wood/oak');
   });
 
   it('the filled cask names lamp oil, forty liters, and the census bucket', () => {
-    const filled = row('trade/fuel/thing/lamp-oil-cask.yaml');
+    const filled = row('/trade/fuel/thing/lamp-oil-cask');
     expect(filled.data.interiorMaterial).toBe(
       '/stuff/idea/material/bulk/lamp-oil',
     );

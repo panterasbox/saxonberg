@@ -23,18 +23,14 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import PatientReading from '../idea/reading/PatientReading';
 import PostmortemReading from '../idea/reading/PostmortemReading';
 import {
   driveAnalyze,
 } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
-import { fileURLToPath } from 'url';
 
-/** This trade's channel rows, read for real by `applyRowFrom`. */
-const ROWS = fileURLToPath(
-  new URL('../../content/trade/medicine/idea/reading/', import.meta.url),
-);
 import Condition from '@saxonberg/server/mud/platform/idea/Condition';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { SensorMixin } from '@saxonberg/server/mud/lib/message/Sensor';
@@ -153,7 +149,7 @@ async function read(band: CompetenceBandName): Promise<string> {
   });
   said = [];
   toldTarget = [];
-  const reading = applyRowFrom(makeStuff(() => new PatientReading()), `${ROWS}patient.yaml`);
+  const reading = applyRowFrom(makeStuff(() => new PatientReading()), rowFile('/trade/medicine/idea/reading/patient'));
       await driveAnalyze(reading, ctxFor(medic), { subject: { stuff: patient, raw: 'patient' } });
   return said.join('\n');
 }
@@ -210,7 +206,7 @@ describe('⭐⭐ the diagnostic ladder', () => {
       medic.band = band;
       const patient = makeStuff(() => new Creature());
       said = [];
-      const reading = applyRowFrom(makeStuff(() => new PatientReading()), `${ROWS}patient.yaml`);
+      const reading = applyRowFrom(makeStuff(() => new PatientReading()), rowFile('/trade/medicine/idea/reading/patient'));
       await driveAnalyze(reading, ctxFor(medic), { subject: { stuff: patient, raw: 'patient' } });
       expect(said.join('\n')).toMatch(/Nothing is the matter/);
     }
@@ -220,7 +216,7 @@ describe('⭐⭐ the diagnostic ladder', () => {
     const medic = makeStuff(() => new Medic());
     said = [];
     const note = vi.fn();
-    const reading = applyRowFrom(makeStuff(() => new PatientReading()), `${ROWS}patient.yaml`);
+    const reading = applyRowFrom(makeStuff(() => new PatientReading()), rowFile('/trade/medicine/idea/reading/patient'));
     await driveAnalyze(
       reading,
       { commandGiver: medic, location: null, note } as unknown as CommandContext,
@@ -239,7 +235,7 @@ describe('⭐ the postmortem refuses the living', () => {
     const alive = makeStuff(() => new Creature());
     said = [];
     const note = vi.fn();
-    const reading = applyRowFrom(makeStuff(() => new PostmortemReading()), `${ROWS}postmortem.yaml`);
+    const reading = applyRowFrom(makeStuff(() => new PostmortemReading()), rowFile('/trade/medicine/idea/reading/postmortem'));
     await driveAnalyze(
       reading,
       { commandGiver: medic, location: null, note } as unknown as CommandContext,

@@ -7,9 +7,9 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Horseshoe from '../thing/Horseshoe';
 import DraftAnimal from '@saxonberg/server/mud/platform/agent/DraftAnimal';
 import Extra from '@saxonberg/server/mud/platform/agent/Extra';
@@ -41,8 +41,7 @@ import { standShippedModules } from '@saxonberg/server/mud/lib/species/__tests__
 import { ChattelMixin } from '@saxonberg/server/mud/lib/chattel/Chattel';
 import { makeStuff, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const SPECIES = fileURLToPath(new URL('../../../species/content/stuff/idea/species/', import.meta.url));
-const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(`${SPECIES}${rel}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
+const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(rowFile(`/stuff/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
 
 /** A beast somebody can own. */
 class Owned extends ChattelMixin(DraftAnimal) {}

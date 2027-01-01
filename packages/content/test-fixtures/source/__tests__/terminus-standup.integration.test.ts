@@ -11,10 +11,9 @@
 import "@saxonberg/server/test-bootstrap";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync, statSync } from "fs";
-import { fileURLToPath } from "url";
-import { join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { packFiles } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
@@ -27,54 +26,24 @@ import {
 import TemplateApplier from "@saxonberg/server/mud/platform/idea/TemplateApplier";
 
 const PH = TemplateApplier.templatePath;
-/** The commons' construction kinds the terminal's premises extends. */
-const KIND_ROOT = fileURLToPath(
-  new URL("../../../generic-objects/content/stuff/place", import.meta.url),
-);
-const SEED_ROOT = fileURLToPath(
-  new URL("../../../test-fixtures/content", import.meta.url),
-);
-
-/** Recursively load the terminus seed YAMLs → template docs. */
-function loadSeeds(dir: string, rootLen: number, root = "/world/terminus"): Doc[] {
+/** Every row under a folder, as template docs. */
+function loadUnder(folder: string): Doc[] {
   const out: Doc[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) {
-      out.push(...loadSeeds(full, rootLen, root));
-    } else if (
-      entry.endsWith(".yaml") &&
-      // The clerk (a full NPC) + the city-budget Business are Phase-4 content
-      // with their own tests; this standup test stubs the clerk (below) and
-      // doesn't exercise the budget, so skip the heavy hydration here.
-      entry !== "clerk.yaml" &&
-      entry !== "budget.yaml"
-    ) {
-      const rel = full.slice(rootLen).replace(/\.yaml$/, "");
-      const path = `${root}${rel.replace(/\\/g, "/")}`;
-      const parsed = YAML.parse(readFileSync(full, "utf-8")) as Record<
-        string,
-        unknown
-      >;
-      // Stand the rooms up WITHOUT their troupes: `cast:` is the transient
-      // NPC layer (heavy Phase-4 hydration, its own tests), and stripping
-      // it is exactly what cast-transience means — the set minus the
-      // actors.
-      const data = { ...((parsed.data as Record<string, unknown>) ?? {}) };
-      delete data.cast;
-      // ⭐ A row may `extends:` a parent and be `abstract` (place-rows: a
-      // room extends its building's premises, which extends a
-      // construction kind) — the store resolves the chain, so pass both.
-      out.push({
-        path,
-        class: parsed.class as string,
-        data,
-        ...(typeof parsed.extends === "string" ? { extends: parsed.extends } : {}),
-        ...(parsed.abstract === true ? { abstract: true } : {}),
-      });
-    }
+  for (const { file, address } of packFiles().filter((f) => f.tree === "content")) {
+    const leaf = address.slice(address.lastIndexOf("/") + 1);
+    if (!address.startsWith(`${folder}/`) || leaf === "clerk" || leaf === "budget") continue;
+    const parsed = YAML.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
+    const data = { ...((parsed.data as Record<string, unknown>) ?? {}) };
+    delete data.cast;
+    out.push({
+      path: address,
+      class: parsed.class as string,
+      data,
+      ...(typeof parsed.extends === "string" ? { extends: parsed.extends } : {}),
+      ...(parsed.abstract === true ? { abstract: true } : {}),
+    });
   }
+  if (out.length === 0) throw new Error(`no rows under ${folder}`);
   return out;
 }
 
@@ -103,7 +72,7 @@ const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/syst
  * neighbor cannot drag its whole cast in.
  *
  * ⚠ A stub must now WIN over a real row. University Avenue used to be
- * another pack's, so `loadSeeds` never saw it; it is this pack's street
+ * another pack's, so `loadUnder` never saw it; it is this pack's street
  * now, so the walk finds the real crossing — which `cast:`s Gus, a
  * full NPC with dispositions — and the hub test would be booting the
  * avenue's whole cast to prove a terminal seats itself. The avenue has
@@ -154,10 +123,10 @@ describe("Terminus content standup (real seeds)", () => {
     // The ticket window (first-hour) has a mass; a mass reads through its marshaller.
     installV1QuantityMarshallers();
     const stubbed = new Set(STUBS.map((d) => d.path as string));
-    const seeds = loadSeeds(SEED_ROOT, SEED_ROOT.length).filter(
+    const seeds = loadUnder("/world/terminus").filter(
       (d) => !stubbed.has(d.path as string),
     );
-    const kinds = loadSeeds(KIND_ROOT, KIND_ROOT.length, "/stuff/place");
+    const kinds = loadUnder("/stuff/place");
     installStore([{ path: PH, class: PH, data: {} }, CITY_GATE, ...kinds, ...seeds, ...STUBS]);
     await AppSettings.warm();
   });

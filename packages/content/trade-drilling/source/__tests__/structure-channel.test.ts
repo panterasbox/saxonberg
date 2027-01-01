@@ -26,8 +26,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -36,14 +36,6 @@ import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import type { FluidBody } from '@saxonberg/content-ground/source/idea/Deposit';
 import StructureReading from '../idea/reading/StructureReading';
 import { DEPTH_FRACTION, SURVEYING } from '../lib/GroundChannel';
-
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const REJECTION = fileURLToPath(
-  new URL('../../../test-fixtures/content/hills/rejection/', import.meta.url),
-);
-const MINING = fileURLToPath(
-  new URL('../../../trade-mining/content/trade/mining/', import.meta.url),
-);
 
 function row(abs: string): Record<string, unknown> {
   return YAML.parse(readFileSync(abs, 'utf8')) as Record<string, unknown>;
@@ -55,7 +47,7 @@ function data(abs: string): Record<string, unknown> {
 /** The SHIPPED Ferrow column, read off the file and never restated. */
 function ferrow(): Deposit {
   const d = makeStuff(() => new Deposit());
-  const authored = data(`${REJECTION}idea/deposit/ferrow.yaml`);
+  const authored = data(rowFile('/world/terminus/hills/rejection/idea/deposit/ferrow'));
   d.setName(String(authored.name));
   d.setStratigraphy(authored.stratigraphy as never);
   d.setWaterTable(Number(authored.waterTable));
@@ -68,12 +60,12 @@ function ferrow(): Deposit {
 }
 
 /** A shipped room's cell, in zone meters — the pithead's cells are 10 m. */
-function metersOf(roomFile: string): [number, number] {
-  const coords = data(`${REJECTION}place/${roomFile}`).coords as {
+function metersOf(room: string): [number, number] {
+  const coords = data(rowFile(`/world/terminus/hills/rejection/place/${room}`)).coords as {
     x: number;
     y: number;
   };
-  const cellSize = Number(data(`${REJECTION}place.yaml`).cellSize);
+  const cellSize = Number(data(rowFile('/world/terminus/hills/rejection/place')).cellSize);
   return [coords.x * cellSize, coords.y * cellSize];
 }
 
@@ -101,7 +93,7 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
   it('⭐⭐⭐ the spring sits out on the RIM — a bore there finds almost nothing', () => {
     const d = ferrow();
     const leg = d.fluidBody('salt-leg')!;
-    const [x, y] = metersOf('salt-spring.yaml');
+    const [x, y] = metersOf('salt-spring');
     const here = d.legAt(leg, x, y);
     expect(here).not.toBeNull();
     // Inside the trap, and with next to no closure left under it.
@@ -111,7 +103,7 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
   it('⭐⭐⭐ the flat sits over the CREST — the full closure', () => {
     const d = ferrow();
     const leg = d.fluidBody('salt-leg')!;
-    const [x, y] = metersOf('salt-flat.yaml');
+    const [x, y] = metersOf('salt-flat');
     const here = d.legAt(leg, x, y)!;
     expect(here.thicknessM).toBeCloseTo(leg.trap.closureM, 6);
     // And the brine is actually there, at the depth the survey reports.
@@ -127,8 +119,8 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
     // than a trap: standing at the free evidence, the instrument already
     // says the top is somewhere else and how far.
     const d = ferrow();
-    const [sx, sy] = metersOf('salt-spring.yaml');
-    const [fx, fy] = metersOf('salt-flat.yaml');
+    const [sx, sy] = metersOf('salt-spring');
+    const [fx, fy] = metersOf('salt-flat');
     const reading = d.structureReadingAt(sx, sy, DEPTH_FRACTION.competent, SEED)[0]!;
     expect(reading.key).toBe('salt-leg');
     const trueDistance = Math.hypot(fx - sx, fy - sy);
@@ -151,12 +143,12 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
 });
 
 describe('the channel row is actually wired', () => {
-  const channel = data(`${PACK}content/trade/drilling/idea/reading/structure.yaml`);
+  const channel = data(rowFile('/trade/drilling/idea/reading/structure'));
 
   it('names a class that IS a Reading — the silent-warm failure', () => {
     // A `Reading` row whose class does not extend `Reading` warms as
     // nothing: the catalogue keeps it and no verb finds it.
-    expect(row(`${PACK}content/trade/drilling/idea/reading/structure.yaml`).class)
+    expect(row(rowFile('/trade/drilling/idea/reading/structure')).class)
       .toBe('/trade/drilling/idea/reading/StructureReading');
     const reading = makeStuff(() => new StructureReading());
     expect(reading instanceof Reading).toBe(true);
@@ -172,7 +164,7 @@ describe('the channel row is actually wired', () => {
     // The whole of *a second reading is a row*: this trade ships no
     // instrument for its structural read, and the miner's dial works.
     expect(channel.instrument).toBe(SURVEYING);
-    const strike = data(`${MINING}idea/reading/strike.yaml`);
+    const strike = data(rowFile('/trade/mining/idea/reading/strike'));
     expect(channel.instrument).toBe(strike.instrument);
   });
 
@@ -186,7 +178,7 @@ describe('the channel row is actually wired', () => {
 
   it('⚠⚠ NOTHING in the row mentions charge, or whether there is anything in it', () => {
     const text = readFileSync(
-      `${PACK}content/trade/drilling/idea/reading/structure.yaml`,
+      rowFile('/trade/drilling/idea/reading/structure'),
       'utf8',
     );
     // The row's own prose is allowed to say that it does NOT report it
@@ -207,7 +199,7 @@ describe('the channel row is actually wired', () => {
 });
 
 describe('`stake` reaches both sites with no second mechanism', () => {
-  const counter = data(`${REJECTION}thing/claims-counter.yaml`);
+  const counter = data(rowFile('/world/terminus/hills/rejection/thing/claims-counter'));
   const workings = counter.surfaceWorkings as Array<{
     path: string;
     keywords: string[];
@@ -233,20 +225,20 @@ describe('`stake` reaches both sites with no second mechanism', () => {
   });
 
   it('the two rooms exist, are outdoors, and are reachable from the hillside (by the old workings)', () => {
-    for (const file of ['salt-spring.yaml', 'salt-flat.yaml']) {
-      const d = data(`${REJECTION}place/${file}`);
+    for (const room of ['salt-spring', 'salt-flat']) {
+      const d = data(rowFile(`/world/terminus/hills/rejection/place/${room}`));
       expect(d._biomePath).toBe('/stuff/idea/biome/outdoor/baseline');
       expect(d.coords).toBeDefined();
     }
     // ⭐ The walk over the shoulder leaves from the old workings now (the
     // boundary build put the glazier's hut's window in the hillside's
     // `east`): hillside → old workings → salt spring.
-    const hillside = data(`${REJECTION}place/hillside.yaml`);
+    const hillside = data(rowFile('/world/terminus/hills/rejection/place/hillside'));
     const hx = hillside.exits as Record<string, { destination: string }>;
     expect(hx.northeast?.destination).toBe(
       '/world/terminus/hills/rejection/place/old-workings',
     );
-    const workings = data(`${REJECTION}place/old-workings.yaml`);
+    const workings = data(rowFile('/world/terminus/hills/rejection/place/old-workings'));
     const wx = workings.exits as Record<string, { destination: string }>;
     expect(wx.northeast?.destination).toBe(
       '/world/terminus/hills/rejection/place/salt-spring',
@@ -256,11 +248,11 @@ describe('`stake` reaches both sites with no second mechanism', () => {
   it('⭐ the free evidence is a PROP with a `showing` detail, and the channel reads that', () => {
     // The channel knows nothing about springs: it asks the room what is
     // showing. A third kind of surface showing is a row.
-    const spring = data(`${REJECTION}place/salt-spring.yaml`);
+    const spring = data(rowFile('/world/terminus/hills/rejection/place/salt-spring'));
     expect(spring.props).toContain(
       '/world/terminus/hills/rejection/thing/salt-spring',
     );
-    const prop = data(`${REJECTION}thing/salt-spring.yaml`);
+    const prop = data(rowFile('/world/terminus/hills/rejection/thing/salt-spring'));
     const details = prop.details as Record<string, { description: string }>;
     expect(details.showing?.description).toBeTruthy();
     // ⚠ And the FLAT has no SHOWING at all — that is the point of it.
@@ -268,7 +260,7 @@ describe('`stake` reaches both sites with no second mechanism', () => {
     // is mostly water and salt is light. None of them shows anything.)
     // ⭐ (ceramics W8) An entry may be `{ template, on }` — the pan stands
     // on its bittern tub.
-    const flatProps = ((data(`${REJECTION}place/salt-flat.yaml`).props ??
+    const flatProps = ((data(rowFile('/world/terminus/hills/rejection/place/salt-flat')).props ??
       []) as Array<string | { template: string }>).map((p) =>
       typeof p === 'string' ? p : p.template,
     );

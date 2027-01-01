@@ -7,21 +7,16 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-
-const SEEDS = fileURLToPath(new URL("../../../../../test-fixtures/content/", import.meta.url));
-// The owned bed archetype is the generic-objects pack's row (content-packs wave 3).
-const OBJECTS = fileURLToPath(new URL("../../../../../generic-objects/content/", import.meta.url));
+import { rowFile } from "@saxonberg/server/pack-roots";
 
 interface Seed {
   class?: string;
   data?: Record<string, unknown>;
 }
 
-const read = (rel: string): Seed =>
-  parse(readFileSync(join(SEEDS, rel), "utf8")) as Seed;
+const read = (address: string): Seed =>
+  parse(readFileSync(rowFile(address), "utf8")) as Seed;
 
 describe("the dorm bed against the bedroom archetype", () => {
   it("the DORM bed is lieable too — the mechanic reaches the room players have", () => {
@@ -29,9 +24,9 @@ describe("the dorm bed against the bedroom archetype", () => {
     // dorm is the residence every player currently has. Leaving its bed a
     // prop you cannot lie on would have shipped the mechanic somewhere
     // nobody could reach it.
-    const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml");
+    const dorm = read("/world/terminus/eternal/duncan-hall/thing/bed");
     // The slot is the bed kind's, which the dorm bed extends.
-    const kind = parse(readFileSync(join(OBJECTS, "stuff/thing/kind/bed.yaml"), "utf8")) as Seed;
+    const kind = read("/stuff/thing/kind/bed");
     const slots = kind.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     expect(dorm.data?.restQuality).toBeGreaterThan(1);
@@ -40,8 +35,8 @@ describe("the dorm bed against the bedroom archetype", () => {
   it("...but it is the BOTTOM rung — a bed you bought is better", () => {
     // The ladder should be visible from where you start: a university-issue
     // single with a thin mattress, against a bed you chose and paid for.
-    const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml");
-    const owned = parse(readFileSync(join(OBJECTS, "stuff/thing/fixture/furniture/bed.yaml"), "utf8")) as Seed;
+    const dorm = read("/world/terminus/eternal/duncan-hall/thing/bed");
+    const owned = read("/stuff/thing/fixture/furniture/bed");
     expect(dorm.data?.restQuality as number).toBeLessThan(
       owned.data?.restQuality as number,
     );
@@ -53,7 +48,7 @@ describe("the dorm bed against the bedroom archetype", () => {
     // row moved onto `Furniture` (thing-rows W7), which composes every mixin
     // Duncan Hall's `Bed` did — DormResidence.test restores one captured
     // under the old shape. Its slot and blankets are the bed kind's.
-    const dorm = read("world/terminus/eternal/duncan-hall/thing/bed.yaml") as Seed & { extends?: string };
+    const dorm = read("/world/terminus/eternal/duncan-hall/thing/bed") as Seed & { extends?: string };
     expect(dorm.extends).toBe("/stuff/thing/kind/bed");
     expect(dorm.data?.fixedInPlace).toBe(false);
   });

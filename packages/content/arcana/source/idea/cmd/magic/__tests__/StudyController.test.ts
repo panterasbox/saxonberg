@@ -16,10 +16,9 @@
 import "@saxonberg/server/test-bootstrap";
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import StudyController from '../StudyController';
 import { SpellKnowledge } from '@saxonberg/server/mud/lib/magic/SpellKnowledge';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
@@ -57,30 +56,24 @@ class TestCharacter extends Character {
   }
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
-const BANKS_DIR = join(
-  dirname(__filename),
-  '../../../../../content/descriptor-banks',
+/** Every shipped spell row, in the spells' own folder. */
+const SPELL_ROWS = packFiles().filter(
+  (f) => f.tree === 'content' && /^\/stuff\/idea\/magic\/Spell\/[^/]+$/.test(f.address),
 );
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map(
-      (f) =>
-        (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
-            data: Record<string, unknown>;
-          }
-        ).data,
-    );
+  const seeds = SPELL_ROWS.map(
+    (f) =>
+      (
+        YAML.parse(readFileSync(f.file, 'utf-8')) as {
+          data: Record<string, unknown>;
+        }
+      ).data,
+  );
+  expect(seeds, 'the shipped spells').not.toHaveLength(0);
   const spy = vi
     .spyOn(Template, 'findByClass')
     .mockImplementation(async (prefix: string): Promise<Template[]> => {
@@ -103,9 +96,10 @@ async function installCatalogue(): Promise<void> {
 const BANK_ROOT = '/system/arcana/descriptor-banks';
 
 function installBanks(): void {
-  for (const f of readdirSync(BANKS_DIR).filter((n) => n.endsWith('.yaml'))) {
-    const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<string, unknown>;
-    const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
+  const banks = shippedDocuments('descriptor-bank').filter((d) => d.path.startsWith(`${BANK_ROOT}/`));
+  expect(banks, 'the shipped descriptor banks').not.toHaveLength(0);
+  for (const { file, path } of banks) {
+    const doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
     MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
   }
 }

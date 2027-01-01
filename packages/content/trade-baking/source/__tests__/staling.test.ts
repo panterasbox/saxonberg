@@ -34,14 +34,14 @@ import {
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { KineticChange, type KineticSpec } from '@saxonberg/server/mud/lib/material/Kinetics';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 /** Bread's authored kinetics, straight off the row. */
 const BREAD_KINETICS = (
   YAML.parse(
     readFileSync(
-      fileURLToPath(new URL('../../content/stuff/idea/material/food/bread.yaml', import.meta.url)),
+      rowFile('/stuff/idea/material/food/bread'),
       'utf8',
     ),
   ) as { data: { kinetics: KineticSpec[] } }

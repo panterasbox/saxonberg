@@ -21,12 +21,12 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../content/', import.meta.url));
-const WHARFSIDE = `${CONTENT}world/terminus/city/wharfside`;
+const WHARFSIDE = '/world/terminus/city/wharfside';
 const PACK = fileURLToPath(new URL('../../pack.yaml', import.meta.url));
 
 interface Doc {
@@ -35,16 +35,11 @@ interface Doc {
   data: Record<string, unknown>;
 }
 
-/** Where a parent row is: this pack's content, else the platform's (the office-appointed kind). */
-const PARENT_ROOTS = [CONTENT, fileURLToPath(new URL('../../../platform/content/', import.meta.url))];
-
 /** A row as the world reads it: its `extends:` chain merged. */
-function doc(file: string): Doc {
-  const own = YAML.parse(readFileSync(file, 'utf8')) as Doc;
-  const rel = own.extends ? `${own.extends.replace(/^\//, '')}.yaml` : '';
-  const parentFile = rel ? PARENT_ROOTS.map((r) => `${r}${rel}`).find((f) => existsSync(f)) ?? '' : '';
-  if (!parentFile) return own;
-  const parent = doc(parentFile);
+function doc(address: string): Doc {
+  const own = YAML.parse(readFileSync(rowFile(address), 'utf8')) as Doc;
+  if (!own.extends) return own;
+  const parent = doc(own.extends);
   return { ...parent, ...own, class: own.class ?? parent.class, data: { ...parent.data, ...(own.data ?? {}) } };
 }
 
@@ -57,7 +52,7 @@ interface Position {
 function outfit(premises: string): Doc & {
   data: { positions: Position[]; rosterSlots: unknown[] };
 } {
-  return doc(`${WHARFSIDE}/${premises}/idea/outfit.yaml`) as Doc & {
+  return doc(`${WHARFSIDE}/${premises}/idea/outfit`) as Doc & {
     data: { positions: Position[]; rosterSlots: unknown[] };
   };
 }
@@ -87,7 +82,7 @@ describe('three premises, and all three are VACANT', () => {
     const pack = readFileSync(PACK, 'utf8');
     for (const p of PREMISES) {
       const outfit = YAML.parse(
-        readFileSync(`${CONTENT}world/terminus/city/wharfside/${p}/idea/outfit.yaml`, 'utf8'),
+        readFileSync(rowFile(`${WHARFSIDE}/${p}/idea/outfit`), 'utf8'),
       );
       expect(outfit.data.operatingLocations, `${p} outfit`).toContain(rooms[p]);
       expect(pack).not.toContain(`/world/terminus/city/wharfside/${p}/idea/outfit, role:`);
@@ -141,7 +136,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
   it('⭐⭐ ONE exit off the bank, and the three chain from the knacker', () => {
     // Better geography than three spokes: a player who follows the goods
     // walks the supply chain in the order it runs.
-    const bank = doc(`${WHARFSIDE}/bank.yaml`);
+    const bank = doc(`${WHARFSIDE}/bank`);
     const exits = bank.data['exits'] as Record<
       string,
       { destination: string }
@@ -159,7 +154,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
   });
 
   it('⭐ the knacker reaches both, and both reach back', () => {
-    const yard = doc(`${WHARFSIDE}/knackers/place/yard.yaml`);
+    const yard = doc(`${WHARFSIDE}/knackers/place/yard`);
     const out = Object.values(
       yard.data['exits'] as Record<string, { destination: string }>,
     ).map((e) => e.destination);
@@ -171,7 +166,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
 
     for (const p of ['tannery/place/yard', 'chandlery/place/floor']) {
       const back = Object.values(
-        doc(`${WHARFSIDE}/${p}.yaml`).data['exits'] as Record<
+        doc(`${WHARFSIDE}/${p}`).data['exits'] as Record<
           string,
           { destination: string }
         >,
@@ -191,7 +186,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
       'tannery/place/yard',
       'chandlery/place/floor',
     ]) {
-      const exits = doc(`${WHARFSIDE}/${p}.yaml`).data['exits'] as Record<
+      const exits = doc(`${WHARFSIDE}/${p}`).data['exits'] as Record<
         string,
         { media?: string[]; edgeMinutes?: number }
       >;
@@ -205,7 +200,7 @@ describe('the chain — each one\'s product is the next one\'s feedstock', () =>
 
 describe('the premises have what the trades need', () => {
   it('⭐ the tanyard has pits and running water', () => {
-    const props = doc(`${WHARFSIDE}/tannery/place/yard.yaml`).data[
+    const props = doc(`${WHARFSIDE}/tannery/place/yard`).data[
       'props'
     ] as string[];
     expect(props).toContain('/trade/tanning/thing/tanpit');
@@ -216,7 +211,7 @@ describe('the premises have what the trades need', () => {
     // A knacker is a venue and a seat, not a third pack: the mechanism
     // is already shipped, so what the yard needs is cooking's own block
     // and pot. *Trade is the mechanism; locality is the expression.*
-    const props = doc(`${WHARFSIDE}/knackers/place/yard.yaml`).data[
+    const props = doc(`${WHARFSIDE}/knackers/place/yard`).data[
       'props'
     ] as string[];
     expect(props).toContain('/trade/cooking/thing/butcher-block');
@@ -225,7 +220,7 @@ describe('the premises have what the trades need', () => {
     // holding the fat the yard has been rendering for years (the potash
     // drive found the shipped crock empty).
     expect(props).toContain('/world/terminus/city/wharfside/knackers/thing/tallow-crock');
-    const crock = doc(`${WHARFSIDE}/knackers/thing/tallow-crock.yaml`);
+    const crock = doc(`${WHARFSIDE}/knackers/thing/tallow-crock`);
     expect(crock.extends).toBe('/trade/cooking/thing/tallow-crock');
     expect(crock.data['interiorMaterial']).toBe('/trade/cooking/idea/material/tallow');
     // ⭐ And the works-board, because a 70 kg carcass cannot be carried:
@@ -234,14 +229,14 @@ describe('the premises have what the trades need', () => {
   });
 
   it('⭐ the chandlery has the pot and the district\'s only shop front', () => {
-    const props = doc(`${WHARFSIDE}/chandlery/place/floor.yaml`).data[
+    const props = doc(`${WHARFSIDE}/chandlery/place/floor`).data[
       'props'
     ] as string[];
     expect(props).toContain('/trade/chandlery/thing/dip-pot');
     expect(props).toContain(
       '/world/terminus/city/wharfside/chandlery/thing/counter',
     );
-    const counter = doc(`${WHARFSIDE}/chandlery/thing/counter.yaml`);
+    const counter = doc(`${WHARFSIDE}/chandlery/thing/counter`);
     expect(counter.class).toBe('/trade/shopkeeping/thing/Stock');
     const lines = counter.data['stockLines'] as {
       itemTemplatePath: string;

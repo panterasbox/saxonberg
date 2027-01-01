@@ -10,9 +10,9 @@ import '@saxonberg/server/test-bootstrap';
 import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm-fake';
 import { KERNEL_CONTENT_ROWS } from '@saxonberg/server/test-bootstrap';
 import { withHands } from '@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture';
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import LeaseController from '../idea/cmd/LeaseController';
 import Walter from '../agent/Walter';
 import UnleaseController from '../idea/cmd/UnleaseController';
@@ -86,19 +86,15 @@ function col(name: string): Doc[] {
  * not want to boot — it may not invent a DIFFERENT world.
  */
 function shippedClass(path: string): string | null {
-  const rel = path.replace('/world/terminus/city/mayfield-row/', '');
-  const file = fileURLToPath(
-    new URL(
-      `../../../../content/world/terminus/city/mayfield-row/${rel}.yaml`,
-      import.meta.url,
-    ),
-  );
-  if (!existsSync(file)) return null;
-  const m = /^class:\s*(\S+)\s*$/m.exec(readFileSync(file, 'utf8'));
+  const row = packFiles().find((f) => f.tree === 'content' && f.address === path);
+  if (!row) return null;
+  const m = /^class:\s*(\S+)\s*$/m.exec(readFileSync(row.file, 'utf8'));
   return m ? m[1]! : null;
 }
 
 function seedDomain(): void {
+  // The house's own rows are shipped ones: a moved lobby is a failure, not a synthetic row.
+  expect([LOBBY, CORRIDOR, BUILDING, PROGRAMME].filter((p) => shippedClass(p) === null)).toEqual([]);
   const domain = col('content');
   const add = (path: string, cls: string, data: Record<string, unknown> = {}) =>
     domain.push({

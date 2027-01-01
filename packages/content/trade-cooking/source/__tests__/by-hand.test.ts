@@ -5,34 +5,23 @@
  * same things says so here rather than at somebody's hearth.
  */
 import '@saxonberg/server/test-bootstrap';
-import { readdirSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import { Recipe } from '@saxonberg/server/mud/lib/craft/Recipe';
 import type { BuildContribution } from '@saxonberg/server/mud/lib/craft/ManualBuild';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 type Doc = Record<string, unknown>;
 
-function yamls(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.yaml'));
-}
-const packs = readdirSync(CONTENT).filter((p) => existsSync(join(CONTENT, p, 'pack.yaml')));
 const read = (file: string): Doc => (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Doc;
 
-const recipes = packs.flatMap((pack) => {
-  const dir = join(CONTENT, pack, 'content/recipes');
-  return yamls(dir).map((f) => Recipe.fromData(read(join(dir, f)), `/${pack}/recipes/${f.replace(/\.yaml$/, '')}`));
-});
+const recipes = shippedDocuments('recipe').map((d) => Recipe.fromData(read(d.file), d.path));
 /** Every shipped material's tags, food first, as its own row states them. */
-const matter = packs.flatMap((pack) =>
-  yamls(join(CONTENT, pack, 'content'))
-    .filter((f) => f.includes('idea/material/'))
-    .map((f) => (read(join(CONTENT, pack, 'content', f)).data ?? {}) as { tags?: string[]; density?: number }),
-).filter((m) => m.tags !== undefined)
+const matter = packFiles()
+  .filter((f) => f.tree === 'content' && f.address.includes('/idea/material/'))
+  .map((f) => (read(f.file).data ?? {}) as { tags?: string[]; density?: number })
+  .filter((m) => m.tags !== undefined)
   .sort((a, b) => Number(b.tags!.includes('food')) - Number(a.tags!.includes('food')));
 
 /** What a cook puts in for one slot, exactly as much as the row asks. */

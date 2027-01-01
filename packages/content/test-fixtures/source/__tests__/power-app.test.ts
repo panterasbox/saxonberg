@@ -8,20 +8,19 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 import AppStore from '@saxonberg/server/mud/platform/idea/AppStore';
 import PowerApp from '@saxonberg/server/mud/platform/idea/PowerApp';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const CONTENT = new URL('../../content/', import.meta.url);
-const read = (rel: string): Record<string, unknown> =>
-  YAML.parse(readFileSync(fileURLToPath(new URL(rel, CONTENT)), 'utf8')) as Record<string, unknown>;
+const read = (file: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 
 describe('⭐ Terminus Power in the store', () => {
   it('⭐ the listing is free (price 0), published by Terminus Power, keyed terminus-power', () => {
     const store = makeStuff(() => new AppStore()) as AppStore;
-    const listing = store.parse(read('apps/terminus-power.yaml'), '/world/terminus/apps/terminus-power');
+    const listing = store.parse(read(documentFile('/world/terminus/apps/terminus-power')), '/world/terminus/apps/terminus-power');
     expect(listing).toEqual({
       key: 'terminus-power',
       listing: '/world/terminus/apps/terminus-power',
@@ -32,11 +31,11 @@ describe('⭐ Terminus Power in the store', () => {
       publisher: '/world/terminus/idea/grid/terminus-power',
     });
     // The publisher is the utility's row.
-    expect(read('world/terminus/idea/grid/terminus-power.yaml').class).toBe('/system/energy/idea/Utility');
+    expect(read(rowFile('/world/terminus/idea/grid/terminus-power')).class).toBe('/system/energy/idea/Utility');
   });
 
   it('⭐ the row it installs is a PowerApp named Terminus Power, and a PowerApp gives `power`', () => {
-    const row = read('world/terminus/idea/app/power.yaml');
+    const row = read(rowFile('/world/terminus/idea/app/power'));
     expect(row.class).toBe('/platform/idea/PowerApp');
     expect((row.data as Record<string, unknown>).appName).toBe('Terminus Power');
     expect(PowerApp.commandContributions.self).toEqual(['platform/cmd/energy/power.yaml']);

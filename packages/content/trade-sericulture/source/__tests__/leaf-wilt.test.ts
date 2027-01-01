@@ -11,16 +11,14 @@ import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import EdibleHerb from '@saxonberg/server/mud/platform/idea/material/EdibleHerb';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const ROW = fileURLToPath(
-  new URL('../../content/trade/sericulture/idea/material/mulberry-leaf.yaml', import.meta.url),
-);
+const ROW = rowFile('/trade/sericulture/idea/material/mulberry-leaf');
 
 function leafMaterial(): EdibleHerb {
   const data = (YAML.parse(readFileSync(ROW, 'utf-8')) as { data: Record<string, unknown> }).data;

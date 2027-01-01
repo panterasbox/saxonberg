@@ -4,22 +4,13 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '@saxonberg/server/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '../../../../content');
 const W = '/world/terminus/country/waponi-woo';
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => {
-    const p = join(dir, f);
-    return statSync(p).isDirectory() ? walk(p) : p.endsWith('.yaml') ? [p] : [];
-  });
-}
-const row = (path: string) => YAML.parse(readFileSync(join(CONTENT, `${path}.yaml`), 'utf8'));
+const row = (path: string) => YAML.parse(readFileSync(rowFile(path), 'utf8'));
 
 describe('Waponi Woo', () => {
   it('⭐ is warm: 30° on the smaller world, an island (no continentality)', () => {
@@ -29,9 +20,7 @@ describe('Waponi Woo', () => {
   });
 
   it('⭐ is reachable by sea: the Greywater node lands at the landing, and the landing has a ring to make fast to', () => {
-    const node = YAML.parse(
-      readFileSync(join(CONTENT, '../../test-fixtures/elsewhere/stuff/content/idea/WaterExpanse/greywater/waponi-woo.yaml'), 'utf8'),
-    );
+    const node = row('/stuff/idea/WaterExpanse/greywater/waponi-woo');
     expect(node.data.kind).toBe('place');
     expect(node.data.destination).toBe(`${W}/place/landing`);
     expect(node.data.focus.theta).toBe(180);
@@ -43,12 +32,14 @@ describe('Waponi Woo', () => {
   });
 
   it('every exit inside the island names a room the island ships', () => {
-    for (const file of walk(join(CONTENT, 'world/terminus/country/waponi-woo'))) {
+    const shipped = packFiles().filter((f) => f.tree === 'content' && f.address.startsWith(`${W}/`));
+    expect(shipped).not.toHaveLength(0);
+    for (const { file } of shipped) {
       const r = YAML.parse(readFileSync(file, 'utf8'));
       for (const exit of Object.values((r?.data?.exits ?? {}) as Record<string, { destination?: string }>)) {
         const dest = exit.destination ?? '';
         if (!dest.startsWith(W)) continue;
-        expect(existsSync(join(CONTENT, `${dest}.yaml`)), `${file} → ${dest}`).toBe(true);
+        expect(() => rowFile(dest), `${file} → ${dest}`).not.toThrow();
       }
     }
   });

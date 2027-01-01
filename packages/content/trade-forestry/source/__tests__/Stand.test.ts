@@ -27,17 +27,9 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
-/** The packs directory — the shipped Wood rows live under siblings. */
-const PACK_ROOT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-);
 
 const DAY = 86_400;
 const YEAR = 360 * DAY;
@@ -293,22 +285,21 @@ describe('bark is a felling fact on the stand entry', () => {
     // Read off the rows rather than restated here: a second wood that
     // authors an oak with no bark fails this on the day it is written.
     const woods = [
-      'test-fixtures/content/hills/rejection/hanging-wood/oak-clearing.yaml',
-      'test-fixtures/content/hills/rejection/hanging-wood/ride.yaml',
+      '/world/terminus/hills/rejection/hanging-wood/oak-clearing',
+      '/world/terminus/hills/rejection/hanging-wood/ride',
     ];
-    const PACKS = PACK_ROOT;
     let oaks = 0;
-    for (const rel of woods) {
-      const doc = YAML.parse(readFileSync(join(PACKS, rel), 'utf8')) as {
+    for (const wood of woods) {
+      const doc = YAML.parse(readFileSync(rowFile(wood), 'utf8')) as {
         data?: { mix?: { name: string; barkPath?: string | null }[] };
       };
       for (const sp of doc.data?.mix ?? []) {
         if (sp.name === 'oak') {
-          expect(sp.barkPath, `${rel}: oak`).toBe('/trade/forestry/thing/bark');
+          expect(sp.barkPath, `${wood}: oak`).toBe('/trade/forestry/thing/bark');
           oaks += 1;
         }
         if (sp.name === 'ash') {
-          expect(sp.barkPath ?? null, `${rel}: ash`).toBeNull();
+          expect(sp.barkPath ?? null, `${wood}: ash`).toBeNull();
         }
       }
     }

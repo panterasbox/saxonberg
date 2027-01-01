@@ -12,9 +12,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import Fitting from "@saxonberg/server/mud/platform/thing/Fitting";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
@@ -28,8 +27,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { installShapes } from "@saxonberg/server/mud/lib/spatial/__tests__/size-fixture";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PEGS = join(here, "..", "..", "content", "stuff", "thing", "fixture", "fitting", "coat-pegs.yaml");
+const PEGS = rowFile("/stuff/thing/fixture/fitting/coat-pegs");
 
 interface Row {
   class: string;

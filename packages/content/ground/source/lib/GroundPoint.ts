@@ -32,7 +32,7 @@
  *
  * ## Where it lives
  *
- * A pack's own substrate lives in its `src/lib/`, inherited and never
+ * A pack's own substrate lives in its `source/lib/`, inherited and never
  * instanced (`lint:instanceable` invariant 8). This module is a mixin
  * factory and the types its surface speaks, and nothing else.
  */

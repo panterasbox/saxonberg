@@ -16,7 +16,7 @@
  *
  * ⭐ The Hearthworks' one class, shipped in the venue pack (the capability
  * rung) since the venue re-rooted under `/world/terminus` — a class path
- * under a pack root resolves into THAT pack's `src/`, never the kernel's.
+ * under a pack root resolves into THAT pack's `source/`, never the kernel's.
  * Backs `/world/terminus/city/hearthworks/place/SealedCellar`.
  */
 

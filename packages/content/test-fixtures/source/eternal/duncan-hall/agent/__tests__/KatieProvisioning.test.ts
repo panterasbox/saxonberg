@@ -37,14 +37,13 @@ import { PersistenceManager } from '@saxonberg/server/mud/lib/persistence/__test
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 /** The pack's manifest and the college row, read as files (the authored facts). */
 const MANIFEST = fileURLToPath(new URL('../../../../../pack.yaml', import.meta.url));
 /** The terminus pack's manifest — it declares the city's group, which holds the hall (D21). */
 const TERMINUS_MANIFEST = fileURLToPath(new URL('../../../../../../test-fixtures/pack.yaml', import.meta.url));
-const COLLEGE_ROW = fileURLToPath(
-  new URL('../../../../../content/world/terminus/eternal/duncan-hall/idea/college.yaml', import.meta.url),
-);
+const COLLEGE_ROW = rowFile('/world/terminus/eternal/duncan-hall/idea/college');
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';

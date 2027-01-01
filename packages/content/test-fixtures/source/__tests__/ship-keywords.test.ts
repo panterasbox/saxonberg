@@ -7,13 +7,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
-import { effectiveRows } from '@saxonberg/server/pack-roots';
-
-const ROOT = fileURLToPath(new URL('../../content/', import.meta.url));
+import { effectiveRows, rowFile } from '@saxonberg/server/pack-roots';
 
 interface Row {
   class?: string;
@@ -33,12 +29,10 @@ describe('a ship and her deck answer to different words', () => {
 
   it('no authored ship shares a keyword with her entrance row', () => {
     const shared: string[] = [];
-    for (const { file, row } of ships) {
+    for (const { row } of ships) {
       const entrance = row.data?.entrance;
       if (!entrance) continue;
-      const path = join(ROOT, `${entrance.replace(/^\//, '')}.yaml`);
-      if (!existsSync(path)) throw new Error(`${file}: no entrance row at ${entrance}`);
-      const deck = YAML.parse(readFileSync(path, 'utf8')) as Row;
+      const deck = YAML.parse(readFileSync(rowFile(entrance), 'utf8')) as Row;
       for (const word of row.data?.keywords ?? []) {
         if ((deck.data?.keywords ?? []).includes(word)) shared.push(`${entrance}: ${word}`);
       }
@@ -47,8 +41,8 @@ describe('a ship and her deck answer to different words', () => {
   });
 
   it('a smack of a kind and her deck row too', () => {
-    const smack = YAML.parse(readFileSync(join(ROOT, 'stuff/idea/Ship/smack.yaml'), 'utf8')) as Row;
-    const deck = YAML.parse(readFileSync(join(ROOT, 'stuff/place/ship/smack/deck.yaml'), 'utf8')) as Row;
+    const smack = YAML.parse(readFileSync(rowFile('/stuff/idea/Ship/smack'), 'utf8')) as Row;
+    const deck = YAML.parse(readFileSync(rowFile('/stuff/place/ship/smack/deck'), 'utf8')) as Row;
     const words = new Set(deck.data?.keywords ?? []);
     expect((smack.data?.keywords ?? []).filter((w) => words.has(w))).toEqual([]);
   });

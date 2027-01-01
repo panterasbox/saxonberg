@@ -5,13 +5,15 @@ Saxonberg, distributed as pure data (zero TypeScript).
 
 Contents:
 
-- `content/lib/material/**` — the `Material` catalog (`/lib/material/...`).
-- `content/lib/biome/**` + `content/lib/biome.yaml` — the `Biome` catalog
-  (`/lib/biome/...`).
-- `content/quantity/quantity-tags.yaml` — the quantity unit tag tables.
+- `elsewhere/stuff/content/idea/material/` — the `Material` catalog
+  (`/stuff/idea/material/...`).
+- `elsewhere/stuff/content/idea/biome/` and the `biome.yaml` beside it — the
+  `Biome` catalog (`/stuff/idea/biome/...`).
+- `quantity-tags.yaml` — the quantity unit tag tables.
 
-Files under `content/` mirror the template-path namespace
-(`content/stuff/idea/material/bulk/water.yaml` → `/stuff/idea/material/bulk/water`).
+A file's folder is its address, and `elsewhere/stuff/` holds what this pack
+puts on `/stuff`, which is not its own ground
+(`elsewhere/stuff/content/idea/material/bulk/water.yaml` → `/stuff/idea/material/bulk/water`).
 
 The pack is installed into the running game by the kernel's `PackApi`
 installer (boot-time reconcile + the `pack sync` dev verb). The pack files

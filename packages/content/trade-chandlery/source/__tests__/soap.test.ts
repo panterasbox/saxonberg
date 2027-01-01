@@ -9,9 +9,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 import Hopper from '../thing/Hopper';
 import SoapKettle from '../thing/SoapKettle';
 import SoapBar from '../thing/SoapBar';
@@ -62,12 +61,11 @@ function aDay(): void {
   now += 86_400_000;
 }
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '..', '..', 'content', 'trade', 'chandlery');
-const row = (rel: string): { class: string; data: Record<string, unknown> } =>
-  YAML.parse(readFileSync(join(ROOT, rel), 'utf8'));
+const row = (address: string): { class: string; data: Record<string, unknown> } =>
+  YAML.parse(readFileSync(rowFile(address), 'utf8'));
 /** A document (load-on-use W4): the file IS the data. */
-const rowDoc = (rel: string): Record<string, unknown> => YAML.parse(readFileSync(join(ROOT, rel), 'utf8'));
+const profileDoc = (name: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(documentFile(`/trade/chandlery/maturation-profiles/${name}`), 'utf8'));
 
 let seq = 0;
 function material(tags: string[], path = `/stuff/idea/material/_soap/${seq++}`): Material {
@@ -128,7 +126,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
     installV1QuantityMarshallers();
     clock();
     const ashRow = YAML.parse(
-      readFileSync(join(HERE, '..', '..', '..', 'base-library', 'content', 'stuff', 'idea', 'material', 'mineral', 'ash.yaml'), 'utf8'),
+      readFileSync(rowFile('/stuff/idea/material/mineral/ash'), 'utf8'),
     ) as { class: string; data: { tags: string[] } };
     expect(ashRow.class).toBe('/platform/idea/material/Alkali');
     const h = makeStuff(() => new Hopper());
@@ -180,7 +178,7 @@ describe('the kettle (soap from fat and lye)', () => {
 
 describe('the rows say what', () => {
   it('saponification: soap paste at the boil → soft soap, with glycerin lees', () => {
-    const p = rowDoc('../../maturation-profiles/saponification.yaml');
+    const p = profileDoc('saponification');
     expect(p).toMatchObject({
       inputCategory: 'soap-paste',
       mechanism: 'chemical',
@@ -191,19 +189,19 @@ describe('the rows say what', () => {
   });
 
   it('the frame is a kernel Mold whose cast is the bar; the curd drains into hard soap', () => {
-    const f = row('thing/soap-frame.yaml');
+    const f = row('/trade/chandlery/thing/soap-frame');
     expect(f.class).toBe('/platform/thing/Mold');
     expect(f.data.castTemplate).toBe('/trade/chandlery/thing/soap-bar');
-    const curd = row('idea/material/hard-soap-curd.yaml').data;
+    const curd = row('/trade/chandlery/idea/material/hard-soap-curd').data;
     expect((curd.drainSetting as { becomes: string }).becomes).toBe(
       '/trade/chandlery/idea/material/hard-soap',
     );
-    expect(row('idea/material/hard-soap.yaml').data.seasoningDays).toBe(28);
+    expect(row('/trade/chandlery/idea/material/hard-soap').data.seasoningDays).toBe(28);
   });
 
   it('lye eats protein and tissue — never `organic` or `textile` (rubber stays out of it)', () => {
     const lye = YAML.parse(
-      readFileSync(join(ROOT, '../../../../trade-fuel/content/idea/material/lye.yaml'), 'utf8'),
+      readFileSync(rowFile('/trade/fuel/idea/material/lye'), 'utf8'),
     ).data as Record<string, unknown>;
     expect(lye.corrosiveTo).toEqual(['protein', 'tissue']);
   });
@@ -381,13 +379,13 @@ describe('⭐⭐ lime in the kettle: slaking, causticizing, hard soap direct (po
   });
 
   it('the caustic paste boils to the curd the frame already sets — no salt', () => {
-    const p = rowDoc('../../maturation-profiles/saponification-caustic.yaml');
+    const p = profileDoc('saponification-caustic');
     expect(p.inputCategory).toBe('hard-soap-paste');
     expect(p.productMaterial).toBe('/trade/chandlery/idea/material/hard-soap-curd');
     // ⚠ The paste's thermal fields are soap paste's exactly, so the kettle
     // at the boil behaves as the cleanliness drive proved.
-    const soft = row('idea/material/soap-paste.yaml').data;
-    const hard = row('idea/material/hard-soap-paste.yaml').data;
+    const soft = row('/trade/chandlery/idea/material/soap-paste').data;
+    const hard = row('/trade/chandlery/idea/material/hard-soap-paste').data;
     for (const f of ['specificHeat', 'meltingPoint', 'boilingPoint', 'density']) expect(hard[f]).toBe(soft[f]);
   });
 });

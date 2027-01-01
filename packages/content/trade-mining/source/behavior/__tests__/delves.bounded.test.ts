@@ -29,10 +29,10 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { sourceFile } from '@saxonberg/server/pack-roots';
 import { brain as delves } from '../delves';
 
-const SRC = readFileSync(fileURLToPath(new URL('../delves.ts', import.meta.url)), 'utf8');
+const SRC = readFileSync(sourceFile('/trade/mining/behavior/delves'), 'utf8');
 
 describe('the delves beat is bounded and literal', () => {
   it('drives the literal verbs, nothing else', () => {

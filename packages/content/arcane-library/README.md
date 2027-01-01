@@ -4,7 +4,7 @@ Magic's **catalog**, and a capability pack: package
 `@saxonberg/content-arcane-library`, commons namespace (`/stuff`, the
 platform's claim), depends on `arcana` (whose classes its rows name).
 
-## `src/` — the two loci (`/arcane-library/thing/…`)
+## `source/` — the two loci (`/arcane-library/thing/…`)
 
 | class | backs |
 |---|---|
@@ -15,7 +15,7 @@ They are this pack's, not arcana's, because only its spell rows name
 them (`locus:` on `glowlight` / `spark`); the executor clones whatever
 the row says — a pack ships a new emitter kind with no kernel edit.
 
-## `content/stuff/` — thirty rows
+## `elsewhere/stuff/content/` — thirty rows
 
 | where | rows |
 |---|---|
@@ -24,8 +24,8 @@ the row says — a pack ships a new emitter kind with no kernel edit.
 | `idea/material/potion/` | `blistering-draught`, `veiling-draught`, `mana-draught` (spell-less: a meal chemistry the coupled recovery feeds on) |
 
 The `SpellCatalogue` warms by class (`/platform/idea/magic/Spell`), so
-these rows are found wherever they sit. Tests: `src/__tests__/library.test.ts`
-proves every row's class resolves — the loci into this pack's `src/`,
+these rows are found wherever they sit. Tests: `source/__tests__/library.test.ts`
+proves every row's class resolves — the loci into this pack's `source/`,
 the item classes into arcana's — and every spell's effects validate.
 
 See `docs/subsystems/magic-items.md` and `docs/subsystems/content-packs.md`.

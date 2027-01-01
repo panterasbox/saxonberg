@@ -21,10 +21,11 @@
 import { WaterPoweredMixin } from '@saxonberg/server/mud/lib/supply/WaterPowered';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 import GristMill from '../thing/GristMill';
 import { ComminutingMixin } from '@saxonberg/server/mud/lib/craft/Comminuting';
 import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
@@ -63,8 +64,6 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PACK = join(here, '..', '..');
-const ROWS = join(PACK, 'content', 'trade', 'milling');
-const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
 
 function row(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
@@ -280,7 +279,7 @@ beforeEach(async () => {
   material(WHEAT, 'wheat grain', ['food', 'grain', 'cereal', 'wheat'], 780);
   material(MALT, 'malt', ['food', 'malt', 'brewing'], 560);
   // ⭐ The grist the malt grind makes — a real row in this pack
-  // (`content/stuff/idea/material/food/cereal/grist.yaml`) that nothing could
+  // (`/stuff/idea/material/food/cereal/grist`) that nothing could
   // produce until the mill got a products table.
   material(GRIST, 'grist', ['food', 'grist', 'brewing', 'feed'], 560);
   material(FLOUR, 'wheat flour', ['food', 'flour', 'gluten'], 570, {
@@ -319,8 +318,8 @@ afterEach(() => {
 
 describe('the rows author what the trade needs', () => {
   it('two rungs, one class', () => {
-    const q = row(join(ROWS, 'thing', 'quern.yaml'));
-    const m = row(join(ROWS, 'thing', 'grist-mill.yaml'));
+    const q = row(rowFile('/trade/milling/thing/quern'));
+    const m = row(rowFile('/trade/milling/thing/grist-mill'));
     expect(q.__class).toBe('/trade/milling/thing/GristMill');
     expect(m.__class).toBe(q.__class);
     // ⭐ The ladder is the NUMBERS. The quern has a rate and no power
@@ -332,8 +331,8 @@ describe('the rows author what the trade needs', () => {
   });
 
   it('⭐ only the water mill takes a toll, and only it floors the grade', () => {
-    const q = row(join(ROWS, 'thing', 'quern.yaml'));
-    const m = row(join(ROWS, 'thing', 'grist-mill.yaml'));
+    const q = row(rowFile('/trade/milling/thing/quern'));
+    const m = row(rowFile('/trade/milling/thing/grist-mill'));
     expect(q.tollFraction ?? 0).toBe(0); // the engine default
     expect(m.tollFraction).toBeGreaterThan(0);
     expect(JSON.stringify(q.capabilities)).not.toContain('control');
@@ -342,7 +341,7 @@ describe('the rows author what the trade needs', () => {
 
   it('the sacks are sacks — packages of the `sack` kind; the toll bin is a bin', () => {
     for (const f of ['flour-sack', 'bran-sack', 'grist-sack']) {
-      const doc = YAML.parse(readFileSync(join(ROWS, 'thing', `${f}.yaml`), 'utf-8')) as {
+      const doc = YAML.parse(readFileSync(rowFile(`/trade/milling/thing/${f}`), 'utf-8')) as {
         extends?: string;
         data?: Record<string, unknown>;
       };
@@ -351,22 +350,24 @@ describe('the rows author what the trade needs', () => {
       expect(doc.data?.interiorCapacity).toBe(25);
     }
     // ⭐ The toll bin is an open oak bin by the stairs, not a sack.
-    expect(row(join(ROWS, 'thing', 'toll-bin.yaml')).__class).toBe('/platform/thing/Receptacle');
+    expect(row(rowFile('/trade/milling/thing/toll-bin')).__class).toBe('/platform/thing/Receptacle');
   });
 
   it('⭐ four materials: one flour per CEREAL, none per band', () => {
     for (const m of ['wheat-flour', 'barley-flour', 'bran', 'grist']) {
-      expect(existsSync(join(MATS, `${m}.yaml`))).toBe(true);
+      expect(() => rowFile(`/stuff/idea/material/food/cereal/${m}`)).not.toThrow();
     }
     // ⚠ No `wholemeal-flour`, no `white-flour`. Extraction is a payload
     // fact; a row per band would make 0.61 and 0.62 identical.
-    expect(existsSync(join(MATS, 'wholemeal-flour.yaml'))).toBe(false);
-    expect(existsSync(join(MATS, 'white-flour.yaml'))).toBe(false);
+    const shipped = packFiles().filter((f) => f.tree === 'content').map((f) => f.address);
+    expect(shipped).toContain('/stuff/idea/material/food/cereal/wheat-flour');
+    expect(shipped).not.toContain('/stuff/idea/material/food/cereal/wholemeal-flour');
+    expect(shipped).not.toContain('/stuff/idea/material/food/cereal/white-flour');
   });
 
   it('⭐ only WHEAT flour carries `gluten` — the honest reason barley bread is flat', () => {
-    const wheat = row(join(MATS, 'wheat-flour.yaml')).tags as string[];
-    const barley = row(join(MATS, 'barley-flour.yaml')).tags as string[];
+    const wheat = row(rowFile('/stuff/idea/material/food/cereal/wheat-flour')).tags as string[];
+    const barley = row(rowFile('/stuff/idea/material/food/cereal/barley-flour')).tags as string[];
     expect(wheat).toContain('gluten');
     expect(barley).not.toContain('gluten');
   });
@@ -383,7 +384,7 @@ describe('the rows author what the trade needs', () => {
 
   it('the two help concepts are documents (the file is the data)', () => {
     for (const k of ['extraction', 'head-and-flow']) {
-      const c = YAML.parse(readFileSync(join(PACK, 'content', 'concepts', `${k}.yaml`), 'utf-8')) as Record<string, unknown>;
+      const c = YAML.parse(readFileSync(documentFile(`/trade/milling/concepts/${k}`), 'utf-8')) as Record<string, unknown>;
       expect(c.class).toBeUndefined();
       expect(String(c.body).length).toBeGreaterThan(400);
     }

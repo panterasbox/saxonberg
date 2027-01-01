@@ -15,8 +15,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import Furniture from "@saxonberg/server/mud/platform/thing/Furniture";
 import DormRoom from "../place/DormRoom";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { Mixins } from "@saxonberg/server/mud/lib/mixin";
@@ -111,12 +111,7 @@ describe("the dorm fixtures earn their classes", () => {
     // collapsing them would delete content, not duplication.
     const tap = parse(
       readFileSync(
-        fileURLToPath(
-          new URL(
-            "../../../../../test-fixtures/content/eternal/duncan-hall/thing/tap.yaml",
-            import.meta.url,
-          ),
-        ),
+        rowFile("/world/terminus/eternal/duncan-hall/thing/tap"),
         "utf8",
       ),
     ) as { class?: string };

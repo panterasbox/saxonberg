@@ -20,10 +20,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { WeatherApi } from '@saxonberg/server/mud/api/weather';
@@ -46,9 +45,6 @@ const DAY = 86_400;
 /** Mid-summer of year 1 — every shipped seasonal species is in the water. */
 const SUMMER = 365 * DAY + 120 * DAY;
 
-const WORLD_SEED = fileURLToPath(
-  new URL('../../../test-fixtures/content/stuff/idea/Watercourse/', import.meta.url),
-);
 
 interface Row {
   path: string;
@@ -58,7 +54,7 @@ interface Row {
 
 /** The SHIPPED course rows — read off the files, never restated here. */
 function shippedCourse(key: string): Row {
-  const row = YAML.parse(readFileSync(join(WORLD_SEED, `${key}.yaml`), 'utf8')) as {
+  const row = YAML.parse(readFileSync(rowFile(`/stuff/idea/Watercourse/${key}`), 'utf8')) as {
     class: string;
     data: Record<string, unknown>;
   };

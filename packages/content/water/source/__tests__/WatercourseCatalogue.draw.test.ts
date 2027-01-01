@@ -13,8 +13,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -90,17 +90,16 @@ describe('⭐⭐ the draw picks its dirt by kind', () => {
 });
 
 describe('the two rows answer the two remedies differently', () => {
-  const ROWS = fileURLToPath(new URL('../../content/stuff/idea/material/bulk/', import.meta.url));
   const data = (leaf: string): Record<string, unknown> =>
-    (YAML.parse(readFileSync(`${ROWS}${leaf}`, 'utf8')) as { data: Record<string, unknown> }).data;
+    (YAML.parse(readFileSync(rowFile(`/stuff/idea/material/bulk/${leaf}`), 'utf8')) as { data: Record<string, unknown> }).data;
 
   it('fouled water boils AND filters to water', () => {
-    expect(data('fouled-water.yaml').purifiedByBoiling).toBe(FRESH);
-    expect(data('fouled-water.yaml').filteredTo).toBe(FRESH);
+    expect(data('fouled-water').purifiedByBoiling).toBe(FRESH);
+    expect(data('fouled-water').filteredTo).toBe(FRESH);
   });
 
   it('⭐ tainted water names neither arrow — it is dissolved', () => {
-    const t = data('tainted-water.yaml');
+    const t = data('tainted-water');
     expect(t.purifiedByBoiling).toBeUndefined();
     expect(t.filteredTo).toBeUndefined();
     expect((t.toxicity as Array<{ type: string }>).map((x) => x.type)).toContain('lead');

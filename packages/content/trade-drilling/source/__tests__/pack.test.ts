@@ -13,9 +13,10 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -99,6 +100,6 @@ describe('the pack graph', () => {
   });
 
   it('ships a content tree, and (this wave) no classes yet', () => {
-    expect(existsSync(`${PACK}content/trade/drilling`)).toBe(true);
+    expect(packFiles().some((f) => f.pack === 'trade-drilling' && f.tree === 'content')).toBe(true);
   });
 });

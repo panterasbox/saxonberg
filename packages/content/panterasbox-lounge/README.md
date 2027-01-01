@@ -6,19 +6,19 @@ packs wave 4b). Root `/world/lounge`; the `lounge` group holds title over
 
 | where | what |
 |---|---|
-| `content/world/lounge.yaml` | the `/world/lounge` FolderZone |
-| `content/world/lounge/place/` | `lounge` and `side-room` (the kinds of room the warren opens, below), `bar`, `office`, `restroom`, `kitchen` (east of the bar, where Stew bakes), `offstage` — ⚠ the `wire-alcove` was deleted: a doorless room nothing linked to, which existed so the E2E suite had a spawn point. Its wardrobe (the sandbox door) moved to the bar. |
-| `content/world/lounge/thing/` | `terminal` (the TPA node — the pack's boot entry), `bar-menu`, `back-bar`, `bar-counter`, the four bottles, `cocktail-glass`, `mixing-glass`, `shaker`, `tip-jar`, the two neons, `bandage` |
-| `content/world/lounge/idea/` | `warren`, `business` |
-| `content/world/lounge/agent/` | the cast: `ambrose`, `bev`, `dave`, `jory`, `tolla`, `wren` |
-| `content/stuff/idea/lounge.yaml` | the library root |
-| `content/world/lounge/idea/warren.yaml` | what the lounge is made of: its kinds of room, and what stands in the main one |
-| `content/world/lounge/place/{lounge,side-room}.yaml` | the kinds of room, on `kind/lounge-room`, which gives each its light, its cushioned floor and its brass table: the one with the bookshelf, and the plain one |
-| `content/world/lounge/thing/bookshelf/main-room.yaml` | the bookshelf. It keeps its books, open where they lay |
-| `content/world/lounge/texts/constitution.yaml` | the Constitution as a book to read: it presents the law, and copies none of it |
-| `content/religion/jeruelism/`, `content/wiki/main/` | Jeruelism (below) |
-| `content/msh/` | `martini`, `daiquiri`, `last-call` — the `msh` document kind, run with `run /world/lounge/msh/<name>` |
-| `content/settings/lounge.yaml` | `defaultStartLocation: /world/lounge/idea/warren` |
+| `content.yaml` | the `/world/lounge` FolderZone |
+| `content/place/` | `lounge` and `side-room` (the kinds of room the warren opens, below), `bar`, `office`, `restroom`, `kitchen` (east of the bar, where Stew bakes), `offstage` — ⚠ the `wire-alcove` was deleted: a doorless room nothing linked to, which existed so the E2E suite had a spawn point. Its wardrobe (the sandbox door) moved to the bar. |
+| `content/thing/` | `terminal` (the TPA node — the pack's boot entry), `bar-menu`, `back-bar`, `bar-counter`, the four bottles, `cocktail-glass`, `mixing-glass`, `shaker`, `tip-jar`, the two neons, `bandage` |
+| `content/idea/` | `warren`, `business` |
+| `content/agent/` | the cast: `ambrose`, `bev`, `dave`, `jory`, `tolla`, `wren` |
+| `elsewhere/stuff/content/idea/lounge.yaml` | the library root |
+| `content/idea/warren.yaml` | what the lounge is made of: its kinds of room, and what stands in the main one |
+| `content/place/{lounge,side-room}.yaml` | the kinds of room, on `kind/lounge-room`, which gives each its light, its cushioned floor and its brass table: the one with the bookshelf, and the plain one |
+| `content/thing/bookshelf/main-room.yaml` | the bookshelf. It keeps its books, open where they lay |
+| `documents/texts/constitution.text.yaml` | the Constitution as a book to read: it presents the law, and copies none of it |
+| `elsewhere/religion/`, `elsewhere/wiki/documents/main/` | Jeruelism (below) |
+| `documents/msh/` | `martini`, `daiquiri`, `last-call` — the `msh` document kind, run with `run /world/lounge/msh/<name>` |
+| `documents/settings/lounge.settings.yaml` | `defaultStartLocation: /world/lounge/idea/warren` |
 
 Rows are sorted by their class's Stuff branch (`location`/`thing`/`idea`/
 `agent`); the source mirrors it under `packages/server/src/mud/world/lounge/`.
@@ -33,14 +33,14 @@ Bible in the drawer. It is not the lounge's: everything is at `/religion/jerueli
 
 | where | what |
 |---|---|
-| `content/religion/jeruelism.yaml` | the Jeruelites, who keep the book, and their one seat, the scribe |
-| `content/religion/jeruelism/texts/jeruel.yaml` | the book's head: every book and chapter in order, and which are written, described or missing |
-| `content/religion/jeruelism/texts/jeruel/<book>/<chapter>.yaml` | the words of a written chapter, one verse to a line |
-| `content/religion/jeruelism/thing/jeruel.yaml` | the paper copy on the bookshelf |
-| `content/wiki/main/` | ten pages about it |
+| `elsewhere/religion/content/jeruelism.yaml` | the Jeruelites, who keep the book, and their one seat, the scribe |
+| `elsewhere/religion/documents/jeruelism/texts/jeruel.text.yaml` | the book's head: every book and chapter in order, and which are written, described or missing |
+| `elsewhere/religion/documents/jeruelism/texts/jeruel/<book>/<chapter>.text.yaml` | the words of a written chapter, one verse to a line |
+| `elsewhere/religion/content/jeruelism/thing/jeruel.yaml` | the paper copy on the bookshelf |
+| `elsewhere/wiki/documents/main/` | ten pages about it |
 
 **To write a chapter** that is only described: put its verses in
-`texts/jeruel/<book>/<chapter>.yaml` and take its `described:` out of the head. A
+`texts/jeruel/<book>/<chapter>.text.yaml` and take its `described:` out of the head. A
 run (*chapters 17 to 18*) is split in two first. Phones have it at once; a copy
 already printed keeps the description it was printed with. ⭐ A number, once here,
 never moves, for people quote them: `lint:texts` compares with what was shipped

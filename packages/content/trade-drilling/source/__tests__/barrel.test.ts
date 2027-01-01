@@ -23,17 +23,15 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { join } from 'path';
 import YAML from 'yaml';
+import { rowFile, documentFile, shippedDocuments, templateRows } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { FractionSpec } from '@saxonberg/server/mud/lib/fractionation/FractionSchedule';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const FUEL = `${CONTENT}trade-fuel/content/`;
-const CHANDLERY = `${CONTENT}trade-chandlery/content/`;
 
 function row(abs: string): Record<string, unknown> {
   return YAML.parse(readFileSync(abs, 'utf8')) as Record<string, unknown>;
@@ -43,7 +41,7 @@ function data(abs: string): Record<string, unknown> {
   return (row(abs).data ?? row(abs)) as Record<string, unknown>;
 }
 
-const crude = data(`${FUEL}fraction-schedules/crude.yaml`);
+const crude = data(documentFile('/trade/fuel/fraction-schedules/crude'));
 const fractions = crude.fractions as FractionSpec[];
 
 beforeEach(() => {
@@ -106,11 +104,10 @@ describe('⭐⭐⭐ the column separates DIFFERENT SUBSTANCES', () => {
   it('⭐ every shipped `cuts` schedule is untouched by the new field', () => {
     // The default is `cuts`, so a schedule authored before this existed
     // is byte-identical. Asserted over the shipped distilling rows.
-    const dir = `${CONTENT}trade-distilling/content/fraction-schedules`;
-    const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+    const files = shippedDocuments('fraction-schedule').filter((d) => d.pack === 'trade-distilling');
     expect(files.length).toBeGreaterThan(0);
-    for (const f of files) {
-      const d = data(join(dir, f));
+    for (const { file, path: f } of files) {
+      const d = data(file);
       expect(d.separation, `${f} should say nothing about separation`).toBeUndefined();
       expect(d.productMaterial).toBeTruthy();
       for (const spec of (d.fractions ?? []) as FractionSpec[]) {
@@ -143,34 +140,13 @@ describe('⭐⭐ nobody will buy the gasoline', () => {
   /** Every `stockLines` entry on every shipped row in the realm. */
   function everyStockedPath(): string[] {
     const out: string[] = [];
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const full = join(dir, entry);
-        if (entry === 'node_modules' || entry === 'dist') continue;
-        if (statSync(full).isDirectory()) {
-          walk(full);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        let parsed: Record<string, unknown>;
-        try {
-          parsed = data(full);
-        } catch {
-          continue;
-        }
-        const lines = parsed.stockLines;
-        if (!Array.isArray(lines)) continue;
-        for (const line of lines as Array<{ itemTemplatePath?: string }>) {
-          if (line?.itemTemplatePath) out.push(line.itemTemplatePath);
-        }
-        // `prices:` is the other half — a priced thing is a sellable one.
-        const prices = parsed.prices;
-        if (prices && typeof prices === 'object') {
-          out.push(...Object.keys(prices as Record<string, unknown>));
-        }
-      }
-    };
-    walk(CONTENT);
+    for (const { raw } of templateRows().values()) {
+      const d = (raw.data ?? {}) as { stockLines?: Array<{ itemTemplatePath?: string }>; prices?: Record<string, unknown> };
+      for (const line of d.stockLines ?? []) if (line.itemTemplatePath) out.push(line.itemTemplatePath);
+      // `prices:` is the other half — a priced thing is a sellable one.
+      out.push(...Object.keys(d.prices ?? {}));
+    }
+    expect(out, 'what the realm stocks').not.toHaveLength(0);
     return out;
   }
 
@@ -186,11 +162,11 @@ describe('⭐⭐ nobody will buy the gasoline', () => {
   it('⭐ the two disposal routes that ship need NO code', () => {
     // Stored: a cask of it is a fire risk by the material's own authored
     // fields. Flared: a `Lamp` with a tank, `fill` + `light`.
-    const gasoline = data(`${FUEL}stuff/idea/material/bulk/gasoline.yaml`);
+    const gasoline = data(rowFile('/stuff/idea/material/bulk/gasoline'));
     expect(Number(gasoline.autoignitionTemperature)).toBeGreaterThan(0);
     expect(Number(gasoline.heatOfCombustion)).toBeGreaterThan(0);
     expect((gasoline.tags ?? []) as string[]).toContain('flammable');
-    const flare = row(`${FUEL}trade/fuel/thing/flare.yaml`);
+    const flare = row(rowFile('/trade/fuel/thing/flare'));
     expect(flare.class).toBe('/platform/thing/Lamp');
     const f = flare.data as Record<string, unknown>;
     expect(f.interiorBulk).toBe(true);
@@ -218,7 +194,7 @@ describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
     // ⭐ So the lantern, the civic fuel store and the street-lighting
     // bill needed nothing: the store counts casks whose interior carries
     // the `lamp-oil` TAG, and this is that material.
-    const oil = data(`${FUEL}stuff/idea/material/bulk/lamp-oil.yaml`);
+    const oil = data(rowFile('/stuff/idea/material/bulk/lamp-oil'));
     expect((oil.tags ?? []) as string[]).toContain('lamp-oil');
     // ...and the row's own keywords already said `kerosene`, which is
     // why renaming it would have been a rename across five packs for no
@@ -227,9 +203,9 @@ describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
   });
 
   it('⭐⭐ paraffin wax carries `candle-stock`, so CHANDLERY is untouched', () => {
-    const wax = data(`${FUEL}stuff/idea/material/bulk/paraffin-wax.yaml`);
+    const wax = data(rowFile('/stuff/idea/material/bulk/paraffin-wax'));
     const recipe = YAML.parse(
-      readFileSync(`${CHANDLERY}recipes/candle.yaml`, 'utf8'),
+      readFileSync(documentFile('/trade/chandlery/recipes/candle'), 'utf8'),
     ) as { inputSlots: Array<{ category?: string }> };
     const wanted = recipe.inputSlots.map((s) => s.category);
     expect((wax.tags ?? []) as string[]).toContain('candle-stock');
@@ -243,7 +219,7 @@ describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
     // The content-packs rule says a class two packs name wants
     // promoting to the kernel. Recorded rather than done: promotion is
     // a review question about where a `Still` belongs.
-    const refinery = row(`${FUEL}trade/fuel/thing/refinery.yaml`);
+    const refinery = row(rowFile('/trade/fuel/thing/refinery'));
     expect(refinery.class).toBe('/trade/distilling/thing/Still');
     const pkg = JSON.parse(
       readFileSync(`${CONTENT}trade-fuel/package.json`, 'utf8'),

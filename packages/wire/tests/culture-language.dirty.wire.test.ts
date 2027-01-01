@@ -203,7 +203,7 @@ function nameField(s: Session): { hint?: string; suggestion?: { name: string; su
 
 /** Terminus's bank, as the cultures pack ships it: every given name and surname, any tier. */
 function terminusBank(): { given: Set<string>; surname: Set<string> } {
-  const text = readFileSync(join(CONTENT, 'cultures', 'content', 'terminus', 'name-banks', 'terminus.yaml'), 'utf-8');
+  const text = readFileSync(join(CONTENT, 'cultures', 'documents', 'terminus', 'name-banks', 'terminus.name-bank.yaml'), 'utf-8');
   const half = (key: string): Set<string> => {
     const block = new RegExp(`^${key}:\\n((?:  .*\\n|    .*\\n)+)`, 'm').exec(text)?.[1] ?? '';
     return new Set([...block.matchAll(/(?:name: )?\b([A-Z][a-z]+)\b/g)].map((m) => m[1]!));
@@ -701,8 +701,8 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
         if (pack === 'cultures') cpSync(join(CONTENT, pack), join(tree, pack), { recursive: true, filter: (p) => !p.includes('node_modules') });
         else symlinkSync(join(CONTENT, pack), join(tree, pack));
       }
-      const bankFile = join(tree, 'cultures', 'content', 'ninefold-hold', 'name-banks', 'ninefold-hold.yaml');
-      const cultureFile = join(tree, 'cultures', 'content', 'ninefold-hold', 'cultures', 'ninefold-hold.yaml');
+      const bankFile = join(tree, 'cultures', 'documents', 'ninefold-hold', 'name-banks', 'ninefold-hold.name-bank.yaml');
+      const cultureFile = join(tree, 'cultures', 'documents', 'ninefold-hold', 'cultures', 'ninefold-hold.culture.yaml');
       const bank = readFileSync(bankFile, 'utf-8');
       const culture = readFileSync(cultureFile, 'utf-8');
       const gate = (): { status: number | null; out: string } => {

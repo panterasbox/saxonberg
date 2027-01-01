@@ -16,6 +16,7 @@ import "@saxonberg/server/test-bootstrap";
 import { readFileSync } from "fs";
 import YAML from "yaml";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { documentFile } from "@saxonberg/server/pack-roots";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
 import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
@@ -75,7 +76,7 @@ import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persiste
 
 /** The pack's own refusal row (G1), as it ships: the kernel booth refuses in its words. */
 const OCCUPIED_ROW = YAML.parse(
-  readFileSync(new URL("../../content/reasons/booth-occupied.yaml", import.meta.url), "utf-8"),
+  readFileSync(documentFile("/system/tpa/reasons/booth-occupied"), "utf-8"),
 ) as { says: string };
 
 const LOUNGE = "/world/test/booth/lounge";

@@ -16,28 +16,27 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
-import { effectiveRow, inheritanceIndex } from '@saxonberg/server/pack-roots';
+import { effectiveRow, inheritanceIndex, packFiles } from '@saxonberg/server/pack-roots';
 
-const PACK = fileURLToPath(new URL('../../../', import.meta.url));
 const index = inheritanceIndex();
 
-function row(rel: string): Record<string, unknown> {
-  const file = `${PACK}content/${rel}`;
-  expect(existsSync(file)).toBe(true);
-  return YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+/** A row this trade ships, by its path. */
+function row(address: string): Record<string, unknown> {
+  const shipped = packFiles().find((f) => f.pack === 'trade-mining' && f.tree === 'content' && f.address === address);
+  expect(shipped, address).toBeDefined();
+  return YAML.parse(readFileSync(shipped!.file, 'utf8')) as Record<string, unknown>;
 }
 
 const PONY_SPECIES =
-  'stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus.yaml';
+  '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus';
 const CANARY_SPECIES =
-  'stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria.yaml';
+  '/stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria';
 
 describe('the two functional species', () => {
   it('⭐ the pony out-hauls a person because it is HEAVIER — capacity is mass × a margin', () => {
-    const pony = row('trade/mining/agent/pit-pony.yaml');
+    const pony = row('/trade/mining/agent/pit-pony');
     const data = pony.data as Record<string, unknown>;
     // The shipped `LoadBearing.getCarryCapacity` is
     // `mass × CAPACITY_FRACTION × margins`, so the ratio of capacities is
@@ -79,21 +78,21 @@ describe('the two functional species', () => {
   });
 
   it('⚠ both FUNCTIONAL species ship in the TRADE, at the commons path', () => {
-    for (const rel of [PONY_SPECIES, CANARY_SPECIES]) {
-      const r = row(rel);
+    for (const species of [PONY_SPECIES, CANARY_SPECIES]) {
+      const r = row(species);
       // A kept animal: its class is a domesticate's, named over its sleep
       // kind's or given by it (the pony's `equine`), so read through its kinds.
-      expect(effectiveRow(`/${rel.replace(/\.yaml$/, '')}`, index.rows).class).toBe('/platform/idea/species/Domesticate');
+      expect(effectiveRow(species, index.rows).class).toBe('/platform/idea/species/Domesticate');
       expect(String(r.extends)).toMatch(/^\/stuff\/idea\/species\/kind\//);
       // The path is the commons'; the file is the trade's. Relocating one
       // later is a file move plus a title-claim edit — no path changes,
       // nothing to migrate.
-      expect(rel.startsWith('stuff/idea/species/')).toBe(true);
+      expect(species.startsWith('/stuff/idea/species/')).toBe(true);
     }
   });
 
   it('the canary is wired to the trade’s OWN brain, by path', () => {
-    const canary = row('trade/mining/agent/canary.yaml');
+    const canary = row('/trade/mining/agent/canary');
     const behaviors = (canary.data as Record<string, unknown>).behaviors as Array<{
       brain: string;
       trigger: string;

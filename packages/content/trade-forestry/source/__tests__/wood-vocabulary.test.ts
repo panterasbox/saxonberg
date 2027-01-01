@@ -13,19 +13,17 @@
 import '@saxonberg/server/test-bootstrap';
 import { RIVE_FLOOR, CLEAN_CLEAVE } from '../thing/Bole';
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
+import type { PackFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const WOOD_DIR = join(CONTENT, 'base-library', 'content', 'stuff', 'idea', 'material', 'wood');
 /** The `wood` kind every timber extends (idea-rows W4): its lines sit under each wood's own. */
 const WOOD_KIND = '/stuff/idea/material/kind/wood';
 function readWood(file: string): { class?: string; extends?: string; data: Record<string, unknown> } {
   const doc = YAML.parse(readFileSync(file, 'utf8')) as { class?: string; extends?: string; data: Record<string, unknown> };
   if (doc.extends !== WOOD_KIND) return doc;
-  const kind = YAML.parse(readFileSync(join(CONTENT, 'base-library', 'content', `${WOOD_KIND}.yaml`), 'utf8')) as {
+  const kind = YAML.parse(readFileSync(rowFile(WOOD_KIND), 'utf8')) as {
     class: string;
     data: Record<string, unknown>;
   };
@@ -52,32 +50,12 @@ const TEN = [
   'maple',
 ];
 
-/** Every `.yaml` under every pack's `content/`, as absolute paths. */
-function everyRow(): string[] {
-  const out: string[] = [];
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      if (name === 'node_modules') continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith('.yaml')) out.push(full);
-    }
-  };
-  for (const pack of readdirSync(CONTENT)) {
-    const content = join(CONTENT, pack, 'content');
-    if (existsSync(content) && statSync(content).isDirectory()) walk(content);
-  }
-  return out;
-}
+/** Every row and document every pack ships, as absolute paths. */
+const everyRow = (): string[] => packFiles().filter((f) => f.tree !== 'source').map((f) => f.file);
 
-/** A `/stuff/…` template path → the one pack file that ships it. */
-function fileFor(templatePath: string): string | null {
-  for (const pack of readdirSync(CONTENT)) {
-    const candidate = join(CONTENT, pack, 'content', `${templatePath}.yaml`);
-    if (existsSync(candidate)) return candidate;
-  }
-  return null;
-}
+/** A row's path → the file that ships it, or null. */
+const fileFor = (path: string): PackFile | null =>
+  packFiles().find((f) => f.tree === 'content' && f.address === path) ?? null;
 
 describe('the wood vocabulary — ten woods, ten trees, each naming the other', () => {
   it('ships exactly the ten materials', () => {
@@ -88,11 +66,11 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     // timber with a richer ash — so it is neither a tree nor a product; so
     // is a CHARRED row, a cask's inside burnt to a coat (matter-model-
     // overlaps W4, `charred-oak`).
-    const all = readdirSync(WOOD_DIR)
-      .filter((f) => f.endsWith('.yaml'))
+    const all = packFiles()
+      .filter((f) => f.pack === 'base-library' && f.tree === 'content' && /^\/stuff\/idea\/material\/wood\/[^/]+$/.test(f.address))
       .map((f) => ({
-        name: f.replace(/\.yaml$/, ''),
-        doc: readWood(join(WOOD_DIR, f)) as {
+        name: f.address.slice(f.address.lastIndexOf('/') + 1),
+        doc: readWood(f.file) as {
           extends?: string;
           data: { biologicalSource?: { speciesPath?: string } | null; tags?: string[] };
         },
@@ -112,7 +90,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
 
   it('every wood material names a species that exists, as wood', () => {
     for (const wood of TEN) {
-      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
+      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
         data: { biologicalSource: { speciesPath: string; tissueType: string } | null; density: number; tags: string[] };
       };
       const src = doc.data.biologicalSource;
@@ -120,7 +98,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       expect(src!.tissueType, wood).toBe('wood');
       const file = fileFor(src!.speciesPath);
       expect(file, `${wood} → ${src!.speciesPath}`).not.toBeNull();
-      const species = YAML.parse(readFileSync(file!, 'utf8')) as {
+      const species = YAML.parse(readFileSync(file!.file, 'utf8')) as {
         extends?: string;
         data: { commonNames: string[] };
       };
@@ -137,7 +115,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('⭐ every wood states how cleanly it rives — and only elm will not (plan D17)', () => {
     const cleave = new Map<string, number>();
     for (const wood of TEN) {
-      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
+      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
         data: { cleavability?: number };
       };
       const v = doc.data.cleavability;
@@ -155,13 +133,13 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('the eight species are distinct trees in this pack', () => {
     const paths = new Set<string>();
     for (const wood of TEN) {
-      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as {
+      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
         data: { biologicalSource: { speciesPath: string } };
       };
       const p = doc.data.biologicalSource.speciesPath;
       expect(paths.has(p), `${wood} shares a species`).toBe(false);
       paths.add(p);
-      expect(fileFor(p)!.startsWith(join(CONTENT, 'trade-forestry'))).toBe(true);
+      expect(fileFor(p)!.pack).toBe('trade-forestry');
     }
   });
 
@@ -170,7 +148,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     for (const file of everyRow()) {
       const text = readFileSync(file, 'utf8');
       for (const m of text.matchAll(/(\/stuff\/idea\/material\/wood\/[a-z-]+)/g)) {
-        if (!fileFor(m[1]!)) bad.push(`${file.slice(CONTENT.length)}: ${m[1]}`);
+        if (!fileFor(m[1]!)) bad.push(`${file}: ${m[1]}`);
       }
     }
     expect(bad).toEqual([]);
@@ -185,18 +163,18 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     // `Timber` (thing-rows W6): converted wood is stock to the gather by its
     // seasoning axis, though it carries a maker's mark.
     const timber = YAML.parse(
-      readFileSync(join(CONTENT, 'trade-forestry', 'content', 'trade', 'forestry', 'thing', 'timber.yaml'), 'utf8'),
+      readFileSync(rowFile('/trade/forestry/thing/timber'), 'utf8'),
     ) as { class: string; data: { _materialPath: string; gradeBand?: string } };
     expect(timber.class).toBe('/platform/thing/Timber');
     expect(timber.data._materialPath).toMatch(/^\/stuff\/idea\/material\/wood\//);
     expect(timber.data.gradeBand).toBeUndefined();
     const recipe = YAML.parse(
-      readFileSync(join(CONTENT, 'trade-mining', 'content', 'recipes', 'timber-set.yaml'), 'utf8'),
+      readFileSync(documentFile('/trade/mining/recipes/timber-set'), 'utf8'),
     ) as { inputSlots: Array<{ category: string; minGrade: string; count: number }>; toolCapabilities: string[] };
     expect(recipe.inputSlots[0]).toMatchObject({ category: 'wood', minGrade: 'poor', count: 2 });
     expect(recipe.toolCapabilities).toEqual(['cutting']); // the felling axe offers it
     for (const wood of TEN) {
-      const doc = readWood(join(WOOD_DIR, `${wood}.yaml`)) as { data: { tags: string[] } };
+      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as { data: { tags: string[] } };
       expect(doc.data.tags, wood).toContain('wood');
     }
   });

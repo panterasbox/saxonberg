@@ -9,17 +9,13 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile, packFiles, shippedDocuments } from "@saxonberg/server/pack-roots";
 import "@saxonberg/server/test-bootstrap";
-import { existsSync } from "fs";
 import DyestuffCatalogue from "../idea/DyestuffCatalogue";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const DYEING = join(here, "..", "..", "content", "trade", "dyeing");
 
 interface ShadeAvatar {
   mordant: string;
@@ -34,28 +30,24 @@ interface DyestuffRow {
 }
 
 function dyestuffs(): DyestuffRow[] {
-  // The `dyestuff` DOCUMENTS (load-on-use W3): `content/dyestuffs/`.
-  const dir = join(DYEING, "..", "..", "dyestuffs");
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => {
-      const data = YAML.parse(readFileSync(join(dir, f), "utf-8")) as DyestuffRow & { class?: string };
-      expect(data.class).toBeUndefined();
-      return { ...data, key: f.replace(/\.yaml$/, "") };
-    });
+  // The `dyestuff` DOCUMENTS (load-on-use W3).
+  return shippedDocuments("dyestuff").filter((d) => d.pack === "trade-dyeing").map(({ file, path }) => {
+    const data = YAML.parse(readFileSync(file, "utf-8")) as DyestuffRow & { class?: string };
+    expect(data.class).toBeUndefined();
+    return { ...data, key: path.slice(path.lastIndexOf("/") + 1) };
+  });
 }
 
 function mordantKeys(): string[] {
-  const dir = join(DYEING, "idea", "material");
   // ⚠ The rows TAGGED `mordant`: the folder also holds the alum liquor
   // the alum is crystallized out of (ceramics W8), which is not a mordant.
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".yaml"))
+  return packFiles()
+    .filter((f) => f.tree === "content" && /^\/trade\/dyeing\/idea\/material\/[^/]+$/.test(f.address))
     .filter((f) => {
-      const doc = YAML.parse(readFileSync(join(dir, f), "utf-8")) as { data?: { tags?: string[] } };
+      const doc = YAML.parse(readFileSync(f.file, "utf-8")) as { data?: { tags?: string[] } };
       return (doc.data?.tags ?? []).includes("mordant");
     })
-    .map((f) => f.replace(/\.yaml$/, ""));
+    .map((f) => f.address.slice(f.address.lastIndexOf("/") + 1));
 }
 
 describe("two chemistries, and the rows say which", () => {
@@ -165,15 +157,11 @@ describe("⭐ a dyestuff document is checked before merge (load-on-use W3)", () 
   // dyes with must be a row some pack ships, or `dye` finds nothing.
   it("every shipped dyestuff parses, and names a material row a pack ships", () => {
     const catalogue = makeStuff(() => new DyestuffCatalogue());
-    const packs = join(here, "..", "..", "..");
     for (const d of dyestuffs()) {
       const path = `/trade/dyeing/dyestuffs/${d.key}`;
       const parsed = catalogue.parse(d as unknown as Record<string, unknown>, path);
       expect(parsed.getKey()).toBe(d.key);
-      const shipped = readdirSync(packs).some((pack) =>
-        existsSync(join(packs, pack, "content", `${d.material}.yaml`)),
-      );
-      expect(shipped, `${path} names ${d.material}`).toBe(true);
+      expect(() => rowFile(d.material), `${path} names ${d.material}`).not.toThrow();
     }
   });
 

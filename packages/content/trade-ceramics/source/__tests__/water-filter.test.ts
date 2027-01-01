@@ -9,22 +9,18 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
 import { parse } from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const pack = join(here, '..', '..');
-const content = join(pack, '..');
-const data = (path: string): Record<string, unknown> =>
-  (parse(readFileSync(path, 'utf8')) as { data: Record<string, unknown> }).data;
+const data = (address: string): Record<string, unknown> =>
+  (parse(readFileSync(rowFile(address), 'utf8')) as { data: Record<string, unknown> }).data;
 
 const FILTER = '/trade/ceramics/thing/clay-vessel/water-filter';
 
 describe('the water filter', () => {
-  const filter = data(join(pack, 'content/trade/ceramics/thing/clay-vessel/water-filter.yaml'));
-  const body = data(join(pack, 'content/trade/ceramics/idea/material/filter-stoneware.yaml'));
-  const faces = parse(readFileSync(join(content, 'platform/documents/settings/economy/faces.settings.yaml'), 'utf8')) as {
+  const filter = data(FILTER);
+  const body = data('/trade/ceramics/idea/material/filter-stoneware');
+  const faces = parse(readFileSync(documentFile('/platform/settings/economy/faces'), 'utf8')) as {
     settings: Array<{ key: string; value: string }>;
   };
   const holdsBelow = Number(faces.settings.find((s) => s.key === 'faces.holdsWaterBelow')!.value);
@@ -39,13 +35,13 @@ describe('the water filter', () => {
 
   it('a potter can throw one — the `filter` form names the row', () => {
     // A form is a document: the file IS its data.
-    const form = parse(readFileSync(join(pack, 'content/forms/filter.yaml'), 'utf8')) as Record<string, unknown>;
+    const form = parse(readFileSync(documentFile('/trade/ceramics/forms/filter'), 'utf8')) as Record<string, unknown>;
     expect(form.key).toBe('filter');
     expect(form.product).toBe(FILTER);
   });
 
   it('the Terminus potter\'s stall sells one, and prices it', () => {
-    const stall = data(join(content, 'test-fixtures/content/city/market/thing/potters-stall.yaml'));
+    const stall = data('/world/terminus/city/market/thing/potters-stall');
     const lines = (stall.stockLines as Array<{ itemTemplatePath: string }>).map((l) => l.itemTemplatePath);
     expect(lines).toContain(FILTER);
     expect((stall.prices as Record<string, number>)[FILTER]).toBeGreaterThan(0);

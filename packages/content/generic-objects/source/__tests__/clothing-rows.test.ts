@@ -16,15 +16,13 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile, packFiles, shippedDocuments } from "@saxonberg/server/pack-roots";
+import type { PackFile } from "@saxonberg/server/pack-roots";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, "..", "..", "content", "stuff", "thing");
-const CLOTHES = join(CONTENT, "clothes");
-const ARMOR = join(CONTENT, "armor");
+const CLOTHES = "/stuff/thing/clothes";
+const ARMOR = "/stuff/thing/armor";
 
 interface Row {
   file: string;
@@ -41,18 +39,24 @@ interface Doc {
 /** A row as it resolves: a garment kind's class and lines under its own (thing-rows W7). */
 function resolve(doc: Doc): { class: string; data: Record<string, unknown> } {
   if (!doc.extends) return { class: doc.class ?? "", data: doc.data ?? {} };
-  const kind = doc.extends.replace(/^\/stuff\/thing\//, "");
-  const parent = resolve(YAML.parse(readFileSync(join(CONTENT, `${kind}.yaml`), "utf-8")) as Doc);
+  const parent = resolve(YAML.parse(readFileSync(rowFile(doc.extends), "utf-8")) as Doc);
   return { class: doc.class ?? parent.class, data: { ...parent.data, ...(doc.data ?? {}) } };
 }
 
-function rows(dir: string): Row[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => {
-      const doc = YAML.parse(readFileSync(join(dir, f), "utf-8")) as Doc;
-      return { file: f, ...resolve(doc) };
-    });
+/** The rows sitting in one folder (its subfolders are kinds). */
+function filesIn(folder: string): PackFile[] {
+  const found = packFiles().filter(
+    (f) => f.tree === "content" && f.address.slice(0, f.address.lastIndexOf("/")) === folder,
+  );
+  if (found.length === 0) throw new Error(`no rows in ${folder}`);
+  return found;
+}
+
+function rows(folder: string): Row[] {
+  return filesIn(folder).map((f) => {
+    const doc = YAML.parse(readFileSync(f.file, "utf-8")) as Doc;
+    return { file: `${f.address.slice(folder.length + 1)}.yaml`, ...resolve(doc) };
+  });
 }
 
 const CLOTHING = rows(CLOTHES);
@@ -120,12 +124,7 @@ describe("every worn row is a real physical object", () => {
     // at hydration, which is a boot failure rather than a silent one.
     const KERNEL = new Set(["plate", "mail", "padded", "quilted", "hide"]);
     // A fabric is a platform DOCUMENT cited by path (load-on-use W2).
-    const fabricDir = join(here, "..", "..", "..", "platform", "content", "fabrics");
-    const fabrics = new Set(
-      readdirSync(fabricDir)
-        .filter((f) => f.endsWith(".yaml"))
-        .map((f) => `/platform/fabrics/${f.replace(/\.yaml$/, "")}`),
-    );
+    const fabrics = new Set(shippedDocuments("fabric").filter((d) => d.pack === "platform").map((d) => d.path));
     for (const row of ALL) {
       const form = String(row.data.constructionForm);
       expect(KERNEL.has(form) || fabrics.has(form)).toBe(true);
@@ -133,12 +132,8 @@ describe("every worn row is a real physical object", () => {
   });
 
   it("every named material row exists", () => {
-    const base = join(
-      here, "..", "..", "..", "base-library", "content",
-    );
     for (const row of ALL) {
-      const rel = String(row.data._materialPath) + ".yaml";
-      expect(() => readFileSync(join(base, rel.slice(1)), "utf-8")).not.toThrow();
+      expect(() => rowFile(String(row.data._materialPath))).not.toThrow();
     }
   });
 });
@@ -149,12 +144,8 @@ describe("⚠ a material must not assert a CONSTRUCTION", () => {
     // woven, which is false — wool is also felted, knitted and fulled,
     // and `woven` is a form a garment carries, not something the
     // substance IS.
-    const textiles = join(
-      here, "..", "..", "..", "base-library",
-      "content", "stuff", "idea", "material", "textile",
-    );
-    for (const f of readdirSync(textiles).filter((n) => n.endsWith(".yaml"))) {
-      const doc = YAML.parse(readFileSync(join(textiles, f), "utf-8")) as {
+    for (const { file } of filesIn("/stuff/idea/material/textile")) {
+      const doc = YAML.parse(readFileSync(file, "utf-8")) as {
         data?: { appearance?: string };
       };
       const appearance = doc.data?.appearance ?? "";
@@ -166,12 +157,8 @@ describe("⚠ a material must not assert a CONSTRUCTION", () => {
     // Not decoration: cellulose does not hold metal ions, so a plant
     // fiber needs a tannin pre-mordant where wool takes alum directly.
     // Nothing else in the model distinguishes the two.
-    const textiles = join(
-      here, "..", "..", "..", "base-library",
-      "content", "stuff", "idea", "material", "textile",
-    );
-    for (const f of readdirSync(textiles).filter((n) => n.endsWith(".yaml"))) {
-      const doc = YAML.parse(readFileSync(join(textiles, f), "utf-8")) as {
+    for (const { file } of filesIn("/stuff/idea/material/textile")) {
+      const doc = YAML.parse(readFileSync(file, "utf-8")) as {
         data?: { tags?: string[] };
       };
       const tags = doc.data?.tags ?? [];

@@ -7,29 +7,19 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '@saxonberg/server/pack-roots';
 import HerdRegistry from '@saxonberg/content-trade-ranching/source/idea/HerdRegistry';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 /** The register keeps the seeded head (sweep-2 D14). */
 const seeded = (): HerdRegistry => makeStuff(() => new HerdRegistry());
-import { CONTENT, rowFile, readRow } from './rows';
+import { shippedFile, readRow } from './rows';
 
 const DELIGHT = '/world/terminus/country/hearts-delight';
 const REJECTION = '/world/terminus/hills/rejection';
 
-/** Every YAML file under a directory, recursively. */
-function yamls(dir: string): string[] {
-  const out: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...yamls(p));
-    else if (name.endsWith('.yaml')) out.push(p);
-  }
-  return out;
-}
 
 /** The template a `props:` entry names. */
 function templateOf(entry: unknown): string {
@@ -47,9 +37,10 @@ function headsOf(herdId: string, femaleFraction: number, sex: string, n: number)
 
 describe('the venues are rows', () => {
   const venueFiles = [
-    ...yamls(join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'dairy')),
-    ...yamls(join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'creamery')),
-    join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
+    ...packFiles()
+      .filter((f) => f.tree === 'content' && [`${DELIGHT}/dairy/`, `${DELIGHT}/creamery/`].some((g) => f.address.startsWith(g)))
+      .map((f) => f.file),
+    rowFile(`${REJECTION}/kestrel-road/goat-pen`),
   ];
 
   it('every template a dairy venue props resolves to a row on disk', () => {
@@ -58,7 +49,7 @@ describe('the venues are rows', () => {
       const doc = YAML.parse(readFileSync(f, 'utf8')) as { data?: { props?: unknown[]; cast?: unknown[] } };
       for (const entry of [...(doc.data?.props ?? []), ...(doc.data?.cast ?? [])]) {
         const path = templateOf(entry);
-        expect(rowFile(path), `${f} props ${path}`).not.toBeNull();
+        expect(shippedFile(path), `${f} props ${path}`).not.toBeNull();
         checked += 1;
       }
     }
@@ -66,23 +57,13 @@ describe('the venues are rows', () => {
   });
 
   it('⭐ Rejection still ships no TypeScript — the goats are rows', () => {
-    // The whole folded tree, not one folder: no source file under
-    // test-fixtures' `src/` sits in a Rejection folder or names a Rejection row.
-    const src = join(CONTENT, 'test-fixtures', 'src');
-    const code: string[] = [];
-    const walk = (d: string): void => {
-      for (const name of readdirSync(d)) {
-        const p = join(d, name);
-        if (statSync(p).isDirectory()) {
-          if (name !== '__tests__' && name !== 'node_modules') walk(p);
-        } else if (name.endsWith('.ts')) code.push(p);
-      }
-    };
-    walk(src);
+    // The whole folded tree, not one folder: no source file test-fixtures
+    // ships sits in a Rejection folder or names a Rejection row.
+    const code = packFiles().filter((f) => f.pack === 'test-fixtures' && f.tree === 'source' && !f.rel.includes('/__tests__/'));
     expect(code.length).toBeGreaterThan(0);
-    const named = code.filter(
-      (p) => /rejection/i.test(p.slice(src.length)) || readFileSync(p, 'utf8').includes(`${REJECTION}`),
-    );
+    const named = code
+      .filter((f) => /rejection/i.test(f.rel) || readFileSync(f.file, 'utf8').includes(REJECTION))
+      .map((f) => f.rel);
     expect(named).toEqual([]);
   });
 

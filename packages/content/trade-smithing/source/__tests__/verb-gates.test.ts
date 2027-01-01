@@ -28,19 +28,16 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import BarStock from '../thing/BarStock';
 import Bloom from '@saxonberg/content-trade-smelting/source/thing/Bloom';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const VIEWS = join(HERE, '..', '..', 'content', 'trade', 'smithing', 'cmd', 'crafting');
 
 /** The `requires` on a view's named arg, or null when it gates nothing. */
 function argRequires(verb: string, argName: string): string | null {
-  const doc = YAML.parse(readFileSync(join(VIEWS, `${verb}.yaml`), 'utf8')) as {
+  const doc = YAML.parse(readFileSync(documentFile(`/trade/smithing/cmd/crafting/${verb}`), 'utf8')) as {
     args?: { name: string; requires?: string }[];
   };
   const arg = (doc.args ?? []).find((a) => a.name === argName);

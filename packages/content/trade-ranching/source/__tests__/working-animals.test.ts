@@ -13,8 +13,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile, sourceFile } from '@saxonberg/server/pack-roots';
 import { HandlingMixin } from '@saxonberg/server/mud/lib/husbandry/Handling';
 import { ProducingMixin } from '@saxonberg/server/mud/lib/husbandry/Producing';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
@@ -27,14 +27,13 @@ import { CommandApi } from '@saxonberg/server/mud/api/command';
 import Livestock from '../agent/Livestock';
 import WorkingAnimal from '../agent/WorkingAnimal';
 
-const CONTENT = new URL('../../content/trade/ranching/', import.meta.url);
-const row = (rel: string): Record<string, unknown> =>
-  (parse(readFileSync(fileURLToPath(new URL(rel, CONTENT)), 'utf8')) as {
+const row = (address: string): Record<string, unknown> =>
+  (parse(readFileSync(rowFile(address), 'utf8')) as {
     data: Record<string, unknown>;
   }).data;
 
 const HERDS_SRC = readFileSync(
-  fileURLToPath(new URL('../behavior/herds.ts', import.meta.url)),
+  sourceFile('/trade/ranching/behavior/herds'),
   'utf8',
 );
 
@@ -45,15 +44,15 @@ describe('⭐⭐ draft power is body mass, and nothing else', () => {
     // An ox is 700 kg. A person is about 70. So an ox is worth about ten
     // of you in the traces, and there is no multiplier anywhere saying
     // so — which is D40's whole claim.
-    expect(row('agent/ox.yaml').mass).toBe(700);
+    expect(row('/trade/ranching/agent/ox').mass).toBe(700);
   });
 
   it('⭐ and the ox is an ANIMAL, so it eats whether or not it works', () => {
     // The depreciating-asset-that-consumes insight, applied to a tool —
     // and it falls out of the class rather than being modeled.
-    expect(row('agent/ox.yaml').class ?? '').toBe('');
+    expect(row('/trade/ranching/agent/ox').class ?? '').toBe('');
     const raw = readFileSync(
-      fileURLToPath(new URL('agent/ox.yaml', CONTENT)),
+      rowFile('/trade/ranching/agent/ox'),
       'utf8',
     );
     expect(raw).toContain('class: /trade/ranching/agent/Livestock');
@@ -65,7 +64,7 @@ describe('⭐⭐ draft power is body mass, and nothing else', () => {
     // animal / pet were exclusive classes, this row would need a fourth
     // one. It does not — it is a `Livestock` that happens to weigh 700 kg,
     // and `plow` reads the mass rather than the class.
-    const raw = readFileSync(fileURLToPath(new URL('agent/ox.yaml', CONTENT)), 'utf8');
+    const raw = readFileSync(rowFile('/trade/ranching/agent/ox'), 'utf8');
     expect(raw).toContain('class: /trade/ranching/agent/Livestock');
     // ⭐ `slaughter`, not `butcher`, since the carcass chain: killing and
     // dressing are two acts and the corpse is the join. The stockyard
@@ -97,7 +96,7 @@ describe('⭐⭐ draft power is body mass, and nothing else', () => {
 describe('⭐⭐ a working animal is not livestock', () => {
   it('the collie is a WorkingAnimal, not a head of stock', () => {
     const raw = readFileSync(
-      fileURLToPath(new URL('agent/farm-dog.yaml', CONTENT)),
+      rowFile('/trade/ranching/agent/farm-dog'),
       'utf8',
     );
     expect(raw).toContain('class: /trade/ranching/agent/WorkingAnimal');
@@ -214,7 +213,7 @@ describe('⭐⭐ the dog is the fourth rung, and it costs a relationship', () =>
   });
 
   it('⭐ the shipped dog is bonded enough to be worth having, and not perfect', () => {
-    const handling = row('agent/farm-dog.yaml').handling as number;
+    const handling = row('/trade/ranching/agent/farm-dog').handling as number;
     expect(handling).toBeGreaterThan(0.4);
     expect(handling).toBeLessThan(0.8);
   });
@@ -246,12 +245,7 @@ describe('⚠⚠ the affordance links that failed closed and silent', () => {
   it("the farm-dog row's behaviors use `trigger:`, the key the parser knows", () => {
     const row = parse(
       readFileSync(
-        fileURLToPath(
-          new URL(
-            '../../content/trade/ranching/agent/farm-dog.yaml',
-            import.meta.url,
-          ),
-        ),
+        rowFile('/trade/ranching/agent/farm-dog'),
         'utf8',
       ),
     ) as { data: { behaviors: Record<string, unknown>[] } };
@@ -271,12 +265,7 @@ describe('⚠⚠ the affordance links that failed closed and silent', () => {
   it("the dog's species authors both dials — or it can be asked nothing", () => {
     const sp = parse(
       readFileSync(
-        fileURLToPath(
-          new URL(
-            '../../content/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris.yaml',
-            import.meta.url,
-          ),
-        ),
+        rowFile('/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris'),
         'utf8',
       ),
     ) as { data: Record<string, unknown> };

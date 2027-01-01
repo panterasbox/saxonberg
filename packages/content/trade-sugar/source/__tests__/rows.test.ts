@@ -1,31 +1,18 @@
 /**
  * The sugar pack's rows are self-consistent: every arrow names a material
  * the pack ships, every stage that `extends:` names a real parent, and
- * every class a row names resolves to a file in `src/`.
+ * every class a row names resolves to a file in `source/`.
  */
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { sourceFile, rowFile, packFiles } from '@saxonberg/server/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '../../content');
-const SRC = join(HERE, '..');
-
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => {
-    const p = join(dir, f);
-    return statSync(p).isDirectory() ? walk(p) : p.endsWith('.yaml') ? [p] : [];
-  });
-}
-
-/** A content path → the row file that backs it (`/trade/sugar/x` → `content/trade/sugar/x.yaml`). */
-const rowFile = (path: string): string => join(path.startsWith('/goods/') ? join(HERE, '../../../cuisine/content') : CONTENT, `${path}.yaml`);
-
-const rows = walk(CONTENT).map((file) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
+const rows = packFiles()
+  .filter((f) => f.pack === 'trade-sugar' && f.tree !== 'source')
+  .map(({ file }) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
 /**
  * The raw liquor as the game reads it: it `extends:` the cane juice it is
  * boiled from (idea-rows W3 — a boiled-down row extends its juice), so the
@@ -42,8 +29,8 @@ describe('trade-sugar rows', () => {
   it('every arrow names a shipped material', () => {
     for (const { file, row } of rows) {
       for (const a of row?.data?.concentratesTo ?? []) {
-        expect(existsSync(rowFile(a.becomes)), `${file} → ${a.becomes}`).toBe(true);
-        if (a.elseBecomes) expect(existsSync(rowFile(a.elseBecomes)), `${file} → ${a.elseBecomes}`).toBe(true);
+        expect(() => rowFile(a.becomes), `${file} → ${a.becomes}`).not.toThrow();
+        if (a.elseBecomes) expect(() => rowFile(a.elseBecomes), `${file} → ${a.elseBecomes}`).not.toThrow();
       }
     }
   });
@@ -85,7 +72,7 @@ describe('trade-sugar rows', () => {
   it('every extends names a shipped parent', () => {
     for (const { file, row } of rows) {
       if (row?.extends?.startsWith('/trade/sugar/')) {
-        expect(existsSync(rowFile(row.extends)), `${file} extends ${row.extends}`).toBe(true);
+        expect(() => rowFile(row.extends), `${file} extends ${row.extends}`).not.toThrow();
       }
     }
   });
@@ -94,8 +81,7 @@ describe('trade-sugar rows', () => {
     for (const { file, row } of rows) {
       const cls: string | undefined = row?.class;
       if (!cls?.startsWith('/trade/sugar/')) continue;
-      const src = join(SRC, `${cls.replace('/trade/sugar/', '')}.ts`);
-      expect(existsSync(src), `${file} class ${cls}`).toBe(true);
+      expect(() => sourceFile(cls), `${file} class ${cls}`).not.toThrow();
     }
   });
 

@@ -5,23 +5,16 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../../../', import.meta.url));
 type Part = { part: string; template: string; count: number; role: string; name?: string; form?: string };
 type Row = { class?: string; extends?: string; data: Record<string, unknown> & { bill?: { parts: Part[] }; mass?: number } };
-const load = (rel: string): Row => parse(readFileSync(`${PACKS}${rel}`, 'utf8')) as Row;
-const rowAt = (path: string): Row => {
-  const [, root, ...rest] = path.split('/');
-  const pack =
-    root === 'trade' ? `trade-${rest[0]}/content/trade/${rest.join('/')}` : `generic-objects/content/stuff/${rest.join('/')}`;
-  return load(`${pack}.yaml`);
-};
+const rowAt = (path: string): Row => parse(readFileSync(rowFile(path), 'utf8')) as Row;
 
 describe('the heirloom over the hearth', () => {
-  const heirloom = load('test-fixtures/content/city/hearthworks/thing/heirloom.yaml');
-  const sword = load('generic-objects/elsewhere/stuff/content/thing/arms/sword.yaml');
+  const heirloom = rowAt('/world/terminus/city/hearthworks/thing/heirloom');
+  const sword = rowAt('/stuff/thing/arms/sword');
 
   it('⭐⭐ the name is the BLADE\'s — and nowhere else', () => {
     const parts = heirloom.data.bill!.parts;
@@ -39,7 +32,7 @@ describe('the heirloom over the hearth', () => {
   });
 
   it('is propped in the smithy', () => {
-    const smithy = load('test-fixtures/content/city/hearthworks/place/smithy.yaml');
+    const smithy = rowAt('/world/terminus/city/hearthworks/place/smithy');
     expect(JSON.stringify(smithy.data.props)).toMatch(/hearthworks\/thing\/heirloom/);
   });
 });

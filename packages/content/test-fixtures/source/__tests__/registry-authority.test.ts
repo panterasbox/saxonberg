@@ -10,8 +10,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import Avatar from '@saxonberg/server/mud/platform/agent/PrimaryAvatar';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
@@ -30,12 +30,7 @@ const TERMINUS_REF = '/test/groups/terminus';
 function seededRegistry(): BusinessEntity {
   const seed = parse(
     readFileSync(
-      fileURLToPath(
-        new URL(
-          '../../../test-fixtures/content/city/registry/business.yaml',
-          import.meta.url,
-        ),
-      ),
+      rowFile(REGISTRY),
       'utf8',
     ),
   ) as { data: Record<string, unknown> };

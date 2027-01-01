@@ -16,10 +16,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach } from "vitest";
-import { readFileSync, readdirSync, statSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse as parseYaml } from "yaml";
+import { rowFile, documentFile, packFiles } from "@saxonberg/server/pack-roots";
 import { Position } from "@saxonberg/server/mud/lib/employment/Position";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
@@ -30,21 +29,10 @@ import { FastTravelMixin } from "@saxonberg/content-tpa/source/lib/FastTravel";
 import { AgencyGrant } from "@saxonberg/content-tpa/source/lib/AgencyGrant";
 import { TpaPaths } from "@saxonberg/content-tpa/source/lib/paths";
 
-const contentRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const yamlAt = (rel: string): Record<string, unknown> =>
-  parseYaml(readFileSync(join(contentRoot, rel), "utf8")) as Record<string, unknown>;
+const yamlAt = (file: string): Record<string, unknown> =>
+  parseYaml(readFileSync(file, "utf8")) as Record<string, unknown>;
 
-/** Where each pack's rows live, by root — enough to walk an `extends:` chain. */
-const PACK_OF: Array<[string, string]> = [
-  ["/world/eternal-city", "eternal-city"],
-  ["/world/saxonberg", "saxonberg"],
-  ["/world/lounge", "panterasbox-lounge"],
-  ["/system/tpa", "tpa"],
-];
-const rowAt = (path: string): Record<string, unknown> => {
-  const [, pack] = PACK_OF.find(([root]) => path.startsWith(`${root}/`))!;
-  return yamlAt(`${pack}/content${path}.yaml`);
-};
+const rowAt = (path: string): Record<string, unknown> => yamlAt(rowFile(path));
 /** A row's data with its parents' under it — the `extends:` read. */
 const dataOf = (path: string): Record<string, unknown> => {
   const row = rowAt(path);
@@ -66,13 +54,10 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
   beforeEach(() => StuffApi.clearAll());
 
   it("no zone of the three places authors an elevation (so the lift costs nothing)", () => {
-    const yamls = (dir: string): string[] =>
-      readdirSync(dir).flatMap((e) => {
-        const full = join(dir, e);
-        return statSync(full).isDirectory() ? yamls(full) : e.endsWith(".yaml") ? [full] : [];
-      });
     for (const pack of ["saxonberg", "panterasbox-lounge", "eternal-city"]) {
-      for (const file of yamls(join(contentRoot, pack, "content", "world"))) {
+      const files = packFiles().filter((f) => f.pack === pack && f.tree !== "source" && f.address.startsWith("/world/"));
+      expect(files, pack).not.toHaveLength(0);
+      for (const { file } of files) {
         expect(readFileSync(file, "utf8"), file).not.toMatch(/^\s*elevation\w*:/m);
       }
     }
@@ -102,7 +87,7 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
 
 describe("the agencies, as shipped", () => {
   it("the guild's member seat names the Authority in issuedBy", () => {
-    const row = yamlAt("saxonberg/elsewhere/guild/content/moderators.yaml");
+    const row = rowAt(GUILD);
     const [member] = ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
     expect(member!.key).toBe("member");
     expect(member!.issuedBy).toEqual([TpaPaths.authority]);
@@ -110,13 +95,13 @@ describe("the agencies, as shipped", () => {
 
   it("the guild's agency: lounge → Saxonberg, to the member seat", () => {
     const path = `${TpaPaths.agencies}${GUILD}`;
-    const grant = new AgencyGrant(path, yamlAt(`saxonberg/content${path}.yaml`));
+    const grant = new AgencyGrant(path, yamlAt(documentFile(path)));
     expect([grant.from, grant.stops, grant.seat, grant.list]).toEqual([LOUNGE, [SAXONBERG], "member", null]);
   });
 
   it("Dave's Bar's agency: lounge → Market Street, to its runners' list", () => {
     const path = `${TpaPaths.agencies}${BAR}`;
-    const grant = new AgencyGrant(path, yamlAt(`panterasbox-lounge/content${path}.yaml`));
+    const grant = new AgencyGrant(path, yamlAt(documentFile(path)));
     expect([grant.from, grant.stops, grant.seat, grant.list]).toEqual([
       LOUNGE,
       [MARKET_STREET],

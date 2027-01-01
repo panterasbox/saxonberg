@@ -13,6 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 interface Claim {
   extent: string;
@@ -21,19 +22,19 @@ interface Claim {
   feeder?: string;
 }
 
-const contentRoot = new URL('../../../', import.meta.url);
-const yamlAt = (rel: string): Record<string, unknown> =>
-  parseYaml(readFileSync(fileURLToPath(new URL(rel, contentRoot)), 'utf8')) as Record<string, unknown>;
-const titlesOf = (rel: string): Claim[] => ((yamlAt(rel).requires as { title: Claim[] }).title);
+const yamlAt = (file: string): Record<string, unknown> => parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+/** A pack's manifest, by its folder. */
+const manifestOf = (pack: string): Record<string, unknown> => yamlAt(fileURLToPath(new URL(`../../../${pack}/pack.yaml`, import.meta.url)));
+const titlesOf = (pack: string): Claim[] => ((manifestOf(pack).requires as { title: Claim[] }).title);
 
 describe('the Treasury pays Saxonberg\'s electricity', () => {
   it('⭐ the city\'s parcel names the Treasury as payer', () => {
-    const city = titlesOf('platform/pack.yaml').find((t) => t.extent === '/world/saxonberg');
+    const city = titlesOf('platform').find((t) => t.extent === '/world/saxonberg');
     expect(city?.powerPayer).toBe('/compact/executive/organization/treasury');
   });
 
   it('⭐ every metered Saxonberg premises inherits it — none names a payer of its own', () => {
-    const premises = titlesOf('saxonberg/pack.yaml').filter((t) => t.feeder !== undefined);
+    const premises = titlesOf('saxonberg').filter((t) => t.feeder !== undefined);
     expect(premises.length).toBeGreaterThan(0);
     for (const t of premises) {
       expect(t.parentParcel, t.extent).toBe('/world/saxonberg');
@@ -42,12 +43,12 @@ describe('the Treasury pays Saxonberg\'s electricity', () => {
   });
 
   it('⭐ the Compact Utility bills its own pen, so the executive\'s premises are billed too', () => {
-    const row = yamlAt('saxonberg/content/idea/grid/saxonberg-power.yaml');
+    const row = yamlAt(rowFile('/world/saxonberg/idea/grid/saxonberg-power'));
     expect((row.data as { billsOwn?: boolean }).billsOwn).toBe(true);
   });
 
   it('⚠ Market Street names no payer: its holders are billed as before', () => {
-    const titles = titlesOf('eternal-city/pack.yaml');
+    const titles = titlesOf('eternal-city');
     expect(titles.filter((t) => t.powerPayer !== undefined)).toEqual([]);
   });
 });

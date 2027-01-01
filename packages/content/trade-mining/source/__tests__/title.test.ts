@@ -21,10 +21,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { sourceFile, templateRows } from '@saxonberg/server/pack-roots';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
@@ -46,9 +45,6 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACKS = join(HERE, '..', '..', '..');
-
 /**
  * Keys that would confer or describe ownership if a row could carry
  * them. `ownerGroup`/`accessGroups` are the historical ones — they lived
@@ -65,33 +61,20 @@ const OWNERSHIP_KEYS = [
   'parcelOwner',
 ];
 
-function rowsUnder(pack: string, sub = ''): Array<{ file: string; data: Record<string, unknown> }> {
+/** Every row a pack ships under a folder that holds data. */
+function rowsUnder(pack: string, folder = ''): Array<{ file: string; data: Record<string, unknown> }> {
   const out: Array<{ file: string; data: Record<string, unknown> }> = [];
-  const root = join(PACKS, pack, 'content', sub);
-  const walk = (dir: string, rel: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        walk(full, `${rel}/${entry}`);
-        continue;
-      }
-      if (!entry.endsWith('.yaml')) continue;
-      try {
-        const doc = YAML.parse(readFileSync(full, 'utf8')) as Record<string, unknown>;
-        const data = (doc?.data ?? null) as Record<string, unknown> | null;
-        if (data && typeof data === 'object') out.push({ file: `${rel}/${entry}`, data });
-      } catch {
-        // A row that does not parse is another gate's problem.
-      }
-    }
-  };
-  walk(root, sub ? `${pack}/${sub}` : pack);
+  for (const r of templateRows().values()) {
+    if (r.pack !== pack || !r.path.startsWith(`${folder}/`)) continue;
+    const data = r.raw.data;
+    if (data && typeof data === 'object') out.push({ file: r.file, data: data as Record<string, unknown> });
+  }
   return out;
 }
 
 describe('title is not content (metal chain R4)', () => {
   // The town is Rejection's own subtree of the reference world (launch-world-fold).
-  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('test-fixtures', 'world/terminus/hills/rejection')];
+  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('test-fixtures', '/world/terminus/hills/rejection')];
 
   it('⚠ the scan reads a real corpus — it would pass identically finding nothing', () => {
     expect(rows.length).toBeGreaterThan(50);
@@ -120,7 +103,7 @@ describe('title is not content (metal chain R4)', () => {
   it('⭐ `stake` reaches title ONLY through the gated Api, and mints no room', () => {
     // ⭐ The register decides and writes the claim (controller-liquidity W9).
     const src = readFileSync(
-      join(PACKS, 'trade-mining', 'src', 'thing', 'ClaimsRegister.ts'),
+      sourceFile('/trade/mining/thing/ClaimsRegister'),
       'utf8',
     );
     // It registers title…

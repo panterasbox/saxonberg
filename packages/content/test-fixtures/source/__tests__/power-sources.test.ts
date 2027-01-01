@@ -16,9 +16,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
@@ -37,16 +37,13 @@ import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__test
 import PowerReading from '@saxonberg/content-water/source/idea/reading/PowerReading';
 import Intertie from '@saxonberg/content-energy/source/thing/Intertie';
 
-const content = (pack: string, rel: string): string =>
-  fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url));
-
-const rowAt = (pack: string, rel: string): Record<string, unknown> =>
-  YAML.parse(readFileSync(content(pack, rel), 'utf8')) as Record<string, unknown>;
+const rowAt = (address: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 
 describe('⭐ a city holds its own feeders', () => {
   it('the main and the spur are Terminus rows, keys and nodes unchanged', () => {
-    const main = rowAt('test-fixtures', 'world/terminus/idea/grid/terminus-main.yaml');
-    const spur = rowAt('test-fixtures', 'world/terminus/idea/grid/terminus-mayfield.yaml');
+    const main = rowAt('/world/terminus/idea/grid/terminus-main');
+    const spur = rowAt('/world/terminus/idea/grid/terminus-mayfield');
     expect(main.class).toBe('/system/energy/idea/Feeder');
     expect(spur.class).toBe('/system/energy/idea/Feeder');
     const m = main.data as Record<string, unknown>;
@@ -70,20 +67,20 @@ describe('⭐ a city holds its own feeders', () => {
   });
 
   it('⭐ the up-country intertie stands in the goods yards: 250 kW at 0.08 (D23)', () => {
-    const tie = rowAt('test-fixtures', 'world/terminus/city/goods-yards/thing/intertie.yaml');
+    const tie = rowAt('/world/terminus/city/goods-yards/thing/intertie');
     expect(tie.class).toBe('/system/energy/thing/Intertie');
     const d = tie.data as Record<string, unknown>;
     expect(d.contractedW).toBe(250_000);
     expect(d.importPrice).toBe(0.08);
     expect(d.keywords).toContain('intertie');
-    const yard = rowAt('test-fixtures', 'world/terminus/city/goods-yards/yard.yaml');
+    const yard = rowAt('/world/terminus/city/goods-yards/yard');
     expect((yard.data as { props: string[] }).props).toContain(
       '/world/terminus/city/goods-yards/thing/intertie',
     );
   });
 
   it('⭐ Terminus Power serves the main, a moving rate with a margin of 0.12', () => {
-    const power = rowAt('test-fixtures', 'world/terminus/idea/grid/terminus-power.yaml');
+    const power = rowAt('/world/terminus/idea/grid/terminus-power');
     expect(power.class).toBe('/system/energy/idea/Utility');
     const d = power.data as Record<string, unknown>;
     expect(d.name).toBe('Terminus Power');
@@ -94,7 +91,7 @@ describe('⭐ a city holds its own feeders', () => {
   });
 
   it('the commons carries no feeder any more', () => {
-    expect(existsSync(content('test-fixtures', 'stuff/idea/Feeder'))).toBe(false);
+    expect(packFiles().filter((f) => f.address.startsWith('/stuff/idea/Feeder'))).toEqual([]);
   });
 });
 
@@ -109,9 +106,6 @@ class TestActor extends CommandGiverMixin(
   protected handleEnvelope(): void {}
 }
 
-const READING_ROWS = fileURLToPath(
-  new URL('../../../water/content/system/water/idea/reading/', import.meta.url),
-);
 
 const stubCommand = CommandDefinition.fromYaml(
   'verbs: [analyze]\ncontroller: x\ndescription: d\n',
@@ -155,7 +149,7 @@ describe('⭐ analyze power on an intertie', () => {
     });
     const reading = applyRowFrom(
       makeStuff(() => new PowerReading()),
-      `${READING_ROWS}power.yaml`,
+      rowFile('/system/water/idea/reading/power'),
     );
     await driveAnalyze(reading, ctx, { subject: { stuff: tie, raw: 'intertie' } });
 

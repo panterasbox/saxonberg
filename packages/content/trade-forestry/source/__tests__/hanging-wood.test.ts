@@ -9,14 +9,14 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import type { PackFile } from '@saxonberg/server/pack-roots';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection');
-const WOOD = join(REJECTION, 'hanging-wood');
 
 interface Row {
   class: string;
@@ -37,11 +37,13 @@ function row(file: string): Row {
 }
 
 /** A template path → whether some pack ships it. */
-function shipped(templatePath: string): boolean {
-  for (const pack of readdirSync(CONTENT)) {
-    if (existsSync(join(CONTENT, pack, 'content', `${templatePath}.yaml`))) return true;
-  }
-  return false;
+const shipped = (path: string): boolean => packFiles().some((f) => f.tree === 'content' && f.address === path);
+
+/** Every row sitting in one of Rejection's folders. */
+function roomsIn(folder: string): PackFile[] {
+  const found = packFiles().filter((f) => f.tree === 'content' && f.address.slice(0, f.address.lastIndexOf('/')) === `/world/terminus/hills/rejection/${folder}`);
+  if (found.length === 0) throw new Error(`no rows in Rejection's ${folder}`);
+  return found;
 }
 
 /**
@@ -60,7 +62,7 @@ function shipped(templatePath: string): boolean {
  */
 function skyNoonLux(): number {
   const doc = YAML.parse(
-    readFileSync(join(CONTENT, 'platform', 'content', 'settings', 'world', 'light.yaml'), 'utf8'),
+    readFileSync(documentFile('/platform/settings/world/light'), 'utf8'),
   ) as { settings: Array<{ key: string; value: string }> };
   const row = doc.settings.find((s) => s.key === 'light.sky.noonLux');
   expect(row, 'light.sky.noonLux').toBeDefined();
@@ -86,11 +88,11 @@ function noonLuxOf(r: Row, cell: number): number {
   return authored ? authored / (cell * cell) : skyNoonLux();
 }
 
-const ROOMS = ['treeline', 'ride', 'oak-clearing', 'hazel-cant'].map((n) => join(WOOD, `${n}.yaml`));
+const ROOMS = ['treeline', 'ride', 'oak-clearing', 'hazel-cant'].map((n) => rowFile(`/world/terminus/hills/rejection/hanging-wood/${n}`));
 
 describe('the Hanging Wood', () => {
   it('is a sub-zone of its own at the region’s cell size, addressed', () => {
-    const zone = row(join(REJECTION, 'hanging-wood.yaml'));
+    const zone = row(rowFile('/world/terminus/hills/rejection/hanging-wood'));
     expect(zone.class).toBe('/platform/idea/zone/CartesianZone');
     expect(zone.data.cellSize).toBe(10);
     expect(zone.data._address).toBe('terminus/rejection/hanging-wood');
@@ -133,9 +135,9 @@ describe('the Hanging Wood', () => {
         expect(shipped(exit.destination), `${f} ${dir} → ${exit.destination}`).toBe(true);
       }
     }
-    const hillside = row(join(REJECTION, 'place', 'hillside.yaml'));
+    const hillside = row(rowFile('/world/terminus/hills/rejection/place/hillside'));
     expect(hillside.data.exits!.north!.destination).toBe('/world/terminus/hills/rejection/hanging-wood/treeline');
-    expect(row(join(WOOD, 'treeline.yaml')).data.exits!.south!.destination).toBe('/world/terminus/hills/rejection/place/hillside');
+    expect(row(rowFile('/world/terminus/hills/rejection/hanging-wood/treeline')).data.exits!.south!.destination).toBe('/world/terminus/hills/rejection/place/hillside');
   });
 
   it('every room plots on its own cell, and no two rooms prop one panel', () => {
@@ -153,7 +155,7 @@ describe('the Hanging Wood', () => {
         expect(panels.has(p), `${p} propped twice`).toBe(false);
         panels.add(p);
         expect(shipped(p), p).toBe(true);
-        expect(row(join(CONTENT, 'test-fixtures', 'content', `${p}.yaml`)).class).toBe('/trade/forestry/thing/Panel');
+        expect(row(rowFile(p)).class).toBe('/trade/forestry/thing/Panel');
       }
     }
     expect(panels.size).toBe(2);
@@ -161,18 +163,18 @@ describe('the Hanging Wood', () => {
 
   it('⭐ daylight: every wood room clears `dim` at its 10 m cell; the wood is dimmer than the hill, its clearings brighter than its ride', () => {
     const lux = (f: string, cell: number): number => noonLuxOf(row(f), cell);
-    expect(lux(join(WOOD, 'treeline.yaml'), 10)).toBeGreaterThanOrEqual(20); // lit
-    expect(lux(join(WOOD, 'ride.yaml'), 10)).toBeGreaterThanOrEqual(5); // dim
-    expect(lux(join(WOOD, 'ride.yaml'), 10)).toBeLessThan(20);
-    expect(lux(join(WOOD, 'oak-clearing.yaml'), 10)).toBeGreaterThan(lux(join(WOOD, 'ride.yaml'), 10));
+    expect(lux(rowFile('/world/terminus/hills/rejection/hanging-wood/treeline'), 10)).toBeGreaterThanOrEqual(20); // lit
+    expect(lux(rowFile('/world/terminus/hills/rejection/hanging-wood/ride'), 10)).toBeGreaterThanOrEqual(5); // dim
+    expect(lux(rowFile('/world/terminus/hills/rejection/hanging-wood/ride'), 10)).toBeLessThan(20);
+    expect(lux(rowFile('/world/terminus/hills/rejection/hanging-wood/oak-clearing'), 10)).toBeGreaterThan(lux(rowFile('/world/terminus/hills/rejection/hanging-wood/ride'), 10));
     // ⭐ The hill is brighter than the treeline, and since the envelope
     // build it is brighter WITHOUT AUTHORING A NUMBER: it dropped its
     // calibration and takes the derived sky, while the wood keeps one
     // because a canopy is a reason to be darker than the sky.
-    const hillside = row(join(REJECTION, 'place', 'hillside.yaml'));
+    const hillside = row(rowFile('/world/terminus/hills/rejection/place/hillside'));
     expect(hillside.data.ambientIntensity, 'hillside.yaml authors no calibration').toBeUndefined();
-    expect(lux(join(REJECTION, 'place', 'hillside.yaml'), 10)).toBeGreaterThan(
-      lux(join(WOOD, 'treeline.yaml'), 10),
+    expect(lux(rowFile('/world/terminus/hills/rejection/place/hillside'), 10)).toBeGreaterThan(
+      lux(rowFile('/world/terminus/hills/rejection/hanging-wood/treeline'), 10),
     );
   });
 
@@ -188,8 +190,8 @@ describe('the Hanging Wood', () => {
     // ⭐ So the claim is the one S2 actually makes: **every room's light
     // has a named source.** Sky-lit rooms clear `dim`; the rest are
     // honestly dark and say so by authoring no ambient.
-    for (const f of readdirSync(join(REJECTION, 'place'))) {
-      const r = row(join(REJECTION, 'place', f));
+    for (const { address: f, file } of roomsIn('place')) {
+      const r = row(file);
       if (skyLit(r)) {
         expect(noonLuxOf(r, 10), f).toBeGreaterThanOrEqual(5);
         continue;
@@ -199,8 +201,8 @@ describe('the Hanging Wood', () => {
       expect(r.data.ambientIntensity, `${f} is enclosed and must author no ambient`).toBeUndefined();
       expect(r.data.ambientSource ?? null, f).not.toBe('sky');
     }
-    for (const f of readdirSync(join(REJECTION, 'kestrel-road'))) {
-      const r = row(join(REJECTION, 'kestrel-road', f));
+    for (const { address: f, file } of roomsIn('kestrel-road')) {
+      const r = row(file);
       expect(skyLit(r), f).toBe(true);
       expect(noonLuxOf(r, 20), f).toBeGreaterThanOrEqual(60);
     }
@@ -217,15 +219,15 @@ describe('the Hanging Wood', () => {
   });
 
   it('⭐ the venue ships no code', () => {
-    expect(existsSync(join(CONTENT, 'test-fixtures', 'src', 'hills', 'rejection'))).toBe(false);
+    expect(packFiles().filter((f) => f.tree === 'source' && f.address.startsWith('/world/terminus/hills/rejection/'))).toEqual([]);
   });
 });
 
 /* ───────────────────────── the sugarbush ───────────────────────── */
 
 describe('the sugarbush — the taps build\u2019s first consumer', () => {
-  const BUSH = join(WOOD, 'sugarbush.yaml');
-  const PANEL = join(WOOD, 'thing', 'sugarbush-panel.yaml');
+  const BUSH = rowFile('/world/terminus/hills/rejection/hanging-wood/sugarbush');
+  const PANEL = rowFile('/world/terminus/hills/rejection/hanging-wood/thing/sugarbush-panel');
   const NAMES = ['birch-north', 'birch-middle', 'birch-south',
                  'maple-north', 'maple-middle', 'maple-south',
                  'pine-north', 'pine-middle', 'pine-south'];
@@ -244,7 +246,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
 
   it('⭐ it hangs off the ride, both ways, and takes its own cell', () => {
     const bush = row(BUSH);
-    const ride = row(join(WOOD, 'ride.yaml'));
+    const ride = row(rowFile('/world/terminus/hills/rejection/hanging-wood/ride'));
     expect(ride.data.exits?.east?.destination).toBe(
       '/world/terminus/hills/rejection/hanging-wood/sugarbush',
     );
@@ -269,8 +271,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     expect(panel.data.props?.length).toBe(9);
     const seen = new Set<string>();
     for (const name of NAMES) {
-      const f = join(WOOD, 'thing', `${name}.yaml`);
-      expect(existsSync(f), `${name}.yaml must exist`).toBe(true);
+      const f = rowFile(`/world/terminus/hills/rejection/hanging-wood/thing/${name}`);
       const tree = row(f) as unknown as {
         extends: string;
         data: { keywords: string[]; growthStage: string };
@@ -318,7 +319,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     // prices none of them: every `buy` answers *"isn't for sale"*. That
     // was found by DRIVING the apiculture build, and it is why this
     // asserts both halves.
-    const counter = row(join(REJECTION, 'thing', 'store-counter.yaml')) as unknown as {
+    const counter = row(rowFile('/world/terminus/hills/rejection/thing/store-counter')) as unknown as {
       data: {
         stockLines: Array<{ itemTemplatePath: string; par: number }>;
         prices: Record<string, number>;
@@ -349,7 +350,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     // The parity the drive asserts: at the treeline both verbs give the
     // same not-afforded answer, so the design is legible from where the
     // verbs ARE afforded.
-    const treeline = row(join(WOOD, 'treeline.yaml'));
+    const treeline = row(rowFile('/world/terminus/hills/rejection/hanging-wood/treeline'));
     expect(treeline.class).toBe('/platform/place/Locale');
     expect(treeline.data.props ?? []).toEqual([]);
   });

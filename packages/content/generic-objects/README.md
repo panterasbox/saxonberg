@@ -2,7 +2,7 @@
 
 Generic (locality-free) objects. **This wave: the crafting recipe roster**
 — the `recipe` document kind, one file per recipe under
-`content/recipes/<recipeId>.yaml`, installed at
+`documents/recipes/<recipeId>.recipe.yaml`, installed at
 `/generic-objects/recipes/<recipeId>` (owned by the pack root, stamped
 `sourcePack: generic-objects`). The basename IS the `recipeId`.
 

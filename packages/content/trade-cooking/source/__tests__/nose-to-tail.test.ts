@@ -14,9 +14,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, shippedDocuments } from '@saxonberg/server/pack-roots';
 
 interface Slot {
   slot: string;
@@ -37,17 +37,15 @@ interface RecipeRow {
 
 function recipe(id: string): RecipeRow {
   // A recipe may sit in a discipline folder (row-folders W3): find it by its word.
-  for (const at of ['../../content/recipes/', '../../../cuisine/content/recipes/']) {
-    const dir = fileURLToPath(new URL(at, import.meta.url));
-    const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));
-    if (rel) return YAML.parse(readFileSync(`${dir}${rel}`, 'utf8')) as RecipeRow;
-  }
-  throw new Error(`no recipe '${id}'`);
+  const found = shippedDocuments('recipe').find(
+    (d) => (d.pack === 'trade-cooking' || d.pack === 'cuisine') && d.path.endsWith(`/${id}`),
+  );
+  if (!found) throw new Error(`no recipe '${id}'`);
+  return YAML.parse(readFileSync(found.file, 'utf8')) as RecipeRow;
 }
 
-function row(rel: string): { data: Record<string, unknown> } {
-  const file = fileURLToPath(new URL(rel, import.meta.url));
-  return YAML.parse(readFileSync(file, 'utf8')) as {
+function row(address: string): { data: Record<string, unknown> } {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as {
     data: Record<string, unknown>;
   };
 }
@@ -76,8 +74,8 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   });
 
   it('⚠ a casing is still NOT CLEAN — it carries the gut\'s own clock', () => {
-    const gutMat = row('../../../base-library/elsewhere/stuff/content/idea/material/food/meat/gut.yaml');
-    const casing = row('../../content/trade/cooking/idea/material/casing.yaml');
+    const gutMat = row('/stuff/idea/material/food/meat/gut');
+    const casing = row('/trade/cooking/idea/material/casing');
     // Scraping makes gut USABLE, never safe. Both spoil far faster than
     // flesh (80000), and the casing is no better than the gut by much.
     expect(gutMat.data.spoilActivationEnergy).toBeLessThan(80000);
@@ -98,8 +96,8 @@ describe('⭐ blood → pudding, if you came prepared', () => {
   });
 
   it('⚠ what a ward keeps in its fridge is not what a pudding asks for', () => {
-    const unit = row('../../../base-library/elsewhere/stuff/content/idea/material/tissue/blood.yaml');
-    const caught = row('../../../base-library/elsewhere/stuff/content/idea/material/food/meat/blood.yaml');
+    const unit = row('/stuff/idea/material/tissue/blood');
+    const caught = row('/stuff/idea/material/food/meat/blood');
     expect(unit.data.tags).not.toContain('blood');
     expect(caught.data.tags).toContain('blood');
   });
@@ -124,7 +122,7 @@ describe('⭐ blood → pudding, if you came prepared', () => {
 describe('⚠ lard is not suet, and the chandler can tell', () => {
   it('leaf fat is a COOKING fat and is NOT tagged tallow', () => {
     const leaf = row(
-      '../../../trade-ranching/elsewhere/stuff/content/idea/material/organic/leaf-fat.yaml',
+      '/stuff/idea/material/organic/leaf-fat',
     );
     const tags = leaf.data.tags as string[];
     expect(tags).toContain('cooking-fat');
@@ -137,7 +135,7 @@ describe('⚠ lard is not suet, and the chandler can tell', () => {
 describe('⭐⭐ a joint costs more than trim', () => {
   it('the general store prices a loin well above stew meat', () => {
     const counter = row(
-      '../../../test-fixtures/content/city/general-store/counter.yaml',
+      '/world/terminus/city/general-store/counter',
     );
     const prices = counter.data.prices as Record<string, number>;
     const joint = prices['/trade/cooking/thing/cut/cut-loin'];
@@ -155,7 +153,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
 
   it('⭐ and it sells the tools the depth needs', () => {
     const prices = (
-      row('../../../test-fixtures/content/city/general-store/counter.yaml')
+      row('/world/terminus/city/general-store/counter')
         .data.prices as Record<string, number>
     );
     expect(prices['/trade/cooking/thing/meat-saw']).toBeGreaterThan(0);

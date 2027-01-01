@@ -19,9 +19,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Ore from '@saxonberg/server/mud/platform/idea/material/Ore';
@@ -30,8 +29,7 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import type { Point } from '@saxonberg/content-ground/source/idea/Deposit';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REJECTION = join(HERE, '..', '..', '..', 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection');
+const REJECTION = '/world/terminus/hills/rejection';
 
 const GOETHITE = '/stuff/idea/material/mineral/goethite';
 const SIDERITE = '/stuff/idea/material/mineral/siderite';
@@ -42,7 +40,7 @@ const CHALCOPYRITE = '/stuff/idea/material/mineral/chalcopyrite';
 const CELL = 10;
 
 function row(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(join(REJECTION, rel), 'utf8')) as Record<string, unknown>;
+  return YAML.parse(readFileSync(rowFile(`${REJECTION}/${rel}`), 'utf8')) as Record<string, unknown>;
 }
 
 /** The authored shape of the Ferrow row's `data:` block. */
@@ -58,7 +56,7 @@ interface FerrowData {
 
 /** The SHIPPED Ferrow row, stood up as a live `Deposit`. */
 function ferrow(): Deposit {
-  const data = row('idea/deposit/ferrow.yaml').data as FerrowData;
+  const data = row('idea/deposit/ferrow').data as FerrowData;
   const d = makeStuff(() => new Deposit());
   d.setName(data.name);
   d.setStratigraphy(data.stratigraphy);
@@ -99,7 +97,7 @@ describe('the Ferrow body is zoned along strike as well as down', () => {
     // Under the yard, 20 m out: the oxide cap the co-op works.
     expect(d.sampleAt([0, 20, -10], SEED).mineralPath).toBe(MALACHITE);
     // Ninety meters out along the same plane: rust.
-    const fringe = metersOf('place/fringe-claim.yaml');
+    const fringe = metersOf('place/fringe-claim');
     expect(d.sampleAt(fringe, SEED).mineralPath).toBe(GOETHITE);
   });
 
@@ -120,10 +118,10 @@ describe('the Ferrow body is zoned along strike as well as down', () => {
 
 describe('the four fringe rooms sit where the geology says they do', () => {
   const ROOMS = {
-    hillside: 'place/hillside.yaml',
-    'old workings': 'place/old-workings.yaml',
-    'fringe claim': 'place/fringe-claim.yaml',
-    'far fringe': 'place/far-fringe.yaml',
+    hillside: 'place/hillside',
+    'old workings': 'place/old-workings',
+    'fringe claim': 'place/fringe-claim',
+    'far fringe': 'place/far-fringe',
   } as const;
 
   it('⚠ every one of them is ON the lode — a room off the plane yields nothing', () => {
@@ -146,7 +144,7 @@ describe('the four fringe rooms sit where the geology says they do', () => {
 
   it('⭐⭐ the iron is OUTSIDE the old men’s box and the copper is inside it', () => {
     const d = ferrow();
-    const box = (row('idea/deposit/ferrow.yaml').data as {
+    const box = (row('idea/deposit/ferrow').data as {
       depletion: Array<{ from: number[]; to: number[]; scale: number }>;
     }).depletion[0]!;
     const inBox = (at: Point): boolean =>
@@ -190,7 +188,7 @@ describe('the claim geometry the fringe rooms were placed to satisfy', () => {
   const BLOCK_HALF = 3;
 
   it('⭐⭐ the far fringe is stakeable and the independent’s ground is not', () => {
-    const blocks = (row('idea/ferrow-warren.yaml').data as {
+    const blocks = (row('idea/ferrow-warren').data as {
       claimBlocks: Array<{ parcelExtent: string; from: number[]; to: number[] }>;
     }).claimBlocks;
     const cellOf = (rel: string): [number, number, number] => {
@@ -204,15 +202,15 @@ describe('the claim geometry the fringe rooms were placed to satisfy', () => {
       ) ?? null;
 
     // The independent walked out here first, and first come is the rule.
-    expect(claimFor(cellOf('place/fringe-claim.yaml'))?.parcelExtent)
+    expect(claimFor(cellOf('place/fringe-claim'))?.parcelExtent)
       .toBe('/world/terminus/hills/rejection/ferrow/claims/2');
     // Further on, nobody has spoken for it.
-    expect(claimFor(cellOf('place/far-fringe.yaml'))).toBeNull();
+    expect(claimFor(cellOf('place/far-fringe'))).toBeNull();
   });
 
   it('⭐⭐ the two blocks do not RUN INTO each other — extents, not centers', () => {
-    const a = (row('place/fringe-claim.yaml').data as { coords: { x: number; y: number } }).coords;
-    const b = (row('place/far-fringe.yaml').data as { coords: { x: number; y: number } }).coords;
+    const a = (row('place/fringe-claim').data as { coords: { x: number; y: number } }).coords;
+    const b = (row('place/far-fringe').data as { coords: { x: number; y: number } }).coords;
     // ⚠ Seven cells of clearance on an axis, not four. A block is
     // BLOCK_HALF each way, so two centers four apart still SHARE nine
     // columns of ground — which `stake` used to admit, because it tested

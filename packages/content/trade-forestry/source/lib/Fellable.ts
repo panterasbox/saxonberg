@@ -84,7 +84,7 @@ const BOLE_LENGTHS = 6;
 
 /**
  * ⭐ Every reason a felling is refused — each a reason row this pack ships
- * (`content/reasons/`), named by its path (failure-model D1): the row words
+ * (a `reason` document), named by its path (failure-model D1): the row words
  * it, so `fell` passes the answer on and a script handles it by the same
  * code (`try { fell oak } on /trade/forestry/reasons/wrong-tool { … }`).
  */

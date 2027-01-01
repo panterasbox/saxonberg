@@ -10,6 +10,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import Species from '@saxonberg/server/mud/lib/species/Species';
@@ -31,10 +32,7 @@ function standClock(): void {
   }
 }
 
-const CATTLE = new URL(
-  '../../content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus.yaml',
-  import.meta.url,
-);
+const CATTLE = rowFile('/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus');
 
 /** The shipped cattle row's names and forms (no body deltas: no plan here). */
 async function cattle(): Promise<Species> {
@@ -96,16 +94,15 @@ describe('what a drafted head answers to', () => {
   });
 
   it('every shipped herd species names its males under variants.sex.male', () => {
-    const root = new URL('../../content/stuff/idea/species/animalia/chordata/', import.meta.url);
     for (const rel of [
-      'mammalia/artiodactyla/bovidae/bos/taurus.yaml',
-      'mammalia/artiodactyla/bovidae/capra/hircus.yaml',
-      'mammalia/artiodactyla/bovidae/ovis/aries.yaml',
+      'mammalia/artiodactyla/bovidae/bos/taurus',
+      'mammalia/artiodactyla/bovidae/capra/hircus',
+      'mammalia/artiodactyla/bovidae/ovis/aries',
       // ⭐ The one Sus domesticus is the commons' now (idea-rows D11).
-      '../../../../../../../species/elsewhere/stuff/content/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus.yaml',
-      'aves/galliformes/phasianidae/gallus/domesticus.yaml',
+      'mammalia/artiodactyla/suidae/sus/domesticus',
+      'aves/galliformes/phasianidae/gallus/domesticus',
     ]) {
-      const { data } = parse(readFileSync(new URL(rel, root), 'utf8')) as {
+      const { data } = parse(readFileSync(rowFile(`/stuff/idea/species/animalia/chordata/${rel}`), 'utf8')) as {
         data: { maleNames?: string[]; variants?: { sex?: { male?: { commonNames?: string[] } } } };
       };
       expect(data.maleNames, rel).toBeUndefined();

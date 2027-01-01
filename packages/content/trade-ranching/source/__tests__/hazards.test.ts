@@ -19,7 +19,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { sourceFile } from '@saxonberg/server/pack-roots';
 import { HandlingMixin } from '@saxonberg/server/mud/lib/husbandry/Handling';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -29,7 +29,7 @@ import { brain as raids } from '../behavior/raids';
 class TestBeast extends HandlingMixin(Creature) {}
 
 const RAIDS_SRC = readFileSync(
-  fileURLToPath(new URL('../behavior/raids.ts', import.meta.url)),
+  sourceFile('/trade/ranching/behavior/raids'),
   'utf8',
 );
 

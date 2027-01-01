@@ -10,8 +10,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Hearth from '@saxonberg/server/mud/platform/thing/Hearth';
 import Flask from '@saxonberg/server/mud/platform/thing/Flask';
 import FuelGas from '@saxonberg/server/mud/platform/idea/material/FuelGas';
@@ -27,9 +27,7 @@ import type { PlacementEntry } from '@saxonberg/server/mud/lib/spatial/Placing';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 
-const HEARTH = fileURLToPath(
-  new URL('../../content/trade/quarrying/thing/brine-hearth.yaml', import.meta.url),
-);
+const HEARTH = rowFile('/trade/quarrying/thing/brine-hearth');
 
 interface Row {
   class: string;

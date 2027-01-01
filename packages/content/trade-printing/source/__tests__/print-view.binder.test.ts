@@ -8,7 +8,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import Press from '../thing/Press';
 import Printer from '../thing/Printer';
 import Forme from '../thing/Forme';
@@ -31,7 +31,7 @@ import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type Interactive from '@saxonberg/server/mud/platform/idea/Interactive';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const VIEW = fileURLToPath(new URL('../../content/trade/printing/cmd/printing/print.yaml', import.meta.url));
+const VIEW = documentFile('/trade/printing/cmd/printing/print');
 
 class TestGiver extends ContainerMixin(
   ContainableMixin(FocusedMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(Idea))))),

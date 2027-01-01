@@ -26,9 +26,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { ReservedMixin, Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import {
@@ -45,12 +45,13 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const DAY = 86_400;
-const CONTENT = new URL('../../../content/trade/farming/', import.meta.url);
 
+/** A crop's row: the cuisine pack's for what is eaten, the farming trade's for the rest. */
 function row(rel: string): Record<string, unknown> {
-  const own = fileURLToPath(new URL(rel, CONTENT));
-  const file = existsSync(own) ? own : fileURLToPath(new URL(`../../../../cuisine/content/goods/cuisine/${rel}`, import.meta.url));
-  const doc = parse(readFileSync(file, 'utf8')) as {
+  const at = [`/trade/farming/${rel}`, `/goods/cuisine/${rel}`];
+  const shipped = packFiles().find((f) => f.tree === 'content' && at.includes(f.address));
+  if (!shipped) throw new Error(`no row at ${at.join(' or ')}`);
+  const doc = parse(readFileSync(shipped.file, 'utf8')) as {
     data: Record<string, unknown>;
   };
   return doc.data;
@@ -62,17 +63,17 @@ describe('the four courses, as authored', () => {
   it('⭐⭐ CLOVER draws nothing, because it takes its nitrogen from the AIR', () => {
     // One authored number, and it is the whole of D15. Everything else
     // in the rotation follows from clover being free.
-    expect(row('thing/plant/clover.yaml').nutrientDraw ?? 0).toBe(0); // the engine default
+    expect(row('thing/plant/clover').nutrientDraw ?? 0).toBe(0); // the engine default
   });
 
   it('⭐ and every other course DOES draw — the ledger has two sides', () => {
     for (const crop of ['barley', 'turnip', 'saffron', 'carrot']) {
-      expect(row(`thing/plant/${crop}.yaml`).nutrientDraw).toBeGreaterThan(0);
+      expect(row(`thing/plant/${crop}`).nutrientDraw).toBeGreaterThan(0);
     }
   });
 
   it('⭐ barley is what MALT is made from, and the row now exists', () => {
-    expect(row('thing/crop/barley.yaml')._materialPath).toBe(
+    expect(row('thing/crop/barley')._materialPath).toBe(
       '/goods/cuisine/idea/material/cereal/barley-grain',
     );
   });
@@ -82,8 +83,8 @@ describe('the four courses, as authored', () => {
     // paper of saffron is a morning on your knees and weighs ten grams.
     // The inverse relationship is authored in two numbers and nowhere
     // else, which is D44 without a price anywhere near it.
-    const barley = row('thing/crop/barley.yaml').mass as number;
-    const saffron = row('thing/crop/saffron.yaml').mass as number;
+    const barley = row('thing/crop/barley').mass as number;
+    const saffron = row('thing/crop/saffron').mass as number;
     expect(barley / saffron).toBeGreaterThan(1000);
   });
 
@@ -91,10 +92,10 @@ describe('the four courses, as authored', () => {
     // The outdoor/indoor split is authored per crop rather than by class
     // — which is what "winter is not a mode" means at the content layer.
     for (const crop of ['barley', 'turnip', 'clover', 'saffron']) {
-      const profile = row(`thing/plant/${crop}.yaml`).profile as Record<string, unknown>;
+      const profile = row(`thing/plant/${crop}`).profile as Record<string, unknown>;
       expect(profile.coldStopK).toBeGreaterThan(270);
     }
-    const lily = row('thing/plant/peace-lily.yaml').profile as Record<string, unknown>;
+    const lily = row('thing/plant/peace-lily').profile as Record<string, unknown>;
     expect(lily.coldStopK).toBeUndefined();
   });
 });

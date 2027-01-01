@@ -7,17 +7,16 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const doc = (pack: string, rel: string): Record<string, unknown> =>
-  parse(readFileSync(`${CONTENT}${pack}/content${rel}`, 'utf8')) as Record<string, unknown>;
-const data = (pack: string, rel: string): Record<string, unknown> =>
-  doc(pack, rel).data as Record<string, unknown>;
+const row = (address: string): Record<string, unknown> =>
+  parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
+const data = (address: string): Record<string, unknown> =>
+  row(address).data as Record<string, unknown>;
 
 describe('sulfur is caprock', () => {
-  const bands = (data('test-fixtures', '/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml')
+  const bands = (data('/world/terminus/hills/rejection/idea/deposit/quarry-hill')
     .stratigraphy as Array<{ toZ: number; host: string; wins?: string }>);
 
   it('a dig past the coal and before the salt wins a nodule of sulfur', () => {
@@ -29,28 +28,28 @@ describe('sulfur is caprock', () => {
   });
 
   it('the won nodule is sulfur, and light enough to weigh a cure by count', () => {
-    const nodule = data('trade-quarrying', '/trade/quarrying/thing/sulfur.yaml');
+    const nodule = data('/trade/quarrying/thing/sulfur');
     expect(nodule._materialPath).toBe('/stuff/idea/material/mineral/sulfur');
     expect(Number(nodule.mass)).toBeLessThan(0.1);
-    const sulfur = data('base-library', '/stuff/idea/material/mineral/sulfur.yaml');
+    const sulfur = data('/stuff/idea/material/mineral/sulfur');
     expect(sulfur.tags).toContain('sulfur');
   });
 });
 
 describe('rubber from a field', () => {
   it('seed → plant → root → (wet-milled) latex → the pan: every row names the next', () => {
-    const seed = data('trade-farming', '/trade/farming/thing/seed/kok-saghyz.yaml');
-    const plant = data('trade-farming', `${String(seed.growsIntoPath)}.yaml`);
-    const crop = data('trade-farming', `${String(plant.harvestTemplatePath)}.yaml`);
-    const root = data('trade-farming', `${String(crop._materialPath)}.yaml`);
+    const seed = data('/trade/farming/thing/seed/kok-saghyz');
+    const plant = data(String(seed.growsIntoPath));
+    const crop = data(String(plant.harvestTemplatePath));
+    const root = data(String(crop._materialPath));
     expect(root.tags).toContain('rubber-root');
     // ⭐ Edible, and that is what makes a grown, marked root STOCK to a
     // craft (CraftingLogic.isItemCandidate) — the drive found it refused.
-    const rootRow = doc('trade-farming', `${String(crop._materialPath)}.yaml`) as { extends?: string };
+    const rootRow = row(String(crop._materialPath)) as { extends?: string };
     // Its KIND's class composes Edibility (material decomposition: the class is the fact).
-    expect(doc('base-library', `${rootRow.extends}.yaml`).class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
+    expect(row(String(rootRow.extends)).class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
 
-    const recipe = doc('trade-rubber', '/recipes/dandelion-latex.yaml');
+    const recipe = parse(readFileSync(documentFile('/trade/rubber/recipes/dandelion-latex'), 'utf8')) as Record<string, unknown>;
     const cats = (recipe.inputSlots as Array<{ category: string }>).map((sl) => sl.category);
     expect(cats).toEqual(['rubber-root', 'water']);
     expect(recipe.toolCapabilities).toEqual(['millstone']);
@@ -59,12 +58,12 @@ describe('rubber from a field', () => {
     expect(recipe.discipline).toBeUndefined();
     // ⭐ It runs off as the Hevea's latex, so it SETS in the same pan.
     expect(recipe.outputMaterial).toBe('/stuff/idea/material/organic/latex');
-    const latex = data('base-library', '/stuff/idea/material/organic/latex.yaml');
+    const latex = data('/stuff/idea/material/organic/latex');
     expect(latex.drainSetting).toBeTruthy();
   });
 
   it('the seed is on the general store\'s counter, priced', () => {
-    const counter = data('test-fixtures', '/world/terminus/city/general-store/counter.yaml');
+    const counter = data('/world/terminus/city/general-store/counter');
     const lines = counter.stockLines as Array<{ itemTemplatePath: string }>;
     expect(lines.some((l) => l.itemTemplatePath === '/trade/farming/thing/seed/kok-saghyz')).toBe(true);
   });

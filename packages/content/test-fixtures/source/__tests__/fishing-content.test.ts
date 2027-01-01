@@ -13,38 +13,17 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync, existsSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles, packSources, classFileOf } from '@saxonberg/server/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
-const TERMINUS = join(PACKS, 'test-fixtures', 'content', 'world', 'terminus');
 
 function rowAt(path: string): Record<string, unknown> {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const file = join(PACKS, pack, 'content', rel);
-    if (existsSync(file) && statSync(file).isFile()) return YAML.parse(readFileSync(file, 'utf8'));
-  }
-  throw new Error(`no row at ${path}`);
+  return YAML.parse(readFileSync(rowFile(path), 'utf8'));
 }
-const rowExists = (path: string): boolean => {
-  try {
-    rowAt(path);
-    return true;
-  } catch {
-    return false;
-  }
-};
-/** A pack brain's path resolves to a source file in the owning pack. */
-function brainExists(path: string): boolean {
-  const m = /^\/trade\/([^/]+)\/behavior\/(.+)$/.exec(path);
-  if (m) return existsSync(join(PACKS, `trade-${m[1]}`, 'src', 'behavior', `${m[2]}.ts`));
-  const k = /^\/lib\/behavior\/(.+)$/.exec(path);
-  if (k) return existsSync(join(PACKS, '..', 'server', 'src', 'mud', 'lib', 'behavior', `${k[1]}.ts`));
-  return false;
-}
+const rowExists = (path: string): boolean => packFiles().some((f) => f.tree === 'content' && f.address === path);
+/** A brain's path names a file: a pack's code, or the kernel's. */
+const brainExists = (path: string): boolean => existsSync(classFileOf(path, packSources()));
 const data = (path: string) => rowAt(path).data as Record<string, unknown>;
 
 describe('the bank', () => {

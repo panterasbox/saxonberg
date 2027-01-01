@@ -30,10 +30,9 @@ describe('Boat (river D19, D38)', () => {
     const offenders: string[] = [];
     // ⭐ Through the one reader (#213): a boat that extends a boat kind
     // states no class, and a raw `class` match would skip her silently.
-    for (const r of effectiveRows(undefined, { includeAbstract: true })) {
-      if (r.class !== '/system/transport/thing/Boat') continue;
-      if (!r.file.includes('/transport/content/system/transport/thing/')) offenders.push(r.file);
-    }
+    const boats = effectiveRows(undefined, { includeAbstract: true }).filter((r) => r.class === '/system/transport/thing/Boat');
+    expect(boats).not.toHaveLength(0);
+    for (const r of boats) if (!r.path.startsWith('/system/transport/thing/')) offenders.push(r.path);
     expect(offenders, 'a boat row under a venue would be zoned, and stuck at its first landing').toEqual([]);
   });
 

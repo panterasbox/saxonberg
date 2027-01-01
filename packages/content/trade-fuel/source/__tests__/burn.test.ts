@@ -20,8 +20,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import CharcoalPit from '../thing/CharcoalPit';
 import Crop from '@saxonberg/server/mud/platform/thing/Crop';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
@@ -36,22 +36,20 @@ import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const BASE = fileURLToPath(new URL('../../../base-library/content/', import.meta.url));
 
-function row(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(`${PACK}content/${rel}`, 'utf8')) as Record<string, unknown>;
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
 /**
  * A base-library row, EFFECTIVE: a wood states its own figures and
  * `extends:` the wood kind for its family's heat and ignition (idea-rows
  * W8), so the kind's data sits under the row's.
  */
-function baseRow(rel: string): Record<string, unknown> {
-  const raw = YAML.parse(readFileSync(`${BASE}${rel}`, 'utf8')) as Record<string, unknown>;
+function baseRow(address: string): Record<string, unknown> {
+  const raw = YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
   const parent = raw.extends;
   if (typeof parent !== 'string' || !parent.startsWith('/stuff/')) return raw;
-  const up = baseRow(`${parent.slice(1)}.yaml`);
+  const up = baseRow(parent);
   return {
     ...raw,
     class: raw.class ?? up.class,
@@ -65,7 +63,7 @@ const BRANDS = '/stuff/idea/material/organic/half-burnt-wood';
 
 /** A material at its REAL path, from its REAL row's numbers. */
 function material(path: string): Wood {
-  const data = baseRow(`${path.replace('/stuff/', 'stuff/')}.yaml`).data as Record<string, unknown>;
+  const data = baseRow(path).data as Record<string, unknown>;
   return makeStuffAtPath(() => {
     const m = new Wood();
     m.setName(String(data.name));
@@ -91,7 +89,7 @@ function advance(gameSec: number): void {
 
 /** The clamp as its row authors it, standing in a yard. */
 async function clamp(damper: number): Promise<CharcoalPit> {
-  const data = row('trade/fuel/thing/clamp.yaml').data as Record<string, unknown>;
+  const data = row('/trade/fuel/thing/clamp').data as Record<string, unknown>;
   const yard = makeStuff(() => {
     const y = new Yard();
     y.setTemperature(Quantity.of(288, 'K'));
@@ -217,7 +215,7 @@ describe('the charcoal burn — one rule', () => {
   });
 
   it('⭐ the retort row is SHUT — what is in it chars, never catches', () => {
-    const retort = row('trade/fuel/thing/retort.yaml').data as Record<string, number>;
+    const retort = row('/trade/fuel/thing/retort').data as Record<string, number>;
     // completeness = draft × air / 0.85 in clean air.
     expect((retort.damper ?? 1) / 0.85).toBeLessThan(0.6);
   });
@@ -228,18 +226,18 @@ describe('charcoal, read off the MATERIAL', () => {
     // A flame's temperature is derived from heatOfCombustion
     // (≈ 300 + 65 × MJ/kg). Copper melts at 1358 K.
     const flame = (mjPerKg: number): number => 300 + 65 * mjPerKg;
-    const charcoal = baseRow('stuff/idea/material/organic/charcoal.yaml').data as Record<string, number>;
-    const oak = baseRow('stuff/idea/material/wood/oak.yaml').data as Record<string, number>;
+    const charcoal = baseRow('/stuff/idea/material/organic/charcoal').data as Record<string, number>;
+    const oak = baseRow('/stuff/idea/material/wood/oak').data as Record<string, number>;
     expect(flame(charcoal.heatOfCombustion!)).toBeGreaterThan(1358);
     expect(flame(oak.heatOfCombustion!)).toBeLessThan(1358);
   });
 
   it('⚠ charcoal’s fuel value and ignition read off the MATERIAL, never authored twice', () => {
-    const product = row('trade/fuel/thing/charcoal.yaml').data as Record<string, unknown>;
+    const product = row('/trade/fuel/thing/charcoal').data as Record<string, unknown>;
     expect(product._materialPath).toBe(CHARCOAL);
     expect(product).not.toHaveProperty('autoignitionPoint');
     expect(product).not.toHaveProperty('fuelValue');
-    const material = baseRow('stuff/idea/material/organic/charcoal.yaml').data as Record<string, unknown>;
+    const material = baseRow('/stuff/idea/material/organic/charcoal').data as Record<string, unknown>;
     expect(material.autoignitionTemperature).toBe(620);
     expect(material).not.toHaveProperty('autoignitionPoint');
     expect(material.heatOfCombustion).toBe(30);
@@ -248,7 +246,7 @@ describe('charcoal, read off the MATERIAL', () => {
 
   it('⭐ every wood chars to the same two commons rows (ruling A, R4)', () => {
     for (const w of ['ash', 'beech', 'birch', 'elm', 'hazel', 'maple', 'oak', 'pine', 'willow', 'yew']) {
-      const data = baseRow(`stuff/idea/material/wood/${w}.yaml`).data as {
+      const data = baseRow(`/stuff/idea/material/wood/${w}`).data as {
         kinetics: KineticSpec[];
       };
       const char = data.kinetics.find((t) => t.key === 'char')!;
@@ -260,8 +258,8 @@ describe('charcoal, read off the MATERIAL', () => {
   it('⭐ ash is not a provision (potash D1): a heap whose grade is its STRENGTH', () => {
     // No freshness, no cure, no pathogens — and a burnt-through clamp's ash
     // lies in its grate, raked out in heaps like any hearth's.
-    expect(row('trade/fuel/thing/wood-ash.yaml').class).toBe('/trade/fuel/thing/Ash');
-    expect((row('trade/fuel/thing/wood-ash.yaml').data as Record<string, unknown>).gradedByStrength).toBe(true);
+    expect(row('/trade/fuel/thing/wood-ash').class).toBe('/trade/fuel/thing/Ash');
+    expect((row('/trade/fuel/thing/wood-ash').data as Record<string, unknown>).gradedByStrength).toBe(true);
   });
 
 });

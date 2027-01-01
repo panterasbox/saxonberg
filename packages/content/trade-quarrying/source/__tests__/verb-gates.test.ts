@@ -26,8 +26,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import OpenWorkingLocation from '../place/OpenWorking';
 import Block from '../thing/Block';
 import Spade from '@saxonberg/server/mud/platform/thing/Spade';
@@ -60,12 +60,7 @@ import {
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const VIEWS = fileURLToPath(
-  new URL(
-    '../../../platform/content/platform/cmd/ground/',
-    import.meta.url,
-  ),
-);
+const VIEWS = '/platform/cmd/ground';
 
 interface ArgSpec {
   name: string;
@@ -76,14 +71,14 @@ interface ArgSpec {
 }
 function args(view: string): ArgSpec[] {
   return (
-    (YAML.parse(readFileSync(`${VIEWS}${view}`, 'utf8')) as { args?: ArgSpec[] })
+    (YAML.parse(readFileSync(documentFile(`${VIEWS}/${view}`), 'utf8')) as { args?: ArgSpec[] })
       .args ?? []
   );
 }
 
 describe('dig.yaml / split.yaml — the arg gates', () => {
   it('⭐ `dig target` is polymorphic: `requires: any` — declared, gating nothing', () => {
-    const target = args('dig.yaml').find((a) => a.name === 'target')!;
+    const target = args('dig').find((a) => a.name === 'target')!;
     expect(target.type).toBe('object');
     expect(target.required).toBe(false);
     expect(target.requires).toBe('any');
@@ -94,7 +89,7 @@ describe('dig.yaml / split.yaml — the arg gates', () => {
     // for some ground. `[capability.digging]` here would refuse to bind the
     // pick, and the player would be told there is no face rather than that
     // they have the wrong tool. Which tool is right is the GROUND's to say.
-    const tool = args('dig.yaml').find((a) => a.name === 'tool')!;
+    const tool = args('dig').find((a) => a.name === 'tool')!;
     expect(tool.default).toBe('~person:[mixin.ToolMixin]');
     expect([tool.requires].flat()).toEqual(['ToolMixin']);
     expect(MixinApi.hasMixin(Tool, Mixins.Tool)).toBe(true);
@@ -102,10 +97,10 @@ describe('dig.yaml / split.yaml — the arg gates', () => {
   });
 
   it('`split target` is required and names the split protocol; its tool is declared', () => {
-    const target = args('split.yaml').find((a) => a.name === 'target')!;
+    const target = args('split').find((a) => a.name === 'target')!;
     expect(target.required).toBe(true);
     expect(target.requires).toBe('SplittableMixin');
-    const tool = args('split.yaml').find((a) => a.name === 'tool')!;
+    const tool = args('split').find((a) => a.name === 'tool')!;
     expect(tool.default).toBe('~person:[mixin.ToolMixin]');
   });
 
@@ -156,10 +151,10 @@ class TestGiver extends ContainerMixin(
   ),
 ) {}
 
-function realView(file: string): CommandDefinition {
+function realView(view: string): CommandDefinition {
   return CommandDefinition.fromYaml(
-    readFileSync(`${VIEWS}${file}`, 'utf8'),
-    `platform/cmd/ground/${file}`,
+    readFileSync(documentFile(`${VIEWS}/${view}`), 'utf8'),
+    `platform/cmd/ground/${view}.yaml`,
   );
 }
 
@@ -213,7 +208,7 @@ describe('dig.yaml through the whole binder', () => {
     }, '/world/_test/thing/pick');
   }
 
-  async function drive(line: string, view = 'dig.yaml'): Promise<Drive> {
+  async function drive(line: string, view = 'dig'): Promise<Drive> {
     const cmd = realView(view);
     await resolveFieldValidators(cmd);
     const parsed = CommandLineApi.parsePipeline(line).commands[0]!;
@@ -303,7 +298,7 @@ describe('dig.yaml through the whole binder', () => {
   });
 
   it('`split` with nothing named is refused at the BINDER — it is required', async () => {
-    const out = await drive('split', 'split.yaml');
+    const out = await drive('split', 'split');
     expect(out.stage === 'shape' || out.stage === 'bind' || out.stage === 'refused').toBe(
       true,
     );

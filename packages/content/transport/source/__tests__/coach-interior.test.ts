@@ -18,8 +18,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Mixins } from '@saxonberg/server/mud/lib/mixin';
 import { Vessel } from '@saxonberg/server/mud/lib/stuff/Vessel';
@@ -28,12 +28,7 @@ import Coach from '../thing/Coach';
 const row = (): Record<string, unknown> =>
   parse(
     readFileSync(
-      fileURLToPath(
-        new URL(
-          '../../content/system/transport/thing/coach.yaml',
-          import.meta.url,
-        ),
-      ),
+      rowFile('/system/transport/thing/coach'),
       'utf8',
     ),
   ) as Record<string, unknown>;

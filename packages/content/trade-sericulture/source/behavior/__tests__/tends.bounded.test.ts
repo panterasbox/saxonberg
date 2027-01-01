@@ -10,7 +10,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { sourceFile } from '@saxonberg/server/pack-roots';
 import { brain as tends } from '../tends';
 import { brain as reels } from '../reels';
 import RearingTray from '../../thing/RearingTray';
@@ -131,7 +131,7 @@ afterEach(() => {
 describe('tends', () => {
   it('runs with nobody watching, and never clones or teleports', () => {
     expect(tends.presenceGated).toBe(false);
-    const code = readFileSync(fileURLToPath(new URL('../tends.ts', import.meta.url)), 'utf8')
+    const code = readFileSync(sourceFile('/trade/sericulture/behavior/tends'), 'utf8')
       .replace(/\/\*[^]*?\*\//g, '')
       .replace(/\/\/[^\n]*/g, '');
     expect(code).not.toMatch(/StuffApi\.clone|teleport\(/);
@@ -197,7 +197,7 @@ describe('tends', () => {
 describe('reels', () => {
   it('runs with nobody watching, and never clones or teleports', () => {
     expect(reels.presenceGated).toBe(false);
-    const code = readFileSync(fileURLToPath(new URL('../reels.ts', import.meta.url)), 'utf8')
+    const code = readFileSync(sourceFile('/trade/sericulture/behavior/reels'), 'utf8')
       .replace(/\/\*[^]*?\*\//g, '')
       .replace(/\/\/[^\n]*/g, '');
     expect(code).not.toMatch(/StuffApi\.clone|teleport\(/);

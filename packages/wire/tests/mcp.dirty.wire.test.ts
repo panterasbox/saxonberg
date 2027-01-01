@@ -423,7 +423,7 @@ suite('the MCP — the blocking drive', () => {
   }, 120_000);
 
   it('step 9 — documents: without `write:document` a save is refused; a token with it saves under the title', async () => {
-    const without = await call(agent!, 'write', { tree: 'documents', path: DOC, content: DOC_BODY, version: 'new' });
+    const without = await call(agent!, 'write', { tree: 'documents', path: DOC, content: DOC_BODY, version: 'new', kind: 'msh' });
     expect(without).toEqual({ text: 'Not saved: this token cannot write documents.', isError: true });
 
     // A tab brings the body home and issues the second token.
@@ -435,7 +435,7 @@ suite('the MCP — the blocking drive', () => {
       const read = await call(docs, 'read', { tree: 'documents', path: DOC });
       const version = read.isError ? 'new' : parsed(read).version;
       if (read.isError) expect(read.text).toBe(`Refused: no document at ${DOC}.`);
-      const saved = await call(docs, 'write', { tree: 'documents', path: DOC, content: DOC_BODY, version });
+      const saved = await call(docs, 'write', { tree: 'documents', path: DOC, content: DOC_BODY, version, kind: 'msh' });
       expect(saved.text).toMatch(/^Saved; live\. Now version [0-9a-f]{12}\.$/);
       expect(parsed(await call(docs, 'read', { tree: 'documents', path: DOC })).body).toBe(DOC_BODY);
     } finally {

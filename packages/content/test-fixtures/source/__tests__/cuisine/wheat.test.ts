@@ -20,53 +20,47 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, "..", "..", "..", "..", "species", "content");
-const CUISINE = join(here, "..", "..", "..", "..", "cuisine", "content", "goods", "cuisine");
-const POACEAE = join(
-  CONTENT, "stuff", "idea", "species",
-  "plantae", "tracheophyta", "liliopsida", "poales", "poaceae",
-);
-const MATERIALS = join(CUISINE, "idea", "material", "cereal");
+const CUISINE = "/goods/cuisine";
+const POACEAE = "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae";
+const MATERIALS = `${CUISINE}/idea/material/cereal`;
 
-function data(file: string): Record<string, unknown> {
-  const doc = YAML.parse(readFileSync(file, "utf-8")) as {
+function data(address: string): Record<string, unknown> {
+  const doc = YAML.parse(readFileSync(rowFile(address), "utf-8")) as {
     class?: string;
     data?: Record<string, unknown>;
   };
   return { __class: doc.class, ...(doc.data ?? {}) };
 }
 
-const wheatPlant = () => data(join(CUISINE, "thing", "plant", "wheat.yaml"));
-const barleyPlant = () => data(join(CUISINE, "thing", "plant", "barley.yaml"));
+const wheatPlant = () => data(`${CUISINE}/thing/plant/wheat`);
+const barleyPlant = () => data(`${CUISINE}/thing/plant/barley`);
 const profile = (p: Record<string, unknown>) =>
   p.profile as Record<string, number | Record<string, number>>;
 
 describe("wheat has the five rows a cereal needs", () => {
   it("species, material, seed, plant, crop — and they point at each other", () => {
-    const seed = data(join(CUISINE, "thing", "seed", "wheat.yaml"));
+    const seed = data(`${CUISINE}/thing/seed/wheat`);
     const plant = wheatPlant();
-    const crop = data(join(CUISINE, "thing", "crop", "wheat.yaml"));
+    const crop = data(`${CUISINE}/thing/crop/wheat`);
 
     expect(seed.growsIntoPath).toBe("/goods/cuisine/thing/plant/wheat");
     expect(plant.seedTemplatePath).toBe("/goods/cuisine/thing/seed/wheat");
     expect(plant.harvestTemplatePath).toBe("/goods/cuisine/thing/crop/wheat");
     expect(plant._speciesPath).toBe(seed._speciesPath);
-    expect(existsSync(join(POACEAE, "triticum", "aestivum.yaml"))).toBe(true);
+    expect(() => rowFile(`${POACEAE}/triticum/aestivum`)).not.toThrow();
     // ⚠ `_materialPath` — the key the applier writes; `material:` was a dead
     // key 49 rows carried (found by the grain-chain wire flow).
     expect(crop._materialPath).toBe("/goods/cuisine/idea/material/cereal/wheat-grain");
-    expect(existsSync(join(MATERIALS, "wheat-grain.yaml"))).toBe(true);
+    expect(() => rowFile(`${MATERIALS}/wheat-grain`)).not.toThrow();
   });
 
   it("the crop is a discrete sack, the same shape barley's is", () => {
-    const wheat = data(join(CUISINE, "thing", "crop", "wheat.yaml"));
-    const barley = data(join(CUISINE, "thing", "crop", "barley.yaml"));
+    const wheat = data(`${CUISINE}/thing/crop/wheat`);
+    const barley = data(`${CUISINE}/thing/crop/barley`);
     // ⭐ A crop that is also its own seed (field population): threshed
     // grain is kept back and sown, so both name what they grow into.
     expect(wheat.__class).toBe("/platform/thing/SeedCrop");
@@ -83,8 +77,8 @@ describe("⭐ the grain is INERT — a dry sack does not rot", () => {
     // should not exist. It is the FLOUR that is perishable — milling
     // breaks the seed coat and lets the oil out, which is the honest
     // reason flour keeps worse than the grain it came from.
-    const wheat = data(join(MATERIALS, "wheat-grain.yaml"));
-    const barley = data(join(MATERIALS, "barley-grain.yaml"));
+    const wheat = data(`${MATERIALS}/wheat-grain`);
+    const barley = data(`${MATERIALS}/barley-grain`);
     for (const m of [wheat, barley]) {
       expect(m.spoilActivationEnergy).toBeUndefined();
       expect(m.waterActivity).toBeUndefined();
@@ -92,7 +86,7 @@ describe("⭐ the grain is INERT — a dry sack does not rot", () => {
   });
 
   it("⭐ it carries the `wheat` tag — one flour per CEREAL, none per band", () => {
-    const m = data(join(MATERIALS, "wheat-grain.yaml"));
+    const m = data(`${MATERIALS}/wheat-grain`);
     const tags = m.tags as string[];
     expect(tags).toContain("grain");
     expect(tags).toContain("cereal");
@@ -108,10 +102,10 @@ describe("⭐ the grain is INERT — a dry sack does not rot", () => {
     // ⚠ `base-library`'s malt row authors carb 14000 against barley's
     // 730000 — two packs disagreeing on the unit. The new grain follows
     // BARLEY's, so the nitrogen ledger reads one number.
-    const wheat = data(join(MATERIALS, "wheat-grain.yaml")) as {
+    const wheat = data(`${MATERIALS}/wheat-grain`) as {
       nutrientAmounts: Record<string, number>;
     };
-    const barley = data(join(MATERIALS, "barley-grain.yaml")) as {
+    const barley = data(`${MATERIALS}/barley-grain`) as {
       nutrientAmounts: Record<string, number>;
     };
     expect(wheat.nutrientAmounts.carb!).toBeGreaterThan(500000);
@@ -124,10 +118,10 @@ describe("⭐ the grain is INERT — a dry sack does not rot", () => {
     // Crude protein is nitrogen x 6.25 — the feed value and the
     // fertility cost are the same number seen twice, so a wheat that
     // fed you better and cost the soil nothing would be a lie.
-    const wheatM = data(join(MATERIALS, "wheat-grain.yaml")) as {
+    const wheatM = data(`${MATERIALS}/wheat-grain`) as {
       nutrientAmounts: Record<string, number>;
     };
-    const barleyM = data(join(MATERIALS, "barley-grain.yaml")) as {
+    const barleyM = data(`${MATERIALS}/barley-grain`) as {
       nutrientAmounts: Record<string, number>;
     };
     expect(wheatM.nutrientAmounts.protein!).toBeGreaterThan(

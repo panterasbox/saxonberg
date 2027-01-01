@@ -9,10 +9,9 @@
 import "@saxonberg/server/test-bootstrap";
 import type { CompetenceBandName } from "@saxonberg/server/mud/lib/advancement/CompetenceBand";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { packFiles } from '@saxonberg/server/pack-roots';
 import CastController from "../CastController";
 import requiresCastingFaculty from "@saxonberg/server/mud/lib/command/validators/requiresCastingFaculty";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
@@ -62,26 +61,24 @@ class TestCaster extends Character {
 }
 class Room extends ContainerMixin(ContainableMixin(Idea)) {}
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  "../../../../../../../content/arcane-library/content/stuff/idea/magic/Spell",
+/** Every shipped spell row, in the spells' own folder. */
+const SPELL_ROWS = packFiles().filter(
+  (f) => f.tree === "content" && /^\/stuff\/idea\/magic\/Spell\/[^/]+$/.test(f.address),
 );
 
 let seq = 0;
 let selfLines: string[] = [];
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith(".yaml"))
-    .map(
-      (f) =>
-        (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), "utf-8")) as {
-            data: Record<string, unknown>;
-          }
-        ).data,
-    );
+  const seeds = SPELL_ROWS.map(
+    (f) =>
+      (
+        YAML.parse(readFileSync(f.file, "utf-8")) as {
+          data: Record<string, unknown>;
+        }
+      ).data,
+  );
+  expect(seeds, "the shipped spells").not.toHaveLength(0);
   const spy = vi
     .spyOn(Template, "findByClass")
     .mockImplementation(async (prefix: string): Promise<Template[]> => {

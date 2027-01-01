@@ -9,8 +9,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import PaintPot from '../thing/PaintPot';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Food from '@saxonberg/server/mud/platform/idea/material/Food';
@@ -27,8 +27,7 @@ const TURPS = '/trade/painting/idea/material/turpentine';
 const EGG = '/stuff/idea/material/food/egg';
 
 function rowData(rel: string): Record<string, unknown> {
-  const url = new URL(`../../content/trade/painting/idea/material/${rel}.yaml`, import.meta.url);
-  return (parse(readFileSync(fileURLToPath(url), 'utf8')) as { data: Record<string, unknown> }).data;
+  return (parse(readFileSync(rowFile(`/trade/painting/idea/material/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
 }
 
 function material<M extends Material>(path: string, make: () => M, fill: (m: M) => void): void {

@@ -16,14 +16,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { documentFile, rowFile } from '@saxonberg/server/pack-roots';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PACK = join(here, '..', '..');
-const REPO = join(PACK, '..', '..', '..');
 
 interface Slot {
   slot: string;
@@ -44,36 +40,20 @@ interface RecipeRow {
   outputResidue?: { template: string; count?: number };
 }
 
-function recipe(pack: string, name: string): RecipeRow {
-  const file =
-    pack === 'self'
-      ? join(PACK, 'content', 'recipes', `${name}.yaml`)
-      : join(REPO, 'packages', 'content', pack, 'content', 'recipes', `${name}.yaml`);
-  return YAML.parse(readFileSync(file, 'utf-8')) as RecipeRow;
+/** A shipped recipe, by its name and the trade that ships it. */
+function recipe(trade: string, name: string): RecipeRow {
+  return YAML.parse(readFileSync(documentFile(`/trade/${trade}/recipes/${name}`), 'utf-8')) as RecipeRow;
 }
 
-/** Every material row in the repo that declares the given tag. */
+/** A shipped material's tags. */
 function rowTags(path: string): string[] {
-  // `/trade/apiculture/idea/material/honey` →
-  // packages/content/trade-apiculture/content/idea/material/honey.yaml
-  const candidates = [
-    join(PACK, 'content', path.replace(/^\//, '') + '.yaml'),
-    join(REPO, 'packages/content/trade-winemaking/content', path.replace(/^\//, '') + '.yaml'),
-    join(REPO, 'packages/content/base-library/content', path.replace(/^\//, '') + '.yaml'),
-  ];
-  for (const file of candidates) {
-    if (!existsSync(file)) continue;
-    const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
-      data?: { tags?: string[] };
-    };
-    return doc.data?.tags ?? [];
-  }
-  return [];
+  const doc = YAML.parse(readFileSync(rowFile(path), 'utf-8')) as { data?: { tags?: string[] } };
+  return doc.data?.tags ?? [];
 }
 
 describe('crush or spin', () => {
-  const crush = recipe('self', 'crush-comb');
-  const spin = recipe('self', 'spin-comb');
+  const crush = recipe('apiculture', 'crush-comb');
+  const spin = recipe('apiculture', 'spin-comb');
 
   it('⭐⭐ ONE input, TWO recipes — and the tool is the only difference', () => {
     expect(crush.inputSlots).toHaveLength(1);
@@ -142,12 +122,12 @@ describe('the candle, which is no longer this pack\'s', () => {
 
   it('⚠ and this pack no longer ships a candle recipe', () => {
     // A regression here would mean two recipes for one act again.
-    expect(() => recipe('self', 'candle')).toThrow();
+    expect(() => recipe('apiculture', 'candle')).toThrow();
   });
 });
 
 describe('the must', () => {
-  const must = recipe('trade-winemaking', 'honey-must');
+  const must = recipe('winemaking', 'honey-must');
 
   it('⭐⭐ AC 15 — diluting honey is the hurdle run backwards', () => {
     const honey = must.inputSlots.find((s) => s.category === 'honey')!;
@@ -162,7 +142,7 @@ describe('the must', () => {
   it('⚠ a comb cannot satisfy a BULK slot and a jar cannot satisfy an ITEM one', () => {
     // Which is what keeps `crush-comb` and `honey-must` — both naming
     // `honey` — from ever colliding.
-    const crush = recipe('self', 'crush-comb');
+    const crush = recipe('apiculture', 'crush-comb');
     expect(crush.inputSlots[0]!.kind).toBe('item');
     expect(must.inputSlots.every((s) => s.kind === 'bulk')).toBe(true);
   });

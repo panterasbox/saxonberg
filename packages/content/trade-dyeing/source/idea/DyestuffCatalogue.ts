@@ -1,8 +1,8 @@
 /**
  * DyestuffCatalogue — the singleton that serves the `dyestuff` documents
  * (madder, weld, woad, kermes; a chemical-industry pack's synthetic
- * alizarin), any pack's `content/dyestuffs/`. What a dyestuff IS:
- * `src/lib/Dyestuff.ts`.
+ * alizarin), any pack's `dyestuff` documents. What a dyestuff IS:
+ * `lib/Dyestuff.ts`.
  *
  * ⭐ A dyestuff is FOUND by the material it dyes with — the kind's card
  * key `material` (load-on-use D6) — so a bath of madder finds madder's

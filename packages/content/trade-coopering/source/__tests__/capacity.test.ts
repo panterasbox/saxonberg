@@ -5,7 +5,7 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { fileURLToPath } from 'url';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import CapacityReading from '../idea/reading/CapacityReading';
 import { driveMeasure, instrumentWith } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
@@ -24,9 +24,7 @@ import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-set
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import type { GovernmentDescriptor } from '@saxonberg/server/mud/platform/idea/Government';
 
-const ROW = fileURLToPath(
-  new URL('../../content/trade/coopering/idea/reading/capacity.yaml', import.meta.url),
-);
+const ROW = rowFile('/trade/coopering/idea/reading/capacity');
 
 class Cellar extends AddressableMixin(ContainerMixin(Idea)) {
   static _mixinName = 'CapacityTestCellar';

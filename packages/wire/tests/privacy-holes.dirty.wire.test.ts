@@ -202,8 +202,8 @@ function refusedWith(read: { line: string; value: unknown }, line: string | RegE
 
 /**
  * ⭐ Save a document through the CMS's REST route, as `s` (G2): the CSRF
- * token, then the write. A new document in a home is the runtime-authored
- * kind (a script), its body stored as written. Returns the status and the
+ * token, then the write. The document is a script (`msh`), its body stored as
+ * written. Returns the status and the
  * body, so two saves can be compared.
  */
 async function cmsSave(s: Session, path: string, body: string): Promise<{ status: number; json: Record<string, unknown> }> {
@@ -217,7 +217,7 @@ async function cmsSave(s: Session, path: string, body: string): Promise<{ status
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'document', path, body, version: version ?? 'new' }),
+    body: JSON.stringify({ backend: 'document', path, body, version: version ?? 'new', kind: 'msh' }),
   });
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }

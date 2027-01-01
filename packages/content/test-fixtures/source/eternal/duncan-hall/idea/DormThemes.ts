@@ -129,19 +129,15 @@ export default class DormThemes extends DormThemesBase {
 
   /** Read + parse the theme catalogue fresh (infrequent, small file). */
   private load(): Record<string, Theme> {
-    try {
-      const parsed = (
-        this.themesSource !== null
-          ? SourceTreeApi.parseYaml(this.themesSource)
-          : SourceTreeApi.readYamlResource(
-              import.meta.url,
-              '../dorm-themes.yaml',
-            )
-      ) as { themes?: Record<string, Theme> } | null;
-      return parsed?.themes ?? {};
-    } catch {
-      return {};
-    }
+    const parsed = (
+      this.themesSource !== null
+        ? SourceTreeApi.parseYaml(this.themesSource)
+        : SourceTreeApi.readYamlResource(
+            import.meta.url,
+            '../dorm-themes.yaml',
+          )
+    ) as { themes?: Record<string, Theme> } | null;
+    return parsed?.themes ?? {};
   }
 
   /** The theme role a fixture fills, or null (not a themed fixture). */

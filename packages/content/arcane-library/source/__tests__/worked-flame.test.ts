@@ -17,9 +17,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import WorkedFlame from '../thing/WorkedFlame';
 import GlowlightMote from '../thing/GlowlightMote';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
@@ -33,13 +32,11 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACK = join(HERE, '..', '..');
 const SMOKE = '/stuff/idea/material/gas/smoke';
 const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
 
-function row(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(join(PACK, 'content', rel), 'utf8')) as Record<
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<
     string,
     unknown
   >;
@@ -141,7 +138,7 @@ describe('the worked flame', () => {
 
   describe('the rows', () => {
     it('⭐ the spell names the locus, and the locus names the class', () => {
-      const spell = row('stuff/idea/magic/Spell/conjure-flame.yaml')
+      const spell = row('/stuff/idea/magic/Spell/conjure-flame')
         .data as Record<string, unknown>;
       expect(spell.verb).toBe('create');
       expect(spell.noun).toBe('fire');
@@ -150,7 +147,7 @@ describe('the worked flame', () => {
       expect(emit, 'no emit-field effect').toBeDefined();
       expect(emit!.locus).toBe('/stuff/thing/magic/worked-flame');
 
-      const locus = row('stuff/thing/magic/worked-flame.yaml');
+      const locus = row('/stuff/thing/magic/worked-flame');
       expect(locus.class).toBe('/arcane-library/thing/WorkedFlame');
       // ⚠ Lit on arrival, unlike every other Burner row in the game: a
       // conjured flame is conjured burning, and one that arrived cold
@@ -159,9 +156,9 @@ describe('the worked flame', () => {
     });
 
     it('⚠ it costs more than a glowlight, and the physics is why', () => {
-      const flameCost = (row('stuff/idea/magic/Spell/conjure-flame.yaml')
+      const flameCost = (row('/stuff/idea/magic/Spell/conjure-flame')
         .data as { cost: number }).cost;
-      const lightCost = (row('stuff/idea/magic/Spell/glowlight.yaml')
+      const lightCost = (row('/stuff/idea/magic/Spell/glowlight')
         .data as { cost: number }).cost;
       // A glowlight is a field. This heats a room and breathes its air.
       expect(flameCost).toBeGreaterThan(lightCost);

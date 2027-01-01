@@ -16,8 +16,8 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
@@ -25,12 +25,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGiver';
 
-const VIEW = fileURLToPath(
-  new URL(
-    '../../../../../content/trade/mining/cmd/mining/drain.yaml',
-    import.meta.url,
-  ),
-);
+const VIEW = documentFile('/trade/mining/cmd/mining/drain');
 
 const ctx = {
   commandGiver: {} as Stuff & CommandGiver,

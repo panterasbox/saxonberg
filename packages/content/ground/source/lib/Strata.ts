@@ -23,7 +23,7 @@
  *
  * ## Where the mixin lives
  *
- * A pack's own substrate lives in its `src/lib/`, exactly as the kernel's
+ * A pack's own substrate lives in its `source/lib/`, exactly as the kernel's
  * does — inherited, never instanced (`lint:instanceable` invariant 8, as
  * the TPA reform amended it). This module is a mixin factory and the
  * types its surface speaks, and nothing else.

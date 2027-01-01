@@ -14,10 +14,9 @@
 import { WaterPoweredMixin } from '@saxonberg/server/mud/lib/supply/WaterPowered';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import Sawmill from '../thing/Sawmill';
 import LoftedSawmill from '../thing/LoftedSawmill';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -37,10 +36,7 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PACK = join(here, '..', '..');
-const ROWS = join(PACK, 'content', 'trade', 'carpentry', 'thing');
-const RECIPES = join(PACK, 'content', 'recipes');
+const TRADE = '/trade/carpentry';
 
 interface Row {
   class?: string;
@@ -55,18 +51,20 @@ interface RecipeRow {
   inputSlots: Array<{ slot: string; category: string; count?: number; kind?: string }>;
 }
 
-// A row sits in its family's folder when it has one (row-folders W4: the timber/ family).
-const rowFile = (name: string): string =>
-  [join(ROWS, `${name}.yaml`), join(ROWS, 'timber', `${name}.yaml`)].find((f) => existsSync(f)) ?? join(ROWS, `${name}.yaml`);
-const row = (name: string): Row =>
-  YAML.parse(readFileSync(rowFile(name), 'utf8')) as Row;
+/** A good of the trade, by its leaf: a row sits in its family's folder when it has one (`timber/`). */
+const row = (name: string): Row => {
+  const at = [`${TRADE}/thing/${name}`, `${TRADE}/thing/timber/${name}`];
+  const found = packFiles().find((f) => f.tree === 'content' && at.includes(f.address));
+  if (!found) throw new Error(`no carpentry row '${name}'`);
+  return YAML.parse(readFileSync(found.file, 'utf8')) as Row;
+};
 const recipes = (): RecipeRow[] =>
-  readdirSync(RECIPES)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({
-      ...(YAML.parse(readFileSync(join(RECIPES, f), 'utf8')) as RecipeRow),
+  shippedDocuments('recipe')
+    .filter((d) => d.path.startsWith(`${TRADE}/recipes/`))
+    .map((d) => ({
+      ...(YAML.parse(readFileSync(d.file, 'utf8')) as RecipeRow),
       // The file name IS the recipe's word (its path's leaf).
-      recipeId: f.replace(/\.yaml$/, ''),
+      recipeId: d.path.slice(d.path.lastIndexOf('/') + 1),
     }));
 
 /** A room sibling that answers the power shape — never a ControlStructure. */
@@ -259,8 +257,7 @@ describe('the rows the verbs lean on', () => {
     for (const r of rs) {
       expect(r.discipline).toBe('carpentry');
       expect(r.outputTemplate.startsWith('/trade/carpentry/thing/')).toBe(true);
-      const leaf = r.outputTemplate.replace('/trade/carpentry/thing/', '');
-      expect(existsSync(join(ROWS, `${leaf}.yaml`))).toBe(true);
+      expect(() => rowFile(r.outputTemplate)).not.toThrow();
     }
   });
 

@@ -14,9 +14,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import { parse } from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import Glass from "@saxonberg/server/mud/platform/idea/material/Glass";
 import SolidFuel from "@saxonberg/server/mud/platform/idea/material/SolidFuel";
 import Stone from "@saxonberg/server/mud/platform/idea/material/Stone";
@@ -43,11 +42,8 @@ import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persiste
 import Melt from "../thing/Melt";
 import Sand from "../thing/Sand";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const thingDir = join(here, "..", "..", "content", "trade", "glass", "thing");
-const materialDir = join(here, "..", "..", "content", "trade", "glass", "idea", "material");
-function row(dir: string, file: string): { class: string; data: Record<string, unknown> } {
-  return parse(readFileSync(join(dir, file), "utf8"));
+function row(address: string): { class: string; data: Record<string, unknown> } {
+  return parse(readFileSync(rowFile(address), "utf8"));
 }
 
 const IRON = "/stuff/idea/material/element/iron";
@@ -82,7 +78,7 @@ function piece<T extends Good>(make: () => T, m: Material, kg: number): T {
 
 describe("the shipped rows", () => {
   it("the batch material melts to glass by its own transition, keeping 72 %", () => {
-    const r = row(materialDir, "batch.yaml");
+    const r = row("/trade/glass/idea/material/batch");
     const specs = r.data["kinetics"] as KineticSpec[];
     expect(specs).toHaveLength(1);
     const t = new KineticChange(specs[0]!);
@@ -95,11 +91,11 @@ describe("the shipped rows", () => {
   });
 
   it("the batch pot is a mixing vessel naming the batch rows; no recipe survives", () => {
-    const pot = row(thingDir, "batch-pot.yaml");
+    const pot = row("/trade/glass/thing/batch-pot");
     expect(pot.class).toBe("/platform/thing/CompoundingVessel");
     expect(pot.data["productMaterial"]).toBe("/trade/glass/idea/material/batch");
     expect(pot.data["productTemplate"]).toBe("/trade/glass/thing/batch");
-    const batch = row(thingDir, "batch.yaml");
+    const batch = row("/trade/glass/thing/batch");
     expect(batch.class).toBe("/trade/glass/thing/Melt");
     expect(batch.data["makeup"]).toBeUndefined(); // computed, never authored
   });

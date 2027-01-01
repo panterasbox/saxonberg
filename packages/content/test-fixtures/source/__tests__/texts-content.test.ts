@@ -4,20 +4,19 @@
  * shipped text owes; this holds what these are FOR.
  */
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { documentFile } from '@saxonberg/server/pack-roots';
 import { PartWords, Text, type TextLayout } from '@saxonberg/server/mud/lib/document/Text';
 
-const PACKS = join(__dirname, '..', '..', '..');
 const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 
 /** A testbed text laid into pages from its shipped files. */
 function laid(name: string): TextLayout {
-  const at = join(PACKS, 'test-fixtures', 'content', 'world', 'terminus', 'texts', name);
-  const text = new Text(read(`${at}.yaml`), `/world/terminus/texts/${name}`);
+  const at = `/world/terminus/texts/${name}`;
+  const text = new Text(read(documentFile(at)), at);
   return text.layoutOver(
-    new Map(text.ownDocuments().map((p) => [p.at, new PartWords(read(join(at, `${p.at}.yaml`)), p.path).lines])),
+    new Map(text.ownDocuments().map((p) => [p.at, new PartWords(read(documentFile(p.path)), p.path).lines])),
   );
 }
 
@@ -98,9 +97,8 @@ describe('⭐ what the reading page is given to open', () => {
 });
 
 describe('⭐ the shipped Constitution, presented', () => {
-  const file = join(PACKS, 'compact-law', 'content', 'law', 'constitution.yaml');
-  it.runIf(existsSync(file))('every provision opens by its own number, and no word is copied into the head', () => {
-    const law = read(file) as { articles: Array<{ id: string; provisions: Array<{ id: string; text: string }> }> };
+  it('every provision opens by its own number, and no word is copied into the head', () => {
+    const law = read(documentFile('/compact/law/constitution')) as { articles: Array<{ id: string; provisions: Array<{ id: string; text: string }> }> };
     const head = new Text(
       {
         title: 'The Constitution of the Compact', divisions: ['article', 'provision'],

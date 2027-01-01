@@ -12,39 +12,19 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 import { WATER_PARAMETERS, HABITAT_ROLES } from '@saxonberg/server/mud/lib/species/Habitat';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '..', '..', 'content');
-const PACKS = join(HERE, '..', '..', '..');
 
 function rowExists(path: string): boolean {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    try {
-      if (statSync(join(PACKS, pack, 'content', rel)).isFile()) return true;
-    } catch {
-      /* not this pack */
-    }
-  }
-  return false;
+  return packFiles().some((f) => f.tree === 'content' && f.address === path);
 }
 
 /** A shipped row by template path, from whichever pack ships it. */
-function rowAt(path: string): { class?: string; extends?: string; data?: Record<string, unknown> } | null {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    try {
-      return YAML.parse(readFileSync(join(PACKS, pack, 'content', rel), 'utf8'));
-    } catch {
-      /* not this pack */
-    }
-  }
-  return null;
+function rowAt(path: string): { class?: string; extends?: string; data?: Record<string, unknown> } {
+  return YAML.parse(readFileSync(rowFile(path), 'utf8'));
 }
 
 /**
@@ -60,21 +40,16 @@ function effective(row: { class?: string; extends?: string; data?: Record<string
   return { class: row.class ?? up.class, data: { ...up.data, ...own } };
 }
 
-function rowsUnder(dir: string): Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> {
-  const out: Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> = [];
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) {
-      out.push(...rowsUnder(full));
-      continue;
-    }
-    if (!name.endsWith('.yaml')) continue;
-    out.push({ file: full, row: YAML.parse(readFileSync(full, 'utf8')) });
-  }
+/** Every row this pack ships under a folder. */
+function rowsUnder(folder: string): Array<{ file: string; row: { class: string; data: Record<string, unknown> } }> {
+  const out = packFiles()
+    .filter((f) => f.pack === 'trade-fishing' && f.tree === 'content' && f.address.startsWith(`${folder}/`))
+    .map(({ file }) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
+  if (out.length === 0) throw new Error(`no rows under ${folder}`);
   return out;
 }
 
-const SPECIES_DIR = join(CONTENT, 'stuff', 'idea', 'species');
+const SPECIES_DIR = '/stuff/idea/species';
 /**
  * The FISHERY's species — what a water holds and a line takes: the gilled
  * ones. ⭐ The pack also ships the sperm whale (organism-biology D13),
@@ -134,12 +109,12 @@ describe('the body plans', () => {
     // ⭐ organism-biology W8 (D10): breathing derives from the ORGANS — the
     // gills on each torso module say what they breathe.
     const gills = (file: string): unknown => {
-      const m = YAML.parse(readFileSync(new URL(`../../content/body-modules/${file}.yaml`, import.meta.url), 'utf8')) as { parts: { key: string; breathes?: unknown }[] };
+      const m = YAML.parse(readFileSync(documentFile(`/trade/fishing/body-modules/${file}`), 'utf8')) as { parts: { key: string; breathes?: unknown }[] };
       return m.parts.find((p) => p.key === 'gills')?.breathes;
     };
     expect(gills('torso-fish')).toEqual([{ medium: 'water', apparatus: 'gills', intake: 1 }]);
     // ⭐ organism-biology W3: gaits ride the limbs — the fish swims by its tail.
-    const tail = YAML.parse(readFileSync(new URL('../../content/body-modules/tail-fish.yaml', import.meta.url), 'utf8')) as { parts: { gait?: string[] }[] };
+    const tail = YAML.parse(readFileSync(documentFile('/trade/fishing/body-modules/tail-fish'), 'utf8')) as { parts: { gait?: string[] }[] };
     expect(tail.parts[0]!.gait).toEqual(['swim']);
     // ⭐ Water freely; air, at nine-tenths of its need (underwater D21).
     expect(gills('torso-crustacean')).toEqual([
@@ -153,12 +128,12 @@ describe('the agent rows', () => {
   it('six Fish rows, one per species, each naming its species and no walking brain', () => {
     // ⭐ The fish KIND states the class and the feeding brain once (agent-rows
     // W2); each fish extends it and states only who it is.
-    const kind = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'agent', 'fish.yaml'), 'utf8'));
+    const kind = YAML.parse(readFileSync(rowFile('/trade/fishing/agent/fish'), 'utf8'));
     expect(kind.abstract).toBe(true);
     expect(kind.class).toBe('/trade/fishing/agent/Fish');
     expect(kind.extends).toBe('/stuff/agent/animal');
     expect((kind.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toEqual(['/lib/behavior/feeds']);
-    const agents = rowsUnder(join(CONTENT, 'trade', 'fishing', 'agent')).filter(
+    const agents = rowsUnder('/trade/fishing/agent').filter(
       (a) => (a.row as { extends?: string }).extends === '/trade/fishing/agent/fish',
     );
     expect(agents).toHaveLength(6);
@@ -181,27 +156,27 @@ describe('the whale (organism-biology D13)', () => {
     const whale = rowsUnder(SPECIES_DIR).find((r) => r.file.endsWith('sperm-whale.yaml'))!;
     expect(whale.row.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/cetacean');
     expect(rowExists(whale.row.data._bodyPlanPath as string)).toBe(true);
-    const agent = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'agent', 'sperm-whale.yaml'), 'utf8'));
+    const agent = YAML.parse(readFileSync(rowFile('/trade/fishing/agent/sperm-whale'), 'utf8'));
     // A wild animal: its class is the animal kind's (`Beast`), inherited.
     expect(agent.extends).toBe('/stuff/agent/animal');
     expect(agent.class).toBeUndefined();
     expect((agent.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toContain('/lib/behavior/surfaces');
-    const recipe = YAML.parse(readFileSync(join(CONTENT, 'recipes', 'render-blubber.yaml'), 'utf8'));
+    const recipe = YAML.parse(readFileSync(documentFile('/trade/fishing/recipes/render-blubber'), 'utf8'));
     expect(recipe.outputMaterial).toBe('/trade/fishing/idea/material/whale-oil');
   });
 });
 
 describe('the material and the cuts', () => {
   it('fish flesh is meat (the shipped cure/smoke/dry rows match by category) and perishable', () => {
-    const m = YAML.parse(readFileSync(join(CONTENT, 'stuff', 'idea', 'material', 'food', 'meat', 'fish-flesh.yaml'), 'utf8'));
+    const m = YAML.parse(readFileSync(rowFile('/stuff/idea/material/food/meat/fish-flesh'), 'utf8'));
     expect(m.data.tags).toContain('meat');
     expect(m.data.tags).toContain('food');
     expect(m.data.spoilActivationEnergy).toBeGreaterThan(0);
     // Its water is its kind's: every raw meat's is free.
-    const kind = YAML.parse(readFileSync(join(CONTENT, '..', '..', 'base-library', 'content', `${m.extends}.yaml`), 'utf8'));
+    const kind = YAML.parse(readFileSync(rowFile(m.extends), 'utf8'));
     expect({ ...kind.data, ...m.data }.waterActivity).toBeGreaterThan(0.6);
     for (const cut of ['fillet', 'roe']) {
-      const row = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'thing', `${cut}.yaml`), 'utf8'));
+      const row = YAML.parse(readFileSync(rowFile(`/trade/fishing/thing/${cut}`), 'utf8'));
       expect(row.class).toBe('/platform/thing/Provision');
       expect(row.data._materialPath).toBe('/stuff/idea/material/food/meat/fish-flesh');
     }

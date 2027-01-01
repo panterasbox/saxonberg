@@ -23,9 +23,9 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -46,26 +46,13 @@ import StorageNode from '@saxonberg/content-water/source/thing/StorageNode';
 
 const YEAR = 365 * 86_400;
 
-/** The packs whose content this file reads. */
-const PACKS = ['test-fixtures', 'energy'] as const;
-
-function packFile(pack: string, rel: string): string {
-  return fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url));
-}
-
 /** Read one authored row's whole document. */
-function row(rel: string): Record<string, unknown> {
-  for (const pack of PACKS) {
-    const file = packFile(pack, rel);
-    if (existsSync(file)) {
-      return YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-    }
-  }
-  throw new Error(`no shipped pack carries ${rel}`);
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
 
-const data = (rel: string): Record<string, unknown> =>
-  row(rel).data as Record<string, unknown>;
+const data = (address: string): Record<string, unknown> =>
+  row(address).data as Record<string, unknown>;
 
 /**
  * Serve the authored watercourse, locality and zone rows through
@@ -82,13 +69,13 @@ let store: Array<Record<string, unknown> & { path: string }> = [];
 
 function installShippedContent(): void {
   store = [];
-  const add = (path: string, rel: string): void => {
-    const doc = row(rel);
+  const add = (path: string): void => {
+    const doc = row(path);
     store.push({ _id: String(store.length + 1), path, ...doc });
   };
 
   for (const key of ['kestrel', 'delight', 'holloway', 'cold-fell']) {
-    add(`/stuff/idea/Watercourse/${key}`, `stuff/idea/Watercourse/${key}.yaml`);
+    add(`/stuff/idea/Watercourse/${key}`);
   }
   // Each locality at its address under `/address` (paths W11).
   for (const address of [
@@ -99,12 +86,12 @@ function installShippedContent(): void {
     'moor',
     'last-counted-mile',
   ]) {
-    add(`/address/${address}`, `address/${address}.yaml`);
+    add(`/address/${address}`);
   }
   // The grid-lit kind two of those localities extend (alpha-places).
-  add('/system/energy/idea/kind/grid-lit', 'system/energy/idea/kind/grid-lit.yaml');
-  add('/world/terminus', 'world/terminus.yaml');
-  add('/world/terminus/hills/hinkley-hills', 'world/terminus/hills/hinkley-hills.yaml');
+  add('/system/energy/idea/kind/grid-lit');
+  add('/world/terminus');
+  add('/world/terminus/hills/hinkley-hills');
   store.push({
     _id: String(store.length + 1),
     path: '/platform/idea/TemplateApplier',
@@ -148,20 +135,19 @@ const catalogue = (): WatercourseCatalogue =>
 /** Build a live pack object from its own authored row. */
 let seq = 0;
 function fromRow<T extends Stuff>(
-  rel: string,
+  path: string,
   make: () => T,
   apply: (o: T, d: Record<string, unknown>) => void,
 ): T {
   seq += 1;
-  const d = data(rel);
+  const d = data(path);
   // ⭐ At its SHIPPED path: the reach names its works (the scan sweep), so
   // a work stands where the river expects it or the river never feels it.
-  const path = `/${rel.replace(/\.yaml$/, '')}`;
   // Give it the row the installer would have written.
   store.push({
     _id: `w-${seq}`,
     path,
-    class: String(row(rel).class ?? ''),
+    class: String(row(path).class ?? ''),
     data: {},
   });
   return makeStuffAtPath(() => {
@@ -171,8 +157,8 @@ function fromRow<T extends Stuff>(
   }, path) as T;
 }
 
-function conduitFrom(rel: string): Conduit {
-  return fromRow(rel, () => new Conduit(), (c, d) => {
+function conduitFrom(path: string): Conduit {
+  return fromRow(path, () => new Conduit(), (c, d) => {
     c.setShortDescription(String(d.shortDescription ?? ''));
     c.setConduitKey(String(d.conduitKey ?? ''));
     c.setDirection(d.direction as never);
@@ -241,7 +227,7 @@ describe('the shipped basins compile, and say what the design says', () => {
   });
 
   it('⚠ The Last Counted Mile is off the watershed, and that is not an error', () => {
-    const mile = data('address/last-counted-mile.yaml');
+    const mile = data('/address/last-counted-mile');
     expect(mile._reach).toBeUndefined();
     // The frontier is deliberately wild — its row says so, so nobody
     // "fixes" it. It resolves no government either.
@@ -257,7 +243,7 @@ describe('the shipped basins compile, and say what the design says', () => {
       'terminus/hinkley-hills',
       'moor',
     ]) {
-      const ref = data(`address/${key}.yaml`)._reach as string;
+      const ref = data(`/address/${key}`)._reach as string;
       expect(ref, key).toBeTruthy();
       expect(await c.reachOf(ref), `${key} → ${ref}`).not.toBeNull();
     }
@@ -283,8 +269,8 @@ describe('the shipped basins compile, and say what the design says', () => {
 
 describe('⭐ Terminus drinks and discharges into the same water', () => {
   it("the intake and the outfall are on the SAME reach — the city's whole problem", () => {
-    const intake = data('world/terminus/city/wharfside/thing/city-intake.yaml');
-    const outfall = data('world/terminus/city/wharfside/thing/city-outfall.yaml');
+    const intake = data('/world/terminus/city/wharfside/thing/city-intake');
+    const outfall = data('/world/terminus/city/wharfside/thing/city-outfall');
     expect(intake.reachRef).toBe(outfall.reachRef);
     expect(intake.direction ?? 'supply').toBe('supply'); // the engine default
     expect(outfall.direction).toBe('disposal');
@@ -292,7 +278,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
 
   it('⭐ the outfall fouls what is BELOW it and not what is above — nobody authored that', async () => {
     WeatherApi._forceTypeForTesting('rain');
-    conduitFrom('world/terminus/city/wharfside/thing/city-outfall.yaml');
+    conduitFrom('/world/terminus/city/wharfside/thing/city-outfall');
     const c = catalogue();
 
     const aboveTheCity = (await c.contaminationAt('kestrel:falls', YEAR))!;
@@ -308,7 +294,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it("⚠ the city's intake needs a PUMP, forever — Terminus is flat", async () => {
-    const intake = conduitFrom('world/terminus/city/wharfside/thing/city-intake.yaml');
+    const intake = conduitFrom('/world/terminus/city/wharfside/thing/city-intake');
     const head = await intake.resolveHead(catalogue());
     // River at 30 m, city ground at 35: five meters the wrong way.
     expect(head).toBe(-5);
@@ -317,7 +303,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it('the intake ships UNTREATED — treatment is what a town decides to buy', () => {
-    expect(data('world/terminus/city/wharfside/thing/city-intake.yaml').treatmentFactor ?? 0).toBe(0); // the engine default
+    expect(data('/world/terminus/city/wharfside/thing/city-intake').treatmentFactor ?? 0).toBe(0); // the engine default
   });
 });
 
@@ -343,7 +329,7 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
    * the arithmetic below is about an object nobody can stand next to.
    */
   it('⭐ stands on the wharfside bank — the row is propped, not just authored', () => {
-    const bank = data('world/terminus/city/wharfside/bank.yaml');
+    const bank = data('/world/terminus/city/wharfside/bank');
     const props = (bank.props ?? []) as unknown[];
     expect(props).toContain('/world/terminus/city/wharfside/thing/cold-fell-aqueduct');
     expect(props).toContain('/world/terminus/city/wharfside/thing/aqueduct-house');
@@ -354,7 +340,7 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('delivers across BASINS, gravity-fed end to end', async () => {
     const aqueduct = conduitFrom(
-      'world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml',
+      '/world/terminus/city/wharfside/thing/cold-fell-aqueduct',
     );
     const head = await aqueduct.resolveHead(catalogue());
     // 1150 m at the cascade, 35 m at the city.
@@ -367,7 +353,7 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('its intake is in a basin unrelated to the one the city sits in', async () => {
     const c = catalogue();
-    const aqueduct = data('world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml');
+    const aqueduct = data('/world/terminus/city/wharfside/thing/cold-fell-aqueduct');
     expect(await c.compare(aqueduct.reachRef as string, 'kestrel:confluence')).toBe(
       'unrelated',
     );
@@ -376,10 +362,10 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
   });
 
   it('the surplus head DRIVES A GENERATOR, and the output rises with flow', () => {
-    const d = data('world/terminus/city/wharfside/thing/aqueduct-house.yaml');
+    const d = data('/world/terminus/city/wharfside/thing/aqueduct-house');
     // ⭐ A HydroStation (power-utility D3): the control structure whose
     // turbine feeds the grid, so the feeder can carry it.
-    expect(row('world/terminus/city/wharfside/thing/aqueduct-house.yaml').class).toBe(
+    expect(row('/world/terminus/city/wharfside/thing/aqueduct-house').class).toBe(
       '/system/water/thing/HydroStation',
     );
     const house = makeStuff(() => {
@@ -402,16 +388,16 @@ describe('⭐⭐ the Cold Fell aqueduct (D22 / acceptance 19)', () => {
 
   it('it is TREATED — the third rung of the ladder, bought once', () => {
     expect(
-      data('world/terminus/city/wharfside/thing/cold-fell-aqueduct.yaml').treatmentFactor,
+      data('/world/terminus/city/wharfside/thing/cold-fell-aqueduct').treatmentFactor,
     ).toBeGreaterThan(0.5);
   });
 });
 
 describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", () => {
   it('the suburb sits a hundred meters above its own river', async () => {
-    const zone = data('world/terminus/hills/hinkley-hills.yaml');
+    const zone = data('/world/terminus/hills/hinkley-hills');
     const reach = await catalogue().reachOf(
-      data('address/terminus/hinkley-hills.yaml')._reach as string,
+      data('/address/terminus/hinkley-hills')._reach as string,
     );
     expect(Number(zone.elevation)).toBe(130);
     expect(reach!.elevation).toBe(30);
@@ -421,7 +407,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
   });
 
   it('⭐ the District tank gives the standpipe its pressure with no pump', async () => {
-    const d = data('world/terminus/hills/hinkley-hills/thing/district-tank.yaml');
+    const d = data('/world/terminus/hills/hinkley-hills/thing/district-tank');
     const tank = makeStuff(() => {
       const t = new StorageNode();
       t.setStorageKind(d.storageKind as never);
@@ -438,7 +424,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
   });
 
   it('⭐ the buffer is an OUTAGE TOLERANCE measured in days, not hours', () => {
-    const d = data('world/terminus/hills/hinkley-hills/thing/district-tank.yaml');
+    const d = data('/world/terminus/hills/hinkley-hills/thing/district-tank');
     const tank = makeStuff(() => {
       const t = new StorageNode();
       t.setCapacityM3(Number(d.capacityM3));
@@ -450,7 +436,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
   });
 
   it('the works are the DISTRICT’s, and the District is still a shell otherwise', () => {
-    const gov = data('stuff/idea/Government/hinkley-hills.yaml');
+    const gov = data('/stuff/idea/Government/hinkley-hills');
     expect(gov.key).toBe('hinkley-hills');
     // Its first real job, and nothing else about it changed: no
     // charter, no treasury, no seats. Water scarcity gave a paper
@@ -466,11 +452,11 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('market square → the bank → the towpath → the narrows → the shoulder → the stop', () => {
     const chain: Array<[string, string, string]> = [
-      ['world/terminus/city/market/square.yaml', 'south', '/world/terminus/city/wharfside/bank'],
-      ['world/terminus/city/wharfside/bank.yaml', 'west', '/world/terminus/country/valley-road/towpath'],
-      ['world/terminus/country/valley-road/towpath.yaml', 'west', '/world/terminus/country/valley-road/the-narrows'],
-      ['world/terminus/country/valley-road/the-narrows.yaml', 'west', '/world/terminus/country/valley-road/the-shoulder'],
-      ['world/terminus/country/valley-road/the-shoulder.yaml', 'west', '/world/terminus/hills/hinkley-hills/place/arrival'],
+      ['/world/terminus/city/market/square', 'south', '/world/terminus/city/wharfside/bank'],
+      ['/world/terminus/city/wharfside/bank', 'west', '/world/terminus/country/valley-road/towpath'],
+      ['/world/terminus/country/valley-road/towpath', 'west', '/world/terminus/country/valley-road/the-narrows'],
+      ['/world/terminus/country/valley-road/the-narrows', 'west', '/world/terminus/country/valley-road/the-shoulder'],
+      ['/world/terminus/country/valley-road/the-shoulder', 'west', '/world/terminus/hills/hinkley-hills/place/arrival'],
     ];
     for (const [file, dir, dest] of chain) {
       expect(roomExits(file)[dir]?.destination, `${file} ${dir}`).toBe(dest);
@@ -479,11 +465,11 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('and it walks BACK — a one-way road into a suburb is a trap', () => {
     const back: Array<[string, string, string]> = [
-      ['world/terminus/hills/hinkley-hills/place/arrival.yaml', 'east', '/world/terminus/country/valley-road/the-shoulder'],
-      ['world/terminus/country/valley-road/the-shoulder.yaml', 'east', '/world/terminus/country/valley-road/the-narrows'],
-      ['world/terminus/country/valley-road/the-narrows.yaml', 'east', '/world/terminus/country/valley-road/towpath'],
-      ['world/terminus/country/valley-road/towpath.yaml', 'east', '/world/terminus/city/wharfside/bank'],
-      ['world/terminus/city/wharfside/bank.yaml', 'north', '/world/terminus/city/market/square'],
+      ['/world/terminus/hills/hinkley-hills/place/arrival', 'east', '/world/terminus/country/valley-road/the-shoulder'],
+      ['/world/terminus/country/valley-road/the-shoulder', 'east', '/world/terminus/country/valley-road/the-narrows'],
+      ['/world/terminus/country/valley-road/the-narrows', 'east', '/world/terminus/country/valley-road/towpath'],
+      ['/world/terminus/country/valley-road/towpath', 'east', '/world/terminus/city/wharfside/bank'],
+      ['/world/terminus/city/wharfside/bank', 'north', '/world/terminus/city/market/square'],
     ];
     for (const [file, dir, dest] of back) {
       expect(roomExits(file)[dir]?.destination, `${file} ${dir}`).toBe(dest);
@@ -492,10 +478,10 @@ describe('⭐ the valley road — a walkable chain, no wizard anywhere (D23)', (
 
   it('⚠ every room on the road is ordinary content — no gate, no wizard check', () => {
     for (const file of [
-      'world/terminus/city/wharfside/bank.yaml',
-      'world/terminus/country/valley-road/towpath.yaml',
-      'world/terminus/country/valley-road/the-narrows.yaml',
-      'world/terminus/country/valley-road/the-shoulder.yaml',
+      '/world/terminus/city/wharfside/bank',
+      '/world/terminus/country/valley-road/towpath',
+      '/world/terminus/country/valley-road/the-narrows',
+      '/world/terminus/country/valley-road/the-shoulder',
     ]) {
       const doc = row(file);
       // ⚠ A PREFIX, not one exact class name. This pinned

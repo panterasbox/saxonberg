@@ -1,7 +1,7 @@
 /**
  * SmeltController — ⚠⚠ **the first test the smelt has ever had.**
  *
- * The shipped coverage (`src/__tests__/smelt.test.ts`) asserts
+ * The shipped coverage (`source/__tests__/smelt.test.ts`) asserts
  * `Ore.metalFractionOf` arithmetic and scans the shipped rows; it never
  * dispatches the controller. So nothing noticed that the verb was
  * afforded by no class, that the furnace row was a bare `Forge` and

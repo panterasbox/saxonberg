@@ -21,50 +21,18 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
 import YAML from 'yaml';
+import { templateRows } from '@saxonberg/server/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
-
-function* yamlFiles(dir: string): Generator<string> {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const entry of entries) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    let st;
-    try {
-      st = statSync(full);
-    } catch {
-      continue;
-    }
-    if (st.isDirectory()) yield* yamlFiles(full);
-    else if (entry.endsWith('.yaml')) yield full;
-  }
-}
+/** Every shipped row, as it is written. */
+const ROWS = [...templateRows().values()] as { file: string; raw: { data?: { reserves?: Record<string, unknown> } } }[];
 
 describe('the air Reserve is retired', () => {
   it('no content row in any pack authors one', () => {
     const offenders: string[] = [];
-    for (const pack of readdirSync(PACKS)) {
-      for (const file of yamlFiles(join(PACKS, pack, 'content'))) {
-        let doc: { data?: { reserves?: Record<string, unknown> } } | null;
-        try {
-          doc = YAML.parse(readFileSync(file, 'utf8'));
-        } catch {
-          continue;
-        }
-        const reserves = doc?.data?.reserves;
-        if (reserves && Object.prototype.hasOwnProperty.call(reserves, 'air')) {
-          offenders.push(file.substring(PACKS.length));
-        }
-      }
+    for (const { file, raw } of ROWS) {
+      const reserves = raw.data?.reserves;
+      if (reserves && Object.prototype.hasOwnProperty.call(reserves, 'air')) offenders.push(file);
     }
     expect(offenders).toEqual([]);
   });
@@ -87,17 +55,7 @@ describe('the air Reserve is retired', () => {
     // bale); only the SCOPE's oxygen budget was the thing that could not
     // be held. The scan above is keyed on `air` for exactly that reason.
     let sawFuel = false;
-    for (const pack of readdirSync(PACKS)) {
-      for (const file of yamlFiles(join(PACKS, pack, 'content'))) {
-        let doc: { data?: { reserves?: Record<string, unknown> } } | null;
-        try {
-          doc = YAML.parse(readFileSync(file, 'utf8'));
-        } catch {
-          continue;
-        }
-        if (doc?.data?.reserves?.['fuel'] !== undefined) sawFuel = true;
-      }
-    }
+    for (const { raw } of ROWS) if (raw.data?.reserves?.['fuel'] !== undefined) sawFuel = true;
     expect(sawFuel).toBe(true);
   });
 });

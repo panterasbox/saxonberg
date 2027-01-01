@@ -5,20 +5,10 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
-import { CONTENT, PACK, rowFile } from './rows';
-
-function yamlFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const f of readdirSync(dir)) {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) out.push(...yamlFiles(p));
-    else if (f.endsWith('.yaml')) out.push(p);
-  }
-  return out;
-}
+import { sourceFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
+import { shippedFile } from './rows';
 
 /** Every template-path-shaped string value under `node`, with its key. */
 function paths(node: unknown, key = ''): Array<{ key: string; path: string }> {
@@ -32,20 +22,17 @@ function paths(node: unknown, key = ''): Array<{ key: string; path: string }> {
   return [];
 }
 
-const ROWS = yamlFiles(join(PACK, 'content'));
-const parsed = ROWS.map((f) => ({ file: relative(PACK, f), row: YAML.parse(readFileSync(f, 'utf8')) }));
+/** Everything the pack ships, rows and documents. */
+const OWN = packFiles().filter((f) => f.pack === 'trade-dairying');
+const parsed = OWN.filter((f) => f.tree !== 'source').map((f) => ({ file: f.rel, kind: f.kind, row: YAML.parse(readFileSync(f.file, 'utf8')) }));
 
 /** Every material tag shipped anywhere. */
 function shippedTags(): Set<string> {
   const tags = new Set<string>();
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const f of yamlFiles(root)) {
-      if (!f.includes(`${'/idea/material/'}`)) continue;
-      const row = YAML.parse(readFileSync(f, 'utf8')) as { data?: { tags?: string[] } };
-      for (const t of row?.data?.tags ?? []) tags.add(t);
-    }
+  for (const f of packFiles()) {
+    if (f.tree !== 'content' || !f.address.includes('/idea/material/')) continue;
+    const row = YAML.parse(readFileSync(f.file, 'utf8')) as { data?: { tags?: string[] } };
+    for (const t of row?.data?.tags ?? []) tags.add(t);
   }
   return tags;
 }
@@ -57,7 +44,7 @@ describe('the dairying rows', () => {
     for (const { file, row } of parsed) {
       for (const { key, path } of paths(row)) {
         seen += 1;
-        if (!rowFile(path)) missing.push(`${file}: ${key} → ${path}`);
+        if (!shippedFile(path)) missing.push(`${file}: ${key} → ${path}`);
       }
     }
     expect(missing).toEqual([]);
@@ -69,14 +56,13 @@ describe('the dairying rows', () => {
     for (const { row } of parsed) {
       const cls = (row as { class?: string }).class ?? '';
       if (!cls.startsWith('/trade/dairying/')) continue;
-      const file = join(PACK, 'src', `${cls.replace('/trade/dairying/', '')}.ts`);
-      expect(existsSync(file), cls).toBe(true);
+      expect(() => sourceFile(cls), cls).not.toThrow();
     }
   });
 
   it('every recipe asks for a category some shipped material carries', () => {
     const tags = shippedTags();
-    const recipes = parsed.filter((p) => p.file.startsWith('content/recipes/'));
+    const recipes = parsed.filter((p) => p.kind === 'recipe');
     expect(recipes.length).toBeGreaterThanOrEqual(3);
     for (const { file, row } of recipes) {
       for (const slot of (row as { inputSlots: Array<{ category: string }> }).inputSlots) {
@@ -100,13 +86,11 @@ describe('the dairying rows', () => {
   });
 
   it('the pack ships ONE verb — `churn` (controller-liquidity W18) — and no Api and no logic singleton', () => {
-    const views = readdirSync(join(PACK, 'content', 'trade', 'dairying', 'cmd', 'crafting'));
-    expect(views).toEqual(['churn.yaml']);
-    expect(readdirSync(join(PACK, 'src', 'idea', 'cmd', 'crafting')).filter((f) => f.endsWith('.ts'))).toEqual([
-      'ChurnController.ts',
-    ]);
-    const src = readdirSync(join(PACK, 'src')).filter((d) => d !== '__tests__').sort();
-    expect(src).toEqual(['idea', 'thing']);
-    expect(existsSync(join(PACK, 'src', 'idea', 'api'))).toBe(false);
+    const views = shippedDocuments('command-view').filter((d) => d.pack === 'trade-dairying');
+    expect(views.map((d) => d.path)).toEqual(['/trade/dairying/cmd/crafting/churn']);
+    const code = OWN.filter((f) => f.tree === 'source' && !f.rel.includes('/__tests__/')).map((f) => f.address);
+    expect(code.filter((a) => a.startsWith('/trade/dairying/idea/cmd/'))).toEqual(['/trade/dairying/idea/cmd/crafting/ChurnController']);
+    expect([...new Set(code.map((a) => a.split('/')[3]))].sort()).toEqual(['idea', 'thing']);
+    expect(code.filter((a) => a.startsWith('/trade/dairying/idea/api/'))).toEqual([]);
   });
 });

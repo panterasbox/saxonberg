@@ -20,10 +20,10 @@
 import { type AromaData } from '@saxonberg/server/mud/lib/perception/Aroma';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { join } from 'path';
 import YAML from 'yaml';
+import { packFiles, shippedDocuments, packSources } from '@saxonberg/server/pack-roots';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installRecordTestDb } from '@saxonberg/server/mud/lib/persistence/__tests__/record-test-db';
@@ -64,9 +64,8 @@ import { rememberDisciplines } from '@saxonberg/server/mud/lib/advancement/__tes
 class StockCounter extends StockBase {}
 
 const ROOT = '/trade/hospitality';
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url)); // packages/content/
 const HOSP_SRC = fileURLToPath(new URL('../', import.meta.url));
-const DIST_SRC = join(CONTENT, 'trade-distilling', 'src');
+const DIST_SRC = packSources().find((p) => p.id === 'trade-distilling')!.srcDir;
 
 /** The slate's 24 lines: 21 here, the pint, the three wines, the mixer. */
 const MENU = [
@@ -78,62 +77,48 @@ const MENU = [
 ];
 const PRESSES = ['press-lime', 'press-lemon', 'press-orange', 'press-grapefruit'];
 
-/** A pack whose root is not its own name's. */
-const ROOTS: Record<string, string> = { 'panterasbox-lounge': '/world/lounge', cuisine: '/goods/cuisine' };
-
 type Row = { path: string; class: string; data: Record<string, unknown> };
 
-/** The rows of `dir`'s named family folders. */
-function sub(pack: string, dir: string, prefix: string, folders: string[]): Row[] {
-  return folders.flatMap((f) => yamlDir(pack, `${dir}/${f}`, `${prefix}/${f}`));
+/** The rows of `folder`'s named family folders. */
+function sub(pack: string, folder: string, families: string[]): Row[] {
+  return families.flatMap((f) => rowsIn(pack, `${folder}/${f}`));
 }
 
-function yamlDir(pack: string, dir: string, prefix: string): Row[] {
-  const abs = join(CONTENT, pack, 'content', dir);
-  if (!existsSync(abs)) return [];
-  const out: Row[] = [];
-  for (const f of readdirSync(abs).sort()) {
-    if (!f.endsWith('.yaml')) continue;
-    const raw = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Row;
-    out.push({ ...raw, path: `${prefix}/${f.replace(/\.yaml$/, '')}` });
-  }
+/** The rows one pack ships in one folder, each at its path. */
+function rowsIn(pack: string, folder: string): Row[] {
+  const out = packFiles()
+    .filter((f) => f.pack === pack && f.tree === 'content' && f.address.slice(0, f.address.lastIndexOf('/')) === folder)
+    .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }));
+  if (out.length === 0) throw new Error(`${pack} ships no rows in ${folder}`);
   return out;
 }
 
 /** Every row the cuisine pack ships, at the path it ships at. */
 function cuisineRows(): Row[] {
-  const at = join(CONTENT, 'cuisine', 'content', 'goods');
-  return (readdirSync(at, { recursive: true }) as string[])
-    .filter((d) => !d.endsWith('.yaml'))
-    .flatMap((d) => yamlDir('cuisine', `goods/${d}`, `/goods/${d}`))
+  return packFiles()
+    .filter((f) => f.pack === 'cuisine' && f.tree === 'content' && f.address.startsWith('/goods/'))
+    .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }))
     // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
-    .concat(...['food', 'food/dough', 'kind'].map((d) => yamlDir('trade-baking', `stuff/idea/material/${d}`, `/stuff/idea/material/${d}`)))
-    .concat(yamlDir('trade-sugar', 'trade/sugar/idea/material', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
-    .concat(yamlDir('trade-sugar', 'trade/sugar/thing', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
+    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/stuff/idea/material/${d}`)))
+    .concat(rowsIn('trade-sugar', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
+    .concat(rowsIn('trade-sugar', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }
 
-function docsOf(pack: string, dir: string): StoredDocument[] {
-  const abs = join(CONTENT, pack, 'content', dir);
-  if (!existsSync(abs)) return [];
-  // Recursive: a pack may group its recipes in folders (row-folders W3).
-  return (readdirSync(abs, { recursive: true }) as string[])
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => {
-      const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<string, unknown>;
-      const kind = dir === 'recipes' ? 'recipe' : 'archetype';
-      return {
-        getPath: () => `${ROOTS[pack] ?? `/${pack.replace(/^trade-/, 'trade/')}`}/${dir}/${f.replace(/\.yaml$/, '')}`,
-        getData: () => data,
-        getKind: () => kind,
-      } as unknown as StoredDocument;
-    });
+/** The documents of one kind a pack ships. */
+function docsOf(pack: string, kind: string): StoredDocument[] {
+  const shipped = shippedDocuments(kind).filter((d) => d.pack === pack);
+  if (shipped.length === 0) throw new Error(`${pack} ships no ${kind}`);
+  return shipped.map((d) => {
+    const data = YAML.parse(readFileSync(d.file, 'utf8')) as Record<string, unknown>;
+    return { getPath: () => d.path, getData: () => data, getKind: () => kind } as unknown as StoredDocument;
+  });
 }
 
 /** Every template row the venue and its stock clone from — the shipped YAML. */
 function contentRows(): Row[] {
   const rows: Row[] = [
     ...cuisineRows(),
-    ...yamlDir('platform', 'platform/idea/persistence', '/platform/idea/persistence'),
+    ...rowsIn('platform', '/platform/idea/persistence'),
     // ⚠⚠ The template applier's own row, read EXPLICITLY. It lived in
     // `platform/idea/persistence/` until 2026-10-01 and this list picked
     // it up by globbing that directory; `TemplateApplier` is flat at
@@ -142,62 +127,62 @@ function contentRows(): Row[] {
     // old directory silently stopped finding it, and the failure is
     // `Template not found: /platform/idea/TemplateApplier` from inside
     // the first clone — which is to say, every clone in the suite.
-    ...yamlDir('platform', 'platform/idea', '/platform/idea').filter(
+    ...rowsIn('platform', '/platform/idea').filter(
       (r) => r.path === '/platform/idea/TemplateApplier',
     ),
-    ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller', '/platform/idea/persistence/QuantityMarshaller'),
-    ...yamlDir('platform', 'platform/idea/persistence/QuantityMarshaller/compound', '/platform/idea/persistence/QuantityMarshaller/compound'),
-    ...yamlDir('platform', 'platform/idea/material', '/platform/idea/material'),
-    ...yamlDir('platform', 'platform/place', '/platform/place'),
-    ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),
+    ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller'),
+    ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller/compound'),
+    ...rowsIn('platform', '/platform/idea/material'),
+    ...rowsIn('platform', '/platform/place'),
+    ...rowsIn('base-library', '/stuff/idea/material/wood'),
     // ⭐ The material kinds these rows extend (idea-rows W4): a row's chain
     // loads from the same store.
-    ...yamlDir('base-library', 'stuff/idea/material/kind', '/stuff/idea/material/kind'),
-    ...yamlDir('base-library', 'stuff/idea/material/bulk', '/stuff/idea/material/bulk'),
-    ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
-    ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
+    ...rowsIn('base-library', '/stuff/idea/material/kind'),
+    ...rowsIn('base-library', '/stuff/idea/material/bulk'),
+    ...rowsIn('base-library', '/stuff/idea/material/glass'),
+    ...rowsIn('base-library', '/stuff/idea/material/element'),
     // What the kit is made of — a steel jigger, a jute sack — constituents
     // loaded with their holders from the content store (load-on-use door a).
-    ...yamlDir('base-library', 'stuff/idea/material/alloy', '/stuff/idea/material/alloy'),
-    ...yamlDir('base-library', 'stuff/idea/material/textile', '/stuff/idea/material/textile'),
+    ...rowsIn('base-library', '/stuff/idea/material/alloy'),
+    ...rowsIn('base-library', '/stuff/idea/material/textile'),
     // The mug's earthenware (size and carrying W6 gave it a material).
-    ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
-    ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    ...rowsIn('base-library', '/stuff/idea/material/ceramic'),
+    ...rowsIn('generic-objects', '/stuff/thing/fixture'),
     // The family folders a row moved into (row-folders W4).
-    ...sub('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
+    ...sub('generic-objects', '/stuff/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
     // The range joined the fireboxes (row-folders W4).
-    ...yamlDir('generic-objects', 'stuff/thing/firebox', '/stuff/thing/firebox').filter((r) => r.path === '/stuff/thing/firebox/range'),
+    ...rowsIn('generic-objects', '/stuff/thing/firebox').filter((r) => r.path === '/stuff/thing/firebox/range'),
     // ⭐ The kinds the rows extend: `sack` and `culture-jar` (thing-rows W4),
     // `seat` and `bed` (W7 — the stool, the fixture bed).
-    ...yamlDir('generic-objects', 'stuff/thing/kind', '/stuff/thing/kind').filter((r) =>
+    ...rowsIn('generic-objects', '/stuff/thing/kind').filter((r) =>
       ['/stuff/thing/kind/sack', '/stuff/thing/kind/culture-jar', '/stuff/thing/kind/seat', '/stuff/thing/kind/bed'].includes(r.path),
     ),
-    ...yamlDir('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`),
-    ...sub('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`, ['serving-vessel']),
-    ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material', `${ROOT}/idea/material`),
-    ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material/kind', `${ROOT}/idea/material/kind`),
-    ...yamlDir('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material'),
-    ...yamlDir('trade-distilling', 'trade/distilling/idea/material/kind', '/trade/distilling/idea/material/kind'),
-    ...sub('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material', ['spirit']),
-    ...yamlDir('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing'),
-    ...sub('trade-distilling', 'trade/distilling/thing', '/trade/distilling/thing', ['kind', 'spirit-bottle']),
-    ...yamlDir('trade-brewing', 'trade/brewing/idea/material', '/trade/brewing/idea/material'),
-    ...yamlDir('trade-brewing', 'trade/brewing/idea/material/kind', '/trade/brewing/idea/material/kind'),
-    ...yamlDir('trade-brewing', 'trade/brewing/thing', '/trade/brewing/thing'),
-    ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material', '/trade/winemaking/idea/material'),
-    ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material/kind', '/trade/winemaking/idea/material/kind'),
-    ...yamlDir('trade-winemaking', 'trade/winemaking/thing', '/trade/winemaking/thing'),
-    ...yamlDir('trade-bottling', 'trade/bottling/idea/material', '/trade/bottling/idea/material'),
-    ...yamlDir('trade-bottling', 'trade/bottling/idea/material/kind', '/trade/bottling/idea/material/kind'),
-    ...yamlDir('trade-bottling', 'trade/bottling/thing', '/trade/bottling/thing'),
-    ...yamlDir('trade-bottling', 'trade/bottling/thing/kind', '/trade/bottling/thing/kind'),
-    ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
-    ...yamlDir('trade-farming', 'trade/farming/idea/material/kind', '/trade/farming/idea/material/kind'),
-    ...yamlDir('trade-farming', 'trade/farming/thing', '/trade/farming/thing'),
-    ...sub('trade-farming', 'trade/farming/thing', '/trade/farming/thing', ['provision', 'crate']),
-    ...yamlDir('trade-cooking', 'trade/cooking/idea/material', '/trade/cooking/idea/material'),
-    ...yamlDir('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing'),
-    ...sub('trade-cooking', 'trade/cooking/thing', '/trade/cooking/thing', ['cut', 'provision', 'package']),
+    ...rowsIn('trade-hospitality', `${ROOT}/thing`),
+    ...sub('trade-hospitality', `${ROOT}/thing`, ['serving-vessel']),
+    ...rowsIn('trade-hospitality', `${ROOT}/idea/material`),
+    ...rowsIn('trade-hospitality', `${ROOT}/idea/material/kind`),
+    ...rowsIn('trade-distilling', '/trade/distilling/idea/material'),
+    ...rowsIn('trade-distilling', '/trade/distilling/idea/material/kind'),
+    ...sub('trade-distilling', '/trade/distilling/idea/material', ['spirit']),
+    ...rowsIn('trade-distilling', '/trade/distilling/thing'),
+    ...sub('trade-distilling', '/trade/distilling/thing', ['kind', 'spirit-bottle']),
+    ...rowsIn('trade-brewing', '/trade/brewing/idea/material'),
+    ...rowsIn('trade-brewing', '/trade/brewing/idea/material/kind'),
+    ...rowsIn('trade-brewing', '/trade/brewing/thing'),
+    ...rowsIn('trade-winemaking', '/trade/winemaking/idea/material'),
+    ...rowsIn('trade-winemaking', '/trade/winemaking/idea/material/kind'),
+    ...rowsIn('trade-winemaking', '/trade/winemaking/thing'),
+    ...rowsIn('trade-bottling', '/trade/bottling/idea/material'),
+    ...rowsIn('trade-bottling', '/trade/bottling/idea/material/kind'),
+    ...rowsIn('trade-bottling', '/trade/bottling/thing'),
+    ...rowsIn('trade-bottling', '/trade/bottling/thing/kind'),
+    ...rowsIn('trade-farming', '/trade/farming/idea/material'),
+    ...rowsIn('trade-farming', '/trade/farming/idea/material/kind'),
+    ...rowsIn('trade-farming', '/trade/farming/thing'),
+    ...sub('trade-farming', '/trade/farming/thing', ['provision', 'crate']),
+    ...rowsIn('trade-cooking', '/trade/cooking/idea/material'),
+    ...rowsIn('trade-cooking', '/trade/cooking/thing'),
+    ...sub('trade-cooking', '/trade/cooking/thing', ['cut', 'provision', 'package']),
   ];
   // Placed by hand here, never by the sweep.
   for (const r of rows) {
@@ -261,13 +246,10 @@ beforeAll(async () => {
   // The aromas the materials name, read from the shipped documents by the path
   // each is stored at (base-library has no `root:`, so `/base-library`): a
   // material's setter loads each one, and this test has no document store.
-  const aromaDir = join(CONTENT, 'base-library', 'content', 'aromas');
-  const pending = (readdirSync(aromaDir, { recursive: true }) as string[])
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({
-      word: `/base-library/aromas/${f.replace(/\.yaml$/, '').split(/[\\/]/).join('/')}`,
-      data: YAML.parse(readFileSync(join(aromaDir, f), 'utf8')) as AromaData,
-    }));
+  const pending = shippedDocuments('aroma')
+    .filter((d) => d.pack === 'base-library')
+    .map((d) => ({ word: d.path, data: YAML.parse(readFileSync(d.file, 'utf8')) as AromaData }));
+  expect(pending, 'the shipped aromas').not.toHaveLength(0);
   while (pending.length > 0) {
     const i = pending.findIndex((p) => !p.data.parent || PerceptionApi.aromas().resolveKnown(p.data.parent));
     const [next] = pending.splice(i, 1);
@@ -277,16 +259,16 @@ beforeAll(async () => {
 
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async (kind: string) =>
     kind === 'archetype'
-      ? docsOf('trade-hospitality', 'archetypes')
+      ? docsOf('trade-hospitality', 'archetype')
       : [
-          ...docsOf('cuisine', 'recipes'),
-          ...docsOf('trade-hospitality', 'recipes'),
-          ...docsOf('trade-brewing', 'recipes'),
-          ...docsOf('trade-winemaking', 'recipes'),
-          ...docsOf('trade-bottling', 'recipes'),
-          ...docsOf('trade-cooking', 'recipes'),
-          ...docsOf('trade-distilling', 'recipes'),
-          ...docsOf('panterasbox-lounge', 'recipes'),
+          ...docsOf('cuisine', 'recipe'),
+          ...docsOf('trade-hospitality', 'recipe'),
+          ...docsOf('trade-brewing', 'recipe'),
+          ...docsOf('trade-winemaking', 'recipe'),
+          ...docsOf('trade-bottling', 'recipe'),
+          ...docsOf('trade-cooking', 'recipe'),
+          ...docsOf('trade-distilling', 'recipe'),
+          ...docsOf('panterasbox-lounge', 'recipe'),
         ],
   );
 

@@ -7,23 +7,25 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import Halter from '../thing/Halter';
 
-const THING = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content', 'trade', 'tanning', 'thing');
 const QUAD = '/stuff/idea/species/BodyPlan/quadruped';
 const FROM = '/platform/placements/from';
 
 // A row sits in its family's folder (row-folders W4: pack/, garment/).
-const rowFile = (name: string): string =>
-  ['', 'pack', 'garment'].map((d) => join(THING, d, `${name}.yaml`)).find((f) => existsSync(f)) ?? join(THING, `${name}.yaml`);
+const fileOf = (name: string): string => {
+  const at = ['', 'pack/', 'garment/'].map((d) => `/trade/tanning/thing/${d}${name}`);
+  const found = packFiles().find((f) => f.tree === 'content' && at.includes(f.address));
+  if (!found) throw new Error(`no tanning row '${name}'`);
+  return found.file;
+};
 function row(name: string): { class: string; data: Record<string, unknown> } {
-  return YAML.parse(readFileSync(rowFile(name), 'utf8'));
+  return YAML.parse(readFileSync(fileOf(name), 'utf8'));
 }
 
 describe('tanning — carrying gear rows (W6)', () => {
@@ -63,7 +65,7 @@ describe('tanning — carrying gear rows (W6)', () => {
 
   it('every new row names a material', () => {
     for (const n of ['belt', 'satchel', 'rucksack', 'frame-pack', 'haversack', 'bumbag']) {
-      expect(existsSync(rowFile(n)), n).toBe(true);
+      expect(() => fileOf(n), n).not.toThrow();
       expect(typeof row(n).data._materialPath).toBe('string');
     }
   });

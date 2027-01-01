@@ -19,23 +19,22 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 
-function row(rel: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(`${CONTENT}${rel}`, 'utf8')) as Record<string, unknown>;
+function row(address: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
-function data(rel: string): Record<string, never> {
-  return row(rel).data as Record<string, never>;
+function data(address: string): Record<string, never> {
+  return row(address).data as Record<string, never>;
 }
 
-const F = 'trade-forestry/content';
-const SAP = (t: string): string => `${F}/stuff/idea/material/food/${t}-sap.yaml`;
-const SYRUP = (t: string): string => `${F}/trade/forestry/idea/material/${t}-syrup.yaml`;
-const PAN = `${F}/trade/forestry/thing/sap-pan.yaml`;
-const ARCH = `${F}/trade/forestry/thing/evaporator.yaml`;
+const F = '/trade/forestry';
+const SAP = (t: string): string => `/stuff/idea/material/food/${t}-sap`;
+const SYRUP = (t: string): string => `${F}/idea/material/${t}-syrup`;
+const PAN = `${F}/thing/sap-pan`;
+const ARCH = `${F}/thing/evaporator`;
 
 describe('the sap chain — the rows agree', () => {
   for (const t of ['birch', 'maple']) {
@@ -77,7 +76,7 @@ describe('the sap chain — the rows agree', () => {
     // `category: syrup`, and a recipe slot matches a MATERIAL
     // CLASSIFICATION tag — so this is the whole of what makes the boil
     // worth doing, and it cost zero lines in `trade-hospitality`.
-    const gimlet = row('cuisine/documents/recipes/cocktail/gimlet.recipe.yaml') as unknown as {
+    const gimlet = YAML.parse(readFileSync(documentFile('/goods/cuisine/recipes/cocktail/gimlet'), 'utf8')) as {
       inputSlots: Array<{ category: string }>;
     };
     const categories = gimlet.inputSlots.map((s) => s.category);
@@ -109,7 +108,7 @@ describe('the sap chain — the rows agree', () => {
     };
     expect(sap.crystallizesTo.product).toBe('/trade/forestry/idea/material/maple-sugar');
     expect(sap.crystallizesTo.residue).toBe('/trade/forestry/idea/material/maple-syrup');
-    const sugar = data(`${F}/trade/forestry/idea/material/maple-sugar.yaml`);
+    const sugar = data(`${F}/idea/material/maple-sugar`);
     expect(sugar.name).toBe('maple sugar');
     expect(sugar.tags as unknown as string[]).not.toContain('sugar');
     // A strike (w 0.9) cooled to 20 °C holds unstarted; the sap is pure
@@ -118,7 +117,7 @@ describe('the sap chain — the rows agree', () => {
     expect(0.9 / (1 - 0.375 * 0.9) / at293).toBeLessThan(sap.crystallizesTo.metastableRatio);
     expect(sap.crystallizesTo.purity).toBeGreaterThan(sap.crystallizesTo.minCrystalPurity);
     // The strike row inherits it (strike → syrup → sap).
-    expect(row(`${F}/trade/forestry/idea/material/maple-strike.yaml`).extends).toBe('/trade/forestry/idea/material/maple-syrup');
+    expect(row(`${F}/idea/material/maple-strike`).extends).toBe('/trade/forestry/idea/material/maple-syrup');
   });
 
   it('⭐ maple sap carries twice the sugar of birch — and only maple strikes', () => {
@@ -134,7 +133,7 @@ describe('the sap chain — the rows agree', () => {
     expect(data(PAN).category).toBe('pan');
     const salt = YAML.parse(
       readFileSync(
-        `${CONTENT}trade-quarrying/content/thing/salt-pan.yaml`,
+        rowFile('/trade/quarrying/thing/salt-pan'),
         'utf8',
       ),
     ) as { data: { category: string } };
@@ -149,7 +148,7 @@ describe('the sap chain — the rows agree', () => {
 function glandTaps(sp: Record<string, never>): Array<Record<string, unknown>> {
   const add = ((sp as Record<string, unknown>).body as { add: { module: string }[] }).add;
   const name = add[0]!.module.split('/').pop();
-  const mod = YAML.parse(readFileSync(`${CONTENT}trade-forestry/content/body-modules/${name}.yaml`, 'utf8')) as {
+  const mod = YAML.parse(readFileSync(documentFile(`/trade/forestry/body-modules/${name}`), 'utf8')) as {
     parts: { produces: Array<Record<string, unknown>> }[];
   };
   return mod.parts[0]!.produces;
@@ -157,12 +156,12 @@ function glandTaps(sp: Record<string, never>): Array<Record<string, unknown>> {
 
 describe('the sap trees — the rows the mechanism reads', () => {
   const SPECIES = (rel: string): Record<string, never> =>
-    data(`${F}/stuff/idea/species/plantae/tracheophyta/magnoliopsida/${rel}`);
+    data(`/stuff/idea/species/plantae/tracheophyta/magnoliopsida/${rel}`);
 
   const birch = (): Record<string, never> =>
-    SPECIES('fagales/betulaceae/betula/pendula.yaml');
+    SPECIES('fagales/betulaceae/betula/pendula');
   const maple = (): Record<string, never> =>
-    SPECIES('sapindales/sapindaceae/acer/saccharum.yaml');
+    SPECIES('sapindales/sapindaceae/acer/saccharum');
 
   it('⭐⭐ a sap tap is a VOLUME naming the MATERIAL, not a thing row', () => {
     for (const sp of [birch(), maple()]) {
@@ -207,7 +206,7 @@ describe('the sap trees — the rows the mechanism reads', () => {
 
   it('the standard rows name the SapStandard class and their own species', () => {
     for (const t of ['birch', 'maple']) {
-      const std = row(`${F}/trade/forestry/thing/plant/${t}-standard.yaml`) as {
+      const std = row(`${F}/thing/plant/${t}-standard`) as {
         class: string;
         data: { _speciesPath: string; standardMaterialPath: string; spiles: number };
       };
@@ -218,17 +217,17 @@ describe('the sap trees — the rows the mechanism reads', () => {
       // the link that makes the whole thing work, and the one that
       // `taps()` reads SYNCHRONOUSLY, so a species nothing stood up
       // gives a tree with no taps (the apiculture lesson).
-      const sp = data(`${F}${std.data._speciesPath}.yaml`.replace(`${F}/stuff`, `${F}/stuff`));
+      const sp = data(std.data._speciesPath);
       expect(glandTaps(sp).length).toBe(1);
     }
   });
 
   it('⭐ a sap standard matures faster than an oak — a plantable bush', () => {
-    const oak = row(`${F}/trade/forestry/thing/plant/oak-standard.yaml`) as {
+    const oak = row(`${F}/thing/plant/oak-standard`) as {
       data: { profile: { daysToStage: { mature: number } } };
     };
     for (const t of ['birch', 'maple']) {
-      const std = row(`${F}/trade/forestry/thing/plant/${t}-standard.yaml`) as {
+      const std = row(`${F}/thing/plant/${t}-standard`) as {
         data: { profile: { daysToStage: { mature: number } } };
       };
       expect(std.data.profile.daysToStage.mature).toBeLessThan(

@@ -10,8 +10,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
+import { documentFile, rowFile } from '@saxonberg/server/pack-roots';
 import SapStandard from '@saxonberg/content-trade-forestry/source/thing/SapStandard';
 import Species from '@saxonberg/server/mud/lib/species/Species';
 import type { TapSpec } from '@saxonberg/server/mud/lib/species/Species';
@@ -39,9 +39,8 @@ import EventRegistry from '@saxonberg/server/mud/platform/idea/registry/EventReg
 import { EventApi } from '@saxonberg/server/mud/api/event';
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const row = (rel: string): Record<string, unknown> =>
-  (parse(readFileSync(`${ROOT}${rel}`, 'utf8')) as { data: Record<string, unknown> }).data;
+const row = (address: string): Record<string, unknown> =>
+  (parse(readFileSync(rowFile(address), 'utf8')) as { data: Record<string, unknown> }).data;
 
 const HEVEA = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis';
 const LATEX = '/stuff/idea/material/organic/latex';
@@ -79,7 +78,7 @@ function stem(): SapStandard {
 }
 
 function latex(): Material {
-  const d = row('trade-rubber/../base-library/elsewhere/stuff/content/idea/material/organic/latex.yaml');
+  const d = row('/stuff/idea/material/organic/latex');
   return makeStuffAtPath(() => {
     const m = new Polymer();
     m.setName('latex');
@@ -99,7 +98,7 @@ beforeEach(() => {
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   // ⭐ organism-biology W3: the tap is the sapwood gland's, in its module.
-  const production = (parse(readFileSync(fileURLToPath(new URL('../../content/body-modules/sapwood-hevea.yaml', import.meta.url)), 'utf8')) as {
+  const production = (parse(readFileSync(documentFile('/trade/rubber/body-modules/sapwood-hevea'), 'utf8')) as {
     parts: { produces: TapSpec[] }[];
   }).parts[0]!.produces;
   makeStuffAtPath(() => {

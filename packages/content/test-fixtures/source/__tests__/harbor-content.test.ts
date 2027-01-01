@@ -13,20 +13,13 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
 
 function rawRowAt(path: string): Record<string, unknown> {
-  const rel = `${path.replace(/^\//, '')}.yaml`;
-  for (const pack of readdirSync(PACKS)) {
-    const file = join(PACKS, pack, 'content', rel);
-    if (existsSync(file) && statSync(file).isFile()) return YAML.parse(readFileSync(file, 'utf8'));
-  }
-  throw new Error(`no row at ${path}`);
+  return YAML.parse(readFileSync(rowFile(path), 'utf8'));
 }
 /** A row as the world reads it: its `extends:` chain merged (a crown house's authority is its kind's). */
 function rowAt(path: string): Record<string, unknown> {
@@ -212,7 +205,7 @@ describe('the line’s regulars (harbors A2)', () => {
     const reg = data('/platform/idea/ShipRegister/terminus-city');
     expect(reg).toMatchObject({ government: 'terminus-city', registerOwner: '/platform', registerPrefix: '/platform/ships/terminus-city', registerKind: 'ship' });
     const entry = (slug: string) =>
-      YAML.parse(readFileSync(join(PACKS, 'platform', 'content', 'ships', 'terminus-city', `${slug}.yaml`), 'utf8')) as {
+      YAML.parse(readFileSync(documentFile(`/platform/ships/terminus-city/${slug}`), 'utf8')) as {
         key: string;
         owner: string;
       };
@@ -275,19 +268,10 @@ describe('the line’s regulars (harbors A2)', () => {
     for (const path of ships) {
       const { extent, entrance } = data(path) as { extent: string; entrance: string };
       // Every room row under her extent, off the files.
-      const dir = (p: string) => join(PACKS, 'test-fixtures', 'content', p.replace(/^\//, ''));
-      const rooms: string[] = [];
-      const walk = (p: string): void => {
-        for (const e of readdirSync(dir(p))) {
-          const sub = `${p}/${e}`;
-          if (statSync(dir(sub)).isDirectory()) walk(sub);
-          else if (e.endsWith('.yaml')) {
-            const row = rowAt(sub.replace(/\.yaml$/, ''));
-            if (String(row.class).startsWith('/platform/place/')) rooms.push(sub.replace(/\.yaml$/, ''));
-          }
-        }
-      };
-      walk(extent);
+      const rooms = packFiles()
+        .filter((f) => f.tree === 'content' && f.address.startsWith(`${extent}/`))
+        .map((f) => f.address)
+        .filter((p) => String(rowAt(p).class).startsWith('/platform/place/'));
       // What her warren adopts: the entrance, then every room a way inside her extent leads to.
       const seen = new Set([entrance]);
       const queue = [entrance];

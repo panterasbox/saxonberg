@@ -1,7 +1,7 @@
 /**
  * The arcane library's own suite (capability packs D9): every row the
  * pack ships names a class that resolves — the two loci into THIS
- * pack's `src/`, the item classes into arcana's, the rest into the
+ * pack's `source/`, the item classes into arcana's, the rest into the
  * kernel — and every spell row's effects validate (a row `SpellCatalogue`
  * would drop is a broken row). The rung's own installability, without a
  * database: the same resolution `requires-kernel` runs at install.
@@ -9,10 +9,11 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ModuleApi } from '@saxonberg/server/mud/api/module';
@@ -21,26 +22,19 @@ import { makeStuff, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/s
 import GlowlightMote from '../thing/GlowlightMote';
 import SparkLocus from '../thing/SparkLocus';
 
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-function* yamlFiles(dir: string): Generator<string> {
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* yamlFiles(full);
-    else if (e.endsWith('.yaml')) yield full;
-  }
-}
 
 interface Row { class?: string; extends?: string; abstract?: boolean; data?: Record<string, unknown> }
 
 describe('the arcane library — every row installs', () => {
-  const rows = [...yamlFiles(CONTENT)].map((f) => ({ file: f, row: YAML.parse(readFileSync(f, 'utf-8')) as Row }));
+  const rows = packFiles()
+    .filter((f) => f.pack === 'arcane-library' && f.tree !== 'source')
+    .map((f) => ({ file: f.file, path: f.address, row: YAML.parse(readFileSync(f.file, 'utf-8')) as Row }));
 
   /** A row's class, or its parent's when it extends one in this pack (the wand kind). */
   const classOf = (row: Row): string | undefined => {
     if (row.class) return row.class;
-    const parent = rows.find((r) => r.file.endsWith(`${row.extends}.yaml`));
+    const parent = rows.find((r) => r.path === row.extends);
     return parent ? classOf(parent.row) : undefined;
   };
 
@@ -104,7 +98,7 @@ describe('the arcane library — every row installs', () => {
       '/stuff/thing/magic/spark-locus',
       '/stuff/thing/magic/worked-flame',
     ]);
-    const paths = rows.map((r) => '/' + r.file.slice(CONTENT.length + 1).replace(/\.yaml$/, ''));
+    const paths = rows.map((r) => r.path);
     for (const p of named) expect(paths).toContain(p);
   });
 

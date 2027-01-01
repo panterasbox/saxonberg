@@ -13,8 +13,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
@@ -25,12 +25,8 @@ import Timber from '@saxonberg/server/mud/platform/thing/Timber';
 import Bole, { BILLET_KG, TIMBER_MASS_KG } from '../thing/Bole';
 import Billet from '../thing/Billet';
 
-const VIEW = fileURLToPath(
-  new URL('../../content/trade/forestry/cmd/forestry/rive.yaml', import.meta.url),
-);
-const BILLET_ROW = fileURLToPath(
-  new URL('../../content/trade/forestry/thing/billet.yaml', import.meta.url),
-);
+const VIEW = documentFile('/trade/forestry/cmd/forestry/rive');
+const BILLET_ROW = rowFile('/trade/forestry/thing/billet');
 const RIVE = 'trade/forestry/cmd/forestry/rive.yaml';
 
 const ctx = {

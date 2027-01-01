@@ -6,8 +6,8 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
 import YAML from "yaml";
+import { documentFile } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { CraftingApi } from "@saxonberg/server/mud/api/crafting";
@@ -27,7 +27,6 @@ import CutPieces from "../thing/CutPieces";
 import CuttingTool from "../thing/CuttingTool";
 import SewingTool, { CLOTH_PATTERNS } from "../thing/SewingTool";
 
-const CONTENT = fileURLToPath(new URL("../../content/", import.meta.url));
 const COBBLER = ["/trade/tailoring/recipes/leather-shoes", "/trade/tailoring/recipes/leather-boots"];
 
 function stuffOf(...tags: string[]): Material {
@@ -60,7 +59,7 @@ beforeEach(() => {
   vi.spyOn(CraftingApi, "recipes").mockReturnValue({
     getRecipeAt: (path: string) => {
       const leaf = path.split("/").pop()!;
-      return Recipe.fromData(YAML.parse(readFileSync(`${CONTENT}recipes/${leaf}.yaml`, "utf8")) as never, path);
+      return Recipe.fromData(YAML.parse(readFileSync(documentFile(`/trade/tailoring/recipes/${leaf}`), "utf8")) as never, path);
     },
   } as never);
   cloned = [];

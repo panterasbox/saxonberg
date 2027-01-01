@@ -23,8 +23,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, sourceFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -32,10 +32,6 @@ import Reading from '@saxonberg/server/mud/lib/instrument/Reading';
 import HeadReading from '../idea/reading/HeadReading';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}test-fixtures/content/hills/rejection/`;
-const PLATFORM = `${CONTENT}platform/content/platform/`;
 
 function row(abs: string): Record<string, unknown> {
   return YAML.parse(readFileSync(abs, 'utf8')) as Record<string, unknown>;
@@ -50,8 +46,8 @@ beforeEach(() => {
 });
 
 describe('⚠⚠ `head` is not `pressure`, and the distinction is real', () => {
-  const head = data(`${PACK}content/trade/drilling/idea/reading/head.yaml`);
-  const pressure = data(`${PLATFORM}idea/reading/here/pressure.yaml`);
+  const head = data(rowFile('/trade/drilling/idea/reading/head'));
+  const pressure = data(rowFile('/platform/idea/reading/here/pressure'));
 
   it('two different channel tokens, because they are two different quantities', () => {
     expect(head.channel).toBe('head');
@@ -73,12 +69,12 @@ describe('⚠⚠ `head` is not `pressure`, and the distinction is real', () => {
   it('is banded by physics, and wants a gauge this trade actually ships', () => {
     expect(head.discipline).toBe('physics');
     expect(head.instrument).toBe('gauging');
-    const gauge = data(`${PACK}content/trade/drilling/thing/pressure-gauge.yaml`);
+    const gauge = data(rowFile('/trade/drilling/thing/pressure-gauge'));
     expect((gauge.capabilities ?? []) as string[]).toContain('gauging');
   });
 
   it('the class IS a Reading — the silent-warm failure', () => {
-    expect(row(`${PACK}content/trade/drilling/idea/reading/head.yaml`).class).toBe(
+    expect(row(rowFile('/trade/drilling/idea/reading/head')).class).toBe(
       '/trade/drilling/idea/reading/HeadReading',
     );
     expect(makeStuff(() => new HeadReading()) instanceof Reading).toBe(true);
@@ -94,7 +90,7 @@ describe('⚠⚠ `head` is not `pressure`, and the distinction is real', () => {
 
 describe('⭐⭐⭐ nothing announces the decline', () => {
   const src = readFileSync(
-    `${PACK}src/idea/reading/HeadReading.ts`,
+    sourceFile('/trade/drilling/idea/reading/HeadReading'),
     'utf8',
   );
 
@@ -115,9 +111,9 @@ describe('⭐⭐⭐ nothing announces the decline', () => {
     // anything in this trade ever told them, the decision — which IS
     // the content — would be gone.
     const files = [
-      'src/idea/reading/HeadReading.ts',
-      'src/thing/Wellhead.ts',
-      'src/idea/DrillingOutfit.ts',
+      '/trade/drilling/idea/reading/HeadReading',
+      '/trade/drilling/thing/Wellhead',
+      '/trade/drilling/idea/DrillingOutfit',
       // ⚠ `DismissController` used to be listed here and is no longer
       // the pack's: letting a worker go is the EMPLOYMENT subsystem's
       // act, not drilling's, and the verb moved to the kernel. The rule
@@ -131,7 +127,7 @@ describe('⭐⭐⭐ nothing announces the decline', () => {
       // saying so is the opposite of doing it. A scan that cannot tell
       // prose-about-the-code from the code's own prose would have made
       // every explanation of this rule a violation of it.
-      const text = readFileSync(`${PACK}${f}`, 'utf8')
+      const text = readFileSync(sourceFile(f), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^\s*\/\/.*$/gm, '');
       const literals = [...text.matchAll(/`([^`]{15,})`/g)].map((m) => m[1]!);
@@ -145,7 +141,7 @@ describe('⭐⭐⭐ nothing announces the decline', () => {
 });
 
 describe('⭐ the gas country is a ROW', () => {
-  const fluids = data(`${REJECTION}idea/deposit/ferrow.yaml`).fluids as Array<
+  const fluids = data(rowFile('/world/terminus/hills/rejection/idea/deposit/ferrow')).fluids as Array<
     Record<string, unknown>
   >;
 
@@ -170,21 +166,21 @@ describe('⭐ the gas country is a ROW', () => {
     // The cap says there is a closed structure holding some of it that a
     // bore can tap. Both are *there is coal in this hill under the iron*
     // — and if they ever name different gases, one of them is lying.
-    const column = data(`${REJECTION}idea/deposit/ferrow.yaml`);
+    const column = data(rowFile('/world/terminus/hills/rejection/idea/deposit/ferrow'));
     const hazard = column.gas as { material: string };
     const cap = fluids.find((f) => f.key === 'gas-cap')!;
     expect(cap.fluid).toBe(hazard.material);
   });
 
   it('the burnt ground is a site, a showing and a register entry — zero code', () => {
-    const flat = data(`${REJECTION}place/gas-flat.yaml`);
+    const flat = data(rowFile('/world/terminus/hills/rejection/place/gas-flat'));
     expect((flat.props ?? []) as string[]).toContain(
       '/world/terminus/hills/rejection/thing/gas-blow',
     );
-    const blow = data(`${REJECTION}thing/gas-blow.yaml`);
+    const blow = data(rowFile('/world/terminus/hills/rejection/thing/gas-blow'));
     const details = blow.details as Record<string, { description: string }>;
     expect(details.showing?.description).toBeTruthy();
-    const counter = data(`${REJECTION}thing/claims-counter.yaml`);
+    const counter = data(rowFile('/world/terminus/hills/rejection/thing/claims-counter'));
     const paths = (counter.surfaceWorkings as Array<{ path: string }>).map(
       (w) => w.path,
     );
@@ -195,7 +191,7 @@ describe('⭐ the gas country is a ROW', () => {
 
   it('⭐⭐ the hearth will take a vessel on it, which is the one key Stage B needed', () => {
     const hearth = data(
-      `${CONTENT}trade-quarrying/content/thing/brine-hearth.yaml`,
+      rowFile('/trade/quarrying/thing/brine-hearth'),
     );
     expect((hearth.placements ?? []) as string[]).toContain(Placements.ON);
   });

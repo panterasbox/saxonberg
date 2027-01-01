@@ -4,11 +4,10 @@
  * and ⭐ the shipped onion does what the allium kind promises, off its own row.
  */
 import '@saxonberg/server/test-bootstrap';
-import { readdirSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { rowFile, packFiles } from '@saxonberg/server/pack-roots';
 import { Kinetics, type KineticSpec } from '@saxonberg/server/mud/lib/material/Kinetics';
 import { Piecewise } from '@saxonberg/server/mud/lib/Trajectory';
 
@@ -34,19 +33,11 @@ function held(path: string, kelvin: number, minutes: number): Note {
   };
 }
 
-const PACKS = fileURLToPath(new URL('../../../../', import.meta.url));
 type Row = { extends?: string; class?: string; abstract?: boolean; data?: Record<string, unknown> };
 
-/** The shipped row at a template path, from whichever of these packs holds it. */
+/** The shipped row at a template path, from whichever pack holds it. */
 function raw(path: string): Row {
-  for (const pack of ['cuisine', 'trade-farming', 'base-library', 'trade-forestry']) {
-    try {
-      return YAML.parse(readFileSync(join(PACKS, pack, 'content', `${path}.yaml`), 'utf8')) as Row;
-    } catch (err) {
-      if ((err as { code?: string }).code !== 'ENOENT') throw err;
-    }
-  }
-  throw new Error(`no row at ${path}`);
+  return YAML.parse(readFileSync(rowFile(path), 'utf8')) as Row;
 }
 
 /** A row as the game reads it: its kinds' lines under its own. */
@@ -56,9 +47,11 @@ function data(path: string): Record<string, unknown> {
 }
 
 function under(path: string): string[] {
-  return readdirSync(join(PACKS, 'cuisine', 'content', path))
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => `${path}/${f.slice(0, -5)}`);
+  const found = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.slice(0, f.address.lastIndexOf('/')) === path)
+    .map((f) => f.address);
+  if (found.length === 0) throw new Error(`no rows in ${path}`);
+  return found;
 }
 
 const PLANTS = [

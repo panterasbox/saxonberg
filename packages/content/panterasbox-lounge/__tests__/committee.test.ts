@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import OrganizationRow from '@saxonberg/server/mud/platform/idea/Organization';
 import AccessRegistry from '@saxonberg/server/mud/platform/idea/registry/AccessRegistry';
 import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
@@ -27,13 +28,12 @@ import { Authority } from '@saxonberg/server/mud/lib/employment/Authority';
 import { asModule, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installKeptFake } from '@saxonberg/server/mud/lib/document/__tests__/kept-fake';
 
-const PACK = join(__dirname, '..');
-const yaml = (...at: string[]): Record<string, unknown> => YAML.parse(readFileSync(join(PACK, ...at), 'utf8')) as Record<string, unknown>;
+const yaml = (file: string): Record<string, unknown> => YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 type Holder = { office?: string; group?: string; organization?: string };
-const { requires } = yaml('pack.yaml') as {
+const { requires } = yaml(join(__dirname, '..', 'pack.yaml')) as {
   requires: { groups: Array<{ path: string; holder?: Holder; members?: unknown }>; title: Array<{ extent: string; holder: Holder }> };
 };
-const row = yaml('content', 'religion', 'jeruelism.yaml').data as Record<string, unknown>;
+const row = yaml(rowFile('/religion/jeruelism')).data as Record<string, unknown>;
 
 const FAITH = '/religion/jeruelism';
 const COMMITTEE = `${FAITH}/groups/committee`;

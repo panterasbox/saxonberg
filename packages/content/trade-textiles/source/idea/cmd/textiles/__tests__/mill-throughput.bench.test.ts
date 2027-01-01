@@ -40,18 +40,15 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import YAML from "yaml";
+import { rowFile, documentFile } from "@saxonberg/server/pack-roots";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const PACK = join(here, "..", "..", "..", "..", "..");
 
 /** The shipped dials, read rather than restated. */
 function dials(): Record<string, number> {
   const doc = YAML.parse(
     readFileSync(
-      join(PACK, "content", "settings", "textiles-trade.yaml"),
+      documentFile("/trade/textiles/settings/textiles-trade"),
       "utf-8",
     ),
   ) as { settings: Array<{ key: string; value: string }> };
@@ -64,7 +61,7 @@ function dials(): Record<string, number> {
 function rateOf(row: string, kind: string): number {
   const doc = YAML.parse(
     readFileSync(
-      join(PACK, "content", "trade", "textiles", "thing", `${row}.yaml`),
+      rowFile(`/trade/textiles/thing/${row}`),
       "utf-8",
     ),
   ) as { data?: { capabilities?: Array<{ kind: string; rate?: number }> } };
@@ -207,7 +204,7 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
     // can walk away from.
     const profile = YAML.parse(
       readFileSync(
-        join(PACK, "content", "maturation-profiles", "retting.yaml"),
+        documentFile("/trade/textiles/maturation-profiles/retting"),
         "utf-8",
       ),
     ) as { ratePerDay: number; turnDays: number };
@@ -235,15 +232,13 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
      */
     const flax = YAML.parse(
       readFileSync(
-        join(PACK, "..", "trade-farming", "content", "trade", "farming",
-             "thing", "plant", "flax.yaml"),
+        rowFile("/trade/farming/thing/plant/flax"),
         "utf-8",
       ),
     ) as { data: { profile: { daysToStage: { mature: number } }; harvestTemplatePath: string } };
     const sheaf = YAML.parse(
       readFileSync(
-        join(PACK, "..", "trade-farming", "content", "trade", "farming",
-             "thing", "flax-sheaf.yaml"),
+        rowFile("/trade/farming/thing/flax-sheaf"),
         "utf-8",
       ),
     ) as { data: { interiorAmount: number } };

@@ -10,8 +10,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Hearth from '@saxonberg/server/mud/platform/thing/Hearth';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
 import Location from '@saxonberg/server/mud/lib/place/Location';
@@ -25,9 +25,7 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 
-const ARCH = fileURLToPath(
-  new URL('../../content/trade/forestry/thing/evaporator.yaml', import.meta.url),
-);
+const ARCH = rowFile('/trade/forestry/thing/evaporator');
 
 interface Row {
   class: string;

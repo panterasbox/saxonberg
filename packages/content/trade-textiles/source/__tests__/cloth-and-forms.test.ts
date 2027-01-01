@@ -5,7 +5,7 @@
  *
  * 1. **A pack can add a construction form with no kernel edit** — the
  *    whole point of `Construction`'s second source, demonstrated by
- *    this pack's own `content/fabrics/` documents (`/trade/textiles/fabrics/*`).
+ *    this pack's own `fabric` documents (`/trade/textiles/fabrics/*`).
  * 2. **Two bolts from different dye lots do not merge**, which is the
  *    real-world dye-lot problem falling out of a predicate — and which
  *    makes a dyer's repeatability visible *in the inventory*, with no
@@ -14,10 +14,10 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
+import { join } from "path";
 import YAML from "yaml";
+import { shippedDocuments } from "@saxonberg/server/pack-roots";
 import ClothBolt from "../thing/ClothBolt";
 import { Construction } from "@saxonberg/server/mud/lib/material/Construction";
 import { Grade } from "@saxonberg/server/mud/lib/craft/Grade";
@@ -29,22 +29,18 @@ import {
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { rememberFabric, forgetFabrics, fabricPath } from "@saxonberg/server/mud/lib/material/__tests__/fabrics";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, "..", "..", "content", "trade", "textiles");
-
 const MADDER = "/trade/farming/idea/material/madder";
 const WELD = "/trade/farming/idea/material/weld";
 
 /** The pack's own fabric rows, registered exactly as the catalogue does. */
 function registerPackFabrics(): string[] {
-  // The pack's own fabric DOCUMENTS (load-on-use W2): `content/fabrics/`,
+  // The pack's own fabric DOCUMENTS (load-on-use W2),
   // cited by `/trade/textiles/fabrics/<word>`.
-  const dir = join(CONTENT, "..", "..", "fabrics");
   const keys: string[] = [];
-  for (const f of readdirSync(dir).filter((n) => n.endsWith(".yaml"))) {
-    const data = YAML.parse(readFileSync(join(dir, f), "utf-8")) as Record<string, unknown>;
+  for (const { file, path } of shippedDocuments("fabric").filter((d) => d.pack === "trade-textiles")) {
+    const data = YAML.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
     expect(data.class).toBeUndefined();
-    const word = f.slice(0, -".yaml".length);
+    const word = path.slice(path.lastIndexOf("/") + 1);
     keys.push(rememberFabric({ ...(data as object), key: word } as Parameters<typeof rememberFabric>[0]));
   }
   // Plus the commons' `woven`, which this pack's bolts default to.

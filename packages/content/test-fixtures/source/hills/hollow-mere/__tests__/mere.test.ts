@@ -14,9 +14,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { PersistApi } from '@saxonberg/server/mud/api/persist';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -24,17 +23,15 @@ import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, '..', '..', '..', '..', 'content');
 const DAY = 86_400;
-const read = (rel: string): { data: Record<string, unknown> } =>
-  YAML.parse(readFileSync(join(CONTENT, rel), 'utf8'));
+const read = (address: string): { data: Record<string, unknown> } =>
+  YAML.parse(readFileSync(rowFile(address), 'utf8'));
 
 let cat: WatercourseCatalogue;
 
 beforeEach(() => {
   StuffApi.clearAll();
-  const water = read('stuff/idea/Watercourse/hollowmere.yaml');
+  const water = read('/stuff/idea/Watercourse/hollowmere');
   vi.spyOn(PersistApi, 'find').mockImplementation(async (c: string) =>
     c !== Collections.Content
       ? []
@@ -59,8 +56,8 @@ const iceAt = async (day: number) => {
 
 describe('Hollow Mere — the first days of cold', () => {
   it('⭐ the zone and the water author the same site', () => {
-    const zone = read('world/terminus/hills/hollow-mere.yaml').data;
-    const site = read('stuff/idea/Watercourse/hollowmere.yaml').data.site as Record<string, number>;
+    const zone = read('/world/terminus/hills/hollow-mere').data;
+    const site = read('/stuff/idea/Watercourse/hollowmere').data.site as Record<string, number>;
     expect(zone.latitude).toBe(site.latitudeDeg);
     expect(zone.climateOffsetK).toBe(site.offsetK);
     expect(zone.continentality).toBe(site.continentality);

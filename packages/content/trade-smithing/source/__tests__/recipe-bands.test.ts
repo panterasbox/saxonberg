@@ -9,19 +9,18 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { shippedDocuments } from '@saxonberg/server/pack-roots';
 import { GRADE_BANDS } from '@saxonberg/server/mud/lib/craft/Grade';
-
-const RECIPES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content', 'recipes');
 
 describe('recipe grade floors', () => {
   it('⭐ every minGrade names one of the five bands', () => {
     const bad: string[] = [];
-    for (const file of readdirSync(RECIPES).filter((f) => f.endsWith('.yaml'))) {
-      const doc = YAML.parse(readFileSync(join(RECIPES, file), 'utf8')) as {
+    const shipped = shippedDocuments('recipe').filter((d) => d.pack === 'trade-smithing');
+    expect(shipped).not.toHaveLength(0);
+    for (const { file } of shipped) {
+      const doc = YAML.parse(readFileSync(file, 'utf8')) as {
         inputSlots?: { slot: string; minGrade?: string }[];
       };
       for (const s of doc.inputSlots ?? []) {

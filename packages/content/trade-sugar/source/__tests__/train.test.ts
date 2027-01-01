@@ -15,8 +15,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import Hearth from '@saxonberg/server/mud/platform/thing/Hearth';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
 import Location from '@saxonberg/server/mud/lib/place/Location';
@@ -33,14 +33,13 @@ import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable'
 import type { Placing } from '@saxonberg/server/mud/lib/spatial/Placing';
 import Train from '../thing/Train';
 
-const THING = fileURLToPath(new URL('../../content/trade/sugar/thing/', import.meta.url));
 
 interface Row {
   class: string;
   data: { burnTemperatureK: number };
 }
 const row = (leaf: string): Row =>
-  YAML.parse(readFileSync(`${THING}${leaf}.yaml`, 'utf8')) as Row;
+  YAML.parse(readFileSync(rowFile(`/trade/sugar/thing/${leaf}`), 'utf8')) as Row;
 
 beforeEach(() => installV1QuantityMarshallers());
 afterEach(async () => {

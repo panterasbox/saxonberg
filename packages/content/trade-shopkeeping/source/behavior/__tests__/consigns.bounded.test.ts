@@ -24,10 +24,10 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { sourceFile } from '@saxonberg/server/pack-roots';
 
 const SRC = readFileSync(
-  fileURLToPath(new URL('../consigns.ts', import.meta.url)),
+  sourceFile('/trade/shopkeeping/behavior/consigns'),
   'utf8',
 );
 

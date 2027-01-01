@@ -13,30 +13,19 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 /** A shipped row by its template path, in whichever pack ships it. */
-const rowAt = (path: string): Record<string, unknown> => {
-  for (const pack of readdirSync(CONTENT)) {
-    const f = `${CONTENT}${pack}/content${path}.yaml`;
-    if (existsSync(f)) return YAML.parse(readFileSync(f, 'utf8')) as Record<string, unknown>;
-  }
-  throw new Error(`no row ships ${path}`);
-};
+const rowAt = (path: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(rowFile(path), 'utf8')) as Record<string, unknown>;
 /**
  * A row as the game reads it: the waters extend the `water` kind (idea-rows
  * W4), whose class and lines sit under the row's own.
  */
-const packRow = (pack: string, rel: string): Record<string, unknown> => {
-  const own = YAML.parse(
-    readFileSync(
-      fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url)),
-      'utf8',
-    ),
-  ) as Record<string, unknown>;
+const foldedRow = (path: string): Record<string, unknown> => {
+  const own = rowAt(path);
   if (typeof own.extends !== 'string') return own;
   const kind = rowAt(own.extends);
   return {
@@ -45,8 +34,8 @@ const packRow = (pack: string, rel: string): Record<string, unknown> => {
   };
 };
 
-const FOULED = packRow('water', 'stuff/idea/material/bulk/fouled-water.yaml');
-const CLEAN = packRow('base-library', 'stuff/idea/material/bulk/water.yaml');
+const FOULED = foldedRow('/stuff/idea/material/bulk/fouled-water');
+const CLEAN = foldedRow('/stuff/idea/material/bulk/water');
 
 const data = (row: Record<string, unknown>): Record<string, unknown> =>
   row.data as Record<string, unknown>;
@@ -91,7 +80,7 @@ describe('the shipped fouled water', () => {
 });
 
 describe('⭐ a draught of it makes you ill — and the illness runs its course', () => {
-  const DYSENTERY = data(packRow('platform', 'platform/idea/Condition/metabolism/dysentery.yaml'));
+  const DYSENTERY = data(foldedRow('/platform/idea/Condition/metabolism/dysentery'));
   const behavior = DYSENTERY.toxinBehavior as {
     absorptionRate: number;
     clearanceRate: number;

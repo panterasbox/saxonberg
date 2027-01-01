@@ -3,10 +3,9 @@
  * kernel's own `TemplateApplier` — so these tests prove the rows, not a
  * hand-written copy of them.
  */
-import { readFileSync, existsSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { rememberShipped } from '@saxonberg/server/mud/lib/maturation/__tests__/profiles';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -16,30 +15,12 @@ import {
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-/** `packages/content`. */
-export const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-/** This pack's root. */
-export const PACK = join(CONTENT, 'trade-dairying');
-
 const CLASSES: Record<string, () => Stuff> = {};
 
-/** The YAML file a template path is authored in, in any pack. */
-export function rowFile(path: string): string | null {
-  for (const pack of readdirSync(CONTENT)) {
-    const f = join(CONTENT, pack, 'content', `${path}.yaml`);
-    if (existsSync(f)) return f;
-    // …or a DOCUMENT, stored at the pack's root + its content dir + file
-    // (`/platform/placements/on` → platform's `content/placements/on.yaml`).
-    const manifest = join(CONTENT, pack, 'pack.yaml');
-    if (!existsSync(manifest)) continue;
-    const m = (YAML.parse(readFileSync(manifest, 'utf8')) ?? {}) as { id?: string; root?: string };
-    const root = m.root ?? `/${m.id ?? pack}`;
-    if (path.startsWith(`${root}/`)) {
-      const d = join(CONTENT, pack, 'content', `${path.slice(root.length + 1)}.yaml`);
-      if (existsSync(d)) return d;
-    }
-  }
-  return null;
+/** The file a path is authored in, a row's or a document's, in any pack; null when none ships it. */
+export function shippedFile(path: string): string | null {
+  const at = packFiles().filter((f) => f.tree !== 'source' && f.address === path);
+  return (at.find((f) => f.tree === 'content') ?? at[0])?.file ?? null;
 }
 
 /**
@@ -49,9 +30,7 @@ export function rowFile(path: string): string | null {
  * field merges by key).
  */
 export function readRow(path: string): { class: string; data: Record<string, unknown> } {
-  const f = rowFile(path);
-  if (!f) throw new Error(`no row on disk for ${path}`);
-  const own = YAML.parse(readFileSync(f, 'utf8')) as { class?: string; extends?: string; data?: Record<string, unknown> };
+  const own = YAML.parse(readFileSync(rowFile(path), 'utf8')) as { class?: string; extends?: string; data?: Record<string, unknown> };
   if (typeof own.extends !== 'string') return own as { class: string; data: Record<string, unknown> };
   const parent = readRow(own.extends);
   return { class: own.class ?? parent.class, data: { ...parent.data, ...(own.data ?? {}) } };
@@ -83,12 +62,13 @@ export async function hydrate<T extends Stuff>(path: string): Promise<T> {
   return s;
 }
 
-/** Every row under a pack-relative dir (e.g. `trade/dairying/idea/material`). */
-export function pathsUnder(dir: string): string[] {
-  const abs = join(PACK, 'content', dir);
-  return readdirSync(abs)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => `/${dir}/${f.replace(/\.yaml$/, '')}`);
+/** Every row sitting in a folder (`/trade/dairying/idea/material`). */
+export function pathsIn(folder: string): string[] {
+  const found = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.slice(0, f.address.lastIndexOf('/')) === folder)
+    .map((f) => f.address);
+  if (found.length === 0) throw new Error(`no rows in ${folder}`);
+  return found;
 }
 
 const M = '/trade/dairying/idea/material/';
@@ -113,12 +93,11 @@ export const MAT = {
 /** Every dairying material, profile and schedule, plus the three milks. */
 export async function standUpTheTrade(): Promise<void> {
   for (const p of [MAT.milk, MAT.eweMilk, MAT.goatMilk]) await hydrate(p);
-  for (const p of pathsUnder('trade/dairying/idea/material')) await hydrate(p);
-  // The profiles and schedules are DOCUMENTS (load-on-use W4): the pack's
-  // `content/maturation-profiles/` and `content/fraction-schedules/`.
-  for (const [dir, kind] of [['maturation-profiles', 'maturation-profiles'], ['fraction-schedules', 'fraction-schedules']] as const) {
-    for (const f of readdirSync(join(PACK, 'content', dir)).filter((n) => n.endsWith('.yaml'))) {
-      rememberShipped(`/trade/dairying/${kind}/${f.replace(/\.yaml$/, '')}`);
-    }
+  for (const p of pathsIn('/trade/dairying/idea/material')) await hydrate(p);
+  // The profiles and schedules are the pack's DOCUMENTS (load-on-use W4).
+  for (const kind of ['maturation-profile', 'fraction-schedule']) {
+    const shipped = shippedDocuments(kind).filter((d) => d.pack === 'trade-dairying');
+    if (shipped.length === 0) throw new Error(`trade-dairying ships no ${kind}`);
+    for (const { path } of shipped) rememberShipped(path);
   }
 }

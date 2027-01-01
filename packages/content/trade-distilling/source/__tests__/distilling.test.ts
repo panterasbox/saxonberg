@@ -1,6 +1,6 @@
 /**
  * The distilling pack's own suite (libations 3a + 3d): the two classes
- * compose and resolve into the pack `src/`; every shipped floor row is a
+ * compose and resolve into the pack `source/`; every shipped floor row is a
  * drawable floor product (census key, target, a home `container:` that
  * is a shipped Stock, a material the pack ships); the spawn sweep stands
  * the floor at target from the REAL rows; a `purchases` NPC is dealt the
@@ -21,10 +21,9 @@ import { withHands, handsSpecies, wornGarment } from '@saxonberg/server/mud/lib/
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NavigationApi } from '@saxonberg/server/mud/api/navigation';
-import { readdirSync, readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles } from '@saxonberg/server/pack-roots';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installBankingHarness, teardownBankingHarness } from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
@@ -114,7 +113,6 @@ function bindHeld(giver: unknown, kw: string): { stuff: never; raw: string } {
 
 
 const ROOT = '/trade/distilling';
-const CONTENT = fileURLToPath(new URL('../../content/trade/distilling/', import.meta.url));
 
 const BANK = '/stuff/test/distilling/bank-counter';
 const COUNTER = '/stuff/test/distilling/counter';
@@ -177,19 +175,15 @@ interface Row {
   data: Record<string, unknown>;
 }
 
-const CUISINE = fileURLToPath(new URL('../../../cuisine/content/goods/cuisine/', import.meta.url));
-function rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {
-  const out: Row[] = [];
-  // Recursive: a row sits in its family's folder (row-folders W4: spirit/, spirit-bottle/, kind/).
-  for (const f of (readdirSync(join(from, dir), { recursive: true }) as string[]).sort()) {
-    if (!f.endsWith('.yaml')) continue;
-    const raw = YAML.parse(readFileSync(join(from, dir, f), 'utf8')) as {
-      class: string;
-      extends?: string;
-      data: Record<string, unknown>;
-    };
-    out.push({ file: f, path: `${root}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
-  }
+/** Every row under a folder, its family's folders included (row-folders W4: spirit/, spirit-bottle/, kind/). */
+function rows(folder: string): Row[] {
+  const out = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith(`${folder}/`))
+    .map(({ file, address }) => {
+      const raw = YAML.parse(readFileSync(file, 'utf8')) as { class: string; extends?: string; data: Record<string, unknown> };
+      return { file: `${address.slice(folder.length + 1)}.yaml`, path: address, class: raw.class, extends: raw.extends, data: raw.data };
+    });
+  if (out.length === 0) throw new Error(`no rows under ${folder}`);
   return out;
 }
 
@@ -198,27 +192,18 @@ function rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {
  * bootstrap (D6) — `/world/terminus/city/goods-yards/{crowsfoot,hollis,veshko}`
  * in the terminus pack: the floor, the Stock, the outfit, the hand (and
  * Volk, which is homed in Veshko's Stock). The trade keeps the mechanism
- * and the unbranded rail. A yard row is read from the terminus pack by
- * file; nothing here imports it.
+ * and the unbranded rail. A yard row is read from the pack that
+ * ships it; nothing here imports it.
  */
 const PREMISES = '/world/terminus/city/goods-yards';
-const TERMINUS = fileURLToPath(new URL('../../../test-fixtures/content/city/goods-yards/', import.meta.url));
 const YARDS = ['crowsfoot', 'hollis', 'veshko'];
 function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
-  const out: Row[] = [];
-  for (const yard of YARDS) {
-    const dir = join(TERMINUS, yard, branch);
-    if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir).sort()) {
-      if (!f.endsWith('.yaml')) continue;
-      const raw = YAML.parse(readFileSync(join(dir, f), 'utf8')) as { class: string; extends?: string; data: Record<string, unknown> };
-      out.push({ file: `${yard}/${branch}/${f}`, path: `${PREMISES}/${yard}/${branch}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
-    }
-  }
+  const out = rows(PREMISES).filter((r) => YARDS.some((yard) => r.file.startsWith(`${yard}/${branch}/`) && r.file.split('/').length === 3));
+  if (out.length === 0) throw new Error(`no ${branch} rows in the yards`);
   return out;
 }
 /** The trade's floor rows plus the yards' (Volk lives in Veshko's yard). */
-const productRows = (): Row[] => [...rows('thing'), ...rows('thing/drink/spirit-bottle', CUISINE, '/goods/cuisine'), ...yardRows('thing')];
+const productRows = (): Row[] => [...rows(`${ROOT}/thing`), ...rows('/goods/cuisine/thing/drink/spirit-bottle'), ...yardRows('thing')];
 // A `vessel:` census key is the VESSEL faucet (empty glass at target —
 // an empty is never product); the floor-product assertions skip it.
 // ⭐ A bottle names its class through the `spirit-bottle` kind it extends
@@ -294,7 +279,7 @@ describe('trade-distilling — the classes', () => {
     expect(MixinApi.isBurner(s), 'still a furnace').toBe(true);
   });
 
-  it('the classes are stamped with their /trade/distilling module ids (the loader reaches the pack src/)', () => {
+  it('the classes are stamped with their /trade/distilling module ids (the loader reaches the pack source/)', () => {
     expect(ModuleApi.lookup(SpiritBottle)).toBe(`${ROOT}/thing/SpiritBottle`);
     expect(ModuleApi.lookup(Still)).toBe(`${ROOT}/thing/Still`);
     expect(StuffApi.resolveClassFile(`${ROOT}/thing/SpiritBottle`).origin).toMatchObject({ root: ROOT });
@@ -312,7 +297,7 @@ describe('trade-distilling — the floor rows', () => {
         .flatMap((r) => ((r.data.stockLines ?? []) as Array<{ itemTemplatePath: string }>))
         .map((l) => l.itemTemplatePath),
     );
-    const materials = new Set(rows('idea/material').map((r) => r.path));
+    const materials = new Set(rows(`${ROOT}/idea/material`).map((r) => r.path));
     const floor = floorRows();
     // ⭐ The roster, by producer: Veshko makes the six unbranded rail
     // pours AND Volk (same still, same liquid, one carries a mark);

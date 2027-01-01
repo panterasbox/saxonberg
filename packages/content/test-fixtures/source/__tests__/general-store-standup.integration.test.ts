@@ -12,9 +12,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile, packFiles, packSources } from "@saxonberg/server/pack-roots";
 import { rememberShippedJoints } from "@saxonberg/server/mud/lib/craft/__tests__/joint-fixtures";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ModuleApi } from "@saxonberg/server/mud/api/module";
@@ -41,67 +41,15 @@ import "../../../trade-apiculture/source/thing/Hive";
 import { standMaterials } from "@saxonberg/server/mud/lib/material/__tests__/materials";
 
 const PH = TemplateApplier.templatePath;
-const STORE_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/city/general-store/", import.meta.url),
-);
-const OBJ_DIR = fileURLToPath(new URL("../../../generic-objects/content/stuff/", import.meta.url));
-// The growing cluster (pots, seeds, plants) is the produce trade's (libations drain).
-const PRODUCE_DIR = fileURLToPath(new URL("../../../trade-farming/content/", import.meta.url));
-// The upkeep kit — the residence pack's, stocked cross-pack.
-const RESIDENCE_DIR = fileURLToPath(new URL("../../../residence/content/system/residence/", import.meta.url));
-const ARCANA_DIR = fileURLToPath(new URL("../../../arcana/content/system/arcana/", import.meta.url));
-const ARCANA_SRC = fileURLToPath(new URL("../../../arcana/src", import.meta.url));
-// The haulage line (logistics W5/W6): the rigs are the transport
-// system's rows and its `HaulageRig` class, stocked cross-pack.
-const TRANSPORT_DIR = fileURLToPath(new URL("../../../transport/content/system/transport/", import.meta.url));
-const TRANSPORT_SRC = fileURLToPath(new URL("../../../transport/src", import.meta.url));
-// The phone charger (aether-devices D12) — the energy pack's row and class.
-const ENERGY_DIR = fileURLToPath(new URL("../../../energy/content/system/energy/", import.meta.url));
-const ENERGY_SRC = fileURLToPath(new URL("../../../energy/src", import.meta.url));
-// The apps a phone or a headset installs from its row (aether-devices D2).
-const APP_DIR = fileURLToPath(new URL("../../../platform/content/platform/idea/app/", import.meta.url));
-// The homebrew kit's trade rows (fermentation D15).
-const WINE_DIR = fileURLToPath(new URL("../../../trade-winemaking/content/", import.meta.url));
-const BREW_DIR = fileURLToPath(new URL("../../../trade-brewing/content/", import.meta.url));
-const DIST_DIR = fileURLToPath(new URL("../../../trade-distilling/content/", import.meta.url));
-// The small still's CLASS ships in the distilling pack's src/ — the
-// menu.test precedent: register the pack source so the clone resolves.
-const DIST_SRC = fileURLToPath(new URL("../../../trade-distilling/src", import.meta.url));
-// The tackle line (fishing B6): the fishing pack's rows and its Rod /
-// Trap / Bait classes, stocked cross-pack.
-const FISHING_DIR = fileURLToPath(new URL("../../../trade-fishing/content/trade/fishing/", import.meta.url));
-const FISHING_SRC = fileURLToPath(new URL("../../../trade-fishing/src", import.meta.url));
-// ⭐ The pick haft (assembly drive 16) — a woodworker's wear part.
-const CARPENTRY_DIR = fileURLToPath(new URL("../../../trade-carpentry/content/trade/carpentry/", import.meta.url));
-const FORESTRY_DIR = fileURLToPath(new URL("../../../trade-forestry/content/trade/forestry/", import.meta.url));
-// The wear-part line (assembly W6): a pane, a share, a sole, a cushion —
-// each from the pack whose trade makes it. The pane's `GlassSheet` class ships
-// in the glass pack's src/.
-const GLASS_DIR = fileURLToPath(new URL("../../../trade-glass/content/trade/glass/", import.meta.url));
-const GLASS_SRC = fileURLToPath(new URL("../../../trade-glass/src", import.meta.url));
-const SMITHING_DIR = fileURLToPath(new URL("../../../trade-smithing/content/trade/smithing/", import.meta.url));
-const TANNING_DIR = fileURLToPath(new URL("../../../trade-tanning/content/trade/tanning/", import.meta.url));
-const TAILORING_DIR = fileURLToPath(new URL("../../../trade-tailoring/content/", import.meta.url));
-// ⭐ The cleansers' shelf (cleanliness W3): soap and the soap-maker's
-// kit, washing soda and naphtha, fuller's earth and chalk.
-const CHANDLERY_DIR = fileURLToPath(new URL("../../../trade-chandlery/content/trade/chandlery/", import.meta.url));
-const FUEL_DIR = fileURLToPath(new URL("../../../trade-fuel/content/trade/fuel/", import.meta.url));
-// ⭐ (ceramics W6) The pottery's goods — rows and the ClayVessel / FlowerPot classes.
-const CERAMICS_DIR = fileURLToPath(new URL("../../../trade-ceramics/content/trade/ceramics/", import.meta.url));
-const CERAMICS_SRC = fileURLToPath(new URL("../../../trade-ceramics/src", import.meta.url));
-const QUARRYING_DIR = fileURLToPath(new URL("../../../trade-quarrying/content/trade/quarrying/", import.meta.url));
-const RUBBER_DIR = fileURLToPath(new URL("../../../trade-rubber/content/trade/rubber/", import.meta.url));
-const APICULTURE_DIR = fileURLToPath(new URL("../../../trade-apiculture/content/trade/apiculture/", import.meta.url));
-const SERICULTURE_DIR = fileURLToPath(new URL("../../../trade-sericulture/content/trade/sericulture/", import.meta.url));
-const APICULTURE_SRC = fileURLToPath(new URL("../../../trade-apiculture/src", import.meta.url));
-// ⭐ The four packs the reachability sweep's shelf lines reach into. Each
-// was already a dependency; what was missing was a line on the counter.
-const COOKING_SRC = fileURLToPath(new URL("../../../trade-cooking/src", import.meta.url));
-const HAULAGE_SRC = fileURLToPath(new URL("../../../trade-haulage/src", import.meta.url));
-const TEXTILES_SRC = fileURLToPath(new URL("../../../trade-textiles/src", import.meta.url));
-const DYEING_SRC = fileURLToPath(new URL("../../../trade-dyeing/src", import.meta.url));
-const TANNING_SRC = fileURLToPath(new URL("../../../trade-tanning/src", import.meta.url));
-const GENERIC_SRC = fileURLToPath(new URL("../../../generic-objects/src", import.meta.url));
+const STORE = "/world/terminus/city/general-store";
+
+/** Where a pack's own code sits. */
+function codeOf(id: string): string {
+  const pack = packSources().find((p) => p.id === id);
+  if (!pack) throw new Error(`no pack '${id}' ships code`);
+  return pack.srcDir;
+}
+
 const COUNTER = "/world/terminus/city/general-store/counter";
 const TORCH = "/world/terminus/city/general-store/thing/torch";
 
@@ -260,65 +208,6 @@ const ARMS_LINES = [
 ] as const;
 
 /**
- * ⭐ Where a shipped row lives, by the prefix of its template path —
- * longest prefix wins, the commons is the fallback. A table rather than
- * the seven-deep nested ternary it replaced: the haulage line would have
- * made it eight, and adding a stock line should be adding a row.
- */
-// ⭐⭐ The four packs the REACHABILITY SWEEP's lines reach into. Each was
-// already a dependency of this pack; what was missing was a shelf line,
-// so these roots had never needed naming here.
-const COOKING_TOOLS_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/", import.meta.url),
-);
-const HAULAGE_DIR = fileURLToPath(
-  new URL("../../../trade-haulage/content/trade/haulage/", import.meta.url),
-);
-const TEXTILES_DIR = fileURLToPath(
-  new URL("../../../trade-textiles/content/", import.meta.url),
-);
-const DYEING_DIR = fileURLToPath(
-  new URL("../../../trade-dyeing/content/", import.meta.url),
-);
-
-const ROW_HOMES: { prefix: string; dir: () => string }[] = [
-  { prefix: "/trade/cooking/", dir: () => COOKING_TOOLS_DIR },
-  { prefix: "/trade/haulage/", dir: () => HAULAGE_DIR },
-  { prefix: "/trade/textiles/", dir: () => TEXTILES_DIR },
-  { prefix: "/trade/dyeing/", dir: () => DYEING_DIR },
-  { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },
-  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },
-  { prefix: "/system/arcana/", dir: () => ARCANA_DIR },
-  { prefix: "/system/residence/", dir: () => RESIDENCE_DIR },
-  { prefix: "/system/transport/", dir: () => TRANSPORT_DIR },
-  { prefix: "/system/energy/", dir: () => ENERGY_DIR },
-  { prefix: "/platform/idea/app/", dir: () => APP_DIR },
-  { prefix: "/trade/winemaking/", dir: () => WINE_DIR },
-  { prefix: "/trade/brewing/", dir: () => BREW_DIR },
-  { prefix: "/trade/distilling/", dir: () => DIST_DIR },
-  { prefix: "/trade/fishing/", dir: () => FISHING_DIR },
-  { prefix: "/trade/apiculture/", dir: () => APICULTURE_DIR },
-  { prefix: "/trade/sericulture/", dir: () => SERICULTURE_DIR },
-  // ⭐ The cane knife (cover build) — the sugar trade's tool, sold here.
-  { prefix: "/trade/sugar/", dir: () => fileURLToPath(new URL("../../../trade-sugar/content/trade/sugar/", import.meta.url)) },
-  { prefix: "/trade/carpentry/", dir: () => CARPENTRY_DIR },
-  // The billhook (repair W5).
-  { prefix: "/trade/forestry/", dir: () => FORESTRY_DIR },
-  { prefix: "/trade/glass/", dir: () => GLASS_DIR },
-  { prefix: "/trade/smithing/", dir: () => SMITHING_DIR },
-  { prefix: "/trade/tanning/", dir: () => TANNING_DIR },
-  { prefix: "/trade/cordage/", dir: () => fileURLToPath(new URL("../../../trade-cordage/content/trade/cordage/", import.meta.url)) },
-  { prefix: "/trade/tailoring/", dir: () => TAILORING_DIR },
-  { prefix: "/trade/chandlery/", dir: () => CHANDLERY_DIR },
-  { prefix: "/trade/fuel/", dir: () => FUEL_DIR },
-  { prefix: "/trade/quarrying/", dir: () => QUARRYING_DIR },
-  { prefix: "/trade/ceramics/", dir: () => CERAMICS_DIR },
-  // ⭐ The rubber works' boots, gloves and coat (rubber build).
-  { prefix: "/trade/rubber/", dir: () => RUBBER_DIR },
-  { prefix: "/stuff/", dir: () => OBJ_DIR },
-];
-
-/**
  * ⚠⚠ A row may state `extends:` and NO `class:` — the reachability
  * sweep's tin saucer does, because the commons' saucer was the documented
  * exemplar and this shop's was a near-duplicate of it. Reading
@@ -342,37 +231,14 @@ function foldParent(
   return { class: up.class, data: { ...up.data, ...data } };
 }
 
-function seedDoc(rel: string): Doc {
-  const parsed = YAML.parse(
-    readFileSync(`${STORE_DIR}${rel}.yaml`, "utf-8"),
-  ) as Record<string, unknown>;
-  const folded = foldParent(parsed, rowFile);
-  return {
-    path: `/world/terminus/city/general-store/${rel}`,
-    class: folded.class,
-    data: folded.data,
-  };
-}
-
 /** The raw YAML of a shipped row, by template path. */
-function rowFile(path: string): Record<string, unknown> {
-  if (path.startsWith("/world/terminus/city/general-store/")) {
-    const rel = path.slice("/world/terminus/city/general-store/".length);
-    return YAML.parse(readFileSync(`${STORE_DIR}${rel}.yaml`, "utf-8")) as Record<
-      string,
-      unknown
-    >;
-  }
-  const home = ROW_HOMES.find((h) => path.startsWith(h.prefix));
-  if (!home) throw new Error(`rowFile: no pack owns '${path}'`);
-  return YAML.parse(
-    readFileSync(`${home.dir()}${path.slice(home.prefix.length)}.yaml`, "utf-8"),
-  ) as Record<string, unknown>;
+function rawRow(path: string): Record<string, unknown> {
+  return YAML.parse(readFileSync(rowFile(path), "utf-8")) as Record<string, unknown>;
 }
 
 /** Load a shipped row by template path, from whichever pack owns it. */
 function objDoc(path: string): Doc {
-  const folded = foldParent(rowFile(path), rowFile);
+  const folded = foldParent(rawRow(path), rawRow);
   return { path, class: folded.class, data: folded.data };
 }
 
@@ -387,9 +253,10 @@ describe("general-store standup (real seeds)", () => {
   // The joints the goods' bills name, as cloning them would load them.
   rememberShippedJoints();
     StuffApi.clearAll();
-    const goods = readdirSync(`${STORE_DIR}thing/`)
-      .filter((f) => f.endsWith(".yaml"))
-      .map((f) => seedDoc(`thing/${f.replace(/\.yaml$/, "")}`));
+    const goods = packFiles()
+      .filter((f) => f.tree === "content" && /^\/world\/terminus\/city\/general-store\/thing\/[^/]+$/.test(f.address))
+      .map((f) => objDoc(f.address));
+    expect(goods, "the store's own goods").not.toHaveLength(0);
     /**
      * ⭐⭐ **DERIVED from the counter, not enumerated beside it.**
      *
@@ -404,9 +271,7 @@ describe("general-store standup (real seeds)", () => {
      * anything the counter stocks is added whether a group knew about it
      * or not.
      */
-    const counterRow = YAML.parse(
-      readFileSync(`${STORE_DIR}counter.yaml`, "utf-8"),
-    ) as { data?: { stockLines?: { itemTemplatePath: string }[] } };
+    const counterRow = rawRow(`${STORE}/counter`) as { data?: { stockLines?: { itemTemplatePath: string }[] } };
     const stocked = (counterRow.data?.stockLines ?? [])
       .map((l) => l.itemTemplatePath)
       .filter((path) => !path.startsWith("/world/terminus/city/general-store/"));
@@ -423,7 +288,7 @@ describe("general-store standup (real seeds)", () => {
     const shelfPaths = [...new Set([...enumerated, ...stocked])];
     const docs = [
       { path: PH, class: PH, data: {} },
-      seedDoc("counter"),
+      objDoc(`${STORE}/counter`),
       ...goods,
       ...shelfPaths.map(objDoc),
       // A phone or a headset clones the Messages row it lists.
@@ -445,20 +310,20 @@ describe("general-store standup (real seeds)", () => {
     };
     for (const d of docs) walk(d.data);
     standMaterials([...cited]);
-    ModuleApi.registerPackSource(DIST_SRC, "/trade/distilling");
-    ModuleApi.registerPackSource(FISHING_SRC, "/trade/fishing");
-    ModuleApi.registerPackSource(APICULTURE_SRC, "/trade/apiculture");
-    ModuleApi.registerPackSource(ARCANA_SRC, "/system/arcana");
-    ModuleApi.registerPackSource(TRANSPORT_SRC, "/system/transport");
-    ModuleApi.registerPackSource(ENERGY_SRC, "/system/energy");
-    ModuleApi.registerPackSource(COOKING_SRC, "/trade/cooking");
-    ModuleApi.registerPackSource(HAULAGE_SRC, "/trade/haulage");
-    ModuleApi.registerPackSource(TEXTILES_SRC, "/trade/textiles");
-    ModuleApi.registerPackSource(DYEING_SRC, "/trade/dyeing");
-    ModuleApi.registerPackSource(GLASS_SRC, "/trade/glass");
-    ModuleApi.registerPackSource(CERAMICS_SRC, "/trade/ceramics");
-    ModuleApi.registerPackSource(TANNING_SRC, "/trade/tanning");
-    ModuleApi.registerPackSource(GENERIC_SRC, "/generic-objects");
+    ModuleApi.registerPackSource(codeOf("trade-distilling"), "/trade/distilling");
+    ModuleApi.registerPackSource(codeOf("trade-fishing"), "/trade/fishing");
+    ModuleApi.registerPackSource(codeOf("trade-apiculture"), "/trade/apiculture");
+    ModuleApi.registerPackSource(codeOf("arcana"), "/system/arcana");
+    ModuleApi.registerPackSource(codeOf("transport"), "/system/transport");
+    ModuleApi.registerPackSource(codeOf("energy"), "/system/energy");
+    ModuleApi.registerPackSource(codeOf("trade-cooking"), "/trade/cooking");
+    ModuleApi.registerPackSource(codeOf("trade-haulage"), "/trade/haulage");
+    ModuleApi.registerPackSource(codeOf("trade-textiles"), "/trade/textiles");
+    ModuleApi.registerPackSource(codeOf("trade-dyeing"), "/trade/dyeing");
+    ModuleApi.registerPackSource(codeOf("trade-glass"), "/trade/glass");
+    ModuleApi.registerPackSource(codeOf("trade-ceramics"), "/trade/ceramics");
+    ModuleApi.registerPackSource(codeOf("trade-tanning"), "/trade/tanning");
+    ModuleApi.registerPackSource(codeOf("generic-objects"), "/generic-objects");
     // ⚠⚠ The FABRIC forms (`woven`, `knit`, `felted`) are platform
     // documents now (load-on-use W2), resident in every suite from the
     // shipped files (`test-bootstrap`'s `rememberKernelDocuments`) — the

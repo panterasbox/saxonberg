@@ -16,13 +16,10 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, documentFile, shippedDocuments } from '@saxonberg/server/pack-roots';
 import { Archetype } from '@saxonberg/server/mud/lib/archetype/Archetype';
-
-const PACK = fileURLToPath(new URL('../../', import.meta.url));
-const RECIPES = `${PACK}content/recipes/`;
 
 interface RecipeRow {
   recipeId: string;
@@ -35,18 +32,18 @@ interface RecipeRow {
 }
 
 function recipes(): RecipeRow[] {
-  return readdirSync(RECIPES)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({
-      ...(YAML.parse(readFileSync(RECIPES + f, 'utf8')) as RecipeRow),
+  return shippedDocuments('recipe')
+    .filter((d) => d.pack === 'trade-mining')
+    .map((d) => ({
+      ...(YAML.parse(readFileSync(d.file, 'utf8')) as RecipeRow),
       // The file name IS the recipe's word (its path's leaf).
-      recipeId: f.replace(/\.yaml$/, ''),
+      recipeId: d.path.slice(d.path.lastIndexOf('/') + 1),
     }));
 }
 
 function archetype(): Archetype {
   return Archetype.fromData(
-    YAML.parse(readFileSync(`${PACK}content/archetypes/mining.yaml`, 'utf8')) as Record<
+    YAML.parse(readFileSync(documentFile('/trade/mining/archetypes/mining'), 'utf8')) as Record<
       string,
       unknown
     >,
@@ -90,8 +87,7 @@ describe('the mine archetype', () => {
     for (const slot of archetype().getCapabilities()) {
       if (!slot.default) continue;
       expect(slot.default.startsWith('/trade/mining/')).toBe(true);
-      const rel = slot.default.replace('/trade/mining/', '');
-      expect(existsSync(`${PACK}content/trade/mining/${rel}.yaml`)).toBe(true);
+      expect(() => rowFile(slot.default!)).not.toThrow();
     }
   });
 
@@ -109,8 +105,7 @@ describe('the recipe ladder', () => {
     for (const r of recipes()) {
       expect(r.discipline).toBe('mining');
       expect(r.outputTemplate.startsWith('/trade/mining/thing/')).toBe(true);
-      const rel = r.outputTemplate.replace('/trade/mining/', '');
-      expect(existsSync(`${PACK}content/trade/mining/${rel}.yaml`)).toBe(true);
+      expect(() => rowFile(r.outputTemplate)).not.toThrow();
     }
   });
 
@@ -148,7 +143,7 @@ describe('the recipe ladder', () => {
     expect(pick.outputTemplate).toBe('/trade/mining/thing/pick');
     // …and the row's bill names the two trades' rows, at their homes.
     const row = YAML.parse(
-      readFileSync(`${PACK}content/trade/mining/thing/pick.yaml`, 'utf8'),
+      readFileSync(rowFile('/trade/mining/thing/pick'), 'utf8'),
     ) as { data: { bill: { parts: Array<{ part: string; template: string }> } } };
     const byPart = new Map(row.data.bill.parts.map((p) => [p.part, p.template]));
     expect(byPart.get('head')).toBe('/trade/smithing/thing/part/pick-head');

@@ -18,9 +18,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, existsSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { rowFile } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
@@ -40,17 +40,10 @@ const PH = TemplateApplier.templatePath;
 // The rows this stand-up reads live across the packs (content-packs
 // wave 3): the locality rows in the locality packs, the species in
 // species, the rest in the platform / generic-objects packs.
-const PACKS = fileURLToPath(new URL("../../../", import.meta.url));
-const SEEDS = `${PACKS}test-fixtures/content`;
-const ROOTS = ["test-fixtures", "species", "generic-objects", "platform"].map(
-  (p) => `${PACKS}${p}/content`,
-);
 
-/** Read one real content YAML (from whichever pack ships it) → a template Doc at the given templatePath. */
-function seed(relFromSeeds: string, path: string): Doc {
-  const file = ROOTS.map((r) => `${r}/${relFromSeeds}`).find((f) => existsSync(f));
-  if (!file) throw new Error(`no pack ships ${relFromSeeds}`);
-  const parsed = YAML.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
+/** Read one real row (from whichever pack ships it) → a template Doc. */
+function seed(path: string): Doc {
+  const parsed = YAML.parse(readFileSync(rowFile(path), "utf-8")) as Record<string, unknown>;
   const own = (parsed.data as Record<string, unknown>) ?? {};
   // ⭐ A child row states only what is its own (agent-rows): a child that
   // states no class takes its class down its `extends:` chain (the campus
@@ -62,12 +55,11 @@ function seed(relFromSeeds: string, path: string): Doc {
   // states only what its family shares — the vest kind's slot claim, the
   // seat kind's slot — so it needs no row this store lacks.
   if (typeof parsed.extends === "string") {
-    const parentFile = ROOTS.map((r) => `${r}/${(parsed.extends as string).replace(/^\//, "")}.yaml`).find((f) => existsSync(f));
-    const parentRaw = parentFile ? (YAML.parse(readFileSync(parentFile, "utf-8")) as Record<string, unknown>) : {};
+    const parentRaw = YAML.parse(readFileSync(rowFile(parsed.extends), "utf-8")) as Record<string, unknown>;
     // (A thing kind only: the person kind's costume names rows this store lacks.)
     const kind = parentRaw.abstract === true && parsed.extends.startsWith("/stuff/thing/");
     if (typeof parsed.class === "string" && !kind) return { path, class: parsed.class, data: own };
-    const parent = seed(`${parsed.extends.replace(/^\//, "")}.yaml`, parsed.extends);
+    const parent = seed(parsed.extends);
     const data = kind ? { ...parent.data, ...own } : own;
     return { path, class: typeof parsed.class === "string" ? parsed.class : parent.class, data };
   }
@@ -120,27 +112,24 @@ function docs(): Doc[] {
   const real: Doc[] = [
     { path: PH, class: PH, data: {} },
     // The CartesianZones the rooms' coords resolve against.
-    seed(
-      "world/terminus/city/university-avenue.yaml",
-      "/world/terminus/city/university-avenue",
-    ),
-    seed("world/terminus/city/terminal.yaml", "/world/terminus/city/terminal"),
+    seed("/world/terminus/city/university-avenue"),
+    seed("/world/terminus/city/terminal"),
     // The crossing area.
-    seed("world/terminus/city/university-avenue/place/crossing.yaml", CROSSING),
-    seed("world/terminus/city/university-avenue/place/campus-gate.yaml", CAMPUS_GATE),
-    seed("world/terminus/city/university-avenue/thing/campus-gate-door.yaml", DOOR),
-    seed("world/terminus/city/university-avenue/thing/crossing-paving.yaml", PAVING),
-    seed("world/terminus/city/university-avenue/thing/camp-chair.yaml", OBJECTS[0]!),
-    seed("world/terminus/city/university-avenue/thing/beacon.yaml", OBJECTS[1]!),
-    seed("world/terminus/city/university-avenue/thing/gutter-litter.yaml", OBJECTS[2]!),
+    seed(CROSSING),
+    seed(CAMPUS_GATE),
+    seed(DOOR),
+    seed(PAVING),
+    seed(OBJECTS[0]!),
+    seed(OBJECTS[1]!),
+    seed(OBJECTS[2]!),
     // Gus + his gear templates + the anatomy his equip resolves against.
-    seed("world/terminus/city/university-avenue/agent/gus.yaml", GUS),
-    seed("world/terminus/city/university-avenue/thing/vest.yaml", VEST),
-    seed("world/terminus/city/university-avenue/thing/whistle.yaml", WHISTLE),
-    seed("world/terminus/city/university-avenue/thing/paddle.yaml", PADDLE),
-    seed("world/terminus/city/university-avenue/thing/crossing-log.yaml", LOG),
-    seed("world/terminus/city/university-avenue/thing/thermos.yaml", THERMOS),
-    seed("stuff/idea/species/BodyPlan/biped.yaml", BIPED),
+    seed(GUS),
+    seed(VEST),
+    seed(WHISTLE),
+    seed(PADDLE),
+    seed(LOG),
+    seed(THERMOS),
+    seed(BIPED),
     // Minimal human species → the real biped body plan (the full species
     // tree is content-pack installed and out of scope for this seed test).
     {
@@ -149,15 +138,12 @@ function docs(): Doc[] {
       data: { name: "human", _bodyPlanPath: BIPED },
     },
     // The reoriented terminal frontage across the avenue.
-    seed("world/terminus/city/terminal/place/arrival-gate.yaml", ARRIVAL_GATE),
-    seed("world/terminus/city/terminal/place/hall.yaml", HALL),
+    seed(ARRIVAL_GATE),
+    seed(HALL),
     // The hall's populates list stands the public noticeboard up (the
     // labor market's discovery surface — see contract.md).
-    seed(
-      "world/terminus/city/terminal/thing/job-board.yaml",
-      "/world/terminus/city/terminal/thing/job-board",
-    ),
-    seed("world/terminus/city/terminal/place/departure-gate-c.yaml", GATE_C),
+    seed("/world/terminus/city/terminal/thing/job-board"),
+    seed(GATE_C),
   ];
   // Light stubs for the rest of the hub the cascade reaches.
   const stub = (p: string, cls = "/platform/place/Void"): Doc => ({
@@ -363,7 +349,7 @@ describe("University Avenue crossing standup (real seeds)", () => {
     // greet graduated to the dedicated crossing-ritual — tally + performance;
     // the plain `greets` now carries only the courteous departure see-off.)
     const parsed = YAML.parse(
-      readFileSync(`${SEEDS}/world/terminus/city/university-avenue/agent/gus.yaml`, {
+      readFileSync(rowFile(GUS), {
         encoding: "utf-8",
       }),
     ) as { data: { behaviors: Array<{ brain: string; trigger: string }> } };

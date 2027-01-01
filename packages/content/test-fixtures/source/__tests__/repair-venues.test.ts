@@ -7,18 +7,15 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
-
-const TERMINUS = fileURLToPath(new URL('../../content/', import.meta.url));
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
+import { rowFile } from '@saxonberg/server/pack-roots';
 
 type Row = { class?: string; data?: Record<string, unknown> };
-const row = (base: string, rel: string): Row =>
-  parse(readFileSync(`${base}${rel}`, 'utf8')) as Row;
+const row = (address: string): Row =>
+  parse(readFileSync(rowFile(address), 'utf8')) as Row;
 
 describe('the cobbler (D16)', () => {
-  const outfit = row(TERMINUS, 'world/testbed/cobbler/idea/outfit.yaml').data!;
+  const outfit = row('/world/testbed/cobbler/idea/outfit').data!;
   const seat = (outfit.positions as Record<string, unknown>[])[0]!;
 
   it('⭐ a piece-rate seat a player can hold — two places, a novice leatherworker\'s bar', () => {
@@ -31,18 +28,18 @@ describe('the cobbler (D16)', () => {
 
   it('the slate is in the house it attributes to, and the shop is a door off the market', () => {
     expect(outfit.operatingLocations).toContain('/world/testbed/cobbler/thing/slate');
-    const market = row(TERMINUS, 'world/testbed/place/market.yaml').data!;
+    const market = row('/world/testbed/place/market').data!;
     expect((market.exits as Record<string, { destination: string }>).cobbler!.destination).toBe(
       '/world/testbed/cobbler/place/shop',
     );
-    const shop = row(TERMINUS, 'world/testbed/cobbler/place/shop.yaml').data!;
+    const shop = row('/world/testbed/cobbler/place/shop').data!;
     expect(JSON.stringify(shop.props)).toMatch(/needle-case/);
     expect(JSON.stringify(shop.props)).toMatch(/thing\/sole/);
   });
 });
 
 describe('the tinker\'s round (D15)', () => {
-  const round = row(TERMINUS, 'world/terminus/city/wharfside/tinker/idea/round.yaml').data!;
+  const round = row('/world/terminus/city/wharfside/tinker/idea/round').data!;
   const slots = round.rosterSlots as { station: string; schedule: { hours: [number, number] }[] }[];
   const operating = round.operatingLocations as string[];
 
@@ -67,16 +64,16 @@ describe('the tinker\'s round (D15)', () => {
   });
 
   it('the notice at the crossroads reads the round', () => {
-    const notice = row(TERMINUS, 'world/terminus/country/delight-road/thing/tinkers-notice.yaml');
+    const notice = row('/world/terminus/country/delight-road/thing/tinkers-notice');
     expect(notice.class).toBe('/platform/thing/Signboard');
     expect(String(notice.data!.markText)).toMatch(/six.*eight.*ten.*noon.*two/s);
-    const props = JSON.stringify(row(TERMINUS, 'world/terminus/country/delight-road/crossroads.yaml').data!.props);
+    const props = JSON.stringify(row('/world/terminus/country/delight-road/crossroads').data!.props);
     expect(props).toMatch(/tinkers-notice/);
     expect(props).toMatch(/tinkers-slate/);
   });
 
   it('he is born holding his kit — a hook, a stone, a sewing kit, and the iron he mends with (D14)', () => {
-    const tinker = row(TERMINUS, 'world/terminus/city/wharfside/tinker/agent/tinker.yaml');
+    const tinker = row('/world/terminus/city/wharfside/tinker/agent/tinker');
     expect(tinker.class).toBe('/world/terminus/city/wharfside/agent/Tinker');
     expect(tinker.data!.props).toEqual([
       '/trade/forestry/thing/billhook',
@@ -92,16 +89,16 @@ describe('the tinker\'s round (D15)', () => {
   });
 
   it('⭐ the Rejection stop is the SMELTER — a fire for iron (D15, D19)', () => {
-    const smelter = row(`${PACKS}test-fixtures/content/`, 'world/terminus/hills/rejection/place/smelter.yaml');
+    const smelter = row('/world/terminus/hills/rejection/place/smelter');
     expect(JSON.stringify(smelter.data!.props)).toMatch(/mending-slate/);
-    const shed = row(`${PACKS}test-fixtures/content/`, 'world/terminus/hills/rejection/place/provisioning.yaml');
+    const shed = row('/world/terminus/hills/rejection/place/provisioning');
     expect(JSON.stringify(shed.data!.props)).not.toMatch(/mending-slate/);
   });
 });
 
 describe('the infirmary no longer mends (D19, AC 7)', () => {
   it('its tariff prices treatment only', () => {
-    const t = row(TERMINUS, 'world/terminus/city/infirmary/thing/tariff.yaml').data!;
+    const t = row('/world/terminus/city/infirmary/thing/tariff').data!;
     expect(Object.keys(t.prices as object)).toEqual(['treatment']);
     expect(Object.keys(t.services as object)).toEqual(['treatment']);
   });

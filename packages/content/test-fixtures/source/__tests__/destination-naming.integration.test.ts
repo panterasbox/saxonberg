@@ -13,11 +13,9 @@ const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/syst
 import "@saxonberg/server/test-bootstrap";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync, statSync } from "fs";
-import { fileURLToPath } from "url";
-import { createRequire } from "module";
-import { join, dirname } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
+import { packFiles } from "@saxonberg/server/pack-roots";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
@@ -30,57 +28,31 @@ import TemplateApplier from "@saxonberg/server/mud/platform/idea/TemplateApplier
 
 const PH = TemplateApplier.templatePath;
 
-function loadDir(dir: string, pathPrefixFrom: string): Doc[] {
+/** Every row under a folder, as template docs. */
+function loadUnder(folder: string): Doc[] {
   const out: Doc[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) {
-      out.push(...loadDir(full, pathPrefixFrom));
-    } else if (
-      entry.endsWith(".yaml") &&
-      entry !== "clerk.yaml" &&
-      entry !== "budget.yaml"
-    ) {
-      const idx = full.indexOf(pathPrefixFrom);
-      const path = full.slice(idx).replace(/\.yaml$/, "").replace(/\\/g, "/");
-      const parsed = YAML.parse(readFileSync(full, "utf-8")) as Record<
-        string,
-        unknown
-      >;
-      // Stand the rooms up WITHOUT their troupes (`cast:` stripped) — the
-      // transient NPC layer is heavy Phase-4 hydration with its own tests.
-      const data = { ...((parsed.data as Record<string, unknown>) ?? {}) };
-      delete data.cast;
-      out.push({
-        path: `/${path}`,
-        class: parsed.class as string,
-        data,
-        // ⭐ `extends:` + `abstract` pass through (place-rows: rooms extend a
-        // premises row, which extends a construction kind).
-        ...(typeof parsed.extends === "string" ? { extends: parsed.extends } : {}),
-        ...(parsed.abstract === true ? { abstract: true } : {}),
-      });
-    }
+  for (const { file, address } of packFiles().filter((f) => f.tree === "content")) {
+    const leaf = address.slice(address.lastIndexOf("/") + 1);
+    if (!address.startsWith(`${folder}/`) || leaf === "clerk" || leaf === "budget") continue;
+    const parsed = YAML.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
+    // Stand the rooms up WITHOUT their troupes (`cast:` stripped) — the
+    // transient NPC layer is heavy Phase-4 hydration with its own tests.
+    const data = { ...((parsed.data as Record<string, unknown>) ?? {}) };
+    delete data.cast;
+    out.push({
+      path: address,
+      class: parsed.class as string,
+      data,
+      // ⭐ `extends:` + `abstract` pass through (place-rows: rooms extend a
+      // premises row, which extends a construction kind).
+      ...(typeof parsed.extends === "string" ? { extends: parsed.extends } : {}),
+      ...(parsed.abstract === true ? { abstract: true } : {}),
+    });
   }
+  if (out.length === 0) throw new Error(`no rows under ${folder}`);
   return out;
 }
 
-// The commons' construction kinds a premises row extends (place-rows).
-/** The kinds a terminal and a grid-lit locality extend (alpha-places). */
-const TPA = fileURLToPath(new URL("../../../tpa/content", import.meta.url));
-const ENERGY = fileURLToPath(new URL("../../../energy/content", import.meta.url));
-const GENERIC = fileURLToPath(new URL("../../../generic-objects/content", import.meta.url));
-const SEEDS = fileURLToPath(new URL("../../../test-fixtures/content", import.meta.url));
-// The terminus rows and the suburb's are this pack's (launch-world-fold).
-const TERMINUS = fileURLToPath(new URL("../../content", import.meta.url));
-
-// The newbie-wilds content ships as a pack now; resolve its root as the
-// installer does (module resolution of the workspace package).
-const WILDS = join(
-  dirname(createRequire(import.meta.url).resolve("@saxonberg/content-test-fixtures/package.json")),
-  "content",
-);
 const ARRIVAL = "/world/terminus/city/terminal/thing/arrival-terminal";
 const GATE_A = "/world/terminus/city/terminal/thing/departure-terminal-a";
 const CROSSROADS = "/world/newbie-wilds/crossroads/terminal";
@@ -136,12 +108,12 @@ describe("destination naming + crossroads (real seeds)", () => {
       { path: PH, class: PH, data: {} },
       CITY_GATE,
       { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
-      ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
-      ...loadDir(join(TPA, "system/tpa/thing/kind"), "system/tpa/thing/kind"),
-      ...loadDir(join(ENERGY, "system/energy/idea/kind"), "system/energy/idea/kind"),
-      ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
-      ...loadDir(join(WILDS, "world/newbie-wilds"), "world/newbie-wilds"),
-      ...loadDir(join(SEEDS, "address"), "address"),
+      ...loadUnder("/stuff/place"),
+      ...loadUnder("/system/tpa/thing/kind"),
+      ...loadUnder("/system/energy/idea/kind"),
+      ...loadUnder("/world/terminus"),
+      ...loadUnder("/world/newbie-wilds"),
+      ...loadUnder("/address"),
     ].filter((d) => !stubbed.has(d.path as string));
     // An `extends:` this suite did not load (an agent's `/stuff/agent/…`
     // kind) is dropped, as it always was; a room's premises and its

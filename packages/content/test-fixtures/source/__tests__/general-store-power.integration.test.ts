@@ -22,8 +22,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile, packSources } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ModuleApi } from '@saxonberg/server/mud/api/module';
 import { AppApi } from '@saxonberg/server/mud/api/app';
@@ -61,9 +61,13 @@ function trustedLedger(proxy: unknown): PowerLedger {
 
 
 const PH = TemplateApplier.templatePath;
-const CONTENT = (pack: string): string =>
-  fileURLToPath(new URL(`../../../${pack}/content`, import.meta.url));
-const ENERGY_SRC = fileURLToPath(new URL('../../../energy/src', import.meta.url));
+
+/** Where a pack's own code sits. */
+function codeOf(id: string): string {
+  const pack = packSources().find((p) => p.id === id);
+  if (!pack) throw new Error(`no pack '${id}' ships code`);
+  return pack.srcDir;
+}
 
 const STORE = '/world/terminus/city/general-store';
 const SHOP_FLOOR = `${STORE}/shop-floor`;
@@ -74,18 +78,12 @@ const POWER = '/world/terminus/idea/grid/terminus-power';
 const YARD = '/world/terminus/city/goods-yards/yard';
 const INTERTIE = '/world/terminus/city/goods-yards/thing/intertie';
 
-/** The pack that ships a template path, by its root. */
-function fileOf(path: string): string {
-  const pack = path.startsWith('/system/energy/') ? 'energy' : 'test-fixtures';
-  return `${CONTENT(pack)}${path}.yaml`;
-}
-
 /**
  * The row at `path` as it clones — its own data over its parent's, the
  * `extends:` chain folded (a child states only what is its own).
  */
 function effective(path: string): { class: string; data: Record<string, unknown> } {
-  const raw = YAML.parse(readFileSync(fileOf(path), 'utf8')) as {
+  const raw = YAML.parse(readFileSync(rowFile(path), 'utf8')) as {
     class?: string;
     extends?: string;
     data?: Record<string, unknown>;
@@ -134,7 +132,7 @@ describe('⭐ the general store’s meter', () => {
       '/stuff/idea/material/wood/pine',
       '/stuff/idea/material/glass/glass',
     ]);
-    ModuleApi.registerPackSource(ENERGY_SRC, '/system/energy');
+    ModuleApi.registerPackSource(codeOf('energy'), '/system/energy');
     installV1QuantityMarshallers();
     vi.spyOn(WorldClockApi, 'cron').mockReturnValue({} as never);
     vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
@@ -213,7 +211,7 @@ describe('⭐ Terminus Power keeps a house the city’s committee can open', () 
       doc(INTERTIE),
     ]);
     standMaterials([]);
-    ModuleApi.registerPackSource(ENERGY_SRC, '/system/energy');
+    ModuleApi.registerPackSource(codeOf('energy'), '/system/energy');
     installV1QuantityMarshallers();
   });
   afterEach(() => {

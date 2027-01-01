@@ -25,6 +25,7 @@ import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
+import { documentFile, shippedDocuments } from '@saxonberg/server/pack-roots';
 import HewController from '../HewController';
 import DriftController from '../DriftController';
 import SinkController from '../SinkController';
@@ -77,10 +78,6 @@ const TYPE_ROWS = {
   stope: '/world/fx-mine/place/stope',
   fall: '/world/fx-mine/place/fall',
 };
-
-const VIEWS = fileURLToPath(
-  new URL('../../../../../content/trade/mining/cmd/mining/', import.meta.url),
-);
 
 const SEED = Deposit.seedFor('');
 
@@ -419,7 +416,7 @@ describe('the mine’s four labor acts', () => {
   // ────────────────────── the shipped views ──────────────────────
 
   it('⚠⚠ NONE of this trade’s acts carries a deed gate — read off the shipped views', () => {
-    const files = readdirSync(VIEWS).filter((f) => f.endsWith('.yaml'));
+    const views = shippedDocuments('command-view').filter((d) => d.path.startsWith('/trade/mining/cmd/mining/'));
     // ⭐ `assay.yaml` joins the six labor acts. It is not labor — it is
     // a READING, and it is in this category because a reading of the
     // rock belongs to the trade that cuts it. The assertion below is
@@ -430,12 +427,11 @@ describe('the mine’s four labor acts', () => {
     // firedamp drawn off a working into a sealed vessel, on the RGO law
     // — a reservoir, a recharge half-life, an act and a credit. No deed
     // gate here either, which is the assertion that matters.
-    expect(files.sort()).toEqual([
-      'assay.yaml', 'drain.yaml', 'drift.yaml', 'hew.yaml', 'raise.yaml',
-      'shore.yaml', 'sink.yaml', 'stake.yaml',
+    expect(views.map((d) => d.path.slice('/trade/mining/cmd/mining/'.length)).sort()).toEqual([
+      'assay', 'drain', 'drift', 'hew', 'raise', 'shore', 'sink', 'stake',
     ]);
-    for (const f of files) {
-      const yaml = readFileSync(join(VIEWS, f), 'utf8');
+    for (const { file, path: f } of views) {
+      const yaml = readFileSync(file, 'utf8');
       const def = CommandDefinition.fromYaml(yaml, f);
       expect(def).toBeTruthy();
       // Nothing anywhere in the view asks for a deed, a recipe or a band.
@@ -447,7 +443,7 @@ describe('the mine’s four labor acts', () => {
 
   it('⭐⭐ the cutting act is `drift`, and it no longer claims `drive`', () => {
     const def = CommandDefinition.fromYaml(
-      readFileSync(join(VIEWS, 'drift.yaml'), 'utf8'),
+      readFileSync(documentFile('/trade/mining/cmd/mining/drift'), 'utf8'),
       'drift.yaml',
     );
     expect(def.hasVerb('drift'), 'the miner has an unambiguous word').toBe(
@@ -475,18 +471,13 @@ describe('the mine’s four labor acts', () => {
   });
 
   it('⭐ the collision is GONE, not deferred: one claimant each', () => {
-    const movement = fileURLToPath(
-      new URL(
-        '../../../../../../platform/documents/cmd/movement/drive.command-view.yaml',
-        import.meta.url,
-      ),
-    );
+    const movement = documentFile('/platform/cmd/movement/drive');
     const vehicle = CommandDefinition.fromYaml(
       readFileSync(movement, 'utf8'),
       'drive.yaml',
     );
     const ours = CommandDefinition.fromYaml(
-      readFileSync(join(VIEWS, 'drift.yaml'), 'utf8'),
+      readFileSync(documentFile('/trade/mining/cmd/mining/drift'), 'utf8'),
       'drift.yaml',
     );
     // Exactly one view claims each word now.

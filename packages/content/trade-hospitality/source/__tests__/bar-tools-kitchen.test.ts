@@ -13,9 +13,8 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile } from '@saxonberg/server/pack-roots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -53,8 +52,6 @@ const SOAP: WashCleanser = {
   materialPath: null,
 };
 
-const here = dirname(fileURLToPath(import.meta.url));
-const THINGS = join(here, '..', '..', 'content', 'trade', 'hospitality', 'thing');
 
 describe('the bar tools are kitchen tools', () => {
   beforeEach(() => {
@@ -68,7 +65,7 @@ describe('the bar tools are kitchen tools', () => {
 
   it('the spoon and the citrus press are kitchen-tool rows', () => {
     for (const leaf of ['bar-spoon', 'juicer']) {
-      const row = YAML.parse(readFileSync(join(THINGS, `${leaf}.yaml`), 'utf-8')) as { class: string };
+      const row = YAML.parse(readFileSync(rowFile(`/trade/hospitality/thing/${leaf}`), 'utf-8')) as { class: string };
       expect(row.class).toBe('/platform/thing/KitchenTool');
     }
   });

@@ -7,28 +7,25 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import YAML from 'yaml';
+import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '..', '..', 'content');
-const row = (rel: string): { class: string; data: Record<string, unknown> } =>
-  YAML.parse(readFileSync(join(ROOT, rel), 'utf8'));
+const row = (address: string): { class: string; data: Record<string, unknown> } =>
+  YAML.parse(readFileSync(rowFile(address), 'utf8'));
 
 describe('the ashery rows', () => {
   it('⭐ the test egg is a Tool with the capability the density row asks of its eye', () => {
-    const egg = row('trade/potash/thing/test-egg.yaml');
+    const egg = row('/trade/potash/thing/test-egg');
     expect(egg.class).toBe('/platform/thing/Tool');
     expect(egg.data.capabilities).toEqual(['flotation']);
     const density = YAML.parse(
-      readFileSync(join(HERE, '..', '..', '..', 'platform', 'content', 'platform', 'idea', 'reading', 'subject', 'density.yaml'), 'utf8'),
+      readFileSync(rowFile('/platform/idea/reading/subject/density'), 'utf8'),
     ) as { data: { handTool: string } };
     expect(density.data.handTool).toBe('flotation');
   });
 
   it('⭐ the rain butt is soft water', () => {
-    const butt = row('trade/potash/thing/rain-butt.yaml');
+    const butt = row('/trade/potash/thing/rain-butt');
     // ⭐ A rain STORE since the water-supply build: it fills from the roof.
     expect(butt.class).toBe('/platform/thing/WaterStore');
     expect(butt.data.fillsFrom).toBe('rain');
@@ -36,7 +33,7 @@ describe('the ashery rows', () => {
   });
 
   it('the lye bands ascend', () => {
-    const s = row('settings/potash.yaml') as unknown as { settings: { key: string; value: string }[] };
+    const s = YAML.parse(readFileSync(documentFile('/trade/potash/settings/potash'), 'utf8')) as { settings: { key: string; value: string }[] };
     const v = (k: string): number => Number(s.settings.find((e) => e.key === k)!.value);
     expect(v('potash.lye.weakFromKgPerL')).toBeLessThan(v('potash.lye.soapFromKgPerL'));
     expect(v('potash.lye.soapFromKgPerL')).toBeLessThan(v('potash.lye.strongFromKgPerL'));
@@ -46,7 +43,7 @@ describe('the ashery rows', () => {
 describe('the calcining (potash D12)', () => {
   // ⭐ Calcining is the one firing rule (ceramics M1): a kinetic change on
   // the black salts' own row, never a recipe — the cake keeps its identity.
-  const salts = row('trade/potash/idea/material/black-salts.yaml');
+  const salts = row('/trade/potash/idea/material/black-salts');
   const calcine = (salts.data.kinetics as {
     key: string; rate: { referenceK: number }; massRetained: number; discipline: string;
     ladder: { becomes: string }[];
@@ -59,18 +56,18 @@ describe('the calcining (potash D12)', () => {
   });
 
   it('⭐ pearl ash authors no purity of its own — the firing writes it', () => {
-    expect(row('trade/potash/thing/pearl-ash.yaml').data.makeup).toBeUndefined();
+    expect(row('/trade/potash/thing/pearl-ash').data.makeup).toBeUndefined();
     expect(calcine.massRetained).toBeCloseTo(0.8, 6);
   });
 
   it('⭐ a counter that lists pearl ash buys the calcined cake as pearl ash', () => {
-    const pearl = row('trade/potash/idea/material/pearl-ash.yaml');
+    const pearl = row('/trade/potash/idea/material/pearl-ash');
     expect(pearl.data.castTemplate).toBe('/trade/potash/thing/pearl-ash');
     expect(pearl.data.name).toBe('pearl ash');
   });
 
   it('⭐ the potash family carries the glassmaker’s `flux`', () => {
-    const salts = row('trade/potash/idea/material/black-salts.yaml');
+    const salts = row('/trade/potash/idea/material/black-salts');
     expect(salts.data.tags).toContain('flux');
     expect(salts.data.tags).not.toContain('stabilizer');
   });

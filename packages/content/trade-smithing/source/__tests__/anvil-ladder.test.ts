@@ -21,13 +21,10 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { shippedDocuments } from '@saxonberg/server/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PACKS = join(HERE, '..', '..', '..');
 
 /**
  * The ties that already existed, each for a reason that pre-dates the
@@ -49,17 +46,17 @@ interface Recipe {
 
 /** Every shipped recipe of the three trades that make metal. */
 function anvilRecipes(): Recipe[] {
-  const out: Recipe[] = [];
-  for (const pack of ['trade-smithing', 'trade-mining', 'trade-smelting']) {
-    const dir = join(PACKS, pack, 'content', 'recipes');
-    for (const file of (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml'))) {
-      const parsed = YAML.parse(readFileSync(join(dir, file), 'utf8')) as Recipe | null;
-      // The file name IS the recipe's word (its path's leaf).
-      const row = parsed ? { ...parsed, recipeId: file.replace(/^.*\//, '').replace(/\.yaml$/, '') } : null;
-      if (row && (row.toolCapabilities ?? []).includes('anvil')) out.push(row);
-    }
-  }
-  return out;
+  return ['trade-smithing', 'trade-mining', 'trade-smelting'].flatMap(recipesOf).filter((r) => (r.toolCapabilities ?? []).includes('anvil'));
+}
+
+/** A pack's recipes, each under the word it is asked for by (its path's leaf). */
+function recipesOf(pack: string): Recipe[] {
+  const shipped = shippedDocuments('recipe').filter((d) => d.pack === pack);
+  if (shipped.length === 0) throw new Error(`${pack} ships no recipe`);
+  return shipped.map((d) => ({
+    ...(YAML.parse(readFileSync(d.file, 'utf8')) as Recipe),
+    recipeId: d.path.slice(d.path.lastIndexOf('/') + 1),
+  }));
 }
 
 /**
@@ -155,14 +152,7 @@ describe('the anvil ladder', () => {
     // ⭐ assembly W6: a spear is a head on a shaft, a shield is boards
     // under a face with a boss riveted through. What the anvil makes is
     // the metal PART; the arm is raised from parts, cold.
-    const all = new Map<string, Recipe>();
-    const dir = join(PACKS, 'trade-smithing', 'content', 'recipes');
-    for (const file of (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml'))) {
-      const parsed = YAML.parse(readFileSync(join(dir, file), 'utf8')) as Recipe | null;
-      // The file name IS the recipe's word (its path's leaf).
-      const row = parsed ? { ...parsed, recipeId: file.replace(/^.*\//, '').replace(/\.yaml$/, '') } : null;
-      if (row) all.set(row.recipeId, row);
-    }
+    const all = new Map(recipesOf('trade-smithing').map((r) => [r.recipeId, r]));
     const anvil = new Map(recipes.map((r) => [r.recipeId, r]));
     const assembled: Record<string, string> = {
       spear: 'spear-head',
