@@ -567,17 +567,11 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 | **W-A3** ✔ | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
 | **W-A4** ✔ | Gate (launch rows), restore, imports, harness, the light an occupied room keeps | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case and the lounge's first room; `test:near`; the *Expected red* list brought up to date (the three package suites moved to W-B6) | `perf(persistence,storage): …`, `feat(residency,harness): …`, `test(lazy): one place makes one place` |
 
-### Taking the pack move in (!961, build-1) — before W-B1
+### The pack move is in (!961, master `8e3a8f2667`)
 
-With a clean tree, once !961 is on master:
-1. Merge master, then `pnpm install` (packs were renamed and added).
-2. `python3 tools/pack-move.py tools/pack-folders/emptied.yaml --again` (dry), then with `--apply`; read `git diff`.
-3. The same file with `--dangling` lists what still names an old address. The tool rewrites whole paths only: a bare folder, a glob and a
-   path glued in code are listed, not fixed; a percent-encoded path and a test's sorted list of paths are not seen at all.
-4. Known here: `packages/server/src/mud/world/lounge/__tests__/ways.characterization.test.ts` names `/stuff/idea/biome`,
-   `/stuff/idea/material` and `/stuff/idea/material/rock/granite`. This plan's own paths were not checked.
-5. `lazy-places.gate.test.ts` asks `scripts/pack-roots.ts` for files (`packFiles`, `rowFile`, `documentFile`, `sourceFile`); `lint:pack-layout`
-   counts tests that join folder names, and its limit is at today's number.
+Packs are `content/` · `documents/` · `source/` now, and nature's rows are at `/nature`. File paths in this plan for anything under
+`packages/content` are from before: find a row, document or class by its ADDRESS with `scripts/pack-roots.ts` (`packFiles`, `rowFile`,
+`documentFile`, `sourceFile`). `lint:pack-layout` counts tests that spell a pack's folder, and its limit is at today's number.
 
 ### Stage B — after the pack move is merged into the branch (paths are today's; take each file's new home from the move)
 
