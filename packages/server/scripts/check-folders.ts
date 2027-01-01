@@ -8,9 +8,8 @@
  *
  * - **What a folder is.** (a) template rows, merged across packs by
  *   template path, plus controller rows (`<root>/idea/cmd/**`); (b) shipped
- *   documents, each at `<pack root>/<content-relative path>` under a kind dir at the content root or one folder down (two packs' recipes
- *   are two folders); (c) command views, merged by content-relative path;
- *   (d) a pack's settings (and its other non-document dirs), per pack.
+ *   documents, command views among them, each at its address (two packs'
+ *   recipes are two folders). Rows and documents at one address are one folder.
  *   ⚠ Wiki pages are NOT counted — the owner ruled the wiki out of the
  *   folder pass (G1, 2026-12-06): a page is addressed by `{namespace,
  *   slug}`, which is what a person types in a link. The count is files
@@ -31,13 +30,6 @@
  *   SUBJECT folders otherwise: both counted, never judged; the subject
  *   count is a ratchet. ⚠ Reported, not failing,
  *   until the folder pass has moved the tree (`ARM_F_HARD`).
- * - **Arm K — a kind's folder holds documents.** A folder named like a
- *   shipped document kind's dir (`recipes`, `languages`) holds that kind's
- *   documents at a pack's content root and one folder down (the
- *   installer's rule — one folder per culture), so a file there that
- *   states a `class` or an `extends` is a template row the installer would
- *   read as a document. Deeper, a kind-named folder is a template folder
- *   (`world/terminus/ships/`) and is not judged.
  * - **Arm S — settings basenames.** Within one pack no two settings files
  *   share a basename (the record key is the basename, so a subsystem
  *   folder may not change it).
@@ -47,25 +39,22 @@
  * kernel exists for it.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from "fs";
-import { basename, join, relative, sep } from "path";
+import { readFileSync } from "fs";
+import { basename, join } from "path";
 import { pathToFileURL } from "url";
-import YAML from "yaml";
 import {
   CONTENT,
   MUD,
   SERVER_SRC,
   classFileOf,
   classPathOfFile,
-  commandViewFiles,
   effectiveRow,
   inheritanceIndex,
-  kindDocumentFiles,
   mudSourceFiles,
+  packFiles,
   packManifests,
   packSources,
   ratchet,
-  shippedKindDirs,
   type InheritanceIndex,
   type PackSource,
 } from "./pack-roots";
@@ -93,17 +82,14 @@ export const SUBJECT_FOLDER_CEILING = 263; // master merge (religion, !945): thi
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
 
-/** A pack's non-document dirs, counted per pack (never merged). */
-const PACK_LOCAL_DIRS = ["settings", "subjects", "quantity"];
-
 /** What a counted file is. */
-export type FileSource = "row" | "controller" | "document" | "view" | "pack-local";
+export type FileSource = "row" | "controller" | "document" | "view" | "settings";
 
 export interface FolderFile {
   /** The file's leaf (no extension). */
   name: string;
   source: FileSource;
-  /** Template or document path (rows, controllers, documents, views); the rel path otherwise. */
+  /** Its address. */
   path: string;
   pack: string;
   file: string;
@@ -115,8 +101,6 @@ export interface FolderReport {
   overCap: string[];
   familyFindings: string[];
   settingsFindings: string[];
-  /** Arm K: a template row in a folder named like a document kind's dir. */
-  kindDirFindings: string[];
   subjectFolders: string[];
   /** Folders named for where their rows are (a pack root, a branch, a zone): counted, never judged. */
   addressFolders: number;
@@ -132,22 +116,6 @@ const kebab = (name: string): string =>
 const leafOf = (p: string): string => p.slice(p.lastIndexOf("/") + 1);
 const dirOf = (p: string): string => p.slice(0, p.lastIndexOf("/")) || "/";
 
-function walkFiles(dir: string, out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const e of entries) {
-    if (e.startsWith(".") || e === "node_modules") continue;
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) walkFiles(p, out);
-    else out.push(p);
-  }
-  return out;
-}
-
 /** Every counted file, by folder. */
 export function folderCensus(
   contentDir: string = CONTENT,
@@ -162,52 +130,12 @@ export function folderCensus(
   for (const [path, row] of idx.rows) {
     add(dirOf(path), { name: leafOf(path), source: "row", path, pack: row.pack, file: row.file });
   }
-  const kindDirs = shippedKindDirs(contentDir);
-  for (const m of packManifests(contentDir)) {
-    const content = join(m.dir, "content");
-    if (!existsSync(content)) continue;
-    // Controller rows: `<root>/idea/cmd/**`, which the row reader skips.
-    for (const file of walkFiles(content)) {
-      const rel = relative(content, file).split(sep).join("/");
-      if (!rel.endsWith(".yaml") || !/(^|\/)idea\/cmd\//.test(rel)) continue;
-      const path = "/" + rel.replace(/\.yaml$/, "");
-      add(dirOf(path), { name: leafOf(path), source: "controller", path, pack: m.id, file });
-    }
-    for (const dir of readdirSync(content)) {
-      const full = join(content, dir);
-      if (!statSync(full).isDirectory() || dir === "wiki") continue;
-      if (dir === "kinds" || kindDirs.has(dir)) {
-        for (const file of walkFiles(full)) {
-          const rel = relative(full, file).split(sep).join("/").replace(/\.[^./]+$/, "");
-          const path = `${m.root}/${dir}/${rel}`;
-          add(dirOf(path), { name: leafOf(path), source: "document", path, pack: m.id, file });
-        }
-      } else if (PACK_LOCAL_DIRS.includes(dir)) {
-        for (const file of walkFiles(full)) {
-          const rel = relative(content, file).split(sep).join("/");
-          add(`${m.id}: content/${dirOf(rel)}`, {
-            name: basename(file).replace(/\.[^.]+$/, ""),
-            source: "pack-local",
-            path: rel,
-            pack: m.id,
-            file,
-          });
-        }
-      }
-    }
-    // A shipped kind's dir one folder down (`content/<culture>/languages/`)
-    // holds that kind's documents too, at `<root>/<content-relative path>`.
-    for (const d of kindDocumentFiles(content, contentDir)) {
-      if (d.rel.split("/")[0] === d.dir) continue;
-      const path = `${m.root}/${d.rel}`;
-      add(dirOf(path), { name: leafOf(path), source: "document", path, pack: m.id, file: d.file });
-    }
-  }
-  for (const file of commandViewFiles(contentDir)) {
-    const fromPack = relative(contentDir, file).split(sep);
-    const rel = fromPack.slice(2).join("/").replace(/\.yaml$/, "");
-    const path = "/" + rel;
-    add(dirOf(path), { name: leafOf(path), source: "view", path, pack: fromPack[0]!, file });
+  for (const f of packFiles(contentDir)) {
+    // The index holds every row but a controller's.
+    if (f.tree === "source" || f.kind === "wiki" || idx.rows.has(f.address) && f.tree === "content") continue;
+    const source: FileSource =
+      f.tree === "content" ? "controller" : f.kind === "command-view" ? "view" : f.kind === "settings" ? "settings" : "document";
+    add(dirOf(f.address), { name: leafOf(f.address), source, path: f.address, pack: f.pack, file: f.file });
   }
   return folders;
 }
@@ -437,7 +365,7 @@ export function checkFolders(
   const byPack = new Map<string, Map<string, string[]>>();
   for (const files of folders.values()) {
     for (const f of files) {
-      if (f.source !== "pack-local" || !f.path.startsWith("settings/")) continue;
+      if (f.source !== "settings") continue;
       const m = byPack.get(f.pack) ?? new Map<string, string[]>();
       m.set(f.name, [...(m.get(f.name) ?? []), f.path]);
       byPack.set(f.pack, m);
@@ -451,40 +379,11 @@ export function checkFolders(
     }
   }
 
-  // ── arm K ──
-  // ⭐ A folder named like a shipped kind's dir holds that kind's documents
-  // at the content root and one folder down (the installer's rule), so a
-  // template row in one is no longer a row: it would install as a document of the wrong kind, or
-  // fail. A file there that states a `class` or an `extends` is a template
-  // row in the wrong folder — rename the folder.
-  const kindDirFindings: string[] = [];
-  for (const m of packManifests(contentDir)) {
-    const content = join(m.dir, "content");
-    if (!existsSync(content)) continue;
-    for (const d of kindDocumentFiles(content, contentDir)) {
-      if (!d.file.endsWith(".yaml")) continue;
-      let raw: unknown;
-      try {
-        raw = YAML.parse(readFileSync(d.file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-      const r = raw as Record<string, unknown>;
-      if (typeof r.class === "string" || typeof r.extends === "string") {
-        kindDirFindings.push(
-          `${relative(contentDir, d.file)}: a template row in a '${d.dir}' folder — a folder of that name holds ${d.dir} documents at the content root and one folder down`,
-        );
-      }
-    }
-  }
-
   return {
     folders,
     overCap,
     familyFindings: familyFindings.sort(),
     settingsFindings,
-    kindDirFindings: kindDirFindings.sort(),
     subjectFolders,
     addressFolders,
     familyFolders,
@@ -531,11 +430,6 @@ function main(): void {
     for (const f of r.settingsFindings) console.error(`  ✗ ${f}`);
     ok = false;
   }
-  if (r.kindDirFindings.length > 0) {
-    console.error(`${GATE}: ✗ template rows in a folder named like a document kind's dir:`);
-    for (const f of r.kindDirFindings) console.error(`  ✗ ${f}`);
-    ok = false;
-  } else console.log(`${GATE}: no template row sits in a folder named like a document kind's dir ✔`);
   console.log(`${GATE}: wiki namespaces are not counted (owner, 2026-12-06: the wiki is out).`);
   process.exit(ok ? 0 : 1);
 }

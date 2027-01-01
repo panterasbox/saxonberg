@@ -56,49 +56,15 @@
  *   pnpm lint:arg-kinds --by-file  group the report by spec
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative } from "path";
 import { parse as parseYaml } from "yaml";
 import { Mixins, MixinRefusals } from "../src/mud/lib/mixin";
-import { declaredMixins } from "./pack-roots";
+import { declaredMixins, shippedDocuments } from "./pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const MUD_ROOT = join(here, "..", "src", "mud");
-const CONTENT = join(here, "..", "..", "content");
-/**
- * Every command tree: the kernel's content-local bundles under
- * `mud/world/**\/cmd/`, and each content pack's `content/cmd` (the
- * platform pack ships the engine verbs since content-packs wave 2) —
- * discovered the way `check-instanceable-placement` discovers packs.
- */
-const ROOTS = [
-  join(MUD_ROOT, "world"),
-  ...(existsSync(CONTENT)
-    ? readdirSync(CONTENT).flatMap((pack) => cmdDirsUnder(join(CONTENT, pack, "content")))
-    : []),
-];
-
-/**
- * Every `cmd/` view directory under a pack's `content/` — at any depth
- * (`platform/cmd`, `arcana/cmd`, `world/<sphere>/<locality>/cmd`),
- * skipping a `cmd` whose parent is `idea` (the controller-template
- * mirror, not views).
- */
-function cmdDirsUnder(dir: string, out: string[] = []): string[] {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (!statSync(full).isDirectory()) continue;
-    if (entry === "cmd") {
-      if (dir.split(/[\\/]/).pop() !== "idea") out.push(full);
-      continue;
-    }
-    cmdDirsUnder(full, out);
-  }
-  return out;
-}
-
 /**
  * Live mixin vocabulary — the thing a declaration is checked against.
  *
@@ -159,25 +125,6 @@ interface FieldRecord {
   unknown: string[];
 }
 
-function yamlFiles(dir: string, out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      if (entry === "__tests__") continue;
-      yamlFiles(full, out);
-    } else if (entry.endsWith(".yaml") && entry !== "command.schema.json") {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
 function leafName(spec: string): string {
   const slash = spec.lastIndexOf("/");
   return slash === -1 ? spec : spec.slice(slash + 1);
@@ -233,7 +180,7 @@ function recordField(
  */
 const unparsed: string[] = [];
 
-function collectFrom(file: string): FieldRecord[] {
+function collectFrom(file: string, address: string): FieldRecord[] {
   const out: FieldRecord[] = [];
   const rel0 = relative(MUD_ROOT, file).split("\\").join("/");
   let view: Record<string, unknown>;
@@ -247,7 +194,7 @@ function collectFrom(file: string): FieldRecord[] {
 
   const rel = rel0;
   const verbs = Array.isArray(view.verbs) ? (view.verbs as string[]) : [];
-  const verb = verbs[0] ?? leafName(rel).replace(/\.yaml$/, "");
+  const verb = verbs[0] ?? leafName(address);
 
   const scan = (
     scope: string,
@@ -290,9 +237,7 @@ function main(): void {
   const byFile = process.argv.includes("--by-file");
 
   const all: FieldRecord[] = [];
-  for (const root of ROOTS) {
-    for (const file of yamlFiles(root)) all.push(...collectFrom(file));
-  }
+  for (const view of shippedDocuments("command-view")) all.push(...collectFrom(view.file, view.path));
 
   const undeclared = all.filter((f) => f.requires === undefined);
   const bogus = all.filter((f) => f.unknown.length > 0);
