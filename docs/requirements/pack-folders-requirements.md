@@ -36,6 +36,9 @@ trade-hospitality/
    - **`test-fixtures`** (353 of the files) goes in whole and is left alone. It is not in the count, and no time is spent on it.
    - Of the other 1,120 or so, about 755 are four library packs (`generic-objects`, `species`, `base-library`, `arcane-library`) that the reorganization takes apart.
 5. A file in the wrong tree, or a document with no `document:` line, **stops its pack's install and is named**. Today it quietly becomes a row.
+6. ⛔ **Nothing guesses.** The owner: *"no guessing, you need to fail when people dont do things right."* A new document saved in the editor, or by an agent, says
+   what it is or is refused, and nothing is saved. A new text goes in the folder its author chose, never in a `texts/` folder made for it. What the installer
+   skips or fills in without a word today stops the pack and is named (the plan's D14 lists each).
 
 ## What does not change
 

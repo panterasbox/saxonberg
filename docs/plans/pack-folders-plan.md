@@ -162,14 +162,14 @@ after; each gate's set, carried through the move map, must be the same set.
   the same file, and the reader finds the tree folder at a fixed depth (addresses do contain a segment `source`: `/platform/idea/source/…`).
 - **D2 — Kind is the file's `document:` line**, a declared kind, `kind`, or the installer's two own words `settings` and `wiki`. The line is taken
   off before the body is checked, hashed and stored, so no stored record changes. **The name:** if the last dot-part before `.yaml` is the same word
-  as the file's own line, it is dropped from the address; any other ending is part of the name. So `act.emote.topic.yaml` and `act.emote.yaml`, both saying
+  as the file's own line, it is dropped from the address. If it is some *other* kind's word, the file contradicts itself and is refused (D14). So `act.emote.topic.yaml` and `act.emote.yaml`, both saying
   `document: topic`, are `act.emote` (five topics end in another kind's name today). Two files that come to one address are refused. `lint:pack-layout`
   holds *our* packs to the ending; the installer never asks for it. Bootstrap order as today: pass one reads the files that say `document: kind` (the kind
   `kind` is in code), pass two the rest; files are parsed once.
 - **D2b — Nothing else may read a folder name as a kind.** In the installer: `kindDirOfKey` finds a gone file's kind from its record key; it asks the
-  stored document's `kind` by path instead. In the running game: `DocumentKind.madeAt` / `DocumentKindCatalogue.madeAt` (`CmsLogic:1141`, a new document
-  saved in the editor) reads the line; with no line the folder is today's guess, kept for the editor alone. `DocumentKind.parentOf`'s folder rule stops at the
-  kind's shipped folder; it stops instead where no document of the kind is one folder up. `PackLayout.read` therefore takes the declared word as an argument and
+  stored document's `kind` by path instead. In the running game: `DocumentKind.madeAt` and
+  `DocumentKindCatalogue.madeAt` are **deleted** (D14). `DocumentKind.parentOf` (aromas only) keeps its climb to the nearest folder that is an aroma.
+  `PackLayout.read` therefore takes the declared word as an argument and
   holds no list of kind names.
 - **D3 — Per case** (record keys by today's formulas, from kind and address, so none changes):
 
@@ -245,6 +245,24 @@ after; each gate's set, carried through the move map, must be the same set.
   **Deleted** — the folder and the oracle — at the first `/finalize` after the three waiting builds have carried over; an issue holds it.
 - **D13 — `root:` is written** into the two manifests that leave it to default (`base-library`, `species`) and becomes required.
 
+- **D14 — ⛔ Nothing guesses (owner, 2026-12-31: *"no guessing, you need to fail when people dont do things right"*).** Every place below picks something for
+  the author or carries on without a word today. Each fails by name instead. Our own content passes all of them (checked 2026-12-31).
+
+  | where | today | becomes |
+  |---|---|---|
+  | the editor and the MCP `write`, a new document (`CmsLogic:1141`) | its kind is guessed from the folder, and a folder nobody knows makes it a **script** | the body says it: a `document` field in the JSON (a new script is `{ "document": "msh", "source": … }`). None, or an unknown word: refused, nothing saved. A document that exists keeps its kind, and a body that says another is refused |
+  | the editor's *new text* (`cmsSlice.cmsNewText`) | quietly makes a `texts/` folder and puts the text in it | the text goes in the folder the author chose, and its draft says `"document": "text"` |
+  | the installer, a file's kind | its folder's name | the `document:` line, or the pack stops |
+  | a name that ends in another kind's word | — | the pack stops: *says it is a recipe, and its name says reason* |
+  | a file the installer has no reader for (`.md`, `.txt`, `.yml` in a tree) | skipped in silence | the pack stops, naming it |
+  | a row whose `data:` is not a mapping (`PackLogic.readContent`) | the data is dropped and the row installs empty | the pack stops |
+  | a setting with no `value:` | installs as an empty string | the pack stops |
+  | a folder or source file that cannot be read (`walkFiles`, `registerPackMixins`) | read as empty | the error is thrown |
+  | a record key no kind claims (`strategyForKey`) | treated as a row | throws |
+  | a manifest with no `root:` | a default | the pack stops (D13) |
+
+  Each gets a unit test that makes the mistake and reads the refusal.
+
 ## Lines for the owner to read
 
 Proposed, not decided (gap 5). Each is prefixed `PackApi: pack '<id>': ` as today's are.
@@ -261,6 +279,9 @@ Proposed, not decided (gap 5). Each is prefixed `PackApi: pack '<id>': ` as toda
 - `elsewhere/stuff/source/ — a pack's code is on its own ground.`
 - `elsewhere/stuff/idea/carp.yaml is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.`
 - `documents/bodies/legislature.body.yaml says path /compact/legislature and is filed at /platform/bodies/legislature.`
+- `documents/recipes/martini.reason.yaml says it is a recipe, and its name says reason.`
+- `content/thing/back-bar.yaml: data is not a list of fields.` · `documents/settings/fire.settings.yaml: fire.burn has no value.`
+- In the editor and the MCP tool: `Nothing was saved: the document does not say what it is. Add "document": "<kind>".` · `Nothing was saved: no pack declares a 'widget'.` · `Nothing was saved: this is a recipe, and the text says reason.`
 - `pack.yaml does not say its root.`
 - `lint:pack-layout`: `<pack> has <n> files in elsewhere/, and its line says <m>. The count may only fall.` ·
   `<pack> has an elsewhere/ folder and no line. A new pack may not have one.`
@@ -303,7 +324,7 @@ the whole set and writes 4,907 rows and 3,046 documents; the family is green. Co
    **(b)** `pack-roots.ts` over it, the lookups for tests, then group D's scripts onto its readers; `lint:pack-layout` (arms: reads ·
    the count · L, the folder names appear as path pieces in no script, tool or kernel file but `PackLayout`, pack-roots and group C′;
    tests are counted and ratcheted). **(c)** group C and C′, `gen-authorship`, `test-near`, `source-fingerprint`, `DeployNeed` and its
-   table, `MasterFollower`, each with the unit test the silent-reader table names.
+   table, `MasterFollower`, each with the unit test the silent-reader table names; the editor's half of D14 (`CmsLogic`, `cmsSlice`, the MCP tool's description).
 3. `move.py --plan`: the map is one-to-one, no collision, every old file mapped, D5's numbers come out.
 *Accept:* `PackLayout` and `PackLogic` tests green on fixtures; `--plan` clean.
 
@@ -356,7 +377,7 @@ running world. **Drive paces** — all blocking, none span, no soak drive:
 | 4 | short | the walk, in a browser: lounge, bar, Market Street; order; a wiki page; `help` a verb; `do` a script; an emote |
 | 5 | short | edit a row and a document in the editor; edit a file under `content/` and one under `documents/`, `pack sync` |
 | 6 | instant | a `documents/x.yaml` with no `document:` line and a row in `documents/` in a fixture pack: each fails its pack by name (can fail: remove the check and it installs) |
-| 6b | short | a recipe at `documents/desserts/tart.yaml` in a fixture pack, and one saved in the editor in a folder of no kind's name: both are recipes at those addresses (can fail: rename the line) |
+| 6b | short | a recipe at `documents/desserts/tart.yaml` in a fixture pack, and one saved in the editor in a folder of no kind's name: both are recipes at those addresses; the same save with no `document` field is refused and nothing is kept |
 | 7 | staged | the follow drive in the testharness: a world started at the W0 commit follows this branch — the old code reads the merge (51 `tsconfig.json`, unknown paths) as **restart**; it comes back on the new code and reads as step 2. Run last: a follow drive detaches the tree |
 
 `pnpm test` runs once, at `/finalize`; before that `test:near`, the touched packs' suites and the gates.
