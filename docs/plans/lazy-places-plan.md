@@ -622,4 +622,28 @@ share the box: one world at a time. The blocking drive runs after W-B2; Stage A 
 
 ## Drive record
 
-*(appended at build time)*
+### W-A0 — done
+
+The golden is `lib/boundary/__tests__/__snapshots__/ways.characterization.test.ts.snap`, recorded before anything changed: Dave's Bar and
+its two neighbors from the shipped rows (less what stands in them), and a fixture hall with a locked door, an unbuilt way, a one-way
+way, a threshold into another zone and a plain way; a way whose far side was let go; a way into a place not open yet; and the hall's
+`exposure()` with its neighbors standing. **One thing today's words already do:** when a neighbor has been let go, its way loses its name and
+says `unseen`. That is the one golden entry W-A1 changes.
+
+**The census.** 398 place rows that are not abstract (and not off-stage). 143 state an `enclosure:` or a `roof:`; 82 state neither and
+have no `_biomePath` on the row or on any zone row above. Of the 82, 48 are answered by their CLASS (`Room`, `PersistentRoom`, `Hall`
+and `SealedCellar` are roofed over their walls by `roofDefaults()`), so D13's *class default* rung covers them. The other 34 have no
+answer, and read today as enclosed, by default:
+
+| Where | Rows |
+|---|---|
+| kernel and platform | `/platform/place/void`, and the kinds `/platform/place/sandbox/CircleFloor`, `/platform/place/tombstone`, `/platform/place/venue` |
+| a trade's kind | `/trade/farming/place/tract` |
+| `/world/newbie-wilds/` | `crossroads/hollow`, `hub`, `longmeadow`, `treeline`, `watchpost`; `delve/corridor-1`, `corridor-2`, `corridor-3`, `pit-below`, `vault`, `vestibule` |
+| `/world/practicum/` | `casting-yard` |
+| `/world/terminus/city/` | `necropolis/ground`, `university-avenue/place/campus-gate`, `wharfside/knackers/place/yard`, `wharfside/tannery/place/yard` |
+| `/world/terminus/eternal/` | `campus-farm/place/pit`, `duncan-hall/place/cistern` |
+| `/world/terminus/hills/rejection/` | `hush/gallery`, `place/adit`; `ferrow/cage-bottom`, `hush-mouth`, `timbered-drift`, `winze-foot`, `winze-head`; the kinds `ferrow/face`, `fall`, `junction`, `stope` |
+
+All are among the rows `lint:biome-sky` already lists. None is a launch place. W-B1 writes their `enclosure:` and `roof:` (both: that gate
+counts a row until it states both); a yard, a meadow, a graveyard and a field are `none`, a working and a cistern their rock.

@@ -1,0 +1,223 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the words of a way > Dave's Bar, as shipped, with its way back to the lounge 1`] = `
+{
+  "look": "Kept: what is left in this place stays as it was left.
+<location stuff-id="#">Dave's Bar</location>
+A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single slab of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. Stools wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it's gone soft and gray. Neon signs and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped mug on a high shelf, and a few curling, signed dollar bills.
+
+The lounge is back through the doorway to the south. A narrower one, to the east, lets out the smell of the kitchen.
+── Obvious exits: <exit dir="east" stuff-id="#">east</exit> and <exit dir="south" stuff-id="#">south</exit>.
+A hairline seam runs up the north wall behind the taps, and a thread of cooler air leaks from it — as though a door were pretending to be a wall.",
+  "records": [
+    {
+      "crossesZone": false,
+      "direction": "east",
+      "state": "open",
+    },
+    {
+      "crossesZone": false,
+      "direction": "south",
+      "state": "open",
+    },
+  ],
+  "ways": [
+    {
+      "crossesZone": false,
+      "destination": "the kitchen",
+      "direction": "east",
+      "oneWay": true,
+      "state": "open",
+      "take": {
+        "ok": true,
+      },
+    },
+    {
+      "crossesZone": false,
+      "destination": "The Lounge",
+      "direction": "south",
+      "state": "open",
+      "take": {
+        "ok": true,
+      },
+    },
+  ],
+}
+`;
+
+exports[`the words of a way > a hall with one way of each kind 1`] = `
+{
+  "look": "Not kept: what is left in this place is gone at the next restage.
+<location stuff-id="#">the great hall</location>
+The great hall.
+── Obvious exits: 
+  <exit dir="north" stuff-id="#">north</exit> (<thing stuff-id="#">a vault door</thing>, locked)
+  <exit dir="south" stuff-id="#">south</exit>
+  <exit dir="east" stuff-id="#">east</exit>
+  <exit dir="west" stuff-id="#">west</exit>
+  <exit dir="gate" stuff-id="#">gate</exit>.",
+  "records": [
+    {
+      "boundary": {
+        "name": "a vault door",
+        "primaryKeyword": "door",
+        "stuffId": "#",
+      },
+      "crossesZone": false,
+      "direction": "north",
+      "state": "locked",
+    },
+    {
+      "crossesZone": false,
+      "direction": "south",
+      "state": "open",
+    },
+    {
+      "crossesZone": false,
+      "direction": "east",
+      "state": "open",
+    },
+    {
+      "crossesZone": false,
+      "direction": "west",
+      "state": "open",
+    },
+    {
+      "crossesZone": true,
+      "direction": "gate",
+      "state": "open",
+    },
+  ],
+  "ways": [
+    {
+      "boundary": {
+        "name": "a vault door",
+        "primaryKeyword": "door",
+        "stuffId": "#",
+      },
+      "crossesZone": false,
+      "destination": "the vault",
+      "direction": "north",
+      "facts": {
+        "keyHeld": false,
+        "locked": true,
+        "opening": "1 × 2 m",
+        "state": "locked",
+        "swingsShut": false,
+      },
+      "oneWay": true,
+      "state": "locked",
+      "take": {
+        "gate": "locked",
+        "ok": false,
+        "reason": "A vault door is locked.",
+      },
+    },
+    {
+      "crossesZone": false,
+      "destination": "the store",
+      "direction": "south",
+      "oneWay": true,
+      "state": "open",
+      "take": {
+        "ok": true,
+      },
+    },
+    {
+      "crossesZone": false,
+      "direction": "east",
+      "oneWay": true,
+      "state": "open",
+      "take": {
+        "gate": "unbuilt",
+        "ok": false,
+        "reason": "Nothing lies that way yet.",
+      },
+    },
+    {
+      "crossesZone": false,
+      "destination": "the coal chute",
+      "direction": "west",
+      "oneWay": true,
+      "state": "open",
+      "take": {
+        "ok": true,
+      },
+    },
+    {
+      "crossesZone": true,
+      "destination": "the pavement",
+      "direction": "gate",
+      "oneWay": true,
+      "state": "open",
+      "take": {
+        "ok": true,
+      },
+    },
+  ],
+}
+`;
+
+exports[`the words of a way > a hall with one way of each kind 2`] = `
+[
+  "/world/_ways/house/hall: exit east names /world/_ways/house/nowhere-yet, which does not exist. The direction is installed but refuses; create the row and it heals on the next hydrate.",
+]
+`;
+
+exports[`the words of a way > a way into a place that is not open yet names the place 1`] = `
+{
+  "gate": "unpublished",
+  "ok": false,
+  "reason": "The coal chute is not open.",
+}
+`;
+
+exports[`the words of a way > a way whose far side was let go 1`] = `
+{
+  "record": {
+    "crossesZone": false,
+    "direction": "south",
+    "state": "open",
+  },
+  "way": {
+    "crossesZone": false,
+    "direction": "south",
+    "oneWay": true,
+    "state": "open",
+    "take": {
+      "ok": true,
+      "unseen": true,
+    },
+  },
+}
+`;
+
+exports[`the words of a way > the hall's envelope, its neighbors standing 1`] = `
+{
+  "holdsAir": true,
+  "onGrade": true,
+  "openOpenings": 1,
+  "openSides": 1,
+  "top": "roof",
+  "walls": [
+    {
+      "across": "/world/_ways/house/vault",
+      "areaM2": 16,
+      "by": "north",
+      "exterior": false,
+    },
+    {
+      "across": "/world/_ways/house/store",
+      "areaM2": 16,
+      "by": "south",
+      "exterior": false,
+    },
+    {
+      "across": "/world/_ways/house/chute",
+      "areaM2": 16,
+      "by": "west",
+      "exterior": false,
+    },
+  ],
+}
+`;
