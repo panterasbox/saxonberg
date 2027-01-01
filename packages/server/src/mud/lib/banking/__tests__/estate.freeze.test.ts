@@ -12,8 +12,8 @@ import { PlayerApi } from "../../../api/player";
 import { Money } from "../Money";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { Idea } from "../../stuff/Idea";
-import { makeStuffAtPath, withRootContext, asSystem } from "../../security/__tests__/test-setup";
-import { installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
+import { makeStuffAtPath, withRootContext, asModule, asSystem } from "../../security/__tests__/test-setup";
+import { DOOR_CALLERS, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
 
 const DAVE = "/platform/agent/Avatar/dave";
 const ERIN = "/platform/agent/Avatar/erin";
@@ -77,7 +77,7 @@ describe("escheat and reclaim (D17)", () => {
     expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(before + 80);
     expect(BankingApi.moneySupply(currency).minor).toBe(supply);
     await expect(BankingApi.escheat(dave, zm(1), "escheat", "again")).rejects.toThrow(/holds less than/);
-    await BankingApi.reclaim(dave, zm(80), "reclaimed on return");
+    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.reclaim(dave, zm(80), "reclaimed on return"));
     expect(asSystem(() => BankingApi.balanceOf(dave)).minor).toBe(80);
     expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(before);
     expect(BankingApi.reconcile(currency).balanced).toBe(true);

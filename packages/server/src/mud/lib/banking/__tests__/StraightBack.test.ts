@@ -28,7 +28,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import { Collections } from '../../persistence/Collections';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import { asSystem, makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
+import { asModule, asSystem, makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
 import BankCounter from '../../../platform/thing/BankCounter';
 import BusinessEntity from '../../../platform/idea/Business';
 import Coin from '../../../platform/thing/Coin';
@@ -38,7 +38,7 @@ import { handsSpecies } from '../../slot/__tests__/carrying-fixture';
 import { Account } from '../Account';
 import type LedgerEntry from '../LedgerEntry';
 import { BankTransaction } from '../Transaction';
-import { col, installBankingHarness, onGround, teardownBankingHarness } from './banking-test-harness';
+import { DOOR_CALLERS, col, installBankingHarness, onGround, teardownBankingHarness } from './banking-test-harness';
 
 const BAR = '/test/bar';
 const MINE = '/test/mine';
@@ -405,7 +405,7 @@ describe("a posted job's pay", () => {
     person(TOLLA);
     const coffers = await coffersOf(BAR);
     await BankingApi.mint(coffers, zm(1_000), 'harness');
-    await BankingApi.escrowHold(coffers, 'c-1', zm(400));
+    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.escrowHold(coffers, 'c-1', zm(400)));
     expect(held(coffers)).toBe(600);
     await BankingApi.escrowRelease('c-1', (await BankingApi.receivingAccountOf(TOLLA))!, zm(400), TOLLA);
     await BankingApi.escrowClose('c-1');

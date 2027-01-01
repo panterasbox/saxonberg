@@ -18,6 +18,7 @@ import type {
 import AccountBalance, { type AccountEntry } from "../../../lib/banking/AccountBalance";
 import SupplyAggregate from "../../../lib/banking/SupplyAggregate";
 import { Account } from "../../../lib/banking/Account";
+import { ENGINE_RULES, RETURNED_RIGHT, SALES_TAX_RIGHT, type CoffersRight } from "../../../lib/banking/CoffersRight";
 import { Money } from "../../../lib/banking/Money";
 import type { Cash } from "../../../lib/banking/Cash";
 import { BankTransaction } from "../../../lib/banking/Transaction";
@@ -61,6 +62,7 @@ import { MqlApi } from "../../../api/mql";
 import { StuffApi } from "../../../api/stuff";
 import { PlayerApi } from "../../../api/player";
 import { AccessApi } from "../../../api/access";
+import { GroupApi } from "../../../api/group";
 import { ContractApi } from "../../../api/contract";
 import { TemplatePaths } from "../../../lib/paths";
 import { Property } from "../../../lib/stuff/Propertied";
@@ -765,20 +767,22 @@ async function payOutCoin(
   amount: Money,
   kind: "transfer" | "withdraw" | "mint",
   legs: LedgerLeg[],
+  right: CoffersRight | null,
 ): Promise<CashStack> {
   if (amount.minor <= 0 || amount.minor % pieceMinor(amount.currency) !== 0) {
     throw new Error(`BankingLogic: ${amount.render()} is not a whole number of coins`);
   }
+  const cleared = await clearCoffers(kind, legs, right);
   const stack = await receivingStack(into, amount.currency);
   let landed: CashStack | null;
   try {
     landed = await postings.run(amount.currency, async () => {
-      await postWithin(kind, legs);
+      await postWithin(cleared);
       if (!stack.isDestroyed() && !into.isDestroyed()) {
         return raiseCoin(stack, amount.minor / pieceMinor(amount.currency));
       }
       const back = legs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
-      await postWithin(UNDO_KIND[kind], back);
+      await postWithin(new Cleared(UNDO_KIND[kind], back, null));
       return null;
     });
   } catch (err) {
@@ -948,7 +952,7 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
         memo: "till float",
         category: "float",
       },
-    ]);
+    ], { by: "engine", cause: "till" });
     short -= take;
   }
 }
@@ -1111,7 +1115,7 @@ async function reconcilePerpetualImpl(
     if (active() && target > outstanding) {
       const treasury = await treasuryAccountIdImpl(currency);
       minted = target - outstanding;
-      await postWithin("mint", [
+      await postWithin(new Cleared("mint", [
         {
           currency,
           from: Account.ISSUANCE,
@@ -1120,7 +1124,7 @@ async function reconcilePerpetualImpl(
           memo: `perpetual: the staged float ${float} + ${activeMembers} active member(s) at ${perMember} (Money Act 3.1)`,
           category: "perpetual",
         },
-      ]);
+      ], null));
       console.info(
         `BankingLogic: the perpetual rule bought ${minted} ${currency} (minor) for the treasury — ` +
           `the staged float ${float} + ${activeMembers} active member(s) at ${perMember} (Money Act 3.1)`,
@@ -1162,7 +1166,7 @@ async function windowAdvanceImpl(
       memo: `window: ${contractId}`,
       category: "window",
     },
-  ]);
+  ], null);
 }
 
 /**
@@ -1181,7 +1185,7 @@ async function windowRepayImpl(
   return postings.run(amount.currency, async () => {
     const minor = Math.min(amount.minor, balanceMinor(bankAccountId));
     if (minor <= 0) return 0;
-    await postWithin("drain", [
+    await postWithin(new Cleared("drain", [
       {
         currency: amount.currency,
         from: bankAccountId,
@@ -1190,7 +1194,7 @@ async function windowRepayImpl(
         memo: `window: ${contractId}`,
         category: "window",
       },
-    ]);
+    ], null));
     return minor;
   });
 }
@@ -1224,7 +1228,7 @@ async function overrideImpl(
       memo: reason.trim(),
       category: "override",
     },
-  ]);
+  ], null);
 }
 
 /**
@@ -1264,7 +1268,7 @@ async function retireImpl(
       memo: reason.trim(),
       category: "retire",
     },
-  ]);
+  ], { by: "governor" });
 }
 
 /**
@@ -1322,7 +1326,7 @@ async function appropriateImpl(
       memo,
       category: "appropriation",
     },
-  ]);
+  ], { by: "minister" });
   touchEstateOfAccount(to);
   return txId;
 }
@@ -1361,7 +1365,7 @@ async function disburseImpl(
       memo: "disbursement",
       category,
     },
-  ]);
+  ], { by: "engine", cause: category === "arrival" ? "arrival" : "wage" });
 }
 
 export interface PriceIndex {
@@ -1448,7 +1452,7 @@ async function advanceImpl(
       memo,
       category: "advance",
     },
-  ]);
+  ], { by: "engine", cause: "advance" });
 }
 
 /**
@@ -1519,7 +1523,7 @@ async function escheatImpl(
       memo,
       category,
     },
-  ]);
+  ], null);
 }
 
 /**
@@ -1552,7 +1556,7 @@ async function reclaimImpl(
       memo,
       category: "unclaimed",
     },
-  ]);
+  ], { by: "engine", cause: "unclaimed" });
 }
 
 async function payTermsImpl(
@@ -1575,7 +1579,7 @@ async function payTermsImpl(
   if (balanceMinor(shopAccountId) < outflowOf(shopAccountId, legs)) {
     throw new Refusal("insufficient-funds", { amount: amount.render() });
   }
-  return postTransaction("payment", legs);
+  return postTransaction("payment", legs, { by: "engine", cause: category === "utility" ? "utility" : "supplier" });
 }
 
 export interface ReserveDashboard {
@@ -1632,7 +1636,7 @@ async function chargeFeeImpl(
   memo: string,
 ): Promise<void> {
   const legs = await feeLegsImpl(bank, customerAccountId, feeMinor, memo);
-  if (legs.length > 0) await postTransaction("transfer", legs);
+  if (legs.length > 0) await postTransaction("transfer", legs, null);
 }
 
 /**
@@ -2198,7 +2202,7 @@ async function settleLegs(
     if (!take) throw shortOfCoin(payerC, charge.amount);
     let txId: string;
     try {
-      txId = await postTransaction("deposit", bridgeLegs);
+      txId = await postTransaction("deposit", bridgeLegs, null);
     } catch (err) {
       await restoreCoin(take);
       throw err;
@@ -2231,7 +2235,7 @@ async function settleLegs(
     throw new Refusal("insufficient-funds", { amount: charge.amount.render() });
   }
   legs.push(...taxLegs);
-  const txId = await postTransaction("payment", legs);
+  const txId = await postTransaction("payment", legs, { by: "seat", duty: "stock" });
   const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
   return { method: "credential", accountId: routingAccount, corpoKey, txId };
 }
@@ -2315,7 +2319,7 @@ async function payWageImpl(
       `BankingLogic.payWage: the employer holds less than ${amount.render()}`,
     );
   }
-  await postTransaction("wage", legs);
+  await postTransaction("wage", legs, { by: "engine", cause: category === "damages" ? "damages" : "wage" });
   touchEstateOfAccount(workerAccount);
 }
 
@@ -2380,9 +2384,16 @@ async function escrowHoldImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.escrowHold: amount must be positive");
   }
+  const legs = [legBetween(fromAccountId, Account.escrowAccountFor(contractId), amount, "escrow", `escrow hold ${contractId}`)];
+  // Posted by the seat that buys, or by the house's own orders; held when the
+  // job is claimed, it is the claimant acting, and the contract's word it is.
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  const right: CoffersRight =
+    actor !== null && (await buysOn(actor, fromAccountId)) ? { by: "seat", duty: "stock" } : { by: "engine", cause: "posted-job" };
+  const cleared = await clearCoffers("escrow-hold", legs, right);
   // ⚠ The balance check, the escrow row's first creation and the hold are
   // one section of the ledger's order (D1).
-  return postings.run(amount.currency, () => escrowHoldWithin(fromAccountId, contractId, amount));
+  return postings.run(amount.currency, () => escrowHoldWithin(fromAccountId, contractId, amount, cleared));
 }
 
 /** {@link escrowHoldImpl}'s body — inside the currency's {@link postings} section. */
@@ -2390,6 +2401,7 @@ async function escrowHoldWithin(
   fromAccountId: string,
   contractId: string,
   amount: Money,
+  cleared: Cleared,
 ): Promise<EscrowHoldResult> {
   await accountsStanding();
   if (balanceMinor(fromAccountId) < amount.minor) {
@@ -2427,17 +2439,7 @@ async function escrowHoldWithin(
     row.currency = amount.currency;
     await saveAccount(row);
   }
-  const txId = await postWithin("escrow-hold", [
-    {
-    currency: amount.currency,
-      from: fromAccountId,
-      to: escrowId,
-      amount: amount.minor,
-      category: "escrow",
-      memo: `escrow hold ${contractId}`,
-    },
-  ]);
-  return { ok: true, txId };
+  return { ok: true, txId: await postWithin(cleared) };
 }
 
 /**
@@ -2463,7 +2465,7 @@ async function escrowMoveImpl(
     );
   }
   const party = await paidThrough(toAccountId, payeeKey);
-  return postTransaction(kind, [legBetween(escrowId, toAccountId, amount, "escrow", `${kind} ${contractId}`, party)]);
+  return postTransaction(kind, [legBetween(escrowId, toAccountId, amount, "escrow", `${kind} ${contractId}`, party)], null);
 }
 
 /**
@@ -2579,7 +2581,7 @@ async function payDrawImpl(
   if (!drawAccount) {
     return { ok: false, reason: "no-account" };
   }
-  await postTransaction("draw", [legBetween(businessAccountId, drawAccount, amount, "draw", "proprietor draw", proprietorKey)]);
+  await postTransaction("draw", [legBetween(businessAccountId, drawAccount, amount, "draw", "proprietor draw", proprietorKey)], null);
   return { ok: true };
 }
 
@@ -2766,7 +2768,7 @@ async function issueCashImpl(
       memo: "cash issuance",
       category,
     },
-  ]);
+  ], null);
 }
 
 /**
@@ -3111,7 +3113,7 @@ async function auditCurrency(currency: string, dryRun: boolean): Promise<BootAud
     if (supply === reality) return { ...report, outcome: "balanced" };
     const residual = supply - reality;
     if (!dryRun) {
-      await postWithin("drain", [
+      await postWithin(new Cleared("drain", [
         {
           currency,
           from: Account.CASH_BRIDGE,
@@ -3120,7 +3122,7 @@ async function auditCurrency(currency: string, dryRun: boolean): Promise<BootAud
           category: "write-off",
           memo: "boot audit",
         },
-      ]);
+      ], null));
     }
     return { ...report, outcome: "written-off", residual };
   });
@@ -3290,13 +3292,222 @@ async function issueCardImpl(
  * postings of one currency ever interleave. A caller that must read and
  * post as one step (the perpetual rule, an escrow account's first hold)
  * opens its own section and calls {@link postWithin} inside it.
+ *
+ * ⭐⭐ `right` is never left out: a door says by what right it takes money out
+ * of ground's coffers, or `null`, that it takes none ({@link clearCoffers}).
  */
 function postTransaction(
   kind: LedgerKind,
   legs: LedgerLeg[],
+  right: CoffersRight | null,
   opts: { locality?: string | null } = {},
 ): Promise<string> {
-  return postings.run(legs[0]?.currency ?? "", () => postWithin(kind, legs, opts));
+  const post = (cleared: Cleared): Promise<string> => postings.run(legs[0]?.currency ?? "", () => postWithin(cleared, opts));
+  return right === null ? post(new Cleared(kind, legs, null)) : clearCoffers(kind, legs, right).then(post);
+}
+
+/* ─────────── by what right money leaves coffers (alpha-money D5) ─────────── */
+
+/**
+ * ⭐ A posting, and the right it was cleared under: the only thing
+ * {@link postWithin} takes. `null` claims to take nothing out of any ground's
+ * coffers, and is refused there if it does; {@link clearCoffers} alone makes
+ * one that says more.
+ */
+class Cleared {
+  constructor(
+    readonly kind: LedgerKind,
+    readonly legs: LedgerLeg[],
+    readonly right: string | null,
+  ) {}
+}
+
+/** What `legs` do to each real account, all told. */
+function netOf(legs: readonly LedgerLeg[]): Map<string, number> {
+  const net = new Map<string, number>();
+  for (const leg of legs) {
+    if (!Account.isSentinel(leg.from)) net.set(leg.from, (net.get(leg.from) ?? 0) - leg.amount);
+    if (!Account.isSentinel(leg.to)) net.set(leg.to, (net.get(leg.to) ?? 0) + leg.amount);
+  }
+  return net;
+}
+
+/** The coffers `legs` leave with less in them. A sale that pays its own tax leaves none. */
+function drawnFrom(legs: readonly LedgerLeg[]): string[] {
+  return [...netOf(legs)].filter(([accountId, delta]) => delta < 0 && isCoffers(accountId)).map(([accountId]) => accountId);
+}
+
+/** Who is acting, and how: everything a right may ask about the act. */
+interface ActingParty {
+  person: Stuff | null;
+  isPlayer: boolean;
+  /** A command somebody's code typed for them: a brain's, a dialogue's. */
+  forced: boolean;
+  /** It came in on an access token. */
+  agent: boolean;
+  /** It began with a line a player's own connection sent. */
+  played: boolean;
+  /** Whose code is running, for whoever reads the refusal. */
+  code: string | null;
+}
+
+/**
+ * ⭐⭐ **The one read of who is acting** (alpha-money D5), at the act. ⚠ It
+ * cannot yet tell a line somebody types from a line of a script they started:
+ * both are played. What tells them apart is a field HERE, asked by the rights
+ * that care; no door passes who is acting, so no door changes.
+ */
+function actingParty(): ActingParty {
+  const actor = ExecutionContextApi.getActor();
+  const person = actor instanceof Stuff ? actor : null;
+  return {
+    person,
+    isPlayer: person !== null && PlayerApi.isAvatarStuff(person),
+    forced: ExecutionContextApi.getCommandStack().some((c) => c.forced),
+    agent: ExecutionContextApi.getActingAgent() !== null,
+    played: person !== null && ExecutionContextApi.captureContinuation()?.played === person,
+    code: ExecutionContextApi.getActingCodePath(),
+  };
+}
+
+/** The Minister's seat — who spends the treasury. */
+const MINISTER_OFFICE = "minister-of-finance";
+
+/**
+ * ⭐⭐ **The one check on money leaving coffers** (alpha-money D5). A posting
+ * that leaves no ground's coffers with less passes, whatever it claims: a
+ * company's money is not asked about here. Of the rest, whoever is acting must
+ * HAVE the right the door says it posts under. ⛔ One with no right, or that
+ * fails, is a `SecurityError`, the backstop: the doors a person knocks at ask
+ * this first and word their own no. It posts nothing, so asking is free.
+ */
+async function clearCoffers(kind: LedgerKind, legs: LedgerLeg[], right: CoffersRight | null): Promise<Cleared> {
+  await accountsStanding();
+  const drawn = drawnFrom(legs);
+  if (drawn.length === 0) return new Cleared(kind, legs, null);
+  const party = actingParty();
+  for (const accountId of drawn) {
+    const why = right === null ? "says by no right" : await lacksRight(right, party, kind, legs, accountId);
+    if (why !== null) throw refusedOutOf(accountId, kind, why, party);
+  }
+  return new Cleared(kind, legs, wordFor(right!, party));
+}
+
+/** Why `party` may not take these legs out of `accountId` under `right`, or null when they may. */
+async function lacksRight(
+  right: CoffersRight,
+  party: ActingParty,
+  kind: LedgerKind,
+  legs: readonly LedgerLeg[],
+  accountId: string,
+): Promise<string | null> {
+  const treasury = partyOf(accountId) === Account.TREASURY_OWNER;
+  const out = legs.filter((l) => l.from === accountId && l.to !== accountId);
+  switch (right.by) {
+    case "holder":
+      if (treasury) return "the treasury is the Minister of Finance's to spend";
+      if (!party.isPlayer || party.forced || party.agent || !party.played) return "its holder is a person, asking for themselves";
+      return holderLacks(party, partyOf(accountId).slice(Account.COFFERS_PREFIX.length));
+    case "minister":
+      if (!treasury) return "the Minister of Finance spends the treasury, and no other ground's";
+      return (await holdsSeat(party, MINISTER_OFFICE)) ? null : "only the Minister of Finance spends the treasury";
+    case "governor":
+      if (!treasury) return "what ground keeps is not the reserve's to retire";
+      return (await holdsSeat(party, GOVERNOR_OFFICE)) ? null : "only the Governor retires money";
+    case "seat": {
+      if (party.person === null || !(await buysOn(party.person, accountId))) return "nobody acting holds a seat that buys there";
+      for (const leg of out) {
+        if (leg.category === "transfer" || !(await sellsStock(leg.to))) return "a seat buys stock and posts orders, and never pays a person";
+      }
+      return null;
+    }
+    case "engine": {
+      const rule = ENGINE_RULES[right.cause];
+      if (rule.treasuryOnly && !treasury) return `'${right.cause}' is paid out of the treasury alone`;
+      if (!rule.kinds.includes(kind) || out.some((l) => !rule.categories.includes(l.category ?? "other"))) {
+        return `a ${kind} is no '${right.cause}'`;
+      }
+      if (right.cause === "till" && out.some((l) => !partyOf(l.to).startsWith("till:"))) return "a float goes into a branch's own drawer";
+      return rule.within.length === 0 || SecurityApi.isWithin(rule.within) ? null : `'${right.cause}' is not this code's to pay`;
+    }
+  }
+}
+
+/** Does the person acting, and nobody's script or brain, hold `office`? */
+async function holdsSeat(party: ActingParty, office: string): Promise<boolean> {
+  if (party.person === null || party.forced) return false;
+  const { CompactApi } = await import("../../../api/compact");
+  return CompactApi.holdsOffice(party.person, office);
+}
+
+/**
+ * Why whoever is acting may not take money out of `extent`'s coffers as its holder, or
+ * null (alpha-money D4): whoever the title names, whoever heads the
+ * organization it names, or any member of the group it names. ⭐ Where more
+ * than one could, another of them has to have said yes: that answer is kept by
+ * the ask, which W6 builds, and until it does there is none to read.
+ */
+async function holderLacks({ person }: ActingParty, extent: string): Promise<string | null> {
+  const owner = await ParcelApi.ownerOf(extent);
+  const who = person?.getIdentityPath() ?? "";
+  const no = "they do not hold that ground";
+  if (owner === null || person === null || !who) return no;
+  if (owner.kind === "player") return owner.templatePath === who ? null : no;
+  if (owner.kind === "office") {
+    const { CompactApi } = await import("../../../api/compact");
+    return (await CompactApi.holdsOffice(person, owner.office)) ? null : no;
+  }
+  let roll: readonly string[];
+  if (owner.kind === "group") {
+    roll = await GroupApi.rollOf(owner.path);
+    if (!roll.includes(who)) return no;
+  } else {
+    const head = await StuffApi.singleton<Stuff>(owner.templatePath).catch(() => null); // @quiet an organization that cannot stand has no head to ask
+    const authority = head && MixinApi.isOrganization(head) ? head.getAppointingAuthority() : null;
+    const { EmploymentApi } = await import("../../../api/employment");
+    if (!(await EmploymentApi.holdsAuthority(person, authority))) return no;
+    const over = authority?.kind === "committee" ? await ParcelApi.ownerOf(authority.parcel) : null;
+    // A committee heads it: all of them do. An office, a seat or a person: one.
+    roll = authority?.kind !== "committee" ? [who] : over?.kind === "group" ? await GroupApi.rollOf(over.path) : [];
+  }
+  return roll.length === 1 ? null : "another member has to say yes";
+}
+
+/** Does stock or work bought with a place's money go to `accountId`: a house, other coffers, a job's stake? Never a person, never coin. */
+async function sellsStock(accountId: string): Promise<boolean> {
+  if (Account.isSentinel(accountId)) return false;
+  if (Account.isEscrowAccount(accountId) || isCoffers(accountId)) return true;
+  const owner = partyOf(accountId);
+  if (!owner || PlayerApi.isAvatarIdentityPath(owner)) return false;
+  if (owner.startsWith("corpo:")) return true;
+  const live = StuffApi.findByIdentityPath(owner)[0] ?? (await StuffApi.singleton<Stuff>(owner).catch(() => null)); // @quiet an owner that cannot stand is no house
+  return live !== null && MixinApi.isBusiness(live);
+}
+
+/** The refusal, told to whoever keeps the ground as well: one of its own people reads no error. */
+function refusedOutOf(accountId: string, kind: LedgerKind, why: string, party: ActingParty): SecurityError {
+  const ground = partyOf(accountId).replace(Account.COFFERS_PREFIX, "");
+  const who = party.person?.getIdentityPath() ?? "the system";
+  const message = `a ${kind} out of the coffers of '${ground}' was refused: ${why} (${who}${party.code ? `, in ${party.code}` : ""})`;
+  // Never waited for: this may be thrown inside the ledger's section.
+  void import("../../../api/diagnostics")
+    .then(({ DiagnosticApi }) => DiagnosticApi.record({ path: ground, channel: "call-security", severity: "warning", message }))
+    .catch((err: unknown) => console.warn(`BankingLogic: no diagnostic for a refusal at '${ground}':`, err));
+  return new SecurityError(`BankingLogic: ${message}`, { methodName: kind, policyName: "CoffersRight" });
+}
+
+/** The right as a row keeps it: whose, for what, and that a hand did not type it. */
+function wordFor(right: CoffersRight, party: ActingParty): string {
+  if (right.by === "engine") return `engine:${right.cause}`;
+  const how = party.agent ? " by token" : party.forced ? " unprompted" : "";
+  return (right.by === "seat" ? `seat:${right.duty}` : right.by) + how;
+}
+
+/** What a row says of its own leg. */
+function rightOn(leg: LedgerLeg, cleared: Cleared): string {
+  if (leg.from === leg.to) return RETURNED_RIGHT;
+  if (!isCoffers(leg.from)) return "";
+  return cleared.right ?? (leg.category === "tax" ? SALES_TAX_RIGHT : "");
 }
 
 /**
@@ -3336,10 +3547,10 @@ function inOpeningTurn(owner: string, open: () => Promise<string>): Promise<stri
  * holds the section already). See {@link postTransaction}.
  */
 async function postWithin(
-  kind: LedgerKind,
-  legs: LedgerLeg[],
+  cleared: Cleared,
   opts: { locality?: string | null } = {},
 ): Promise<string> {
+  const { kind, legs } = cleared;
   // Conservation is asserted FIRST — a malformed posting throws with or
   // without a DB connection (the contract violation is the same offline).
   BankTransaction.assertConserving(kind, legs);
@@ -3376,7 +3587,14 @@ async function postWithin(
     if (leg.from === leg.to && !isCoffers(leg.from)) {
       throw new Error(`BankingLogic.postTransaction: '${leg.from}' is no ground's coffers, and cannot pay itself`);
     }
+    // A wage or a supper comes straight back; a gift of the place's money is a gift, whoever it is to.
+    if (leg.from === leg.to && leg.category === "transfer") {
+      throw refusedOutOf(leg.from, kind, "a seat buys stock and posts orders, and never pays a person", actingParty());
+    }
   }
+  // ⛔ And nothing leaves them that {@link clearCoffers} has not cleared.
+  const drawn = cleared.right === null ? drawnFrom(legs) : [];
+  if (drawn.length > 0) throw refusedOutOf(drawn[0]!, kind, "says by no right", actingParty());
   if (!active()) return "";
 
   // ⭐⭐ THE FLOOR (economic bootstrap D3) — structural, at the chokepoint.
@@ -3389,12 +3607,7 @@ async function postWithin(
   // balance driven red against nobody. Callers that refuse gracefully
   // (`settle`, `payDraw`, `payWage`, `disburse`) keep doing so upstream;
   // this is the backstop nothing gets around.
-  const net = new Map<string, number>();
-  for (const leg of legs) {
-    if (!Account.isSentinel(leg.from)) net.set(leg.from, (net.get(leg.from) ?? 0) - leg.amount);
-    if (!Account.isSentinel(leg.to)) net.set(leg.to, (net.get(leg.to) ?? 0) + leg.amount);
-  }
-  for (const [accountId, delta] of net) {
+  for (const [accountId, delta] of netOf(legs)) {
     if (delta >= 0) continue;
     const held = balanceMinor(accountId);
     if (held + delta < 0) {
@@ -3451,6 +3664,7 @@ async function postWithin(
     row.fromParty = partyOf(leg.from);
     row.toParty = leg.toParty ?? partyOf(leg.to);
     row.heldBefore = heldBefore.get(leg.from) ?? 0;
+    row.right = rightOn(leg, cleared);
     await row.save();
     // Out and straight back (alpha-money D7): the line is the whole of it.
     if (leg.from === leg.to) continue;
@@ -3764,7 +3978,7 @@ export class BankingLogic extends ApiLogic {
         memo,
         category,
       },
-    ]);
+    ], null);
   }
 
   /**
@@ -3784,7 +3998,7 @@ export class BankingLogic extends ApiLogic {
         category: "shrinkage",
         memo: where ? `destroyed coin, at ${where}` : "destroyed coin",
       },
-    ]).catch((err: unknown) => {
+    ], null).catch((err: unknown) => {
       // Loud, never swallowed: the boot audit's residual is where a write-off
       // that never posted shows up.
       console.error(
@@ -3820,7 +4034,7 @@ export class BankingLogic extends ApiLogic {
         memo,
         category,
       },
-    ]);
+    ], { by: "engine", cause: "utility" });
   }
 
   /** See {@link BankingApi.advance}. */
@@ -3862,6 +4076,13 @@ export class BankingLogic extends ApiLogic {
     payeeKey?: string,
   ): Promise<string> {
     return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category, payeeKey);
+  }
+
+  /** See {@link BankingApi._clearsForTesting}. */
+  @CallSecurity(BankingApiCallers)
+  public async _clearsForTesting(right: CoffersRight, from: string, to: string, amount: Money): Promise<string> {
+    const legs = [legBetween(from, to, amount, "other", "")];
+    return (await clearCoffers("transfer", legs, right)).right ?? "";
   }
 
   /** See {@link BankingApi.standingAccountOf}. */
@@ -4171,23 +4392,23 @@ export class BankingLogic extends ApiLogic {
     let received: boolean;
     try {
       received = await postings.run(account.currency, async () => {
-        await postWithin("deposit", [
+        await postWithin(new Cleared("deposit", [
           {
             from: Account.CASH_BRIDGE,
             to: account.accountId,
             amount: value,
             currency: account.currency,
           },
-        ]);
+        ], null));
         if (!vault.isDestroyed() && !bank.isDestroyed()) {
           settleTake(take);
           raiseCoin(vault, value / per);
           return true;
         }
-        await postWithin("withdraw", [
+        await postWithin(new Cleared("withdraw", [
           // A deposit undone, not a withdrawal: today's cash limit skips it.
           { currency: account.currency, from: account.accountId, to: Account.CASH_BRIDGE, amount: value, category: "deposit" },
-        ]);
+        ], null));
         return false;
       });
     } catch (err) {
@@ -4271,18 +4492,18 @@ export class BankingLogic extends ApiLogic {
     try {
       handed = await postings.run(amount.currency, async () => {
         await withdrawRefusal(account.accountId, terms, amount, fee, cap);
-        await postWithin("withdraw", [coinLeg, ...feeLegs]);
+        await postWithin(new Cleared("withdraw", [coinLeg, ...feeLegs], null));
         if (!hand.isDestroyed() && !principal.isDestroyed()) {
           raiseCoin(hand, amount.minor / pieceMinor(amount.currency));
           // An emptied till stack leaves through the disbursement window.
           settleTake(claim);
           return true;
         }
-        await postWithin("deposit", [
+        await postWithin(new Cleared("deposit", [
           { currency: amount.currency, from: Account.CASH_BRIDGE, to: account.accountId, amount: amount.minor },
-        ]);
+        ], null));
         const refund = feeLegs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
-        if (refund.length > 0) await postWithin("transfer", refund);
+        if (refund.length > 0) await postWithin(new Cleared("transfer", refund, null));
         return false;
       });
     } catch (err) {
@@ -4330,7 +4551,7 @@ export class BankingLogic extends ApiLogic {
       );
     }
     const party = await paidThrough(toAccountId, payeeKey);
-    await postTransaction("transfer", [legBetween(fromAccountId, toAccountId, amount, defaultCategory("transfer"), memo, party)]);
+    await postTransaction("transfer", [legBetween(fromAccountId, toAccountId, amount, defaultCategory("transfer"), memo, party)], null);
     if (wireFee > 0) {
       const sourceBank = branchOfImpl(from.bank);
       if (sourceBank) {

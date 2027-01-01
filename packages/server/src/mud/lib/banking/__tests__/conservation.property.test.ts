@@ -65,6 +65,7 @@ import {
 const COIN_ROW = "/stuff/thing/Coin";
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
+const EMPLOYMENT = "/platform/idea/api/EmploymentLogic#EmploymentLogic";
 const GROUND = "/test/bar";
 /** Somebody who is not a player, and so keeps no account. */
 const TOLLA = `${GROUND}/agent/tolla`;
@@ -459,7 +460,7 @@ const OPERATIONS: Record<string, Operation> = {
     }),
   "a wage out of coffers to somebody with an account": (w, rand) =>
     refusable(async () => {
-      await BankingApi.payWage(w.coffers, IFFY, zm(amountFrom(rand)));
+      await asModule(EMPLOYMENT, () => BankingApi.payWage(w.coffers, IFFY, zm(amountFrom(rand))));
       return 0;
     }),
   disburse: (w, rand) =>

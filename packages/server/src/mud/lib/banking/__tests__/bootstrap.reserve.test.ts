@@ -187,8 +187,15 @@ describe("the perpetual rule (D9)", () => {
 });
 
 describe("appropriate (D9)", () => {
-  beforeEach(() => installBankingHarness());
-  afterEach(() => teardownBankingHarness());
+  beforeEach(() => {
+    installBankingHarness();
+    // Whoever acts here is the Minister: who may not is CoffersRight.test's.
+    vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (_who, office) => office === "minister-of-finance");
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+  });
 
   it("moves treasury → the payee's primary without moving supply; refuses below the floor", async () => {
     withRows({ [AppSettingKeys.reserveMoneyPerActiveMember]: "1000" });

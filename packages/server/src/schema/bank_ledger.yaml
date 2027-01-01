@@ -52,6 +52,11 @@ invariants:
     a piece of ground's coffers and came straight back (alpha-money D7):
     `toParty` says to whom. It changes no balance and no supply, and only
     coffers may have one. Sum an account with `LedgerEntry.deltaFor`.
+  - >-
+    ⭐ `right` says by what right a row took money out of a piece of ground's
+    coffers (alpha-money D5; `CoffersRight`) — `holder`, `minister`,
+    `governor`, `seat:stock`, `engine:<cause>` — and is `''` on a row out of
+    any other account. Written by the chokepoint from what it cleared.
 sandbox: stamp
 reset: wipe
 indexes:

@@ -10,6 +10,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BankingApi } from '../../../api/banking';
+import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ParcelApi } from '../../../api/parcel';
@@ -21,10 +22,10 @@ import { Employment } from '../../employment/Employment';
 import { Collections } from '../../persistence/Collections';
 import { Quantity } from '../../quantity';
 import { SecurityError } from '../../security/errors';
-import { asSystem, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
+import { asModule, asSystem, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
 import { Idea } from '../../stuff/Idea';
 import { Account } from '../Account';
-import { col, heldAccountIds, installBankingHarness, rewarmAccounts, teardownBankingHarness } from './banking-test-harness';
+import { DOOR_CALLERS, col, heldAccountIds, installBankingHarness, rewarmAccounts, teardownBankingHarness } from './banking-test-harness';
 
 const BAR = '/test/bar';
 const STREET = '/test/street';
@@ -142,7 +143,8 @@ describe('a house with no bank of its own', () => {
     house(`${BAR}/idea/business`);
     const treasury = await BankingApi.treasuryAccountId(CUR());
     await BankingApi.mint(treasury, BankingApi.money(50), 'harness');
-    await BankingApi.appropriate(`${BAR}/idea/business`, BankingApi.money(20), 'a new roof');
+    vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(true);
+    await as('/test/agent/minister', () => BankingApi.appropriate(`${BAR}/idea/business`, BankingApi.money(20), 'a new roof'));
     expect(held((await BankingApi.coffersOf(BAR))!.accountId)).toBe(2_000);
   });
 
@@ -244,7 +246,7 @@ describe('the Land Bank', () => {
   it("holds no escrow: a stake out of coffers is kept at a bank, and comes back whole", async () => {
     const coffers = (await BankingApi.coffersOf(BAR))!.accountId;
     await BankingApi.mint(coffers, BankingApi.money(10), 'harness');
-    await BankingApi.escrowHold(coffers, 'c-1', BankingApi.money(4));
+    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.escrowHold(coffers, 'c-1', BankingApi.money(4)));
     expect(rowOf(Account.escrowAccountFor('c-1'))).toMatchObject({ bank: 'goodkin', balance: 400 });
     await BankingApi.escrowRevert('c-1', coffers, BankingApi.money(4));
     await BankingApi.escrowClose('c-1');

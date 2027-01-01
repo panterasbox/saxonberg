@@ -301,6 +301,7 @@ export default class LedgerEntry extends Document implements BeatSource {
     fromParty: { persistent: true },
     toParty: { persistent: true },
     heldBefore: { persistent: true },
+    right: { persistent: true },
   };
 
   /** The transaction kind. */
@@ -368,6 +369,14 @@ export default class LedgerEntry extends Document implements BeatSource {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+  /**
+   * ⭐ By what right this leg took money out of a piece of ground's coffers
+   * (alpha-money D5; `CoffersRight`): `holder`, `minister`, `governor`,
+   * `seat:stock`, `engine:<cause>`. `''` for a leg out of anything else. A
+   * seat's says ` unprompted` when nobody typed it, ` by token` when an
+   * access token did.
+   */
+  right = "";
 
   /**
    * ⭐⭐ Did this money go out and come straight back (alpha-money D7)? Both

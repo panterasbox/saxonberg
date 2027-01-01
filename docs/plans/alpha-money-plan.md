@@ -704,6 +704,18 @@ price. `/trade/potash`'s ash round pays out of the hand's own account, which the
 paying a colleague (thrown), buying stock at a counter (passes), `bank transfer` / `bank withdraw` / `house draw` out of
 coffers (thrown), an appropriation out of the treasury by the Minister (passes) and by anybody else (thrown).
 *Commit:* `feat(banking): money leaves coffers by a stated right`.
+✅ **Done**, re-planned in six places. (1) `right` is a **required** argument of `postTransaction` and `payOutCoin`, and
+`postWithin` takes only a `Cleared`, so a new site cannot leave it out without a type error; one that says `null` and draws
+on coffers is refused by the row writer. The census test reads the source and fails on a site it does not list. (2) No
+`dry` flag: the check posts nothing, so W5's doors call it and word its no. (3) Buying a good off its seller and paying a
+supplier after a sale are `engine: supplier` and not `seat: stock`: whoever is acting there is the seller or the
+customer. (4) The **Governor's retirement** out of the treasury was in no census; it is a right of its own. (5) The
+opening advance, the Arrival Note and unclaimed property still leave the treasury, each from `ContractLogic` alone;
+**W8 and W10 delete those three causes** with what they serve. (6) No act has a record, so how it arrived (a brain's,
+a token's) is said in the ledger row's `right`. `holder` is built and tested through a `@TestOnly` seam, and a ground with
+more than one on its roll is refused until W6 keeps the ask.
+*Surprise:* read strictly, a seat may not buy a **player's consigned good**: most of its price goes to that player's
+account. It is refused, and the owner should say whether that is meant before W9.
 
 **W4 — The four sums.** D12. `BankingLogic.ts` (`fourSums`), `ReserveSupplyController`, `ReserveDashboardController`, the
 boot audit's log. *Accepts:* the treasury counted once; a till float shows *elsewhere*; a world that does not agree says

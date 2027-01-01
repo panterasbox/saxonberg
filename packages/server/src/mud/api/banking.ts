@@ -55,6 +55,7 @@ import type {
 import type { Container } from "../lib/spatial/Container";
 import type { LedgerLeg } from "../lib/banking/Transaction";
 import type { Bank } from "../lib/banking/Bank";
+import type { CoffersRight } from "../lib/banking/CoffersRight";
 import type { PaymentCredential } from "../lib/credential/Credential";
 import type { CredentialWallet } from "../lib/credential/CredentialWallet";
 import type {
@@ -332,6 +333,15 @@ export class BankingApi {
   @CallSecurity(SecurityPolicies.Public)
   public static async receivingAccountOf(key: string, at?: string): Promise<string | null> {
     return logic().receivingAccountOf(key, at);
+  }
+
+  /**
+   * Test seam: what a row would say of `amount` moved from `from` to `to` under
+   * `right` by whoever is acting, or the refusal. It posts nothing.
+   */
+  @TestOnly("The check on coffers is asked by the door that posts: a payment, a wage, `treasury appropriate`.")
+  public static async _clearsForTesting(right: CoffersRight, from: string, to: string, amount: Money): Promise<string> {
+    return logic()._clearsForTesting(right, from, to, amount);
   }
 
   /**

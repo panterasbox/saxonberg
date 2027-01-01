@@ -89,6 +89,8 @@ const GROUP_MAKERS = SecurityPolicies.AnyOf(
 const ROLL_READERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
   SecurityPolicies.FromModule('/platform/idea/api/AccessLogic#AccessLogic'),
+  // How many could take money out of a ground's coffers, in the world or not.
+  SecurityPolicies.FromModule('/platform/idea/api/BankingLogic#BankingLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/DiagnosticLogic#DiagnosticLogic'),

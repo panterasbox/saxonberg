@@ -1176,6 +1176,38 @@ same ones.
   never cost a fee; a transfer does by the payer's bank's Terms, and a tip to one of
   the bar's people, who used to bank beside the payer, would have begun to.
 
+### ⭐⭐ By what right money leaves coffers (alpha-money D5)
+
+`clearCoffers` is the one check, and there is no way to a ledger row round it:
+`postWithin` takes a `Cleared` and nothing else. Every door of `BankingLogic` says
+by what right it posts (`postTransaction(kind, legs, right)`), or `null`, *this
+takes nothing out of any ground's coffers*, and one that says so and does is
+refused. It nets the legs first: a posting that leaves no coffers with less, a
+sale paying its own tax among them, needs no right, and ⭐ a company's money is
+never asked about.
+
+| right | who has it | what it may pay |
+|---|---|---|
+| `holder` | a player who holds the ground (D4), asking by hand: not a brain, not a token. Where more than one could, another's yes | anything. ⚠ No door posts under it until alpha-money W5, and no yes can be read until W6, so a ground with more than one is refused |
+| `minister` | whoever holds `minister-of-finance`, acting | the treasury's, and no other ground's |
+| `governor` | whoever holds the Governor's seat | a retirement, out of the treasury |
+| `seat:stock` | somebody who buys for a house on that ground (`buysFor`) | a house, other coffers or a job's stake. ⛔ Never a person's account, never coin, and never a gift (`category: transfer`), not even one that would come straight back |
+| `engine:<cause>` | nobody: the code named in `ENGINE_RULES` (`lib/banking/CoffersRight.ts`), posting the kinds and categories it names | a wage, a supplier, power, a till's float, a posted job; out of the treasury alone, the arrival, the opening advance and unclaimed property |
+
+- **A `SecurityError`** is the backstop, recorded on the ground's own diagnostics,
+  since nobody reads a keeper's error. A door a person knocks at asks
+  `clearCoffers` first, which posts nothing, and words its own no.
+- **Who is acting is read in one place**, `actingParty()`, at the act, and no door
+  passes it. ⚠ A line somebody types and a line of a script they started look the
+  same to it today; telling them apart is a field there.
+- **`LedgerEntry.right`** keeps the word on each row out of coffers
+  (`engine:returned` for out and straight back, `engine:sales-tax`), and says when a
+  seat's or an office's was ` unprompted` (a brain's) or ` by token`. It is kept
+  there because no act has a record of its own: `actId` joins rows, and nothing
+  says how the act arrived.
+- ⭐ **Adding a posting site:** state its right, and its line in the census in
+  `CoffersRight.test.ts`, which reads the source and fails on a site it does not list.
+
 > **History (work-contracts build, `3969a34e..d8389518`).** This build
 > added the closed `LEDGER_KINDS` vocabulary + the escrow family +
 > `draw` (the leg-kind sections above), then two review rounds reshaped
