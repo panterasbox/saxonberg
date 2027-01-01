@@ -1,6 +1,6 @@
 /**
  * JointCatalogue — the singleton that serves the `joint` documents (every
- * way two parts are joined, any pack's `content/joints/`), reached as
+ * way two parts are joined, any pack's `*.joint.yaml`), reached as
  * `CraftingApi.joints()`. What a joint IS: `lib/craft/Joint.ts`.
  *
  * ⭐ A joint is named by its path and loaded on reach (documents D7): a

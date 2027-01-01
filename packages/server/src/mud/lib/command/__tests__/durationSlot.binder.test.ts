@@ -9,21 +9,19 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
 import { CommandDefinition } from '../CommandDefinition';
 import type { Stuff } from '../../stuff/Stuff';
 import type Place from '../../stuff/Place';
 import type { CommandGiver } from '../CommandGiver';
-
-const CMD = join(__dirname, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd');
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };
 const DAY = 86_400;
 
 function view(path: string): CommandDefinition {
-  return CommandDefinition.fromYaml(readFileSync(join(CMD, `${path}.yaml`), 'utf8'), `${path}.yaml`);
+  return CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/${path}`), 'utf8'), `${path}.yaml`);
 }
 
 function assemble(text: string, path: string): Record<string, unknown> {

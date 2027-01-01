@@ -29,14 +29,9 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
-
-const here = dirname(fileURLToPath(import.meta.url));
-// The engine verbs are the platform pack's content (content-packs wave 2).
-const CMD_ROOT = join(here, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd');
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /**
  * The verb an example leads with, or `null`.
@@ -62,32 +57,14 @@ interface Example {
   cmd: string;
 }
 
-function walk(root: string): string[] {
-  const out: string[] = [];
-  const stack = [root];
-  while (stack.length > 0) {
-    const dir = stack.pop()!;
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) stack.push(full);
-      else if (entry.endsWith('.yaml')) out.push(full);
-    }
-  }
-  return out;
-}
-
 /** Every `examples[].cmd` in the command tree, with its verb roster. */
 function collect(): { examples: Example[]; verbs: Set<string>; options: Map<string, Set<string>> } {
   const examples: Example[] = [];
   const verbs = new Set<string>();
   const options = new Map<string, Set<string>>();
-  for (const file of walk(CMD_ROOT)) {
-    let doc: Record<string, unknown>;
-    try {
-      doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
-    } catch {
-      continue;
-    }
+  for (const { file, path } of shippedDocuments('command-view')) {
+    if (!path.startsWith('/platform/cmd/')) continue;
+    const doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
     const vs = doc?.verbs;
     if (!Array.isArray(vs)) continue;
     for (const v of vs) if (typeof v === 'string') verbs.add(v);
@@ -118,7 +95,7 @@ function collect(): { examples: Example[]; verbs: Set<string>; options: Map<stri
     for (const ex of exs) {
       const cmd = (ex as Record<string, unknown>)?.cmd;
       if (typeof cmd === 'string' && cmd.trim().length > 0) {
-        examples.push({ file: file.slice(CMD_ROOT.length), verb: primary, cmd });
+        examples.push({ file: path.slice('/platform/cmd'.length), verb: primary, cmd });
       }
     }
   }

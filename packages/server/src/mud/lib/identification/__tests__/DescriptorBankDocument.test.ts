@@ -18,9 +18,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import { MagicApi } from '../../../api/magic';
@@ -38,25 +36,20 @@ import { Idea } from '../../stuff/Idea';
 import { StoredDocument } from '../../document/StoredDocument';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
 class Wand extends IdentifiableMixin(DetailedMixin(VisibleMixin(ContainableMixin(Idea)))) {}
 
-const BANKS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../content/arcana/content/descriptor-banks',
-);
 const BANK_ROOT = '/system/arcana/descriptor-banks';
 const WAND = `${BANK_ROOT}/wand`;
 
 /** Every shipped bank file: its leaf and its parsed YAML. */
 function shippedBanks(): Array<{ name: string; data: Record<string, unknown> }> {
-  return readdirSync(BANKS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({
-      name: f.replace(/\.yaml$/, ''),
-      data: YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<string, unknown>,
-    }));
+  return shippedDocuments('descriptor-bank').map(({ file, path }) => ({
+    name: path.slice(BANK_ROOT.length + 1),
+    data: YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>,
+  }));
 }
 
 /**

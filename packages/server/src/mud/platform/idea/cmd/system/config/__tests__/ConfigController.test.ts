@@ -10,8 +10,7 @@
 import "../../../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import ConfigListController from "../ConfigListController";
 import ConfigShowController from "../ConfigShowController";
@@ -34,6 +33,7 @@ import { CommandApi } from "../../../../../../api/command";
 import { CommandLineApi } from "../../../../../../api/command-line";
 import { CommandDefinition } from "../../../../../../lib/command/CommandDefinition";
 import { TestHarnessApi } from "../../../../../../api/test-harness";
+import { documentFile, shippedDocuments } from "../../../../../../../../scripts/pack-roots";
 
 function stubPM() {
   let findResult: Record<string, unknown>[] = [];
@@ -72,16 +72,10 @@ describe("config controllers", () => {
     // The reason rows are content: word the shipped row over its facts
     // (archive D15); a code no row ships words to null, as it does live.
     vi.spyOn(CommandApi, "wordReason").mockImplementation((async (code: string, facts: Record<string, unknown>) => {
-      let row: { says: string; topic: string };
-      try {
-        // A reason sits in its family's folder (row-folders): find it by its word.
-        const root = fileURLToPath(new URL(`../../../../../../../../../content/platform/content/reasons/`, import.meta.url));
-        const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`) || f === `${code}.yaml`);
-        if (!rel) return null;
-        row = YAML.parse(readFileSync(root + rel, "utf8"));
-      } catch {
-        return null;
-      }
+      // A reason sits in its family's folder: find it by its word.
+      const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+      if (!shipped) return null;
+      const row = YAML.parse(readFileSync(shipped.file, "utf8")) as { says: string; topic: string };
       const line = row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(facts[k] ?? ""));
       return { line: Mml.text(line), topic: row.topic };
     }) as never);
@@ -223,9 +217,7 @@ describe("config controllers", () => {
 describe("config verb — the Prime Minister's (wizard-axis D12)", () => {
   it("every config shape gates the verb with requiresPrimeMinister, never the wizard axis", () => {
     for (const file of ["config.yaml", "config-show.yaml", "config-set.yaml"]) {
-      const path = fileURLToPath(
-        new URL(`../../../../../../../../../content/platform/content/platform/cmd/system/${file}`, import.meta.url),
-      );
+      const path = documentFile(`/platform/cmd/system/${file.replace(/\.yaml$/, "")}`);
       const view = YAML.parse(readFileSync(path, "utf-8"));
       expect(view.verbs).toContain("config");
       expect(view.validators).toEqual(["/lib/command/validators/requiresPrimeMinister"]);
@@ -266,9 +258,7 @@ describe('⚠⚠ `config` is actually AFFORDED (the binder, not the controller)'
 
 describe('the three `config` shapes bind by arity (controller-liquidity W7a, rung 4)', () => {
   function view(file: string): CommandDefinition {
-    const path = fileURLToPath(
-      new URL(`../../../../../../../../../content/platform/content/platform/cmd/system/${file}`, import.meta.url),
-    );
+    const path = documentFile(`/platform/cmd/system/${file.replace(/\.yaml$/, "")}`);
     return CommandDefinition.fromYaml(readFileSync(path, 'utf-8'), `platform/cmd/system/${file}`);
   }
   const views = ['config.yaml', 'config-show.yaml', 'config-set.yaml'].map(view);

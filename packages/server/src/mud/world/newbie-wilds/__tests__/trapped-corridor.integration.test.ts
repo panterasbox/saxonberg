@@ -28,10 +28,7 @@ import { KERNEL_CONTENT_ROWS } from '../../../../test-bootstrap';
 import { AdvancementMixin } from '../../../lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import { buildAllModes } from '../../../lib/locomotion/__tests__/test-helpers';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
-import { join, dirname } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery } from '../../../lib/hazard/HazardDelivery';
@@ -81,22 +78,15 @@ import type { Trauma } from '../../../platform/idea/Condition';
 import type Interactive from '../../../platform/idea/Interactive';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { setFlatGaits, setFlatParts } from '../../../lib/species/__tests__/flat-body';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
 const PH = TemplateApplier.templatePath;
-// The trap rows are the generic-objects pack's (content-packs wave 3).
-const SEEDS = fileURLToPath(new URL('../../../../../../content/generic-objects/content', import.meta.url));
-/** The newbie-wilds content now ships as a pack; resolve its root the way
- *  the installer does (module resolution of the workspace package). */
-const WILDS = join(
-  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-test-fixtures/package.json')),
-  'content',
-);
 
 type Doc = Record<string, unknown> & { path: string; class: string };
 
-/** Read one seed YAML → a store Doc at the given template path. */
-function seedDoc(file: string, path: string): Doc {
-  const parsed = YAML.parse(readFileSync(file, 'utf-8')) as Record<
+/** One shipped row → a store Doc at its path. */
+function seedDoc(path: string): Doc {
+  const parsed = YAML.parse(readFileSync(rowFile(path), 'utf-8')) as Record<
     string,
     unknown
   >;
@@ -107,15 +97,12 @@ function seedDoc(file: string, path: string): Doc {
   };
 }
 
-/** Load every `*.yaml` in `dir`, mapping each to a template path under `prefix`. */
-function loadSeedDir(dir: string, prefix: string): Doc[] {
-  const out: Doc[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (!statSync(full).isFile() || !entry.endsWith('.yaml')) continue;
-    const leaf = entry.replace(/\.yaml$/, '');
-    out.push(seedDoc(full, `${prefix}/${leaf}`));
-  }
+/** Every shipped row directly under `prefix`. */
+function loadSeedDir(prefix: string): Doc[] {
+  const out = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith(`${prefix}/`) && !f.address.slice(prefix.length + 1).includes('/'))
+    .map((f) => seedDoc(f.address));
+  if (out.length === 0) throw new Error(`no row ships under ${prefix}`);
   return out;
 }
 
@@ -125,22 +112,13 @@ function trapsStore(): Doc[] {
   return [
     { path: PH, class: PH, data: {} },
     // The delve zone — now a sub-area of the newbie-wilds locality.
-    seedDoc(
-      join(WILDS, 'world', 'newbie-wilds', 'delve.yaml'),
-      '/world/newbie-wilds/delve',
-    ),
+    seedDoc('/world/newbie-wilds/delve'),
     // The delve's rooms + fixtures (the hidden cache, the vault reward).
-    ...loadSeedDir(
-      join(WILDS, 'world', 'newbie-wilds', 'delve'),
-      '/world/newbie-wilds/delve',
-    ),
+    ...loadSeedDir('/world/newbie-wilds/delve'),
     // The delve's own fixtures (cordage: the timber post at the pit's lip).
-    ...loadSeedDir(
-      join(WILDS, 'world', 'newbie-wilds', 'delve', 'thing'),
-      '/world/newbie-wilds/delve/thing',
-    ),
+    ...loadSeedDir('/world/newbie-wilds/delve/thing'),
     // The generic trap objects, cloned into the corridors via `props`.
-    ...loadSeedDir(join(SEEDS, 'stuff', 'thing', 'traps'), '/stuff/thing/traps'),
+    ...loadSeedDir('/stuff/thing/traps'),
     // The lip post's material. Staging a prop asks whether it FITS its
     // enclosed place (size and carrying D7), which reads the post's volume
     // off its oak's density — so the material it cites is a row the store

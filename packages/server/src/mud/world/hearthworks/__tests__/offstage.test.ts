@@ -11,16 +11,11 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const VENUE = fileURLToPath(
-  new URL(
-    '../../../../../../content/test-fixtures/content/city/hearthworks/',
-    import.meta.url,
-  ),
-);
+const VENUE = '/world/terminus/city/hearthworks/';
 const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
 const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 
@@ -36,20 +31,21 @@ interface Row {
   };
 }
 const load = (rel: string): Row =>
-  YAML.parse(readFileSync(`${VENUE}${rel}`, 'utf8')) as Row;
+  YAML.parse(readFileSync(rowFile(`${VENUE}${rel}`), 'utf8')) as Row;
 const cast = (): readonly (readonly [string, Row])[] =>
-  readdirSync(`${VENUE}agent/`)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => [f, load(`agent/${f}`)] as const);
+  packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith(`${VENUE}agent/`))
+    .map((f) => f.address.slice(VENUE.length))
+    .map((rel) => [rel, load(rel)] as const);
 
 describe('the hearthworks: off shift, its cast is out of the narrative', () => {
   it('⭐ the HAND’s presence takes it out of the narrative off shift (cast-in-winter D17) — no room means "nowhere"', () => {
     // The house says nothing since cast-in-winter: a Cast's default presence is out.
-    expect((load('idea/business.yaml').data as { offShift?: string }).offShift).toBeUndefined();
+    expect((load('idea/business').data as { offShift?: string }).offShift).toBeUndefined();
   });
 
   it('⭐⭐ two rooms, so the COOK’s seat names its station and the smith’s rides the default', () => {
-    const biz = load('idea/business.yaml').data;
+    const biz = load('idea/business').data;
     // The default is `operatingLocations[0]` — the smithy. A cook sent to
     // the forge is exactly the silent wrongness `station:` exists for.
     expect(biz.operatingLocations?.[0]).toBe(SMITHY);

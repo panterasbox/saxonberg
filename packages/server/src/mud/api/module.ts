@@ -115,7 +115,7 @@ export class ModuleApi {
   static #classModuleIds: WeakMap<object, ModuleId> = new WeakMap();
 
   /**
-   * The capability-pack source table: an absolute `src/` directory
+   * The capability-pack source table: an absolute `source/` directory
    * (forward-slashed, trailing slash) → the namespace root it backs
    * (`/arcana`). Consulted BEFORE `SOURCE_ROOT_HINTS` by the URL
    * normalizer, longest directory first, so a pack file
@@ -123,12 +123,12 @@ export class ModuleApi {
    * `/system/arcana/thing/Wand` — the same string as its template path, which
    * is what keeps `FromModule` gates on pack controllers readable.
    * Populated by pack discovery (`PackApi.registerSources`); a pack
-   * with several claims registers its one `src/` once per root.
+   * with several claims registers its one `source/` once per root.
    */
   static #packRoots: Array<{ dir: string; root: string }> = [];
 
   /**
-   * Register a pack's `src/` directory as the backing of `namespaceRoot`.
+   * Register a pack's `source/` directory as the backing of `namespaceRoot`.
    * Idempotent; the table is kept longest-dir-first so a nested
    * directory (should one ever exist) wins over its parent.
    */
@@ -156,7 +156,7 @@ export class ModuleApi {
 
   /**
    * The module-id a file URL (or absolute path) stamps as — the same
-   * normalization `stamp` applies: a registered pack `src/` first
+   * normalization `stamp` applies: a registered pack `source/` first
    * (`/system/arcana/thing/Wand`), then the kernel roots (`/lib/…`, `/api/…`).
    * A file under neither returns its extension-stripped path, which
    * matches no policy glob.
@@ -466,7 +466,7 @@ export class ModuleApi {
     // extension strip, which is end-anchored.
     const query = s.indexOf('?');
     if (query >= 0) s = s.slice(0, query);
-    // A capability pack's src/ first: the table is longest-dir-first,
+    // A capability pack's source/ first: the table is longest-dir-first,
     // and a pack file never lies under a kernel root hint, so the two
     // never compete — but a pack dir is the more specific claim.
     for (const { dir, root } of ModuleApi.#packRoots) {

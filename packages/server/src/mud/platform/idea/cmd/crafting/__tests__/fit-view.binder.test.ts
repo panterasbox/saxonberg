@@ -7,20 +7,15 @@
 import '../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../../../api/command';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const VIEW = join(
-  HERE, '..', '..', '..', '..', '..', '..', '..', '..', 'content', 'platform',
-  'content', 'platform', 'cmd', 'crafting', 'fit.yaml',
-);
+const VIEW = documentFile('/platform/cmd/crafting/fit');
 
 const ctx = {
   commandGiver: {} as Stuff & CommandGiver,

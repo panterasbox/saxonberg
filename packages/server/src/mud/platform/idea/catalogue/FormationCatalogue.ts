@@ -1,7 +1,7 @@
 /**
  * FormationCatalogue — the singleton that serves the `formation` documents
  * (how a party fights: `vanguard`, `focus-fire`, `master-apprentice`, any
- * pack's `content/formations/`), reached as `PartyApi.formations()`. What
+ * pack's `*.formation.yaml`), reached as `PartyApi.formations()`. What
  * a formation IS: `lib/combat/Formation.ts`.
  *
  * ⭐ A party names its formation by path and holds it resident (its

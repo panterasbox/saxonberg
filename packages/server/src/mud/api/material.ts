@@ -167,7 +167,7 @@ export class MaterialApi {
 
   /**
    * ⭐ The dirt kinds — what can soil a thing (`soot`, `blood`, `sweat`, a
-   * pack's own `dust`), any pack's `content/dirt/`, served by
+   * pack's own `dust`), any pack's `*.dirt.yaml`, served by
    * {@link DirtCatalogue}. Named by path everywhere; a Soilable host loads
    * the kernel's kinds, a pack's own is loaded by the act that lands it.
    */
@@ -207,7 +207,7 @@ export class MaterialApi {
 
   /**
    * ⭐ The cleansers — what you wash WITH (`soap`, `lye`, a pack's own),
-   * any pack's `content/cleansers/`, served by {@link CleanserCatalogue}.
+   * any pack's `*.cleanser.yaml`, served by {@link CleanserCatalogue}.
    * Named by the material that is one (`Material.setCleanser` loads it).
    */
   public static cleansers(): CleanserCatalogue {
@@ -216,7 +216,7 @@ export class MaterialApi {
 
   /**
    * ⭐ The fabrics — the non-resisting textile forms (`woven`, `knit`, a
-   * pack's `sackcloth`), any pack's `content/fabrics/`, served by
+   * pack's `sackcloth`), any pack's `*.fabric.yaml`, served by
    * {@link FabricCatalogue}. A garment cites one by path in its
    * `constructionForm`, which loads it.
    */

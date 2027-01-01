@@ -39,6 +39,7 @@ import { Mml } from '../../../../api/mml';
 import ReasonCatalogue from '../../catalogue/ReasonCatalogue';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
+import { documentFile } from '../../../../../../scripts/pack-roots';
 
 const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
 const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/elsewhere/compact/documents/legislature.body.yaml', import.meta.url));
@@ -46,12 +47,10 @@ const WREN = '/platform/agent/Avatar/wren-1';
 
 const parser = (): BodyCatalogue => makeStuff(() => new BodyCatalogue());
 
-const REASONS = fileURLToPath(new URL('../../../../../../../content/platform/content/reasons/floor/', import.meta.url));
-
 /** A floor row, worded with `facts` as the reasons catalogue words it (the golden census's own reading). */
 function say(rel: string, facts: Record<string, unknown>): string {
   const row = makeStuff(() => new ReasonCatalogue()).parse(
-    parseYaml(readFileSync(`${REASONS}${rel}.yaml`, 'utf8')) as Record<string, unknown>,
+    parseYaml(readFileSync(documentFile(`/platform/reasons/floor/${rel}`), 'utf8')) as Record<string, unknown>,
     `/platform/reasons/floor/${rel}`,
   );
   expect(row.mismatch(facts)).toBeNull();

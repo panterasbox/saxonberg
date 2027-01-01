@@ -33,15 +33,13 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { LAND_USES } from '../../lib/parcel/LandUse';
 import { Traversal } from '../../lib/place/Traversal';
 import { TravelProfile } from '../../lib/place/TravelProfile';
-
-const CONTENT = fileURLToPath(new URL('../../../../../content/', import.meta.url));
+import { templateRows, packManifests } from '../../../../scripts/pack-roots';
 
 interface ExitSpec {
   destination?: string;
@@ -63,40 +61,17 @@ interface Row {
 /** Every template row every pack ships, keyed by template path. */
 function allRows(): Map<string, Row> {
   const rows = new Map<string, Row>();
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    walk(root, root, pack, rows);
-  }
-  return rows;
-}
-
-function walk(dir: string, root: string, pack: string, out: Map<string, Row>): void {
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      // The document kinds are not template rows.
-      if (['archetypes', 'recipes', 'emotes', 'blueprints', 'name-banks', 'settings', 'msh', 'wiki', 'releases', 'cmd'].includes(entry)) continue;
-      walk(full, root, pack, out);
-      continue;
-    }
-    if (!entry.endsWith('.yaml')) continue;
-    const path = '/' + full.slice(root.length + 1).replace(/\.yaml$/, '');
-    let doc: Record<string, unknown>;
-    try {
-      doc = (parse(readFileSync(full, 'utf8')) ?? {}) as Record<string, unknown>;
-    } catch {
-      continue;
-    }
-    const data = (doc.data ?? {}) as Record<string, unknown>;
-    out.set(path, {
+  for (const { pack, path, raw } of templateRows().values()) {
+    const data = (raw.data ?? {}) as Record<string, unknown>;
+    rows.set(path, {
       pack,
       path,
-      class: typeof doc.class === 'string' ? doc.class : '',
+      class: typeof raw.class === 'string' ? raw.class : '',
       data,
       exits: (data.exits ?? {}) as Record<string, ExitSpec>,
     });
   }
+  return rows;
 }
 
 const ROWS = allRows();
@@ -379,10 +354,8 @@ function corridorClaims(): Array<{ extent: string; landUse: string }> {
     '/world/terminus/coast/estuary',
     '/world/terminus/hills/rejection/kestrel-road',
   ];
-  for (const pack of readdirSync(CONTENT)) {
-    const manifest = join(CONTENT, pack, 'pack.yaml');
-    if (!existsSync(manifest)) continue;
-    const doc = parse(readFileSync(manifest, 'utf8')) as {
+  for (const { dir } of packManifests()) {
+    const doc = parse(readFileSync(join(dir, 'pack.yaml'), 'utf8')) as {
       requires?: { title?: Array<{ extent: string; landUse?: string }> };
     };
     for (const claim of doc.requires?.title ?? []) {

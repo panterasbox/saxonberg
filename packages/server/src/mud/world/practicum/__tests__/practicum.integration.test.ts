@@ -18,9 +18,7 @@ import type { Burner } from '../../../lib/fire/Burner';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { CompetenceBandName } from "../../../lib/advancement/CompetenceBand";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import Location from "../../../lib/place/Location";
@@ -56,6 +54,7 @@ import { installV1QuantityMarshallers } from "../../../lib/persistence/__tests__
 import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../lib/species/__tests__/flat-body';
 import Person from '../../../platform/idea/species/Person';
+import { packFiles } from "../../../../../scripts/pack-roots";
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** An energized locus standing in for the arcane library's SparkLocus, the same way. */
@@ -73,20 +72,18 @@ class MagicTester extends HasInteractiveMixin(Character) {
   static _mixinName = "MagicTesterPracticum";
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(dirname(__filename), "../../../../../../content/arcane-library/content/stuff/idea/magic/Spell");
 
 let seq = 0;
 let clockS = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith(".yaml"))
+  const seeds = packFiles()
+    .filter((f) => f.tree === "content" && f.address.startsWith("/stuff/idea/magic/Spell/"))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), "utf-8")) as {
+          YAML.parse(readFileSync(f.file, "utf-8")) as {
             data: Record<string, unknown>;
           }
         ).data,

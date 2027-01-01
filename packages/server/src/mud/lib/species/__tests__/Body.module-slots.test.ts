@@ -5,18 +5,17 @@
  */
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Body, type BodyDelta, type BodySpec } from '../Body';
 import { BodyModule } from '../BodyModule';
 import { SpeciesApi } from '../../../api/species';
 import { standShippedModules } from './shipped-modules';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
-const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-const data = (rel: string): Record<string, unknown> =>
-  (YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
-const SPECIES = 'species/content/stuff/idea/species/';
+const data = (path: string): Record<string, unknown> =>
+  (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
+const SPECIES = '/stuff/idea/species/';
 const MAMMALIA = `${SPECIES}animalia/chordata/mammalia/`;
 const bodyOf = (plan: string, species: string | null): Body => {
   const delta = species === null ? undefined : (data(species).body as BodyDelta);

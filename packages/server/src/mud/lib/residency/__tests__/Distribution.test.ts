@@ -13,9 +13,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
@@ -29,15 +27,9 @@ import { ArcaneMixin } from '../../magic/Arcane';
 import Good from '../../stuff/Good';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
 class TestGood extends CirculatingMixin(ArcaneMixin(Good)) {}
-
-const __filename = fileURLToPath(import.meta.url);
-const MUD_ROOT = join(dirname(__filename), '../../..');
-const POTION_DIR = join(
-  MUD_ROOT,
-  '../../../content/arcane-library/content/stuff/idea/material/potion',
-);
 
 /** Build a census by hand — the shape both channels consult. */
 function censusOf(
@@ -126,20 +118,11 @@ describe('AC32 — rarity DERIVES from the grid cell', () => {
     // authored table would let the economy and the physics disagree —
     // something expensive to make and common to find.
     const hits: string[] = [];
-    const walk = (dir: string): void => {
-      if (!existsSync(dir)) return;
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const full = join(dir, entry.name);
-        if (entry.isDirectory()) walk(full);
-        else if (entry.name.endsWith('.yaml')) {
-          const text = readFileSync(full, 'utf-8');
-          if (/^\s*rarity:/m.test(text) || /^\s*spawnWeight:/m.test(text)) {
-            hits.push(full);
-          }
-        }
-      }
-    };
-    walk(join(MUD_ROOT, '..', '..', '..', 'content'));
+    for (const { file, tree } of packFiles()) {
+      if (tree === 'source') continue;
+      const text = readFileSync(file, 'utf-8');
+      if (/^\s*rarity:/m.test(text) || /^\s*spawnWeight:/m.test(text)) hits.push(file);
+    }
     expect(hits).toEqual([]);
   });
 });
@@ -400,13 +383,10 @@ describe('Stock targets — item baseline, region override', () => {
 
 describe('AC35 — every potion declares a route', () => {
   it('the shipped roster is populated', () => {
-    if (!existsSync(POTION_DIR)) {
-      throw new Error(`potion content missing at ${POTION_DIR}`);
-    }
-    const files = readdirSync(POTION_DIR).filter((f) => f.endsWith('.yaml'));
-    expect(files.length).toBeGreaterThan(0);
-    for (const f of files) {
-      const doc = YAML.parse(readFileSync(join(POTION_DIR, f), 'utf-8')) as {
+    const potions = packFiles().filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/material/potion/'));
+    expect(potions.length).toBeGreaterThan(0);
+    for (const { file } of potions) {
+      const doc = YAML.parse(readFileSync(file, 'utf-8')) as {
         data?: { route?: string };
       };
       // Route lands NOW because retrofitting it across every potion once

@@ -41,6 +41,7 @@ import { Body } from '../../../../lib/governance/Body';
 import { BillLedger, type BillRecord } from '../../../../lib/governance/BillLedger';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
+import { documentFile } from '../../../../../../scripts/pack-roots';
 
 const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
 const ASSEMBLY = '/world/testbed/assembly';
@@ -150,10 +151,9 @@ describe('#1 — an office seat only in the body its office names (D213)', () =>
   });
 
   it('⭐⭐ the shipped Speakers are elected in the legislature, and nothing else is', () => {
-    const dir = fileURLToPath(new URL('../../../../../../../content/platform/content/compact/offices/', import.meta.url));
     const offices = makeStuff(() => new OfficeCatalogue());
     for (const key of ['speaker-capital-house', 'speaker-labor-house', 'speaker-consumer-house', 'prime-minister', 'archivist']) {
-      const data = parseYaml(readFileSync(`${dir}${key}.yaml`, 'utf8')) as Record<string, unknown>;
+      const data = parseYaml(readFileSync(documentFile(`/compact/offices/${key}`), 'utf8')) as Record<string, unknown>;
       const office = offices.parse(data, `/compact/offices/${key}`);
       expect(office.getElectedIn()).toBe(key.startsWith('speaker-') ? '/compact/legislature' : null);
     }

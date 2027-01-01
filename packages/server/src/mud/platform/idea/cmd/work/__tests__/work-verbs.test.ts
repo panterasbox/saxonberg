@@ -12,7 +12,6 @@
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
 import JobBrowseController from "../JobBrowseController";
 import JobPostController from "../JobPostController";
 import JobClaimController from "../JobClaimController";
@@ -64,6 +63,7 @@ import { StuffApi } from "../../../../../api/stuff";
 import { ContractRecord } from "../../../../../lib/employment/ContractRecord";
 import { installKeptFake } from "../../../../../lib/document/__tests__/kept-fake";
 import { ParcelApi } from "../../../../../api/parcel";
+import { documentFile } from "../../../../../../../scripts/pack-roots";
 
 class Person extends SensorMixin(
   CommandGiverMixin(ContainerMixin(ContainableMixin(Idea))),
@@ -570,7 +570,7 @@ describe("work verbs", () => {
   it("the view parses and carries help text (the help criterion)", () => {
     for (const name of ["job"] as const) {
       const raw = readFileSync(
-        fileURLToPath(new URL(`../../../../../../../../content/platform/content/platform/cmd/work/${name}.yaml`, import.meta.url)),
+        documentFile(`/platform/cmd/work/${name}`),
         "utf8",
       );
       const def = CommandDefinition.fromYaml(raw, `${name}.yaml`);

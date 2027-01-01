@@ -7,7 +7,6 @@
 import '../../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandApi } from '../../../../../../api/command';
 import { CommandLineApi } from '../../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
@@ -18,14 +17,14 @@ import { Idea } from '../../../../../../lib/stuff/Idea';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
+import { documentFile } from '../../../../../../../../scripts/pack-roots';
 
-const PACK = join(__dirname, ...Array<string>(9).fill('..'), 'content', 'platform', 'content');
 const wearable = WearableMixin(SlottableMixin(ContainableMixin(Idea)) as never) as unknown as {
   commandContributions: { inventory: string[] };
 };
 const offered = (verb: string): CommandDefinition[] =>
   wearable.commandContributions.inventory
-    .map((rel) => CommandDefinition.fromYaml(readFileSync(join(PACK, rel), 'utf8'), rel))
+    .map((rel) => CommandDefinition.fromYaml(readFileSync(documentFile(`/${rel.replace(/\.yaml$/, '')}`), 'utf8'), rel))
     .filter((def) => def.verbs.includes(verb));
 
 /** As the dispatcher does: the first view that binds runs; with none, the first quoted line is offered. */

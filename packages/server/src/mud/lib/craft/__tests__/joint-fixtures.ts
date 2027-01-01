@@ -6,39 +6,21 @@
  * Lives under `__tests__/`, which the export-discipline lint exempts.
  */
 
-import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { type JointDescriptor } from '../Joint';
 import { CraftingApi } from '../../../api/crafting';
-
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content');
-
-function rootOf(pack: string): string {
-  const m = (YAML.parse(readFileSync(join(CONTENT, pack, 'pack.yaml'), 'utf8')) ?? {}) as {
-    id?: string;
-    root?: string;
-  };
-  return m.root ?? `/${m.id ?? pack}`;
-}
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /** Remember every joint document any pack ships, by its path. Returns the paths. */
 export function rememberShippedJoints(): string[] {
-  const out: string[] = [];
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, 'content', 'joints');
-    if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    const root = rootOf(pack);
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith('.yaml')) continue;
-      const path = `${root}/joints/${f.slice(0, -'.yaml'.length)}`;
-      const data = (YAML.parse(readFileSync(join(dir, f), 'utf8')) ?? {}) as Record<string, unknown>;
-      CraftingApi.joints().remember(path, CraftingApi.joints().parse(data, path));
-      out.push(path);
-    }
+  const rows = shippedDocuments('joint');
+  if (rows.length === 0) throw new Error('no pack ships a joint document');
+  for (const { file, path } of rows) {
+    const data = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
+    CraftingApi.joints().remember(path, CraftingApi.joints().parse(data, path));
   }
-  return out;
+  return rows.map((d) => d.path);
 }
 
 /** Remember one joint built from `data` at `path` (a test's own joint). */

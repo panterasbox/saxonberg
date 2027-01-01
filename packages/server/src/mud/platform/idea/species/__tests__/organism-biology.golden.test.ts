@@ -25,9 +25,8 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
-import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { join } from 'path';
 import { parse } from 'yaml';
 import Species from '../../../../lib/species/Species';
 import BodyPlan from '../BodyPlan';
@@ -36,10 +35,10 @@ import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { SpeciesApi } from '../../../../api/species';
 import { BodyModule } from '../../../../lib/species/BodyModule';
 import type { ModuleRef } from '../../../../lib/species/Body';
+import { shippedDocuments, templateRows } from '../../../../../../scripts/pack-roots';
 
 afterEach(() => StuffApi.clearAll());
 
-const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
 const GOLDEN = fileURLToPath(new URL('./goldens/organism-biology.golden.json', import.meta.url));
 
 interface Row {
@@ -48,51 +47,13 @@ interface Row {
   data?: Record<string, unknown>;
 }
 
-/** A pack's namespace root: its manifest's `root:`, else `/<id>`. */
-function packRoot(pack: string): string {
-  const manifest = join(CONTENT, pack, 'pack.yaml');
-  if (!existsSync(manifest)) return `/${pack}`;
-  const m = parse(readFileSync(manifest, 'utf8')) as { id?: string; root?: string };
-  return m.root ?? `/${m.id ?? pack}`;
-}
-
-/**
- * Every shipped row, by template path (the path under a pack's `content/`),
- * and every body-module document by its document path (the pack's root +
- * `/body-modules/[<region>/]<name>`).
- */
+/** Every shipped row and every body-module document, by its path. */
 function contentIndex(): Map<string, Row> {
   const out = new Map<string, Row>();
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    const modDir = join(root, 'body-modules');
-    if (existsSync(modDir)) {
-      const proot = packRoot(pack);
-      // Recursive: modules are grouped by region (row-folders W3).
-      for (const name of readdirSync(modDir, { recursive: true }) as string[]) {
-        if (!name.endsWith('.yaml')) continue;
-        const data = parse(readFileSync(join(modDir, name), 'utf8')) as Record<string, unknown>;
-        out.set(`${proot}/body-modules/${name.split('\\').join('/').slice(0, -5)}`, { data });
-      }
-    }
-    const walk = (dir: string, rel: string): void => {
-      for (const name of readdirSync(dir)) {
-        const full = join(dir, name);
-        if (statSync(full).isDirectory()) {
-          walk(full, `${rel}/${name}`);
-        } else if (name.endsWith('.yaml')) {
-          try {
-            const row = parse(readFileSync(full, 'utf8')) as Row;
-            if (row && typeof row === 'object') out.set(`${rel}/${name.slice(0, -5)}`, row);
-          } catch {
-            // Not a row this golden reads (a malformed or non-row yaml).
-          }
-        }
-      }
-    };
-    walk(root, '');
+  for (const { file, path } of shippedDocuments('body-module')) {
+    out.set(path, { data: parse(readFileSync(file, 'utf8')) as Record<string, unknown> });
   }
+  for (const { path, raw } of templateRows().values()) out.set(path, raw as Row);
   return out;
 }
 

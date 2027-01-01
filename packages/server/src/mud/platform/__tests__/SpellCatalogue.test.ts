@@ -8,10 +8,6 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-import YAML from "yaml";
 import SpellCatalogue from "../idea/catalogue/SpellCatalogue";
 import Spell from "../idea/magic/Spell";
 import { MagicEffects } from "../../lib/magic/Effect";
@@ -20,15 +16,9 @@ import { CompetenceBand } from "../../lib/advancement/CompetenceBand";
 import { CastingProfiles } from "../../lib/magic/CastingProfile";
 import { Template } from "../../lib/stuff/Template";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
+import { templateRows } from "../../../../scripts/pack-roots";
 const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
-
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(dirname(__filename), "../../../../../content/arcane-library/content/stuff/idea/magic/Spell");
-const DISCIPLINE_SEEDS_DIR = join(
-  dirname(__filename),
-  "../../../../../content/arcana/content/system/arcana/idea/Discipline",
-);
 
 type Loose = Record<string, unknown>;
 
@@ -129,14 +119,12 @@ describe("SpellCatalogue — warm + lookup", () => {
 describe("the authored roster seeds", () => {
   function loadSpellSeeds(): Map<string, Loose> {
     const byId = new Map<string, Loose>();
-    for (const file of readdirSync(SPELL_SEEDS_DIR)) {
-      if (!file.endsWith(".yaml")) continue;
-      const seed = YAML.parse(
-        readFileSync(join(SPELL_SEEDS_DIR, file), "utf-8"),
-      ) as { class: string; data?: Loose };
-      expect(seed.class, `${file} wrong class`).toBe("/platform/idea/magic/Spell");
+    for (const { path, raw } of templateRows().values()) {
+      if (!path.startsWith(SPELL_PATH_PREFIX)) continue;
+      const seed = raw as { class: string; data?: Loose };
+      expect(seed.class, `${path} wrong class`).toBe("/platform/idea/magic/Spell");
       const id = seed.data?.spellId as string | undefined;
-      expect(id, `${file} missing spellId`).toBeTruthy();
+      expect(id, `${path} missing spellId`).toBeTruthy();
       expect(byId.has(id!), `duplicate spellId ${id}`).toBe(false);
       byId.set(id!, seed.data!);
     }
@@ -145,16 +133,9 @@ describe("the authored roster seeds", () => {
 
   it("every authored spell parses, addresses a real cell, and validates", () => {
     const disciplineKeys = new Set(
-      readdirSync(DISCIPLINE_SEEDS_DIR)
-        .filter((f) => f.endsWith(".yaml"))
-        .map(
-          (f) =>
-            (
-              YAML.parse(
-                readFileSync(join(DISCIPLINE_SEEDS_DIR, f), "utf-8"),
-              ) as { data?: { key?: string } }
-            ).data?.key,
-        ),
+      [...templateRows().values()]
+        .filter((r) => r.path.startsWith("/system/arcana/idea/Discipline/"))
+        .map((r) => (r.raw.data as { key?: string } | undefined)?.key),
     );
     const byId = loadSpellSeeds();
     expect(byId.size).toBeGreaterThanOrEqual(9);

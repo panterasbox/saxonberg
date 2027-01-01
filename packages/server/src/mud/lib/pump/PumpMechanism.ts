@@ -13,7 +13,7 @@
  * ⭐ A Document, not an Idea (documents path identity, D6): a mechanism is
  * authored metadata — nothing writes one, nothing acts on one, nothing
  * finds one with MQL. A third mechanism (`centrifugal`, `sucker-rod`) is a
- * file under any pack's `content/pump-mechanisms/`, named by its path.
+ * file under any pack's `*.pump-mechanism.yaml`, named by its path.
  * It is resident whenever a pump that names it is: the pump's `mechanism`
  * setter awaits its load. The mechanisms are SERVED by
  * `PumpMechanismCatalogue`, reached as `BulkableApi.pumpMechanisms()`.

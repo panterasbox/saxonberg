@@ -200,7 +200,7 @@ export class BulkableApi {
   /**
    * ⭐ The pump mechanisms — how a displacement machine moves its fluid
    * (`suction` pulls and so meets the atmosphere's wall; `force` pushes),
-   * any pack's `content/pump-mechanisms/`, served by
+   * any pack's `*.pump-mechanism.yaml`, served by
    * {@link PumpMechanismCatalogue}. A pump's `mechanism` setter loads its
    * own; the pumping reads it resident.
    */
@@ -213,7 +213,7 @@ export class BulkableApi {
 
   /**
    * ⭐ The maturation profiles — how a must ripens, a wheel cures, a bed
-   * malts — any pack's `content/maturation-profiles/`, served by
+   * malts — any pack's `*.maturation-profile.yaml`, served by
    * {@link MaturationProfileCatalogue}. A `MaturingMixin` host loads the
    * kind in `onCreate` and holds its profile's PATH.
    */
@@ -223,7 +223,7 @@ export class BulkableApi {
 
   /**
    * ⭐ The fraction schedules — how a still's run or a column divides —
-   * any pack's `content/fraction-schedules/`, served by
+   * any pack's `*.fraction-schedule.yaml`, served by
    * {@link FractionScheduleCatalogue}. A `FractionatingMixin` host loads
    * the kind in `onCreate` and holds its schedule's PATH.
    */

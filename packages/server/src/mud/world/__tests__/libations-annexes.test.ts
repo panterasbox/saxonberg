@@ -20,15 +20,10 @@
  */
 
 import '../../../test-bootstrap';
-import {
-  effectiveRow,
-  inheritanceIndex,
-} from '../../../../scripts/pack-roots';
+import { effectiveRow, inheritanceIndex, documentFile, shippedDocuments } from '../../../../scripts/pack-roots';
 import { dumpRows } from '../../../../scripts/resolved-rows';
 import { describe, it, expect , beforeEach } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { Recipe } from '../../lib/craft/Recipe';
 import { MixinApi } from '../../api/mixin';
@@ -38,7 +33,6 @@ import { makeStuff, stampTemplatePathForTest,
 import Crate from '../../platform/thing/Crate';
 import CartesianZone from '../../platform/idea/zone/CartesianZone';
 
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const ANNEXES = ['trade-brewing', 'trade-winemaking', 'trade-bottling', 'trade-farming', 'trade-cooking'];
 /** The pack the annexes' floors draw their goods from. */
 const GOODS = 'cuisine';
@@ -81,16 +75,6 @@ interface Row {
   data: Record<string, unknown>;
 }
 
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else if (entry.endsWith('.yaml')) out.push(full);
-  }
-  return out;
-}
-
 /** Every template row every shipped pack carries (recipes excluded). */
 const INHERIT = inheritanceIndex();
 /**
@@ -102,24 +86,15 @@ const COMPOSED = dumpRows(INHERIT, { composeSeats: true });
 
 function allRows(): Row[] {
   const rows: Row[] = [];
-  for (const pack of readdirSync(PACKS)) {
-    const root = join(PACKS, pack, 'content');
-    if (!existsSync(join(PACKS, pack, 'pack.yaml')) || !existsSync(root)) continue;
-    for (const file of walk(root)) {
-      const rel = relative(root, file);
-      if (rel.startsWith('recipes/') || rel.startsWith('settings/') || rel.startsWith('archetypes/')) continue;
-      const raw = parse(readFileSync(file, 'utf8')) as { class?: string; extends?: string; data?: Record<string, unknown> } | null;
-      if (!raw) continue;
-      // ⚠⚠ The EFFECTIVE row. A CHILD states no `class:`, so requiring
-      // one here dropped `can-of-cola` the moment it started extending
-      // the can — and the count assertion below went 32 → 31 with no
-      // hint of why. This is the "a gate that skips a class-less row
-      // silently" failure, in a test.
-      const path = '/' + rel.replace(/\.yaml$/, '');
-      const eff = effectiveRow(path, INHERIT.rows, INHERIT.rules);
-      if (eff.error || !eff.class) continue;
-      rows.push({ pack, path, class: eff.class, data: COMPOSED[path]?.data ?? eff.data });
-    }
+  for (const { pack, path } of INHERIT.rows.values()) {
+    // ⚠⚠ The EFFECTIVE row. A CHILD states no `class:`, so requiring
+    // one here dropped `can-of-cola` the moment it started extending
+    // the can — and the count assertion below went 32 → 31 with no
+    // hint of why. This is the "a gate that skips a class-less row
+    // silently" failure, in a test.
+    const eff = effectiveRow(path, INHERIT.rows, INHERIT.rules);
+    if (eff.error || !eff.class) continue;
+    rows.push({ pack, path, class: eff.class, data: COMPOSED[path]?.data ?? eff.data });
   }
   return rows;
 }
@@ -362,40 +337,38 @@ describe('libations annexes — the hands name the host', () => {
 
 describe('libations annexes — the serving recipes and the zone', () => {
   it('a trade ships no serving recipe; every poured one is cuisine’s or a culture’s, parses, and pours into a glass row', () => {
-    const recipesUnder = (dir: string) => (existsSync(dir) ? walk(dir) : []);
-    const isServe = (f: string) => {
-      const raw = parse(readFileSync(f, 'utf8')) as { outputMaterial?: string; outputApplication?: string };
+    const recipes = shippedDocuments('recipe');
+    const isServe = ({ file }: { file: string }) => {
+      const raw = parse(readFileSync(file, 'utf8')) as { outputMaterial?: string; outputApplication?: string };
       // ⭐ Asked what it IS, not named: a recipe that names the substance it
       // makes is production (a mash, a must, crushed ice, a pressed juice); a
       // serve pours a blend with none. And a thing raised from parts
       // (farming's plow), or a dish, is no pour.
       return !raw.outputMaterial && !['tangible', 'edible'].includes(String(raw.outputApplication));
     };
-    const inTrades = [...ANNEXES, 'trade-distilling', 'trade-hospitality'].flatMap((p) =>
-      recipesUnder(join(PACKS, p, 'content', 'recipes')).filter(isServe),
-    );
+    const trades = [...ANNEXES, 'trade-distilling', 'trade-hospitality'];
+    const ofTrades = recipes.filter((d) => trades.includes(d.pack));
+    expect(ofTrades.length).toBeGreaterThan(0);
+    const inTrades = ofTrades.filter(isServe);
     expect(inTrades).toEqual([]);
-    const poured = recipesUnder(join(PACKS, GOODS, 'content', 'recipes', 'poured'));
-    const brakk = join(PACKS, 'cultures/documents/ninefold-hold/recipes/brakk.recipe.yaml');
-    const files = [...poured, brakk].filter(isServe);
+    const files = recipes
+      .filter((d) => d.path.startsWith('/goods/cuisine/recipes/poured/') || d.path === '/culture/ninefold-hold/recipes/brakk')
+      .filter(isServe);
     // Three glasses of wine, a soft drink and a pint; the Hold's brakk is its own.
     expect(files.length).toBe(5 + 1);
-    for (const f of files) {
-      const r = Recipe.fromData(
-        parse(readFileSync(f, 'utf8')) as Record<string, unknown>,
-        `/test/recipes/${f.slice(f.lastIndexOf('/') + 1, -'.yaml'.length)}`,
-      );
+    for (const { file, path: f } of files) {
+      const r = Recipe.fromData(parse(readFileSync(file, 'utf8')) as Record<string, unknown>, f);
       expect(r.outputApplication, f).toBe('bulk');
       expect(r.outputTemplate.startsWith('/trade/hospitality/thing/'), f).toBe(true);
     }
-    const syrup = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/documents/recipes/hearth/simple-syrup.recipe.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/hearth/simple-syrup');
+    const syrup = Recipe.fromData(parse(readFileSync(documentFile('/goods/cuisine/recipes/hearth/simple-syrup'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/hearth/simple-syrup');
     expect(syrup.requiresHeatK).toBe(340);
     expect(syrup.outputPortionL).toBe(0.5);
     // ⚠ Sugar is a BULK good in a sack — the slot asked for `kind: item`
     // and there has never been a discrete sugar item, so the shipped
     // recipe could not resolve at all until the cooking build cooked it.
     expect(syrup.inputSlots[0]).toMatchObject({ category: 'sugar', measureL: 0.25 });
-    const mixer = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/documents/recipes/poured/soft-drink.recipe.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/poured/soft-drink');
+    const mixer = Recipe.fromData(parse(readFileSync(documentFile('/goods/cuisine/recipes/poured/soft-drink'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/poured/soft-drink');
     expect(mixer.ice).toBe('cubes');
   });
 

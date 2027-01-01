@@ -7,10 +7,8 @@ import '../../../../test-bootstrap';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { kindDocumentFiles } from '../../../../../scripts/pack-roots';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Idea } from '../../stuff/Idea';
 import { AdvancementMixin } from '../../advancement/Advancement';
@@ -31,12 +29,11 @@ import type { NounPhrase } from '../../description/NounPhrase';
 /** A player: the `PrimaryAvatar` row, its own minted identity (D17). */
 const ROW = TemplatePaths.primaryAvatar;
 
-const ROSTER = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/morality-commons/content');
-/** A shipped dir's documents, read as the installer finds them (`<act>/tropes/` too). */
-const read = (dir: string): Array<{ path: string; data: Record<string, unknown> }> =>
-  kindDocumentFiles(ROSTER)
-    .filter((f) => f.dir === dir)
-    .map((f) => ({ path: `/morality/${f.rel}`, data: YAML.parse(readFileSync(f.file, 'utf8')) as Record<string, unknown> }));
+/** The roster's documents of one kind. */
+const read = (kind: string): Array<{ path: string; data: Record<string, unknown> }> =>
+  shippedDocuments(kind)
+    .filter((d) => d.pack === 'morality-commons')
+    .map((d) => ({ path: d.path, data: YAML.parse(readFileSync(d.file, 'utf8')) as Record<string, unknown> }));
 
 /** Each ending's digest, by key (the first seven are the ones the Standing Act pins). An edit that moves one is a new version. */
 const VERSIONS: Readonly<Record<string, string>> = {
@@ -105,7 +102,7 @@ beforeEach(() => {
   );
   vi.spyOn(pm, 'findById').mockImplementation(async (_col: string, id: string) => (store.get(id) ?? null) as never);
   spySaveMany(pm);
-  const tropes = read('tropes');
+  const tropes = read('trope');
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async (kind: string) =>
     kind !== 'trope' ? [] : tropes.map((t) => ({ getPath: () => t.path, getKind: () => 'trope', getData: () => t.data }))) as never);
   NarrativeApi.tropes().forget();
@@ -131,18 +128,18 @@ async function asAct(id: string, who: unknown, fn: () => Promise<void>): Promise
 
 describe('the commons roster', () => {
   it('every trope row parses', () => {
-    const tropes = read('tropes');
+    const tropes = read('trope');
     const all = tropes.map((t) => NarrativeApi.tropes().parse(t.data, t.path));
     expect([all.filter((t) => !t.manners).length, all.filter((t) => t.manners).length]).toEqual([19, 12]);
   });
 
   it('⭐⭐ every ending the game can see is the version it was: what the law adopted, and what it has not yet', () => {
-    const digests = Object.fromEntries(read('tropes').flatMap((t) => NarrativeApi.tropes().parse(t.data, t.path).detected()).map((e) => [e.key, e.digest()]));
+    const digests = Object.fromEntries(read('trope').flatMap((t) => NarrativeApi.tropes().parse(t.data, t.path).detected()).map((e) => [e.key, e.digest()]));
     expect(digests).toEqual(VERSIONS);
   });
 
   it('every asserted beat row parses, and none redefines a detected beat', () => {
-    const beats = read('beats');
+    const beats = read('beat');
     expect(beats.map((b) => b.data.key).sort()).toEqual(['confess', 'honor', 'slight']);
     for (const b of beats) expect(() => NarrativeApi.beats().parse(b.data, b.path)).not.toThrow();
   });
@@ -419,7 +416,7 @@ describe('the tropes of the table', () => {
 
   it('⭐ and nothing is told', () => {
     const keys = ['breaking-bread', 'the-bad-meal', 'the-cooks-thanks', 'the-empty-chair', 'the-host'];
-    const endings = read('tropes').flatMap((t) => t.data.endings as Array<Record<string, unknown>>).filter((e) => keys.includes(String(e.key)));
+    const endings = read('trope').flatMap((t) => t.data.endings as Array<Record<string, unknown>>).filter((e) => keys.includes(String(e.key)));
     expect(endings.map((e) => e.key).sort()).toEqual(keys);
     for (const e of endings) expect(e.telling, String(e.key)).toBeUndefined();
   });

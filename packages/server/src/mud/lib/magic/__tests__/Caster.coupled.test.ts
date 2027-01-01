@@ -22,9 +22,7 @@ import { handsSpecies } from '../../slot/__tests__/carrying-fixture';
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MagicApi } from '../../../api/magic';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -48,6 +46,7 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { packFiles } from '../../../../../scripts/pack-roots';
 const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
@@ -64,19 +63,14 @@ let clockS = 0;
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/magic/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,

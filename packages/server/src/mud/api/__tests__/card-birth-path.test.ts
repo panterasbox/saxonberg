@@ -18,10 +18,11 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, relative } from 'path';
 import { CARD_IDS, SHIPPED_ARRANGEMENT_CARDS } from '@saxonberg/types';
+import { documentFile, shippedDocuments, packSources, packSrcFiles } from '../../../../scripts/pack-roots';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = join(HERE, '..', '..', '..');
@@ -44,13 +45,11 @@ function sourceFiles(root: string): string[] {
   return out;
 }
 
-const CONTENT_ROOT = join(SERVER_SRC, '..', '..', 'content');
-
 /**
  * ⚠⚠ **A pack can mint a card, and the scans have to know it.**
  *
  * The card vocabulary stays kernel — `CardId` is a closed union in
- * `@saxonberg/types` — but since content packs began shipping `src/`,
+ * `@saxonberg/types` — but since content packs began shipping code,
  * the CONTROLLER that opens a row may live in a pack. `analyze ground`
  * is the first: the `survey` row is declared in the kernel catalogue and
  * opened from `trade-mining`.
@@ -62,13 +61,7 @@ const CONTENT_ROOT = join(SERVER_SRC, '..', '..', 'content');
  * still asserted as a set, so a pack mint is a deliberate edit here.
  */
 function packSourceFiles(): string[] {
-  const out: string[] = [];
-  for (const pack of readdirSync(CONTENT_ROOT).sort()) {
-    const src = join(CONTENT_ROOT, pack, 'src');
-    if (!existsSync(src) || !statSync(src).isDirectory()) continue;
-    out.push(...sourceFiles(src));
-  }
-  return out;
+  return packSources().flatMap((p) => packSrcFiles(p.srcDir));
 }
 
 /** Stable id for a scanned file — kernel-relative, or `content/<pack>/…`. */
@@ -218,22 +211,10 @@ describe('a card is born on the server, or not at all', () => {
   });
 
   it('⚠ every `opens_card:` names a real card, and every mint is declared', () => {
-    const yamls: string[] = [];
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const full = join(dir, entry);
-        if (statSync(full).isDirectory()) walk(full);
-        else if (entry.endsWith('.yaml')) yamls.push(full);
-      }
-    };
     // ⚠ Every pack's content, not just the platform's: a pack ships
     // command views of its own, and an `opens_card:` naming a card that
     // does not exist is exactly as broken there.
-    for (const pack of readdirSync(CONTENT_ROOT).sort()) {
-      const content = join(CONTENT_ROOT, pack, 'content');
-      if (!existsSync(content) || !statSync(content).isDirectory()) continue;
-      walk(content);
-    }
+    const yamls = shippedDocuments('command-view').map((d) => d.file);
     expect(yamls.length).toBeGreaterThan(50);
 
     const declared = new Set<string>();
@@ -302,7 +283,7 @@ describe('a card is born on the server, or not at all', () => {
    */
   it('⚠⚠ no card-opening verb is gated by a verb-level validator its READ does not need', () => {
     const press = readFileSync(
-      join(SERVER_SRC, '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'system', 'press.yaml'),
+      documentFile('/platform/cmd/system/press'),
       'utf8',
     );
     // The verb itself gates nothing — bare `press` is the read.
@@ -310,7 +291,7 @@ describe('a card is born on the server, or not at all', () => {
     // ⭐ …and the read is its own shape now (controller-liquidity W7a):
     // it opens the card and gates nothing.
     const read = readFileSync(
-      join(SERVER_SRC, '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'system', 'press-read.yaml'),
+      documentFile('/platform/cmd/system/press-read'),
       'utf8',
     );
     expect(read).toMatch(/^validators: \[\]$/m);

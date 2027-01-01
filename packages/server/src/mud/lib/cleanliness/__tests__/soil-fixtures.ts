@@ -13,12 +13,11 @@ import {
   makeStuffAtPath,
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
-import { readdirSync, readFileSync, existsSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MaterialApi } from '../../../api/material';
 import { setFlatParts } from '../../species/__tests__/flat-body';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /**
  * Keep the dirt documents as a Soilable host (or the act soiling with them)
@@ -92,20 +91,10 @@ export function wear(body: Creature, slot: 'torso' | 'hands' | 'feet'): Garment 
  * loaded them. For a test with no document store behind it.
  */
 export function rememberShippedDirt(): void {
-  const content = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content');
-  for (const pack of readdirSync(content)) {
-    const dir = join(content, pack, 'content', 'dirt');
-    if (!existsSync(dir)) continue;
-    const m = (YAML.parse(readFileSync(join(content, pack, 'pack.yaml'), 'utf8')) ?? {}) as {
-      id?: string;
-      root?: string;
-    };
-    const root = m.root ?? `/${m.id ?? pack}`;
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith('.yaml')) continue;
-      const path = `${root}/dirt/${f.slice(0, -'.yaml'.length)}`;
-      const data = (YAML.parse(readFileSync(join(dir, f), 'utf8')) ?? {}) as Record<string, unknown>;
-      MaterialApi.dirtKinds().remember(path, MaterialApi.dirtKinds().parse(data, path));
-    }
+  const rows = shippedDocuments('dirt');
+  if (rows.length === 0) throw new Error('no pack ships a dirt document');
+  for (const { file, path } of rows) {
+    const data = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
+    MaterialApi.dirtKinds().remember(path, MaterialApi.dirtKinds().parse(data, path));
   }
 }

@@ -29,12 +29,12 @@ import { NamedMixin } from '../../../../lib/description/Named';
 import { Idea } from '../../../../lib/stuff/Idea';
 import Good from '../../../thing/Good';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
 import {
   makeStuff,
   seedKernelContentStore,
 } from '../../../../lib/security/__tests__/test-setup';
+import { documentFile } from '../../../../../../scripts/pack-roots';
 
 const MoverBase = NamedMixin(
   MobileMixin(SensorMixin(ContainableMixin(Idea))),
@@ -136,11 +136,7 @@ describe('an exit binds as itself', () => {
    * focus and no private scope order is needed.
    */
   it('⭐⭐ `go`’s declared scope binds the way even with a thing of that name in focus', async () => {
-    const VIEW = join(
-      __dirname,
-      '..', '..', '..', '..', '..', '..', '..',
-      'content', 'platform', 'content', 'platform', 'cmd', 'movement', 'go.yaml',
-    );
+    const VIEW = documentFile('/platform/cmd/movement/go');
     const view = YAML.parse(readFileSync(VIEW, 'utf8')) as {
       args: Array<{ name: string; scope: string[] }>;
     };

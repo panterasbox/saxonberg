@@ -60,7 +60,7 @@ export type StuffConstructor<T extends Stuff = Stuff> = new () => T;
 
 /**
  * Where a class path resolved (`StuffApi.resolveClassFile`): the backing
- * file, and whether the kernel tree or a capability pack's `src/`
+ * file, and whether the kernel tree or a capability pack's `source/`
  * served it. The installer's rung check keys on `origin`.
  */
 export interface ClassResolution {
@@ -348,7 +348,7 @@ export class StuffApi {
 
     // No namespace allowlist. Whether a path is a legitimate class is
     // decided by RESOLUTION (`resolveClassFile`: a registered pack root
-    // resolves into that pack's `src/`, anything else into the kernel
+    // resolves into that pack's `source/`, anything else into the kernel
     // tree) and by the build-time gate (`lint:instanceable` — nothing
     // instances `/lib/`, every `class:` resolves). A runtime prefix
     // list would be a third copy of the same fact, kept by hand.
@@ -360,7 +360,7 @@ export class StuffApi {
    * came from — the ONE place a class-namespace path becomes a file.
    *
    * A path whose namespace root a capability pack has registered
-   * (`/system/arcana/thing/Wand`) resolves into that pack's `src/`
+   * (`/system/arcana/thing/Wand`) resolves into that pack's `source/`
    * (`<srcRoot>/thing/Wand.ts`), longest root first; it is an error,
    * naming the pack, when the file is missing — a pack namespace never
    * falls back to the kernel tree. Every other path resolves from the
@@ -391,7 +391,7 @@ export class StuffApi {
       if (!existsSync(file)) {
         throw new Error(
           `StuffApi.resolveClassFile('${classPath}'): the namespace ` +
-            `'${root}' is a capability pack's, and its src/ has no ` +
+            `'${root}' is a capability pack's, and its source/ has no ` +
             `'${validated.slice(root.length + 1)}.ts' (looked in ${dir})`
         );
       }
@@ -590,7 +590,7 @@ export class StuffApi {
     if (!ClassConstructor) {
       // Cold path: bare dynamic import of the resolved file by absolute
       // file URL — the shape `HotReloadApi.#doReload` already uses, and
-      // the one that reaches a pack's src/ as readily as the kernel's.
+      // the one that reaches a pack's source/ as readily as the kernel's.
       // Node's cache keys on the URL, so this is the same module
       // instance any static import of the file sees.
       const modulePath = pathToFileURL(absoluteClassPath).href;

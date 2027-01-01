@@ -28,7 +28,7 @@ let idCounter = 0;
 
 /**
  * The REAL shipped default-custodian value from the platform pack's
- * `content/settings/economy/banking.yaml` (the pack file is the single source of
+ * `/platform/settings/economy/banking` document (the pack file is the single source of
  * the value — no code default anywhere).
  * The harness makes just this one key ambient so fixtures read true
  * config; a test that re-stubs `AppApi.setting` overrides the harness

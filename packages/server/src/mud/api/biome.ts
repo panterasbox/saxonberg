@@ -306,7 +306,7 @@ export class BiomeApi {
    * Used by chain step 6 (universe terminal) and by `Altimeter`'s
    * sea-level reference. Throws when the root biome isn't loaded —
    * a boot-time invariant; the seeded universe biome at
-   * the base-library pack's `content/stuff/idea/biome/universe.yaml` is mandatory.
+   * the base-library pack's `/stuff/idea/biome/universe` is mandatory.
    */
   public static getRootBiome(): Biome {
     return logic().getRootBiome();

@@ -1777,7 +1777,7 @@ export class CommandApi {
 
   /**
    * ⭐ The reasons — why an act can be refused (`locked`, `no-key`, any
-   * pack's `content/reasons/`), served by {@link ReasonCatalogue}. A code
+   * pack's `*.reason.yaml`), served by {@link ReasonCatalogue}. A code
    * is its row's address: a bare word is the platform's, a path any
    * pack's. Loaded on use, by path.
    */

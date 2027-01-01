@@ -44,6 +44,7 @@ import { FireApi } from "../../api/fire";
 import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 import { watchPlace, unwatchPlaces } from "../../lib/connection/__tests__/watched-places";
+import { rowFile } from "../../../../scripts/pack-roots";
 
 let clockS = 0;
 
@@ -215,9 +216,8 @@ class LampWatcher extends Good {
 }
 
 describe("a hung lantern burns oil", () => {
-  const CONTENT = fileURLToPath(new URL("../../../../../content/generic-objects/content/stuff/thing/", import.meta.url));
   const yaml = (rel: string): { data: Record<string, unknown> } =>
-    YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, "utf8")) as { data: Record<string, unknown> };
+    YAML.parse(readFileSync(rowFile(`/stuff/thing/${rel}`), "utf8")) as { data: Record<string, unknown> };
   /** The storm lantern's effective data: the kind, then the row. */
   const row = (): Record<string, unknown> => ({ ...yaml("kind/lantern").data, ...yaml("fixture/storm-lantern").data });
   /** What the storm lantern lit its place by as a switched sconce (W0). */

@@ -14,15 +14,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { basename, dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
-
-const SEED_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../content/platform/content/topics'
-);
+import { shippedDocuments } from '../../../../scripts/pack-roots';
 
 const ADDRESSES = ['direct', 'personal', 'ambient', 'broadcast'];
 const ACTORS = ['self', 'person', 'world', 'system'];
@@ -36,20 +30,14 @@ interface Seed {
 }
 
 function seeds(): Seed[] {
-  // Recursive: a family folder groups the files; the key is the leaf (row-folders D2).
-  return (readdirSync(SEED_DIR, { recursive: true }) as string[])
-    .filter((f) => f.endsWith('.yaml'))
-    .map((file) => {
-      const doc = YAML.parse(readFileSync(join(SEED_DIR, file), 'utf-8')) as {
-        data?: Record<string, unknown>;
-      };
-      return {
-        file,
-        // A topic is a document: its key is the file name, the file IS its data.
-        topic: basename(file, '.yaml'),
-        data: (doc as unknown as Record<string, unknown>) ?? {},
-      };
-    });
+  // A topic is a document: its key is its path's leaf, and the file IS its data.
+  return shippedDocuments('topic')
+    .filter((d) => d.path.startsWith('/platform/topics/'))
+    .map(({ file, path }) => ({
+      file,
+      topic: path.split('/').pop()!,
+      data: (YAML.parse(readFileSync(file, 'utf-8')) ?? {}) as Record<string, unknown>,
+    }));
 }
 
 describe('topic seeds — every topic answers every facet', () => {

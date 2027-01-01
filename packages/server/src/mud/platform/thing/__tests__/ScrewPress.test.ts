@@ -36,9 +36,8 @@ import { EventApi } from '../../../api/event';
 import { Placements } from '../../../lib/spatial/Placement';
 import { MixinApi } from '../../../api/mixin';
 import { readFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 class TestHoop extends PlacingMixin(
   MoldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))),
@@ -234,15 +233,14 @@ describe('the screw press (ceramics S16)', () => {
  * [press]`), and so does any other screw press (R6).
  */
 describe('the press presses (thing-rows D18)', () => {
-  const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-  const rowAt = (rel: string): { class?: string; data?: Record<string, unknown> } =>
-    YAML.parse(readFileSync(join(CONTENT, rel), 'utf8')) as { class?: string; data?: Record<string, unknown> };
+  const rowAt = (path: string): { class?: string; data?: Record<string, unknown> } =>
+    YAML.parse(readFileSync(rowFile(path), 'utf8')) as { class?: string; data?: Record<string, unknown> };
 
   afterEach(() => StuffApi.clearAll());
 
   it('the winery presses are screw presses that state no capability', () => {
     for (const leaf of ['press', 'small-press']) {
-      const row = rowAt(`trade-winemaking/content/trade/winemaking/thing/${leaf}.yaml`);
+      const row = rowAt(`/trade/winemaking/thing/${leaf}`);
       expect(row.class).toBe('/platform/thing/ScrewPress');
       expect(row.data?.capabilities).toBeUndefined();
     }

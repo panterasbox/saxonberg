@@ -10,8 +10,6 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../api/command';
 import { CommandDefinition } from '../CommandDefinition';
 import { StuffApi } from '../../../api/stuff';
@@ -22,11 +20,9 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import Location from '../../place/Location';
 import Holder from '../../stuff/Holder';
 import type { Stuff } from '../../stuff/Stuff';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PUT = join(
-  HERE, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'inventory', 'put.yaml',
-);
+const PUT = documentFile('/platform/cmd/inventory/put');
 
 class Oven extends Holder {}
 

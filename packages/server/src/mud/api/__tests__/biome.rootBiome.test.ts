@@ -1,5 +1,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import Biome from '../../lib/biome/Biome';
 import { BiomeApi } from '../biome';
 import { Quantity } from '../../lib/quantity';
@@ -30,6 +32,18 @@ describe('BiomeApi.getRootBiome', () => {
   afterEach(() => {
     StuffApi.clearAll();
     BiomeApi.invalidateRootBiomeCache();
+  });
+
+  it('⭐ names the file that holds it when it is not loaded, and the file is there', () => {
+    const file = /packages\/content\/\S+\.yaml/;
+    expect(() => BiomeApi.getRootBiome()).toThrow(file);
+    let said = '';
+    try {
+      BiomeApi.getRootBiome();
+    } catch (err) {
+      said = file.exec((err as Error).message)![0];
+    }
+    expect(existsSync(fileURLToPath(new URL(`../../../../../../${said}`, import.meta.url))), said).toBe(true);
   });
 
   it('resolves the universe biome at /stuff/idea/biome', () => {

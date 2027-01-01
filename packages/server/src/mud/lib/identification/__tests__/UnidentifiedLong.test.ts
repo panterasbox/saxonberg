@@ -26,9 +26,7 @@
 import "../../../../test-bootstrap";
 import { StuffApi } from '../../../api/stuff';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
@@ -47,14 +45,10 @@ import {
   makeStuff, makeStuffAtPath,
   seedKernelContentStore,
 } from '../../security/__tests__/test-setup';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
 class Wand extends IdentifiableMixin(VisibleMixin(ContainableMixin(Idea))) {}
-
-const BANKS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../content/arcana/content/descriptor-banks',
-);
 
 const AUTHORED_LONG =
   'A finger-length rod of pale ash, banded with tarnished brass. ' +
@@ -68,9 +62,8 @@ const WAND = `${BANK_ROOT}/wand`;
 
 /** Keep the real authored banks resident — what citing one by path does in production. */
 function installBanks(): void {
-  for (const f of readdirSync(BANKS_DIR).filter((n) => n.endsWith('.yaml'))) {
-    const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as Record<string, unknown>;
-    const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
+  for (const { file, path } of shippedDocuments('descriptor-bank')) {
+    const doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
     MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
   }
 }

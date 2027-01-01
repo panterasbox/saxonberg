@@ -8,7 +8,6 @@
 
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
@@ -21,11 +20,11 @@ import { Postures } from '../../slot/Postured';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import type { Stuff } from '../../stuff/Stuff';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
-const ROWS = fileURLToPath(new URL('../../../../../../content/generic-objects/content/stuff/thing/', import.meta.url));
 /** A shipped row's mass and form, as authored. */
 function shipped(rel: string): { mass: number; form: string } {
-  const doc = YAML.parse(readFileSync(`${ROWS}${rel}`, 'utf8')) as { data: { mass: number; constructionForm: string } };
+  const doc = YAML.parse(readFileSync(rowFile(`/stuff/thing/${rel}`), 'utf8')) as { data: { mass: number; constructionForm: string } };
   return { mass: doc.data.mass, form: doc.data.constructionForm };
 }
 
@@ -54,8 +53,8 @@ describe('the rest read — what you wear (sleep D9, S11)', () => {
   });
 
   it('the shipped mail hauberk rests heavy; the shipped greatcoat does not', () => {
-    const mail = shipped('armor/mail-hauberk.yaml');
-    const coat = shipped('clothes/greatcoat.yaml');
+    const mail = shipped('armor/mail-hauberk');
+    const coat = shipped('clothes/greatcoat');
     const inMail = wearing(garment(mail.mass, mail.form), garment(0.25)).restRead();
     expect(inMail.reasons).toContain('armor');
     expect(inMail.quality).toBeCloseTo(0.7, 5);
@@ -65,7 +64,7 @@ describe('the rest read — what you wear (sleep D9, S11)', () => {
   });
 
   it('the shipped breastplate is rigid, and rests worst', async () => {
-    const plate = shipped('armor/breastplate.yaml');
+    const plate = shipped('armor/breastplate');
     const g = garment(plate.mass);
     await g.setConstructionForm(plate.form);
     const r = wearing(g).restRead();

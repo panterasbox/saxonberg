@@ -15,8 +15,6 @@
 import '../../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import SayController from '../SayController';
 import WhisperController from '../WhisperController';
@@ -39,13 +37,13 @@ import Place from '../../../../../../lib/stuff/Place';
 import { Idea } from '../../../../../../lib/stuff/Idea';
 import type { Language } from '../../../../../../lib/culture/Language';
 import type { MessageFrame } from '@saxonberg/types';
+import { documentFile } from '../../../../../../../../scripts/pack-roots';
 
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../../../../content');
 const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
 const TRADE = '/platform/languages/trade';
 const REASONS = '/platform/reasons/language';
 
-const yaml = (rel: string) => parseYaml(readFileSync(join(CONTENT, rel), 'utf8')) as Record<string, unknown>;
+const yaml = (path: string) => parseYaml(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 
 class Speaker extends VocalMixin(LinguistMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
   public received: MessageFrame[] = [];
@@ -62,8 +60,8 @@ let languages: Language[];
 beforeEach(() => {
   StuffApi.clearAll();
   const catalogue = CultureApi.languages();
-  const hold = catalogue.remember(HOLD, catalogue.parse(yaml('cultures/documents/ninefold-hold/languages/hold-tongue.language.yaml'), HOLD));
-  const trade = catalogue.remember(TRADE, catalogue.parse(yaml('platform/documents/languages/trade.language.yaml'), TRADE));
+  const hold = catalogue.remember(HOLD, catalogue.parse(yaml(HOLD), HOLD));
+  const trade = catalogue.remember(TRADE, catalogue.parse(yaml(TRADE), TRADE));
   languages = [hold, trade];
   // The store's `language` documents, in the store's (path) order.
   vi.spyOn(LanguageCatalogue.prototype, 'all').mockImplementation(async () => [...languages]);
@@ -74,7 +72,7 @@ beforeEach(() => {
   for (const leaf of ['language-not-spoken', 'no-such-language']) {
     const path = `${REASONS}/${leaf}`;
     CommandApi.reasons().forget([path]);
-    CommandApi.reasons().remember(path, CommandApi.reasons().parse(yaml(`platform/content/reasons/language/${leaf}.yaml`), path));
+    CommandApi.reasons().remember(path, CommandApi.reasons().parse(yaml(path), path));
   }
   const room = makeStuff(() => new Place());
   bev = makeStuff(() => new Speaker());

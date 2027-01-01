@@ -584,7 +584,7 @@ export class MixinApi {
    * resolved a pack mixin. Only *validation* was kernel-bound.
    *
    * So the namespace has a second half, filled by `PackApi` at pack
-   * **discovery** from each pack's `src/` — every `static _mixinName` it
+   * **discovery** from each pack's `source/` — every `static _mixinName` it
    * declares, and the `static _mixinRefusal` beside it.
    *
    * ⚠⚠ **Discovery, not install, and that is load-bearing.** The first
@@ -618,7 +618,7 @@ export class MixinApi {
    * Record a capability pack's mixin as nameable.
    *
    * Called by `PackApi` for each `_mixinName` declared under a
-   * discovered pack's `src/`. Idempotent; a name already recorded keeps
+   * discovered pack's `source/`. Idempotent; a name already recorded keeps
    * its first refusal phrase, and `lint:mixin-names` reports the
    * collision that made two registrations happen.
    *
@@ -639,7 +639,7 @@ export class MixinApi {
 
   /**
    * Is `name` a mixin anything has actually declared — the kernel's
-   * registry, or a discovered pack's `src/`?
+   * registry, or a discovered pack's `source/`?
    *
    * This is the check a `requires:` declaration is validated against. It
    * answers `false` for a typo, which is the whole point of the

@@ -210,7 +210,7 @@ export class AppBootstrap {
     // `onCreate` — including the self-warming catalogues — read
     // dials (`getCached` throws loudly when unwarmed; the seeded-literal
     // `dial()` fallbacks in the Logics are test-mode discipline only).
-    // Warm-only — the values come from the pack's content/settings/*.yaml.
+    // Warm-only — the values come from the packs' `*.settings.yaml`.
     // Awaits the Document directly — no boot method on AppApi (runtime
     // ops only), and not a manifest entry: it is a Document warm with no
     // template-backed row to ride.

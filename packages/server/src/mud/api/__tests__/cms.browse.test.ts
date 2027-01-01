@@ -34,7 +34,7 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import type { AgentMark, TokenScope } from '../../lib/identity/AccessToken';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REASONS = path.resolve(HERE, '../../../../../content/platform/content/reasons/cms');
+const REASONS = path.resolve(HERE, '../../../../../content/platform/documents/reasons/cms');
 
 const ACTOR = { stuffId: 'wren', getIdentityPath: () => '/test/agent/wren' } as unknown as Stuff;
 const LEAF_CLASS = '/lib/stuff/Idea';
@@ -121,8 +121,8 @@ describe('a guest is told browsing needs a character, at every door (D1)', () =>
   });
 
   it('the two rows carry the approved lines, word for word', async () => {
-    const needs = SourceTreeApi.parseYaml<{ says: string }>(await fs.readFile(path.join(REASONS, 'cms-needs-character.yaml'), 'utf8'));
-    const nothing = SourceTreeApi.parseYaml<{ says: string }>(await fs.readFile(path.join(REASONS, 'cms-nothing-at.yaml'), 'utf8'));
+    const needs = SourceTreeApi.parseYaml<{ says: string }>(await fs.readFile(path.join(REASONS, 'cms-needs-character.reason.yaml'), 'utf8'));
+    const nothing = SourceTreeApi.parseYaml<{ says: string }>(await fs.readFile(path.join(REASONS, 'cms-nothing-at.reason.yaml'), 'utf8'));
     expect(needs.says).toBe('Browsing the game needs a character. Make one and it is yours to read.');
     expect(nothing.says).toBe('Nothing at {{ path }} in content, source or documents.');
   });

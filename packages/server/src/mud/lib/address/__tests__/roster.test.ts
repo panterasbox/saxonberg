@@ -15,16 +15,15 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join, relative } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const __filename = fileURLToPath(import.meta.url);
-const CONTENT = join(dirname(__filename), '../../../../../../content');
-/** Each pack's `content/address/` — the locality tree's rows, by pack. */
-const ROOTS = ['test-fixtures', 'cultures', 'panterasbox-lounge', 'eternal-city', 'saxonberg'].map((p) =>
-  join(CONTENT, p, 'content/address'),
+/** Every row under `/address`, by its address there, whichever pack ships it. */
+const ROWS = new Map(
+  packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/address/'))
+    .map((f) => [f.address.slice('/address/'.length), f.file]),
 );
 
 interface AddressSeed {
@@ -34,29 +33,14 @@ interface AddressSeed {
 }
 
 function loadSeed(address: string): AddressSeed {
-  const path = ROOTS.map((r) => join(r, `${address}.yaml`)).find((p) => existsSync(p));
+  const path = ROWS.get(address);
   expect(path, `no locality row at /address/${address}`).toBeDefined();
   return YAML.parse(readFileSync(path!, 'utf-8')) as AddressSeed;
 }
 
-/** Every row's address — its path below `/address`, from its file. */
-function addressesUnder(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  const out: string[] = [];
-  const walk = (d: string): void => {
-    for (const entry of readdirSync(d)) {
-      const full = join(d, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith('.yaml')) out.push(relative(dir, full).replace(/\.yaml$/, ''));
-    }
-  };
-  walk(dir);
-  return out;
-}
-
 describe('Address roster — the locality tree under /address', () => {
   it('the /address root is a FolderZone the platform ships', () => {
-    const seed = YAML.parse(readFileSync(join(CONTENT, 'platform/elsewhere/address/content.yaml'), 'utf-8')) as AddressSeed;
+    const seed = YAML.parse(readFileSync(rowFile('/address'), 'utf-8')) as AddressSeed;
     expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 
@@ -67,10 +51,9 @@ describe('Address roster — the locality tree under /address', () => {
   });
 
   it('no locality row authors an address — the path is the address', () => {
-    for (const root of ROOTS) {
-      for (const a of addressesUnder(root)) {
-        expect(loadSeed(a).data?._address, `/address/${a}`).toBeUndefined();
-      }
+    expect(ROWS.size).toBeGreaterThan(0);
+    for (const a of ROWS.keys()) {
+      expect(loadSeed(a).data?._address, `/address/${a}`).toBeUndefined();
     }
   });
 
@@ -125,7 +108,7 @@ describe('Address roster — the locality tree under /address', () => {
       // The cultures pack's homelands (culture-language): the hold's, empty — a bounty.
       'ninefold-hold',
     ]);
-    const actual = new Set(ROOTS.flatMap((r) => addressesUnder(r)));
+    const actual = new Set(ROWS.keys());
     expect(actual).toEqual(expected);
   });
 });

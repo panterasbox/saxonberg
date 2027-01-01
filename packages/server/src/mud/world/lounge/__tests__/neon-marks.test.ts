@@ -7,8 +7,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse } from "yaml";
 import CorpoCatalogue from "../../../platform/idea/catalogue/CorpoCatalogue";
 import Corpo from "../../../platform/idea/corpo/Corpo";
@@ -20,6 +19,7 @@ import { StuffApi } from "../../../api/stuff";
 import { ShadowApi } from "../../../api/shadow";
 import { Template } from "../../../lib/stuff/Template";
 import { makeStuff, makeStuffAtPath } from "../../../lib/security/__tests__/test-setup";
+import { rowFile, templateRows } from "../../../../../scripts/pack-roots";
 
 class BrandedBottle extends BrandedMixin(Good) {}
 
@@ -37,25 +37,18 @@ function bottle(brand: string, long: string): BrandedBottle {
 
 /* ── the lounge's two signs, over the SHIPPED marks (paths W5, drive 21) ── */
 
-const CONTENT = fileURLToPath(new URL("../../../../../../content/", import.meta.url));
 const FIRMS = ["aevex", "goodkin", "hollis", "veshko", "vionne"] as const;
 
 /** Every firm's mark as the store holds it — at `/corpo/<firm>/brands/<mark>`. */
 function shippedMarks(): Loose[] {
-  return FIRMS.flatMap((k) => {
-    const dir = `${CONTENT}corpo-${k}/content/corpo/${k}/brands/`;
-    return readdirSync(dir)
-      .filter((f) => f.endsWith(".yaml"))
-      .map((f) => {
-        const row = parse(readFileSync(`${dir}${f}`, "utf8")) as { class: string; data: Loose };
-        return { path: `/corpo/${k}/brands/${f.replace(/\.yaml$/, "")}`, class: row.class, data: row.data };
-      });
-  });
+  const rows = [...templateRows().values()].filter((r) => FIRMS.some((k) => r.path.startsWith(`/corpo/${k}/brands/`)));
+  expect(rows.length).toBeGreaterThan(0);
+  return rows.map((r) => ({ path: r.path, class: r.raw.class, data: r.raw.data }));
 }
 
 function shippedCorpos(): Loose[] {
   return FIRMS.map((k) =>
-    (parse(readFileSync(`${CONTENT}corpo-${k}/content/stuff/idea/corpo/Corpo/${k}.yaml`, "utf8")) as { data: Loose }).data,
+    (parse(readFileSync(rowFile(`/stuff/idea/corpo/Corpo/${k}`), "utf8")) as { data: Loose }).data,
   );
 }
 
@@ -81,7 +74,7 @@ describe("⭐ the lounge's signs read exactly as before, their marks under their
     ["neon-aevex", "/corpo/aevex/brands/aevex-zero", "aevex zero — a product of Aevex."],
   ])("%s: its `brand:` word names %s, and its look ends in the same mark line", (file, path, line) => {
     const sign = parse(
-      readFileSync(`${CONTENT}panterasbox-lounge/content/world/lounge/thing/neon-sign/${file}.yaml`, "utf8"),
+      readFileSync(rowFile(`/world/lounge/thing/neon-sign/${file}`), "utf8"),
     ) as { data: { brand: string; longDescription: string } };
     const b = bottle(sign.data.brand, sign.data.longDescription);
     expect(b.getBrand()?.path).toBe(path);

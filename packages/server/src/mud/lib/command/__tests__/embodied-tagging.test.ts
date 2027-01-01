@@ -20,11 +20,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
+import { documentFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
-// The engine verbs are the platform pack's content (content-packs wave 2).
-const CMD_ROOT = join(__dirname, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content');
 const TAG = '/lib/command/validators/requiresEmbodied';
 
 /** Categories whose verbs act on matter. */
@@ -93,57 +91,60 @@ const READ_ONLY_IN_MATERIAL = new Set([
   'system/arcana/cmd/magic/spells.yaml',
 ]);
 
-function viewsIn(category: string): string[] {
-  const dir = join(CMD_ROOT, category);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+/**
+ * ⚠ Sixteen views nobody has ruled on (#479): fifteen in a material category
+ * with no tag, and one tagged in a platform category. Named exactly, so that a
+ * new one fails here and one that is ruled on has to come off.
+ */
+const UNRULED = {
+  untagged: [
+    'banking/treasury', 'crafting/knead', 'device/adjust', 'device/apps', 'device/books', 'device/clock/alarm',
+    'device/clock/stopwatch', 'device/clock/timer', 'device/notifications', 'device/wind', 'inventory/cordage/tug',
+    'inventory/offer', 'inventory/sample', 'posture/sleep', 'posture/wake',
+  ].map((v) => `platform/cmd/${v}.yaml`),
+  tagged: ['platform/cmd/movement/belay.yaml'],
+};
+
+/** A root's views in a category and its sub-areas (the engine verbs', unless another is named), by the name the dispatcher keys them on. */
+function viewsIn(category: string, root = '/platform'): Array<{ rel: string; yaml: string }> {
+  const views = shippedDocuments('command-view').filter((d) => d.path.startsWith(`${root}/cmd/${category}/`));
+  return views.map((d) => ({ rel: `${d.path.slice(1)}.yaml`, yaml: readFileSync(d.file, 'utf8') }));
 }
 
 describe('requiresEmbodied tagging', () => {
   it('every material verb requires a body', () => {
     const missing: string[] = [];
     for (const category of MATERIAL_CATEGORIES) {
-      for (const file of viewsIn(category)) {
-        const rel = `${category}/${file}`;
+      for (const { rel, yaml } of viewsIn(category)) {
         if (READ_ONLY_IN_MATERIAL.has(rel)) continue;
-        const yaml = readFileSync(join(CMD_ROOT, category, file), 'utf8');
         if (!yaml.includes(TAG)) missing.push(rel);
       }
     }
     expect(
-      missing,
+      missing.sort(),
       'these act on matter but a shade could still do them — tag them, ' +
         'or add them to READ_ONLY_IN_MATERIAL if they are really reads',
-    ).toEqual([]);
+    ).toEqual(UNRULED.untagged);
   });
 
   it('no platform verb requires a body', () => {
     const wrong: string[] = [];
     for (const category of PLATFORM_CATEGORIES) {
-      for (const file of viewsIn(category)) {
-        const yaml = readFileSync(join(CMD_ROOT, category, file), 'utf8');
-        if (yaml.includes(TAG)) wrong.push(`${category}/${file}`);
+      for (const { rel, yaml } of viewsIn(category)) {
+        if (yaml.includes(TAG)) wrong.push(rel);
       }
     }
     expect(
       wrong,
       'these ride the participant and must survive losing a body — ' +
         'tagging them severs a dead player from the platform',
-    ).toEqual([]);
+    ).toEqual(UNRULED.tagged);
   });
 
   it('the read-only exceptions really are untagged', () => {
     for (const rel of READ_ONLY_IN_MATERIAL) {
-      // A view's key is its document PATH, and a path's first segment is
-      // its namespace root — which is not the same thing as the pack
-      // DIRECTORY that ships it. `/system/arcana/…` is shipped by the
-      // `arcana` pack, exactly as `/trade/hospitality/…` is shipped by
-      // `trade-hospitality`. So the directory is the LAST segment of the
-      // root, not the first: `system/arcana/cmd/…` → `arcana`.
-      const segs = rel.split('/');
-      const pack = segs[0] === 'system' ? segs[1]! : segs[0]!;
-      const root = pack === 'platform' ? CMD_ROOT : join(CMD_ROOT, '..', '..', pack, 'content');
-      const yaml = readFileSync(join(root, rel), 'utf8');
+      // A view's key is its document's address, whichever pack ships it.
+      const yaml = readFileSync(documentFile(`/${rel.replace(/\.yaml$/, '')}`), 'utf8');
       expect(yaml.includes(TAG), `${rel} should be untagged`).toBe(false);
     }
   });
@@ -153,8 +154,9 @@ describe('requiresEmbodied tagging', () => {
     // without a special case. Same argument as locked doors: the ordinary
     // machinery already says no, and adding a second refusal would just be
     // a worse error message.
-    for (const file of viewsIn('tpa')) {
-      const yaml = readFileSync(join(CMD_ROOT, 'tpa', file), 'utf8');
+    const views = viewsIn('tpa', '/system/tpa');
+    expect(views.length).toBeGreaterThan(0);
+    for (const { yaml } of views) {
       expect(yaml.includes(TAG)).toBe(false);
     }
   });

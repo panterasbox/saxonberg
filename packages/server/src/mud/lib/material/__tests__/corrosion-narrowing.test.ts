@@ -10,57 +10,29 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { parse } from 'yaml';
-
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content');
-
-function* yamlFiles(dir: string): Generator<string> {
-  for (const e of readdirSync(dir)) {
-    if (e === 'node_modules' || e.startsWith('.')) continue;
-    const full = join(dir, e);
-    if (statSync(full).isDirectory()) yield* yamlFiles(full);
-    else if (e.endsWith('.yaml')) yield full;
-  }
-}
+import { templateRows } from '../../../../../scripts/pack-roots';
 
 function rows(): Map<string, { tags: string[]; corrosiveTo?: string[] }> {
   const out = new Map<string, { tags: string[]; corrosiveTo?: string[] }>();
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    try {
-      statSync(root);
-    } catch {
-      continue;
-    }
-    for (const f of yamlFiles(root)) {
-      let doc: unknown;
-      try {
-        doc = parse(readFileSync(f, 'utf8'));
-      } catch {
-        continue;
-      }
-      const data = (doc as { data?: Record<string, unknown> } | null)?.data;
-      if (!data || !Array.isArray(data.tags)) continue;
-      out.set(f.slice(root.length), {
-        tags: data.tags as string[],
-        corrosiveTo: Array.isArray(data.corrosiveTo) ? (data.corrosiveTo as string[]) : undefined,
-      });
-    }
+  for (const { path, raw } of templateRows().values()) {
+    const data = raw.data as Record<string, unknown> | undefined;
+    if (!data || !Array.isArray(data.tags)) continue;
+    out.set(path, {
+      tags: data.tags as string[],
+      corrosiveTo: Array.isArray(data.corrosiveTo) ? (data.corrosiveTo as string[]) : undefined,
+    });
   }
   return out;
 }
 
 const ELASTOMERS = new Set([
-  '/stuff/idea/material/organic/rubber.yaml',
-  '/stuff/idea/material/organic/raw-rubber.yaml',
-  '/stuff/idea/material/organic/ebonite.yaml',
-  '/stuff/idea/material/organic/rubber-scorched.yaml',
+  '/stuff/idea/material/organic/rubber',
+  '/stuff/idea/material/organic/raw-rubber',
+  '/stuff/idea/material/organic/ebonite',
+  '/stuff/idea/material/organic/rubber-scorched',
   // ⭐ (ceramics W0) raw rubber milled with sulfur, before its cure — an
   // elastomer like its neighbors, which lime does not eat.
-  '/stuff/idea/material/organic/compounded-rubber.yaml',
+  '/stuff/idea/material/organic/compounded-rubber',
 ]);
 
 /**
@@ -69,12 +41,12 @@ const ELASTOMERS = new Set([
  * wears them. Urine (sanitation) is what a body passes, and lime on a privy
  * is the oldest sanitation there is.
  */
-const NON_FOOD_GAINS = new Set(['/stuff/idea/material/bulk/urine.yaml']);
+const NON_FOOD_GAINS = new Set(['/stuff/idea/material/bulk/urine']);
 
 /** The two lists as they shipped before the rubber build. */
 const BEFORE: Record<string, string[]> = {
-  '/stuff/idea/material/bulk/vitriol.yaml': ['metal', 'organic', 'tissue', 'leather', 'textile'],
-  '/stuff/idea/material/caustic/quicklime.yaml': ['organic', 'tissue', 'leather', 'textile'],
+  '/stuff/idea/material/bulk/vitriol': ['metal', 'organic', 'tissue', 'leather', 'textile'],
+  '/stuff/idea/material/caustic/quicklime': ['organic', 'tissue', 'leather', 'textile'],
 };
 
 describe('the caustics name what they attack', () => {

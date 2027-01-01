@@ -18,61 +18,21 @@
  *    which is how a typo acquires a design justification and stops
  *    looking like a typo.
  *
- * Checked against the real template tree on disk — seeds plus every
+ * Checked against the real template tree on disk — every row of every
  * content pack — rather than against a fixture, because a fixture
  * would agree with whatever the seed says. This is the same
  * enumeration `scripts/check-instanceable-placement.ts` performs.
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { join, dirname, relative, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { Mixins } from '../lib/mixin';
+import { shippedDocuments, packFiles } from '../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const MUD = resolve(HERE, '..');
-const SERVER_ROOT = resolve(MUD, '../..');
-const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const SEEDS = join(MUD, 'seeds');
-const CONTENT = join(REPO_ROOT, 'packages/content');
-/** The starter pages ship in the `wiki-starter` pack as frontmatter `.md`. */
-const WIKI_DIR = join(CONTENT, 'wiki-starter/content/wiki');
-
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
-
-function* walk(dir: string): Generator<string> {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    if (SKIP.has(e) || e.startsWith('.')) continue;
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) yield* walk(p);
-    else if (e.endsWith('.yaml')) yield p;
-  }
-}
-
-/** Every template path the repo seeds — `seeds/` plus each pack. */
+/** Every template path the packs ship. */
 function templatePaths(): Set<string> {
-  const out = new Set<string>();
-  const add = (root: string, file: string): void => {
-    out.add(
-      '/' + relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'),
-    );
-  };
-  for (const f of walk(SEEDS)) add(SEEDS, f);
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const root = join(CONTENT, pack, 'content');
-      if (existsSync(root)) for (const f of walk(root)) add(root, f);
-    }
-  }
-  return out;
+  return new Set(packFiles().filter((f) => f.tree === 'content').map((f) => f.address));
 }
 
 interface SeedEntry {
@@ -82,19 +42,12 @@ interface SeedEntry {
 }
 
 function seededPages(): SeedEntry[] {
-  const out: SeedEntry[] = [];
-  for (const ns of readdirSync(WIKI_DIR)) {
-    const dir = join(WIKI_DIR, ns);
-    if (!statSync(dir).isDirectory()) continue;
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith('.md')) continue;
-      const text = readFileSync(join(dir, f), 'utf8');
-      const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text)!;
-      const front = YAML.parse(m[1]!) as { subject?: SeedEntry['subject'] };
-      out.push({ page: `${ns}:${f.replace(/\.md$/, '')}`, subject: front.subject ?? null, body: m[2] ?? '' } as SeedEntry);
-    }
-  }
-  return out;
+  return shippedDocuments('wiki')
+    .filter((d) => d.pack === 'wiki-starter')
+    .map((d) => {
+      const { subject, body } = YAML.parse(readFileSync(d.file, 'utf8')) as Pick<SeedEntry, 'subject' | 'body'>;
+      return { page: d.path.slice('/wiki/'.length).replace('/', ':'), subject: subject ?? null, body: body ?? '' };
+    });
 }
 
 describe('shipped wiki subjects (the wiki-starter pack)', () => {

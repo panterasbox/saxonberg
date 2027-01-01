@@ -20,9 +20,7 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import RoomsReading from '../RoomsReading';
 import { withRow } from './row';
 import { driveAnalyze } from './drive';
@@ -60,19 +58,13 @@ import type { Container } from '../../../../lib/spatial/Container';
 import type { Containable } from '../../../../lib/spatial/Containable';
 import { WayIndexMixin } from '../../../../lib/place/WayIndex';
 import { AppApi } from '../../../../api/app';
-
-const ARCHETYPE_DIR = fileURLToPath(
-  new URL(
-    '../../../../../../../content/generic-objects/content/archetypes/',
-    import.meta.url,
-  ),
-);
+import { shippedDocuments } from '../../../../../../scripts/pack-roots';
 
 /** The same tiny reader the satisfaction suite uses — the REAL rows. */
 function roomArchetypeDocs(): StoredDocument[] {
-  return readdirSync(ARCHETYPE_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({ raw: readFileSync(join(ARCHETYPE_DIR, f), 'utf8'), id: f.slice(0, -'.yaml'.length) }))
+  return shippedDocuments('archetype')
+    .filter((d) => d.pack === 'generic-objects')
+    .map((d) => ({ raw: readFileSync(d.file, 'utf8'), id: d.path.split('/').pop()! }))
     .map(({ raw, id }) => {
       const lines = raw.split('\n').filter((l) => !l.trimStart().startsWith('#'));
       const capabilities = lines

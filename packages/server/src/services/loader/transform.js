@@ -121,7 +121,7 @@ export function shouldTransform(fileUrl) {
   // load-time cycle since the auto-injected `ModuleApi.stamp(...)`
   // imports back into module.ts.
   if (/\/mud\/api\/(execution-context|module|security|proxy)\.ts$/.test(filePath)) return false;
-  // A capability pack's src/ is stamped like the kernel tree; its tests
+  // A capability pack's source/ is stamped like the kernel tree; its tests
   // are not (they are not runtime modules, exactly as a kernel test
   // under __tests__ is skipped by having no class exports worth a gate).
   if (isPackSourcePath(filePath)) return !filePath.includes('/__tests__/');

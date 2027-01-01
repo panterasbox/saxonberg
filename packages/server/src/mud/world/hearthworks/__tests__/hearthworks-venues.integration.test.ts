@@ -1,7 +1,7 @@
 /**
  * The Hearthworks venues — smithy + cookhouse standup over the REAL
  * authored rows: the recipe roster is loaded from the three trade packs'
- * `content/recipes/*.yaml`
+ * shipped recipes
  * and the food/metal materials from the base-library pack files, so a
  * drifted seed fails here. Asserts the venue surfaces (menus afford the
  * right verb sets, `CommerceMenu.resolveIn` finds any venue subclass),
@@ -18,8 +18,7 @@ import { chargeHot } from '../../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../../lib/fire/Burner';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rememberDisciplines } from '../../../lib/advancement/__tests__/discipline-fixtures';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { CraftingApi } from '../../../api/crafting';
 import { StuffApi } from '../../../api/stuff';
@@ -73,6 +72,7 @@ import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import { BlendIdentity } from '../../../lib/craft/BlendIdentity';
 import BusinessEntity from '../../../platform/idea/Business';
+import { rowFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /**
  * The three trade packs that ship every recipe (content packs wave 4a/4b):
@@ -80,31 +80,14 @@ import BusinessEntity from '../../../platform/idea/Business';
  * catalogue is path-agnostic — it serves every `recipe` document whoever
  * installed it.
  */
-const RECIPE_DIRS = ['trade-smithing', 'trade-cooking', 'trade-hospitality', 'cuisine'].map((pack) =>
-  fileURLToPath(new URL(`../../../../../../content/${pack}/content/recipes/${pack === 'cuisine' ? 'hearth/' : ''}`, import.meta.url)),
-);
-/** A shipped row's `data` block, read from a pack by content-relative path. */
-const readRow = (rel: string): Record<string, unknown> =>
-  (YAML.parse(
-    readFileSync(fileURLToPath(new URL(`../../../../../../content/${rel}`, import.meta.url)), 'utf8'),
-  ) as { data: Record<string, unknown> }).data;
-const PACK_MATERIALS = fileURLToPath(
-  new URL(
-    '../../../../../../content/base-library/content/stuff/idea/material/',
-    import.meta.url,
-  ),
-);
+const RECIPE_DIRS = ['/trade/smithing/recipes/', '/trade/cooking/recipes/', '/trade/hospitality/recipes/', '/goods/cuisine/recipes/hearth/'];
+/** A shipped row's `data` block, by its address. */
+const readRow = (path: string): Record<string, unknown> =>
+  (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
+const COMMONS_MATERIALS = '/stuff/idea/material/';
 // The generic cooked base is the PLATFORM pack's (the kernel names it).
-const PLATFORM_MATERIALS = fileURLToPath(
-  new URL(
-    '../../../../../../content/platform/content/platform/idea/material/',
-    import.meta.url,
-  ),
-);
-
-const CUISINE_MATERIALS = fileURLToPath(
-  new URL('../../../../../../content/cuisine/content/goods/cuisine/idea/material/', import.meta.url),
-);
+const PLATFORM_MATERIALS = '/platform/idea/material/';
+const CUISINE_MATERIALS = '/goods/cuisine/idea/material/';
 
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomVenues';
@@ -180,13 +163,12 @@ const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal 
 
 function loadPackMaterial(rel: string, platform = false, cuisine = false): Material {
   const own = YAML.parse(
-    readFileSync(`${cuisine ? CUISINE_MATERIALS : platform ? PLATFORM_MATERIALS : PACK_MATERIALS}${rel}.yaml`, 'utf-8'),
+    readFileSync(rowFile(`${cuisine ? CUISINE_MATERIALS : platform ? PLATFORM_MATERIALS : COMMONS_MATERIALS}${rel}`), 'utf-8'),
   ) as { class?: string; extends?: string; data: Record<string, unknown> };
   // A row that extends a commons kind (idea-rows W4: `kind/cereal`,
   // `kind/water`, `kind/muscle-cut` …) reads its class and lines through it.
-  const KIND = '/stuff/idea/material/';
-  const kind = own.extends?.startsWith(KIND)
-    ? (YAML.parse(readFileSync(`${PACK_MATERIALS}${own.extends.slice(KIND.length)}.yaml`, 'utf-8')) as {
+  const kind = own.extends?.startsWith(COMMONS_MATERIALS)
+    ? (YAML.parse(readFileSync(rowFile(own.extends), 'utf-8')) as {
         class: string;
         data: Record<string, unknown>;
       })
@@ -345,14 +327,13 @@ beforeEach(async () => {
 
   // The REAL authored roster — a drifted pack file fails here.
   const recipes = RECIPE_DIRS.flatMap((dir) =>
-    readdirSync(dir)
-      .filter((f) => f.endsWith('.yaml'))
-      .sort()
+    shippedDocuments('recipe')
+      .filter((d) => d.path.startsWith(dir) && !d.path.slice(dir.length).includes('/'))
       // The file's name IS the recipe's word (its path's leaf); the
       // fixture carries it only to build the row's path below.
-      .map((f) => ({
-        ...(YAML.parse(readFileSync(dir + f, 'utf-8')) as Record<string, unknown>),
-        recipeId: f.slice(0, -'.yaml'.length),
+      .map((d) => ({
+        ...(YAML.parse(readFileSync(d.file, 'utf-8')) as Record<string, unknown>),
+        recipeId: d.path.slice(dir.length),
       })),
   );
   store = { recipes };

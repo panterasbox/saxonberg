@@ -19,7 +19,6 @@ import '../../../../test-bootstrap';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { Creature } from '../../creature/Creature';
 import { NPC } from '../../npc/NPC';
@@ -50,6 +49,7 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../secu
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 import type { MessageFrame } from '@saxonberg/types';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 const MINUTE = 60;
 const HOUR = 3600;
@@ -68,7 +68,7 @@ class KeptSleeper extends PersistableMixin(Sleeper) {}
 
 /** A shipped reason row, worded as the game words it. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
-  const file = fileURLToPath(new URL(`../../../../../../content/platform/content/reasons/sleep/${code}.yaml`, import.meta.url));
+  const file = documentFile(`/platform/reasons/sleep/${code}`);
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
   const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/sleep/${code}`);
   expect(row.mismatch(facts)).toBeNull();

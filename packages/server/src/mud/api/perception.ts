@@ -209,7 +209,7 @@ export class PerceptionApi {
 
   /**
    * ⭐ What a mouth feels that is neither a taste nor a smell (heat, cool,
-   * fizz) — the `sensation` documents, in any pack's `content/sensations/`,
+   * fizz) — the `sensation` documents, in any pack's `*.sensation.yaml`,
    * served by {@link SensationCatalogue}. A shared vocabulary that answers
    * every reader alike.
    */

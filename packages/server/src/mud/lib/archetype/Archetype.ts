@@ -23,7 +23,7 @@
  *
  * The one concept this module defines — the value-object, its validation
  * and its two derived reads. Installed as the `archetype` document kind
- * (`content/archetypes/<id>.yaml`, natural key `archetypeId`); the
+ * (`<id>.archetype.yaml`, natural key `archetypeId`); the
  * runtime index is `ArchetypeCatalogue`.
  */
 

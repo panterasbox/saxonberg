@@ -112,16 +112,18 @@ export interface FieldSpec {
 }
 
 export interface ShippedTrait {
-  /** The folder a pack's own addresses of this kind lie under (`<root>/<dir>/…`) — or absent for an in-tree kind. */
+  /**
+   * The word our packs file this kind under, or absent for an in-tree kind: how
+   * its records are keyed (`PackLogic.rowKeyOf`). Never what makes a file one.
+   */
   dir?: string;
   /**
    * `path`: each file names the path its document lives at (a `path:` key,
    * stripped from the data), and the file's name is that path's leaf — a
-   * body at `/compact/legislature` from `content/bodies/legislature.yaml`.
-   * Absent: the file lands under the pack root at `<root>/<dir>/<key>`.
+   * body at `/compact/legislature` from `legislature.body.yaml`.
    */
   at?: 'path';
-  /** Any dir of this name anywhere in a tree (command views' `cmd`). */
+  /** The same for a kind filed anywhere in a tree (command views' `cmd`): its records are keyed by the whole address. */
   inTree?: string;
   ext: DocumentExt;
   vanish: DocumentVanishPolicy;

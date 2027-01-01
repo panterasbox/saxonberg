@@ -6,10 +6,10 @@
 
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { AppNotifications } from '../AppNotifications';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 const PLOT = '/trade/farming/idea/app/plot';
 const read = (one: unknown, path = PLOT): AppNotifications => new AppNotifications(path, { done: one });
@@ -54,10 +54,10 @@ describe('an app’s declared notifications', () => {
   });
 
   it.each([
-    ['../content/platform/content/idea/app/messages.yaml', '/platform/idea/app/messages', ['message']],
-    ['../content/platform/content/idea/app/calendar.yaml', '/platform/idea/app/calendar', ['missed']],
-  ])('the shipped row %s declares what its class sends', (file, path, keys) => {
-    const row = parseYaml(readFileSync(join(process.cwd(), file), 'utf8')) as { data: { notifications: Record<string, unknown> } };
+    ['/platform/idea/app/messages', ['message']],
+    ['/platform/idea/app/calendar', ['missed']],
+  ])('the shipped row %s declares what its class sends', (path, keys) => {
+    const row = parseYaml(readFileSync(rowFile(path), 'utf8')) as { data: { notifications: Record<string, unknown> } };
     const n = new AppNotifications(path, row.data.notifications);
     for (const key of keys) expect(n.named(key)).not.toBeNull();
   });

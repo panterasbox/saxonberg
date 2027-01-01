@@ -56,6 +56,7 @@ import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Container } from '../../lib/spatial/Container';
 import type { Containable } from '../../lib/spatial/Containable';
+import { rowFile, documentFile, shippedDocuments } from '../../../../scripts/pack-roots';
 
 class Board extends PlacingMixin(ThingBase) {}
 /** The same surface, made to go on a wall. */
@@ -81,24 +82,14 @@ function coldBoxAt(k: number): ColdBox {
   return box;
 }
 
-/** The four shipped ROOM archetypes, read off the generic-objects pack. */
-const ARCHETYPE_DIR = fileURLToPath(
-  new URL(
-    '../../../../../content/generic-objects/content/archetypes/',
-    import.meta.url,
-  ),
-);
-
+/** The shipped ROOM archetypes, read off the generic-objects pack. */
 function roomArchetypeDocs(): StoredDocument[] {
-  return readdirSync(ARCHETYPE_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => {
-      const raw = readFileSync(join(ARCHETYPE_DIR, f), 'utf8');
-      // Hand-parsed rather than YAML-loaded: these rows are flat, and the
-      // point of reading the REAL files is that the shipped archetypes are
-      // what is under test, not a fixture that agrees with them.
-      return { raw, id: f.slice(0, -'.yaml'.length) };
-    })
+  return shippedDocuments('archetype')
+    .filter((d) => d.pack === 'generic-objects')
+    // Hand-parsed rather than YAML-loaded: these rows are flat, and the
+    // point of reading the REAL files is that the shipped archetypes are
+    // what is under test, not a fixture that agrees with them.
+    .map((d) => ({ raw: readFileSync(d.file, 'utf8'), id: d.path.split('/').pop()! }))
     .map(({ raw, id }) => parseArchetype(raw, id));
 }
 
@@ -403,17 +394,16 @@ describe('archetype satisfaction', () => {
  * the kernel's own vessel-kind vocabulary (`category`), empty or full.
  */
 describe('the fermentation venue archetypes', () => {
-  const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
   const VENUES = [
-    ['trade-winemaking', 'winery', '/trade/winemaking/', 'content/trade/winemaking/'],
-    ['trade-brewing', 'brewhouse', '/trade/brewing/', 'content/trade/brewing/'],
-    ['trade-distilling', 'still-house', '/trade/distilling/', 'content/trade/distilling/'],
+    ['trade-winemaking', 'winery', '/trade/winemaking/'],
+    ['trade-brewing', 'brewhouse', '/trade/brewing/'],
+    ['trade-distilling', 'still-house', '/trade/distilling/'],
   ] as const;
 
   it('the three archetype files validate, and every default names a shipped row', () => {
-    for (const [pack, id, root, contentRel] of VENUES) {
+    for (const [pack, id, root] of VENUES) {
       const raw = YAML.parse(
-        readFileSync(join(PACKS, pack, 'content', 'archetypes', `${id}.yaml`), 'utf8'),
+        readFileSync(documentFile(`${root}archetypes/${id}`), 'utf8'),
       ) as Record<string, unknown>;
       const archetype = Archetype.fromData(raw, `/${pack}/archetypes/${id}`);
       expect(archetype.getArchetypeId()).toBe(id);
@@ -423,7 +413,7 @@ describe('the fermentation venue archetypes', () => {
       for (const slot of archetype.getCapabilities()) {
         if (!slot.default) continue;
         expect(slot.default.startsWith(root), `${id}:${slot.key}`).toBe(true);
-        const file = join(PACKS, pack, contentRel, `${slot.default.replace(root, '')}.yaml`);
+        const file = rowFile(slot.default);
         expect(readFileSync(file, 'utf8').length, `${id}:${slot.key} → ${slot.default}`).toBeGreaterThan(0);
       }
     }

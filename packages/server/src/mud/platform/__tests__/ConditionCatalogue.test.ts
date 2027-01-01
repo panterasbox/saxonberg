@@ -20,10 +20,8 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
 import ConditionCatalogue from '../idea/catalogue/ConditionCatalogue';
 import { ConditionApi } from '../../api/condition';
 import { StuffApi } from '../../api/stuff';
@@ -31,15 +29,12 @@ import { Template } from '../../lib/stuff/Template';
 import { TemplatePathPrefixes } from '../../lib/paths';
 import Condition from '../idea/Condition';
 import { makeStuff, stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
+import { templateRows } from '../../../../scripts/pack-roots';
 
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
 });
-
-const SEEDS_ROOT = join(
-  fileURLToPath(new URL('../../../../../content/platform/content/platform/idea/Condition', import.meta.url)),
-);
 
 /**
  * Every authored condition seed, as `(templatePath, class)` — the
@@ -50,18 +45,7 @@ const SEEDS_ROOT = join(
 function authoredConditionSeeds(): { path: string; cls: string }[] {
   type Doc = { class?: string; extends?: string; abstract?: boolean };
   const docs = new Map<string, Doc>();
-  const walk = (dir: string, prefix: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        walk(full, `${prefix}${entry}/`);
-      } else if (entry.endsWith('.yaml')) {
-        const doc = (YAML.parse(readFileSync(full, 'utf-8')) ?? {}) as Doc;
-        docs.set(`${prefix}${entry.replace(/\.yaml$/, '')}`, doc);
-      }
-    }
-  };
-  walk(SEEDS_ROOT, TemplatePathPrefixes.condition);
+  for (const { path, raw } of templateRows().values()) if (path.startsWith(TemplatePathPrefixes.condition)) docs.set(path, raw as Doc);
   const classOf = (path: string, depth = 0): string => {
     const doc = docs.get(path);
     if (!doc || depth > 8) return '';

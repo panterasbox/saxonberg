@@ -4,17 +4,17 @@
  * every place a continuation is replanted asks `AccessTokenApi.continues`.
  * This test lists every caller of `runAsContinuation` and every root opened
  * with `{ acting: { continuation } }` across the kernel and every pack's
- * `src/`, and fails on one it does not know — a new funnel is a new place
+ * `source/`, and fails on one it does not know — a new funnel is a new place
  * token work could run on after its token stopped.
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packSources, packSrcFiles } from '../../../../scripts/pack-roots';
 
 const MUD = fileURLToPath(new URL('../..', import.meta.url));
-const CONTENT = fileURLToPath(new URL('../../../../../content', import.meta.url));
 
 /** The three funnels, each of which asks `AccessTokenApi.continues` for a marked claim. */
 const KNOWN = [
@@ -51,12 +51,9 @@ const REPLANTS = [/\brunAsContinuation\s*\(/, /acting:\s*[^,\n]*\{\s*continuatio
 function replanters(): string[] {
   const files: string[] = [];
   walk(MUD, files);
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const src = join(CONTENT, pack, 'src');
-      if (existsSync(src)) walk(src, files);
-    }
-  }
+  const packed = packSources().flatMap((p) => packSrcFiles(p.srcDir));
+  expect(packed.length).toBeGreaterThan(0);
+  files.push(...packed);
   const hits = new Set<string>();
   for (const file of files) {
     const text = readFileSync(file, 'utf8');

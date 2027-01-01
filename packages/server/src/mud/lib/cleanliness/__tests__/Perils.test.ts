@@ -8,8 +8,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import MaturationProfile from '../../maturation/MaturationProfile';
 import Material from '../../material/Material';
@@ -24,26 +23,13 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Room extends ContainerMixin(Idea) {}
 
-const CONTENT = join(__dirname, '..', '..', '..', '..', '..', '..', 'content');
-
 function profileRows(): Array<{ path: string; data: Record<string, unknown> }> {
-  const out: Array<{ path: string; data: Record<string, unknown> }> = [];
-  const walk = (dir: string): void => {
-    for (const e of readdirSync(dir)) {
-      if (e === 'node_modules') continue;
-      const full = join(dir, e);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (full.includes('/content/maturation-profiles/') && e.endsWith('.yaml')) {
-        // A DOCUMENT (load-on-use W4): the file IS the data.
-        out.push({ path: full, data: YAML.parse(readFileSync(full, 'utf8')) ?? {} });
-      }
-    }
-  };
-  walk(CONTENT);
-  return out;
+  // A DOCUMENT (load-on-use W4): the file IS the data.
+  return shippedDocuments('maturation-profile').map(({ file, path }) => ({ path, data: YAML.parse(readFileSync(file, 'utf8')) ?? {} }));
 }
 
 const atGameSeconds = (g: number): void => {
@@ -70,7 +56,7 @@ describe('what a ferment breathes (D22)', () => {
       if (r.data.offGas !== undefined) {
         // The rows that author it: the lye and urine works, a corked bottle (none
         // of its gas gets out) and a crock of pickle, which breathes less than beer.
-        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery|\/carbonated\/|\/lacto\.yaml$/);
+        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery|\/carbonated\/|\/lacto$/);
         continue;
       }
       const gas = p.getOffGas();

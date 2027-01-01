@@ -75,7 +75,7 @@ export interface MessageBroadcastOptions {
  * Topic strings are emitted as **dotted-path string literals** at
  * call sites (e.g., `.topic('speech.vocal')`). The authored
  * source of truth for the topic vocabulary is the `topic` documents
- * under a pack's `content/topics/` (warmed by the first scene, never at
+ * under a pack's `*.topic.yaml` (warmed by the first scene, never at
  * boot — see
  * `docs/subsystems/topics.md`). Keeping a parallel `TOPICS` constant
  * tree in code led to the same data living in two places; the tree
@@ -144,7 +144,7 @@ const TAGS = {
 export class MessageApi {
   /**
    * ⭐ The topics — the message vocabulary (`combat.hit`, `speech.vocal`),
-   * any pack's `content/topics/`, served by {@link TopicCatalogue}: a
+   * any pack's `*.topic.yaml`, served by {@link TopicCatalogue}: a
    * descriptor by dotted key (authored, inherited, or derived with a
    * diagnostic), the client's snapshot, the communicative flag. Warmed by
    * the first scene of the process, never at boot (documents D13).

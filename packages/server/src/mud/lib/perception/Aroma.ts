@@ -6,7 +6,7 @@
  * one after it loads, nothing acts on one, and nothing should find one with MQL.
  *
  * ⭐⭐ **An aroma is named by its PATH**, a document's only identity. A pack
- * ships `content/aromas/<word>.yaml`, the installer stores it under the pack's
+ * ships `<word>.aroma.yaml`, the installer stores it under the pack's
  * root (`/base-library/aromas/works/smoke`), and every reference names that path — a
  * material's `smells:`, a dirt's `odor:`, another pack's aroma `parent:`. So two packs
  * may each ship a `smoke` and neither is the other. Nothing scans the kind and

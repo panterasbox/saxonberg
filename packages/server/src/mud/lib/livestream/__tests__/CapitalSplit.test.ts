@@ -8,10 +8,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
 import { CapitalSplit } from '../CapitalSplit';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 function shipped(service: string): CapitalSplit {
-  const url = new URL(`../../../../../../content/platform/content/compact/executive/organization/capital/splits/${service}.yaml`, import.meta.url);
-  return new CapitalSplit(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>);
+  const file = documentFile(`/compact/executive/organization/capital/splits/${service}`);
+  return new CapitalSplit(parse(readFileSync(file, 'utf-8')) as Record<string, unknown>);
 }
 
 const JAN = Date.parse('2026-01-09T20:00:00Z');

@@ -13,8 +13,7 @@
 
 import '../../../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import CalendarController from '../CalendarController';
 import type { CalendarModel } from '../CalendarControllerBase';
@@ -46,6 +45,7 @@ import BusinessEntity from '../../../../../Business';
 import ReasonCatalogue from '../../../../../catalogue/ReasonCatalogue';
 import type { CommandContext } from '../../../../../../../api/command';
 import type { BusinessStuff } from '../../../../../../../api/employment';
+import { shippedDocuments } from '../../../../../../../../../scripts/pack-roots';
 
 /** Your own calendar, and a person whose line it is on. */
 class Keeper extends CalendarMixin(App) {
@@ -74,21 +74,18 @@ class PinnedCalendar extends CalendarController {
   }
 }
 
-/** Where a reason's row sits under `reasons/`, found by its word. */
-function reasonRel(code: string): string {
-  const root = fileURLToPath(new URL(`../../../../../../../../../../content/platform/content/reasons/`, import.meta.url));
-  const hit = (readdirSync(root, { recursive: true }) as string[]).find((f) => f === `${code}.yaml` || f.endsWith(`/${code}.yaml`));
-  if (!hit) throw new Error(`no reason row for ${code}`);
-  return hit.slice(0, -5);
+/** The shipped row of a reason, found by its word: it sits in its subsystem's folder. */
+function reasonRow(code: string): { file: string; path: string } {
+  const row = shippedDocuments('reason').find((d) => d.path.startsWith('/platform/reasons/') && d.path.endsWith(`/${code}`));
+  if (!row) throw new Error(`no reason row for ${code}`);
+  return row;
 }
 
 /** ⭐ A shipped reason row, worded as the game words it. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
-  const file = fileURLToPath(
-    new URL(`../../../../../../../../../../content/platform/content/reasons/${reasonRel(code)}.yaml`, import.meta.url),
-  );
+  const { file, path } = reasonRow(code);
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${reasonRel(code)}`);
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, path);
   expect(row.mismatch(facts)).toBeNull();
   return { line: row.say(facts), topic: row.getTopic() };
 }

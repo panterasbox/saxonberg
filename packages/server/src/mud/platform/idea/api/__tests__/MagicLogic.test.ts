@@ -13,9 +13,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import { MagicApi } from "../../../../api/magic";
 import { AppApi } from "../../../../api/app";
@@ -53,6 +51,7 @@ import { standMaterials, TEST_TISSUES } from "../../../../lib/material/__tests__
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 import Person from '../../species/Person';
 import Fauna from '../../../../lib/species/Fauna';
+import { packFiles } from "../../../../../../scripts/pack-roots";
 /** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
@@ -67,11 +66,6 @@ class TestCharacter extends Character {
   }
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  "../../../../../../../content/arcane-library/content/stuff/idea/magic/Spell",
-);
 
 let real = 0;
 let seq = 0;
@@ -81,12 +75,12 @@ let seq = 0;
  * the WorldClockRegistry cache trap), re-warmed per test. */
 let catalogueSingleton: SpellCatalogue | null = null;
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith(".yaml"))
+  const seeds = packFiles()
+    .filter((f) => f.tree === "content" && f.address.startsWith("/stuff/idea/magic/Spell/"))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), "utf-8")) as {
+          YAML.parse(readFileSync(f.file, "utf-8")) as {
             data: Record<string, unknown>;
           }
         ).data,

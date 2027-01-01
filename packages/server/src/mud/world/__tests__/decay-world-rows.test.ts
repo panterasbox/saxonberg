@@ -12,9 +12,8 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
-import { effectiveRow, inheritanceIndex, type InheritanceIndex } from '../../../../scripts/pack-roots';
+import { effectiveRow, inheritanceIndex, type InheritanceIndex, documentFile } from '../../../../scripts/pack-roots';
 import Tool from '../../platform/thing/Tool';
 import Assembly from '../../platform/thing/Assembly';
 import Bollard from '../../platform/thing/Bollard';
@@ -34,8 +33,6 @@ import { rememberShippedJoints } from '../../lib/craft/__tests__/joint-fixtures'
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { DegradationTable } from '../../lib/material/Degradation';
-
-const ENVS = join(__dirname, '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'decay-environments');
 
 /** The kernel class each converted row names, by its path. */
 const CLASSES: Record<string, () => Stuff> = {
@@ -110,7 +107,7 @@ beforeEach(() => {
   vi.spyOn(Template, 'findByPath').mockResolvedValue(null as never);
   vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
     if (!path.startsWith('/platform/decay-environments/')) return null;
-    const data = YAML.parse(readFileSync(join(ENVS, `${path.split('/').pop()}.yaml`), 'utf8')) as Record<string, unknown>;
+    const data = YAML.parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
     return { getKind: () => 'decay-environment', getData: () => data };
   }) as never);
 });

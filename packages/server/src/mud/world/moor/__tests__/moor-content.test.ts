@@ -7,13 +7,15 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const SEEDS = fileURLToPath(new URL('../../../../../../content/test-fixtures/content/', import.meta.url));
-const PACK = fileURLToPath(
-  new URL('../../../../../../content/base-library/content/', import.meta.url),
+/** The rows the two packs under test ship. */
+const ROWS = new Set(
+  packFiles()
+    .filter((f) => f.tree === 'content' && ['test-fixtures', 'base-library'].includes(f.pack))
+    .map((f) => f.address),
 );
 
 interface Seed {
@@ -23,26 +25,26 @@ interface Seed {
 }
 
 function seed(templatePath: string): Seed {
-  return YAML.parse(readFileSync(`${SEEDS}${templatePath}.yaml`, 'utf8')) as Seed;
+  return YAML.parse(readFileSync(rowFile(templatePath), 'utf8')) as Seed;
 }
 function templateExists(path: string): boolean {
-  return existsSync(`${SEEDS}${path}.yaml`) || existsSync(`${PACK}${path}.yaml`);
+  return ROWS.has(path);
 }
 
 describe('The Weeping Moor — content integrity', () => {
   it('the zone is a CartesianZone', () => {
-    expect(seed('world/moor').class).toBe('/platform/idea/zone/CartesianZone');
+    expect(seed('/world/moor').class).toBe('/platform/idea/zone/CartesianZone');
   });
 
   it('the Locality carries an alive storm pin over the `moor` prefix', () => {
     // At `/address/moor` — its address is its path (paths W11).
-    const loc = seed('address/moor');
+    const loc = seed('/address/moor');
     expect(loc.class).toBe('/platform/idea/Locality');
     expect(loc.data?._weatherPin).toEqual({ type: 'storm', mode: 'alive' });
   });
 
   it('the stormy heath is a SkyExposed Location under `moor`', () => {
-    const heath = seed('world/moor/stormy-heath');
+    const heath = seed('/world/moor/stormy-heath');
     // A SHORE since the maritime build's revision 3: a Locale
     // that names its tarn as the Holloway's head.
     expect(heath.class).toBe('/platform/place/Shore');
@@ -56,7 +58,7 @@ describe('The Weeping Moor — content integrity', () => {
   });
 
   it('the weeping chamber is an indoor scope-pinned rain room', () => {
-    const chamber = seed('world/moor/weeping-chamber');
+    const chamber = seed('/world/moor/weeping-chamber');
     expect(chamber.class).toBe('/platform/place/Locale');
     expect(chamber.data?._biomePath).toBe('/stuff/idea/biome/indoor/baseline');
     expect(chamber.data?._weatherPin).toEqual({ type: 'rain', mode: 'frozen' });
@@ -68,7 +70,7 @@ describe('The Weeping Moor — content integrity', () => {
   });
 
   it('both floors are surface-bulk Floors (the rain-fillable puddle sink)', () => {
-    for (const p of ['world/moor/heath-floor', 'world/moor/weeping-floor']) {
+    for (const p of ['/world/moor/heath-floor', '/world/moor/weeping-floor']) {
       const floor = seed(p);
       // A Floor by its own class line, or by the floor kind it extends
       // (thing-rows W9).

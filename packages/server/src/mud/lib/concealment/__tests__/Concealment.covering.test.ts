@@ -8,9 +8,7 @@
 
 import '../../../../test-bootstrap';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import {
   CONCEALMENT_LEVELS,
@@ -35,6 +33,7 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { rememberFabric, forgetFabrics, fabricPath } from '../../material/__tests__/fabrics';
 import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials';
 import { setFlatParts } from '../../species/__tests__/flat-body';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
 class Covering extends WearableMixin(
   SlottableMixin(ContainableMixin(DyedMixin(ConstructedMixin(Good)))),
@@ -145,44 +144,17 @@ describe('the scale extends DOWNWARD', () => {
 });
 
 describe('⚠ every authored concealment row in shipped content still resolves', () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const CONTENT = join(here, '..', '..', '..', '..', '..', '..', 'content');
-
-  function walkYaml(root: string): string[] {
-    if (!existsSync(root)) return [];
-    const out: string[] = [];
-    const stack = [root];
-    while (stack.length > 0) {
-      const dir = stack.pop()!;
-      for (const entry of readdirSync(dir)) {
-        // ⚠ `node_modules` is a pnpm symlink farm back into the other
-        // packs — walking it took the check from ~1s to 85s and read
-        // every file several times over.
-        if (entry === 'node_modules' || entry === 'dist') continue;
-        const full = join(dir, entry);
-        if (statSync(full).isDirectory()) stack.push(full);
-        else if (entry.endsWith('.yaml')) out.push(full);
-      }
-    }
-    return out;
-  }
-
   it('resolves every `concealment:` word authored anywhere in the packs', () => {
     // Content authors band WORDS, not indices, which is the whole
     // reason the scale could move at all. This is the assertion that
     // says so — and it walks EVERY pack, because the direction nobody
     // thinks to check is a new row authored later.
     const found: Array<{ file: string; value: string }> = [];
-    for (const file of walkYaml(CONTENT)) {
+    for (const { file, tree } of packFiles()) {
+      if (tree === 'source') continue;
       const text = readFileSync(file, 'utf-8');
       if (!/concealment:/.test(text)) continue;
-      let doc: unknown;
-      try {
-        doc = YAML.parse(text);
-      } catch {
-        continue;
-      }
-      const stack: unknown[] = [doc];
+      const stack: unknown[] = [YAML.parse(text)];
       while (stack.length > 0) {
         const node = stack.pop();
         if (!node || typeof node !== 'object') continue;
@@ -199,6 +171,7 @@ describe('⚠ every authored concealment row in shipped content still resolves',
         }
       }
     }
+    expect(found.length).toBeGreaterThan(0);
     for (const { file, value } of found) {
       expect(ConcealmentLevels.isLevel(value), `${file}: '${value}'`).toBe(true);
     }

@@ -84,9 +84,9 @@ function writePack(id: string, file: string, data: Record<string, unknown>): str
   tmpRoots.push(root);
   writeFileSync(
     join(root, 'pack.yaml'),
-    YAML.stringify({ id, version: '0.1.0' }),
+    YAML.stringify({ id, version: '0.1.0', root: `/${id}` }),
   );
-  const f = join(root, 'content', file);
+  const f = join(root, file);
   mkdirSync(dirname(f), { recursive: true });
   writeFileSync(
     f,
@@ -108,7 +108,7 @@ afterEach(() => {
 
 describe('PackApi.sync', () => {
   it('reconciles and re-hydrates the affected live singletons (no restart)', async () => {
-    const root = writePack('p', 'stuff/idea/material/spirit/gin.yaml', {
+    const root = writePack('p', 'elsewhere/stuff/content/idea/material/spirit/gin.yaml', {
       name: 'gin',
       appearance: 'clear',
     });
@@ -116,7 +116,7 @@ describe('PackApi.sync', () => {
 
     // Edit the file.
     writeFileSync(
-      join(root, 'content/stuff/idea/material/spirit/gin.yaml'),
+      join(root, 'elsewhere/stuff/content/idea/material/spirit/gin.yaml'),
       YAML.stringify({
         class: MATERIAL,
         data: { name: 'gin', appearance: 'cloudy' },

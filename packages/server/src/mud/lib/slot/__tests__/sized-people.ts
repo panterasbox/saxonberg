@@ -4,7 +4,6 @@
  * weights. Shared by every test of sizes.
  */
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { SizeChart } from '../SizeChart';
 import { WearableMixin } from '../Wearable';
@@ -18,9 +17,9 @@ import { Quantity } from '../../quantity';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import { rememberFabric, fabricPath } from '../../material/__tests__/fabrics';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { rowFile, documentFile } from '../../../../../scripts/pack-roots';
 
-const SPECIES = fileURLToPath(new URL('../../../../../../content/species/content/', import.meta.url));
-const read = (rel: string): Record<string, unknown> => YAML.parse(readFileSync(`${SPECIES}${rel}.yaml`, 'utf8')) as Record<string, unknown>;
+const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 
 export const CHART = '/species/size-charts/biped';
 export const PLAN = '/stuff/idea/species/BodyPlan/biped';
@@ -38,14 +37,14 @@ export const PEOPLES = {
 } as const;
 export type People = keyof typeof PEOPLES;
 
-export const shippedChart = (): SizeChart => new SizeChart(CHART, read('size-charts/biped'));
+export const shippedChart = (): SizeChart => new SizeChart(CHART, read(documentFile(CHART)));
 
 /** Stand the plan, the chart and the peoples; needs a clean registry. */
 export function standPeoples(): Record<People, Fauna> {
   rememberFabric({ key: 'woven', layerBand: 0, loft: 0.1, weaveDensity: 0.75, drape: 0.6 });
   rememberFabric({ key: 'knit', layerBand: 0, loft: 0.45, weaveDensity: 0.35, drape: 0.8, stretch: 1.45 });
   const plan = makeStuff(() => new BodyPlan());
-  const row = read(PLAN.slice(1)).data as { baseMass: number; baseStature: number; sizeChart: string };
+  const row = read(rowFile(PLAN)).data as { baseMass: number; baseStature: number; sizeChart: string };
   if (row.sizeChart !== CHART) throw new Error(`the biped names ${row.sizeChart}`);
   plan.setBaseMass(row.baseMass);
   plan.setBaseStature(row.baseStature);
@@ -68,7 +67,7 @@ export function standPeoples(): Record<People, Fauna> {
   stampTemplatePathForTest(plan, PLAN);
   const out = {} as Record<People, Fauna>;
   for (const [name, path] of Object.entries(PEOPLES) as [People, string][]) {
-    const data = read(path.slice(1)).data as { adultMass: number; stature: number; commonNames: string[] };
+    const data = read(rowFile(path)).data as { adultMass: number; stature: number; commonNames: string[] };
     const species = makeStuff(() => new Fauna());
     species.setBodyPlan(plan);
     species.setAdultMass(data.adultMass);

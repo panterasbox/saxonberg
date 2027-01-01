@@ -28,7 +28,7 @@
  * pattern: `lib/ground/Floor.ts` is substrate, `platform/thing/Floor.ts`
  * is what a row's `class:` names).
  *
- * Default-floor row at the generic-objects pack's `content/stuff/thing/surface/default-floor.yaml`.
+ * Default-floor row at the generic-objects pack's `/stuff/thing/surface/default-floor`.
  *
  * Surface-bulk: the floor composes `BulkableMixin` so a spilled,
  * over-poured, or drained-through liquid pools as the floor's

@@ -950,11 +950,8 @@ export class CommandLogic extends ApiLogic {
     }
 
     // ── OFFLINE (no store — a unit test, a stripped boot): the packs'
-    // files ARE the source, read directly — `content/cmd/**` (the engine
-    // verbs, grouped into subdirs; the subdir-qualified string is the
-    // cache key + the `commandContributions` reference) and
-    // `content/world/**/cmd/**` (a locality's own verbs, keyed
-    // `world/`-prefixed).
+    // files ARE the source, read directly: every `*.command-view.yaml`, keyed
+    // by its address (the cache key and the `commandContributions` reference).
     for (const file of offlineViewFiles().keys()) {
       if (commands.has(file)) continue;
       const cmd = this.getCommand(file);

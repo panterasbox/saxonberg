@@ -7,7 +7,7 @@
  * `mud/platform/idea/api/**`), which may import an enumerated set of
  * built-ins and npm packages and reach `backend/`. A capability pack's
  * `src/` is held to the same: it may reach the kernel (`src/mud/**`, by
- * package specifier), any pack's `src/**` and `@saxonberg/types` —
+ * package specifier), any pack's `source/**` and `@saxonberg/types` —
  * nothing else. `__tests__` are exempt everywhere.
  *
  * **Two readers.**
@@ -280,7 +280,7 @@ function isTypesPackage(path) {
  *
  * A guarded file — a kernel file of the `mudlib` tier, or a pack's
  * source, tests excluded — may resolve to the kernel's own `src/mud/**`,
- * any pack's `src/**` and `@saxonberg/types`. A Node built-in, a file of
+ * any pack's `source/**` and `@saxonberg/types`. A Node built-in, a file of
  * the server's `src/` outside `mud/` (`backend/`, `services/`, the
  * entry) and any other package — `mongodb` first among them — are
  * refused.

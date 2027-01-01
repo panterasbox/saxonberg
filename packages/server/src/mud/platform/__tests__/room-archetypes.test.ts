@@ -14,21 +14,19 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { rowFile, packFiles } from "../../../../scripts/pack-roots";
 
 // A32.2 scaffolding: a kernel test reading shipped content by path. Three
 // archetypes are the generic-objects pack's rows (content-packs wave 3);
 // the kitchen is the cooking trade's bundle (libations — a venue
 // bundle lives with the trade whose instruments it collects).
-const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
 const ROW: Record<string, string> = {
-  bedroom: "generic-objects/elsewhere/stuff/content/place/room/bedroom.yaml",
-  kitchen: "trade-cooking/content/place/kitchen.yaml",
-  bathroom: "generic-objects/elsewhere/stuff/content/place/room/bathroom.yaml",
-  living: "generic-objects/elsewhere/stuff/content/place/room/living.yaml",
+  bedroom: "/stuff/place/room/bedroom",
+  kitchen: "/trade/cooking/place/kitchen",
+  bathroom: "/stuff/place/room/bathroom",
+  living: "/stuff/place/room/living",
 };
 
 interface Seed {
@@ -37,20 +35,23 @@ interface Seed {
   data?: Record<string, unknown>;
 }
 
-const SEEDS = join(CONTENT, "generic-objects/content/");
-/** An archetype by name, or any generic-objects row by content-relative path. */
+/** An archetype by name, or any row by its address. */
 const read = (name: string): Seed =>
-  parse(
-    readFileSync(ROW[name] ? join(CONTENT, ROW[name]) : join(SEEDS, name), "utf8"),
-  ) as Seed;
+  parse(readFileSync(rowFile(ROW[name] ?? name), "utf8")) as Seed;
 
 /** A generic-objects row with its commons kind folded in (the bed and seat kinds, thing-rows W7). */
 const resolved = (name: string): Seed => {
   const row = read(name);
   if (!row.extends) return row;
-  const parent = resolved(`${row.extends.replace(/^\/stuff\//, "stuff/")}.yaml`);
+  const parent = resolved(row.extends);
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
 };
+
+/** Every fixture row the generic-objects pack puts in the commons, by address. */
+const commonsFixtures = (): string[] =>
+  packFiles()
+    .filter((f) => f.tree === "content" && f.pack === "generic-objects" && f.address.startsWith("/stuff/thing/fixture/"))
+    .map((f) => f.address);
 
 const ARCHETYPES = ["bedroom", "kitchen", "bathroom", "living"] as const;
 
@@ -158,11 +159,13 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // generic `Vessel`, fixed where they hang (sanitation W8, D93).
       "/platform/thing/Vessel",
     ]);
-    for (const file of (readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[]).filter((f) => f.endsWith(".yaml"))) {
+    const fixtures = commonsFixtures();
+    expect(fixtures.length).toBeGreaterThan(0);
+    for (const file of fixtures) {
       // A child row inherits its class down `extends:` (agent-rows W1).
-      let seed = read(`stuff/thing/fixture/${file}`);
+      let seed = read(file);
       for (let i = 0; i < 8 && !seed.class && seed.extends; i++) {
-        seed = read(`${seed.extends.slice(1)}.yaml`);
+        seed = read(seed.extends);
       }
       expect(shipped.has(seed.class ?? ""), file).toBe(true);
     }
@@ -171,7 +174,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
 
 describe("the bedroom — FUNCTION (D10)", () => {
   it("seeds a bed that is lieable and better than the floor", () => {
-    const bed = resolved("stuff/thing/fixture/furniture/bed.yaml");
+    const bed = resolved("/stuff/thing/fixture/furniture/bed");
     const slots = bed.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     // Authored constant, not derived — the aggregation from bedding
@@ -228,7 +231,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
     // The craft gather walk descends one level into OPEN room containers;
     // closed, the same larder is storage. Shipped behavior the archetype
     // now depends on, so it is pinned here.
-    expect(read("stuff/thing/fixture/larder.yaml").data?.open).toBe(true);
+    expect(read("/stuff/thing/fixture/larder").data?.open).toBe(true);
   });
 
   it("⭐⭐ authors NO air reserve — because no room does, and that is the point", () => {
@@ -273,7 +276,7 @@ describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
     // It names neither its drain nor its water: its premises' title claim
     // says both, so one row serves every house, café and restroom. Its
     // bowl holds what it could not flush, and a full one takes no more.
-    const toilet = read("stuff/thing/fixture/toilet.yaml");
+    const toilet = read("/stuff/thing/fixture/toilet");
     expect(toilet.class).toBe("/platform/thing/Toilet");
     expect(toilet.data?.interiorCapacity).toBeGreaterThan(0);
     expect(toilet.data?.wasteSink).toBeUndefined();
@@ -281,11 +284,11 @@ describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
   });
 
   it("the basin gets dirty (sanitation N6)", () => {
-    expect(read("stuff/thing/fixture/water-fixture/basin.yaml").class).toBe("/platform/thing/Basin");
+    expect(read("/stuff/thing/fixture/water-fixture/basin").class).toBe("/platform/thing/Basin");
   });
 
   it("the tub is a real rest surface, and it is warm", () => {
-    const tub = read("stuff/thing/fixture/furniture/tub.yaml");
+    const tub = read("/stuff/thing/fixture/furniture/tub");
     expect(tub.data?.restQuality).toBeGreaterThan(1);
     expect(tub.data?.warmth).toBeGreaterThan(0);
     const slots = tub.data?.staticSlots as Array<{ postures?: string[] }>;
@@ -304,7 +307,7 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("seating is a good you BUY, not a fitted built-in", () => {
-    const chair = resolved("stuff/thing/fixture/furniture/armchair.yaml");
+    const chair = resolved("/stuff/thing/fixture/furniture/armchair");
     expect(chair.class).toBe("/platform/thing/Furniture");
     // ...and it is in no archetype's populates.
     for (const name of ARCHETYPES) {
@@ -315,7 +318,8 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("no television — `watch` needs no object, so an object would model nothing", () => {
-    const files = readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[];
+    const files = commonsFixtures();
+    expect(files.length).toBeGreaterThan(0);
     expect(files.some((f) => /tv|television|screen/i.test(f))).toBe(false);
   });
 });
@@ -326,7 +330,7 @@ describe("venue-genericity and the tier invariant (D15, D13)", () => {
     // invariant that costs nothing now and is expensive to retrofit is that
     // NO row encodes a locality or assumes municipal plumbing.
     for (const name of ARCHETYPES) {
-      const raw = readFileSync(join(CONTENT, ROW[name]!), "utf8");
+      const raw = readFileSync(rowFile(ROW[name]!), "utf8");
       expect(raw).not.toMatch(/terminus|hinkley|municipal/i);
     }
   });

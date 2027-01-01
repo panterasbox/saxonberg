@@ -2,9 +2,9 @@
  * PackApi — the content-pack installer surface.
  *
  * A **content pack** is a standalone, git-versioned package
- * (`@saxonberg/content-*`) of `content/` (YAML — the installer's
- * jurisdiction) and, at the **capability rung**, `src/` (the TypeScript
- * classes that content names). The pack files are the **source of
+ * (`@saxonberg/content-*`) of rows (`content/`), documents (`documents/`) and,
+ * at the **capability rung**, the TypeScript classes those rows name
+ * (`source/`); `PackLayout` says which file is what, and at which address. The pack files are the **source of
  * truth**; the database is a *derived install* of them, and a pack's
  * code loads through the same class-path resolver as the kernel's.
  *
@@ -213,11 +213,11 @@ export interface PackReconcileResult {
   boot: Record<'sync-read' | 'producer', number>;
   /** A maintainers group with ≥1 member, or an organization with ≥1 position holder. */
   staffed: boolean;
-  /** `capability` when the pack ships a `src/`, else `data` (D4). */
+  /** `capability` when the pack ships a `source/`, else `data` (D4). */
   rung: 'capability' | 'data';
-  /** Every class the pack's rows name → `kernel`, or the pack `src/` file that backs it. */
+  /** Every class the pack's rows name → `kernel`, or the pack `source/` file that backs it. */
   classOrigins: Record<string, string>;
-  /** `pack sync` only: the `src/`-relative files hot-swapped because their hash changed. */
+  /** `pack sync` only: the `source/`-relative files hot-swapped because their hash changed. */
   codeReloaded: string[];
 }
 
@@ -308,10 +308,10 @@ export interface PackInstallRecord {
   /** The manifest's `boot:` as applied (`[]` on a failed pack) — what `bootManifest` reads. */
   boot: PackBootEntry[];
   maintainers: PackMaintainers;
-  /** Derived at install: `capability` when the pack ships a `src/`, else `data`. */
+  /** Derived at install: `capability` when the pack ships a `source/`, else `data`. */
   rung: 'capability' | 'data';
   /**
-   * `src/`-relative file → sha256 of the source the install (or the
+   * `source/`-relative file → sha256 of the source the install (or the
    * last `pack sync`) ran against. `pack status` compares it to disk:
    * a differing file is code the running server has not loaded.
    */
@@ -327,10 +327,10 @@ export interface PackStatusReport {
   refused: 'test-only' | null;
   /** The manifest version (when discovered). */
   manifestVersion: string | null;
-  /** `capability` (ships `src/`) or `data`; `null` when neither discovered nor recorded. */
+  /** `capability` (ships `source/`) or `data`; `null` when neither discovered nor recorded. */
   rung: 'capability' | 'data' | null;
   /**
-   * Capability packs only: `current` when every `src/` file on disk
+   * Capability packs only: `current` when every `source/` file on disk
    * matches what the record installed against, `stale` when an edit
    * has not been loaded (`pack sync` in dev; a restart in prod).
    */
@@ -498,7 +498,7 @@ export class PackApi {
 
   /**
    * Discovery's registration half, with no install: publish every
-   * capability pack's `src/` to the class-namespace table
+   * capability pack's `source/` to the class-namespace table
    * (`ModuleApi.registerPackSource`) so `StuffApi.resolveClassFile` can
    * serve `/<root>/…` class paths. `install` does this itself first
    * thing; this is for `test-bootstrap` and any caller that needs pack

@@ -24,8 +24,7 @@
  */
 
 import '../../../../../test-bootstrap';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import InboxRegistry from '../../registry/InboxRegistry';
@@ -60,6 +59,7 @@ import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 import type { Notice } from '../../../../lib/social/Notice';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
+import { documentFile, shippedDocuments } from '../../../../../../scripts/pack-roots';
 
 const AVA = '/platform/agent/Avatar/ava';
 const AVA_TWO = '/platform/agent/Avatar/ava-two';
@@ -68,7 +68,6 @@ const NPC = '/test/agent/barkeep';
 const ACCOUNT = 'user-ava';
 const DAY = 24 * 3600 * 1000;
 
-const CONTENT = join(process.cwd(), '../content/platform/content');
 
 let logic: SocialLogic;
 let kept: KeptFake;
@@ -76,13 +75,11 @@ let stored: Record<string, unknown>;
 
 /** The shipped rows of one directory, by the path they land at. */
 function rows(dir: string): Map<string, Record<string, unknown>> {
-  const at = join(CONTENT, dir);
-  const out = new Map<string, Record<string, unknown>>();
-  for (const file of readdirSync(at, { recursive: true }) as string[]) {
-    if (!file.endsWith('.yaml')) continue;
-    out.set(`/platform/${dir}/${file.slice(0, -5)}`, parseYaml(readFileSync(join(at, file), 'utf8')) as Record<string, unknown>);
-  }
-  return out;
+  return new Map(
+    shippedDocuments()
+      .filter((d) => d.path.startsWith(`/platform/${dir}/`))
+      .map((d) => [d.path, parseYaml(readFileSync(d.file, 'utf8')) as Record<string, unknown>]),
+  );
 }
 const NEWS = rows('news');
 const REASONS = rows('reasons');
@@ -388,7 +385,7 @@ describe('⭐ a channel’s line taken out', () => {
   });
 
   it('a kept line is found by it with the index every kind’s card has', () => {
-    const kind = parseYaml(readFileSync(join(CONTENT, 'kinds/notice.yaml'), 'utf8')) as { fields: Record<string, { index?: string }> };
+    const kind = parseYaml(readFileSync(documentFile('/platform/kinds/notice'), 'utf8')) as { fields: Record<string, { index?: string }> };
     expect(kind.fields.line!.index).toBe('line');
   });
 });

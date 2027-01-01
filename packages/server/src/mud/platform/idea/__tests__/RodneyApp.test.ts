@@ -15,8 +15,7 @@
 import '../../../../test-bootstrap';
 import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../../lib/augmentation/AetherHost';
@@ -53,6 +52,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { SecurityError } from '../../../lib/security/errors';
 import RodneyTickerController from '../cmd/stream/rodney/RodneyTickerController';
 import RodneyAlertController from '../cmd/stream/rodney/RodneyAlertController';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /** The ticker and alert verbs — the gated mutators' real callers (D61). */
 const TICKER_VERB = Object.create(RodneyTickerController.prototype) as object;
@@ -118,11 +118,10 @@ function hostState(): Record<string, unknown> {
 /** ⭐ A shipped reason row, worded as the game words it. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
   // A reason sits in its subsystem's folder (row-folders W3): find the shipped row by its word.
-  const dir = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/', import.meta.url));
-  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r === `${code}.yaml` || r.endsWith(`/${code}.yaml`));
-  if (!rel) throw new Error(`no shipped reason '${code}'`);
-  const data = parseYaml(readFileSync(`${dir}${rel}`, 'utf8')) as Record<string, unknown>;
-  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
+  const row = shippedDocuments('reason').find((d) => d.path.startsWith('/platform/reasons/') && d.path.endsWith(`/${code}`));
+  if (!row) throw new Error(`no shipped reason '${code}'`);
+  const data = parseYaml(readFileSync(row.file, 'utf8')) as Record<string, unknown>;
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, row.path).say(facts).toString());
 }
 
 let deleted: string[];

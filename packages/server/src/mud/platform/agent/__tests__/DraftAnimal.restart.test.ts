@@ -29,7 +29,6 @@ import { ContainerMixin } from '../../../lib/spatial/Container';
 import { StagedMixin } from '../../../lib/stuff/Staged';
 import { Document } from '../../../lib/persistence/Document';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import BodyPlan from '../../idea/species/BodyPlan';
 import StructuralTissue from '../../idea/material/StructuralTissue';
@@ -45,6 +44,7 @@ import { makeBody } from '../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { AnyConstructor } from '../../../api/mixin';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 /** A shoe for a hoof, as a trade would make one. */
 class Shoe extends Garment {
@@ -86,7 +86,7 @@ function mare(): DraftAnimal {
 }
 const EQUINE = '/test/draft/species/equine';
 const speciesRow = (rel: string): Record<string, unknown> =>
-  (YAML.parse(readFileSync(fileURLToPath(new URL(`../../../../../../content/species/content/stuff/idea/species/${rel}.yaml`, import.meta.url)), 'utf8')) as { data: Record<string, unknown> }).data;
+  (YAML.parse(readFileSync(rowFile(`/stuff/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
 function standEquine(): void {
   standShippedModules();
   const keratin = makeStuffAtPath(() => new StructuralTissue(), '/stuff/idea/material/tissue/keratin');
