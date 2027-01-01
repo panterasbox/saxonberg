@@ -65,11 +65,13 @@ function walkerIn(room: Location): Walker {
   return w;
 }
 
+let graph: ReturnType<typeof attachGraph>;
+
 beforeEach(() => {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   installV1QuantityTagTables();
-  attachGraph();
+  graph = attachGraph();
   vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
   buildMode('walk');
 });
@@ -146,6 +148,58 @@ describe('an act through a way nobody has taken', () => {
     expect(standing('lawn')).toEqual([]);
     expect((await door.canTraverse(who, 'walk')).ok).toBe(true);
     expect(standing('lawn')).toEqual(['lawn']);
+  });
+});
+
+describe('a kept door and the house behind it', () => {
+  const KEPT = '/world/_reads/exits/kept';
+  const HOUSE = '/world/_reads/house';
+  const kept = [
+    { path: KEPT, class: '/platform/idea/KeptDoor', data: { keptBy: HOUSE } },
+    { path: HOUSE, class: '/platform/idea/Business', data: { proprietorPath: '', positions: [], operatingLocations: [`${ZONE}/lawn`] } },
+    place('bank', [0, 0, 0], { south: to('lawn', { kind: KEPT }) }),
+    place('lawn', [0, -1, 0], { north: to('bank', { kind: KEPT }) }),
+  ];
+
+  /** Hold the house's making until told; answers the way to let it go. */
+  function holdTheHouse(): () => void {
+    let release = (): void => undefined;
+    const held = new Promise<void>((done) => (release = done));
+    const real = StuffApi.clone.bind(StuffApi);
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string, ...rest: []) => {
+      if (path === HOUSE) await held;
+      return real(path, ...rest);
+    }) as never);
+    return release;
+  }
+
+  it('⭐⭐ its own staff, walking in while it is still standing up, wait for it and get through; walking out waits for nothing', async () => {
+    await rows(...kept);
+    graph.table = { [`${ZONE}/lawn`]: [[HOUSE, 'house']] };
+    const release = holdTheHouse();
+    const bank = await stand('bank');
+    const lawn = await stand('lawn');
+    const coming = walkerIn(bank);
+    const going = walkerIn(lawn);
+    let through = 0;
+    const walks = [
+      LocomotionApi.go(coming, bank.getExit('south')!, 'walk'),
+      LocomotionApi.go(going, lawn.getExit('north')!, 'walk'),
+    ].map((walk) => walk.then((said) => ((through += 1), said)));
+    await new Promise((r) => setTimeout(r, 30));
+    expect([coming.getContainer(), going.getContainer()]).toEqual([bank, bank]);
+    expect(through).toBe(1);
+    release();
+    expect((await Promise.all(walks)).map((said) => said.ok)).toEqual([true, true]);
+    expect(coming.getContainer()).toBe(lawn);
+    expect(going.getContainer()).toBe(bank);
+  });
+
+  it('a house that cannot stand holds nobody at its door', async () => {
+    await rows(...kept.filter((r) => r.path !== HOUSE));
+    graph.table = { [`${ZONE}/lawn`]: [[HOUSE, 'house']] };
+    const bank = await stand('bank');
+    expect((await LocomotionApi.go(walkerIn(bank), bank.getExit('south')!, 'walk')).ok).toBe(true);
   });
 });
 

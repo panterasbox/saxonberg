@@ -88,6 +88,15 @@ describe('an exit into draft content', () => {
     expect(guard.reason).toContain('Hall');
   });
 
+  it('⭐⭐ says the same of a place that stands: what is in memory never shows', async () => {
+    dark.add('/test/pub/draftville');
+    const exit = exitTo(here(), DRAFT);
+    const unmade = (await exit.canTraverse({} as never)).reason;
+    const far = makeStuffAtPath(() => new Location(), DRAFT);
+    far.setShortDescription('The great hall of Draftville');
+    expect((await exit.canTraverse({} as never)).reason).toBe(unmade);
+  });
+
   it('an exit into PUBLISHED content is admitted', async () => {
     const exit = exitTo(here(), DRAFT);
     expect((await exit.canTraverse({} as never)).ok).toBe(true);

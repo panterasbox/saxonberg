@@ -854,21 +854,15 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
   }
 
   /**
-   * What to call the far side without resolving it — the live
-   * destination's presentation when it is resident, else the path's
-   * leaf read as words. ⭐ The whole point is that it never resolves:
-   * a refusal must be nameable for a place that is not loaded, not
-   * open, or not there.
+   * What to call the far side in a refusal: the last word of where the way
+   * leads, and never the place's own name. ⭐ A refusal must name a place
+   * that is not loaded, not open, or not there, and a place that happened to
+   * stand used to be named differently: whether it is in memory never shows,
+   * and its name is learned by going there.
    */
   public farSideName(): string {
-    const path = this._destinationPath;
-    if (path) {
-      const live = StuffApi.findByIdentityPath(path)[0];
-      if (live && MixinApi.isPerceptible(live)) return live.getPresentation();
-      const leaf = path.split('/').filter(Boolean).pop() ?? path;
-      return leaf.replace(/[-_]/g, ' ');
-    }
-    return 'that way';
+    const leaf = this._destinationPath?.split('#')[0]?.split('/').filter(Boolean).pop();
+    return leaf === undefined ? 'that way' : leaf.replace(/[-_]/g, ' ');
   }
 
   public isBlocked(): boolean { return this.blocked; }
