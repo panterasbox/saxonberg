@@ -857,3 +857,7 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 ## Drive record
 
 *(appended at build time)*
+
+## Master, each time it was merged
+
+- 2027-01-01, 7cc9f93113..8c19116ec2: documents only. Drive and walk untouched, no suite owed. Cost: none.
