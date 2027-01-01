@@ -491,6 +491,19 @@ nobody can leave one out. What reads from that one place:
 | **the person** | what hit them, when they ask |
 | **us** | which script was running when the game stopped |
 
+**What the demo found** *(build-4, branch `spike/tolla-in-a-box`, 2026-12-31; the attacks and the count for other characters still to come)*:
+
+- Her seven brains run on thirteen doors, nine if those that are one act are folded. Nine existed already; four were invented. None is hers alone. 283 lines an
+  author could write, for 727 of ours, and she behaves as she did.
+- ⚠ **The doors stop growing and the questions do not.** One of them, *look*, answered sixteen different questions, and an author who needs a fact it lacks waits
+  for the platform. That is the real price.
+- ⭐ **Looking has to be a question and not a description.** Describing the whole bar takes 55 to 95 ms and the whole game waits; asking about one thing takes 0.1.
+  *Proposed:* the door is a query in the language players already use to name things (MQL), which answers with things, and a fact is then asked of a thing.
+- The box itself costs almost nothing: 0.15 to 0.2 ms through a door, 0.15 MB for all of her.
+- A mistake names the author's own line, and the rest of the game goes on. An endless loop is stopped in 56 ms and cannot be caught.
+- *To change before it is real:* a box for each script and not for each character, since one script broke the other six · a command's words and its parts given
+  separately, so a path need not be chopped into a word · a saved script can be undone.
+
 So the measure of a door is not only how few there are:
 
 - ⭐ **A door is an act somebody in the world would recognize**: *ordered a round*, *called a colleague over*, *put out a lamp*. A door
