@@ -964,7 +964,11 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         const venue = isOpen(meant) ? meant : still[i % still.length]!;
         try {
           return await arrive(i, venue);
-        } catch (e) {
+        } catch (thrown) {
+          // A command nobody answered on the way in is that player's refusal, not the run's end.
+          const e = /no dispatch-response/.test((thrown as Error).message)
+            ? new BenchVenueError(`bench: a player on the way to ${venue.name} went unanswered: ${(thrown as Error).message}`)
+            : thrown;
           if (e instanceof BenchVenueError && (strikes[venue.name] = (strikes[venue.name] ?? 0) + 1) < 3) {
             console.error(`${e.message} (that player left; another tries)`);
             const gone = players.filter((p) => p.venue === venue).pop();
