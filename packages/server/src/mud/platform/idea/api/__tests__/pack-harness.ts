@@ -212,7 +212,7 @@ export function recordOf(packId: string): (PackInstallRecord & Row) | undefined 
 }
 
 export interface FixtureFile {
-  /** The row's address, without its first slash and with `.yaml`: `stuff/idea/material/gin.yaml`. */
+  /** The row's address, without its first slash and with `.yaml`: `nature/idea/material/gin.yaml`. */
   rel: string;
   class?: string;
   data?: Record<string, unknown>;

@@ -42,7 +42,7 @@ afterEach(() => {
   cleanupPacks();
 });
 
-const GIN_REL = 'stuff/idea/material/spirit/gin.yaml';
+const GIN_REL = 'nature/idea/material/spirit/gin.yaml';
 const GIN = '/nature/idea/material/spirit/gin';
 const BANK = '/name-banks/common';
 

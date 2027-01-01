@@ -568,7 +568,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * instance. Used by workspace controllers in source/mirror mode to
    * compute the resource zone before calling `can()`.
    *
-   * `lib/lounge/foo.ts` → tries `/lib/lounge/foo` (no match) → walks
+   * `studio/lounge/foo.ts` → tries `/studio/lounge/foo` (no match) → walks
    * up to `/studio` (match, extant FolderZone) → returns it.
    * `lib/security/SecurityPolicies.ts` → walks up → no FolderZone
    * match → returns `null` (the caller's title check then fails closed).

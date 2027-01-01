@@ -41,7 +41,7 @@ const ROWS = packFiles().filter((f) => f.pack === 'test-fixtures' && f.tree === 
 /** The old newbie-wilds pack, rebuilt from its folded rows. */
 function wildsPack(): string {
   const root = writePack('newbie-wilds', [], {
-    dependsOn: ['generic-objects', 'platform'],
+    dependsOn: ['platform'],
     manifest: {
       requires: {
         groups: [{ path: '/world/newbie-wilds/groups/newbie-wilds', purpose: "the frontier's own body" }],
@@ -83,22 +83,24 @@ describe('the widened domain-kind walk', () => {
 describe('the newbie-wilds pack (real root, real class resolution)', () => {
   /**
    * ⭐ This pack's people `extends:` the person kind, which
-   * `generic-objects` ships — and a parent row must be in the INSTALL
+   * the platform ships — and a parent row must be in the INSTALL
    * SET, not merely in the store, because packs reconcile in topological
-   * order. The real boot installs both; so does this test. The parent is
-   * a one-row stand-in under the owning pack's id rather than the whole
-   * 121-row pack, because the subject here is newbie-wilds.
+   * order. The real boot installs both; so does this test. The parents are
+   * stand-ins under the owning pack's id rather than the whole pack, because the subject here is newbie-wilds.
    */
   const withParent = async (): Promise<PackReconcileResult> => {
-    const parent = writePack('generic-objects', [
+    // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
+    // row (`/stuff/idea/Watercourse/steading`), covered at boot by the
+    // platform pack's `/stuff` claim through newbie-wilds' dependency on it.
+    const platform = writePack('platform', [
       {
-        rel: 'stuff/agent/person.yaml',
+        rel: 'platform/agent/person.yaml',
         class: '/platform/agent/Extra',
         data: {},
       },
       // …and the wolf extends the ANIMAL kind (agent-rows W2).
       {
-        rel: 'stuff/agent/animal.yaml',
+        rel: 'platform/agent/animal.yaml',
         class: '/platform/agent/Beast',
         data: {},
       },
@@ -106,35 +108,25 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
       // (place-rows W2): its open places `open-ground`, its roofless stone
       // buildings `stone-steading`.
       {
-        rel: 'stuff/place/open-ground.yaml',
+        rel: 'platform/place/open-ground.yaml',
         class: '/platform/place/Location',
         data: { enclosure: 'none', roof: 'none', _biomePath: '/nature/idea/biome/outdoor/baseline' },
       },
       {
-        rel: 'stuff/place/stone-steading.yaml',
+        rel: 'platform/place/stone-steading.yaml',
         class: '/platform/place/Location',
         data: { roof: 'none' },
       },
-    // ⭐ It depends on the platform, as the real one does: without that its
-    // rows sit under the platform's `/stuff` claim held by nobody in its
-    // holder set, and the install leaves them out — which the sold-parent
-    // check now refuses for every row that extends them.
-    ], { dependsOn: ['platform'] });
-    // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
-    // row (`/stuff/idea/Watercourse/steading`), covered at boot by the
-    // platform pack's `/stuff` claim through newbie-wilds' dependency on it —
-    // so the platform stands in here too, claiming only that.
-    const platform = writePack('platform', [
-      { rel: 'stuff/thing/stand-in.yaml', class: '/platform/thing/Thing', data: { shortDescription: 'stand-in' } },
     ], {
+      root: '/platform',
       manifest: {
         requires: {
           groups: [{ path: '/stuff/groups/commons', purpose: 'the commons' }],
-          title: [{ extent: '/stuff', holder: { group: '/stuff/groups/commons' } }],
+          title: [{ extent: '/platform', holder: { group: '/stuff/groups/commons' } }, { extent: '/stuff', holder: { group: '/stuff/groups/commons' } }],
         },
       },
     });
-    const results = await PackApi.install([platform, parent, wildsPack()]);
+    const results = await PackApi.install([platform, wildsPack()]);
     return results.find((x) => x.packId === 'newbie-wilds')!;
   };
   /** The pack's own rows — the parent stand-in is not one of them. */

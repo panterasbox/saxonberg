@@ -51,7 +51,7 @@ const PIE = {
   portions: 8,
   portionNoun: 'slice',
   makeup: [
-    { materialPath: `${MATTER}food/dough/dough`, fraction: 0.55 },
+    { materialPath: '/trade/baking/idea/material/food/dough/dough', fraction: 0.55 },
     { materialPath: '/trade/dairying/idea/material/hard-cheese', fraction: 0.25 },
     { materialPath: '/goods/cuisine/idea/material/vegetable/tomato', fraction: 0.2 },
   ],

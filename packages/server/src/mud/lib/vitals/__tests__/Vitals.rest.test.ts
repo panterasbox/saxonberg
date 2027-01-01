@@ -23,8 +23,8 @@ import type { Stuff } from '../../stuff/Stuff';
 import { rowFile } from '../../../../../scripts/pack-roots';
 
 /** A shipped row's mass and form, as authored. */
-function shipped(rel: string): { mass: number; form: string } {
-  const doc = YAML.parse(readFileSync(rowFile(`/stuff/thing/${rel}`), 'utf8')) as { data: { mass: number; constructionForm: string } };
+function shipped(address: string): { mass: number; form: string } {
+  const doc = YAML.parse(readFileSync(rowFile(address), 'utf8')) as { data: { mass: number; constructionForm: string } };
   return { mass: doc.data.mass, form: doc.data.constructionForm };
 }
 
@@ -53,8 +53,8 @@ describe('the rest read — what you wear (sleep D9, S11)', () => {
   });
 
   it('the shipped mail hauberk rests heavy; the shipped greatcoat does not', () => {
-    const mail = shipped('armor/mail-hauberk');
-    const coat = shipped('clothes/greatcoat');
+    const mail = shipped('/goods/arms/thing/armor/mail-hauberk');
+    const coat = shipped('/goods/clothing/thing/greatcoat');
     const inMail = wearing(garment(mail.mass, mail.form), garment(0.25)).restRead();
     expect(inMail.reasons).toContain('armor');
     expect(inMail.quality).toBeCloseTo(0.7, 5);

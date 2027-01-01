@@ -108,7 +108,7 @@ afterEach(() => {
 
 describe('PackApi.sync', () => {
   it('reconciles and re-hydrates the affected live singletons (no restart)', async () => {
-    const root = writePack('p', 'elsewhere/stuff/content/idea/material/spirit/gin.yaml', {
+    const root = writePack('p', 'elsewhere/nature/content/idea/material/spirit/gin.yaml', {
       name: 'gin',
       appearance: 'clear',
     });
@@ -116,7 +116,7 @@ describe('PackApi.sync', () => {
 
     // Edit the file.
     writeFileSync(
-      join(root, 'elsewhere/stuff/content/idea/material/spirit/gin.yaml'),
+      join(root, 'elsewhere/nature/content/idea/material/spirit/gin.yaml'),
       YAML.stringify({
         class: MATERIAL,
         data: { name: 'gin', appearance: 'cloudy' },
@@ -151,7 +151,7 @@ describe('PackApi.discoverPacks', () => {
     const manifests = await PackApi.discoverPacks();
     const base = manifests.find((m) => m.id === 'nature');
     expect(base).toBeDefined();
-    expect(base!.version).toBe('0.3.0');
-    expect(base!.dependsOn).toEqual(['platform']); // coverage rides the platform's /obj claim (wave 3)
+    expect(base!.version).toBe('0.1.0');
+    expect(base!.dependsOn).toEqual(['platform']);
   });
 });

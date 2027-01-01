@@ -510,7 +510,7 @@ describe('Hinkley Hills — the land-use gate', () => {
 
   it('⭐ …but a COVERED branch with no declared use still refuses', async () => {
     // The other half, and why `wild` stays fail-closed. `/studio` and
-    // `/studio` are titles over the TEMPLATE TREE rather than ground.
+    // `/home` are titles over the TEMPLATE TREE rather than ground.
     // They HAVE parcel rows, declare no use, and so answer `wild` — which
     // admits nothing. Covered-and-unzoned is policed; uncovered is not.
     seedParcel('/studio', null);

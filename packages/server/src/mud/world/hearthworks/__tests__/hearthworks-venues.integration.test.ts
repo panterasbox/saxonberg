@@ -75,12 +75,12 @@ import BusinessEntity from '../../../platform/idea/Business';
 import { rowFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
 /**
- * The three trade packs that ship every recipe (content packs wave 4a/4b):
+ * The packs that ship every recipe (content packs wave 4a/4b):
  * a trade owns what it introduces; generic-objects ships none. The
  * catalogue is path-agnostic — it serves every `recipe` document whoever
  * installed it.
  */
-const RECIPE_DIRS = ['/trade/smithing/recipes/', '/trade/cooking/recipes/', '/trade/hospitality/recipes/', '/goods/cuisine/recipes/hearth/'];
+const RECIPE_DIRS = ['/trade/smithing/recipes/', '/goods/arms/recipes/', '/goods/tableware/recipes/', '/trade/cooking/recipes/', '/trade/hospitality/recipes/', '/goods/cuisine/recipes/hearth/'];
 /** A shipped row's `data` block, by its address. */
 const readRow = (path: string): Record<string, unknown> =>
   (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
@@ -203,7 +203,7 @@ function loadPackMaterial(rel: string, platform = false, cuisine = false): Mater
       m.setSmokePoint(Quantity.of(d.smokePoint, 'K'));
     }
     return m;
-  }, `${cuisine ? '/goods/cuisine' : platform ? '/platform' : '/stuff'}/idea/material/${rel}`) as unknown as Material;
+  }, `${cuisine ? '/goods/cuisine' : platform ? '/platform' : '/nature'}/idea/material/${rel}`) as unknown as Material;
 }
 
 function makeForge(lit: boolean, bellows = false): Firebox {

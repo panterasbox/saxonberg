@@ -22,17 +22,13 @@ type Loose = Record<string, unknown>;
  * (paths W5), found by its class wherever it lies.
  */
 function stubTemplates(corpos: Loose[], brands: Loose[]): void {
-  vi.spyOn(Template, "findDescendants").mockImplementation(
-    async (basePath: string) =>
-      (basePath === Corpo.TEMPLATE_PATH_PREFIX
-        ? corpos.map((seed) => ({ path: `${Corpo.TEMPLATE_PATH_PREFIX}${String(seed.key)}`, data: seed }))
-        : []) as unknown as Template[],
-  );
   vi.spyOn(Template, "findByClass").mockImplementation(
     async (classPath: string) =>
       (classPath === Brand.CLASS_PATH
         ? brands.map(({ path, ...data }) => ({ path, class: Brand.CLASS_PATH, data }))
-        : []) as unknown as Template[],
+        : classPath === Corpo.CLASS_PATH
+          ? corpos.map((seed) => ({ path: `/corpo/${String(seed.key)}/idea/${String(seed.key)}`, class: Corpo.CLASS_PATH, data: seed }))
+          : []) as unknown as Template[],
   );
 }
 

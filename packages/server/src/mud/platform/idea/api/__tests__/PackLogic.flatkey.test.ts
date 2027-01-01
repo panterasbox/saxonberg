@@ -35,10 +35,10 @@ afterEach(() => {
 
 describe('a path-keyed document kind is not a flat namespace (name-bank)', () => {
   it('two packs each shipping `common` install two banks, each at its own root', async () => {
-    const a = writePack('alpha', [{ rel: 'stuff/idea/material/a.yaml' }], {
+    const a = writePack('alpha', [{ rel: 'nature/idea/material/a.yaml' }], {
       nameBanks: [{ key: 'common', given: ['A'], surname: ['A'] }],
     });
-    const b = writePack('beta', [{ rel: 'stuff/idea/material/b.yaml' }], {
+    const b = writePack('beta', [{ rel: 'nature/idea/material/b.yaml' }], {
       nameBanks: [{ key: 'common', given: ['B'], surname: ['B'] }],
     });
     const results = await PackApi.install([a, b]);
@@ -83,7 +83,7 @@ describe('a typed word over a document kind (emote)', () => {
 
   it('within one pack: two files claiming one verb abort that pack', async () => {
     const grin = { verb: 'grin', grammar: { slots: {}, template: 'grins' } };
-    const p = writePack('p', [{ rel: 'stuff/idea/material/a.yaml' }], { root: '/p' });
+    const p = writePack('p', [{ rel: 'nature/idea/material/a.yaml' }], { root: '/p' });
     writeDocumentFile(p, 'emote', 'emotes/grin', grin);
     writeDocumentFile(p, 'emote', 'emotes/extra/grin', grin);
     const [r] = await PackApi.install([p]);

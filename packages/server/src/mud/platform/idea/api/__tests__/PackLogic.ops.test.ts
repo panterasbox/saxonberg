@@ -39,9 +39,9 @@ afterEach(() => {
   cleanupPacks();
 });
 
-const GIN_REL = 'stuff/idea/material/spirit/gin.yaml';
+const GIN_REL = 'nature/idea/material/spirit/gin.yaml';
 const GIN = '/nature/idea/material/spirit/gin';
-const RUM_REL = 'stuff/idea/material/spirit/rum.yaml';
+const RUM_REL = 'nature/idea/material/spirit/rum.yaml';
 
 /** Install, then create a both-changed conflict at gin. Returns the root. */
 async function conflicted(): Promise<string> {
@@ -61,7 +61,7 @@ describe('dry-run', () => {
     // file edit (update), DB edit on rum (keep), new file (insert), pin.
     writeDomainFile(root, { rel: GIN_REL, data: { v: 1 } });
     contentRows().find((r) => r.path === '/nature/idea/material/spirit/rum')!.data = { edited: true };
-    writeDomainFile(root, { rel: 'stuff/idea/material/spirit/vodka.yaml' });
+    writeDomainFile(root, { rel: 'nature/idea/material/spirit/vodka.yaml' });
     recordOf('p')!.pins.push('/nature/idea/material/spirit/rum');
 
     const before = structuredClone(store.rows);

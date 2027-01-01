@@ -14,6 +14,7 @@ new:
   depends: [panterasbox-lounge]
 grounds:
   arcana: {wiki: /wiki}
+  clothing: {wiki: /wiki}
   corpo-goodkin: {wiki: /wiki}
   cuisine: {wiki: /wiki}
   cultures: {address: /address}
@@ -25,6 +26,7 @@ grounds:
   panterasbox-lounge: {address: /address/lounge, agencies: /system/tpa/agencies}
   platform: {wiki: /wiki, address: /address, home: /home, studio: /studio, forum: /forum, ops: /ops, compact: /compact}
   saxonberg: {wiki: /wiki, address: /address/saxonberg, moderators: /guild/moderators, agencies: /system/tpa/agencies, programs: /platform/programs}
+  tools: {wiki: /wiki}
   trade-cordage: {wiki: /wiki}
   trade-farming: {wiki: /wiki}
   trade-painting: {wiki: /wiki}
@@ -1190,10 +1192,10 @@ moves:
   - { from: /wiki/guide/equanimity, pack: nature }
   - { from: /wiki/guide/feet-and-footing, pack: nature }
   - { from: /wiki/guide/keeping-time, pack: nature }
-  - { from: /wiki/guide/keeping-warm, pack: platform }
+  - { from: /wiki/guide/keeping-warm, pack: clothing }
   - { from: /wiki/guide/linking-your-accounts, pack: nature }
   - { from: /wiki/guide/pain, pack: nature }
-  - { from: /wiki/guide/phone, pack: platform }
+  - { from: /wiki/guide/phone, pack: tools }
   - { from: /wiki/guide/pictures-and-their-labels, pack: nature }
   - { from: /wiki/guide/scripts, pack: nature }
   - { from: /wiki/guide/sizes-and-fit, pack: nature }

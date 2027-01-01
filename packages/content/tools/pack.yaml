@@ -1,6 +1,7 @@
 id: tools
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /goods/tools
+grounds: { wiki: /wiki }
 description: >-
   Tools, gear and instruments: what people carry to do something with.
 requires:

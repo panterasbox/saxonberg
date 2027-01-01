@@ -56,13 +56,12 @@ describe("⭐ the lounge's signs read exactly as before, their marks under their
   beforeEach(async () => {
     StuffApi.clearAll();
     ShadowApi._clearAllForTesting();
-    vi.spyOn(Template, "findDescendants").mockImplementation(async (basePath: string) =>
-      (basePath === Corpo.TEMPLATE_PATH_PREFIX
-        ? shippedCorpos().map((d) => ({ path: `${basePath}${String(d.key)}`, data: d }))
-        : []) as unknown as Template[],
-    );
     vi.spyOn(Template, "findByClass").mockImplementation(async (classPath: string) =>
-      (classPath === Brand.CLASS_PATH ? shippedMarks() : []) as unknown as Template[],
+      (classPath === Brand.CLASS_PATH
+        ? shippedMarks()
+        : classPath === Corpo.CLASS_PATH
+          ? shippedCorpos().map((d) => ({ path: `/corpo/${String(d.key)}/idea/${String(d.key)}`, class: Corpo.CLASS_PATH, data: d }))
+          : []) as unknown as Template[],
     );
     const cat = makeStuffAtPath(() => new CorpoCatalogue(), "/platform/idea/catalogue/CorpoCatalogue");
     await cat.onCreate();

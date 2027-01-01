@@ -4490,6 +4490,8 @@ export class PackLogic extends ApiLogic {
         version: record.version,
         dependsOn: [],
         root: `/${record.packId}`,
+        grounds: {},
+        registers: [],
         requires: record.requires ?? { groups: [], title: [] },
         boot: record.boot ?? [],
         testOnly: false,

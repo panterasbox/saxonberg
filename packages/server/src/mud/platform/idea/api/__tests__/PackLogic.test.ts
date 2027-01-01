@@ -169,8 +169,8 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('insert: fresh DB → stamped rows, listed in `inserted`', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
-      { rel: 'stuff/idea/material/element/iron.yaml', data: { name: 'iron' } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
+      { rel: 'nature/idea/material/element/iron.yaml', data: { name: 'iron' } },
     ]);
     const [r] = await PackApi.install([root]);
     expect(r!.inserted.sort()).toEqual([
@@ -186,7 +186,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('update: changed file overwrites; second run is a no-op', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin', density: 940 } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin', density: 940 } },
     ]);
     await PackApi.install([root]);
 
@@ -210,8 +210,8 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('delete: a stamped row whose file vanished is removed', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml' },
-      { rel: 'stuff/idea/material/spirit/rum.yaml' },
+      { rel: 'nature/idea/material/spirit/gin.yaml' },
+      { rel: 'nature/idea/material/spirit/rum.yaml' },
     ]);
     await PackApi.install([root]);
     expect(contentRows()).toHaveLength(2);
@@ -231,7 +231,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
       data: { name: 'old gin' },
     });
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
     ]);
 
     const [r] = await PackApi.install([root]);
@@ -249,7 +249,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
       class: '/platform/thing/Thing',
       data: { name: 'sword' },
     });
-    const root = writePack('p', [{ rel: 'stuff/idea/material/spirit/gin.yaml' }]);
+    const root = writePack('p', [{ rel: 'nature/idea/material/spirit/gin.yaml' }]);
     const [r] = await PackApi.install([root]);
     expect([...r!.inserted, ...r!.updated, ...r!.deleted]).not.toContain(
       '/world/some/player/sword',
@@ -261,8 +261,8 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('requires-kernel: a bogus class aborts before any write', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml' },
-      { rel: 'stuff/idea/material/bad.yaml', class: '/nature/idea/material/DoesNotExist' },
+      { rel: 'nature/idea/material/spirit/gin.yaml' },
+      { rel: 'nature/idea/material/bad.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
     // Per-pack failure isolation: boot continues WITHOUT the pack — the
     // failure is recorded, never thrown (A17.1 / A10.10).
@@ -385,6 +385,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     vi.unstubAllEnvs();
 
     const base = results.find((r) => r.packId === 'nature');
+    expect(results.filter((r) => r.failure).map((r) => `${r.packId}: ${r.failure!.error}`)).toEqual([]);
     expect(base).toBeDefined();
     // Materials + biomes inserted as stamped domain rows.
     expect(base!.inserted).toContain('/nature/idea/material/bulk/water');

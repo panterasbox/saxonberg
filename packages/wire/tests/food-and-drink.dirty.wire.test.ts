@@ -329,7 +329,7 @@ const PICKLE = [
   { materialPath: `${MATTER}mineral/salt`, fraction: 0.01 },
 ];
 const DOUGH = [
-  { materialPath: `${MATTER}food/cereal/wheat-flour`, fraction: 0.6 },
+  { materialPath: '/trade/milling/idea/material/food/cereal/wheat-flour', fraction: 0.6 },
   { materialPath: `${MATTER}bulk/water`, fraction: 0.39 },
   { materialPath: `${MATTER}mineral/salt`, fraction: 0.01 },
 ];
@@ -339,7 +339,7 @@ const PIE: Record<string, unknown> = {
   portions: 8,
   portionNoun: 'slice',
   makeup: [
-    { materialPath: `${MATTER}food/dough/dough`, fraction: 0.55 },
+    { materialPath: '/trade/baking/idea/material/food/dough/dough', fraction: 0.55 },
     { materialPath: '/trade/dairying/idea/material/hard-cheese', fraction: 0.25 },
     { materialPath: TOMATO, fraction: 0.2 },
   ],
@@ -347,7 +347,7 @@ const PIE: Record<string, unknown> = {
 /** What a pizza is made of, for so many pies, and an oven hot enough for one. */
 async function pizzeria(s: Session, pies: number, opts: { sauce?: boolean } = {}): Promise<void> {
   await lit(s, '"domed oven"');
-  await pailOf(s, `${MATTER}food/dough/dough`, 0.45 * pies);
+  await pailOf(s, '/trade/baking/idea/material/food/dough/dough', 0.45 * pies);
   if (opts.sauce !== false) {
     await put(s, '/goods/tableware/thing/bowl', {
       interiorMaterial: COOKED,
@@ -569,7 +569,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['lean-loaf'], 'baking');
     await lit(s, '"clay oven"');
     await put(s, '/trade/coopering/thing/pail', { interiorMaterial: '/trade/apiculture/idea/material/honey', interiorAmount: 0.3, keywords: ['honey', 'pail'] });
-    const dough = { interiorMaterial: `${MATTER}food/dough/proofed-dough`, interiorAmount: 1.05, interiorPayload: { recipeId: 'dough', grade: 'fair', makeup: DOUGH } };
+    const dough = { interiorMaterial: '/trade/baking/idea/material/food/dough/proofed-dough', interiorAmount: 1.05, interiorPayload: { recipeId: 'dough', grade: 'fair', makeup: DOUGH } };
     const loaves: string[] = [];
     for (const honey of [0, 4]) {
       const pail = await put(s, '/trade/coopering/thing/pail', dough);
@@ -623,7 +623,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['baked-custard']);
     await lit(s, 'oven');
     for (let i = 0; i < 2; i++) await put(s, '/trade/ranching/thing/egg');
-    await pailOf(s, `${MATTER}food/milk`, 0.6);
+    await pailOf(s, '/trade/ranching/idea/material/food/milk', 0.6);
     await put(s, '/trade/sugar/thing/sugar-sack');
     await put(s, '/goods/tableware/thing/bowl');
     const made = await getting(s, 'cook baked-custard');
@@ -967,7 +967,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       expectOk((await say(s, `close #${box}`)).r);
     }
     // A drink sets there too, and thaws as it was.
-    const milk = await hand(s, `${DAIRY}jug`, { interiorMaterial: `${MATTER}food/milk`, interiorAmount: 0.3 });
+    const milk = await hand(s, `${DAIRY}jug`, { interiorMaterial: '/trade/ranching/idea/material/food/milk', interiorAmount: 0.3 });
     const fresh = tongue((await say(s, `taste #${milk}`)).text);
     expect(fresh).not.toBe('');
     await say(s, `open #${boxes[0]}`);
@@ -1532,7 +1532,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const platter = await put(filthy!, `${FOOD}food/shared-platter`, {
       portions: 4,
       makeup: [
-        { materialPath: `${MATTER}food/bread`, fraction: 0.4 },
+        { materialPath: '/trade/baking/idea/material/food/bread', fraction: 0.4 },
         { materialPath: `${FOODSTUFF}pulse/lentil`, fraction: 0.4 },
         { materialPath: TOMATO, fraction: 0.2 },
       ],
@@ -1571,7 +1571,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 31 [staged] · foul water makes you ill and boiled does not; salted broth mends a sweated body better than water', async () => {
     // ⚠ The river runs clean in spring, so the skin comes already filled from it in a dry month.
     const [foul, boiled] = [await person('foul', COOKHOUSE), await person('boiled', COOKHOUSE)];
-    const FOULED = `${MATTER}bulk/fouled-water`;
+    const FOULED = '/system/water/idea/material/bulk/fouled-water';
     const skin = { interiorMaterial: FOULED, interiorAmount: 1 };
     await lit(boiled, 'oven');
     for (const s of [foul, boiled]) expectOk(await s.cmd('testharness pool me hydration 40'));

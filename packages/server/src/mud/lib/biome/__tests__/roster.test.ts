@@ -98,6 +98,12 @@ describe('Biome roster — slim demonstrative inventory', () => {
       'outdoor/meadow',
       'indoor',
       'indoor/baseline',
+      // The wood's, and the water's: nature has every biome, whoever's place names it.
+      'outdoor/woodland',
+      'outdoor/open-water',
+      'water',
+      'water/open',
+      'water/under',
     ]);
     const actual = new Set(
       packFiles()

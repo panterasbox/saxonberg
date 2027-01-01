@@ -69,7 +69,7 @@ async function page(who: Stuff | null, body: string): Promise<string> {
 const flat = (mml: string): string => Mml.flatten(mml).replace(/\*\*|\*/g, '').replace(/\s+/g, ' ');
 
 beforeAll(() => {
-  const packs = ['morality-commons', 'compact-law', 'panterasbox-lounge'];
+  const packs = ['morality-commons', 'compact-law', 'jeruelism'];
   shipped = ['trope', 'beat', 'law', 'text'].flatMap((kind) =>
     shippedDocuments(kind)
       .filter((d) => packs.includes(d.pack))

@@ -17,7 +17,7 @@ import YAML from 'yaml';
 import { rowFile, documentFile, packFiles, shippedDocuments } from '@saxonberg/server/pack-roots';
 
 const BAKING = '/trade/baking';
-const MATS = '/nature/idea/material/food';
+const MATS = '/trade/baking/idea/material/food';
 // The dough states sit in their family's folder (row-folders W4); bread stays beside them.
 const material = (m: string): string => `${MATS}/${m === 'bread' ? m : `dough/${m}`}`;
 const FOOD = '/goods/cuisine/thing/food';
@@ -73,7 +73,7 @@ describe('the five materials, and why there are exactly five', () => {
     // STALE. A loaf on bare `Provision` would spoil and never go hard —
     // silently, and `lint:perishable` cannot see it because such a row
     // PASSES that gate.
-    expect((row(`${MATS}/bread`).tags as string[])).toContain('bread');
+    expect((row('/trade/baking/idea/material/food/bread').tags as string[])).toContain('bread');
   });
 
   it('every dough state is perishable — a wet dough goes off fast', () => {
@@ -232,8 +232,8 @@ describe('the rows', () => {
     // claim is checked against the shipped numbers and not a stub.
     const MILL = `${MATS}/cereal`;
     const mats: Record<string, Record<string, unknown>> = {
-      '/trade/milling/idea/material/food/cereal/wheat-flour': row(`${MILL}/wheat-flour`),
-      '/trade/milling/idea/material/food/cereal/bran': row(`${MILL}/bran`),
+      '/trade/milling/idea/material/food/cereal/wheat-flour': row('/trade/milling/idea/material/food/cereal/wheat-flour'),
+      '/trade/milling/idea/material/food/cereal/bran': row('/trade/milling/idea/material/food/cereal/bran'),
     };
     const label = (name: string): Record<string, number> => {
       const r = row(`${FOOD}/${name}`);

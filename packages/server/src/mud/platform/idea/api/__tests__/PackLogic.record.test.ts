@@ -40,7 +40,7 @@ afterEach(() => {
   cleanupPacks();
 });
 
-const GIN = 'stuff/idea/material/spirit/gin.yaml';
+const GIN = 'nature/idea/material/spirit/gin.yaml';
 
 describe('the install record', () => {
   it('fresh store: one applied record per pack, with baselines for every row', async () => {
@@ -106,9 +106,9 @@ describe('the install record', () => {
   it('failure isolation: a requires-kernel failure records status failed; siblings apply', async () => {
     const bad = writePack('bad', [
       { rel: GIN },
-      { rel: 'stuff/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
+      { rel: 'nature/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
-    const good = writePack('good', [{ rel: 'stuff/idea/material/element/iron.yaml' }]);
+    const good = writePack('good', [{ rel: 'nature/idea/material/element/iron.yaml' }]);
     const results = await PackApi.install([bad, good]);
     const rb = results.find((r) => r.packId === 'bad')!;
     const rg = results.find((r) => r.packId === 'good')!;
@@ -123,7 +123,7 @@ describe('the install record', () => {
 
   it('a failed pack that is later fixed re-applies and clears the failure', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
+      { rel: 'nature/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
     await PackApi.install([root]);
     expect(recordOf('p')!.status).toBe('failed');

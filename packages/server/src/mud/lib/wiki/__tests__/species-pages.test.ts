@@ -27,7 +27,7 @@ function front(slug: string): { front: Front; body: string } {
 const ROWS = packFiles().filter((f) => f.tree === 'content' && f.pack === 'nature' && f.address.startsWith(SPECIES));
 const ADDRESSES = new Set(ROWS.map((f) => f.address));
 const slugs = shippedDocuments('wiki')
-  .filter((d) => d.pack === 'nature' && d.path.startsWith(PAGES))
+  .filter((d) => d.pack === 'nature' && d.path.startsWith(PAGES) && ((parse(readFileSync(d.file, 'utf8')) as Front).subject?.ref ?? '').startsWith(SPECIES))
   .map((d) => d.path.slice(PAGES.length));
 const subjects = new Map(slugs.map((s) => [front(s).front.subject?.ref, s]));
 

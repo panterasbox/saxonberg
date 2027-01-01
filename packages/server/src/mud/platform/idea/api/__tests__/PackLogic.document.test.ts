@@ -403,7 +403,7 @@ describe('the recipe document kind', () => {
   };
 
   it('installs at /goods/test/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
-    const packRoot = writePack('g', [], { root: '/generic-objects' });
+    const packRoot = writePack('g', [], { root: '/goods/test' });
     writeDocumentFile(packRoot, 'recipe', 'recipes/martini', MARTINI);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.inserted).toEqual(['/recipes/martini']);
@@ -419,7 +419,7 @@ describe('the recipe document kind', () => {
   });
 
   it('a recipe file with empty inputSlots fails the pack at read', async () => {
-    const packRoot = writePack('g', [], { root: '/generic-objects' });
+    const packRoot = writePack('g', [], { root: '/goods/test' });
     writeDocumentFile(packRoot, 'recipe', 'recipes/martini', { ...MARTINI, inputSlots: [] });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure?.step).toBe('read');
