@@ -55,7 +55,7 @@ suite.skipIf(!SOAK)('pain — the soak drive', () => {
       eased += (JSON.stringify(frame).match(/The pain has eased\./g) ?? []).length;
     });
     try {
-      const bandage = await hand(s, '/stuff/thing/bandage');
+      const bandage = await hand(s, '/goods/tools/thing/bandage');
       await wiz.cmd(`testharness body-wound ${s.handle} body.arm.left point 1.5`);
       expect(await painWord(s)).not.toBeNull();
       expectOk(await s.cmd(`treat --with #${bandage}`));

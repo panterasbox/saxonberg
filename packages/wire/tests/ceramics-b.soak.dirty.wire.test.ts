@@ -456,7 +456,7 @@ async function relineWhole(): Promise<string> {
     // copper's 1358, so 13 never smelted. What the shelf cannot sell is
     // handed (setup, as ceramics-c's reline is): the FIT is the act.
     if (!/firebrick/i.test(await held())) {
-      for (let i = 0; i < 6; i++) await hand(k, '/stuff/thing/firebrick');
+      for (let i = 0; i < 6; i++) await hand(k, '/platform/thing/issued/firebrick');
       // eslint-disable-next-line no-console -- the drive's own record
       console.log('  [drive] (the store is bare: 6 firebricks handed)');
     }
@@ -570,7 +570,7 @@ suite('⭐ 13 — wear a crucible', () => {
             await goTo(PROVISIONING);
             for (let j = 0; j < 8; j++) if (!/you buy/i.test(await say('buy firebrick'))) break;
             await goTo(SMELTER);
-            if (!/firebrick/i.test(await held())) for (let j = 0; j < 4; j++) await hand(k, '/stuff/thing/firebrick');
+            if (!/firebrick/i.test(await held())) for (let j = 0; j < 4; j++) await hand(k, '/platform/thing/issued/firebrick');
           }
           const fit = await act('fit lining to furnace', '1 hour');
           if (refusedFor(fit.r) !== null) break;

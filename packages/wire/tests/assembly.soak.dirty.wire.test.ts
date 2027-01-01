@@ -102,7 +102,7 @@ const T = {
   inshave: '/trade/coopering/thing/inshave',
   rod: '/trade/coopering/thing/gauging-rod',
   peg: '/trade/carpentry/thing/timber/peg',
-  cask: '/stuff/thing/vessel/cask',
+  cask: '/platform/thing/issued/cask',
   brewCask: '/trade/brewing/thing/cask',
   frame: '/trade/carpentry/thing/frame',
   plow: '/trade/farming/thing/plow',
