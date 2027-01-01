@@ -491,7 +491,7 @@ nobody can leave one out. What reads from that one place:
 | **the person** | what hit them, when they ask |
 | **us** | which script was running when the game stopped |
 
-**What the demo found** *(build-4, branch `spike/tolla-in-a-box`, 2026-12-31; the attacks and the count for other characters still to come)*:
+**What the demo found** *(build-4, branch `spike/tolla-in-a-box`, 2026-12-31; finished)*:
 
 - Her seven brains run on thirteen doors, nine if those that are one act are folded. Nine existed already; four were invented. None is hers alone. 283 lines an
   author could write, for 727 of ours, and she behaves as she did.
@@ -503,6 +503,14 @@ nobody can leave one out. What reads from that one place:
 - A mistake names the author's own line, and the rest of the game goes on. An endless loop is stopped in 56 ms and cannot be caught.
 - *To change before it is real:* a box for each script and not for each character, since one script broke the other six · a command's words and its parts given
   separately, so a path need not be chopped into a word · a saved script can be undone.
+
+- **The count levels off**: 16 with the two behaviors that were missed, 19 after Dave, and still 19 after Stew and a storekeeper. About two more for what is
+  designed and not built.
+
+**Rules for the real one**, each from something that went wrong: nothing that fails in a box gets out of it, loading included · processor time is limited and
+not the clock on the wall · a script says only so much in one turn · a script that keeps failing loses its turn · whose work something is does not depend on
+who happened to set the script off · ⭐ **a seat's powers are the person's and not their script's**: what a job may spend, a script spends only if whoever holds the
+ground has said so.
 
 So the measure of a door is not only how few there are:
 
