@@ -209,14 +209,14 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
   });
 
   it('the ecology splits on FUNCTION vs CHARACTER, and the split is visible in the file tree', () => {
-    // Functional — a need EVERY mine has — ships in the trade.
-    const trade = shippedBy('trade-mining').map((f) => f.address);
+    // Functional — a need EVERY mine has — is nature's, and the trade names it.
+    const nature = shippedBy('nature').map((f) => f.address);
     const venue = shippedBy('test-fixtures').map((f) => f.address);
     for (const species of [
       `${SPECIES}animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria`,
       `${SPECIES}animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus`,
     ]) {
-      expect(trade).toContain(species);
+      expect(nature).toContain(species);
       expect(venue).not.toContain(species);
     }
     // Character — THIS place's ecology — ships in the venue, and a second
@@ -227,11 +227,9 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     expect(venueSpecies.some((f) => f.includes('fodinae'))).toBe(true);
   });
 
-  it('⭐ ALL of it lands at the /nature/idea/species COMMONS path — ownership ≠ namespace', () => {
-    // Relocating a row later is a file move plus a title-claim edit: no
-    // path changes, and nothing to migrate. That is what makes it safe to
-    // leave the content-architecture question open.
-    for (const pack of ['trade-mining', 'test-fixtures']) {
+  it('⭐ ALL of it is under /nature/idea/species, and the trade ships none', () => {
+    expect(shippedBy('trade-mining').filter((f) => f.address.includes('/idea/species/'))).toEqual([]);
+    for (const pack of ['nature', 'test-fixtures']) {
       const species = shippedBy(pack).filter((f) => f.address.includes('/idea/species/') && f.tree === 'content');
       expect(species.filter((f) => f.address.startsWith(SPECIES)), pack).not.toHaveLength(0);
       expect(species.filter((f) => !f.address.startsWith(SPECIES)), pack).toEqual([]);

@@ -355,7 +355,7 @@ describe('the rows author what the trade needs', () => {
 
   it('⭐ four materials: one flour per CEREAL, none per band', () => {
     for (const m of ['wheat-flour', 'barley-flour', 'bran', 'grist']) {
-      expect(() => rowFile(`/nature/idea/material/food/cereal/${m}`)).not.toThrow();
+      expect(() => rowFile(`/trade/milling/idea/material/food/cereal/${m}`)).not.toThrow();
     }
     // ⚠ No `wholemeal-flour`, no `white-flour`. Extraction is a payload
     // fact; a row per band would make 0.61 and 0.62 identical.

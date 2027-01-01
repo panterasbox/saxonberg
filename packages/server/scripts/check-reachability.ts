@@ -658,7 +658,7 @@ export function collectFaucets(
       }
       if (node && typeof node === "object") {
         // ⭐ A place's `plumbing:` WORD reaches its run row — the room stands
-        // up `/goods/furniture/thing/fixture/<word>-run` the first time a tap needs it
+        // up `/platform/thing/issued/<word>-run` the first time a tap needs it
         // (`PlumbedMixin`) — and so does the shipped default word
         // (`plumbing.defaultRun`). A word, not a path, so the leaf walk
         // below cannot see it.
@@ -670,7 +670,7 @@ export function collectFaucets(
               ? rec.value
               : null;
         if (word !== null && word !== "none") {
-          const run = `/goods/furniture/thing/fixture/${word}-run`;
+          const run = `/platform/thing/issued/${word}-run`;
           if (!named.has(run)) named.set(run, { field: "plumbing", file });
         }
         for (const [k, v] of Object.entries(node as Record<string, unknown>)) {

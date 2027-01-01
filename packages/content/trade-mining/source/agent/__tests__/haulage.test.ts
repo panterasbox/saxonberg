@@ -9,9 +9,8 @@
  * and the engine already knew it. No mining code participates.
  *
  * ⚠ The rows themselves are also asserted: the two FUNCTIONAL species —
- * haulage and reading air, needs every mine has — ship in the trade, at
- * the `/nature/idea/species` commons PATH. Pack ownership is a review
- * unit, not a namespace.
+ * haulage and reading air, needs every mine has — are nature's, and the
+ * trade's agents name them.
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -22,9 +21,9 @@ import { effectiveRow, inheritanceIndex, packFiles } from '@saxonberg/server/pac
 
 const index = inheritanceIndex();
 
-/** A row this trade ships, by its path. */
+/** A row by its path: this trade's, or the species nature has. */
 function row(address: string): Record<string, unknown> {
-  const shipped = packFiles().find((f) => f.pack === 'trade-mining' && f.tree === 'content' && f.address === address);
+  const shipped = packFiles().find((f) => (f.pack === 'trade-mining' || f.pack === 'nature') && f.tree === 'content' && f.address === address);
   expect(shipped, address).toBeDefined();
   return YAML.parse(readFileSync(shipped!.file, 'utf8')) as Record<string, unknown>;
 }
@@ -77,16 +76,13 @@ describe('the two functional species', () => {
     );
   });
 
-  it('⚠ both FUNCTIONAL species ship in the TRADE, at the commons path', () => {
+  it('⚠ both FUNCTIONAL species are nature\'s, whoever works them', () => {
     for (const species of [PONY_SPECIES, CANARY_SPECIES]) {
       const r = row(species);
       // A kept animal: its class is a domesticate's, named over its sleep
       // kind's or given by it (the pony's `equine`), so read through its kinds.
       expect(effectiveRow(species, index.rows).class).toBe('/platform/idea/species/Domesticate');
       expect(String(r.extends)).toMatch(/^\/nature\/idea\/species\/kind\//);
-      // The path is the commons'; the file is the trade's. Relocating one
-      // later is a file move plus a title-claim edit — no path changes,
-      // nothing to migrate.
       expect(species.startsWith('/nature/idea/species/')).toBe(true);
     }
   });

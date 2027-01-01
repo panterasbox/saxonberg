@@ -66,7 +66,7 @@ describe('the carcass opens onto rows that exist', () => {
   });
 
   it('⭐ no farm species authors a yield list — the field is gone', () => {
-    const species = packFiles().filter((f) => f.pack === 'trade-ranching' && f.tree === 'content' && f.address.startsWith('/nature/idea/species/'));
+    const species = packFiles().filter((f) => f.pack === 'nature' && f.tree === 'content' && f.address.startsWith('/nature/idea/species/'));
     expect(species).not.toHaveLength(0);
     const authored = species.filter((f) => 'butcheryYield' in ((YAML.parse(readFileSync(f.file, 'utf8')) as { data?: Record<string, unknown> }).data ?? {}));
     expect(authored.map((f) => f.address)).toEqual([]);
