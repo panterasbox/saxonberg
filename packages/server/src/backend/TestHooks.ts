@@ -108,6 +108,7 @@ import type { PassportGoogleProfile } from '@saxonberg/types';
 import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { WorldClockApi } from '../mud/api/worldclock';
+import type { EvictionReport } from '../mud/api/residency';
 import { User } from '../mud/lib/identity/User';
 import { ConnectionApi } from '../mud/api/connection';
 import { AccountLink } from '../mud/lib/identity/AccountLink';
@@ -744,6 +745,12 @@ export class TestHooks {
   public static async stage(path: string, method: string, args: readonly unknown[]): Promise<StageReport> {
     TestHooks.#assertTestMode('stage');
     return ExecutionContextApi.runRoot(TestHooks, 'stage', () => TestHarnessApi.stage(path, method, args), { acting: { system: 'test-harness' } });
+  }
+
+  /** TEST-ONLY: let one place go through the residency sweep's own vetoes, and say which held it. */
+  public static async evict(path: string): Promise<EvictionReport> {
+    TestHooks.#assertTestMode('evict');
+    return TestHarnessApi.evict(path);
   }
 
   /**

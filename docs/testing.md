@@ -1116,6 +1116,12 @@ platform drive:
   clones an NPC a drive may harm; `hand`, `stage`, `arrive` as before. A
   door, a trap or a seat is staged before it is relied on — never assumed
   from how the last drive left it;
+- **stands the place it reads.** A place nobody has walked to is not in
+  memory, and neither is what is in it: a drive that reads a room, one of
+  its people or its box by path walks somebody there first (or loads the
+  ROOM, never the person or the box, which would make a second one).
+  `evict(path)` lets a place go again, by the residency sweep's own vetoes,
+  and says which held it;
 - **names no placeholder content** — `lint:wire-content` counts the files
   that still do (110 after build 1, ceiling only falls) and refuses any
   file carrying its own restart. ⚠ A `Session.open` with no

@@ -14,7 +14,10 @@ import { ShadowApi } from '../../../../api/shadow';
 import { ContainmentApi } from '../../../../api/containment';
 import { ConnectionApi } from '../../../../api/connection';
 import { AppSettings, AppSettingKeys } from '../../../../lib/config/AppSettings';
-import { asModule, makeStuff } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
+import { attachGraph } from '../../../../lib/place/__tests__/attachments-fixture';
+import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { VisionModality } from '../../modalities/VisionModality';
 import { ScheduleApi } from '../../../../api/schedule';
 import PrimaryAvatar from '../../../agent/PrimaryAvatar';
 import Interactive from '../../Interactive';
@@ -143,5 +146,107 @@ describe('residency sweep', () => {
     expect(StuffApi.findById(coldId) === undefined).toBe(true);
     expect(StuffApi.findById(keptId) === undefined).toBe(false);
     vi.restoreAllMocks();
+  });
+});
+
+/** What the sweep keeps of an occupied room's light, and one place let go by name. */
+describe('residency, over places that lead to one another', () => {
+  const ZONE = '/test/_residency';
+  const at = (leaf: string): string => `${ZONE}/${leaf}`;
+  const stands = (leaf: string): boolean => StuffApi.findByIdentityPath(at(leaf)).length > 0;
+  const place = (leaf: string, x: number, y: number, data: Record<string, unknown> = {}): Record<string, unknown> => ({
+    path: at(leaf),
+    class: '/platform/place/Location',
+    data: { shortDescription: leaf, coords: { x, y, z: 0 }, ...data },
+  });
+  const lit = { ambientIntensity: 900 };
+  const ways = {
+    exits: {
+      north: { destination: at('street') },
+      east: { destination: at('cellar'), door: at('shutter') },
+    },
+  };
+
+  async function town(shop: Record<string, unknown>): Promise<void> {
+    installV1QuantityMarshallers();
+    attachGraph();
+    makeStuffAtPath(() => new VisionModality(), '/platform/idea/modalities/vision');
+    seedKernelContentStore([
+      { path: ZONE, class: '/platform/idea/zone/CartesianZone', data: {} },
+      place('shop', 0, 0, shop),
+      place('street', 0, 1, { ...lit, exits: { north: { destination: at('far-street') } } }),
+      place('far-street', 0, 2, lit),
+      place('cellar', 1, 0),
+      { path: at('shutter'), class: '/platform/thing/Door', data: { shortDescription: 'shutter' } },
+      { path: at('lamp-post'), class: '/platform/thing/Thing', data: { shortDescription: 'lamp post' } },
+    ]);
+    await AppSettings.warm();
+    setSetting(AppSettingKeys.residencyEvictionMode, 'enforce');
+    for (const leaf of ['street', 'far-street', 'cellar', 'shop']) await StuffApi.singleton(at(leaf));
+    for (const leaf of ['street', 'cellar']) {
+      ContainmentApi.move(await StuffApi.clone(at('lamp-post')), StuffApi.findByTemplatePath<Place>(at(leaf))!);
+    }
+  }
+  /** How much is left in a place that stands. */
+  const left = (leaf: string): number => StuffApi.findByTemplatePath<Place>(at(leaf))?.getContents().length ?? 0;
+
+  /** One sweep an hour on, with somebody standing in `occupied`. */
+  async function anHourOn(occupied: string[]): Promise<void> {
+    vi.spyOn(ConnectionApi, 'occupiedPlaces').mockReturnValue(occupied.map((l) => StuffApi.findByTemplatePath<Place>(at(l))!));
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 3_600_000);
+    await ResidencyApi.evictNow();
+    vi.restoreAllMocks();
+  }
+
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+    AppSettings._resetForTesting();
+  });
+
+  it('⭐⭐ an unlit room somebody is in keeps the place it is lit from, its lamps with it; one way out, and not what is behind a shut door', async () => {
+    await town(ways);
+    const clone = vi.spyOn(StuffApi, 'clone');
+    await anHourOn(['shop']);
+    expect(clone).not.toHaveBeenCalled();
+    expect(['shop', 'street', 'far-street'].filter(stands)).toEqual(['shop', 'street']);
+    expect([left('street'), left('cellar')]).toEqual([1, 0]);
+  });
+
+  it('a room with a light of its own keeps itself and no more', async () => {
+    await town({ ...ways, ...lit });
+    await anHourOn(['shop']);
+    expect(stands('shop')).toBe(true);
+    expect([left('street'), left('cellar')]).toEqual([0, 0]);
+    expect(stands('far-street')).toBe(false);
+  });
+
+  it('⭐ a place named is let go at once, what is in it first', async () => {
+    await town(ways);
+    expect(await ResidencyApi.evictNow(at('street'))).toEqual({ culled: 2, held: null });
+    expect(stands('street')).toBe(false);
+    expect(stands('shop')).toBe(true);
+  });
+
+  it('⭐ a veto that holds it is told, in its own words, and it stands', async () => {
+    await town(ways);
+    vi.spyOn(StuffApi.findByTemplatePath<Place>(at('street'))!, 'canEvict').mockReturnValue({ ok: false, reason: 'its zone keeps it standing' });
+    const answer = await ResidencyApi.evictNow(at('street'));
+    expect(answer.held).toBe(`${at('street')}: its zone keeps it standing`);
+    expect(stands('street')).toBe(true);
+  });
+
+  it('⭐ a place somebody is in is not let go, nor anything in it', async () => {
+    await town(ways);
+    vi.spyOn(ConnectionApi, 'occupiedPlaces').mockReturnValue([StuffApi.findByTemplatePath<Place>(at('street'))!]);
+    expect(await ResidencyApi.evictNow(at('street'))).toEqual({ culled: 0, held: `${at('street')}: somebody is in it` });
+    expect(left('street')).toBe(1);
+  });
+
+  it('nothing standing at a path is an error, not an eviction', async () => {
+    await town(ways);
+    await expect(ResidencyApi.evictNow(at('nowhere'))).rejects.toThrow(/nothing stands at/);
   });
 });

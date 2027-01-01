@@ -9,12 +9,13 @@ import { ResidencyLogic } from '../platform/idea/api/ResidencyLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import type {
+  EvictionReport,
   SpawnSweepReport,
   PinRollReport,
 } from '../platform/idea/api/ResidencyLogic';
 import type { WorldCensus } from '../lib/residency/Census';
 
-export type { SpawnSweepReport, PinRollReport, WorldCensus };
+export type { EvictionReport, SpawnSweepReport, PinRollReport, WorldCensus };
 
 const LOGIC_PATH = '/platform/idea/api/residency';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -38,9 +39,14 @@ export class ResidencyApi {
    * Run one eviction sweep now (test / manual seam). Returns a promise
    * that resolves once the sweep — including any persistable host's durable
    * capture before its cull — has completed.
+   *
+   * With `path`, only what stands there is let go, and what is in it before
+   * it: every veto is asked as the sweep asks it, and `held` names the one
+   * that kept it. How long it has been idle and the sweep's mode are not
+   * asked, because the caller named it.
    */
-  public static evictNow(): Promise<void> {
-    return logic().evictNow();
+  public static evictNow(path?: string): Promise<EvictionReport> {
+    return logic().evictNow(path);
   }
 
   /**

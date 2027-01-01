@@ -862,6 +862,18 @@ export async function stage(path: string, method: string, ...args: unknown[]): P
 }
 
 /**
+ * ⭐ Let the place at `path` go now, as the residency sweep would once nobody
+ * had used it for long enough: what is in it first, then the place, each by its
+ * own vetoes. `held` names the veto that kept it (`null`: it went). Only in a
+ * world this run owns.
+ */
+export async function evict(path: string): Promise<{ culled: number; held: string | null }> {
+  const res = await postTestRoute('/auth/test-evict', { path });
+  if (!res.ok) throw new Error(`evict('${path}') failed (${res.status}): ${await res.text()}`);
+  return (await res.json()) as { culled: number; held: string | null };
+}
+
+/**
  * ⭐ Stage an outage (failure-model D8): the next `calls` record reads or
  * writes fail as a lost connection would. Only in a world this run owns.
  */

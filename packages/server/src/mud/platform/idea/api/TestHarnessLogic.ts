@@ -21,12 +21,14 @@ import { TrackedApi, type TrackedAudit } from '../../../api/tracked';
 import type WorldClockRegistry from '../registry/WorldClockRegistry';
 import { CardApi } from '../../../api/card';
 import type EventSubscriptions from '../EventSubscriptions';
+import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
 import { DocumentApi } from '../../../api/document';
 import { CraftingApi } from '../../../api/crafting';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
+import { ResidencyApi, type EvictionReport } from '../../../api/residency';
 import { StuffApi } from '../../../api/stuff';
 import { ExpanseApi } from '../../../api/expanse';
 import { AddressApi } from '../../../api/address';
@@ -1519,6 +1521,12 @@ export class TestHarnessLogic extends ApiLogic {
     return { removed: name };
   }
 
+  /** See {@link TestHarnessApi.evict}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async evict(path: string): Promise<EvictionReport> {
+    return ResidencyApi.evictNow(path);
+  }
+
   /** See {@link TestHarnessApi.forceDocument}. */
   @CallSecurity(TestHarnessApiCallers)
   public async forceDocument(path: string, kind: string, data: Record<string, unknown>): Promise<{ path: string; kind: string }> {
@@ -1553,11 +1561,6 @@ export class TestHarnessLogic extends ApiLogic {
     return { scope, owner };
   }
 
-  /**
-   * A body by handle (organism-biology D16): `#<stuffId>` for one live
-   * instance, a `/`-path for a template's live instance, else a resident
-   * character's name.
-   */
   /** See {@link TestHarnessApi.soil}. */
   @CallSecurity(TestHarnessApiCallers)
   public async soil(handle: string, kindWord: string, amount: number): Promise<SoilReport> {
@@ -1579,6 +1582,15 @@ export class TestHarnessLogic extends ApiLogic {
     return { thing: thing.getPresentation(), kind, band: thing.soilBand() };
   }
 
+  /**
+   * A body by handle (organism-biology D16): `#<stuffId>` for one live
+   * instance, a `/`-path for a template's live instance, else a resident
+   * character's name.
+   *
+   * ⭐ By a path, the place its row is written into stands first (lazy places):
+   * a person in a room's `cast:` is made as that room is, and loading him by
+   * his own path while the room does not stand made a second one, nowhere.
+   */
   private async bodyByHandle(handle: string, verb: string): Promise<Stuff> {
     if (handle.startsWith('#')) {
       const hit = StuffApi.findById(handle.slice(1));
@@ -1586,6 +1598,11 @@ export class TestHarnessLogic extends ApiLogic {
       return hit;
     }
     if (handle.startsWith('/')) {
+      if (StuffApi.findByIdentityPath(handle).length === 0) {
+        const graph = StuffApi.findByTemplatePath<LocationGraphRegistry>('/platform/idea/registry/LocationGraphRegistry');
+        const place = (await graph?.writtenInto(handle)) ?? null;
+        if (place !== null) await StuffApi.singleton(place);
+      }
       const hit = await StuffApi.singleton<Stuff>(handle).catch(() => null);
       if (!hit || hit.isDestroyed()) throw new Error(`testharness ${verb}: nothing loads at '${handle}'`);
       return hit;

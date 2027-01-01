@@ -60,6 +60,7 @@ export {
   pinWeather,
   unpinWeather,
   stage,
+  evict,
   failDatastore,
   failSavesOf,
   saveBatch,

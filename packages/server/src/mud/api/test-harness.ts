@@ -11,6 +11,7 @@
 
 import type { ArchiveAct } from './archive';
 import type { WeekClose } from './standing';
+import type { EvictionReport } from './residency';
 import { StuffApi } from './stuff';
 import { HotReloadApi, type ReloadSetReport } from './hot-reload';
 import { SecurityApi } from './security';
@@ -232,6 +233,17 @@ export class TestHarnessApi {
     // Staging is the SYSTEM acting (call-security pass D3): it may set a
     // state on anybody's behalf, and every check it meets says so.
     return ExecutionContextApi.runAsSystem('test-stage', () => logic().stage(path, method, args));
+  }
+
+  /**
+   * ⭐ Let the place at `path` go, as the residency sweep would once nobody had
+   * used it for long enough (lazy places): what is in it first, then itself,
+   * each by its own vetoes. `held` names the veto that kept it, and is `null`
+   * when it went; what was in it may have gone either way.
+   */
+  @TestOnly('In a test world, let a place go with the wire harness\u2019s evict() (POST /auth/test-evict).')
+  public static evict(path: string): Promise<EvictionReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'evict', () => logic().evict(path), { acting: { system: 'test-harness' } });
   }
 
   /**

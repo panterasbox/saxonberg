@@ -478,6 +478,26 @@ export default class LocationGraphRegistry extends Idea {
     return out;
   }
 
+  /** A thing or a person → the row whose `props:`, `cast:` or `warren:` it is written in. */
+  private placedIn = new Map<string, string>();
+
+  /**
+   * ⭐ The outermost row `path` is written into, or `null` when none writes it
+   * in. Not the game's to ask: nothing in play learns of a place nobody has
+   * stood. The test harness names a person by his path, and his room is what
+   * makes him.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public async writtenInto(path: string): Promise<string | null> {
+    await this.ensureAttachments();
+    let at = path;
+    for (const seen = new Set([path]); ; seen.add(at)) {
+      const holder = this.placedIn.get(at);
+      if (holder === undefined || seen.has(holder)) return at === path ? null : at;
+      at = holder;
+    }
+  }
+
   /** anchor (a place, or an extent) → target → why it is attached. */
   private attachments = new Map<string, Map<string, AttachmentKind>>();
   private attachmentsDirty = true;
@@ -616,6 +636,7 @@ export default class LocationGraphRegistry extends Idea {
       }
     }
     this.attachments = next;
+    this.placedIn = placedIn;
     this.attachmentsDirty = false;
     await this.deriveMarks(all, rows, plans);
   }

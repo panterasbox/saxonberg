@@ -744,6 +744,26 @@ export class TestAuthRoutes {
         });
     });
 
+    // ⭐ A place let go on demand (lazy places): what a drive cannot wait half
+    // an hour for. The vetoes are the sweep's own, and the answer says which held.
+    app.post('/auth/test-evict', (req: Request, res: Response) => {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const path = ((req.body ?? {}) as { path?: unknown }).path;
+      if (typeof path !== 'string') {
+        res.status(400).json({ error: 'test-evict wants {path}' });
+        return;
+      }
+      TestHooks.evict(path)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-evict failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ Purge what wire runs left (test-world-lifecycle D4): the wire
     // runner calls it when a run starts (a crashed run's leftovers) and
     // before it stops the world. Inside the world, because a kept world's
@@ -1063,7 +1083,7 @@ export class TestAuthRoutes {
 
     console.warn(
       'TestAuthRoutes: ⚠  /auth/test-login, /auth/test-clock, /auth/test-weather, ' +
-        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive, /auth/test-standing and /auth/test-hand are MOUNTED (test seams). Outside production only.'
+        '/auth/test-ship, /auth/test-stage, /auth/test-evict, /auth/test-nourish, /auth/test-tire, /auth/test-arrive, /auth/test-standing and /auth/test-hand are MOUNTED (test seams). Outside production only.'
     );
   }
 }

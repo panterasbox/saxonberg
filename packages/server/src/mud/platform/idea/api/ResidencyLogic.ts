@@ -44,6 +44,7 @@ import { ConnectionApi } from '../../../api/connection';
 import { MixinApi } from '../../../api/mixin';
 import type { BlessingOdds } from '../../../lib/magic/Blessing';
 import { PersistableApi } from '../../../api/persistable';
+import type { VisionModality } from '../modalities/VisionModality';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
@@ -118,6 +119,11 @@ function readResetMode(): 'observe' | 'enforce' {
  * This keeps a silently-occupied room warm even when nobody's dispatching
  * methods. It is a touch *source*, not a pin: it just bumps `lastTouched`.
  *
+ * ⭐ An occupied room with no light of its own is lit through its ways, so the
+ * places the light comes from are kept warm with it, their lamps too (lazy
+ * places): a look stood them, and the room goes dark without them. Only what
+ * already stands; nothing is stood up here.
+ *
  * Returns the set of present-room `stuffId`s — the eviction sweep ignores
  * it (calls for the touch side-effect), the reset sweep reads it to skip
  * repop-ing a room a player occupies (`isInPresentRoom`).
@@ -133,13 +139,35 @@ function presenceWalkImpl(): Set<string> {
   for (const room of ConnectionApi.occupiedPlaces({ circles: true })) {
     SecurityApi.projectAcross(room, undefined, () => {
       visited.add(room.stuffId);
-      ProxyApi.unwrap(room).touch();
-      for (const item of room.getDeepContents()) {
-        ProxyApi.unwrap(item).touch();
+      for (const place of [room, ...litFrom(room)]) {
+        ProxyApi.unwrap(place).touch();
+        for (const item of place.getDeepContents()) {
+          ProxyApi.unwrap(item).touch();
+        }
       }
     });
   }
   return visited;
+}
+
+/**
+ * The places standing next door that `room`'s light comes in from: none when
+ * it has light of its own, which is the same question a look asks before it
+ * stands them (`PerceptionApi.observe`). ⚠ Asking reads the room's walls, and
+ * they read whatever stands across each way, which counts as using it: a place
+ * next door to somebody is not idle, lit from or not. What is in it may be.
+ */
+function litFrom(room: Stuff & Container): Array<Stuff & Container> {
+  if (!MixinApi.isExitable(room)) return [];
+  const vision = StuffApi.findByTemplatePath<VisionModality>('/platform/idea/modalities/vision');
+  if (vision === undefined || vision.hasOwnLight(room)) return [];
+  const from: Array<Stuff & Container> = [];
+  for (const exit of room.getObviousExits()) {
+    if ((exit.getBoundary()?.transmissivityInto('light', exit) ?? 1) <= 0) continue;
+    const place = exit.peekDestination();
+    if (place !== null && MixinApi.isContainer(place)) from.push(place);
+  }
+  return from;
 }
 
 /**
@@ -541,6 +569,66 @@ async function runResetSweep(): Promise<void> {
 }
 
 /**
+ * What an eviction did. `held` is asked only of a place let go by name: what
+ * would not go, and its own reason; `null` when nothing held it.
+ */
+export interface EvictionReport {
+  culled: number;
+  held: string | null;
+}
+
+/**
+ * Cull one consenting object. Persistence spine: a persistable host leaves on
+ * its record — rooms/chests have no autosave, so a dropped eviction write is
+ * silent data loss. `retire` snapshots and destructs in ONE tick (money-sweep
+ * D8), so nothing moves between the record and the cull. A failure readying
+ * the capture aborts THIS cull (the host stays resident), and so does a record
+ * too large to keep; a write the store refuses is reported where it is
+ * written, and the host is gone on its last good record. `canEvict` and
+ * `canDestruct` are independent gates: an object that permits eviction may
+ * still veto destruct, which is logged. Answers whether it is gone.
+ */
+async function cull(obj: Stuff): Promise<boolean> {
+  const raw = ProxyApi.unwrap(obj);
+  try {
+    if (MixinApi.isPersistable(raw)) return await PersistableApi.retire(obj);
+    StuffApi.destruct(obj);
+    return true;
+  } catch (err) {
+    console.warn(
+      raw.isDestroyed()
+        ? `[residency] ${raw.stuffId} culled; its record's write was refused`
+        : `[residency] destruct refused for ${raw.stuffId}; skipping`,
+      err,
+    );
+    return raw.isDestroyed();
+  }
+}
+
+/**
+ * Let one thing go, as the sweeps that follow one another would: what is in it
+ * first, then itself, each asked its own `canEvict`. A kept host goes with its
+ * contents on its record, so only its own answer is asked. Stops at the first
+ * thing that will not go.
+ */
+async function letGo(obj: Stuff): Promise<EvictionReport> {
+  let culled = 0;
+  if (MixinApi.isContainer(obj) && !MixinApi.isPersistable(obj)) {
+    for (const item of [...obj.getContents()]) {
+      const inner = await letGo(item);
+      culled += inner.culled;
+      if (inner.held !== null) return { culled, held: inner.held };
+    }
+  }
+  const name = obj.getIdentityPath() ?? obj.stuffId;
+  const idleMs = Date.now() - ProxyApi.unwrap(obj).getLastTouched();
+  const answer = obj.canEvict({ idleMs, reason: 'idle' });
+  if (!answer.ok) return { culled, held: `${name}: ${answer.reason}` };
+  if (await cull(obj)) return { culled: culled + 1, held: null };
+  return { culled, held: `${name}: it would not be destructed` };
+}
+
+/**
  * The eviction sweep — the lazy O(n) cold-tail scan. `getAllObjects()`
  * returns proxies. Recency is read on the **raw** target
  * (`getLastTouched`) so the idle check never counts as a touch — that's
@@ -556,7 +644,7 @@ async function runResetSweep(): Promise<void> {
  * choreography). Mode is re-read each sweep, so flipping
  * `residency.eviction.mode` needs no restart.
  */
-async function runEvictionSweep(): Promise<void> {
+async function runEvictionSweep(): Promise<EvictionReport> {
   // Refresh presence first, so a silently-occupied room and its contents
   // read as warm when the scan below evaluates them. Best-effort: a
   // connection-layer hiccup must never crash the sweep.
@@ -588,34 +676,7 @@ async function runEvictionSweep(): Promise<void> {
     candidates++;
 
     if (mode === 'enforce') {
-      try {
-        // Persistence spine: a persistable host leaves on its record —
-        // rooms/chests have no autosave, so a dropped eviction write is
-        // silent data loss (pre-build note #1). `retire` snapshots and
-        // destructs in ONE tick (money-sweep D8), so nothing moves between
-        // the record and the cull. A failure readying the capture aborts
-        // THIS cull (the host stays resident), and so does a record too large
-        // to keep; a write the store refuses is reported where it is written,
-        // and the host is gone on its last good record.
-        if (MixinApi.isPersistable(raw)) {
-          if (await PersistableApi.retire(obj)) culled++;
-        } else {
-          StuffApi.destruct(obj);
-          culled++;
-        }
-      } catch (err) {
-        // `canEvict` and `canDestruct` are independent gates: an object
-        // that permits eviction may still veto destruct. Log and keep
-        // sweeping rather than crashing the tick. (A host already gone was
-        // culled; its refused write is reported by the spine.)
-        if (raw.isDestroyed()) culled++;
-        console.warn(
-          raw.isDestroyed()
-            ? `[residency] ${raw.stuffId} culled; its record's write was refused`
-            : `[residency] destruct refused for ${raw.stuffId}; skipping`,
-          err,
-        );
-      }
+      if (await cull(obj)) culled++;
     } else if (sample.length < OBSERVE_SAMPLE_CAP) {
       sample.push(raw.getTemplatePath() || raw.stuffId);
     }
@@ -633,6 +694,7 @@ async function runEvictionSweep(): Promise<void> {
       `[residency] eviction enforce: culled ${culled}/${candidates} candidate(s)`,
     );
   }
+  return { culled, held: null };
 }
 
 /**
@@ -670,10 +732,14 @@ export class ResidencyLogic extends ApiLogic {
     );
   }
 
-  /** Run one eviction sweep (test / manual seam). Awaits durable capture. */
+  /** See {@link ResidencyApi.evictNow}. */
   @CallSecurity(ResidencyApiCallers)
-  public async evictNow(): Promise<void> {
-    await runEvictionSweep();
+  public async evictNow(path?: string): Promise<EvictionReport> {
+    if (path === undefined) return runEvictionSweep();
+    const thing = StuffApi.findByIdentityPath<Stuff>(path)[0];
+    if (thing === undefined) throw new Error(`residency: nothing stands at '${path}'`);
+    if (presenceWalkImpl().has(thing.stuffId)) return { culled: 0, held: `${path}: somebody is in it` };
+    return letGo(thing);
   }
 
   /** The recurring reset-sweep handle (game-time) — retained so re-install no-ops. */
