@@ -234,6 +234,8 @@ async function ev<T = unknown>(expr: string, parcel = LOUNGE): Promise<T> {
 }
 const byId = (id: string): string => `StuffApi.findById('${id}')`;
 const at = (path: string): string => `StuffApi.findByTemplatePath('${path}')`;
+/** These places, standing: one nobody has walked to is not in memory until something needs it. */
+const standing = (...places: string[]): Promise<unknown> => ev(`Promise.all(${JSON.stringify(places)}.map((p) => StuffApi.singleton(p))).then(() => true)`.replaceAll('"', "'"));
 const founderAt = async (place: string): Promise<unknown> => say(founder, `goto ${place}`);
 const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me', 'ref'))?.stuffId);
 
@@ -422,7 +424,10 @@ const aside = (rooms: string, which: string, to = RESTROOM, parcel = LOUNGE): Pr
 const clearTables = (place: string, to = SQUARE, parcel = TERMINUS): Promise<unknown> =>
   aside(`[${at(place)}]`, `(x) => ['/cutlery/', '/items/', '/serving-vessel/'].some((k) => (x.getTemplatePath() ?? '').includes(k))`, to, parcel);
 /** Every pie in the lounge and the kitchen, gone. */
-const clearPies = (): Promise<unknown> => aside(`[...${at(WARREN)}.getMembers(), ${at(KITCHEN)}]`, `(x) => /-pizza$/.test(x.getTemplatePath() ?? '')`);
+const clearPies = async (): Promise<unknown> => {
+  await standing(KITCHEN);
+  return aside(`[...${at(WARREN)}.getMembers(), ${at(KITCHEN)}]`, `(x) => /-pizza$/.test(x.getTemplatePath() ?? '')`);
+};
 
 /** What came of a mouthful, by the sentence of liking in it: 0 revolting · 1 disliked · 2 nothing said · 3 liked · 4 delicious. */
 const likingOf = (said: string): number =>
@@ -1822,6 +1827,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     // Out of flour: nothing comes, and nobody says a word.
     // ⚠ An `eval` line takes no pipe, so no regex of alternatives and no `or`.
     const FLOUR = `(t) => ['flour', 'dough'].some((w) => ((t.getTemplatePath() ?? '') + (MixinApi.isBulkable(t) && t.hasInteriorBulk() ? t.getBulkMaterialPath('interior') ?? '' : '')).includes(w)) && !(t.getTemplatePath() ?? '').includes('trough')`;
+    await standing(KITCHEN, BAR);
     await aside(`[${at(KITCHEN)}, ${at(BAR)}]`, FLOUR);
     await ev(`(() => { for (const t of ${at(KITCHEN)}.getContents().filter((x) => (x.getTemplatePath() ?? '').includes('dough-trough'))) t.setBulkMaterial('interior', null); return true; })()`);
     await clearPies();

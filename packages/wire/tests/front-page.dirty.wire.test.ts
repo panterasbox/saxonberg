@@ -388,6 +388,8 @@ async function benchAndBox(): Promise<{ bench: Array<{ path: string; owner: stri
  * there. Answers how many beats he took in the bar.
  */
 async function stewBeatsInBar(beats: number): Promise<number> {
+  // He is one of the bar's people: the bar stands, and he with it.
+  await ev(`StuffApi.singleton('${BAR}').then(() => true)`);
   const where = (): Promise<string> => ev<string>(`StuffApi.findByTemplatePath('${STEW}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`);
   for (let i = 0; i < 20 && (await where()) !== BAR; i++) {
     await ev(`StuffApi.findByTemplatePath('${STEW}')?.fireBeat('/lib/behavior/tidies')`);

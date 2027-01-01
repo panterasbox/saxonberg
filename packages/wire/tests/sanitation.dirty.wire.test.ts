@@ -412,8 +412,9 @@ async function stewUntil(want: Array<{ s: Session; line: string }>, maxBeats = 4
   return got;
 }
 
-/** Drive Stew's round until he stands in `place`. */
+/** Drive Stew's round until he stands in `place`. He is one of the bar's people, so the bar stands first; his round walks to the rest. */
 async function stewTo(place: string, maxBeats = 20): Promise<void> {
+  await ev(`StuffApi.singleton('${BAR}').then(() => true)`);
   for (let i = 0; i < maxBeats; i++) {
     const here = await ev<string>(`StuffApi.findByTemplatePath('${STEW}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`);
     if (here === place) return;
@@ -1064,6 +1065,8 @@ suite('sanitation — the blocking drive', () => {
     const xan = await fresh('xan', OFFICE);
     // A witness at the basins, to see him wash.
     const yul = await fresh('yul', RESTROOM);
+    // The office stands because Xan walked into it, and whoever is due there is there by the time he has looked round.
+    expectOk((await say(xan, 'look')).r);
     expect(await ev<string>(`StuffApi.findByTemplatePath('${DAVE}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`)).toBe(OFFICE);
     // Fed and watered (setup), so nothing but the need presses.
     await nourishCast(DAVE);
@@ -1503,8 +1506,9 @@ suite('sanitation — the blocking drive', () => {
       ),
     ).toEqual(sheets);
     // The lost-and-found box still holds Kit's scarf, for Kit alone.
-    expect(await ev<string[]>(`StuffApi.singleton('/world/lounge/thing/lost-and-found').then((b) => b.getContents().map((t) => t.getTemplatePath()))`)).toContain(SCARF);
+    // ⚠ Kit walks in first: the box is the bar's, and loading it by its own path with no bar standing makes a second one.
     kit = await at(kit.handle, BAR);
+    expect(await ev<string[]>(BOX)).toContain(SCARF);
     const back = await say(kit, 'get scarf from box');
     expectLine(back.text, 'You pick up a wool scarf.');
     // Stew on his round: standing in a lounge room, and his beat acts.
