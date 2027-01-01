@@ -63,6 +63,26 @@ back the version before.
   nothing out either.
 - The wardrobe and its like stay as they are.
 
+### How one file points at another **[the owner, after the rest was agreed, 2026-12-31; the spellings PROPOSED]**
+
+*"I do think we should be going through all of our own work and changing absolute paths to relative paths where we can. like I should be able to yank out some code and run
+it in another dir potentially for a lot of directories. or even if I just want to rename a dir I can do it in one place instead of hundreds."*
+
+| written | means | survives |
+|---|---|---|
+| `./oven`, `../thing/oven` | from **this file's own folder**, as in every language | moving the folder anywhere, whole |
+| `/pack/cuisine/thing/almond` | in another pack, by the short name this pack's manifest gives it | that pack's ground changing its name |
+| `/world/lounge/place/bar` | the full address | nothing; for what is really fixed |
+
+- *This changes an earlier proposal*, in which `./` counted from the pack's root. Counted from there, a folder could not be lifted out and set down elsewhere.
+- **Inside a pack, near things point at each other the near way.** What is inside a folder should be able to leave with it.
+- ⭐ **Moving is one act.** Moving or renaming a file or a folder, in the game or the browser, rewrites what points at it wherever you hold the pen, and lists
+  what points at it from ground you do not.
+- A row that extends another reads what it inherited from where that was written, and not from where it stands.
+- **All of ours are changed over, by a script, in this build**: 6,211 references from a pack to itself, in 3,452 files, and as many of the 11,780 to other packs as
+  have a pack to name *(counted 2026-12-31 over rows and documents; code not counted)*. The proof is the reshuffle's again: read out as full addresses, every one is what it was.
+- **And kept so**: a full address to something in the same pack is refused when a file is checked, and the number left may only fall.
+
 ### Publishing **[DECIDED — the owner, 2026-12-31]**
 
 | typed | what happens |
@@ -161,6 +181,13 @@ Two people and the Prime Minister. **Ana** has never made anything. **Ben** is n
 | 21 | Ana | `pack remove hartwell` | Ben has a message and finds his cup in the lost and found; nothing of Hartwell is left; the neighbor's door does no harm | instant | player |
 | 22 | Ana | `shutdown` of her stool alone, while Ben sits on one he bought | his stool says it is out of order and is still his; started up again, it works | instant | player |
 | 23 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
+
+Then, with nobody watching but the script:
+
+| 24 | every reference in every pack we ship, as a full address, before and after | the same, all of them | instant | the count |
+|---|---|---|---|---|
+| 25 | a folder of one of our packs is copied to another ground and started there | it works, and points at nothing where it came from | instant | player |
+| 26 | that folder is renamed in the browser | one act; nothing broken; what others' ground said about it is listed | instant | player |
 
 ### Soak drive
 
@@ -310,4 +337,4 @@ publish is the summary with the changes under it, as it is in the inbox.
 ## Scope
 
 Kernel-led. One mechanism is shared by everything that stands on ground (stopping and starting), so its other users are
-driven too: the whole-game reboot is one of the drive's steps. Twenty-three blocking steps. The plan decides the waves.
+driven too: the whole-game reboot is one of the drive's steps. Twenty-six blocking steps. The plan decides the waves.
