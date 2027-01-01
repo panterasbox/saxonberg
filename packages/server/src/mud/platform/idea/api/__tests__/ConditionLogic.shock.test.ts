@@ -36,7 +36,7 @@ function steel(): Material {
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
   m.setElectricalConductivity(Quantity.of(6.0e6, 'S/m'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/steel-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/steel-${seq++}`);
   return m;
 }
 
@@ -52,16 +52,16 @@ function bodied(): Creature {
       key: 'body.torso',
       parent: null,
       tissues: [
-        { tissuePath: '/stuff/idea/material/tissue/bone', share: 0.285714 },
-        { tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.714286 },
+        { tissuePath: '/nature/idea/material/tissue/bone', share: 0.285714 },
+        { tissuePath: '/nature/idea/material/tissue/flesh', share: 0.714286 },
       ],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-shock-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-shock-${id}`);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/shock-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/shock-${id}`);
 
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);

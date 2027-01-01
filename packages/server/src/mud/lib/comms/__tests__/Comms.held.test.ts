@@ -72,7 +72,7 @@ let seq = 0;
 function makePerson(name: string): Person & Comms {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/biped-held-${seq}`,
+    `/nature/idea/species/BodyPlan/biped-held-${seq}`,
   );
   setFlatSenses(biped, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -81,7 +81,7 @@ function makePerson(name: string): Person & Comms {
   biped.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const species = withPath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/animalia/held-${seq}`,
+    `/nature/idea/species/animalia/held-${seq}`,
   );
   seq += 1;
   species.setBodyPlan(biped);

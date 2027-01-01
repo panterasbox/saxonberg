@@ -308,7 +308,7 @@ describe('a whole food in portions', () => {
         { materialPath: FLOUR, fraction: 0.7, changes },
         { materialPath: TOMATO, fraction: 0.3 },
       ] as never);
-      p.setImparted({ dissolvedAromatics: [{ type: '/base-library/aromas/works/smoke', amount: 8 }], cookedAtK: 650, startedOn: true } as never);
+      p.setImparted({ dissolvedAromatics: [{ type: '/nature/aromas/works/smoke', amount: 8 }], cookedAtK: 650, startedOn: true } as never);
       p.stamp({ maker: BAKER, grade: Grade.of('fine'), recipe: 'red-pizza', craftedAt: 77 });
       p.stampThermalDose(300, 5);
       p.setStampedTemperatureK(340);
@@ -411,7 +411,7 @@ describe('a whole food in portions', () => {
 });
 
 describe('⭐⭐ into how many: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/crafting/cut.yaml';
+  const VIEW = 'platform/documents/cmd/crafting/cut.command-view.yaml';
   let me: Body;
   let lines: string[];
   beforeEach(() => {

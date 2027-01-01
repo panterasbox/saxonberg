@@ -23,13 +23,8 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-import YAML from 'yaml';
+import { templateRows } from '../../../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, '..', '..', '..', '..', '..', '..', 'content');
 
 /** The one class a circle is entered through. */
 const CROSSING = '/platform/thing/sandbox/SandboxCrossing';
@@ -48,38 +43,15 @@ interface Row {
 /** Every shipped row, keyed by template path. */
 function shippedRows(): Map<string, Row> {
   const out = new Map<string, Row>();
-  const walk = (dir: string, prefix: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        if (entry === 'node_modules') continue;
-        walk(full, `${prefix}/${entry}`);
-        continue;
-      }
-      if (!entry.endsWith('.yaml')) continue;
-      try {
-        const doc = YAML.parse(readFileSync(full, 'utf8')) as Record<string, unknown>;
-        if (!doc || typeof doc !== 'object') continue;
-        const parent = typeof doc.extends === 'string' ? doc.extends : null;
-        if (typeof doc.class !== 'string' && parent === null) continue;
-        out.set(`${prefix}/${entry.replace(/\.yaml$/, '')}`, {
-          template: `${prefix}/${entry.replace(/\.yaml$/, '')}`,
-          cls: typeof doc.class === 'string' ? doc.class : '',
-          parent,
-          data: (doc.data as Record<string, unknown>) ?? {},
-        });
-      } catch {
-        // Unparseable rows are another gate's problem.
-      }
-    }
-  };
-  for (const pack of readdirSync(CONTENT)) {
-    const content = join(CONTENT, pack, 'content');
-    try {
-      if (statSync(content).isDirectory()) walk(content, '');
-    } catch {
-      // A capability pack that ships only `src/`.
-    }
+  for (const { path, raw } of templateRows().values()) {
+    const parent = typeof raw.extends === 'string' ? raw.extends : null;
+    if (typeof raw.class !== 'string' && parent === null) continue;
+    out.set(path, {
+      template: path,
+      cls: typeof raw.class === 'string' ? raw.class : '',
+      parent,
+      data: (raw.data as Record<string, unknown>) ?? {},
+    });
   }
   return out;
 }

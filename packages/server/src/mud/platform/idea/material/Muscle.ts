@@ -5,7 +5,7 @@
  * A material CLASS (material decomposition): what the substance is.
  * Composes `Muscle`. Consumers never narrow on a material class — they ask for a
  * capability (`MixinApi.has<Capability>`). Rows live at
- * `/stuff/idea/material/tissue/muscles/<name>` — a sibling folder, because
+ * `/nature/idea/material/tissue/muscles/<name>` — a sibling folder, because
  * `tissue/muscle` is an existing LEAF (the generic muscle, still used by
  * organs and by the plans that name no cuts). See `lib/butchery/Muscle.ts`
  * for why `work` is its own field rather than a reuse of `toughness`.

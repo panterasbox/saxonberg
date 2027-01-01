@@ -18,10 +18,10 @@ import { setFlatParts } from '../../species/__tests__/flat-body';
 
 afterEach(() => StuffApi.clearAll());
 
-const SHANK = '/stuff/idea/material/tissue/muscles/shank';
-const LOIN = '/stuff/idea/material/tissue/muscles/loin';
-const TENDER = '/stuff/idea/material/tissue/muscles/tenderloin';
-const BONE = '/stuff/idea/material/tissue/bone';
+const SHANK = '/nature/idea/material/tissue/muscles/shank';
+const LOIN = '/nature/idea/material/tissue/muscles/loin';
+const TENDER = '/nature/idea/material/tissue/muscles/tenderloin';
+const BONE = '/nature/idea/material/tissue/bone';
 
 function muscle(path: string, work: number): void {
   const m = makeStuffAtPath(() => new Muscle(), path);
@@ -51,9 +51,9 @@ describe('CutMixin — the claim', () => {
     const c = cut([]);
     expect(c.getSpeciesPath()).toBeNull();
     expect(c.isDamaged()).toBe(false);
-    c.setSpeciesPath('/stuff/idea/species/ovis');
+    c.setSpeciesPath('/nature/idea/species/ovis');
     c.setDamaged(true);
-    expect(c.getSpeciesPath()).toBe('/stuff/idea/species/ovis');
+    expect(c.getSpeciesPath()).toBe('/nature/idea/species/ovis');
     expect(c.isDamaged()).toBe(true);
     // And a cut off an unwounded part is settable back — the mint writes
     // once, but the surface is not a latch.
@@ -85,7 +85,7 @@ describe('CutMixin — the claim', () => {
     muscle(TENDER, 0.05);
     const plan = makeStuffAtPath(
       () => new BodyPlan(),
-      '/stuff/idea/species/BodyPlan/test-weights',
+      '/nature/idea/species/BodyPlan/test-weights',
     );
     plan.setName('test-weights');
     // A loin is nine times the tenderloin, as on a real carcass.
@@ -99,10 +99,10 @@ describe('CutMixin — the claim', () => {
         ],
       },
     ]);
-    const sp = makeStuffAtPath(() => new Species(), '/stuff/idea/species/test-beast');
-    sp._bodyPlanPath = '/stuff/idea/species/BodyPlan/test-weights';
+    const sp = makeStuffAtPath(() => new Species(), '/nature/idea/species/test-beast');
+    sp._bodyPlanPath = '/nature/idea/species/BodyPlan/test-weights';
     const porterhouse = cut([LOIN, TENDER]);
-    porterhouse._speciesPath = '/stuff/idea/species/test-beast';
+    porterhouse._speciesPath = '/nature/idea/species/test-beast';
     // 0.25·0.9 + 0.05·0.1, over 1.0 of claimed share.
     expect(porterhouse.getToughness()).toBeCloseTo(0.23, 9);
   });

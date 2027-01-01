@@ -206,7 +206,7 @@ export function FluedMixin<TBase extends NestingConstructor<Stuff & Burner>>(
         if (MixinApi.isThermal(c)) c.depositHeat(joules / Math.max(1, thermal.length));
       }
       if (MixinApi.isAtmospheric(room)) {
-        room.addAtmosphereContent('/stuff/idea/material/gas/smoke', soot * 300);
+        room.addAtmosphereContent('/nature/idea/material/gas/smoke', soot * 300);
       }
       const line = Mml.compose`A roar goes up the chimney like a train, and sparks and burning soot come rolling down into the room.`;
       for (const c of contents) {

@@ -1,8 +1,0 @@
-# Cumin, a thin desert cousin of the carrot. What is called its seed is the
-# whole dry fruit.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum
-  binomial: Cuminum cyminum
-  commonNames: [cumin]
-  lifespanMax: 1

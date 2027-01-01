@@ -39,7 +39,7 @@ class Body extends Character {}
 
 // The provider is real ms at scale 1: a game day is this many of them.
 const DAY = 86_400_000;
-const PITCH = '/stuff/idea/material/bulk/pitch';
+const PITCH = '/nature/idea/material/bulk/pitch';
 
 const JOINTS: Record<string, Partial<JointDescriptor>> = {
   bowline: { key: 'bowline', label: 'tied in a bowline', strength: 0.6 },

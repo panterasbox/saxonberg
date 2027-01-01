@@ -50,7 +50,7 @@ const DraftOwnerCallers = SecurityPolicies.AllOf(
   SecurityPolicies.SelfSubject(0),
 );
 
-/** The kind a draft is kept as (`content/kinds/draft.yaml`). */
+/** The kind a draft is kept as (`draft.kind.yaml`). */
 const DRAFT_KIND = 'draft';
 /** Where in a home the drafts are kept (`/home/<key>/drafts/<leaf>`). */
 const DRAFTS_FOLDER = 'drafts';
@@ -75,7 +75,7 @@ const DRAFT_BODY_MAX = 40_000;
 /** The longest title or flair a draft keeps. */
 const DRAFT_LINE_MAX = 300;
 
-/** The kind a follow is kept as (`content/kinds/follow.yaml`). */
+/** The kind a follow is kept as (`follow.kind.yaml`). */
 const FOLLOW_KIND = 'follow';
 /** Where in a home the follows are kept (`/home/<key>/follows/<leaf>`). */
 const FOLLOWS_FOLDER = 'follows';

@@ -1,0 +1,21 @@
+# Fresh grapefruit juice — house-made (the `press-grapefruit` recipe's authored output
+# material). Tag `grapefruit-juice` is what a sour slot matches.
+extends: /trade/hospitality/idea/material/kind/fresh-juice
+data:
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 200 }]
+  name: grapefruit juice
+  keywords: [grapefruit, grapefruit-juice, juice]
+  appearance: pink, bitter grapefruit juice
+  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
+  # DISH tastes like — `taste` derives that from what went in, projected
+  # through the taster's own palate. See docs/subsystems/crafting.md.
+  tastes: [{ type: sweet, amount: 60 }, { type: sour, amount: 14 }, { type: bitter, amount: 0.04 }]
+  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
+  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
+  # steeply this food answers to warmth; `waterActivity` is how much of its
+  # water a microbe can actually use. Under the 0.60 floor nothing grows.
+  nutrientAmounts: { water: 900000, sugar: 75000, vitamin-c: 380 }
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 3.2
+  tags: [liquid, beverage, drinkable, juice, citrus, fresh, grapefruit-juice]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, tissueType: fruit }

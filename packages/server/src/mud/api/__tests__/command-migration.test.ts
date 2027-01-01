@@ -1,5 +1,5 @@
 /**
- * Migration parity — every YAML in `mud/cmd/` loads without throwing,
+ * Migration parity — every command view the platform pack ships loads without throwing,
  * runs `validate()` cleanly, and produces a non-empty getUsage().
  * If a YAML is malformed at load-time it shows up here, NOT at first
  * verb invocation.
@@ -7,27 +7,20 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readdirSync } from 'fs';
-import { join, dirname, sep } from 'path';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../command';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-// The engine verbs are the platform pack's content (content-packs wave 2).
-const CMD_DIR = join(__dirname, '../../../../../content/platform/content/platform/cmd');
+import { shippedDocuments } from '../../../../scripts/pack-roots';
 
 describe('Command-YAML migration parity', () => {
   beforeEach(() => CommandApi.clearCache());
 
   it('every YAML file loads without throwing', () => {
-    const files = (readdirSync(CMD_DIR, { recursive: true }) as string[])
-      .map((f) => f.split(sep).join('/'))
-      .filter((f) => f.endsWith('.yaml'));
+    const files = shippedDocuments('command-view')
+      .filter((d) => d.path.startsWith('/platform/cmd/'))
+      .map((d) => `${d.path.slice(1)}.yaml`);
     expect(files.length).toBeGreaterThanOrEqual(14);
 
     for (const file of files) {
-      const cmd = CommandApi.getCommand(`platform/cmd/${file}`);
+      const cmd = CommandApi.getCommand(file);
       expect(cmd, `failed to load ${file}`).not.toBeNull();
       // Every command has at least one verb and either a verb-level
       // controller OR per-subcommand controllers (Option E).

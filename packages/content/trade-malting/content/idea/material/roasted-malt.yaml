@@ -1,0 +1,23 @@
+# Roasted malt: malt taken near to black. ⭐ A substance of its own. The heat has eaten the
+# sugar and the enzymes and left a burnt-crust bitterness, so it carries no `malt` tag: it
+# is milled for no mash's strength, and a sack of it is never topped up with pale corn.
+extends: /nature/idea/material/food/malt
+data:
+  name: roasted malt
+  keywords: [malt, roasted, black, "roasted malt", "black malt"]
+  appearance: malt roasted nearly black, glossy and brittle
+  smells:
+    - { aroma: /nature/aromas/food/toast, strength: 400 }
+    - { aroma: /nature/aromas/food/coffee, strength: 60 }
+  tastes: [{ type: bitter, amount: 0.25 }, { type: sour, amount: 1 }, { type: sweet, amount: 8 }]
+  # The oven drives off nearly all its water, and most of its sugar goes to color.
+  nutrientAmounts:
+    water: 20000
+    carb: 720000
+    protein: 100000
+    fat: 20000
+    sugar: 15000
+  waterActivity: 0.25
+  # Browning leaves acid behind: a black malt mashes a full point lower.
+  ph: 4.6
+  tags: [solid, food, grain, roasted-malt]

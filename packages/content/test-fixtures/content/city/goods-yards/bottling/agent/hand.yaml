@@ -1,0 +1,47 @@
+# Dez Okoro — the bottling floor's hand. Holds the outfit's `hand` position
+# (`purchases: true`): dealt the house card at hire, then the `consigns`
+# brain drives the literal verbs — `get`, `wallet use house`, `consign …
+# --ask` — carrying the stock to the cash-and-carry counter and consigning
+# it AS the outfit. The counter path is this config's, never the trade's.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  name: Dez Okoro
+  keywords: [hand, dez, okoro, quick, bottling, hairnet]
+  pronouns: they
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: ["dez", "okoro"]
+  shortDescription: "quick bottling hand in a hairnet"
+  longDescription: |
+    A quick, compact hand in a hairnet who stacks with both hands and counts by fours.
+  dispositions:
+    - { disposition: diligence, valence: 60 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: hand
+  competence:
+    - { discipline: fermenting, asserting: competent }
+  behaviors:
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Mind the floor — it's wet through there."
+          - "Line's running. Shout if you need someone."
+          - "With you in a tick."
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "shrink-wraps a pallet with a hiss." }
+          - { kind: free, value: "slams the freezer lid and leans on it." }

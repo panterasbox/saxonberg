@@ -1,0 +1,8 @@
+# One of the four coppers set in a Jamaica train — a part.
+class: /platform/thing/Part
+data:
+  shortDescription: train copper
+  keywords: [copper, kettle, "train copper"]
+  longDescription: A round copper pan with a thick rolled lip, made to be set in brickwork.
+  _materialPath: /nature/idea/material/element/copper
+  mass: 60

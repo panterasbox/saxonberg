@@ -41,7 +41,7 @@ describe('carrying gear — the W6 seams', () => {
     expect(MixinApi.isPostured(cart)).toBe(true);
     expect(cart.canClose(cart).ok).toBe(false);
     // A shirt is cloth but not a sheet: it covers nothing.
-    const linen = material('/stuff/idea/material/_test/linen', 1500);
+    const linen = material('/nature/idea/material/_test/linen', 1500);
     linen.setTags(['textile']);
     const shirt = thing(() => new Good(), { material: linen, kg: 0.3, shape: 'flexible' });
     ContainmentApi.move(shirt, cart);

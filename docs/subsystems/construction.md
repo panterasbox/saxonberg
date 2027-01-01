@@ -14,10 +14,10 @@ first, or the literal `none`:
 
 ```yaml
 enclosure:                              # the walls — a sawdust-filled double wall
-  - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
-  - { material: /stuff/idea/material/organic/sawdust, thicknessM: 0.3 }
-  - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
-roof: { material: /stuff/idea/material/glass/glass, thicknessM: 0.004 }
+  - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+  - { material: /nature/idea/material/organic/sawdust, thicknessM: 0.3 }
+  - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+roof: { material: /nature/idea/material/glass/glass, thicknessM: 0.004 }
 ```
 
 ⭐ **A window onto the sky is enclosure** — glass as a layer here; a
@@ -48,7 +48,7 @@ what is its own](templates.md)), so walls and roof are usually
 **inherited**:
 
 - **A construction kind** is an abstract row in the commons,
-  `/stuff/place/<kind>`, class `Location`, that states `enclosure:` and
+  `/platform/place/<kind>`, class `Location`, that states `enclosure:` and
   `roof:` and nothing else — a way of building, never a building:
   `open-ground` (none · none — a yard, a riverbank, a reach of water; it
   is about walls and roof, not what you stand on, which is

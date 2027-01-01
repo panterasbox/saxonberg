@@ -48,19 +48,19 @@ time.
   `cask.dryOutDays` empty.
 - `S/platform/thing/CraftVessel.ts:118` — `SoilableMixin(ContaminableMixin(ServiceableMixin(VesselKindMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))))`.
 - `S/platform/thing/Mold.ts:26` — `MoldMixin(AssembledMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))))`.
-- `C/transport/src/thing/Boat.ts:87` — `BilgeMixin(FacedMixin(HirableMixin(PullableMixin(HaulableMixin(AnchoringMixin(SmallCraftMixin(StagedMixin(EngagedMixin(MobileMixin(ExitableVessel))))))))))`.
+- `C/transport/source/thing/Boat.ts:87` — `BilgeMixin(FacedMixin(HirableMixin(PullableMixin(HaulableMixin(AnchoringMixin(SmallCraftMixin(StagedMixin(EngagedMixin(MobileMixin(ExitableVessel))))))))))`.
   Integrity (through `Vessel`), Faced, **not Durable**. Her `HullSpec`
   (106) has `lengthM`, `beamM`, `draftM`.
 - `S/platform/idea/Ship.ts:252` — `AnchoringMixin(BilgeMixin(PersistableMixin(VoyagingMixin(MovingMixin(EngagedMixin(PositionedMixin(DurableMixin(FacedMixin(Structure)))))))))`.
   A `Structure` (an Idea): Durable and Faced, **not Integrity, not
   Tangible**. `ShipHull` (95) is `draftM`, `beamM`, `lengthM`, `depthM?` —
   no material.
-- `C/trade-sugar/src/thing/Copper.ts:73` — `ContainerMixin(Vat)`; its
+- `C/trade-sugar/source/thing/Copper.ts:73` — `ContainerMixin(Vat)`; its
   `canAddContainable` refuses everything but raw sugar, which dissolves.
   `CuringPot.ts:12` — `PlacingMixin(Vat)`. `SugarLoaf.ts:57` —
   `CuttableMixin(PercolatingMixin(Provision))`.
-- `C/trade-chandlery/src/thing/Hopper.ts` — `ContainerMixin(Vat)`.
-  `C/trade-quarrying/src/thing/SaltPan.ts:23` —
+- `C/trade-chandlery/source/thing/Hopper.ts` — `ContainerMixin(Vat)`.
+  `C/trade-quarrying/source/thing/SaltPan.ts:23` —
   `VesselKindMixin(MaturingMixin(Mold))`, standing on a bittern `Tub`
   where it is shipped (`D/mold.md` § Where the drainings go).
 - `MoistureMixin` hosts: `Timber`, `Provision`, `Sheet` (kernel); `Brick`,
@@ -70,7 +70,7 @@ time.
   `CraftVessel`, `Floor`, `Lamp`, `Rug`, `Window`, `Garment`, and four pack
   tools. **Not `Vat`.**
 - `FluedMixin` (`S/lib/fire/Flued.ts`) is on `Hearth` and `Oven` only. The
-  potter's kiln row (`C/trade-ceramics/content/trade/ceramics/thing/updraft-kiln.yaml:5`)
+  potter's kiln row (`C/trade-ceramics/content/thing/updraft-kiln.yaml:5`)
   is `class: /platform/thing/Oven`: flued, and a Container.
 - `S/lib/bulk/Bulkable.ts:599` — `BulkableMixin extends
   PourTargetMixin(Base)`; `S/lib/craft/ManualBuild.ts:226` —
@@ -101,7 +101,7 @@ time.
   with `failed > 0`, or any joint under `crafting.joint.slackThreshold`.
 - `D/assembly.md` § `fit` — *Replace*: `fit <part> to <whole>` takes the
   line most in need (failed first), gates the line's joints, and re-makes
-  them at tension 1. `C/trade-coopering/content/joints/tight-hooped.yaml`
+  them at tension 1. `C/trade-coopering/documents/joints/tight-hooped.joint.yaml`
   asks `instrument: driving`, `competence: coopering / proficient`. The
   pack ships `stave.yaml` and `driver.yaml`.
 - `S/platform/idea/api/BulkableLogic.ts` — the under-closed arm (≈410–465)
@@ -137,8 +137,8 @@ time.
   `length × (ship.leak.<band> + (holed ? ship.leak.holed : 0))`;
   `leakedBetween` integrates band by band; `maintainWith(kit)` sets
   condition to 1 (`D/ship.md` § The hull: coat, seams, leak).
-- `C/water/src/idea/WatercourseCatalogue.ts:1471–1487` — the only snag
-  rule, inline in `plotPassage`. `C/transport/src/lib/Propel.ts`
+- `C/water/source/idea/WatercourseCatalogue.ts:1471–1487` — the only snag
+  rule, inline in `plotPassage`. `C/transport/source/lib/Propel.ts`
   (`stroke`) reads `water.riverAt(room, inside)` for depth, current and
   roughness and never asks about snags.
 - Views: `repair.yaml` — `item` scope `here, peers, person`, `requires:
@@ -162,13 +162,13 @@ time.
   the receiver VESSEL's grade one band under the mold's.
 - `S/lib/thermal/Thermal.ts:2873` — `crystallizeIfOver`: spent liquor in a
   mold goes to `drainsInto()`; with none it stays.
-- `C/trade-fuel/src/thing/Ash.ts` — `percolatesInto` overrides to the
+- `C/trade-fuel/source/thing/Ash.ts` — `percolatesInto` overrides to the
   container first; `onPercolated` enriches the liquor of the vessel it is
   IN, in place, and sets that vessel's grade from `LyeStrength`. With no
   receiver it returns and the alkali goes nowhere.
   `SugarLoaf.onPercolated` (145) loses mass always and writes the molasses
   amount straight onto the receiver's slot; with none the mass is gone.
-- `C/trade-chandlery/src/thing/Hopper.ts` — the ash lies IN the hopper,
+- `C/trade-chandlery/source/thing/Hopper.ts` — the ash lies IN the hopper,
   the lye is the hopper's interior liquor, and a player draws it with
   `pour hopper into pail` (`packages/wire/tests/potash.dirty.wire.test.ts`
   497–515). No pot stands under either shipped hopper.
@@ -226,7 +226,7 @@ time.
   `S/lib/craft/Comminuting.ts:882–883`.
 - Readers of the vessel as the batch: `concentrateIfReached` (`Thermal.ts`
   2541); `Mold.carryPayload` (1443); `Mold.bandsBelowFine` (1171);
-  `IronPot.setCake` (`C/trade-potash/src/thing/IronPot.ts:137`);
+  `IronPot.setCake` (`C/trade-potash/source/thing/IronPot.ts:137`);
   `Fractionating.ts:385–388`; `vesselVerdictAugmenter` (`CraftVessel.ts`)
   and `verdictAugmenter` (`GradedReceptacle.ts:42`);
   `ConditionReading.ts:108`.
@@ -248,12 +248,12 @@ time.
 - `crystallizeIfOver`: all the excess sets at once on the read; the liquor
   keeps its material while the host is a maturing vessel with an active
   batch, else swaps to `residue`. Nothing nucleates.
-- Rows: `C/trade-sugar/content/trade/sugar/idea/material/raw-liquor.yaml`
+- Rows: `C/trade-sugar/content/idea/material/raw-liquor.yaml`
   (arrows 0.68 cane-syrup · 0.9 strike, `minBand: fair` else blackstrap ·
   0.985 caramel · 0.995 burnt-sugar; no solubility); `strike.yaml`
   (`drainSetting`: days 4, becomes loaf-sugar, `becomesAs`, `drains`
   molasses, `drainPerBand`); `molasses.yaml` (extends raw-liquor).
-  `C/trade-forestry/content/trade/forestry/idea/material/maple-strike.yaml`
+  `C/trade-forestry/content/idea/material/maple-strike.yaml`
   has no `drainSetting`; its directory holds no maple-sugar row.
 - `drainSetting` is also used by dairying's curds (`drains: whey`), slip,
   hard soap curd and latex. Only sugar uses `becomesAs` and
@@ -262,8 +262,8 @@ time.
   host three ways already: `isCompounding` → `stirPlanFor`;
   `isKneadVessel` → refused as stiff; `isBuildVessel` →
   `ManualBuild.stirPlan()`. `stir.yaml`'s `vessel` arg is `requires: any`.
-- `C/trade-sugar/src/idea/reading/BoilReading.ts` words the stage off the
-  liquor's `w` and tags. `C/trade-sugar/src/behavior/refines.ts` drives the
+- `C/trade-sugar/source/idea/reading/BoilReading.ts` words the stage off the
+  liquor's `w` and tags. `C/trade-sugar/source/behavior/refines.ts` drives the
   boiler by command lines.
 
 ### #5 Vapor and smell
@@ -279,7 +279,7 @@ time.
 - `S/lib/fire/Burner.ts` — `chamberVapors` is persistent, in kg, cleared
   in `_goOut` (1676) and `_setLit(false)` (1686) (`D/fire.md` § The
   burner's hooks).
-- `C/trade-fuel/src/thing/Retort.ts:61` — `receiveVolatiles` hands liters
+- `C/trade-fuel/source/thing/Retort.ts:61` — `receiveVolatiles` hands liters
   to whatever is placed on its head by a structural `typeof` test.
 - `BulkableLogic.ts:766–786` — a volatile liquid poured into an `'open'`
   vessel adds its vapor straight to the room.
@@ -345,7 +345,7 @@ collection, registry, verb, view or controller.
 | N15 | `Bulkable.passesDripsThrough()` (`@hook`, default false; `Mold` true) | `S/lib/bulk/Bulkable.ts` | *what catches my drip* — a HOOK with one implementer because the question is the HOLDER's (an open foot), asked by `dripSlots` of whatever a thing sits in; a method on `Mold` alone would make `Containable` narrow on `isMold`, the host-dispatch the plan forbids (W2). |
 | N16 | `Percolating.percolateOut(matter, from, to)` · `percolantPoured(by)` (`@hook`s; defaults pass-through / nothing; trade-fuel's `Ash` answers lye and the communal-oven rule) | `S/lib/material/Percolating.ts` | *what catches my drip* — hooks because the kernel mixin owns the pour and the drip (D10b) and only the PACK knows what the water becomes and whose it is; the pack cannot add a method the kernel calls. One implementer today; a filter bed or a leach tub is the next. |
 | N17 | `MaintainableMixin` (protocol: `fabricKind` · `upkeepDiscipline` · `maintainWith`, defaults) composed by `Ship` + `Building`; `MixinApi.isMaintainable` — **replaces** W3's `DurableMixin.keptByUpkeep()` (pre-merge audit: it duplicated the `Maintainable` interface the same two hosts implemented) | `S/lib/structure/Maintainable.ts` | *the flaw record → reuse* — the mend ladder's wear-rung skip and `maintain`'s target are the SAME claim; one protocol, two hosts. |
-| N18 | trade-fuel `VolatileReceiverMixin` (*a receiver of a retort's charge*: the condenser, the gasometer) | `C/trade-fuel/src/lib/VolatileReceiver.ts` | *vaporizing → one receiver chain* — the pack's own exhaust walk, replacing a `typeof receiver.receive` probe (D16); a pack `lib/` mixin because its composers share the pack. |
+| N18 | trade-fuel `VolatileReceiverMixin` (*a receiver of a retort's charge*: the condenser, the gasometer) | `C/trade-fuel/source/lib/VolatileReceiver.ts` | *vaporizing → one receiver chain* — the pack's own exhaust walk, replacing a `typeof receiver.receive` probe (D16); a pack `lib/` mixin because its composers share the pack. |
 | N19 | `GivenUpSlot` (a `BulkSlot` whose holder is a SOLID: `drip`'s `{off}` form), moved out of `BulkableLogic` by the pre-merge audit; the `SourceSlot` shape, its every host-reading member overridden and pinned by `GivenUpSlot.test.ts` | `S/lib/bulk/GivenUpSlot.ts` | *what catches my drip* — a value object, not a hook: it lets the ONE transfer draw from a solid without a second drip path. |
 | N20 | Aroma rows `damp` (warm wet air — the steam that is humidity) and `salt-fume` (a salting kiln's spirit of salt) | `C/base-library/content/aromas/` | *vapor and smell → the nose* (D17–D18) — rows only. |
 | N14 | Rows: a water-vapor gas, a salt-vapor gas, a char coat material, a maple-sugar material; tags `absorbent` and `water-vapor`; one `vapor:` entry on the stoneware body's firing; `hull.material` on the shipped ship rows; settings keys | content | row-only, per the requirements' Placement |
@@ -1058,7 +1058,7 @@ Findings, one each:
   keywords/discipline) → W1 takes the plan's fallback, `renderVerdict`
   takes the stamp; `Compounding.ts:321` and `CleanserUse.ts:35` vent by hand
   → W6 moves them too; maple sap is
-  `trade-forestry/content/stuff/idea/material/food/maple-sap.yaml`; no `look`
+  `trade-forestry/elsewhere/stuff/content/idea/material/food/maple-sap.yaml`; no `look`
   line names a Vat's maker → step 6 uses `analyze condition`; whiskey
   (`whiskey-aging.yaml`) has no length field, `ratePerDay` 0.011 —
   whiskey at ≈23 game-days, finished ≈90; `lint:drive-scripts` only bans
@@ -1751,12 +1751,12 @@ Read these first, in this order.
     ladder, 3923–4400), `WeatherLogic.ts` (1351–1373),
     `platform/idea/cmd/crafting/StirController.ts`
 14. `packages/server/src/mud/platform/idea/modalities/SmellModality.ts`
-15. `packages/content/transport/src/thing/Boat.ts`, `src/lib/Propel.ts`;
-    `packages/content/water/src/idea/WatercourseCatalogue.ts` (1440–1490)
-16. `packages/content/trade-sugar/src/` (all) and its `material/` rows;
-    `packages/content/trade-fuel/src/thing/Ash.ts`, `Retort.ts`;
-    `packages/content/trade-chandlery/src/thing/Hopper.ts`;
-    `packages/content/trade-coopering/content/joints/tight-hooped.yaml`
+15. `packages/content/transport/source/thing/Boat.ts`, `src/lib/Propel.ts`;
+    `packages/content/water/source/idea/WatercourseCatalogue.ts` (1440–1490)
+16. `packages/content/trade-sugar/source/` (all) and its `material/` rows;
+    `packages/content/trade-fuel/source/thing/Ash.ts`, `Retort.ts`;
+    `packages/content/trade-chandlery/source/thing/Hopper.ts`;
+    `packages/content/trade-coopering/documents/joints/tight-hooped.joint.yaml`
 17. `docs/subsystems/faces.md`, `assembly.md` § `fit` and § Coopering,
     `ship.md` § The hull, `spoilage.md` § Drying is a RATE, `mold.md`
     § Where the drainings go

@@ -200,16 +200,16 @@ describe('ZoneApi.resolveZoneForPath', () => {
     // does NOT extend SpatialZone (so isSpatialZoneClass returns
     // false). A species member at this path has no spatial zone
     // ancestor, so the walk returns null even though
-    // /stuff/idea/species/animalia is a legal folder ancestor.
+    // /nature/idea/species/animalia is a legal folder ancestor.
     installInMemoryStore([
       {
-        path: '/stuff/idea/species/animalia',
+        path: '/nature/idea/species/animalia',
         class: '/platform/idea/species/Clade',
         data: { name: 'Animalia', rank: 'kingdom' },
       },
     ]);
     expect(
-      await ZoneApi.resolveZoneForPath('/stuff/idea/species/animalia/foo')
+      await ZoneApi.resolveZoneForPath('/nature/idea/species/animalia/foo')
     ).toBeNull();
   });
 

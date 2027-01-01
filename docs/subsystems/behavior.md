@@ -23,7 +23,7 @@ what they have is their palate's.)*
 
 **Cold, thirst, hunger and sleep are candidates in the one deliberation**,
 not a brain each. `fends` is declared ONCE, on the person kind
-(`/stuff/agent/person`, `behaviors:` merge by entry), so every person
+(`/platform/agent/person`, `behaviors:` merge by entry), so every person
 inherits it visibly and one who must not says `{ remove:
 /lib/behavior/fends, why: … }`. The brain decides nothing:
 
@@ -64,7 +64,7 @@ inherits it visibly and one who must not says `{ remove:
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
   for a game hour. ⭐ They pay with their own card or in coin: a
-  `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
+  `/platform/thing/issued/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
   them one, and the house's card never buys their supper: one with neither buys
   nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
   forced: it finds its patron and its maker through the acting author.
@@ -239,14 +239,14 @@ controller `clone-per-execution` HMR pattern (see
 because resolution is a map lookup, where a `Stuff` singleton would need
 an explicit `dest` to swap the cached instance.
 
-## Brains in packs — `src/behavior/` is the Brain category's home
+## Brains in packs — `source/behavior/` is the Brain category's home
 
 A capability pack may ship a brain (libations 1g): `packages/content/
-<pkg>/src/behavior/<name>.ts` backs `/<root>/behavior/<name>` for every
+<pack>/source/behavior/<name>.ts` backs `/<root>/behavior/<name>` for every
 namespace root the pack holds — the pack-side mirror of the kernel's
 `lib/behavior/`. Nothing in the resolver changed: `resolveExport` rides
 the same pack source table `resolveClassFile` reads, so a pack brain
-resolves into the pack's `src/` and never the kernel tree, and the CMS
+resolves into the pack's `source/` and never the kernel tree, and the CMS
 save-gate's brain-path check accepts any root that table resolves.
 `lint:instanceable` invariant 8 admits `behavior/*.ts` (flat — one file
 per brain) and checks the brain shape on those files (sole export
@@ -268,7 +268,7 @@ them.
 The first shipped pack brain is
 trade-farming's `farms` (`/trade/farming/behavior/farms` — its tends,
 picks and consigns are named only by that pack's grounds and stalls),
-whose suite travels with it under `src/behavior/__tests__/`. Substrate
+whose suite travels with it under `source/behavior/__tests__/`. Substrate
 proof: `lib/behavior/__tests__/pack-brain.test.ts`.
 
 ## ⭐⭐⭐ The deliberation beat — one timer per agent, one decision, one act

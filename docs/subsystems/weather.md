@@ -684,7 +684,7 @@ for any new consumer: prefer the pull side, as wetness does.
 - **Puddles.** The presence-gated boundary fan-out accrues an occupied
   scope's `Floor` surface-bulk pool under resolved rain
   (source-indifferent) and evaporates it otherwise (a clearer sky dries
-  faster). A fresh rain pool (`/stuff/idea/material/bulk/water`, ~0.01 S/m) is
+  faster). A fresh rain pool (`/nature/idea/material/bulk/water`, ~0.01 S/m) is
   weakly conductive, so a live wire / a strike in it shocks a bridged
   body through `conduct` with **no new glue** — the
   weather→bulk→electricity loop (see [bulk.md](./bulk.md)). ⚠ **The

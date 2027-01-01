@@ -39,10 +39,10 @@ class TestWrecker extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = 'TestWreckerSalvageCeramic';
 }
 
-const TIN = '/stuff/idea/material/_test/svc-tin';
-const LEAD = '/stuff/idea/material/_test/svc-lead';
-const PEWTER = '/stuff/idea/material/_test/svc-pewter';
-const EARTHENWARE = '/stuff/idea/material/_test/svc-earthenware';
+const TIN = '/nature/idea/material/_test/svc-tin';
+const LEAD = '/nature/idea/material/_test/svc-lead';
+const PEWTER = '/nature/idea/material/_test/svc-pewter';
+const EARTHENWARE = '/nature/idea/material/_test/svc-earthenware';
 const SHERDS = '/stuff/thing/_test/sherds';
 
 let wrecker: TestWrecker;
@@ -97,9 +97,9 @@ beforeEach(async () => {
   });
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
     cloned.push(path);
-    if (path === '/stuff/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
-    if (path === '/stuff/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
-    if (path === SHERDS || path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
+    if (path === '/platform/thing/casting/metal-casting') return makeStuff(() => new MetalCasting()) as never;
+    if (path === '/platform/thing/casting/Casting') return makeStuff(() => new Casting()) as never;
+    if (path === SHERDS || path === '/platform/thing/issued/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
   const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');

@@ -1,0 +1,17 @@
+# Backpack — a wearable Vessel. Exercises the encumbrance *placement*
+# axis: a load stowed in a worn pack couples at the worn floor (no held
+# surcharge) and leaves the hands free, versus carrying it loose.
+# transmissionFactor omitted ⇒ 1.0 (a plain pack transmits full weight).
+extends: /platform/thing/kind/pack
+data:
+  shortDescription: canvas backpack
+  keywords: [backpack, canvas]
+  longDescription: >
+    A sturdy canvas backpack with broad shoulder straps, built to carry
+    a real load without biting into the shoulders.
+  mass: 2
+  # ⭐ Canvas, and the box it opens to (size and carrying W2/W6): a pack
+  # with no box widens no envelope, so drive 9's crawlway could never
+  # refuse it. 0.35 × 0.25 × 0.55 m — about 43 L inside.
+  _materialPath: /nature/idea/material/textile/canvas
+  dimensions: { width: 0.35, depth: 0.25, height: 0.55 }

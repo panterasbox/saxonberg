@@ -40,9 +40,9 @@ import { standRootBiome } from './root-biome';
 // load-on-use W8: the universe's default walls are the root biome's.
 beforeEach(() => void standRootBiome());
 
-const BRICK = '/stuff/idea/material/_cpl/brick';
-const SLATE = '/stuff/idea/material/_cpl/slate';
-const INDOOR = '/stuff/idea/biome/_cpl/indoor';
+const BRICK = '/nature/idea/material/_cpl/brick';
+const SLATE = '/nature/idea/material/_cpl/slate';
+const INDOOR = '/nature/idea/biome/_cpl/indoor';
 const HOUSE = '/world/_cpl/house';
 
 let clockS = 0;

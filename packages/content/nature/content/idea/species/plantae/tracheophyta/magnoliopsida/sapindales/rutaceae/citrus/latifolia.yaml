@@ -1,0 +1,11 @@
+# Citrus latifolia — the Persian lime — the bar's workhorse citrus. Sessile body plan, the same
+# kingdom as every plant, inherited from the plant kind (the directory
+# carries the taxonomy's names and decides nothing). What makes it a crop
+# is entirely on its `/goods/cuisine/thing/plant/lime` template: the
+# harvest surface and — for a fruiting plant — the cycle fields.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus
+  binomial: Citrus latifolia
+  commonNames: ["lime", "lime tree"]
+  lifespanMax: 80

@@ -31,14 +31,14 @@
  * so a row would be answering a question about itself.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { packSources, packSrcFiles } from './pack-roots';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
 const SRC = join(SERVER_ROOT, 'src');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 /** The ceiling. It may fall. It may never rise. */
 const CEILING = 4; // boundary build: −1 (BoundaryApi.create retired — a boundary is a row or a minter's clone).
@@ -140,12 +140,7 @@ export function stripNonCode(src: string): string {
 
 function main(): void {
   const files: string[] = [...walk(SRC)];
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const src = join(CONTENT, pack, 'src');
-      if (existsSync(src)) files.push(...walk(src));
-    }
-  }
+  for (const { srcDir } of packSources()) files.push(...packSrcFiles(srcDir).filter((f) => !f.endsWith('.test.ts')));
 
   const sites = new Map<string, number>();
   for (const f of files) {

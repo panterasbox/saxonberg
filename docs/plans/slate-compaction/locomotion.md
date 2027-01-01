@@ -9,7 +9,7 @@ the scratch dir `locomotion/orig/` for diffing. Code was verified in
 `api/locomotion.ts` + `platform/idea/api/LocomotionLogic.ts`,
 `platform/idea/cmd/movement/**`, the eleven
 `packages/content/platform/content/platform/idea/LocomotionMode/*.yaml`
-rows, and the transport pack's `packages/content/transport/src/lib/journey/**`.
+rows, and the transport pack's `packages/content/transport/source/lib/journey/**`.
 
 Three batch-wide findings first:
 
@@ -137,7 +137,7 @@ hook (rides `Mobile.traverse`), and two of three status blocks.
 
 ### Cut (SHIPPED · DOCUMENTED)
 - the AUDIT block's *✅ The sneak mode shipped* bullet (15–20, 6) — code:
-  `packages/content/platform/content/platform/idea/LocomotionMode/sneak.yaml`
+  `packages/content/platform/content/idea/LocomotionMode/sneak.yaml`
   (`speed 0.5` · `noiseLevel quiet` · `bodyProfile crouched`),
   `cmd/movement/sneak.yaml`, `SneakController.ts`; doc: `locomotion.md
   § The care↔speed axis`, `stealth.md` l.80-88. The two ❌ bullets
@@ -166,7 +166,7 @@ hook (rides `Mobile.traverse`), and two of three status blocks.
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
 - the *⭐ UPDATE 2026-07-31 — the consumer arrived, and it is FREIGHT*
-  block (48–61, 14) — code: `packages/content/transport/src/lib/journey/Journey.ts`
+  block (48–61, 14) — code: `packages/content/transport/source/lib/journey/Journey.ts`
   (sustained engagement, per-leg `budgetFor` at :406, `modeFactor` reads
   `LocomotionApi.modeOf(mode).getSpeed()` at :419-423), `Exit.edgeMinutes`
   (`lib/boundary/Exit.ts:155-172`). The Journey mechanics (not a

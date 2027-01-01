@@ -7056,6 +7056,10 @@ export interface CmsReadResult {
    * Absent when no card opens it.
    */
   card?: string;
+  /** Documents only (never a wiki page): the kind it is, which a save never changes. */
+  documentKind?: CmsDocumentKind;
+  /** Documents only (never a wiki page): who holds title to its path, as the reader is told. */
+  owner?: string;
   /** Content-only: the template's EFFECTIVE backing class (what the row
    *  clones into), plus its parent and the resolved chain when the row
    *  `extends` another. The editable `body` is the RAW row. Absent for
@@ -7094,6 +7098,19 @@ export interface CmsStatResult {
   /** A leaf's version; {@link CMS_ABSENT_VERSION} when nothing is there;
    *  absent on a folder. */
   version?: string;
+  /** Documents only, there or not: who holds title to the path, as the reader is told. */
+  owner?: string;
+}
+
+/** A kind of document, by its name (`msh`) and its title (*Msh script*). */
+export interface CmsDocumentKind {
+  name: string;
+  title: string;
+}
+
+/** What `GET /api/cms/kinds` answers: every kind a person may make. */
+export interface CmsDocumentKinds {
+  kinds: CmsDocumentKind[];
 }
 
 /** write request body (REST POST). */
@@ -7106,6 +7123,11 @@ export interface CmsWriteRequest {
   version: string;
   /** Content only: the form `body` is in (default `json`). */
   form?: CmsRowForm;
+  /**
+   * Documents only: the kind's name. A NEW document is refused without one,
+   * and one named for a document that exists must be the kind it is.
+   */
+  kind?: string;
 }
 
 /** write result — what went live. */
@@ -7505,7 +7527,7 @@ export interface BlueprintSummary {
   baseClass: string;
   /** The effective mixin set's `_mixinName`s, sorted. */
   mixinNames: string[];
-  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/platform/thing/firebox/Campfire`). */
   classPath?: string;
   /** Hierarchy grouping — a parent blueprintId or category key. */
   parent?: string;
@@ -7571,7 +7593,7 @@ export interface BlueprintWriteResult {
 export interface CreateTemplateInput {
   /** The new template path (`/world/<zone>/<leaf>`). Must not already exist. */
   path: string;
-  /** The backing class the template points at (`/stuff/thing/Coin`). */
+  /** The backing class the template points at (`/platform/thing/issued/Coin`). */
   classPath: string;
   /** The template's initial `data` block. */
   data: Record<string, unknown>;

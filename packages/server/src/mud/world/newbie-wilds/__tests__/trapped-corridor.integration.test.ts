@@ -28,10 +28,7 @@ import { KERNEL_CONTENT_ROWS } from '../../../../test-bootstrap';
 import { AdvancementMixin } from '../../../lib/advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import { buildAllModes } from '../../../lib/locomotion/__tests__/test-helpers';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
-import { join, dirname } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery } from '../../../lib/hazard/HazardDelivery';
@@ -81,22 +78,15 @@ import type { Trauma } from '../../../platform/idea/Condition';
 import type Interactive from '../../../platform/idea/Interactive';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { setFlatGaits, setFlatParts } from '../../../lib/species/__tests__/flat-body';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
 const PH = TemplateApplier.templatePath;
-// The trap rows are the generic-objects pack's (content-packs wave 3).
-const SEEDS = fileURLToPath(new URL('../../../../../../content/generic-objects/content', import.meta.url));
-/** The newbie-wilds content now ships as a pack; resolve its root the way
- *  the installer does (module resolution of the workspace package). */
-const WILDS = join(
-  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-test-fixtures/package.json')),
-  'content',
-);
 
 type Doc = Record<string, unknown> & { path: string; class: string };
 
-/** Read one seed YAML → a store Doc at the given template path. */
-function seedDoc(file: string, path: string): Doc {
-  const parsed = YAML.parse(readFileSync(file, 'utf-8')) as Record<
+/** One shipped row → a store Doc at its path. */
+function seedDoc(path: string): Doc {
+  const parsed = YAML.parse(readFileSync(rowFile(path), 'utf-8')) as Record<
     string,
     unknown
   >;
@@ -107,47 +97,35 @@ function seedDoc(file: string, path: string): Doc {
   };
 }
 
-/** Load every `*.yaml` in `dir`, mapping each to a template path under `prefix`. */
-function loadSeedDir(dir: string, prefix: string): Doc[] {
-  const out: Doc[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (!statSync(full).isFile() || !entry.endsWith('.yaml')) continue;
-    const leaf = entry.replace(/\.yaml$/, '');
-    out.push(seedDoc(full, `${prefix}/${leaf}`));
-  }
+/** Every shipped row directly under `prefix`. */
+function loadSeedDir(prefix: string): Doc[] {
+  const out = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith(`${prefix}/`) && !f.address.slice(prefix.length + 1).includes('/'))
+    .map((f) => seedDoc(f.address));
+  if (out.length === 0) throw new Error(`no row ships under ${prefix}`);
   return out;
 }
 
 /** The whole in-memory store: PH + the delve zone + its rooms + the generic
- *  trap objects (now homed in `/stuff/thing/traps/`) + a treeline stub. */
+ *  trap objects (now homed in `/goods/arms/thing/traps/`) + a treeline stub. */
 function trapsStore(): Doc[] {
   return [
     { path: PH, class: PH, data: {} },
     // The delve zone — now a sub-area of the newbie-wilds locality.
-    seedDoc(
-      join(WILDS, 'world', 'newbie-wilds', 'delve.yaml'),
-      '/world/newbie-wilds/delve',
-    ),
+    seedDoc('/world/newbie-wilds/delve'),
     // The delve's rooms + fixtures (the hidden cache, the vault reward).
-    ...loadSeedDir(
-      join(WILDS, 'world', 'newbie-wilds', 'delve'),
-      '/world/newbie-wilds/delve',
-    ),
+    ...loadSeedDir('/world/newbie-wilds/delve'),
     // The delve's own fixtures (cordage: the timber post at the pit's lip).
-    ...loadSeedDir(
-      join(WILDS, 'world', 'newbie-wilds', 'delve', 'thing'),
-      '/world/newbie-wilds/delve/thing',
-    ),
+    ...loadSeedDir('/world/newbie-wilds/delve/thing'),
     // The generic trap objects, cloned into the corridors via `props`.
-    ...loadSeedDir(join(SEEDS, 'stuff', 'thing', 'traps'), '/stuff/thing/traps'),
+    ...loadSeedDir('/goods/arms/thing/traps'),
     // The lip post's material. Staging a prop asks whether it FITS its
     // enclosed place (size and carrying D7), which reads the post's volume
     // off its oak's density — so the material it cites is a row the store
     // must answer. A stub with the density, not the commons row: the real
     // one cites aromas, ash and units this harness never stands up.
     {
-      path: '/stuff/idea/material/wood/oak',
+      path: '/nature/idea/material/wood/oak',
       class: '/platform/idea/material/Wood',
       data: { name: 'oak', keywords: ['oak'], density: 750 },
     },
@@ -257,7 +235,7 @@ function steel(): Metal {
   m.setName('steel');
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/alloy/steel-td-${n}-${++delverCounter}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/alloy/steel-td-${n}-${++delverCounter}`);
   return m;
 }
 
@@ -351,10 +329,10 @@ beforeEach(async () => {
   EventApi._setRegistryForTesting(reg);
   n++;
   delverCounter = 0;
-  bodyplanPath = `/stuff/idea/species/BodyPlan/traps-biped-${n}`;
+  bodyplanPath = `/nature/idea/species/BodyPlan/traps-biped-${n}`;
   sharedSpecies = makeStuff(() => new Species());
   sharedSpecies.setBodyPlan(footedBodyPlan());
-  stampTemplatePathForTest(sharedSpecies, `/stuff/idea/species/traps/biped-${n}`);
+  stampTemplatePathForTest(sharedSpecies, `/nature/idea/species/traps/biped-${n}`);
   // Every room of the sphere, with its traps and its secrets.
   for (const leaf of ROOMS) await StuffApi.singleton(`/world/newbie-wilds/delve/${leaf}`);
 });

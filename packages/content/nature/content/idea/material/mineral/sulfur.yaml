@@ -1,0 +1,33 @@
+# Sulfur — native sulfur, the yellow crust of a salt dome's caprock: won
+# from the Hill Quarry's band between the coal and the rock salt. The cure
+# of rubber (a few parts in a hundred) and the over-cure that makes
+# ebonite (a fifth and more); it melts at 388 K and burns blue.
+#
+# ⭐ Rubber owns this row for all four parallel builds; the cleanliness
+# build adds its combustion products (SO₂) here.
+# ⭐ `heatOfCombustion` and `autoignitionTemperature` are honest: the
+# works' oven held with the bellows (≈ 482 K) stays below 505 K, so a
+# charge of sulfur cures rubber and does not catch.
+class: /platform/idea/material/NonMetal
+data:
+  smells: [{ aroma: /nature/aromas/works/sulfur, strength: 300 }]
+  burning: [{ aroma: /nature/aromas/works/sulfur, strength: 20000 }]
+  name: sulfur
+  keywords: [sulfur, brimstone]
+  appearance: bright yellow crystalline sulfur
+  density: 2070
+  specificHeat: 710
+  thermalConductivity: 0.2
+  meltingPoint: 388
+  heatOfCombustion: 9.2
+  # ⭐ Burnt, it fills a shut room with sulfur dioxide — the bleacher's
+  # fume for wool (cleanliness D22).
+  combustionProducts:
+    - { material: /nature/idea/material/gas/sulfur-dioxide, litersPerKg: 700 }
+  autoignitionTemperature: 505
+  hardness: 20
+  toughness: 1
+  electricalConductivity: 1.0e-15
+  # `sulfur` is the cure's agent tag; `fuel` is deliberately absent — it
+  # burns, but no hearth is fired with it.
+  tags: ["sulfur", "mineral", "element", "crystalline"]

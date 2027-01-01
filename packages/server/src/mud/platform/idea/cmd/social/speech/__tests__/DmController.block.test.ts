@@ -11,8 +11,6 @@
 import '../../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import DmController from '../DmController';
 import Avatar from '../../../../../agent/PrimaryAvatar';
 import Locale from '../../../../../place/Locale';
@@ -29,11 +27,9 @@ import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { makeStuff, makeStuffAtPath, asModule } from '../../../../../../lib/security/__tests__/test-setup';
 import { BLOCKED_LIST } from '../../../../../../lib/social/Contacts';
 import type { MessageFrame } from '@saxonberg/types';
+import { documentFile } from '../../../../../../../../scripts/pack-roots';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const DM = join(
-  HERE, '..', '..', '..', '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'social', 'speech', 'dm.yaml',
-);
+const DM = documentFile('/platform/cmd/social/speech/dm');
 
 function avatar(id: string, name: string, room: Locale): Avatar {
   const av = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${id}`);

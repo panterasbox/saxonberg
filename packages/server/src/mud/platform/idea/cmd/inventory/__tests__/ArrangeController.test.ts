@@ -131,7 +131,7 @@ describe('the lines', () => {
   it('⭐ for tea, two cups short', async () => {
     some(2, () => dish('mug'));
     some(4, () => utensil('spoon'));
-    for (const s of some(4, () => makeStuffAtPath(() => new Feeder(), '/stuff/thing/vessel/saucer'))) s.setInteriorCapacity(Quantity.of(0.3, 'L'));
+    for (const s of some(4, () => makeStuffAtPath(() => new Feeder(), '/goods/tableware/thing/vessel/saucer'))) s.setInteriorCapacity(Quantity.of(0.3, 'L'));
     expect(await arrange(4, 'tea')).toBe("You lay four places for tea. You're two cups short.");
     expect(peers).toHaveLength(1);
     expect(peers[0]).toMatch(/ lays the table\.$/);
@@ -295,7 +295,7 @@ describe('⭐ a shop window and an altar are rows', () => {
 });
 
 describe('⭐⭐ which pieces first: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/inventory/arrange.yaml';
+  const VIEW = 'platform/documents/cmd/inventory/arrange.command-view.yaml';
   async function say(line: string): Promise<string> {
     self = [];
     const got = await typed(line, VIEW, me as unknown as Stuff, room);

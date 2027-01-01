@@ -1,9 +1,9 @@
 # wiki-starter
 
-The starter articles — the `wiki` kind: one `content/wiki/<namespace>/<slug>.md`
-per page, YAML frontmatter (`title`, optional `subject`, `tags`, `related`,
-`spoilerLevel`) over a **markdown** body (the article dialect, exactly what
-`wiki edit` takes).
+The starter articles — the `wiki` kind: one
+`documents/<namespace>/<slug>.wiki.yaml` per page: its `title`, an optional
+`subject`, `tags`, `related`, `spoilerLevel`, and a **markdown** `body: |` (the
+article dialect, exactly what `wiki edit` takes).
 
 Installed by SUBMITTING through the wiki's own create/edit path as the pack
 (`pack:wiki-starter` is the revision author) — never as rows: a page has a

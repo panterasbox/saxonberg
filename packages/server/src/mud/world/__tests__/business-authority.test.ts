@@ -24,19 +24,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { Authority } from '../../lib/employment/Authority';
-
-// Every shipped pack: the venues are their own packs now (the lounge since
-// content-packs wave 4b, the hearthworks with it), so the sweep walks every
-// content root and merges every manifest's title claims.
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const PACK_DIRS = readdirSync(PACKS)
-  .map((d) => join(PACKS, d))
-  .filter((d) => statSync(d).isDirectory() && existsSync(join(d, 'pack.yaml')));
+import { templateRows, packManifests } from '../../../../scripts/pack-roots';
 
 interface Seed {
   abstract?: boolean;
@@ -45,28 +37,8 @@ interface Seed {
   data?: Record<string, unknown>;
 }
 
-/** Every `.yaml` under a content root, recursively. */
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else if (entry.endsWith('.yaml')) out.push(full);
-  }
-  return out;
-}
-
 /** Every pack row, keyed by the path it installs at. */
-const seeds = new Map(
-  PACK_DIRS.flatMap((pack) => {
-    const root = join(pack, 'content');
-    if (!existsSync(root)) return [];
-    return walk(root).map((path) => {
-      const rel = path.slice(root.length);
-      return [rel.replace(/\.yaml$/, ''), { rel, seed: parse(readFileSync(path, 'utf8')) as Seed }] as const;
-    });
-  }),
-);
+const seeds = new Map([...templateRows().values()].map((r) => [r.path, { rel: r.path, seed: r.raw as Seed }] as const));
 
 /**
  * ⭐ A row's EFFECTIVE class and data — its `extends:` chain merged, as
@@ -101,12 +73,12 @@ const businesses = [...seeds.values()]
   // `stall rent`. It is never stood up as itself. ⚠ It lives in
   // `trade-shopkeeping` since the trades-and-labor split — the shop is
   // the shopkeeper's, and so is the seed a shop is minted from.
-  .filter((e) => !e.rel.endsWith('/idea/business/stall.yaml'))
+  .filter((e) => !e.rel.endsWith('/idea/business/stall'))
   .map((e) => ({ rel: e.rel, data: e.eff.data }));
 
 /** Every pack's claims as `{extent, owner: {name}}` rows — the shape the seeder's file had. */
-const parcels = PACK_DIRS.flatMap((pack) => {
-  const manifest = parse(readFileSync(join(pack, 'pack.yaml'), 'utf8')) as {
+const parcels = packManifests().flatMap((pack) => {
+  const manifest = parse(readFileSync(join(pack.dir, 'pack.yaml'), 'utf8')) as {
     requires?: { title?: Array<{ extent: string; holder?: { group?: string } }> };
   };
   return (manifest.requires?.title ?? []).map((t) => ({ extent: t.extent, owner: { name: t.holder?.group } }));
@@ -292,6 +264,6 @@ describe('⭐ `office` — a crown house (idea-rows D14)', () => {
   });
 
   it('the kind itself is no business', () => {
-    expect(businesses.some((b) => b.rel.endsWith('/idea/crown-outfit.yaml'))).toBe(false);
+    expect(businesses.some((b) => b.rel.endsWith('/idea/crown-outfit'))).toBe(false);
   });
 });

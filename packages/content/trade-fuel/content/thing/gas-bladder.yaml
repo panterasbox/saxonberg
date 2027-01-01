@@ -1,0 +1,32 @@
+# A gas bladder — ⭐ the carriable gas vessel, and it needs no class.
+#
+# A `Flask` is already `Thermal(Sealable(Bulkable(Good)))`: a thing you
+# pick up, that holds bulk, and that has a lid whose state matters. A
+# bladder is that with `closure: sealed`, which is the one fact that
+# makes it hold a gas — ⭐ and the one fact that makes an OPEN bladder a
+# hole, because closure is construction and the lid is state.
+#
+# ⚠ Ships SHUT. A bladder left open is a bladder full of air, and the
+# fire build's escape branch would lose a whole firing's gas into the
+# room — which is honest, dangerous and not what anybody means to do.
+class: /platform/thing/Flask
+data:
+  shortDescription: rubberized gas bladder
+  # ⚠ The printed name is a phrase, and the drilling build put this row
+  # on Rejection's counter — so a buyer reads `oiled-canvas gas bladder`
+  # off the shelf and must be able to type it (`lint:reachability` arm
+  # naming). `"gas bladder"` too, which is what anybody would actually
+  # say.
+  # (rubber build) The bladder is RUBBERIZED cloth now: it claimed to be
+  # sealed while being jute, which no gas would stay in.
+  keywords: [bladder, bag, gas, rubberized, "gas bladder", "rubberized gas bladder"]
+  longDescription: >-
+    A limp bag of rubberized cloth, dull-shining and sulfur-smelling, with
+    a brass tap and a screw clamp at the neck. Full, it is an awkward pillow of a thing and
+    nobody wants to be carrying it near a flame.
+  _materialPath: /nature/idea/material/textile/rubberized-cloth
+  mass: 2
+  interiorBulk: true
+  interiorCapacity: 400
+  closure: sealed
+  open: false

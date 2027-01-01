@@ -10,7 +10,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rmSync } from 'fs';
-import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import { AppSettings } from '../../../../lib/config/AppSettings';
@@ -24,6 +23,7 @@ import {
   writeSettingsFile,
   settingsSingleton,
   cleanupPacks,
+  packFile,
 } from './pack-harness';
 
 let warm: ReturnType<typeof vi.spyOn>;
@@ -114,7 +114,7 @@ describe('the settings kind — merge-missing', () => {
     writeSettingsFile(root, 'reactions', REACTIONS);
     writeSettingsFile(root, 'banking', BANKING);
     await PackApi.install([root]);
-    rmSync(join(root, 'content', 'settings', 'banking.yaml'));
+    rmSync(packFile(root, 'settings/banking', 'settings'));
     const r = await PackApi.sync('platform', root);
     expect(r.kept).toContain('/settings/banking');
     expect(r.deleted).toEqual([]);

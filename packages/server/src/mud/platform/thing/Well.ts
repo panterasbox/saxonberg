@@ -12,7 +12,7 @@
  *
  * ⭐ A well is a pump SOURCE: a `Container` that holds its pump as content
  * and refuses anything else (*"Only a pump goes in a well."*). A row is
- * born with one (`props: [/stuff/thing/gear/hand-pump]`); a player swaps
+ * born with one (`props: [/goods/tools/thing/gear/hand-pump]`); a player swaps
  * one with `get` and `put`. The veto narrows CONTENTS, never which classes
  * may be wells.
  *
@@ -55,7 +55,7 @@ import { MaterialApi } from '../../api/material';
 import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 
 /** What stands at the bottom of a well when the row does not say. */
-const WATER_PATH = '/stuff/idea/material/bulk/water';
+const WATER_PATH = '/nature/idea/material/bulk/water';
 
 const WellBase = WaterDrawableMixin(
   StagedMixin(

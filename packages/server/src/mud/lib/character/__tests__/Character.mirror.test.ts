@@ -74,7 +74,7 @@ describe('the mirror — the body line on look', () => {
   });
 
   describe('height, beside its own kind', () => {
-    const HUMAN = '/stuff/idea/species/test/mirror-human';
+    const HUMAN = '/nature/idea/species/test/mirror-human';
     const person = (statureM: number): Person => {
       const kind = makeStuff(() => new Fauna());
       kind.setStature(1.75);
@@ -116,7 +116,7 @@ describe('the mirror — the body line on look', () => {
 
     it.each([
       ['nothing', null],
-      ['a rung above it', { node: '/stuff/idea/species/animalia' }],
+      ['a rung above it', { node: '/nature/idea/species/animalia' }],
       ['the wrong kind', { mistaken: true }],
     ])('⛔ a viewer who can tell it to %s is told neither the kind nor the height', (_what, read) => {
       const p = person(1.84);

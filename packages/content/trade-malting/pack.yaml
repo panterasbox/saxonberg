@@ -26,7 +26,7 @@ description: >-
   different number — which is why `kiln-malt` reads a heat band rather
   than a yes-or-no.
 
-  ⚠ A ROWS-ONLY pack: no `src/`, no classes, no verbs. Every step is an
+  ⚠ A ROWS-ONLY pack: no `source/`, no classes, no verbs. Every step is an
   `order` over a shipped recipe, a shipped Vat, a shipped Oven and the
   platform's `MaturingMixin` — which is the test the whole content-pack
   architecture exists to pass.

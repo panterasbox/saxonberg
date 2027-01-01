@@ -35,7 +35,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'cordage.soak.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'trade-cordage', 'trade-farming', 'trade-textiles', 'water', 'generic-objects'],
+  packs: ['test-fixtures', 'trade-cordage', 'trade-farming', 'trade-textiles', 'water', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

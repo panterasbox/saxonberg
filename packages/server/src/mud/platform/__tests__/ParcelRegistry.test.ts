@@ -648,21 +648,21 @@ describe("ParcelApi.landUseOf — longest-prefix zoning", () => {
   });
 
   it("⭐ a path-branch row with no use answers wild — so cultivation is refused", async () => {
-    // /studio and /stuff/idea/lounge are titles over the TEMPLATE TREE, not
+    // /studio and /home are titles over the TEMPLATE TREE, not
     // ground. They must not read as cultivable merely because nobody
     // thought to zone them. This is the fail-closed default in situ.
     seedParcel({ extent: "/studio", owner: { kind: "group", path: "/test/groups/commons" } });
     seedParcel({
-      extent: "/stuff/idea/lounge",
+      extent: "/home",
       owner: { kind: "group", path: "/world/lounge/groups/lounge" },
     });
     await boot();
 
     expect(ParcelApi.landUseOf("/studio")).toBe("wild");
     expect(ParcelApi.landUseOf("/studio/some-group")).toBe("wild");
-    expect(ParcelApi.landUseOf("/stuff/idea/lounge")).toBe("wild");
+    expect(ParcelApi.landUseOf("/home")).toBe("wild");
     expect(ParcelApi.cultivationScaleAt("/studio")).toBe("none");
-    expect(ParcelApi.cultivationScaleAt("/stuff/idea/lounge")).toBe("none");
+    expect(ParcelApi.cultivationScaleAt("/home")).toBe("none");
   });
 
   it("reports the cultivation scale for zoned ground", async () => {

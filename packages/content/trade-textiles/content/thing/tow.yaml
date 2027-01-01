@@ -1,0 +1,14 @@
+# Tow — the short fiber the comb takes out.
+#
+# ⭐ A BYPRODUCT, and byproducts are what make a trade economic. It
+# spins into coarse yarn, twists into rope, and stuffs a mattress. A
+# chain whose off-cuts vanish has quietly stopped being an economy.
+class: /trade/textiles/thing/TextileStock
+data:
+  shortDescription: wad of tow
+  keywords: [tow, wad, short, fiber]
+  longDescription: |
+    A tangled wad of short flax, all ends and no length. It will spin, after a fashion, and what it spins into will look like what it came from.
+  _materialPath: /nature/idea/material/textile/linen
+  mass: 0.3
+  gradeBand: poor

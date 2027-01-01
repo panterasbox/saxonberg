@@ -71,9 +71,9 @@ class MarkedGear extends CraftedMixin(ContainableMixin(Good)) {
 }
 
 const LIME_MAT = '/goods/cuisine/idea/material/fruit/lime';
-const MEAT_MAT = '/stuff/idea/material/food/roast';
-const STEEL_MAT = '/stuff/idea/material/metal/steel';
-const JUICE_MAT = '/stuff/idea/material/juice/lime-juice';
+const MEAT_MAT = '/nature/idea/material/food/roast';
+const STEEL_MAT = '/nature/idea/material/metal/steel';
+const JUICE_MAT = '/nature/idea/material/juice/lime-juice';
 const GLASS = '/trade/hospitality/thing/serving-vessel/juice-bottle';
 const COOK = '/test/cook-matter';
 
@@ -118,8 +118,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

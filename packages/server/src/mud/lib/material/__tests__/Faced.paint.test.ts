@@ -34,9 +34,9 @@ class Board extends MarkedMixin(Good) {
   static _mixinName = 'PaintTestBoard';
 }
 
-const OIL = '/stuff/idea/material/_paint/oil';
-const WATER = '/stuff/idea/material/_paint/water';
-const PINE = '/stuff/idea/material/_paint/pine';
+const OIL = '/nature/idea/material/_paint/oil';
+const WATER = '/nature/idea/material/_paint/water';
+const PINE = '/nature/idea/material/_paint/pine';
 
 function material(path: string, fill: (m: Finish) => void): void {
   makeStuffAtPath(() => {

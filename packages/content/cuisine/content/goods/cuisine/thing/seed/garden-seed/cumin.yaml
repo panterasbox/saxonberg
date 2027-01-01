@@ -1,9 +1,0 @@
-# Cumin for sowing.
-extends: /goods/cuisine/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of cumin seed
-  keywords: [seed, seeds, packet, cumin, "cumin seed"]
-  longDescription: |
-    Ridged gray seeds with a bristle at one end. They are what a kitchen keeps, only younger.
-  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/cumin
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum

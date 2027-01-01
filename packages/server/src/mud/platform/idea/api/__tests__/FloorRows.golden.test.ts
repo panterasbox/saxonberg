@@ -24,14 +24,15 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import ReasonCatalogue from '../../catalogue/ReasonCatalogue';
 import { Mml } from '../../../../api/mml';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
+import { shippedDocuments } from '../../../../../../scripts/pack-roots';
 
-const ROOT = fileURLToPath(new URL('../../../../../../../content/platform/content/reasons/floor/', import.meta.url));
+const ROOT = '/platform/reasons/floor/';
 const GOLDEN = fileURLToPath(new URL('./floor-rows.golden.txt', import.meta.url));
 
 /** The Compact's facts, by name — a house is the Capital House, its seat the Speaker's. */
@@ -137,8 +138,12 @@ const NUMBER: Readonly<Record<string, number>> = {
 
 type Facts = Record<string, unknown>;
 
-function rowFiles(): string[] {
-  return (readdirSync(ROOT, { recursive: true }) as string[]).filter((f) => f.endsWith('.yaml')).sort();
+/** The floor's rows, in the stored text's order: by file name. */
+function shippedRows(): Array<{ file: string; path: string }> {
+  const key = (path: string): string => `${path}.yaml`;
+  return shippedDocuments('reason')
+    .filter((d) => d.path.startsWith(ROOT))
+    .sort((a, b) => (key(a.path) < key(b.path) ? -1 : 1));
 }
 
 /** The variants one row is rendered in: a label and its facts. */
@@ -172,10 +177,10 @@ function variants(declared: Readonly<Record<string, { kind: string; optional: bo
 function render(): string {
   const catalogue = makeStuff(() => new ReasonCatalogue());
   const lines: string[] = [];
-  for (const rel of rowFiles()) {
-    const data = parseYaml(readFileSync(`${ROOT}${rel}`, 'utf8')) as Record<string, unknown>;
-    const code = rel.slice(0, -5).split('/').pop() ?? rel;
-    const row = catalogue.parse(data, `/platform/reasons/floor/${rel.slice(0, -5)}`);
+  for (const { file, path } of shippedRows()) {
+    const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    const code = path.split('/').pop() ?? path;
+    const row = catalogue.parse(data, path);
     lines.push(`## ${code} [${row.getTopic()}]`);
     for (const [label, facts] of variants(row.getFacts())) {
       expect(row.mismatch(facts), `${code} (${label})`).toBeNull();
@@ -193,6 +198,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(164); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215); standing W10: + the 7 count/ and delegation/ rows; standing review (owner 12-17): + the 7 delegation, chain and cap rows
+    expect(shippedRows().length).toBe(164); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215); standing W10: + the 7 count/ and delegation/ rows; standing review (owner 12-17): + the 7 delegation, chain and cap rows
   });
 });

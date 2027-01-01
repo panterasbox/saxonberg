@@ -98,9 +98,9 @@ two claims: `CompositionMixin` (`lib/material/Composition.ts` —
 R1) and `TemperedMixin`
 (`lib/material/Tempered.ts` — `temper`). `AlloyedMixin` is the two
 together, what metal stock composes; a lump of glass, wax or ice keeps
-its fractions and claims no temper. So `/stuff/thing/casting/Casting` (cullet,
+its fractions and claims no temper. So `/platform/thing/casting/Casting` (cullet,
 the off-spec non-metal lump, salvaged glass) is `CompositionMixin`
-only, and `/stuff/thing/casting/metal-casting` (`MetalCasting`) carries both.
+only, and `/platform/thing/casting/metal-casting` (`MetalCasting`) carries both.
 `Material.getCastTemplate()` derives the default — authored, else
 `metal-casting` for a `metal`-tagged material, else `Casting`. ⚠ A site
 that reads only the fractions asks `MixinApi.isComposition` (every glass
@@ -199,5 +199,5 @@ grades by color). See [potash.md](potash.md).
 ## History
 
 - 2026-11-09 — documents path identity: the glass forms became `form`
-  documents at `content/forms/`, cited by path. See git log for the
+  documents at `documents/forms/`, cited by path. See git log for the
   `reqs/documents-path-identity` branch.

@@ -39,15 +39,15 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, "m/s"));
     b.setDefaultAtmosphere("air");
     return b;
-  }, "/stuff/idea/biome/universe");
+  }, "/nature/idea/biome/universe");
 }
 
 function coldRoom(): TestRoom {
   const biome = makeStuffAtPath(() => {
     const b = new Biome();
-    b.setExtendsBiomePath("/stuff/idea/biome/universe");
+    b.setExtendsBiomePath("/nature/idea/biome/universe");
     return b;
-  }, "/stuff/idea/biome/indoor/cell");
+  }, "/nature/idea/biome/indoor/cell");
   const room = makeStuff(() => new TestRoom());
   room.setBiome(biome);
   return room;

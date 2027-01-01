@@ -109,7 +109,7 @@ test.describe('the decomposition build, in a browser', () => {
 
       // ── The wire brush: unnamed, it binds nothing; named, it scours ──
       await hand(handle, '/world/terminus/hills/rejection/thing/hire-pinch-bar');
-      await hand(handle, '/stuff/thing/gear/wire-brush');
+      await hand(handle, '/goods/tools/thing/gear/wire-brush');
       expect(await sayAwaiting(page, 'brush me:i:bar', /wire brush/i)).toMatch(/wire brush/i);
       expect(await sayAwaiting(page, 'brush me:i:bar with me:i:brush', /set about|brush|pits/i, 90_000)).not.toMatch(NOT_UNDERSTOOD);
       expect(await lookFor(page, 'me:i:bar', /brushed out of it/, 60_000)).toMatch(/pitted, the rust brushed out of it/);

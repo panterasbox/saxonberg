@@ -56,7 +56,7 @@ The mechanism is [taps.md](./taps.md).
 
 ## The two hosts, and why there are exactly two
 
-`ColonyMixin` (`src/lib/Colony.ts`) carries the population. It is composed
+`ColonyMixin` (`source/lib/Colony.ts`) carries the population. It is composed
 by:
 
 | host | what it is | what it has | what it has NOT |
@@ -313,9 +313,9 @@ honest form of the same fact rather than a weaker one. A humidity term on
 
 | what | where | why |
 |---|---|---|
-| the honeybee species | `/stuff/idea/species/…/apis/mellifera`, file in **trade-apiculture** | a honeybee is a fact about the world, so the row is the commons'; the file moved so the pack's content is not pointing ranching at apiculture |
-| beeswax | **base-library** | the candle is a generic object and a generic object must not depend on a trade to know what it is made of |
-| the candle, the veil, the gloves | **generic-objects** | ordinary clothing and an ordinary light |
+| the honeybee species | `/nature/idea/species/…/apis/mellifera`, file in **trade-apiculture** | a honeybee is a fact about the world, so the row is the commons'; the file moved so the pack's content is not pointing ranching at apiculture |
+| beeswax | **nature** | the candle is a generic object and a generic object must not depend on a trade to know what it is made of |
+| the veil, the gloves (the candle is chandlery's) | **clothing** | ordinary clothing and an ordinary light |
 | honey must, mead | **trade-winemaking** | the process that makes it |
 | the kit and the nucleus | **Terminus's general store** | ⭐ a general store's job IS importing, so a faucet belongs there |
 | the close | **hearts-delight** | Quist's clover ley under his cherries, titled to his business |

@@ -67,9 +67,9 @@ class TestPot extends ManualBuildMixin(ToolMixin(DurableMixin(CraftVessel))) {
   static _mixinName = 'TestPotDinnerware';
 }
 
-const MEAT = '/stuff/idea/material/_test/dinner-meat';
+const MEAT = '/nature/idea/material/_test/dinner-meat';
 const COOKED = '/platform/idea/material/cooked';
-const BOWL_T = '/stuff/thing/items/bowl';
+const BOWL_T = '/goods/tableware/thing/bowl';
 
 let store: Record<string, Record<string, unknown>[]>;
 let room: TestRoom;
@@ -142,8 +142,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

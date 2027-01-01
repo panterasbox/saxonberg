@@ -80,7 +80,7 @@ describe('a Pool is the water', () => {
       m.setName('pool-test-iron');
       m.setDensity(Quantity.of(7870, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_test/pool-test-iron') as unknown as Metal;
+    }, '/nature/idea/material/_test/pool-test-iron') as unknown as Metal;
     const anchor = makeStuff(() => {
       const g = new GoodClass();
       g.setMass(Quantity.of(300, 'kg'));

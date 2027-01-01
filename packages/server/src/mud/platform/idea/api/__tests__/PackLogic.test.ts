@@ -3,25 +3,25 @@
  * packs with a stubbed PersistApi store, asserting the reconcile contract:
  * insert / update (+ no-op second run) / delete / refusal-of-unstamped /
  * coexistence (non-pack rows untouched) / requires-kernel abort (no writes) /
- * content-kind dispatch (domain + quantity, via the real base-library pack).
+ * content-kind dispatch (domain + quantity, via the real nature pack).
  *
  * Mongo is faked through the PersistApi chokepoint (the lint:pm-locked
  * surface PackLogic writes through). `StuffApi.loadClassByPath` is stubbed in
- * the fixture tests (hermetic) and exercised for real in the base-library
+ * the fixture tests (hermetic) and exercised for real in the nature
  * integration test.
  */
 
 import "../../../../../test-bootstrap";
 import { spyPersistSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { join, dirname } from 'path';
+import { join } from 'path';
 import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
-import { stubRegistries, bankBody } from './pack-harness';
+import { stubRegistries, bankBody, packFile, put } from './pack-harness';
 
 const MATERIAL = '/platform/idea/material/Residue';
 const HYDRATOR = '/platform/idea/TemplateApplier';
@@ -101,7 +101,7 @@ function stubClassResolution(): void {
 }
 
 interface FixtureFile {
-  /** content-relative path, e.g. `lib/material/spirit/gin.yaml`. */
+  /** The row's address, without its first slash and with `.yaml`. */
   rel: string;
   class?: string;
   data?: Record<string, unknown>;
@@ -123,7 +123,7 @@ function writePack(
 ): string {
   const root = mkdtempSync(join(tmpdir(), `pack-${id}-`));
   tmpRoots.push(root);
-  writeFileSync(join(root, 'pack.yaml'), YAML.stringify({ id, version: '0.1.0' }));
+  writeFileSync(join(root, 'pack.yaml'), YAML.stringify({ id, version: '0.1.0', root: `/${id}` }));
   // `dependsOn` derives from package.json (never a manifest key).
   writeFileSync(
     join(root, 'package.json'),
@@ -133,24 +133,12 @@ function writePack(
     }),
   );
   for (const f of files) {
-    const file = join(root, 'content', f.rel);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      YAML.stringify({
-        class: f.class ?? MATERIAL,
-        data: f.data ?? { name: f.rel },
-      }),
+    put(
+      packFile(root, `/${f.rel.replace(/\.yaml$/, '')}`),
+      YAML.stringify({ class: f.class ?? MATERIAL, data: f.data ?? { name: f.rel } }),
     );
   }
-  for (const nb of nameBanks) {
-    const file = join(root, 'content', 'name-banks', `${nb.key}.yaml`);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      YAML.stringify(bankBody(nb)),
-    );
-  }
+  for (const nb of nameBanks) put(packFile(root, `name-banks/${nb.key}`, 'name-bank'), YAML.stringify(bankBody(nb)));
   return root;
 }
 
@@ -181,37 +169,37 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('insert: fresh DB → stamped rows, listed in `inserted`', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
-      { rel: 'stuff/idea/material/element/iron.yaml', data: { name: 'iron' } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
+      { rel: 'nature/idea/material/element/iron.yaml', data: { name: 'iron' } },
     ]);
     const [r] = await PackApi.install([root]);
     expect(r!.inserted.sort()).toEqual([
-      '/stuff/idea/material/element/iron',
-      '/stuff/idea/material/spirit/gin',
+      '/nature/idea/material/element/iron',
+      '/nature/idea/material/spirit/gin',
     ]);
     expect(contentRows()).toHaveLength(2);
     expect(contentRows().every((row) => row.sourcePack === 'p')).toBe(true);
-    expect(contentRows().find((row) => row.path === '/stuff/idea/material/spirit/gin')!.data).toEqual(
+    expect(contentRows().find((row) => row.path === '/nature/idea/material/spirit/gin')!.data).toEqual(
       { name: 'gin' },
     );
   });
 
   it('update: changed file overwrites; second run is a no-op', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin', density: 940 } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin', density: 940 } },
     ]);
     await PackApi.install([root]);
 
     // Edit the file (new density) and re-install.
     writeFileSync(
-      join(root, 'content/stuff/idea/material/spirit/gin.yaml'),
+      packFile(root, '/nature/idea/material/spirit/gin'),
       YAML.stringify({
         class: MATERIAL,
         data: { name: 'gin', density: 950 },
       }),
     );
     const [r2] = await PackApi.install([root]);
-    expect(r2!.updated).toEqual(['/stuff/idea/material/spirit/gin']);
+    expect(r2!.updated).toEqual(['/nature/idea/material/spirit/gin']);
     expect(contentRows()[0]!.data).toEqual({ name: 'gin', density: 950 });
 
     // No further edit → no-op (key-order-insensitive equality).
@@ -222,33 +210,33 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('delete: a stamped row whose file vanished is removed', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml' },
-      { rel: 'stuff/idea/material/spirit/rum.yaml' },
+      { rel: 'nature/idea/material/spirit/gin.yaml' },
+      { rel: 'nature/idea/material/spirit/rum.yaml' },
     ]);
     await PackApi.install([root]);
     expect(contentRows()).toHaveLength(2);
 
-    rmSync(join(root, 'content/stuff/idea/material/spirit/rum.yaml'));
+    rmSync(packFile(root, '/nature/idea/material/spirit/rum'));
     const [r2] = await PackApi.install([root]);
-    expect(r2!.deleted).toEqual(['/stuff/idea/material/spirit/rum']);
-    expect(contentRows().map((row) => row.path)).toEqual(['/stuff/idea/material/spirit/gin']);
+    expect(r2!.deleted).toEqual(['/nature/idea/material/spirit/rum']);
+    expect(contentRows().map((row) => row.path)).toEqual(['/nature/idea/material/spirit/gin']);
   });
 
   it('an unstamped row at a pack path refuses the pack — untouched, nothing adopted', async () => {
     rows.push({
       _id: 'stray-1',
       __col: 'content',
-      path: '/stuff/idea/material/spirit/gin',
+      path: '/nature/idea/material/spirit/gin',
       class: MATERIAL,
       data: { name: 'old gin' },
     });
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
+      { rel: 'nature/idea/material/spirit/gin.yaml', data: { name: 'gin' } },
     ]);
 
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('reconcile');
-    expect(r!.failure?.error).toMatch(/'\/stuff\/idea\/material\/spirit\/gin' but it exists with no sourcePack stamp/);
+    expect(r!.failure?.error).toMatch(/'\/nature\/idea\/material\/spirit\/gin' but it exists with no sourcePack stamp/);
     expect(contentRows()).toHaveLength(1);
     expect(contentRows()[0]).toMatchObject({ _id: 'stray-1', data: { name: 'old gin' } });
     expect(contentRows()[0]!.sourcePack).toBeUndefined();
@@ -261,7 +249,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
       class: '/platform/thing/Thing',
       data: { name: 'sword' },
     });
-    const root = writePack('p', [{ rel: 'stuff/idea/material/spirit/gin.yaml' }]);
+    const root = writePack('p', [{ rel: 'nature/idea/material/spirit/gin.yaml' }]);
     const [r] = await PackApi.install([root]);
     expect([...r!.inserted, ...r!.updated, ...r!.deleted]).not.toContain(
       '/world/some/player/sword',
@@ -273,8 +261,8 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
   it('requires-kernel: a bogus class aborts before any write', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/spirit/gin.yaml' },
-      { rel: 'stuff/idea/material/bad.yaml', class: '/stuff/idea/material/DoesNotExist' },
+      { rel: 'nature/idea/material/spirit/gin.yaml' },
+      { rel: 'nature/idea/material/bad.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
     // Per-pack failure isolation: boot continues WITHOUT the pack — the
     // failure is recorded, never thrown (A17.1 / A10.10).
@@ -322,7 +310,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
     await PackApi.install([root]);
 
     writeFileSync(
-      join(root, 'content/name-banks/common.yaml'),
+      packFile(root, 'name-banks/common', 'name-bank'),
       YAML.stringify(bankBody({ given: ['Alden', 'Bram'], surname: ['Ashby'] })),
     );
     const [r2] = await PackApi.install([root]);
@@ -364,14 +352,14 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
     await PackApi.install([root]);
     expect(nameBankRows()).toHaveLength(2);
 
-    rmSync(join(root, 'content/name-banks/dwarvish.yaml'));
+    rmSync(packFile(root, 'name-banks/dwarvish', 'name-bank'));
     await PackApi.install([root]);
     expect(nameBankRows().map(bankKey)).toEqual(['common']);
   });
 });
 
 describe('PackLogic — pack integration (real packs + real class resolution)', () => {
-  it('install() discovers the shipped packs: base-library + species + arcana + newbie-wilds', async () => {
+  it('install() discovers the shipped packs: nature + arcana + corpo-hollis', async () => {
     // No stub on loadClassByPath — exercises the real resolver against the
     // shipped Material/Biome/Species/Clade classes. No packRoots → real
     // discovery from server deps + module resolution to the
@@ -383,7 +371,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // is the work its assertions need, not a longer clock.
     const discovered = await PackApi.discoverPacks();
     const byId = new Map(discovered.map((m) => [m.id, m]));
-    const read = ['base-library', 'species', 'arcana', 'arcane-library', 'corpo-hollis'];
+    const read = ['nature', 'arcana', 'corpo-hollis'];
     for (const id of read) expect(byId.has(id), `${id} is discovered`).toBe(true);
     const closure = new Set<string>();
     const visit = (id: string): void => {
@@ -396,25 +384,24 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     const results = await PackApi.install();
     vi.unstubAllEnvs();
 
-    const base = results.find((r) => r.packId === 'base-library');
+    const base = results.find((r) => r.packId === 'nature');
+    expect(results.filter((r) => r.failure).map((r) => `${r.packId}: ${r.failure!.error}`)).toEqual([]);
     expect(base).toBeDefined();
     // Materials + biomes inserted as stamped domain rows.
-    expect(base!.inserted).toContain('/stuff/idea/material/bulk/water');
-    expect(base!.inserted).toContain('/stuff/idea/biome');
+    expect(base!.inserted).toContain('/nature/idea/material/bulk/water');
+    expect(base!.inserted).toContain('/nature/idea/biome');
     // Content-kind dispatch: the quantity tag tables were loaded too.
     expect(base!.quantityTables).toBeGreaterThan(0);
 
-    const sp = results.find((r) => r.packId === 'species');
-    expect(sp).toBeDefined();
     const HOMO =
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
     // The kingdom Clade, the canonical human, and the two new casts.
-    expect(sp!.inserted).toContain('/stuff/idea/species/animalia');
-    expect(sp!.inserted).toContain(`${HOMO}/sapiens`);
-    expect(sp!.inserted).toContain(`${HOMO}/trollius`);
-    expect(sp!.inserted).toContain(`${HOMO}/ghulius`);
+    expect(base!.inserted).toContain('/nature/idea/species/animalia');
+    expect(base!.inserted).toContain(`${HOMO}/sapiens`);
+    expect(base!.inserted).toContain(`${HOMO}/trollius`);
+    expect(base!.inserted).toContain(`${HOMO}/ghulius`);
     // ⭐ No species bank exists: names follow culture (the cultures pack's).
-    expect(sp!.documents['name-bank'] ?? 0).toBe(0);
+    expect(base!.documents['name-bank'] ?? 0).toBe(0);
 
     // The descriptor-bank document kind: the pools an unidentified magic
     // item draws its appearance from (magic-items D32). Same shape as
@@ -422,35 +409,23 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     const desc = results.find((r) => r.packId === 'arcana');
     expect(desc!.documents['descriptor-bank']).toBe(6);
 
-    // The template packs of wave 2: the arcane library — magic's catalog
-    // (the spells, the 2 loci, the 13 items, the 3 draughts) — and the
-    // five corpo packs (a mark + its brands each).
-    // ⚠ 31 → 32: the injury build added `frost`, the first heat-pump
-    // spell. 32 → 36: the magic-expression pass added stonefist,
-    // stone-lance, windrazor and acid-splash — the four channels magic
-    // never reached. 36 → 40: a wand for each, so a non-caster can wield
-    // them. ⭐ 41 → 43: the fire build added `conjure flame` and its
-    // locus — the heat side of the Light-split-from-Fire carve the
-    // glowlight proves on the light side, and the second implementer of
-    // `BurnerMixin.fuelSource()` (without which the kernel would ship a
-    // hook with a dead branch). This count is a real assertion about
-    // what the pack ships, so it moves when the pack does.
-    const arcane = results.find((r) => r.packId === 'arcane-library');
-    // 43 → 46: breathe-water, keep-warm and the wand of glowlight (underwater D18).
-    // 46 → 47: the wand kind (thing-rows W7), the abstract row six wands extend.
-    expect(arcane!.inserted).toHaveLength(47);
-    expect(arcane!.inserted).toContain('/stuff/thing/kind/wand');
-    expect(arcane!.inserted).toContain('/stuff/idea/magic/Spell/glowlight');
-    expect(arcane!.inserted).toContain('/stuff/thing/magic/glowlight-mote');
-    expect(arcane!.inserted).toContain('/stuff/thing/magic/ring-of-veil');
+    // Arcana's library: the spells, what they hold up in a room, the items and
+    // draughts made from them, and the wand kind the wands extend.
+    const arcane = results.find((r) => r.packId === 'arcana');
+    const library = arcane!.inserted.filter((p) => /^\/system\/arcana\/(?:idea\/Spell|idea\/material\/potion|thing\/magic|thing\/kind)\//.test(p));
+    expect(library).toHaveLength(47);
+    expect(arcane!.inserted).toContain('/system/arcana/thing/kind/wand');
+    expect(arcane!.inserted).toContain('/system/arcana/idea/Spell/glowlight');
+    expect(arcane!.inserted).toContain('/system/arcana/thing/magic/glowlight-mote');
+    expect(arcane!.inserted).toContain('/system/arcana/thing/magic/ring-of-veil');
     const hollis = results.find((r) => r.packId === 'corpo-hollis');
     expect(hollis!.inserted.sort()).toEqual([
       // The firm's folder (paths W5): its marks under it, its chart beside.
       '/corpo/hollis/brands/hollis-cane',
       '/corpo/hollis/brands/hollis-pal',
       '/corpo/hollis/brands/old-hollis',
+      '/corpo/hollis/idea/hollis',
       '/corpo/hollis/organization', // the org chart (content-packs wave 3)
-      '/stuff/idea/corpo/Corpo/hollis',
       // Capital + the mark, nothing else: Hollis's bottling floor is a
       // product of the distilling trade and ships with trade-distilling.
     ]);

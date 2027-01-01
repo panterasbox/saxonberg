@@ -41,7 +41,7 @@
 
 import { readFileSync } from "fs";
 import YAML from "yaml";
-import { CONTENT, commandViewFiles, controllerPathOf } from "./pack-roots";
+import { CONTENT, controllerPathOf, type ShippedDocument, shippedDocuments } from "./pack-roots";
 import { SCRIPT_BUILTINS } from "../src/mud/lib/script/builtins";
 
 interface Claim {
@@ -175,9 +175,9 @@ export function disjointShapes(a: Claim, b: Claim): boolean {
   return false;
 }
 
-export function claimsIn(files: string[]): Claim[] {
+export function claimsIn(views: readonly ShippedDocument[]): Claim[] {
   const out: Claim[] = [];
-  for (const file of files) {
+  for (const { file, path } of views) {
     type ViewDoc = { verbs?: unknown; args?: unknown; subcommands?: unknown; fallthrough?: unknown };
     let doc: ViewDoc | null = null;
     try {
@@ -190,8 +190,7 @@ export function claimsIn(files: string[]): Claim[] {
     const args = Array.isArray(doc?.args) ? (doc!.args as PositionalShape[]) : [];
     const hasSubcommands = !!doc?.subcommands && typeof doc.subcommands === "object";
     const fallthrough = doc?.fallthrough === true;
-    const rel = file.split("/content/").slice(2).join("/content/") || file;
-    const controller = controllerPathOf(rel, (doc as { controller?: unknown } | null)?.controller);
+    const controller = controllerPathOf(`${path.slice(1)}.yaml`, (doc as { controller?: unknown } | null)?.controller);
     for (const v of verbs) {
       if (typeof v === "string" && v.trim()) {
         out.push({ verb: v.trim().toLowerCase(), file, args, hasSubcommands, fallthrough, controller });
@@ -241,10 +240,10 @@ export function collisionsIn(claims: Claim[]): Map<string, string[]> {
  * Every command view across every shipped pack — ⚠ **every** pack, not
  * just the capability ones. A content-only pack (a locality) ships
  * domain-local verbs and can collide exactly as hard. (The walk is
- * `pack-roots.commandViewFiles`, shared with the view gates.)
+ * `pack-roots.shippedDocuments`, shared with the view gates.)
  */
-export function allViews(contentDir: string = CONTENT): string[] {
-  return commandViewFiles(contentDir);
+export function allViews(contentDir: string = CONTENT): ShippedDocument[] {
+  return shippedDocuments("command-view", contentDir);
 }
 
 function main(): void {

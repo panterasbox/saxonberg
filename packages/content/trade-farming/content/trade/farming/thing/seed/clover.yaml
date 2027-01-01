@@ -1,9 +1,0 @@
-# Seed for clover — the same discrete-Thing shape every shipped seed has.
-class: /platform/thing/Seed
-data:
-  shortDescription: bag of clover seed
-  keywords: [seed, seeds, clover, bag, "clover seed"]
-  longDescription: |
-    Small hard yellow seed, dusty and slippery, the kind that goes everywhere the moment the bag is open.
-  growsIntoPath: /trade/farming/thing/plant/clover
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens

@@ -62,6 +62,7 @@ import { readFileSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { basename } from "path";
 import { MUD, packSources, packSrcFiles, stripComments } from "./pack-roots";
+import { PackTrees } from "../src/mud/lib/pack/PackLayout";
 
 const EXIT_ON_FINDINGS = true; // CI-gating
 
@@ -89,7 +90,7 @@ export interface RoleDeclaration {
 /** The kernel folders whose every class holds something the whole world asks. */
 const HOLDER_FOLDER = /\/platform\/idea\/(?:catalogue|registry|source|standings)\/[^/]+\.ts$/;
 /** Everywhere else an Idea may live (a pack's, or the kernel's flat ones): never a controller or an Api's logic. */
-const IDEA_FILE = /\/(?:platform|src)\/idea\/(?!(?:cmd|api)\/)(?:[\w-]+\/)*[\w-]+\.ts$/;
+const IDEA_FILE = new RegExp(`/(?:platform|${PackTrees.source})/idea/(?!(?:cmd|api)/)(?:[\\w-]+/)*[\\w-]+\\.ts$`);
 /** …where a holder is known by its name, or by what it is made of. */
 const HOLDER_NAME = /(?:Registry|Catalogue|Register|Projection|Standings|Source|Ledger)$/;
 const HOLDER_BASE = /\b(?:RegistrarMixin|SubscriptionSourceMixin|WayIndexMixin|DocumentCatalogue)\b/;

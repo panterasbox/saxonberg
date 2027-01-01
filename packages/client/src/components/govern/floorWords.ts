@@ -4,7 +4,7 @@
  *
  * ⭐ **Every label is the requirements' own** — the transcript's and § The
  * words' lines, as the server's reason rows word them for the terminal
- * (`content/reasons/floor/**`), composed here from the same figures the
+ * (`*.reason.yaml`), composed here from the same figures the
  * floor source pushed. No count is derived: a share, a weight, a quorum, a
  * date are `FloorApi`'s, and only their grouping by thousands (`1,840`) is
  * the screen's, as it is the terminal's.

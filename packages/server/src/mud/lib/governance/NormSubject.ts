@@ -16,7 +16,7 @@
  * ```
  *
  * ⭐ The declaration is an **exported constant beside the mixin or class that
- * judges the subject**, in the kernel or in any pack's `src/`, and it is the
+ * judges the subject**, in the kernel or in any pack's `source/`, and it is the
  * whole of the work: `SourceTreeApi.declared` finds it on disk, so a law read
  * before the judge has loaded knows its subject all the same. A reader passes
  * the constant (`commons.rule(FOOTWEAR)`) and gets its own type back.

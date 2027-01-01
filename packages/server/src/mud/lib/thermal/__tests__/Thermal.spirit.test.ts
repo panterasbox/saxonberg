@@ -43,7 +43,7 @@ function dram(specificHeat: number): Dram {
     m.setSpecificHeat(Quantity.of(specificHeat, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_test/spirit-dram-${n}`) as unknown as Material;
+  }, `/nature/idea/material/_test/spirit-dram-${n}`) as unknown as Material;
   return makeStuff(() => {
     const t = new Dram();
     t.setMass(Quantity.of(0.05688, "kg"));

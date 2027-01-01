@@ -68,15 +68,15 @@ declareFile({
   file: 'dairy.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'tools',
     'test-fixtures',
     'trade-ranching',
     'trade-cooking',
     'trade-dairying',
     'trade-smelting',
     'trade-mining',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -299,7 +299,7 @@ async function relightCreamery(): Promise<void> {
   const gov = await Session.open('founder', { startLocation: CREAMERY });
   try {
     await gov.drainProse();
-    await hand(gov, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 1 });
+    await hand(gov, '/trade/coopering/thing/pail', { interiorMaterial: '/trade/fuel/idea/material/lamp-oil', interiorAmount: 1 });
     const filled = await gov.cmd('fill lantern from me:i:pail');
     note(`(founder: fill lantern → ${refusedFor(filled) ?? 'ok'} · ${(await filled.said()).slice(0, 120)})`);
     const lit = await gov.cmd('light lantern');
@@ -817,7 +817,7 @@ suite('20. butter fries roots at the cookhouse, as a fat', () => {
     // The cookhouse oven is cold until somebody feeds it. ⚠ Its cordwood is
     // shared with every file that cooks there (cooking, food-safety,
     // cleanliness each take a log), so bring one, as cleanliness does.
-    await mint(COOKHOUSE, '/stuff/thing/items/dry-log');
+    await mint(COOKHOUSE, '/goods/tools/thing/dry-log');
     await act(k, 'get log');
     // ⚠ Fuel first: `stoke log into oven` (the view's own help says
     // `stoke hearth with charcoal`, which binds the charcoal as the fire).

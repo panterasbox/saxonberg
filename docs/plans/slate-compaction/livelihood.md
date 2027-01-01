@@ -20,7 +20,7 @@ are the ORIGINAL file's (1072 lines).
 - ⚠ `contract.md § Deferred seams` lists *"the systemic job generator"*
   and *"NPC claiming brains"* as unbuilt. Both now have a first shipped
   instance in a narrower shape (`lib/behavior/restocks.ts` posts a supply
-  bounty per short par line; `trade-haulage/src/behavior/hauls.ts`
+  bounty per short par line; `trade-haulage/source/behavior/hauls.ts`
   completes open bounties without claiming, by design). I INSERTED a
   paragraph saying so rather than editing the list.
 - ⚠ **A sibling owns `banking.md`.** The slate's *Correction 1* (`payWage`
@@ -52,7 +52,7 @@ are the ORIGINAL file's (1072 lines).
 
 #### Superseded — cut
 - `#### ⚠ Correction 1 — "can't make payroll in winter" does not exist` (908–916, 9) — still literally true in code (`platform/idea/api/BankingLogic.ts:963` *"No employer-solvency check … the CB subsidy covering it"*), but the design it audits is retired by `docs/requirements/economic-bootstrap-requirements.md § Goals` (*no account goes negative without a named creditor*) and `§ Collisions` (Dave's Bar becomes the first borrower for wages or a refused wage with a reason). One-line note left.
-- `#### ⚠ Correction 3 — no NPC produces anything, so guard rail 2 is not yet true` (927–936, 10) — by the code: production brains ship in the trade packs (`trade-farming/src/behavior/farms.ts`, `trade-mining/…/delves.ts`, `trade-textiles/…/weaves.ts`, `trade-tailoring/…/tailors.ts`, `trade-ranching/…/herds.ts`, `trade-haulage/…/hauls.ts` — `behavior.md` brain table) and the hire surface shipped (`content/platform/cmd/employment/appoint.yaml`, `employment.md § Appointment — the appoint verb`). One-line note left; guard rail 2 (*NPC hands always hireable*) itself is still open and kept.
+- `#### ⚠ Correction 3 — no NPC produces anything, so guard rail 2 is not yet true` (927–936, 10) — by the code: production brains ship in the trade packs (`trade-farming/source/behavior/farms.ts`, `trade-mining/…/delves.ts`, `trade-textiles/…/weaves.ts`, `trade-tailoring/…/tailors.ts`, `trade-ranching/…/herds.ts`, `trade-haulage/…/hauls.ts` — `behavior.md` brain table) and the hire surface shipped (`content/platform/cmd/employment/appoint.yaml`, `employment.md § Appointment — the appoint verb`). One-line note left; guard rail 2 (*NPC hands always hireable*) itself is still open and kept.
 
 #### Kept (UNBUILT)
 - `## 9. Seasonality` — the whole section except the two corrections above: the comp-basis table, the three designed pieces, the job-guarantee demonstration, two absorbers, players as seasonal labor, the world-scale lull, the two guard rails, *the mechanism is already shipped*, pricing, the substrate audit paras 1 + 3, Correction 2, the pricing refinement, forecastability. No `months`/`season` on `ShiftEntry` (`lib/employment/Roster.ts:16` — `days` + `hours` only); no seasonal posting anywhere; `WorldClockApi.cron` does carry `month` (`api/worldclock.ts:78`) and the calendar is 12 × 30 (`lib/time/DefaultCalendar.ts:20`), as the audit says.

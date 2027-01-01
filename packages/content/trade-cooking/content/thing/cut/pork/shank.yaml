@@ -1,0 +1,10 @@
+# Pork hock, off a pig.
+extends: /trade/cooking/thing/cut/cut-shank
+data:
+  shortDescription: pork hock
+  keywords: [hock, shank, "pork hock", cut]
+  longDescription: >-
+    The last few inches of the leg, more skin and sinew than meat. It feels like a fist.
+  _materialPath: /nature/idea/material/tissue/muscles/pork/shank
+  tissues:
+    - /nature/idea/material/tissue/muscles/pork/shank

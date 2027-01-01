@@ -51,7 +51,7 @@ beforeEach(() => {
     { durationS: to - from, air: { tempK: 285, humidityPct: 70 }, rainMmPerH: 0 } as never,
   ]);
   landing = makeStuff(() => new Idea());
-  oil = '/stuff/idea/material/_shell/oil';
+  oil = '/nature/idea/material/_shell/oil';
   makeStuffAtPath(() => {
     const m = new Finish();
     m.setName('oil paint');

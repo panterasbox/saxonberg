@@ -74,7 +74,7 @@ gate closed.
 | `listBlueprints()` / `getBlueprint(id)` | none | browse the catalogue (ungated reads over the singleton) |
 | `publishBlueprint(input)` | the document gate on the `/blueprints` mint branch (platform-held — a `SecurityError` from `DocumentApi.save` is the denial) | **act #2** — name/publish a composition of approved classes |
 | `listMixins()` | none | the palette vocabulary — `{ mixins, bases }`: the flat pickable list (each mixin carrying a one-line `summary` — the first sentence of its concept doc comment, from the source scan; always available, degrades to absent when undocumented) + each base class with its implied (`_mixinName`) mixin set for composition pre-seeding |
-| `answerersOf(mixinNames)` | none | ⭐ **who answers a verb** (controllers-are-io D8b): for each named mixin that is a verb protocol (`_mixinKind = 'protocol'`), the classes that compose it — directly, through a mixin that nests it (`BurnerMixin` over `PumpableMixin`), or by extending a composer — across the kernel AND every registered pack `src/`. Read from the same source scan, lazily, cached on the singleton; `help <verb>`'s *answers:* reads it |
+| `answerersOf(mixinNames)` | none | ⭐ **who answers a verb** (controllers-are-io D8b): for each named mixin that is a verb protocol (`_mixinKind = 'protocol'`), the classes that compose it — directly, through a mixin that nests it (`BurnerMixin` over `PumpableMixin`), or by extending a composer — across the kernel AND every registered pack `source/`. Read from the same source scan, lazily, cached on the singleton; `help <verb>`'s *answers:* reads it |
 | `scaffoldClass(input)` | none | **inert source string** composing mixins over a base (open to all authors); when the target is one `AccessApi.sourceWriteRefusal` would refuse the actor, the result carries the `/home/<self>/drafts/<Name>.ts` draft path |
 | `commitClass(input)` | `AccessApi.sourceWriteRefusal` — a `.ts` file, so the wizard axis + `can('write', zone)` | **act #3** — write the new class source + reload |
 
@@ -155,7 +155,7 @@ reads structure, not method bodies; five groups share even their views
   it; an unresolvable class gets none and its `deleteMany` line is logged
   once) — and lays the **curated overlay** over it:
   `documents {kind: 'blueprint'}` (the `platform` pack's
-  `content/blueprints/<blueprintId>.yaml`, whose id is the file name — the
+  `documents/blueprints/**/<blueprintId>.blueprint.yaml`, whose id is the file name — the
   path's leaf; the file carries no `blueprintId:` line — named, `blessed`
   compositions and hierarchy). A curated document whose signature matches
   a derived blueprint **blesses it**; a pure-composition one is held beside
@@ -369,7 +369,7 @@ Three design→implementation shifts are worth recording:
 
 ## ⭐ The Studio is a CARD
 
-`studio` is a verb (the platform pack's `content/platform/cmd/author/studio.yaml`, no validator)
+`studio` is a verb (the platform pack's `documents/cmd/author/studio.command-view.yaml`, no validator)
 opening a `client`-source card. The catalogue, the template form and the
 class composer speak the Studio REST routes; the server owns the card's
 existence, identity, lifetime and pinned-ness.

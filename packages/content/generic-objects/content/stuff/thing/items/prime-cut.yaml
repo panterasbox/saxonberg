@@ -1,9 +1,0 @@
-# A prime cut — FINE-grade meat (a graded Provision): what the fine roast
-# demands. The grade spread on solid stock, felt at the pot.
-class: /platform/thing/Provision
-data:
-  shortDescription: prime cut of meat
-  keywords: [prime-cut, cut, prime, meat]
-  _materialPath: /stuff/idea/material/food/meat/stew-meat
-  gradeBand: fine
-  mass: 0.5

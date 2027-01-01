@@ -3,10 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The tailoring trade \u2014 cut, sew and alter; the fitting as a scene, and the measurement book as a business asset.",
+  "description": "The tailoring trade — cut, sew and alter; the fitting as a scene, and the measurement book as a business asset.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-tanning": "workspace:*",
     "@saxonberg/content-trade-textiles": "workspace:*",

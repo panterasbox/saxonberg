@@ -62,7 +62,7 @@ function steel(): Material {
   m.setHardness(Quantity.of(600, "MPa"));
   m.setToughness(Quantity.of(200, "MJ/m³"));
   m.setName("steel");
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/m-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/m-${seq++}`);
   return m;
 }
 
@@ -83,23 +83,23 @@ function makeFighter(
       key: "body.torso",
       parent: null,
       tissues: [
-        { tissuePath: "/stuff/idea/material/tissue/bone", share: 0.258065 },
-        { tissuePath: "/stuff/idea/material/tissue/flesh", share: 0.645161 },
+        { tissuePath: "/nature/idea/material/tissue/bone", share: 0.258065 },
+        { tissuePath: "/nature/idea/material/tissue/flesh", share: 0.645161 },
       ],
     },
     {
       key: "body.arm.right",
       parent: "body.torso",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 0.096774 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 0.096774 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/range-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/range-${id}`);
 
   // A person's kind composes Personhood; the consent gate only speaks about
   // PEOPLE — a flask may soak a beast or the furniture.
   const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/range-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/range-${id}`);
 
   const f = makeStuff(() => new TestFighter());
   stampTemplatePathForTest(f, `/test/range-fighter-${id}`);

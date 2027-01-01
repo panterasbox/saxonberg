@@ -7,20 +7,14 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import { CATEGORY_REQUIRED, run, schemaTrail } from "../check-command-views";
 
-/** `<pack>/content/<where>/<name>.yaml` bodies in a throwaway tree. */
+/** Views at `/<where>/<name>` in a throwaway tree. */
 function tree(views: Array<{ where: string; name: string; body: string }>): string {
-  const root = mkdtempSync(join(tmpdir(), "views-"));
-  for (const v of views) {
-    const dir = join(root, "p", "content", v.where);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, `${v.name}.yaml`), v.body);
-  }
-  return root;
+  const packs = new PackFixture().pack("p", "/platform");
+  for (const v of views) packs.document("p", `/${v.where}/${v.name}`, "command-view", v.body);
+  return packs.contentDir;
 }
 
 const GOOD = "verbs: [look]\ndescription: Look around.\ncontroller: /x/Look\n";
@@ -49,8 +43,9 @@ describe("the schema half (hard)", () => {
   });
 
   it("a controller row under idea/cmd/ is not a view", () => {
-    const r = run(tree([{ where: "platform/idea/cmd/perception", name: "LookController", body: "class: /x\n" }]));
-    expect(r.views).toBe(0);
+    const packs = new PackFixture().pack("p", "/platform");
+    packs.row("p", "/platform/idea/cmd/perception/LookController", "class: /x\n");
+    expect(run(packs.contentDir).views).toBe(0);
   });
 });
 

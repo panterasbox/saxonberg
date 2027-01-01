@@ -58,11 +58,11 @@ import { readdirSync, readFileSync, statSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative } from "path";
 import ts from "typescript";
+import { packSources, packSrcFiles } from "./pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = join(here, "..", "src");
 const MUD_ROOT = join(SERVER_SRC, "mud");
-const CONTENT_ROOT = join(here, "..", "..", "content");
 
 /**
  * ⭐ The ceiling. Measured **7** on `design/consequence` before any
@@ -269,7 +269,7 @@ const advisory = process.argv.includes("--advisory");
 const list = process.argv.includes("--list");
 
 const files = invokedDirectly
-  ? [...walk(MUD_ROOT), ...walk(CONTENT_ROOT)]
+  ? [...walk(MUD_ROOT), ...packSources().flatMap((p) => packSrcFiles(p.srcDir))]
   : [];
 const all: Arm[] = [];
 for (const f of files) {

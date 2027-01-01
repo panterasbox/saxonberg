@@ -102,8 +102,9 @@ block, never this file. Back to [all slates](../README.md).
 | [trope-book](./trope-book-slate.md) | ? | PARTIAL | the rest of the entries · the endings marked *not yet* · handing one act to its own keeper (executive-slate Part 10). ## How the book works **[DECIDED 2026-12-27 — the owner, "that's right"; "regroup the 18 that way"]** 1. **The test:** could somebody tell it as a parable? 2. ⭐⭐ **The book comes first, and what the game can see is a note on each entry.** *I Told You So* belongs in it though no code will ever know. When a build teaches the game to see something, a *not yet* becomes a *yes*, and a story people had only read starts happening to them. An author can look through it for a story worth telling, with no code behind it. 3. ⭐⭐ **An entry is a question, not a verdict.** It is one story with a choice in it and more than one ending. *The Broken Promise* and *The Word Kept* are the two ways one story, *The Promise*, can end, and nobody knows which they are in until it is over (the *thread* of npc-behavior-slate). 4. **One trope, several endings.** An entry is one document with its endings in it (the owner, 2026-12-29, of a build that had made the story a second kind of its own beside them: *"one trope, several endings"*). The game matches an ending, and one it cannot see is only its name. An ending keeps its name and key wherever it is filed: the Standing Act pays it by key and version. **An entry has:** its name and what happens · where it was heard before … |
 | [zoning](./zoning-slate.md) | build | PARTIAL | the emission/nuisance model over `signalAt` (minus the water relation) · the cap at the boundary · the LULU host problem · nonconforming use … |
 
-## ⚠ No readable status block — fix the block (1)
+## ⚠ No readable status block — fix the block (2)
 
 | slate | size | status | left |
 |---|---|---|---|
+| [alpha-money-review](./alpha-money-review-slate.md) | ? | ? | — |
 | [principle-census](./principle-census.md) | ? | ? | — |

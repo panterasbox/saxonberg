@@ -10,7 +10,7 @@
  * laws root (a guild's rules at `/guild/<name>/rules`), and those laws move
  * nothing here: no setting is projected from them, no award paid, no trope
  * scheduled. `COMPACT_LAWS` is the legislature body's `laws:`
- * (`content/bodies/legislature.yaml`); a test holds the two equal.
+ * (`legislature.body.yaml`); a test holds the two equal.
  *
  * ⭐ Loaded on use (P7), and forgotten whenever the law is written: the
  * three writers of the Compact's root — the pack installer (`install`,

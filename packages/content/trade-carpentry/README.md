@@ -35,12 +35,12 @@ and a realm with no water pack still installs.
 
 | what | where |
 |---|---|
-| the sawmill and the pit saw (one class, two rows) | `content/trade/carpentry/thing/` |
-| boards (through and quartered), the riven blank | `content/trade/carpentry/thing/` |
-| the parts: hafts, handle, peg, dowel, leg, rail | `content/trade/carpentry/thing/` |
-| the frame, the froe, the drawknife, the mallet | `content/trade/carpentry/thing/` |
-| the recipes (carvings, the blank, the assemblies) | `content/recipes/` |
-| `saw`, `carve` | `content/trade/carpentry/cmd/carpentry/` |
-| the `carpentry` Discipline | `content/trade/carpentry/idea/Discipline/` |
-| the `pegged` Joint | `content/trade/carpentry/idea/Joint/` |
-| `help grain`, `help seasoning`, `help the-cut` | `content/trade/carpentry/idea/HelpConcept/` |
+| the sawmill and the pit saw (one class, two rows) | `content/thing/` |
+| boards (through and quartered), the riven blank | `content/thing/` |
+| the parts: hafts, handle, peg, dowel, leg, rail | `content/thing/` |
+| the frame, the froe, the drawknife, the mallet | `content/thing/` |
+| the recipes (carvings, the blank, the assemblies) | `documents/recipes/` |
+| `saw`, `carve` | `documents/cmd/carpentry/` |
+| the `carpentry` Discipline | `content/idea/Discipline/` |
+| the `pegged` Joint | `documents/joints/` |
+| `help grain`, `help seasoning`, `help the-cut` | `documents/concepts/` |

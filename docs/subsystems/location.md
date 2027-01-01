@@ -436,9 +436,8 @@ The composition-only classes the lounge used to carry (`Menu`,
 mirroring its template namespace. The generic Warren substrate stays in
 `/lib/`.
 
-Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}.yaml`
-(templates at `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`,
-leaves under the `/world/lounge` FolderZone the same pack ships), plus
+Content rows: `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`
+(the `panterasbox-lounge` pack's `content/`, leaves under the `/world/lounge` FolderZone the same pack ships), plus
 the venue's stock the `Bar` self-stocks via `props:` (the four
 bottles, `bar-menu`, `dave` — venue rows; `back-bar`, `shaker`,
 `mixing-glass`, `cocktail-glass`, `tip-jar` — the hospitality trade's
@@ -566,7 +565,7 @@ The startLocation path is the only place the Warren semantics live.
 (`container:` was an authored field with its own singleton-only rule
 until 2026-10-15; it is runtime-only now — [spatial.md](./spatial.md).)
 
-The avatar row (`platform/content/platform/agent/PrimaryAvatar.yaml`) declares
+The avatar row (`platform/content/agent/PrimaryAvatar.yaml`) declares
 `startLocation: /world/lounge/idea/warren`. **`DEFAULT_STARTING_LOCATION_PATH`
 is unchanged** — it is the container-typed *evacuation* fallback in
 `Container.cleanupOnDestruct` (a Warren is not a Container); spawn and
@@ -740,7 +739,7 @@ bound to the zone — if it's not that's a bug"*); an authored `extent`
 overrides it, nothing else does. So a holding's rooms stand in the zone the
 HOLDING does — `StuffApi.clone`'s `zoneFrom: <room key>` resolves the zone
 from `…/lots/lot-7/bedroom` while the identity stays the row (the
-`(scope, key)` record's scope) — and a generic `/stuff/place/room/*` row
+`(scope, key)` record's scope) — and a generic `/goods/furniture/place/room/*` row
 is a 6 m room in a Hinkley house and a 3 m one in Seznick House.
 
 ⚠ An authored `ambientIntensity` is a FLUX, read over that area. The
@@ -815,7 +814,7 @@ place", in any kind of name or prose, says *place* — `place`, `here`,
    sleep, store or work — the room rung's classes (§ The room rung). A dorm
    room, a ship's saloon or hold (a `Compartment`), a cold room,
    the furnishing archetypes (`FurnishableRoom`), a holding's rooms
-   (`/stuff/place/room/*`). If you would not say "come into the
+   (`/goods/furniture/place/room/*`). If you would not say "come into the
    room", it is not one.
 2. **Never a room**: a deck, a quay, a towpath, a street, a field, a wood,
    a yard, a beach, and **any water — a river, the sea, a pool, a patch of
@@ -850,7 +849,7 @@ each a deliberate standalone sweep rather than piecemeal edits:
 | `MineRoom` | (decide) | a cut working underground is enclosed but not furnished — the mining owner's call |
 | `RoomWarren` | `PlaceWarren` | its own header says what it is — *members are places you stand in, the bottom of the nesting* — and its members include lounge satellites, mine cells, underwater bands and river patches; six subclasses across four packs |
 
-`DormRoom`, `ColdRoom` and the holding rows (`/stuff/place/room/*`) are
+`DormRoom`, `ColdRoom` and the holding rows (`/goods/furniture/place/room/*`) are
 rooms by rule 1 and keep the word.
 
 ## What a place answers for a body (sanitation, 2026-12; review R1, 2026-12-23)

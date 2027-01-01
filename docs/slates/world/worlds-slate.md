@@ -49,7 +49,7 @@ The owner: *"Why isn't the celestial body just a biome itself? Our biomes are hi
 mint different roots for different planets, with maybe a single ancestor of everything that's just
 0g interplanetary space — if you're not on a planet it falls back to that."* biome.md anticipated it:
 *"a future 'alien planet' biome can sit at any admin path and explicitly extend
-`/stuff/idea/biome/universe`"*, and its spine puts **medium first — air, water, vacuum**.
+`/nature/idea/biome/universe`"*, and its spine puts **medium first — air, water, vacuum**.
 
 ```
 universe                 ← space: vacuum, no pressure, ~3 K, no gravity

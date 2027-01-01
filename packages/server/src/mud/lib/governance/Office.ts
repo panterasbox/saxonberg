@@ -291,7 +291,7 @@ export type OfficeVacateResult =
 
 /**
  * Why an office act was refused — each `reason` is a reason row
- * (`content/reasons/<reason>.yaml`) worded over its `facts`.
+ * (`<reason>.reason.yaml`) worded over its `facts`.
  */
 export type OfficeRefusal =
   | {

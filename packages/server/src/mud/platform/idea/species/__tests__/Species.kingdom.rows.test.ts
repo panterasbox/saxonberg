@@ -22,7 +22,7 @@ const idx = inheritanceIndex();
 
 /** A species class — every class that extends the base (species W1). */
 const SPECIES = /^\/platform\/idea\/species\/(Insect|Animal|Domesticate|AquaticAnimal|Person|ConstructedPerson|Spirit|Plant|Fungus)$/;
-const ROOT = '/stuff/idea/species/';
+const ROOT = '/nature/idea/species/';
 const KINGDOMS = ['animalia', 'plantae', 'fungi', 'constructa'];
 
 /** The species filed outside the taxonomy folders (the hog row is gone, D11). */

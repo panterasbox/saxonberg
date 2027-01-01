@@ -83,10 +83,9 @@ declareFile({
     'trade-mining',
     'trade-quarrying',
     'ground',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

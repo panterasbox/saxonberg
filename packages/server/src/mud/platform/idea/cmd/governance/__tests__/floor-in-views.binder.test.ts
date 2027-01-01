@@ -16,7 +16,6 @@
 import '../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandApi } from '../../../../../api/command';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
@@ -24,8 +23,7 @@ import { Refusal } from '../../../../../lib/errors';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
-
-const VIEWS = join(__dirname, '..', '..', '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd', 'governance');
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 const ctx = {
   commandGiver: {} as Stuff & CommandGiver,
@@ -33,7 +31,7 @@ const ctx = {
 };
 
 function view(verb: string): CommandDefinition {
-  return CommandDefinition.fromYaml(readFileSync(join(VIEWS, `${verb}.yaml`), 'utf8'), `${verb}.yaml`);
+  return CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/governance/${verb}`), 'utf8'), `${verb}.yaml`);
 }
 
 function bound(text: string): Record<string, unknown> {

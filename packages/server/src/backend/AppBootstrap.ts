@@ -151,8 +151,8 @@ export class AppBootstrap {
 
     // Content packs — reconcile every shipped `@saxonberg/content-*` pack
     // into the DB: the platform (pack zero — controllers, registries,
-    // vocabularies, the Compact), base-library, species, the
-    // object / arcane / corpo / lounge / wiki packs, and — in a test
+    // vocabularies, the Compact), nature, the
+    // goods / arcana / corpo / lounge / wiki packs, and — in a test
     // world only — test-fixtures (the folded test localities). Three-way against each pack's
     // `pack_installs` record; conflicts are reported, never merged. Each
     // pack's `requires:` is granted here too — its groups ensured, its
@@ -213,7 +213,7 @@ export class AppBootstrap {
     // `onCreate` — including the self-warming catalogues — read
     // dials (`getCached` throws loudly when unwarmed; the seeded-literal
     // `dial()` fallbacks in the Logics are test-mode discipline only).
-    // Warm-only — the values come from the pack's content/settings/*.yaml.
+    // Warm-only — the values come from the packs' `*.settings.yaml`.
     // Awaits the Document directly — no boot method on AppApi (runtime
     // ops only), and not a manifest entry: it is a Document warm with no
     // template-backed row to ride.

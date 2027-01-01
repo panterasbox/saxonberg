@@ -44,7 +44,7 @@ export function SleepMixin<TBase extends NestingConstructor<Species>>(Base: TBas
      * it beds down in. The code defaults are 8 · 8 · lying · `light`, and
      * `light` is an animal's depth: a person is `deep`, stated once on the
      * `hominid` kind row (D8). Each class's own values live on the abstract
-     * kind rows (`/stuff/idea/species/kind/*`) that species rows extend. Read
+     * kind rows (`/nature/idea/species/kind/*`) that species rows extend. Read
      * through {@link getSleepHabit}.
      */
     protected sleepNeed: number = 8;

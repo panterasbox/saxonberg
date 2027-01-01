@@ -25,7 +25,7 @@ function fill(bottle: Package, name: string, amountL = 0.5): void {
     m.setKeywords([name]);
     m.setTags(['liquid']);
     return m;
-  }, `/stuff/idea/material/bulk/${name}-${seq++}`) as unknown as Water;
+  }, `/nature/idea/material/bulk/${name}-${seq++}`) as unknown as Water;
   bottle.setBulkMaterial('interior', material as never);
   bottle.setBulkAmount('interior', Quantity.of(amountL, 'L'));
 }

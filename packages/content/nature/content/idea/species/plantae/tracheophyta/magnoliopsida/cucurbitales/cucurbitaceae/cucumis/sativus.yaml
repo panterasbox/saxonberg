@@ -1,0 +1,8 @@
+# The cucumber: a tendril-climbing annual with its male and female flowers
+# apart, so that nothing swells without a bee.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis
+  binomial: Cucumis sativus
+  commonNames: [cucumber, cucumbers]
+  lifespanMax: 1

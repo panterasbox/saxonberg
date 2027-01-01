@@ -90,7 +90,7 @@ function material(name: string, boilingPointK: number): Gas {
     m.setDensity(Quantity.of(boilingPointK < 200 ? 0.7 : 1000, 'kg/m³'));
     m.setBoilingPoint(Quantity.of(boilingPointK, 'K'));
     return m;
-  }, `/stuff/idea/material/_test/gas-${name}-${seq}`) as unknown as Gas;
+  }, `/nature/idea/material/_test/gas-${name}-${seq}`) as unknown as Gas;
 }
 
 describe('a gas', () => {

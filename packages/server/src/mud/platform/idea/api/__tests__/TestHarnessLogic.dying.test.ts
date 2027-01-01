@@ -45,25 +45,25 @@ function body(): Creature {
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('test-biped');
   setFlatParts(plan, [
-    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.2 }] },
+    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.2 }] },
     {
       key: 'body.arm.left',
       parent: 'body.torso',
       severable: true,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.07 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.07 }],
     },
     {
       key: 'body.torso.heart',
       parent: 'body.torso',
       governs: ['heartRate'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.007 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.007 }],
     },
   ]);
   kinds += 1;
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-biped-${kinds}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-biped-${kinds}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/dying-${kinds}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/dying-${kinds}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   c.setLifecycleState('alive');

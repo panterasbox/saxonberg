@@ -29,7 +29,7 @@
  * ## What it checks
  *
  * 1. **No duplicate `_mixinName`** across the kernel tree and every
- *    pack's `src/`. Ceiling 0 — this has never happened and must not
+ *    pack's `source/`. Ceiling 0 — this has never happened and must not
  *    start.
  * 2. **Every declaration is READABLE.** The name may be a literal, a
  *    same-file `const`, or `Mixins.<Key>`; anything else is refused
@@ -59,15 +59,10 @@
  *   pnpm lint:mixin-names --lint   CI gate (exit 1 on any violation)
  */
 
-import {
-  CONTENT,
-  declaredMixins,
-  walkYamlFiles,
-  type MixinDeclaration,
-} from "./pack-roots";
+import { CONTENT, commandViewFiles, declaredMixins, type MixinDeclaration } from "./pack-roots";
 import { Mixins } from "../src/mud/lib/mixin";
-import { existsSync, readFileSync, readdirSync } from "fs";
-import { join, relative } from "path";
+import { readFileSync } from "fs";
+import { relative } from "path";
 
 /** A mixin name written in a command view, and where. */
 interface ContentMixinRef {
@@ -85,25 +80,15 @@ interface ContentMixinRef {
  * and both are strings the binder reads at dispatch. What matters is
  * that every mixin NAME in them is real — the grammar around it is
  * other gates' business.
- *
- * A view lives at `<root>/cmd/<category>/<verb>.yaml`; `<root>/idea/cmd/`
- * is controllers, not views, so it is skipped.
  */
 function contentMixinRefs(contentDir: string = CONTENT): ContentMixinRef[] {
   const out: ContentMixinRef[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      const rel = file.split("\\").join("/");
-      if (!/\/cmd\//.test(rel) || /\/idea\/cmd\//.test(rel)) continue;
-      for (const line of readFileSync(file, "utf8").split("\n")) {
-        if (!/^\s*(-\s*)?(requires|default)\s*:/.test(line)) continue;
-        const where = /requires/.test(line) ? "requires:" : "default:";
-        for (const m of line.matchAll(/\b[A-Z][A-Za-z]+Mixin\b/g)) {
-          out.push({ name: m[0], file, where });
-        }
+  for (const file of commandViewFiles(contentDir)) {
+    for (const line of readFileSync(file, "utf8").split("\n")) {
+      if (!/^\s*(-\s*)?(requires|default)\s*:/.test(line)) continue;
+      const where = /requires/.test(line) ? "requires:" : "default:";
+      for (const m of line.matchAll(/\b[A-Z][A-Za-z]+Mixin\b/g)) {
+        out.push({ name: m[0], file, where });
       }
     }
   }

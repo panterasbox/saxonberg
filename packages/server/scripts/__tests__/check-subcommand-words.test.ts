@@ -1,17 +1,13 @@
 /** `lint:subcommand-words` seen to FAIL: a different-act pair and a builtin word ARE found. */
 
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import { BUILTIN_SUBCOMMANDS_CEILING, DIFFERENT_ACT_PAIRS_CEILING, census } from "../check-subcommand-words";
 
 function tree(views: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "subwords-"));
-  const dir = join(root, "p", "content", "platform", "cmd", "x");
-  mkdirSync(dir, { recursive: true });
-  for (const [name, body] of Object.entries(views)) writeFileSync(join(dir, `${name}.yaml`), body);
-  return root;
+  const packs = new PackFixture().pack("p", "/platform");
+  for (const [name, body] of Object.entries(views)) packs.document("p", `/platform/cmd/x/${name}`, "command-view", body);
+  return packs.contentDir;
 }
 
 const FIGHT = (defendController?: string) =>

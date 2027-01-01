@@ -163,10 +163,9 @@ declareFile({
     'trade-farming',
     'trade-tailoring',
     'trade-apiculture',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -1162,7 +1161,7 @@ suite('⭐⭐⭐ 14–16. the candle — one act, and the fat decides', () => {
     // conferred `dip` at all**: the row named the kernel's `CraftVessel`,
     // which cannot know a pack's view exists, so the whole chandlery was
     // unreachable. *A vacuous assertion looks like a passing one.* Fixed
-    // by `src/thing/DipPot.ts`, and pinned here where it can fail.
+    // by `source/thing/DipPot.ts`, and pinned here where it can fail.
     expect(
       said,
       `\`dip\` must be in the vocabulary — the dip-pot affords it: ${said}`,

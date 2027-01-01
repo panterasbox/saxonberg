@@ -284,7 +284,7 @@ designs that are unbuilt count as gaps and name their slate).
 
 ---
 
-### Brown bear — /stuff/idea/species/animalia/chordata/mammalia/carnivora/ursidae/ursus/arctos
+### Brown bear — /nature/idea/species/animalia/chordata/mammalia/carnivora/ursidae/ursus/arctos
 
 - **Quadrant · class** — real · not a person · ordinary
 
@@ -409,7 +409,7 @@ What your acts mean to it:
 
 ---
 
-### Gray wolf (the pack) — /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
+### Gray wolf (the pack) — /nature/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
 
 - **Quadrant · class** — real · not a person · ordinary
 - *(The shipped `species/wolf.yaml` row is the existing seed; this entry is what it should
@@ -520,7 +520,7 @@ depending on prey, which it marks with raised-leg urine and scrapes and declares
 
 ---
 
-### Red deer — /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/cervidae/cervus/elaphus
+### Red deer — /nature/idea/species/animalia/chordata/mammalia/artiodactyla/cervidae/cervus/elaphus
 
 - **Quadrant · class** — real · not a person · ordinary
 
@@ -638,7 +638,7 @@ stalked hill.
 
 ---
 
-### Common European adder — /stuff/idea/species/animalia/chordata/reptilia/squamata/viperidae/vipera/berus
+### Common European adder — /nature/idea/species/animalia/chordata/reptilia/squamata/viperidae/vipera/berus
 
 - **Quadrant · class** — real · not a person · ordinary
 
@@ -755,7 +755,7 @@ fog**: it is hidden, and the first you know is the strike.
 
 ---
 
-### North American beaver — /stuff/idea/species/animalia/chordata/mammalia/rodentia/castoridae/castor/canadensis
+### North American beaver — /nature/idea/species/animalia/chordata/mammalia/rodentia/castoridae/castor/canadensis
 
 - **Quadrant · class** — real · not a person · ordinary
 - *(I chose **Castor canadensis**: it is the fur-trade beaver and the bigger dam-builder. The
@@ -893,7 +893,7 @@ hour = 8 τ, so 1 τ ≈ 990 J). Where a fact is uncertain it says so.
 
 ---
 
-### Sperm whale — /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/physeteridae/physeter/macrocephalus
+### Sperm whale — /nature/idea/species/animalia/chordata/mammalia/artiodactyla/physeteridae/physeter/macrocephalus
 
 - **Quadrant · class** — real · not a person · ordinary.
 - **What it is** — The largest toothed predator alive. The sexes differ more than in almost
@@ -1003,7 +1003,7 @@ hour = 8 τ, so 1 τ ≈ 990 J). Where a fact is uncertain it says so.
 
 ---
 
-### The real electric eel — /stuff/idea/species/animalia/chordata/actinopterygii/gymnotiformes/gymnotidae/electrophorus/electricus
+### The real electric eel — /nature/idea/species/animalia/chordata/actinopterygii/gymnotiformes/gymnotidae/electrophorus/electricus
 
 (A reference entry. The invented relative below is defined against it.)
 
@@ -1033,7 +1033,7 @@ hour = 8 τ, so 1 τ ≈ 990 J). Where a fact is uncertain it says so.
 
 ---
 
-### Spring eel *(INVENTED — adapted)* — /stuff/idea/species/animalia/chordata/actinopterygii/gymnotiformes/gymnotidae/thaumatophorus/fonticola
+### Spring eel *(INVENTED — adapted)* — /nature/idea/species/animalia/chordata/actinopterygii/gymnotiformes/gymnotidae/thaumatophorus/fonticola
 
 > ⚠ **Everything in this entry below the real eel is invented**, written to be a plausible
 > relative: the same body, one organ re-purposed. Folk names (suggested): *spring eel*,
@@ -1102,7 +1102,7 @@ hour = 8 τ, so 1 τ ≈ 990 J). Where a fact is uncertain it says so.
 
 ---
 
-### Wyvern *(INVENTED biology over heraldic folklore — adapted)* — /stuff/idea/species/animalia/chordata/reptilia/archosauria/viperavia/viperavis/heraldica *(order and genus invented)*
+### Wyvern *(INVENTED biology over heraldic folklore — adapted)* — /nature/idea/species/animalia/chordata/reptilia/archosauria/viperavia/viperavis/heraldica *(order and genus invented)*
 
 - **Quadrant · class** — fantasy · not a person · **adapted**.
 - **What it is** — *Source tradition:* English heraldry and folklore. *Wyvern*, earlier *wyver*,
@@ -1200,7 +1200,7 @@ hour = 8 τ, so 1 τ ≈ 990 J). Where a fact is uncertain it says so.
 
 ---
 
-### Basilisk (the cockatrice) *(INVENTED biology over classical and medieval folklore — adapted)* — /stuff/idea/species/animalia/chordata/reptilia/squamata/serpentes/visoserpentidae/visoserpens/cyrenaicus *(family and genus invented; `Basiliscus` is taken by the real basilisk lizards, and `Regulus` by the goldcrest)*
+### Basilisk (the cockatrice) *(INVENTED biology over classical and medieval folklore — adapted)* — /nature/idea/species/animalia/chordata/reptilia/squamata/serpentes/visoserpentidae/visoserpens/cyrenaicus *(family and genus invented; `Basiliscus` is taken by the real basilisk lizards, and `Regulus` by the goldcrest)*
 
 - **Quadrant · class** — fantasy · not a person · **adapted**.
 - **What it is** — *Source tradition:* **Pliny the Elder**, *Natural History* VIII, describes a small
@@ -2138,7 +2138,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 
 ---
 
-### Lambret *(INVENTED — adapted)* — /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/photobassaris/fonticola *(genus invented beside the real ringtail's* Bassariscus*)*
+### Lambret *(INVENTED — adapted)* — /nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/photobassaris/fonticola *(genus invented beside the real ringtail's* Bassariscus*)*
 
 > ⚠ **Everything below the real ringtail is invented** (2026-12-13, the owner — Dave's Bar's cellar creature,
 > [daves-bar-slate](../slates/world/daves-bar-slate.md) § *The bar's lambret*). Folk name: *lambret* — a naturalists' and

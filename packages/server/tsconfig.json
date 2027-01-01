@@ -9,7 +9,7 @@
   // runtime (and what makes `pnpm build` typecheck pack code). `rootDir`
   // is gone for the same reason — tsc refuses files outside it, and the
   // emit is a typecheck artifact nobody runs (`dist/` stays gitignored).
-  "include": ["src/**/*", "../content/*/src/**/*"],
+  "include": ["src/**/*", "../content/*/source/**/*"],
   "references": [
     { "path": "../types" }
   ]

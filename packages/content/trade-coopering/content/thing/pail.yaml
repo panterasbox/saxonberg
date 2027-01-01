@@ -1,0 +1,68 @@
+# A pail — the thing you catch milk in, and the commons' plainest open
+# vessel.
+#
+# ⭐ In the COMMONS rather than in ranching, because it has a second
+# consumer on day one: sap goes in one too, and so will anything else the
+# game ever asks you to carry ten liters of. A dairy-shaped row would
+# have had to be re-authored the first time a different trade wanted a
+# bucket.
+#
+# ⚠ No `capabilities:`. A kind is minted by a CONSUMER
+# (`lint:capabilities`), and nothing asks for `pailing` — what a pail IS
+# is an open vessel of about ten liters, which `milk`'s vessel default
+# finds by `mixin.BulkableMixin` like any other.
+#
+# ⭐ It replaces ranching's `milk.yaml` "pail of milk" Provision, which
+# minted the pail WITH the milk — a faucet shape for containers. Now the
+# pail is a thing you own and the milk is bulk inside it, which is why a
+# pail too small is the player's own information.
+# ⚠⚠ `Receptacle`, NOT `Vessel` — and `lint:instanceable` invariant 12
+# is what caught it. `/platform/thing/Vessel` declares none of the bulk
+# fields (`interiorBulk`, `interiorCapacity`, `closure`, `open`,
+# `category`): it is the DISCRETE container rung
+# (`Location -> Holder -> Vessel -> ExitableVessel`, things you PUT in),
+# so all five keys would have been discarded by the Hydrator **silently**
+# and the pail would have had no interior at all. A `Receptacle` holds
+# bulk — what it holds is poured — which is what a pail is for.
+#
+# ⚠ The two names are arguably swapped (classically a *vessel* IS the
+# liquid one); `Receptacle.ts` records that and the rename is filed.
+#
+# ⭐⭐ `CraftVessel` since the dairy build (D11): a pail is FOOD EQUIPMENT.
+# Milk caught in a dirty pail is dirty milk, so the pail carries a surface
+# load (`Contaminable`) that the next fill picks up and `wash pail`
+# clears — the shipped vessel rule, which a plain `Receptacle` could not
+# take part in because it is not `Crafted` and `wash` refused it at the
+# binder. Same closure, same capacity, same everything else.
+class: /platform/thing/CraftVessel
+data:
+  shortDescription: wooden pail
+  keywords: [pail, bucket, wooden]
+  longDescription: |
+    A wide-mouthed wooden pail bound with two iron hoops, worn pale and smooth on the rim where hands have lifted it. It stands about as high as your knee and holds what a person can carry in one hand without slopping it.
+  _materialPath: /nature/idea/material/wood/pine
+  interiorBulk: true
+  interiorCapacity: 10
+  # ⚠ No `category:` and no `open:` — a `Receptacle` declares neither
+  # (they are the `Vat`/`VesselKind` rung's, which is why the salt-pan
+  # has them). The
+  # `milk` verb's vessel default matches `mixin.BulkableMixin`, not a
+  # kind, so nothing needed them.
+  # ⚠⚠ `open`, and it said `none` until the fire build — which is not a
+  # `ClosureLevel`. `CLOSURE_ORDER['none']` is `undefined`, the comparison
+  # yields `NaN`, and `NaN < 0` is **false**, so the drain-through arm
+  # never fired and this vessel RETAINED LIQUID AS THOUGH IT WERE LIDDED.
+  # ⭐ `setClosure` throws on an unknown rung now, so a row like that
+  # fails its own hydration instead of quietly inverting its own prose.
+  # ⚠⚠⚠ `liquidTight`, and it said `open` until the pump build's drive
+  # filled this pail from a well and found it EMPTY a second later: the
+  # transfer answered `drained` and the water went to the floor. On the
+  # closure ladder `open` does not mean *no lid* — it means NOT
+  # LIQUID-TIGHT (a sieve, a basket), and every liquid requires
+  # `liquidTight` (`requiredClosureFor`). The lid question is `sealed`'s,
+  # and only a gas asks it. So the comment above had the rungs backwards,
+  # and since the fire build's `none → open` fix this pail — and every
+  # `milk` into it — poured straight through. A pail holds water and has
+  # no lid: that is exactly `liquidTight`.
+  # (`closure` is the engine default, so the row no longer states it.)
+  mass: 1.2

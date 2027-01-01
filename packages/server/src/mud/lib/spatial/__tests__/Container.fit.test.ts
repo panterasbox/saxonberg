@@ -14,9 +14,9 @@ import {
 } from './size-fixture';
 import { installV1QuantityMarshallers, installV1QuantityTagTables } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const ASH = '/stuff/idea/material/_fit/ash';
-const PINE = '/stuff/idea/material/_fit/pine';
-const BONE = '/stuff/idea/material/_fit/bone';
+const ASH = '/nature/idea/material/_fit/ash';
+const PINE = '/nature/idea/material/_fit/pine';
+const BONE = '/nature/idea/material/_fit/bone';
 
 describe('Container — fit', () => {
   beforeEach(() => {

@@ -102,7 +102,7 @@ const NEUTRAL_LIGHT_INDEX = LIGHT_BANDS.indexOf('lit');
 /**
  * Seeded-literal dial fallbacks (safe pre-warm / unit-test reads — the
  * harm / electricity / concealment dial idiom). Kept in sync with
- * the platform pack's `content/settings/`.
+ * the platform pack's `*.settings.yaml`.
  */
 const DEFAULT_CAPACITY_PER_BAND = 3;
 /** The watched share's weight when the setting is unset (D11). */
@@ -121,7 +121,7 @@ const DEFAULT_MOVEMENT_ATTENTION_SNEAK = 2;
 /** `movement.attention.run` fallback (Phase 5, careless → notices less). */
 const DEFAULT_MOVEMENT_ATTENTION_RUN = -2;
 /** `stealth.hide.*` fallbacks (the hider's derived level — kept in sync
- * with the platform pack's `content/settings/`). */
+ * with the platform pack's `*.settings.yaml`). */
 const DEFAULT_HIDE_COMPETENCE_PER_BAND = 2;
 const DEFAULT_HIDE_COVER_WEIGHT = 1;
 const DEFAULT_HIDE_LIGHT_WEIGHT = 1;
@@ -574,7 +574,7 @@ export class PerceptionLogic extends ApiLogic {
 /**
  * Modality name list — single source of truth for the
  * `preloadModalities` walk. Stays in step with the seed YAMLs
- * under the platform pack's `content/platform/idea/modalities/`.
+ * under the platform pack's `/platform/idea/modalities/`.
  */
 const MODALITY_NAMES: readonly string[] = [
   'vision',

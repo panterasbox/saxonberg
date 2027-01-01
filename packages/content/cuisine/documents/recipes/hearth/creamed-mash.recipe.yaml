@@ -1,0 +1,37 @@
+# Creamed mash (dairy D15) — the root mash with milk and a knob of fat
+# beaten in. ⭐ It names no dairy row: `category: milk` takes any milk (a
+# cow's, a ewe's, a goat's) and `category: fat` takes butter or tallow —
+# the kitchen takes dairy by CATEGORY, so nothing here had to be edited
+# the day the dairy shipped.
+name: Creamed Mash
+keywords:
+- creamed-mash
+- creamed
+inputSlots:
+- slot: roots
+  category: root-vegetable
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: milk
+  category: milk
+  minGrade: poor
+  kind: bulk
+  measureL: 0.2
+- slot: fat
+  category: fat
+  minGrade: poor
+  kind: bulk
+  measureL: 0.05
+toolCapabilities:
+- pot
+outputTemplate: /goods/tableware/thing/bowl
+outputAppearance: a soft pale glossy mash
+outputApplication: edible
+outputPortionL: 0.4
+requiresHeatK: 373
+# ⭐ On a range with its vents open (500 K) the roots catch and brown in the
+# pot, and it is a browner mash. A stove roaring under it burns it.
+maxHeatK: 520
+difficulty: easy
+discipline: cooking

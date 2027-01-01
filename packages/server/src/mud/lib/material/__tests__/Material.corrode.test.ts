@@ -36,14 +36,14 @@ function caustic(corrosiveTo: string[]): Acid {
   const m = makeStuff(() => new Acid());
   m.setTags(['caustic']);
   (m as unknown as { corrosiveTo: string[] }).corrosiveTo = corrosiveTo;
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/cr-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/cr-${seq++}`);
   return m;
 }
 
 function inert(): Water {
   const m = makeStuff(() => new Water());
   m.setTags(['liquid']);
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/in-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/in-${seq++}`);
   return m;
 }
 
@@ -58,13 +58,13 @@ function bodied(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/cr-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/cr-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cr-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cr-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

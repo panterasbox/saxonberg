@@ -14,7 +14,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rmSync } from 'fs';
-import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistableApi } from '../../../../api/persistable';
@@ -38,6 +37,7 @@ import {
   recordOf,
   writePack,
   cleanupPacks,
+  packFile,
 } from './pack-harness';
 
 /** A room that keeps its contents. */
@@ -78,7 +78,7 @@ afterEach(() => {
 async function installThenDrop(): Promise<string> {
   const root = writePack('p', [{ rel: CUP_REL, data: { name: 'cup' } }]);
   await PackApi.install([root]);
-  rmSync(join(root, 'content', CUP_REL));
+  rmSync(packFile(root, `/${CUP_REL.replace(/\.yaml$/, '')}`));
   return root;
 }
 

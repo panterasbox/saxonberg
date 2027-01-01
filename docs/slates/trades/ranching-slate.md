@@ -360,7 +360,7 @@ clock](./farming-slate.md).
 
 ### The move is a *read*, not a timer
 
-*Shipped on the sward side — `trade-farming/src/lib/Sward.ts` (move at
+*Shipped on the sward side — `trade-farming/source/lib/Sward.ts` (move at
 residual, return at recovery; growth varies with rain, season and stocking) and
 the `look` band (`SWARD_BANDS`); [soil.md § Residual and recovery (D9)](../../subsystems/soil.md).
 ⚠ The instrument read (a sward stick with error bars) and the move itself are

@@ -40,7 +40,7 @@ function mkMat(hardness: number, toughness: number): Metal {
   return m;
 }
 
-// The shipped magnitudes, as the base-library authors them.
+// The shipped magnitudes, as the nature authors them.
 const steel = () => mkMat(600, 200);
 const iron = () => mkMat(350, 120);
 const bronze = () => mkMat(250, 90);

@@ -37,8 +37,8 @@ import { stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { TemplatePaths } from '../../paths';
 import { rememberProfile } from './profiles';
 
-const MUST = '/stuff/idea/material/_test/cap-must';
-const WINE = '/stuff/idea/material/_test/cap-wine';
+const MUST = '/nature/idea/material/_test/cap-must';
+const WINE = '/nature/idea/material/_test/cap-wine';
 let clockS = 0;
 
 /** A markable source — the crusher's bucket. */

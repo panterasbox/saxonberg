@@ -3,7 +3,7 @@
  *
  * `Clade` is the canonical first non-spatial Zone subclass: it inherits
  * the folder-of-templates contract from `Zone` (so Species templates
- * live under Clade folders, e.g. `/stuff/idea/species/animalia/.../sapiens`)
+ * live under Clade folders, e.g. `/nature/idea/species/animalia/.../sapiens`)
  * but does NOT inherit any spatial behavior. A Clade has no Set of
  * Locations, no `deriveExit`; its members are `Species`.
  *
@@ -25,7 +25,7 @@
  * are authored where something reads them (D16) — the four kingdoms have
  * no parent.
  *
- * Singleton-by-templatePath: every `/stuff/idea/species/<kingdom>` template
+ * Singleton-by-templatePath: every `/nature/idea/species/<kingdom>` template
  * resolves to the same instance via `StuffApi.singleton(path)`.
  */
 

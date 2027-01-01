@@ -9,19 +9,15 @@
 import '../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandApi } from '../../../../../api/command';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
-const READ = join(
-  __dirname,
-  '..', '..', '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'cmd', 'perception', 'read.yaml',
-);
+const READ = documentFile('/platform/cmd/perception/read');
 
 function readView(): CommandDefinition {
   return CommandDefinition.fromYaml(readFileSync(READ, 'utf8'), 'read.yaml');

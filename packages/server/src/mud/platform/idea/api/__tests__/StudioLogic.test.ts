@@ -662,7 +662,7 @@ describe('StudioLogic.createTemplate', () => {
 
     const out = await StudioApi.createTemplate({
       path: '/world/parlor/existing',
-      classPath: '/stuff/thing/Coin',
+      classPath: '/platform/thing/issued/Coin',
       data: {},
     });
 
@@ -677,7 +677,7 @@ describe('StudioLogic.createTemplate', () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
     const recorded = vi.spyOn(ProvenanceApi, 'recordAuthoring').mockResolvedValue(undefined);
-    const out = await StudioApi.createTemplate({ path: '/world/elsewhere/thing', classPath: '/stuff/thing/Coin', data: {} });
+    const out = await StudioApi.createTemplate({ path: '/world/elsewhere/thing', classPath: '/platform/thing/issued/Coin', data: {} });
     expect(out.disposition).toBe('denied');
     expect(recorded).not.toHaveBeenCalled();
   });
@@ -694,7 +694,7 @@ describe('StudioLogic.createTemplate', () => {
 
     const out = await StudioApi.createTemplate({
       path: '/world/parlor/gated',
-      classPath: '/stuff/thing/Coin',
+      classPath: '/platform/thing/issued/Coin',
       data: {},
     });
 
@@ -711,7 +711,7 @@ describe('StudioLogic.createTemplate', () => {
     await expect(
       StudioApi.createTemplate({
         path: '/world/parlor/boom',
-        classPath: '/stuff/thing/Coin',
+        classPath: '/platform/thing/issued/Coin',
         data: {},
       })
     ).rejects.toThrow('mongo is down');
@@ -724,7 +724,7 @@ describe('StudioLogic.createTemplate', () => {
     await expect(
       StudioApi.createTemplate({
         path: '/world/parlor/nope',
-        classPath: '/stuff/thing/Coin',
+        classPath: '/platform/thing/issued/Coin',
         data: {},
       })
     ).resolves.toMatchObject({ disposition: 'denied' });

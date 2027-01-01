@@ -125,7 +125,7 @@ dropped.
   simple confirmation.
 - Ruling "TravelCard stays physical at intake" — code:
   `packages/content/terminus/src/terminal/agent/TicketClerk.ts` +
-  `packages/content/tpa/src/idea/cmd/tpa/ProcureCardController.ts`
+  `packages/content/tpa/source/idea/cmd/tpa/ProcureCardController.ts`
   (`procure card` clones a `TravelCard`); doc: `credential.md` § "The
   three holders". Cut with a shipped-pointer inline (kept the
   "digitization is optional" doctrine half, which is still the design
@@ -180,7 +180,7 @@ slate touches it; requirements reconciles it.
 ### Finding (not fixed — outside my file list)
 Two source-code doc comments are stale against the OO sweep's API
 retirement: `packages/content/eternal-university/src/duncan-hall/idea/DormDoor.ts:14`
-and `packages/content/residence/src/idea/KeyedDoorExit.ts:6` both say
+and `packages/content/residence/source/idea/KeyedDoorExit.ts:6` both say
 "found by `CredentialApi.presentsKey`", but `CredentialApi` was retired
 and the mechanism is now `Lock.opensFor` (confirmed in
 `lib/lock/Lock.ts`'s own doc comment: "the retired `CredentialApi`").

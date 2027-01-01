@@ -1,6 +1,8 @@
 id: trade-painting
 version: 0.1.0
 root: /trade/painting
+grounds:
+  wiki: /wiki
 description: >-
   The colorman's trade — ⭐ **paint is a binder with pigment in it, and both
   come from what the world already makes.** Linseed oil pressed from flax

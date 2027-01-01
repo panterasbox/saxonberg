@@ -5,7 +5,7 @@
  * Lives at `/platform/idea/catalogue/SpellCatalogue` (the `DisciplineCatalogue` /
  * `CorpoCatalogue` recipe verbatim): the cache is transient instance
  * state; the source of truth is the per-Spell leaf templates under
- * `/stuff/idea/magic/Spell/` in the `content` collection, read directly from
+ * `/system/arcana/idea/Spell/` in the `content` collection, read directly from
  * `template.data` at boot — never cloned as live Stuff.
  *
  * Warm-time validation is the **structural half of the governing
@@ -63,7 +63,7 @@ export default class SpellCatalogue extends SpellCatalogueBase {
    *
    * Keyed on the path rather than the `spellId` field because the path
    * is the namespaced key and the id is not. Spell templates already
-   * live at `/stuff/idea/magic/Spell/<id>`, and packs claim path *extents* — so
+   * live at `/system/arcana/idea/Spell/<id>`, and packs claim path *extents* — so
    * two packs shipping a `firebolt` are `/pack-a/…/firebolt` and
    * `/pack-b/…/firebolt`, distinct by construction. Collapsing both into
    * `'firebolt'` made the last loader win and silently repointed every

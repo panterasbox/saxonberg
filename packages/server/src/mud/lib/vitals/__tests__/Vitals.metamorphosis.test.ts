@@ -21,17 +21,17 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import type { Trauma } from '../../../platform/idea/Condition';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const FLESH = '/nature/idea/material/tissue/flesh';
 let seq = 0;
 
 function frogSpecies(): Species {
   const id = seq++;
-  const tadpole = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-tadpole-${id}`);
+  const tadpole = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-tadpole-${id}`);
   setFlatParts(tadpole, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.6 }], breathes: [{ medium: 'water', apparatus: 'gills', intake: 1 }] },
     { key: 'body.tail', parent: 'body.torso', severable: true, tissues: [{ tissuePath: FLESH, share: 0.4 }], gait: ['swim'] },
   ]);
-  const frog = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-frog-${id}`);
+  const frog = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-frog-${id}`);
   setFlatParts(frog, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.6 }], breathes: [{ medium: 'water', apparatus: 'skin', intake: 0.75 }] },
     { key: 'body.torso.lungs', parent: 'body.torso', tissues: [], breathes: [{ medium: 'air', apparatus: 'lungs', intake: 1 }] },
@@ -47,7 +47,7 @@ function frogSpecies(): Species {
     s.applyDevelopment({ newborn: { plan: tadpole.getTemplatePath()! } });
     s.applyVariants({ stage: { newborn: { commonNames: ['tadpole'] } } });
     return s;
-  }, `/stuff/idea/species/_test/bullfrog-${id}`);
+  }, `/nature/idea/species/_test/bullfrog-${id}`);
 }
 
 describe('metamorphosis — the same creature, another body', () => {

@@ -45,9 +45,9 @@ test.describe('the material decomposition, in a browser', () => {
       for (const t of [
         '/goods/cuisine/thing/drink/spirit-bottle/gin',
         '/trade/chandlery/thing/lye-flask',
-        '/stuff/thing/salt-crystals',
-        '/stuff/thing/cutlery/table-fork',
-        '/stuff/thing/armor/bronze-breastplate',
+        '/nature/thing/salt-crystals',
+        '/goods/tableware/thing/cutlery/table-fork',
+        '/goods/arms/thing/armor/bronze-breastplate',
       ]) {
         await hand(handle, t);
       }

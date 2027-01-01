@@ -43,11 +43,11 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { BuildContribution } from "../../../../lib/craft/ManualBuild";
 import { makeStuff, makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
 
-const IRON = "/stuff/idea/material/element/iron";
-const CARBON = "/stuff/idea/material/element/carbon";
-const BLOOM_IRON = "/stuff/idea/material/alloy/bloom-iron";
+const IRON = "/nature/idea/material/element/iron";
+const CARBON = "/nature/idea/material/element/carbon";
+const BLOOM_IRON = "/nature/idea/material/alloy/bloom-iron";
 const BAR_T = "/trade/smithing/thing/iron-ingot";
-const KNIFE_T = "/stuff/thing/arms/belt-knife";
+const KNIFE_T = "/goods/arms/thing/belt-knife";
 const SMITH = "/test/agent/smith-tangible";
 
 class TestMaker extends NamedMixin(ContainableMixin(Idea)) {
@@ -129,8 +129,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === "documents" && query.kind === "recipe") {
         return (store["recipes"] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: "/generic-objects",
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: "/goods/test",
           kind: "recipe",
           data: d,
         })) as never;
@@ -182,11 +182,11 @@ beforeEach(async () => {
   vi.spyOn(StuffApi, "clone").mockImplementation(async (path: string) => {
     if (path === BAR_T) return makeStuff(() => new TestCastPiece()) as never;
     if (path === KNIFE_T) return makeStuff(() => new TestKnife()) as never;
-    if (path === "/stuff/thing/casting/Casting") {
+    if (path === "/platform/thing/casting/Casting") {
       const { default: Casting } = await import("../../../thing/Casting");
       return makeStuff(() => new Casting()) as never;
     }
-    if (path === "/stuff/thing/casting/metal-casting") {
+    if (path === "/platform/thing/casting/metal-casting") {
       const { default: MetalCasting } = await import("../../../thing/MetalCasting");
       return makeStuff(() => new MetalCasting()) as never;
     }

@@ -19,7 +19,7 @@ export const DIRTY_REASON = "buys notebooks off the testbed shop counter (the sw
 
 declareFile({
   file: "which.dirty.wire.test.ts",
-  packs: ["platform", "test-fixtures", "trade-shopkeeping", "trade-fishing", "generic-objects"],
+  packs: ['platform', 'test-fixtures', 'trade-shopkeeping', 'trade-fishing', 'tools', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -199,7 +199,7 @@ suite("what you carry", () => {
     const got = await say(buyer, "which phone");
     if (got.status !== "ok") {
       // No phone in the starting kit here: the wizard clones one into the buyer's hands.
-      await say(wiz, `clone /stuff/thing/gear/hollis-pal --into ${buyer.handle}`);
+      await say(wiz, `clone /goods/tools/thing/gear/hollis-pal --into ${buyer.handle}`);
     }
     const all = await say(buyer, "which");
     note(buyer, all.lines);

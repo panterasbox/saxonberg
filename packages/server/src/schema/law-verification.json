@@ -8,7 +8,7 @@
       "test": "packages/server/src/mud/lib/banking/__tests__/money-act.law.test.ts › a sale moves the price from buyer to seller and makes no money",
       "testFile": "packages/server/src/mud/lib/banking/__tests__/money-act.law.test.ts",
       "bindingDigest": "9d7cb51887cab5e89f3adfe1b82da678729db8c6186eb17c76452432ee53b31c",
-      "testDigest": "6193fddce3bec91a9b280ed505368063fe6dbe45f0de252b193ee0542084eef1"
+      "testDigest": "4652beffb077ff6a99ce7e3137ee4d7df509685f51a604782365adaad1d5902a"
     },
     {
       "clause": "newton-cooling/1.1",
@@ -18,7 +18,7 @@
       "test": "packages/server/src/mud/lib/thermal/__tests__/newton-cooling.law.test.ts › a body moves toward its surroundings' temperature by the closed form",
       "testFile": "packages/server/src/mud/lib/thermal/__tests__/newton-cooling.law.test.ts",
       "bindingDigest": "ef3bc498a241f7fa35a98fa1b5e69789d30cf72ba32bd6ed66ec2b0aded441e4",
-      "testDigest": "3907212d57f5348d30a125699223e753d37abb115301d84c4cf99ac1cfe886a3"
+      "testDigest": "90898702eb47f06e2745881cf54dc46293e8664f0340a5926e51aa30fe0248fc"
     },
     {
       "clause": "standing-act/B.1",

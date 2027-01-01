@@ -12,7 +12,7 @@
  * So every call that enumerates the table —
  * `Template.findByClass` · `findByPathInfix` · `findWhereDataHas` ·
  * `findDescendants` · `findByPathGlob` — in the kernel's `src/` and every
- * pack's `src/` (tests excluded, `Template.ts` itself excluded) must be on
+ * pack's `source/` (tests excluded, `Template.ts` itself excluded) must be on
  * {@link ALLOWLIST} with its reason, and the ceiling is the list's total.
  * Exact reads (`findByPath`, `findByPaths`) are not searches.
  *
@@ -86,9 +86,9 @@ export const ALLOWLIST: AllowEntry[] = [
   { file: "packages/server/src/mud/platform/idea/catalogue/MaterialCatalogue.ts", count: 1, reads: "hydrated", reason: "a dictionary's own warm — booted under the scan sweep's reader rule (read synchronously; no async seam before the read)" },
   { file: "packages/server/src/mud/platform/idea/catalogue/ConditionCatalogue.ts", count: 1, reads: "hydrated", reason: "the roster warm a body awaits in onCreate (load-on-use W6) — every condition read on a body is sync" },
   // ── systems compiling their own index ──
-  { file: "packages/content/water/src/idea/WatercourseCatalogue.ts", count: 2, reads: "raw", reason: "the water system compiling its own keyed index of its courses (and the localities draining to them) — once, lazily, never booted" },
-  { file: "packages/content/transport/src/idea/LaneCatalogue.ts", count: 2, reads: "raw", reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
-  { file: "packages/content/energy/src/idea/GridCatalogue.ts", count: 1, reads: "raw", reason: "the energy system compiling its own feeder reachability, under its own namespace — once, lazily" },
+  { file: "packages/content/water/source/idea/WatercourseCatalogue.ts", count: 2, reads: "raw", reason: "the water system compiling its own keyed index of its courses (and the localities draining to them) — once, lazily, never booted" },
+  { file: "packages/content/transport/source/idea/LaneCatalogue.ts", count: 2, reads: "raw", reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
+  { file: "packages/content/energy/source/idea/GridCatalogue.ts", count: 1, reads: "raw", reason: "the energy system compiling its own feeder reachability, under its own namespace — once, lazily" },
   { file: "packages/server/src/mud/lib/expanse/Expanse.ts", count: 1, reads: "hydrated", reason: "a sea compiling its own nodes and bands — the rows under its own extent, which it owns (Expanse.compile)" },
   { file: "packages/server/src/mud/platform/idea/api/MagicLogic.ts", count: 1, reads: "raw", reason: "the tracker of the decoy names a cursed identify borrows (`magic.decoyKinds`): every row that states an `identifiedName`, read when first asked and again only after a row is written — the owner, 2026-12-27" },
   // ── the wrong-way references the sweep flips ── (none left: controller-liquidity W9 — the smelt asks `Material.getCastTemplate()`)
@@ -187,10 +187,10 @@ export function check(sites: ScanSite[], allow: AllowEntry[] = ALLOWLIST): strin
 const READER = /\b(effectiveRows|effectiveRow|effectiveDoc|templateRows|inheritanceIndex)\b/;
 /** Parses YAML. */
 const PARSES_YAML = /YAML\.parse\(|parseYaml\(/;
-/** Reads a pack's `content/` tree. */
-const READS_CONTENT = /\bCONTENT\w*\b|["']content["']|content\//;
-/** Walks a directory. */
-const WALKS = /readdirSync|walkYamlFiles|\bwalk\w*\(/;
+/** Reads the packs' files: their directory, or the reader of every file of theirs. */
+const READS_CONTENT = /\b(?:CONTENT\w*|packFiles|packYaml)\b|["']content["']|content\//;
+/** Walks a directory, or every file the packs ship. */
+const WALKS = /readdirSync|walkYamlFiles|\bwalk\w*\(|\bpack(?:Files|Yaml)\(/;
 /** Selects by a row's raw `class`. */
 const SELECTS_CLASS = /\.class\s*(===|!==|==|\)|\?\?)|\[["']class["']\]/;
 
@@ -207,19 +207,17 @@ const DOCS = (kind: string): string => `reads ${kind} documents, not template ro
  * a gate with its own walk skips it silently — five gates did (#213).
  */
 export const NON_ROW_READERS: ReadonlyArray<{ file: string; reason: string }> = [
-  { file: "check-arg-kinds.ts", reason: VIEWS },
-  { file: "check-binder-models.ts", reason: VIEWS },
   { file: "check-command-views.ts", reason: VIEWS },
   { file: "check-verb-collisions.ts", reason: VIEWS },
   { file: "check-boot-entries.ts", reason: MANIFESTS },
   { file: "check-committees-are-players.ts", reason: MANIFESTS },
   { file: "check-power-posture.ts", reason: MANIFESTS },
   { file: "check-water-posture.ts", reason: MANIFESTS },
+  { file: "gen-authorship.ts", reason: MANIFESTS + " — it reads who wrote a file, never what the file says" },
   { file: "check-untitled-paths.ts", reason: "reads paths and pack manifests, never a row's fields" },
   { file: "check-capabilities.ts", reason: OWN_TEXT },
   { file: "check-content-refs.ts", reason: OWN_TEXT },
   { file: "check-toxin-keys.ts", reason: OWN_TEXT },
-  { file: "check-descriptor-banks.ts", reason: DOCS("descriptor-bank") },
   { file: "check-document-kinds.ts", reason: DOCS("shipped") },
   { file: "check-fraction-schedules.ts", reason: DOCS("fraction-schedule") },
   { file: "check-placement-words.ts", reason: DOCS("placement") },
@@ -236,7 +234,7 @@ export const NON_ROW_READERS: ReadonlyArray<{ file: string; reason: string }> = 
  * may fall, never rise. A test that reads one row's own text to assert
  * what it states is not counted (that is its job).
  */
-export const TEST_CLASS_WALKERS_CEILING = 37;
+export const TEST_CLASS_WALKERS_CEILING = 30;
 
 export interface ReaderFinding {
   file: string;

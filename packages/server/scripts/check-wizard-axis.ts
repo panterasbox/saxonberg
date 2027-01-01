@@ -32,7 +32,7 @@
  * ## What counts
  *
  * Non-test `.ts`/`.yaml` under `packages/server/src` and every pack's
- * `src/` and `content/`; the tokens `isWizard`, `requiresWizard`,
+ * `source/`, rows and documents; the tokens `isWizard`, `requiresWizard`,
  * `isArchwizard`, `requiresArchwizard` (word-bounded — a comment that
  * says `requiresWizard` counts, so stale prose is rewritten, not
  * carried).
@@ -46,11 +46,11 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
+import { packFiles } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = join(HERE, "..");
 const REPO_ROOT = join(SERVER_DIR, "..", "..");
-const CONTENT_DIR = join(REPO_ROOT, "packages", "content");
 export const ALLOWLIST_FILE = join(HERE, "wizard-axis-allowlist.txt");
 
 /** The axis tokens. Word-bounded so `isWizardly` never counts. */
@@ -137,25 +137,12 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function scanRoots(): string[] {
-  const roots = [join(SERVER_DIR, "src")];
-  if (existsSync(CONTENT_DIR)) {
-    for (const pack of readdirSync(CONTENT_DIR).sort()) {
-      for (const sub of ["src", "content"]) roots.push(join(CONTENT_DIR, pack, sub));
-    }
-  }
-  return roots;
-}
-
 function scan(): Array<{ path: string; text: string }> {
-  const out: Array<{ path: string; text: string }> = [];
-  for (const root of scanRoots()) {
-    for (const full of walk(root)) {
-      const rel = relative(REPO_ROOT, full).split("\\").join("/");
-      out.push({ path: rel, text: readFileSync(full, "utf8") });
-    }
-  }
-  return out;
+  const files = [
+    ...walk(join(SERVER_DIR, "src")),
+    ...packFiles().filter((f) => SOURCE_RE.test(f.file) && !TEST_RE.test(f.file)).map((f) => f.file),
+  ];
+  return files.map((full) => ({ path: relative(REPO_ROOT, full).split("\\").join("/"), text: readFileSync(full, "utf8") }));
 }
 
 function main(): void {

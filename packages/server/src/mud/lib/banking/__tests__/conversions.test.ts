@@ -322,13 +322,13 @@ describe("⭐⭐ conversions whole or nothing (money-sweep D4)", () => {
       governorOffice: "test-mint-governor",
       minorPerUnit: 100,
       denominations: [{ valueMinor: 1, massKg: 0.00002 }],
-      coinRow: "/stuff/thing/Coin",
+      coinRow: "/platform/thing/issued/Coin",
     });
     const dollars = makeStuffAtPath(() => {
       const c = new Coin();
       c._stampForTesting({ currency: "dollar", quantity: 500 });
       return c;
-    }, "/stuff/thing/Coin");
+    }, "/platform/thing/issued/Coin");
     ContainmentApi.move(dollars as never, alice as never);
     const refused = await as(alice, () => bank.deposit(dollars as never)).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(Refusal);
@@ -409,7 +409,7 @@ describe("⭐⭐ the write-off where coin dies (money-sweep D4)", () => {
   });
 
   it("coin with no currency posts none", async () => {
-    const blank = makeStuffAtPath(() => new Coin(), "/stuff/thing/Coin");
+    const blank = makeStuffAtPath(() => new Coin(), "/platform/thing/issued/Coin");
     StuffApi.destruct(blank);
     await settled();
     expect(rowsOf("shrinkage")).toHaveLength(0);

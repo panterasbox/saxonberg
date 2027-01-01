@@ -1,0 +1,15 @@
+# Corylus avellana — hazel, and the coppice species.
+#
+# ⭐ It ships in the FORESTRY trade because coppicing is what the
+# coppice IS: a hazel cut to the ground does not die, it throws a dozen
+# new poles from the stool and is cuttable again. That is the whole
+# economics of charcoal before coal — a renewable crop of wood on a
+# rotation, worked by people who never planted a tree. The rotation
+# itself is on the stool row (`/trade/forestry/thing/plant/hazel-stool` —
+# one game year, the shipped polycarp cycle); cordwood is hazel, and
+# `/nature/idea/material/wood/hazel` is what a length of it is made of.
+extends: /nature/idea/species/kind/plant
+data:
+  binomial: Corylus avellana
+  commonNames: ["hazel", "coppice hazel", "nut tree"]
+  lifespanMax: 80

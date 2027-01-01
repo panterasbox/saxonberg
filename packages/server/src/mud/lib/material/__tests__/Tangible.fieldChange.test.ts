@@ -45,7 +45,7 @@ describe('TangibleMixin field change firing', () => {
   it('setMaterial(iron) fires FieldChangedEvent { field: "bulkMaterial" }', async () => {
     await bootRegistry();
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     const sword = makeStuff(() => new Good());
     if (!MixinApi.isTangible(sword)) throw new Error('expected tangible');
     const seen: Array<{ field: string }> = [];
@@ -60,7 +60,7 @@ describe('TangibleMixin field change firing', () => {
   it('setMaterial(steel, "head") fires FieldChangedEvent { field: "detailMaterials" }', async () => {
     await bootRegistry();
     const steel = makeStuff(() => new Material());
-    stampTemplatePathForTest(steel, '/stuff/idea/material/steel');
+    stampTemplatePathForTest(steel, '/nature/idea/material/steel');
     const axe = makeStuff(() => new Good());
     if (!MixinApi.isTangible(axe)) throw new Error('expected tangible');
     const seen: Array<{ field: string }> = [];
@@ -75,7 +75,7 @@ describe('TangibleMixin field change firing', () => {
   it('re-setting same bulk material noop-skips', async () => {
     await bootRegistry();
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     const sword = makeStuff(() => new Good());
     if (!MixinApi.isTangible(sword)) throw new Error('expected tangible');
     sword.setMaterial(iron);
@@ -92,9 +92,9 @@ describe('TangibleMixin field change firing', () => {
   it('setMaterial(null) on a populated bulk + overrides fires both bulkMaterial and detailMaterials', async () => {
     await bootRegistry();
     const iron = makeStuff(() => new Material());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/iron');
     const steel = makeStuff(() => new Material());
-    stampTemplatePathForTest(steel, '/stuff/idea/material/steel');
+    stampTemplatePathForTest(steel, '/nature/idea/material/steel');
     const axe = makeStuff(() => new Good());
     if (!MixinApi.isTangible(axe)) throw new Error('expected tangible');
     axe.setMaterial(iron);

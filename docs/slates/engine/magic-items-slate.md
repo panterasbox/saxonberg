@@ -301,7 +301,7 @@ already walked (done / encumbrance / thematic Bucket D).
 
 *D8/D11 shipped: [magic-items.md](../../subsystems/magic-items.md) § Wearing sustains; releasing releases, § Cursed sticks — the release gate.*
 
-*Superseded by the code — a ring is `Wearable` + `Charged` (`arcana/src/thing/Ring.ts`) discharging a `sustained` Condition on the wearer from the slot chokepoint, not an `Augment` that `confers()`; the release gate reads `Blessable.tryRelease`: § Wearing sustains.*
+*Superseded by the code — a ring is `Wearable` + `Charged` (`arcana/source/thing/Ring.ts`) discharging a `sustained` Condition on the wearer from the slot chokepoint, not an `Augment` that `confers()`; the release gate reads `Blessable.tryRelease`: § Wearing sustains.*
 
 - *The veto layer shipped — `Vitals.canAfflict` in the `canEvict` shape, permission by default, immunity expressible without a registry: [magic-items.md](../../subsystems/magic-items.md) § The condition veto. No shipped ring confers an immunity yet (catalog).*
 - **Convergence — ESP is the perception-side of presence/hollowing.**

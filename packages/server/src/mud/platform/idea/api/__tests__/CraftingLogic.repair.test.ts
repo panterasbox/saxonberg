@@ -57,8 +57,8 @@ class RefireCask extends AssembledMixin(DurableMixin(BulkableMixin(Good))) {
   static _mixinName = 'RepairTestRefireCask';
 }
 
-const IRON = '/stuff/idea/material/_test/rp-iron';
-const LEATHER = '/stuff/idea/material/_test/rp-leather';
+const IRON = '/nature/idea/material/_test/rp-iron';
+const LEATHER = '/nature/idea/material/_test/rp-leather';
 
 let room: TestRoom;
 let smith: TestSmith;
@@ -194,7 +194,7 @@ describe('CraftingLogic.repair', () => {
   });
 
   it('⭐ a cracked pot is RIVETED — sound in condition, a hidden dunt found, the staples show (ceramics)', async () => {
-    const CLAY = '/stuff/idea/material/_test/rp-earthenware';
+    const CLAY = '/nature/idea/material/_test/rp-earthenware';
     registerMaterial(CLAY, 'earthenware', ['ceramic', 'fired', 'brittle']);
     const bowl = makeStuff(() => new Tool());
     bowl.setMaterial(mat(CLAY));
@@ -221,7 +221,7 @@ describe('CraftingLogic.repair', () => {
   });
 
   it('⭐⭐ a hole is PATCHED with stock of the hull\'s own material and its tool (matter-model-overlaps D8)', async () => {
-    const OAK = '/stuff/idea/material/_test/rp-oak';
+    const OAK = '/nature/idea/material/_test/rp-oak';
     registerMaterial(OAK, 'oak', ['wood', 'organic']);
     const hull = makeStuff(() => new Tool());
     hull.setMaterial(mat(OAK));
@@ -287,7 +287,7 @@ describe('CraftingLogic.repair', () => {
     // runs at the engagement's completion, a fresh scheduled root with no
     // command frame. This drives it through that root, not a test shim.
     ContainmentApi.move(makeHotForge(), room);
-    for (const a of ['/base-library/aromas/living/oak', '/base-library/aromas/works/char']) {
+    for (const a of ['/nature/aromas/living/oak', '/nature/aromas/works/char']) {
       PerceptionApi.aromas().remember(a, { threshold: 1 }, null);
     }
     const oak = makeStuffAtPath(() => {
@@ -296,18 +296,18 @@ describe('CraftingLogic.repair', () => {
       w.setTags(['wood']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/living/oak', amount: 15 }]);
+      void w.setImparts([{ type: '/nature/aromas/living/oak', amount: 15 }]);
       return w;
-    }, '/stuff/idea/material/_test/rp-oak');
+    }, '/nature/idea/material/_test/rp-oak');
     const charred = makeStuffAtPath(() => {
       const w = new Wood();
       w.setName('rp-charred-oak');
       w.setTags(['wood', 'char']);
       w.setDensity(Quantity.of(750, 'kg/m³'));
       w.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
-      void w.setImparts([{ type: '/base-library/aromas/works/char', amount: 120 }]);
+      void w.setImparts([{ type: '/nature/aromas/works/char', amount: 120 }]);
       return w;
-    }, '/stuff/idea/material/_test/rp-charred-oak');
+    }, '/nature/idea/material/_test/rp-charred-oak');
     const cask = makeStuff(() => new RefireCask());
     cask.setMaterial(oak);
     cask.setMass(Quantity.of(20, 'kg'));

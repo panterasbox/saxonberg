@@ -1,0 +1,19 @@
+# Dry vermouth — a fortified wine (winemaking's, made with distilling's spirit). Category tags `vermouth`, `dry-vermouth`. The nature row retires in phase 5.
+extends: /trade/winemaking/idea/material/kind/wine
+data:
+  smells: [{ aroma: /nature/aromas/food/alcohol/wine, strength: 300 }, { aroma: /nature/aromas/food/herbs, strength: 200 }]
+  tastes: [{ type: sweet, amount: 30 }, { type: sour, amount: 5 }, { type: bitter, amount: 0.05 }]
+  name: dry vermouth
+  keywords: [dry, vermouth]
+  appearance: "pale straw-gold vermouth"
+  density: 990
+  # One serving, kg (the unit of its dose): one 10 ml measure — a martini's at 990 kg/m³,
+  # and its dose the ethanol in it: 10 ml × 18% × 789 g/L = 1.4 g.
+  servingKg: 0.0099
+  toxicity:
+    - { type: alcohol, amount: 1.4 }
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 3.3
+  tags: ["liquid", "beverage", "drinkable", "alcoholic", "vermouth", "dry-vermouth"]
+  nutrientAmounts: { water: 800000, sugar: 30000 }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

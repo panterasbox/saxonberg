@@ -6,7 +6,7 @@
  * the tick it is drunk, more than a control across the recovery window,
  * about half as much on half a dose; and a non-caster is merely fed.
  *
- * The material is a kernel-side twin of the arcane library's row (a
+ * The material is a kernel-side twin of arcana's row (a
  * kernel test never reads a pack's class); the chemistry is the row's.
  */
 
@@ -37,7 +37,7 @@ function makeCaster(caster = true): TestCharacter {
     species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
     species.setInnateMixins(['CasterMixin']);
   }
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/mana-potion-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/mana-potion-${n}`);
   const c = makeStuff(() => new TestCharacter());
   c.setSpecies(species);
   stampTemplatePathForTest(c, `/obj/test/mana-potion-${n}`);

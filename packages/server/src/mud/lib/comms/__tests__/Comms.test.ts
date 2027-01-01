@@ -61,7 +61,7 @@ function makeAttuned(
 ): AttunedActor & HasLine & Comms {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/biped-comms-test-${bodyPlanSeq}`,
+    `/nature/idea/species/BodyPlan/biped-comms-test-${bodyPlanSeq}`,
   );
   setFlatSenses(biped, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -70,7 +70,7 @@ function makeAttuned(
   biped.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const species = withPath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/animalia/comms-test-${bodyPlanSeq}`,
+    `/nature/idea/species/animalia/comms-test-${bodyPlanSeq}`,
   );
   bodyPlanSeq += 1;
   species.setBodyPlan(biped);

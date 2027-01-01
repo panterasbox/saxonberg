@@ -61,18 +61,18 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 let seq = 0;
 function animalSpecies(): Species {
   seq += 1;
-  if (!StuffApi.findByTemplatePath('/stuff/idea/species/animalia')) {
+  if (!StuffApi.findByTemplatePath('/nature/idea/species/animalia')) {
     const animalia = makeStuff(() => new Clade());
-    stampTemplatePathForTest(animalia, '/stuff/idea/species/animalia');
+    stampTemplatePathForTest(animalia, '/nature/idea/species/animalia');
     animalia.setName('Animalia');
     animalia.setRank('kingdom');
   }
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/aff-${seq}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/aff-${seq}`);
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
-  stampTemplatePathForTest(s, `/stuff/idea/species/animalia/aff-${seq}`);
-  s.setClade('/stuff/idea/species/animalia');
+  stampTemplatePathForTest(s, `/nature/idea/species/animalia/aff-${seq}`);
+  s.setClade('/nature/idea/species/animalia');
   s.setBodyPlan(plan);
   return s;
 }

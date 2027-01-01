@@ -33,7 +33,7 @@ import { setFlatParts } from '../../lib/species/__tests__/flat-body';
 import type { WhichAnswer } from '@saxonberg/types';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const PLAN = '/stuff/idea/species/BodyPlan/which-biped';
+const PLAN = '/nature/idea/species/BodyPlan/which-biped';
 class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(CarryingMixin(Creature)))))) {}
 /** A phone's shape: it switches, a hand takes it, and it shows your line unless stopped. */
 class Pal extends LineCarrierMixin(SwitchableMixin(WieldableMixin(Good))) {
@@ -74,7 +74,7 @@ describe('which — your line (the Exchange build, W6)', () => {
     ]);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/which-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/which-human');
     room = makeStuff(() => new Location());
     me = makeStuff(() => new Person());
     me.setSpecies(species);

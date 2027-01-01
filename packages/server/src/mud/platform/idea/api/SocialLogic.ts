@@ -89,7 +89,7 @@ const SocialViewerCallers = SecurityPolicies.AnyOf(
 /**
  * Code-side baseline fallback — used only when AppSettings isn't warmed
  * (pre-boot / unit fixtures). The live defaults are seeded from
- * `social.baselineRules` in the platform pack's `content/settings/social/social.yaml` (the renown
+ * `social.baselineRules` in the platform pack's `social.settings.yaml` (the renown
  * `receptionWindowS` precedent: try AppSettings, fall back to a sane
  * literal so a pre-warm read is still safe).
  */

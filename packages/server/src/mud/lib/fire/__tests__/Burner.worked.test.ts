@@ -17,7 +17,7 @@
  *
  * ⚠ The class here is test-local on purpose (the `FireController` tests'
  * author-your-own-class precedent): this file is the KERNEL's half of
- * D14. `arcane-library`'s `WorkedFlame` is the shipped implementer and
+ * D14. `arcana`'s `WorkedFlame` is the shipped implementer and
  * the only reason `fuelSource()` is a hook at all.
  */
 
@@ -40,8 +40,8 @@ import type { Burner } from '../Burner';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
-const SMOKE = '/stuff/idea/material/gas/smoke';
+const CO2 = '/nature/idea/material/gas/carbon-dioxide';
+const SMOKE = '/nature/idea/material/gas/smoke';
 
 const FlameBase = BurnerMixin(LightSourceMixin(ThermalMixin(Good)));
 

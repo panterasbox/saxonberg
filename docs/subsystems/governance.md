@@ -69,7 +69,7 @@ Three population-shaped concepts, deliberately distinct:
 act, so no code table lists the seats: each office is one document of the
 **`office` kind** at `<body>/offices/<key>` — the Compact's at
 `/compact/offices/<key>` (shipped in-tree from the platform pack's
-`content/compact/offices/`), a guild's under its own path (the Guild Clerk,
+`documents/compact/offices/`), a guild's under its own path (the Guild Clerk,
 `/guild/moderators/offices/clerk`, the saxonberg pack; paths D10) — naming its display name,
 branch, origin, who appoints it, and **`createdBy`** — the provision that
 creates or schedules it (`<leaf>/<id>`: the constitution for an elected

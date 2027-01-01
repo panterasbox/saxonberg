@@ -36,7 +36,7 @@
  * ## What it reads
  *
  * Every non-test `.ts` under the kernel's `lib/` + `platform/` and every
- * capability pack's `src/` (`scripts/pack-roots.ts`, the shared reader).
+ * capability pack's `source/` (`scripts/pack-roots.ts`, the shared reader).
  * A candidate is any function-like declaration — static method, instance
  * method, or module-private function — whose body does arithmetic and
  * whose result is numeric.

@@ -13,6 +13,7 @@ import { dirname, join } from 'path';
 import { tmpdir } from 'os';
 import { generateAuthorship } from '../gen-authorship';
 import { bindingsIn, lawClauses, sha256 } from '../law-bindings';
+import { PackLayout } from '../../src/mud/lib/pack/PackLayout';
 
 let repo: string;
 
@@ -41,24 +42,32 @@ function commit(email: string, message: string): string {
   return git('rev-parse', 'HEAD').trim();
 }
 
-const BAR = 'packages/content/lounge/content/test/place/bar.yaml';
+/** The repo-relative file of an address, in a pack at its own ground. */
+const inPack = (pack: string, root: string, address: string): string =>
+  `packages/content/${pack}/${new PackLayout(root).fileOf('content', address)}`;
+const BAR = inPack('lounge', '/test', '/test/place/bar');
 const rowsOf = async () => (await generateAuthorship({ repo })).file.rows;
 
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), 'authorship-'));
   git('init', '-q');
   git('config', 'commit.gpgsign', 'false');
+  write('packages/content/lounge/pack.yaml', 'id: lounge\nroot: /test\n');
   write(BAR, 'one: 1\ntwo: 2\nthree: 3\nfour: 4\n');
   commit('wren@example.test', 'the bar');
 });
 afterEach(() => rmSync(repo, { recursive: true, force: true }));
 
 describe('gen:authorship', () => {
-  it('⭐ names a row by its template path and credits its surviving lines by author', async () => {
+  it('⭐ names a row by its address and credits its surviving lines by author', async () => {
     write(BAR, 'one: 1\ntwo: 2\nthree: 3\nfour: 4\nfive: 5\n');
     commit('pell@example.test', 'a line');
     write('packages/content/lounge/README.md', 'not a row\n');
-    write('packages/content/lounge/pack.yaml', 'id: lounge\n');
+    const layout = new PackLayout('/test');
+    write(`packages/content/lounge/${layout.fileOf('documents', '/test/recipes/stew', 'recipe')}`, 'name: Stew\n');
+    write(`packages/content/lounge/${layout.fileOf('source', '/test/thing/Cup')}`, 'export default class Cup {}\n');
+    write('packages/content/kinds/pack.yaml', 'id: kinds\nroot: /kinds\n');
+    write(`packages/content/kinds/${new PackLayout('/kinds').fileOf('documents', '/kinds/recipe', 'kind')}`, 'title: Recipe\n');
     commit('pell@example.test', 'not rows');
     const result = await generateAuthorship({ repo });
     expect(result.file.commit).toBe(git('rev-parse', 'HEAD').trim());
@@ -111,7 +120,8 @@ describe('gen:authorship', () => {
   });
 
   it('⭐ the cache re-blames only a changed file; --pack keeps to one pack', async () => {
-    write('packages/content/other/content/stuff/thing/cup.yaml', 'a: 1\n');
+    write('packages/content/other/pack.yaml', 'id: other\nroot: /stuff\n');
+    write(inPack('other', '/stuff', '/stuff/thing/cup'), 'a: 1\n');
     commit('pell@example.test', 'a cup');
     const cache = join(repo, '.generated', 'cache.json');
     const out = join(repo, '.generated', 'authorship.json');

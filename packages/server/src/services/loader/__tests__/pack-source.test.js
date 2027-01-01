@@ -1,7 +1,7 @@
 /**
  * The loader transform over a CAPABILITY PACK's source — content-packs,
  * the capability rung. A pack ships classes under
- * `packages/content/<pkg>/src/`; the transform must stamp them exactly
+ * `packages/content/<pkg>/source/`; the transform must stamp them exactly
  * as it stamps the kernel's `mud/**`, with three pack-specific rules:
  *
  *   1. the file IS transformed (it is outside `/mud/`);
@@ -28,14 +28,14 @@ import {
   transformSource,
 } from '../transform.js';
 
-const PACK_FILE = 'file:///proj/packages/content/arcana/src/thing/Wand.ts';
+const PACK_FILE = 'file:///proj/packages/content/arcana/source/thing/Wand.ts';
 const PACK_TEST =
-  'file:///proj/packages/content/arcana/src/__tests__/Wand.test.ts';
+  'file:///proj/packages/content/arcana/source/__tests__/Wand.test.ts';
 const KERNEL_FILE = 'file:///proj/packages/server/src/mud/platform/thing/Thing.ts';
 
 describe('isPackSourcePath', () => {
-  it('recognizes packages/content/<pkg>/src/', () => {
-    expect(isPackSourcePath('/proj/packages/content/arcana/src/thing/Wand.ts')).toBe(true);
+  it('recognizes packages/content/<pkg>/source/', () => {
+    expect(isPackSourcePath('/proj/packages/content/arcana/source/thing/Wand.ts')).toBe(true);
     expect(isPackSourcePath('/proj/packages/content/arcana/content/x.yaml')).toBe(false);
     expect(isPackSourcePath('/proj/packages/server/src/mud/api/stuff.ts')).toBe(false);
   });

@@ -17,11 +17,11 @@ const SPECIES = new Set(['Insect', 'Animal', 'Domesticate', 'AquaticAnimal', 'Pe
 const ANIMAL_CLASSES = new Set(['Animal', 'Domesticate', 'AquaticAnimal', 'Person'].map((c) => C + c));
 /** The classes with a mind and no body feeds by default. */
 const NO_BODY_CLASSES = new Set(['ConstructedPerson', 'Spirit'].map((c) => C + c));
-const HOMINID = '/stuff/idea/species/kind/hominid';
+const HOMINID = '/nature/idea/species/kind/hominid';
 const ANIMAL_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'relief'];
 const NO_BODY = new Set([
-  '/stuff/idea/species/shade',
-  '/stuff/idea/species/constructa/constructa/sapiens',
+  '/nature/idea/species/shade',
+  '/nature/idea/species/constructa/constructa/sapiens',
 ]);
 
 interface Row { path: string; cls: string; data: Record<string, unknown>; chain: string[] }

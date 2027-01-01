@@ -45,7 +45,7 @@ function material(ea: number, aw = 0.98): Food {
     m.setSpoilActivationEnergy(Quantity.of(ea, 'J/mol'));
     m.setWaterActivity(aw);
     return m;
-  }, `/stuff/idea/material/_test/fresh-${matSeq}`) as unknown as Food;
+  }, `/nature/idea/material/_test/fresh-${matSeq}`) as unknown as Food;
 }
 
 /** A `Provision` (Thermal + Fresh + Crafted) of the given material, held at `tempK`. */

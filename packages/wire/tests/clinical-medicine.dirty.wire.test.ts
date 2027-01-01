@@ -24,10 +24,8 @@ declareFile({
   packs: [
     'test-fixtures',
     'trade-medicine',
-    'generic-objects',
-    'species',
+    'nature',
     'trade-forestry',
-    'base-library',
   ],
   dirtyReason: DIRTY_REASON,
 });

@@ -18,12 +18,12 @@ import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
 let seq = 0;
-const FLESH = '/stuff/idea/material/tissue/flesh';
+const FLESH = '/nature/idea/material/tissue/flesh';
 
 function winged(): Creature {
   const id = seq++;
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/_test-winged-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/_test-winged-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.8 }] },
     { key: 'body.wing.left', parent: 'body.torso', fill: 'sparse', tissues: [{ tissuePath: FLESH, share: 0.1 }] },
@@ -31,7 +31,7 @@ function winged(): Creature {
   ]);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/winged-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/winged-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

@@ -17,19 +17,13 @@
 import '../../../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandApi } from '../../../../../api/command';
 import { CommandLineApi } from '../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type Place from '../../../../../lib/stuff/Place';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
-
-const POSTURE_VIEWS = join(
-  __dirname,
-  '..', '..', '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'cmd', 'posture',
-);
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 const ctx = {
   commandGiver: {} as Stuff & CommandGiver,
@@ -37,7 +31,7 @@ const ctx = {
 };
 
 function view(verb: string): CommandDefinition {
-  const yaml = readFileSync(join(POSTURE_VIEWS, `${verb}.yaml`), 'utf8');
+  const yaml = readFileSync(documentFile(`/platform/cmd/posture/${verb}`), 'utf8');
   return CommandDefinition.fromYaml(yaml, `${verb}.yaml`);
 }
 

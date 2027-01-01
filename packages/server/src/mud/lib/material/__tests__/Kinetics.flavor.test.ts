@@ -6,12 +6,12 @@
  */
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Kinetics, type KineticSpec } from '../Kinetics';
 import { MakeupFold } from '../MakeupFold';
 import { Piecewise } from '../../Trajectory';
+import { rowFile } from '../../../../../scripts/pack-roots';
 import type { CompositionEntry } from '../Mixture';
 import Material from '../Material';
 import Water from '../../../platform/idea/material/Water';
@@ -25,13 +25,10 @@ import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const KINDS = '../../../../../../content/';
-const MEAT = 'base-library/content/stuff/idea/material/kind/soft-tissue';
-const ALLIUM = 'cuisine/content/goods/cuisine/idea/material/kind/allium';
+const MEAT = '/nature/idea/material/kind/soft-tissue';
+const ALLIUM = '/goods/cuisine/idea/material/kind/allium';
 const shipped = (row: string): KineticSpec[] =>
-  (YAML.parse(readFileSync(fileURLToPath(new URL(`${KINDS}${row}.yaml`, import.meta.url)), 'utf8')) as {
-    data: { kinetics: KineticSpec[] };
-  }).data.kinetics;
+  (YAML.parse(readFileSync(rowFile(row), 'utf8')) as { data: { kinetics: KineticSpec[] } }).data.kinetics;
 
 const held = (kelvin: number, seconds: number): Piecewise =>
   new Piecewise([{ fromS: 0, toS: seconds, startValue: kelvin, target: kelvin, tau: 0 }]);
@@ -76,8 +73,8 @@ describe('⭐⭐ meat: the kind says it once', () => {
   });
 
   it('⭐ the raw smell goes and the cooked one comes, by the extent', () => {
-    const RAW = '/base-library/aromas/food/flesh/raw-meat';
-    const COOKED = '/base-library/aromas/food/flesh/cooked-meat';
+    const RAW = '/nature/aromas/food/flesh/raw-meat';
+    const COOKED = '/nature/aromas/food/flesh/cooked-meat';
     const raw = { tastes: [{ type: 'umami', amount: 2 }], smells: [{ aroma: RAW, strength: 60 }], sensations: [] };
     const half = meat.parts().flavorOf(raw, { cooking: 0.5 });
     expect(half.smells).toEqual([
@@ -89,8 +86,8 @@ describe('⭐⭐ meat: the kind says it once', () => {
   });
 
   it('a change may take a sensation away and bring one', () => {
-    const HEAT = '/base-library/sensations/heat';
-    const DRY = '/base-library/sensations/dry';
+    const HEAT = '/nature/sensations/heat';
+    const DRY = '/nature/sensations/dry';
     const spec = (flavor: KineticSpec['flavor']): KineticSpec => ({ key: 'k', rate: [[300, 0], [400, 1]], order: 1, flavor });
     const mellowing = new Kinetics([spec({ fades: [HEAT], gains: [{ sensation: DRY, amount: 2 }] })]);
     const raw = { tastes: [], smells: [], sensations: [{ type: HEAT, amount: 4 }] };
@@ -113,7 +110,7 @@ describe('⭐⭐ onions: ten minutes and an hour are two foods', () => {
   const allium = new Kinetics(shipped(ALLIUM));
   const RAW = {
     tastes: [{ type: 'sweet', amount: 40 }, { type: 'bitter', amount: 0.05 }],
-    smells: [{ aroma: '/base-library/aromas/food/spice', strength: 800 }],
+    smells: [{ aroma: '/nature/aromas/food/spice', strength: 800 }],
     sensations: [],
   };
   const after = (minutes: number) => allium.parts().flavorOf(RAW, allium.parts().advancePart(undefined, held(385, minutes * MINUTE)));
@@ -168,8 +165,8 @@ describe('a row that cannot be evaluated is refused at the row', () => {
 });
 
 describe('⭐ what is hot goes on cooking', () => {
-  const FOOD = '/stuff/idea/material/_test/flavor-meat';
-  const WATER = '/stuff/idea/material/_test/flavor-water';
+  const FOOD = '/nature/idea/material/_test/flavor-meat';
+  const WATER = '/nature/idea/material/_test/flavor-water';
   let clockS = 0;
 
   beforeAll(() => {
@@ -262,7 +259,7 @@ describe('⭐ what is hot goes on cooking', () => {
       m.setName('broth base');
       m.setDensity(Quantity.of(1000, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_test/flavor-base');
+    }, '/nature/idea/material/_test/flavor-base');
     const water = makeStuffAtPath(() => new Water(), WATER);
     water.setDensity(Quantity.of(1000, 'kg/m³'));
     water.setBoilingPoint(Quantity.of(373, 'K'));
@@ -271,7 +268,7 @@ describe('⭐ what is hot goes on cooking', () => {
       r.interiorBulk = true;
       r.setInteriorCapacity(Quantity.of(5, 'L'));
       const slot = r.getBulk('interior');
-      slot.setMaterial(MaterialApi.materials().need('/stuff/idea/material/_test/flavor-base') as Material);
+      slot.setMaterial(MaterialApi.materials().need('/nature/idea/material/_test/flavor-base') as Material);
       slot.setAmount(Quantity.of(1, 'L'));
       slot.setPayload({ makeup });
       hot(r, 500, HOUR);

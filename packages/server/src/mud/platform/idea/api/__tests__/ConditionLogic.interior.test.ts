@@ -46,39 +46,39 @@ function torsoWithOrgans(): Creature {
       key: 'body.torso',
       parent: null,
       tissues: [
-        { tissuePath: '/stuff/idea/material/tissue/bone', share: 0.229885 },
-        { tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.574713 },
+        { tissuePath: '/nature/idea/material/tissue/bone', share: 0.229885 },
+        { tissuePath: '/nature/idea/material/tissue/flesh', share: 0.574713 },
       ],
     },
     {
       key: 'body.torso.liver',
       parent: 'body.torso',
       governs: ['clearance'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.043103 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.043103 }],
     },
     {
       key: 'body.torso.lungs',
       parent: 'body.torso',
       governs: ['respiration'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.028736 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.028736 }],
     },
     {
       key: 'body.torso.heart',
       parent: 'body.torso',
       governs: ['circulation'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.008621 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.008621 }],
     },
     // An EXTERIOR child, to prove the ladder ignores it.
     {
       key: 'body.torso.skin',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.114943 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.114943 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/organs-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/organs-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/organs-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/organs-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

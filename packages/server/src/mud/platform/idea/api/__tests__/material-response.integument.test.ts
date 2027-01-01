@@ -19,19 +19,19 @@ import type { Integument } from '../../species/BodyPlan';
 import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
-const HIDE = '/stuff/idea/material/organic/_test-rawhide';
-const SKIN = '/stuff/idea/material/tissue/_test-skin';
+const FLESH = '/nature/idea/material/tissue/flesh';
+const HIDE = '/nature/idea/material/organic/_test-rawhide';
+const SKIN = '/nature/idea/material/tissue/_test-skin';
 let seq = 0;
 
 function body(outside: Integument): Creature {
   const id = seq++;
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/_test-outside-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/_test-outside-${id}`);
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 1 }], integument: outside }]);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/outside-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/outside-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

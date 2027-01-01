@@ -1,7 +1,7 @@
 /**
  * FabricCatalogue — the singleton that serves the `fabric` documents (the
  * non-resisting textile forms: `woven`, `knit`, `felted`,
- * `/trade/textiles/fabrics/sackcloth`, any pack's `content/fabrics/`),
+ * `/trade/textiles/fabrics/sackcloth`, any pack's `*.fabric.yaml`),
  * reached as `MaterialApi.fabrics()`. What a fabric IS: `FabricSpec` in
  * `lib/material/Construction.ts`.
  *

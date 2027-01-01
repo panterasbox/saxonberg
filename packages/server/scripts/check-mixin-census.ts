@@ -77,16 +77,7 @@
  *   pnpm -C packages/server mixin-census --json     machine-readable
  */
 
-import {
-  CONTENT,
-  MUD,
-  classFileOf,
-  packSources,
-  effectiveRow,
-  inheritanceIndex,
-  walkYamlFiles,
-  declaredMixins,
-} from "./pack-roots";
+import { MUD, classFileOf, packSources, effectiveRow, inheritanceIndex, declaredMixins, packYaml } from "./pack-roots";
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { join, relative } from "path";
 
@@ -140,18 +131,9 @@ function contentMentions(): {
     s.add(v);
     m.set(k, s);
   };
-  if (!existsSync(CONTENT)) return { views, rows };
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const root = join(CONTENT, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      const path = file.split("\\").join("/");
-      const isView = /\/cmd\//.test(path) && !/\/idea\/cmd\//.test(path);
-      const text = readFileSync(file, "utf8");
-      for (const m of text.matchAll(/\b[A-Z][A-Za-z]+Mixin\b/g)) {
-        add(isView ? views : rows, m[0], file);
-      }
-    }
+  for (const { file, kind } of packYaml()) {
+    const into = kind === "command-view" ? views : rows;
+    for (const m of readFileSync(file, "utf8").matchAll(/\b[A-Z][A-Za-z]+Mixin\b/g)) add(into, m[0], file);
   }
   return { views, rows };
 }

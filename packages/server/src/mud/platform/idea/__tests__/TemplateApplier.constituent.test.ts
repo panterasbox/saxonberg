@@ -68,7 +68,7 @@ describe('the constituent step', () => {
 
   it('an aroma and a sensation a flavor change names are documents, never rows to stand up', async () => {
     const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
-    const flavor = { fades: ['smells', '/base-library/aromas/living/cut-leaves/mint', '/base-library/sensations/cool'] };
+    const flavor = { fades: ['smells', '/nature/aromas/living/cut-leaves/mint', '/nature/sensations/cool'] };
     await applier().apply(
       makeStuff(() => new Holder()),
       { _parts: [{ key: 'curing', flavor, ladder: [{ becomes: '/m/vanilla' }] }] },

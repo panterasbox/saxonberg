@@ -1,7 +1,7 @@
 # tpa
 
 The Teleport Authority pack — a **capability pack** (it ships classes in
-`src/` alongside content in `content/`). Package
+`source/` alongside content in `content/`). Package
 `@saxonberg/content-tpa`; namespace root **`/system/tpa`** — the *how the
 world works* axis, beside `/system/arcana`, `/system/water` and
 `/system/residence`. A system is true whether or not anyone is
@@ -14,7 +14,7 @@ kernel, because every pack's magic is already subject to them. What a
 *content author names* — a node, a terminal, a card, the Authority — is
 here.
 
-## `src/` — the classes (`/system/tpa/<rel>`)
+## `source/` — the classes (`/system/tpa/<rel>`)
 
 | module | backs |
 |---|---|
@@ -26,7 +26,7 @@ here.
 | `idea/cmd/tpa/TpaRegisterController.ts` | `tpa register` — writes to your pass (your line), never to a carried card |
 | `idea/cmd/tpa/ProcureCardController.ts` | the clerk hands out a replacement card |
 
-Source mirrors path: `src/thing/TpaTerminal.ts` backs
+Source mirrors path: `source/thing/TpaTerminal.ts` backs
 `/system/tpa/thing/TpaTerminal`. The pack imports the kernel **only by
 package specifier** (`@saxonberg/server/mud/lib/…`) through the server's
 `exports` map, and writes **absolute** `FromModule` gates.

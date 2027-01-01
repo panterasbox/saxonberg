@@ -194,7 +194,7 @@ describe('Position — duties, kit, coveredBy (agent-taxonomy D5)', () => {
         { brain: '/lib/behavior/stokes', trigger: 'candidate' },
         { brain: '/lib/behavior/cellars', trigger: 'candidate', as: 'cold-store', while: 'held' as const, config: { home: '/x' } },
       ],
-      kit: ['/stuff/thing/clothes/field-jacket', { template: '/stuff/thing/clothes/blazer', as: 'jacket' }],
+      kit: ['/trade/tailoring/thing/field-jacket', { template: '/goods/clothing/thing/blazer', as: 'jacket' }],
       coveredBy: 'proprietor' as const,
     };
     const p = Position.fromData(data);

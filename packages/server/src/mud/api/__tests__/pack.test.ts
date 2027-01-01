@@ -2,7 +2,7 @@
  * PackApi — the runtime surface over PackLogic. Covers:
  *  - sync re-hydrates the affected live singletons (the no-restart loop),
  *  - the FromModule gate rejects a non-PackApi caller of PackLogic,
- *  - discoverPacks reads the real shipped base-library manifest.
+ *  - discoverPacks reads the real shipped nature manifest.
  *
  * Mongo is faked through PersistApi; the re-hydrate seam (StuffApi +
  * TemplateApi) is spied, mirroring CmsLogic's go-live test.
@@ -84,9 +84,9 @@ function writePack(id: string, file: string, data: Record<string, unknown>): str
   tmpRoots.push(root);
   writeFileSync(
     join(root, 'pack.yaml'),
-    YAML.stringify({ id, version: '0.1.0' }),
+    YAML.stringify({ id, version: '0.1.0', root: `/${id}` }),
   );
-  const f = join(root, 'content', file);
+  const f = join(root, file);
   mkdirSync(dirname(f), { recursive: true });
   writeFileSync(
     f,
@@ -108,7 +108,7 @@ afterEach(() => {
 
 describe('PackApi.sync', () => {
   it('reconciles and re-hydrates the affected live singletons (no restart)', async () => {
-    const root = writePack('p', 'stuff/idea/material/spirit/gin.yaml', {
+    const root = writePack('p', 'elsewhere/nature/content/idea/material/spirit/gin.yaml', {
       name: 'gin',
       appearance: 'clear',
     });
@@ -116,7 +116,7 @@ describe('PackApi.sync', () => {
 
     // Edit the file.
     writeFileSync(
-      join(root, 'content/stuff/idea/material/spirit/gin.yaml'),
+      join(root, 'elsewhere/nature/content/idea/material/spirit/gin.yaml'),
       YAML.stringify({
         class: MATERIAL,
         data: { name: 'gin', appearance: 'cloudy' },
@@ -131,7 +131,7 @@ describe('PackApi.sync', () => {
       .mockResolvedValue(undefined);
 
     const result = await PackApi.sync('p', root);
-    expect(result.updated).toEqual(['/stuff/idea/material/spirit/gin']);
+    expect(result.updated).toEqual(['/nature/idea/material/spirit/gin']);
     expect(restore).toHaveBeenCalledWith(liveGin);
     expect(result.reapplied).toBe(1);
   });
@@ -147,11 +147,11 @@ describe('PackLogic gating', () => {
 });
 
 describe('PackApi.discoverPacks', () => {
-  it('discovers the shipped base-library manifest', async () => {
+  it('discovers the shipped nature manifest', async () => {
     const manifests = await PackApi.discoverPacks();
-    const base = manifests.find((m) => m.id === 'base-library');
+    const base = manifests.find((m) => m.id === 'nature');
     expect(base).toBeDefined();
-    expect(base!.version).toBe('0.3.0');
-    expect(base!.dependsOn).toEqual(['platform']); // coverage rides the platform's /obj claim (wave 3)
+    expect(base!.version).toBe('0.1.0');
+    expect(base!.dependsOn).toEqual(['platform']);
   });
 });

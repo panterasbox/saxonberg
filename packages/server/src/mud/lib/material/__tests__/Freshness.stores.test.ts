@@ -27,7 +27,7 @@ function food(tissueType: string, tags: string[] = ['food', 'raw']): Material {
     m.setTags(tags);
     m.setBiologicalSource({ speciesPath: '/test/species', tissueType });
     return m;
-  }, `/stuff/idea/material/_stores/${tissueType}-${tags.length}`) as unknown as Material;
+  }, `/nature/idea/material/_stores/${tissueType}-${tags.length}`) as unknown as Material;
 }
 /** Whole days before it is no longer fresh, on a shelf. */
 function keeps(m: Material, tempK = ROOM): number {

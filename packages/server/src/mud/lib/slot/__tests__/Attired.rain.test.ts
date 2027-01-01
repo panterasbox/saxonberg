@@ -25,7 +25,7 @@ function cloth(name: string, wac: number): Fiber {
   const m = makeStuff(() => new Fiber());
   m.setName(name);
   m.setWaterAbsorptionCapacity(Quantity.of(wac, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/_rain/${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/_rain/${name}-${seq++}`);
   return m;
 }
 
@@ -38,13 +38,13 @@ function body(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/rain-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/rain-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/rain-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/rain-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

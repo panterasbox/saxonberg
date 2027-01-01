@@ -6,7 +6,7 @@
  * `StuffApi.clone(<resolved controller template path>)` (see
  * `CommandGiver._executeOne`). That clone reads a Template out of the
  * `content` collection, which the content installer populates from
- * the packs' `content/**` — one YAML file per template path. A `controller:`
+ * the packs' rows — one YAML file per template path. A `controller:`
  * field in a command spec with no matching seed YAML therefore throws
  * "Template not found" the first time the verb is dispatched on a
  * fresh DB. It only "works" on a long-lived DB that happens to have
@@ -19,19 +19,17 @@
  *   - starts with `/` → it IS the `/`-rooted mud template path.
  *   - otherwise → resolve relative to the spec file's own directory,
  *     then map to the `/`-rooted mud template path.
- * The resolved template path both names the seed
- * (`content/<path>.yaml`) and is the `class:` that seed must declare.
+ * The resolved template path both names the seed row's address and is the
+ * `class:` that seed must declare.
  *
  * Concretely, the two homes shake out as:
- *   - **Engine verbs** — spec under `cmd/<category>/`, controller written
- *     absolute as `/platform/idea/cmd/<category>/<Name>Controller`, seeded at
- *     the platform pack's `content/platform/idea/cmd/<category>/<Name>Controller.yaml`.
- *   - **Domain-local verbs** — spec under
- *     `world/<sphere>/<locality>/cmd/`, controller written relative as
- *     `../command/<Name>Controller` (the sibling `.../command/` dir),
- *     resolving to `/world/<sphere>/<locality>/command/<Name>Controller`,
- *     seeded at
- *     world-seed's `content/world/<sphere>/<locality>/command/<Name>Controller.yaml`.
+ *   - **Engine verbs** — a view at `/platform/cmd/<category>/<verb>`, its
+ *     controller written absolute as
+ *     `/platform/idea/cmd/<category>/<Name>Controller`.
+ *   - **Any other pack's verbs** — a view at `<root>/…/cmd/<verb>`, its
+ *     controller often written relative (`../idea/cmd/<Name>Controller`).
+ *
+ * Both the views and the rows are found by address, whichever pack ships them.
  *
  * Controllers are referenced at two levels — verb-level
  * (`controller:` at the spec root) and per-subcommand
@@ -43,140 +41,61 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join, relative, resolve as resolvePath, sep } from "path";
+import { readFileSync } from "fs";
+import { posix } from "path";
 import YAML from "yaml";
+import { shippedDocuments, packFiles } from "../../../../scripts/pack-roots";
 
-const here = dirname(fileURLToPath(import.meta.url));
-// src/mud/api/__tests__ -> src/mud
-const MUD_ROOT = join(here, "..", "..");
-// The engine verbs are the platform pack's content (content-packs wave 2).
-const CMD_ROOT = join(MUD_ROOT, "..", "..", "..", "content", "platform", "content", "platform", "cmd");
-const DOMAIN_ROOT = join(MUD_ROOT, "world");
-const PACKS_DIR = join(MUD_ROOT, "..", "..", "..", "content");
-const PLATFORM_CONTENT = join(PACKS_DIR, "platform", "content");
+/** Every command view, whichever pack ships it. */
+const VIEWS = shippedDocuments("command-view");
 
-/**
- * Every shipped pack's `content/` root.
- *
- * ⚠ DERIVED, never listed. The domain-local views and their controller
- * rows used to live in `world-seed`; the residences pack cut moved each
- * locality into its own pack, and a hard-coded `world-seed` root meant
- * this suite silently stopped seeing a single domain controller — which
- * is exactly what the "covers the domain-local command bundles" guard
- * below caught. A pack list would rot the same way; a directory scan
- * cannot.
- */
-const CONTENT_ROOTS: string[] = readdirSync(PACKS_DIR)
-  .map((pack) => join(PACKS_DIR, pack, "content"))
-  .filter((dir) => existsSync(dir) && statSync(dir).isDirectory());
-
-function walkYaml(dir: string, out: string[]): void {
-  for (const entry of readdirSync(dir)) {
-    if (entry.startsWith(".")) continue;
-    const p = join(dir, entry);
-    const st = statSync(p);
-    if (st.isDirectory()) {
-      walkYaml(p, out);
-    } else if (entry.endsWith(".yaml")) {
-      out.push(p);
-    }
-  }
-}
-
-/**
- * Every command spec on disk: all of `cmd/`, plus the domain-local
- * command specs (`world/<sphere>/<locality>/cmd/*.yaml`) — the same
- * two roots CommandLogic discovers.
- */
-function collectSpecFiles(): string[] {
-  const specs: string[] = [];
-  walkYaml(CMD_ROOT, specs);
-  const domainAll: string[] = [];
-  // A locality's views are its pack's `content/world/**/cmd/*.yaml`
-  // (world-seed's, until each locality is homed); the code tree under
-  // `mud/world` holds none since content-packs wave 3.
-  for (const root of [DOMAIN_ROOT, ...CONTENT_ROOTS.map((r) => join(r, "world"))]) {
-    try {
-      walkYaml(root, domainAll);
-    } catch {
-      // No such tree in this checkout — nothing to add.
-    }
-  }
-  for (const p of domainAll) {
-    if (p.split(/[\\/]/).includes("cmd")) specs.push(p);
-  }
-  return specs;
-}
+/** Every row's file, by its address. */
+const ROWS = new Map(packFiles().filter((f) => f.tree === "content").map((f) => [f.address, f.file]));
 
 /**
  * Resolve a raw `controller:` value to its `/`-rooted mud template
  * path — byte-for-byte the rule `CommandDefinition.resolveController`
- * applies. Relative refs resolve against the spec file's own directory.
+ * applies. Relative refs resolve against the view's own directory.
  */
-function resolveController(rawController: string, specFilePath: string): string {
+function resolveController(rawController: string, viewPath: string): string {
   if (rawController.startsWith("/")) return rawController;
-  const abs = resolvePath(dirname(specFilePath), rawController);
-  // A view under a pack's content root maps to the mud-rooted path the
-  // same way the dispatcher anchors it (`join(MUD_ROOT, viewKey)`).
-  const root =
-    CONTENT_ROOTS.find((r) => specFilePath.startsWith(r)) ?? MUD_ROOT;
-  return "/" + relative(root, abs).split(sep).join("/");
-}
-
-/**
- * Where the template row for a resolved template path lives on disk —
- * whichever pack ships it. The platform pack holds the engine
- * controllers; each locality pack holds its own domain-local ones.
- * Falls back to the platform path so the failure message names a
- * plausible home rather than an arbitrary one.
- */
-function seedPathFor(templatePath: string): string {
-  const rel = `${templatePath.slice(1)}.yaml`;
-  for (const root of CONTENT_ROOTS) {
-    const candidate = join(root, rel);
-    if (existsSync(candidate)) return candidate;
-  }
-  return join(PLATFORM_CONTENT, rel);
+  return posix.resolve(posix.dirname(viewPath), rawController);
 }
 
 /**
  * Recursively collect every `controller` string value at any depth,
- * tagged with the spec file it came from (relative refs need it).
+ * tagged with the view it came from (relative refs need it).
  */
 function collectControllers(
   node: unknown,
-  specFile: string,
-  out: Array<{ raw: string; specFile: string }>
+  view: string,
+  out: Array<{ raw: string; view: string }>
 ): void {
   if (Array.isArray(node)) {
-    for (const item of node) collectControllers(item, specFile, out);
+    for (const item of node) collectControllers(item, view, out);
     return;
   }
   if (node && typeof node === "object") {
     for (const [key, value] of Object.entries(node)) {
       if (key === "controller" && typeof value === "string") {
-        out.push({ raw: value, specFile });
+        out.push({ raw: value, view });
       } else {
-        collectControllers(value, specFile, out);
+        collectControllers(value, view, out);
       }
     }
   }
 }
 
 describe("controller-seed integrity", () => {
-  const specFiles = collectSpecFiles();
-
   // Resolve every ref exactly as the engine does, deduped by resolved
   // template path.
   const templatePaths = new Set<string>();
-  for (const file of specFiles) {
-    const raws: Array<{ raw: string; specFile: string }> = [];
+  for (const { file, path } of VIEWS) {
+    const raws: Array<{ raw: string; view: string }> = [];
     const parsed = YAML.parse(readFileSync(file, "utf-8"));
-    collectControllers(parsed, file, raws);
-    for (const { raw, specFile } of raws) {
-      templatePaths.add(resolveController(raw, specFile));
+    collectControllers(parsed, path, raws);
+    for (const { raw, view } of raws) {
+      templatePaths.add(resolveController(raw, view));
     }
   }
 
@@ -199,7 +118,7 @@ describe("controller-seed integrity", () => {
   it("every command controller has a seed template on disk", () => {
     const missing: string[] = [];
     for (const p of templatePaths) {
-      if (!existsSync(seedPathFor(p))) missing.push(p);
+      if (!ROWS.has(p)) missing.push(p);
     }
     expect(
       missing,
@@ -211,8 +130,8 @@ describe("controller-seed integrity", () => {
   it("every controller seed declares the matching class path", () => {
     const mismatched: string[] = [];
     for (const p of templatePaths) {
-      const seed = seedPathFor(p);
-      if (!existsSync(seed)) continue; // covered by the test above
+      const seed = ROWS.get(p);
+      if (seed === undefined) continue; // covered by the test above
       const parsed = YAML.parse(readFileSync(seed, "utf-8")) as {
         class?: string;
       };

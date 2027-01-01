@@ -32,23 +32,23 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { rowFile, documentFile } from '../../../../scripts/pack-roots';
 
 // ⚠ `consigns` is trade-shopkeeping's since the trades-and-labor split
 // — the brain that walks a producer's goods to a SHOP belongs with the
 // shop. The forcing function is unchanged; only the path moved.
 const CONSIGNS = fileURLToPath(
   new URL(
-    '../../../../../content/trade-shopkeeping/src/behavior/consigns.ts',
+    '../../../../../content/trade-shopkeeping/source/behavior/consigns.ts',
     import.meta.url,
   ),
 );
 const RESTOCKS = fileURLToPath(
   new URL('../../lib/behavior/restocks.ts', import.meta.url),
 );
-const CONTENT = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 
 /** A brain's source with its comments stripped — the CODE, not the prose. */
 const BRAIN_MOVES = fileURLToPath(new URL('../../lib/behavior/BrainMoves.ts', import.meta.url));
@@ -59,10 +59,8 @@ function codeOf(path: string): string {
     .replace(/(^|\s)\/\/.*$/gm, '');
 }
 
-function yamlAt(rel: string): Record<string, unknown> {
-  const full = `${CONTENT}${rel}`;
-  expect(existsSync(full), `${rel} is not shipped`).toBe(true);
-  return (parse(readFileSync(full, 'utf8')) ?? {}) as Record<string, unknown>;
+function yamlAt(path: string): Record<string, unknown> {
+  return (parse(readFileSync(rowFile(path), 'utf8')) ?? {}) as Record<string, unknown>;
 }
 
 describe('⭐ AC15 — the brains stop teleporting', () => {
@@ -151,12 +149,12 @@ describe('the content the switchover needed', () => {
     // the hand teleports". The hands still never travel; the doors are
     // for the people who come to collect.
     const floors = [
-      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      '/world/terminus/city/goods-yards/bottling/place/floor',
+      '/world/terminus/city/goods-yards/pantry/place/floor',
+      '/world/terminus/city/goods-yards/crowsfoot/place/floor',
+      '/world/terminus/city/goods-yards/hollis/place/floor',
+      '/world/terminus/city/goods-yards/veshko/place/distillery',
+      '/world/terminus/city/goods-yards/farm/place/yard',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;
@@ -183,12 +181,12 @@ describe('the content the switchover needed', () => {
      * coordination lesson.
      */
     const floors = [
-      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      '/world/terminus/city/goods-yards/bottling/place/floor',
+      '/world/terminus/city/goods-yards/pantry/place/floor',
+      '/world/terminus/city/goods-yards/crowsfoot/place/floor',
+      '/world/terminus/city/goods-yards/hollis/place/floor',
+      '/world/terminus/city/goods-yards/veshko/place/distillery',
+      '/world/terminus/city/goods-yards/farm/place/yard',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;
@@ -201,7 +199,7 @@ describe('the content the switchover needed', () => {
     // the Authority's network — D2's own limit case, a lane with no
     // intermediate stops and no duration — which is not a loophole but
     // that mechanism doing exactly the work D2 says it does.
-    const bar = yamlAt('panterasbox-lounge/content/world/lounge/place/bar.yaml');
+    const bar = yamlAt('/world/lounge/place/bar');
     const data = (bar.data ?? {}) as Record<string, unknown>;
     expect(data.exits ?? {}).not.toHaveProperty('goods-yards');
     expect(data.props).toContain('/world/lounge/thing/works-board');
@@ -223,7 +221,7 @@ describe('the content the switchover needed', () => {
     // mechanically: an order can only be posted while a unit of the line
     // is still on the shelf, so a par that runs to zero between beats
     // could never be re-ordered.
-    const biz = yamlAt('panterasbox-lounge/content/world/lounge/idea/business.yaml');
+    const biz = yamlAt('/world/lounge/idea/business');
     const data = (biz.data ?? {}) as {
       parLines?: Array<{ category: string; level: number; supplier?: string }>;
     };
@@ -240,7 +238,7 @@ describe('the content the switchover needed', () => {
 
   it('⭐⭐ the carter is the RESERVE SUPPLY, and his rate is authored data', () => {
     // ⭐ Hauling is the carter SEAT's work (agent-taxonomy W5).
-    const house = yamlAt('eternal-city/content/world/eternal-city/trade-court/idea/carrier.yaml');
+    const house = yamlAt('/world/eternal-city/trade-court/idea/carrier');
     const seat = ((house.data as { positions?: Array<{ key: string; duties?: Array<{ brain: string; config?: Record<string, unknown> }> }> }).positions ?? [])
       .find((p) => p.key === 'carter');
     const hauls = (seat?.duties ?? []).find(
@@ -254,7 +252,7 @@ describe('the content the switchover needed', () => {
     // ⭐⭐ The rate is a DIAL with its reasoning beside it, never a
     // constant somebody picked: the NPC is the reserve supply, so a
     // player cannot charge more than he costs and need not accept less.
-    const settings = yamlAt('trade-haulage/content/settings/haulage.yaml') as {
+    const settings = parse(readFileSync(documentFile('/trade/haulage/settings/haulage'), 'utf8')) as {
       settings?: Array<{ key: string; value: string }>;
     };
     const keys = (settings.settings ?? []).map((s) => s.key);

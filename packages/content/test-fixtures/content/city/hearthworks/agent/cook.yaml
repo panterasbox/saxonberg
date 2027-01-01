@@ -1,0 +1,47 @@
+# Odo — the Hearthworks cook. On shift in the house's `fulfills` cook
+# seat, standing in the cookhouse, he is who an `order` there is served
+# by. Human.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  name: Odo
+  keywords: [odo, cook]
+  pronouns: he
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames:
+    - cook
+  shortDescription: Odo the cook
+  register: proper
+  longDescription: |
+    A round, unhurried man with a wooden spoon tucked behind one ear like
+    a pencil. He tastes everything twice and trusts nothing he hasn't
+    stirred himself.
+  dispositions:
+    - { disposition: humility, valence: 50 }
+    - { disposition: boldness, valence: -20 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: cook
+  competence:
+    - { discipline: cooking, asserting: proficient }
+    - { discipline: recipe-knowledge, asserting: competent }
+  behaviors:
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "lifts the pot lid, sniffs, and nods to himself." }
+          - { kind: free, value: "feeds a split log into the hearth." }
+          - { kind: free, value: "tastes from the spoon and frowns thoughtfully." }

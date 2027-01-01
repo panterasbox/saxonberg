@@ -93,7 +93,7 @@ test.describe('the MCP — the walk', () => {
       (
         await api.post(`${SERVER_URL}/api/cms/write`, {
           headers: bearer ? auth() : { 'X-CMS-CSRF': await csrf() },
-          data: { backend: 'document', path: doc, body, version },
+          data: { backend: 'document', path: doc, body, version, kind: 'msh' },
         })
       ).status();
 

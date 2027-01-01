@@ -54,7 +54,7 @@ describe('RadioactivityMixin / RadioactiveMetal', () => {
   it('decayProduct cross-reference resolves lazily', () => {
     const thorium = withTemplatePath(
       makeStuff(() => new RadioactiveMetal()),
-      '/stuff/idea/material/element/thorium'
+      '/nature/idea/material/element/thorium'
     );
     thorium.setName('thorium');
 
@@ -63,7 +63,7 @@ describe('RadioactivityMixin / RadioactiveMetal', () => {
     uranium.setDecayMode('alpha');
     uranium.setDecayProduct(thorium);
 
-    expect(uranium._decayProductPath).toBe('/stuff/idea/material/element/thorium');
+    expect(uranium._decayProductPath).toBe('/nature/idea/material/element/thorium');
     expect(uranium.getDecayProduct()).toBe(thorium);
   });
 
@@ -76,7 +76,7 @@ describe('RadioactivityMixin / RadioactiveMetal', () => {
     const u = makeStuff(() => new RadioactiveMetal());
     const product = withTemplatePath(
       makeStuff(() => new RadioactiveMetal()),
-      '/stuff/idea/material/element/thorium'
+      '/nature/idea/material/element/thorium'
     );
     u.setDecayProduct(product);
     u.setDecayProduct(null);

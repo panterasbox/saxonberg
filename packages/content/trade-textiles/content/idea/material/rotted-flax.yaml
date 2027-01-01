@@ -1,0 +1,27 @@
+# Rotted flax — the over-ret, and the trade's ONE failure you can see.
+#
+# ⚠⚠ Retting is a judgment, not a wait. Too little and the fiber will
+# not come away from the boon; too much and the rot goes past the pectin
+# into the cellulose, and the fiber goes gray, weak and short. There is
+# no undoing it — this material has no path back into the chain, and
+# that is the point of it.
+#
+# ⭐ It rides `MaturationProfile.turnedMaterial`, exactly as vinegar does
+# off an open finished ale: the same shipped mechanism, no new one.
+extends: /nature/idea/material/kind/bast-fiber
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.1 }, mold: { perYear: 0.08 } }
+  smells: [{ aroma: /nature/aromas/living/rot/retting, strength: 3000 }]
+  name: rotted flax
+  keywords: [flax, rotted-flax, rot, slime, ruin, rotted]
+  appearance: gray slimy rotted flax
+  density: 450
+  thermalConductivity: 0.06
+  # ⚠ Weaker than the straw it came from, let alone the fiber it should
+  # have become. Nothing is spinning this.
+  hardness: 1
+  toughness: 1
+  waterAbsorptionCapacity: 70
+  tags: ["plant", "organic", "once-living", "spoiled"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }

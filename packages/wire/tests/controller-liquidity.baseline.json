@@ -13,10 +13,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -39,10 +39,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/world/terminus/hills/rejection/thing/copper-ore"
         ],
         "newMine": [],
@@ -56,10 +56,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -72,10 +72,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -93,10 +93,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -118,10 +118,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/drilling/thing/derrick"
         ],
         "newMine": [],
@@ -137,16 +137,16 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/cooking/thing/boning-knife"
         ],
         "newMine": [
-          "/stuff/thing/items/offal",
-          "/stuff/thing/items/prime-cut",
-          "/stuff/thing/items/stew-meat"
+          "/nature/thing/offal",
+          "/nature/thing/prime-cut",
+          "/nature/thing/stew-meat"
         ],
         "completion": null
       }
@@ -166,10 +166,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/carpentry/thing/timber/peg",
           "/trade/forestry/thing/billhook"
         ],
@@ -184,10 +184,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -205,10 +205,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -221,10 +221,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -242,10 +242,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -263,10 +263,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -284,10 +284,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -305,10 +305,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -331,10 +331,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/mining/thing/pick"
         ],
         "newMine": [],
@@ -358,11 +358,11 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/rag"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/platform/thing/issued/rag"
         ],
         "newMine": [],
         "completion": null
@@ -389,12 +389,12 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/rag",
-          "/stuff/thing/rag"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/platform/thing/issued/rag",
+          "/platform/thing/issued/rag"
         ],
         "newMine": [],
         "completion": null
@@ -417,10 +417,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/textiles/thing/bolt"
         ],
         "newMine": [],
@@ -439,10 +439,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -464,11 +464,11 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/vessel/compost-sack"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/goods/tableware/thing/vessel/compost-sack"
         ],
         "newMine": [],
         "completion": null
@@ -490,10 +490,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/forestry/thing/felling-axe",
           "/trade/forestry/thing/seed/acorn"
         ],
@@ -523,10 +523,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/fishing/thing/rod",
           "/trade/fishing/thing/worm"
         ],
@@ -546,10 +546,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -562,10 +562,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -588,10 +588,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/smithing/thing/iron-ingot"
         ],
         "newMine": [],
@@ -605,10 +605,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/forestry/thing/billhook",
           "/trade/forestry/thing/cordwood",
           "/trade/forestry/thing/cordwood",
@@ -635,10 +635,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -660,10 +660,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/medicine/thing/surgical-kit"
         ],
         "newMine": [],
@@ -684,10 +684,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -704,10 +704,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -725,10 +725,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -751,10 +751,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/farming/thing/crate/crate"
         ],
         "newMine": [],
@@ -773,10 +773,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -794,10 +794,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -810,10 +810,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -836,10 +836,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/system/residence/thing/householders-kit"
         ],
         "newMine": [],
@@ -853,10 +853,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -873,10 +873,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [
           "/trade/milling/thing/bran-sack",
@@ -897,10 +897,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -918,10 +918,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -944,10 +944,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/ceramics/thing/clay-vessel/jug"
         ],
         "newMine": [],
@@ -966,10 +966,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -986,10 +986,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1010,10 +1010,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/farming/thing/pot/small"
         ],
         "newMine": [],
@@ -1031,10 +1031,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": [
@@ -1051,10 +1051,10 @@
         "held": [
           "/platform/thing/ream",
           "/platform/thing/ream",
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1072,10 +1072,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1097,10 +1097,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1123,10 +1123,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/smithing/thing/iron-ingot"
         ],
         "newMine": [],
@@ -1146,10 +1146,10 @@
         },
         "held": [
           "/platform/thing/book",
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1162,10 +1162,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1183,10 +1183,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1199,10 +1199,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1223,10 +1223,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1244,10 +1244,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1260,10 +1260,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [
           "/world/terminus/hills/rejection/thing/copper-ore"
@@ -1283,10 +1283,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1308,10 +1308,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [
           "/trade/mining/thing/timber-set"
@@ -1346,10 +1346,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1367,10 +1367,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1388,10 +1388,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1415,10 +1415,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": [
@@ -1433,10 +1433,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1458,11 +1458,11 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/gear/broom"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/goods/tools/thing/gear/broom"
         ],
         "newMine": [],
         "completion": [
@@ -1477,10 +1477,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1498,10 +1498,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1514,10 +1514,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1539,10 +1539,10 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [
           "/trade/cordage/thing/rope"
@@ -1562,10 +1562,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1583,10 +1583,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1604,10 +1604,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1624,10 +1624,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
           "/trade/medicine/thing/syringe",
           "/trade/medicine/thing/syringe"
         ],
@@ -1649,10 +1649,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1670,10 +1670,10 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers"
         ],
         "newMine": [],
         "completion": null
@@ -1690,11 +1690,11 @@
       "state": {
         "handed": {},
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/cutlery/table-knife"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/goods/tableware/thing/cutlery/table-knife"
         ],
         "newMine": [],
         "completion": [
@@ -1719,11 +1719,11 @@
           }
         },
         "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/stuff/thing/vessel/watering-can"
+          "/platform/thing/issued/AetherImplant",
+          "/goods/clothing/thing/canvas-shoes",
+          "/goods/clothing/thing/student-shirt",
+          "/goods/clothing/thing/student-trousers",
+          "/goods/tableware/thing/vessel/watering-can"
         ],
         "newMine": [],
         "completion": null

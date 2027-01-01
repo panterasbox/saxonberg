@@ -36,7 +36,7 @@ import { buildModality } from '../../../../lib/perception/modalities/__tests__/t
 import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { CompetenceBandName } from '../../../../lib/advancement/CompetenceBand';
 
-const SP = '/stuff/idea/species';
+const SP = '/nature/idea/species';
 const P = {
   animalia: `${SP}/animalia`,
   mammalia: `${SP}/animalia/chordata/mammalia`,

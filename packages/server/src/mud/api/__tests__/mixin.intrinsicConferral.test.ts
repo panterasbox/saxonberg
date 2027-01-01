@@ -25,7 +25,7 @@ import Species from '../../lib/species/Species';
 // no structural double).
 let seq = 0;
 function citing<T extends { _speciesPath: string | null }>(actor: T, innate: string[]): T {
-  const path = `/stuff/idea/species/_test/innate-${(seq += 1)}`;
+  const path = `/nature/idea/species/_test/innate-${(seq += 1)}`;
   makeStuffAtPath(() => {
     const s = new Species();
     s.setInnateMixins(innate);

@@ -3,9 +3,9 @@
 # rise is an error, and a fall is stale (lower or delete the line).
 # Reasons: axis · subject · definition · ux · prose. See
 # scripts/check-wizard-axis.ts and access.md § The two account axes.
-packages/content/platform/content/platform/cmd/author/eval.yaml  1  axis
-packages/content/platform/content/platform/cmd/author/wizard.yaml  1  subject
-packages/content/trade-haulage/content/trade/haulage/agent/warehouseman.yaml  1  prose
+packages/content/platform/documents/cmd/author/eval.command-view.yaml  1  axis
+packages/content/platform/documents/cmd/author/wizard.command-view.yaml  1  subject
+packages/content/trade-haulage/content/agent/warehouseman.yaml  1  prose
 packages/server/src/mud/api/access.ts  6  definition
 packages/server/src/mud/api/sandbox.ts  1  prose
 packages/server/src/mud/api/script.ts  1  prose

@@ -176,7 +176,7 @@ describe('LoadBearing — the burden in the water (underwater review)', () => {
       mat.setName(name);
       mat.setDensity(Quantity.of(rho, 'kg/m³'));
       return mat;
-    }, `/stuff/idea/material/_test/${name}`) as unknown as Metal;
+    }, `/nature/idea/material/_test/${name}`) as unknown as Metal;
     t.setMaterial(m);
     return t;
   }

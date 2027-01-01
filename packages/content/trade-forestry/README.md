@@ -14,6 +14,6 @@ The forestry trade: the wood, the stand, the axe and the coppice.
   hazel stools cut with the billhook through the kernel `harvest`, ready
   again one game year after the cut. Cordwood is hazel.
 - **The wood vocabulary** — eight species here, eight materials in the
-  commons (`/stuff/idea/material/wood/…`), each naming the other.
+  commons (`/nature/idea/material/wood/…`), each naming the other.
 
 Subsystem doc: `docs/subsystems/forestry.md`.

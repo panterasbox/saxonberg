@@ -2,7 +2,7 @@
  * `StuffApi.resolveClassFile` — the ONE place a class-namespace path
  * becomes a file (content-packs, the capability rung). A kernel root
  * resolves into the kernel tree exactly as before; a registered pack
- * root resolves into that pack's `src/` and reports the origin; a pack
+ * root resolves into that pack's `source/` and reports the origin; a pack
  * path with no backing file is an error naming the pack — never a
  * fallback to the kernel.
  */
@@ -32,7 +32,7 @@ describe('StuffApi.resolveClassFile', () => {
     expect(r.file.replace(/\\/g, '/')).toMatch(/\/src\/mud\/platform\/thing\/Thing\.ts$/);
   });
 
-  it('a pack root resolves into the pack src/ and says so', () => {
+  it('a pack root resolves into the pack source/ and says so', () => {
     const r = StuffApi.resolveClassFile('/fixture-resolve/thing/Widget');
     expect(r.origin).toEqual({ root: '/fixture-resolve', srcRoot: src.replace(/\\/g, '/') + '/' });
     expect(r.file).toBe(src.replace(/\\/g, '/') + '/thing/Widget.ts');
@@ -40,7 +40,7 @@ describe('StuffApi.resolveClassFile', () => {
 
   it('a pack path with no file is an error naming the pack root — no kernel fallback', () => {
     expect(() => StuffApi.resolveClassFile('/fixture-resolve/thing/Missing')).toThrow(
-      /'\/fixture-resolve' is a capability pack's, and its src\/ has no 'thing\/Missing\.ts'/,
+      /'\/fixture-resolve' is a capability pack's, and its source\/ has no 'thing\/Missing\.ts'/,
     );
   });
 

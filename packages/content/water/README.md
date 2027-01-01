@@ -1,6 +1,6 @@
 # water
 
-The watershed pack — a **capability pack** (it ships classes in `src/`
+The watershed pack — a **capability pack** (it ships classes in `source/`
 alongside content in `content/`). Package `@saxonberg/content-water`;
 namespace root **`/system/water`** — the *how the world works* axis, beside `/system/arcana` and `/system/residence`. A system is true whether or not anyone is participating in it: rivers flow with nobody employed by them.
 
@@ -10,7 +10,7 @@ precipitation integral, the pressure fallback and the rain→soil edge are
 kernel, because every pack's content is already subject to them and they
 edit shipped subsystems. Everything a *content author names* is here.
 
-## `src/` — the classes (`/system/water/<branch>/…`)
+## `source/` — the classes (`/system/water/<branch>/…`)
 
 | class | backs |
 |---|---|
@@ -28,7 +28,7 @@ types is a kernel verb: `analyze water` reads a supply over a *shape*
 the pack holds what other packs' content *names*, and the kernel holds
 what a player *does*.
 
-Source mirrors path: `src/idea/Watercourse.ts` backs
+Source mirrors path: `source/idea/Watercourse.ts` backs
 `/system/water/idea/Watercourse`. The pack imports the kernel **only by package
 specifier** (`@saxonberg/server/mud/lib/…`) through the server's
 `exports` map, and writes **absolute** `FromModule` gates.
@@ -39,7 +39,7 @@ specifier** (`@saxonberg/server/mud/lib/…`) through the server's
   `DocumentKind` — *"editing this file is a platform act"*. The kind is
   kernel; the validated save that decides what a legitimate right looks
   like is this pack's.
-- **A mixin.** ⓘ A pack MAY ship one now — `src/lib/` was opened to
+- **A mixin.** ⓘ A pack MAY ship one now — `source/lib/` was opened to
   inherited substrate by the TPA reform (P2a) — but this pack still does
   not need one, which is why the catalogue finds withdrawals and outfalls
   by **shape** rather than by an MQL mixin selector, and why

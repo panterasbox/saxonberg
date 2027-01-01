@@ -69,9 +69,9 @@ class Pail extends CraftedMixin(BulkableMixin(Good)) {
   static _mixinName = 'FractionatingTestPail';
 }
 
-const CHARGE = '/stuff/idea/material/_test/fraction-charge';
-const PRODUCT = '/stuff/idea/material/_test/fraction-product';
-const RESIDUE = '/stuff/idea/material/_test/fraction-residue';
+const CHARGE = '/nature/idea/material/_test/fraction-charge';
+const PRODUCT = '/nature/idea/material/_test/fraction-product';
+const RESIDUE = '/nature/idea/material/_test/fraction-residue';
 const SCHEDULE = '/stuff/idea/fractionation/_test/fraction-run';
 
 /**

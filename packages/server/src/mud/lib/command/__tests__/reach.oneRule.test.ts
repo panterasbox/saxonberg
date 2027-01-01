@@ -34,7 +34,7 @@ import type { MqlOneResult } from '../../../api/mql';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 
-const PLAN = '/stuff/idea/species/BodyPlan/onerule-biped';
+const PLAN = '/nature/idea/species/BodyPlan/onerule-biped';
 class Person extends CommandGiverMixin(CarryingMixin(Creature)) {}
 class Knife extends WieldableMixin(SlottableMixin(Thing)) {}
 class Bag extends SealableMixin(WearableMixin(SlottableMixin(Holder))) {}
@@ -129,7 +129,7 @@ describe('reach — one rule: hand · ready · packed · room (D17)', () => {
     stampTemplatePathForTest(plan, PLAN);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/onerule-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/onerule-human');
     room = makeStuff(() => new Location());
     me = makeStuff(() => new Person());
     me.setSpecies(species);

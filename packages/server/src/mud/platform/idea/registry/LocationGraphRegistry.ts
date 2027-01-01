@@ -233,7 +233,7 @@ export default class LocationGraphRegistry extends Idea {
       return;
     }
     // ⭐ An abstract row is a KIND of place — a parent rows extend
-    // (`/stuff/place/brick-and-slate`, a building's premises) — and is
+    // (`/platform/place/brick-and-slate`, a building's premises) — and is
     // never a place itself: it removes any node it had (place-rows D1).
     const kind = row.isAbstract() ? 'other' : await this.kindOf(row.class);
     if (kind === 'place') {

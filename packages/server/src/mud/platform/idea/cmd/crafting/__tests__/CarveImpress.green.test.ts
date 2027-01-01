@@ -83,13 +83,13 @@ beforeEach(async () => {
     m.setName('test clay');
     m.setTags(['earth', 'plastic', 'clay']);
     return m;
-  }, '/stuff/idea/material/_carve/clay') as unknown as Material;
+  }, '/nature/idea/material/_carve/clay') as unknown as Material;
   fired = makeStuffAtPath(() => {
     const m = new Material();
     m.setName('test terracotta');
     m.setTags(['ceramic', 'fired', 'brittle']);
     return m;
-  }, '/stuff/idea/material/_carve/terracotta') as unknown as Material;
+  }, '/nature/idea/material/_carve/terracotta') as unknown as Material;
 });
 
 afterEach(() => {

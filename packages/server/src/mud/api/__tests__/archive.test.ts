@@ -276,6 +276,8 @@ describe('the copy', () => {
 describe('the log', () => {
   it('words a drill, a restore, a re-key and a re-split', async () => {
     const copyAt = new Date(2026, 11, 2, 4, 0).getTime();
+    // The log adds the year to a day in another one: hold the clock in the copy's.
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 11, 6, 12, 0).getTime());
     await new ArchiveEvent({ at: copyAt + 1000, kind: 're-key', outcome: 'ok', facts: { key: 'k', recipient: 'age1x', archivist: null, archivistName: null }, reason: "Wren's share was lost" }).save();
     await new ArchiveEvent({ at: copyAt + 2000, kind: 'drill', outcome: 'ok', facts: { fingerprint: 'f', copyAt, passed: true, archivist: null, archivistName: null } }).save();
     await new ArchiveEvent({ at: copyAt + 3000, kind: 're-split', outcome: 'ok', facts: { key: 'k', archivist: 'p-wren', archivistName: 'Wren' } }).save();

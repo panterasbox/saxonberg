@@ -44,10 +44,10 @@ import {
 
 declareFile({
   file: 'the-exchange.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'exchange', 'generic-objects', 'corpo-hollis', 'corpo-aevex'],
+  packs: ['platform', 'test-fixtures', 'exchange', 'tools', 'nature', 'corpo-hollis', 'corpo-aevex'],
 });
 
-const MERIDIAN = '/stuff/thing/gear/aevex-meridian';
+const MERIDIAN = '/goods/tools/thing/gear/aevex-meridian';
 const PUBLISHER = '/world/testbed/idea/works';
 const EXCHANGE = '/system/exchange/idea/exchange';
 

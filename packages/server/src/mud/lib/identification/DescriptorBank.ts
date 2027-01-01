@@ -5,7 +5,7 @@
  *
  * Shaped like the culture's name banks, and for the same reasons: these
  * are bulk authored **content**, not code, so they are `descriptor-bank`
- * documents — a pack ships `content/descriptor-banks/<class>.yaml`, the
+ * documents — a pack ships `<class>.descriptor-bank.yaml`, the
  * installer stores it under the pack's root
  * (`/system/arcana/descriptor-banks/wand`), and an item names its bank by
  * that PATH (`Identifiable.descriptorClass`). The bank is read the first

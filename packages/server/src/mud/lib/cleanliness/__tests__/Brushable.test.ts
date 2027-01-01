@@ -18,7 +18,7 @@ import { MixinApi } from '../../../api/mixin';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import type { Stuff } from '../../stuff/Stuff';
 
-const IRON = '/stuff/idea/material/_test/bz-iron';
+const IRON = '/nature/idea/material/_test/bz-iron';
 
 /** Soilable inside, Durable outside — and the other way round. */
 class DurableOverSoilable extends DurableMixin(SoilableMixin(Good)) {}

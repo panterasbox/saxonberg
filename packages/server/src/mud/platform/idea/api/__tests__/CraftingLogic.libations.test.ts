@@ -61,7 +61,7 @@ class TestBartender extends EmployedMixin(
   }
 }
 
-const M = '/stuff/idea/material/_test/lib';
+const M = '/nature/idea/material/_test/lib';
 const GIN = `${M}/gin`;
 const VERMOUTH = `${M}/vermouth`;
 const RUM = `${M}/rum`;
@@ -75,7 +75,7 @@ const LIME = `${M}/lime`;
 const COUPE = '/stuff/thing/_test/lib/coupe';
 const CAN = '/stuff/thing/_test/lib/can';
 const CAN_OF_COLA = '/stuff/thing/_test/lib/can-of-cola';
-const CROWSFOOT_GIN = '/stuff/idea/material/_test/crowsfoot-gin';
+const CROWSFOOT_GIN = '/nature/idea/material/_test/crowsfoot-gin';
 const HIGHBALL = '/stuff/thing/_test/lib/highball';
 const JUICE_BOTTLE = '/stuff/thing/_test/lib/juice-bottle';
 const DAVE = '/stuff/agent/_test/lib/dave';

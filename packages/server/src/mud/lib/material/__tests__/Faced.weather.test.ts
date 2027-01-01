@@ -29,7 +29,7 @@ const year = (n = 1): CoatAir => ({ seconds: n * YEAR, kelvin: 285, rh: 0.7, rai
 let seq = 0;
 function mat(fill: (m: Finish) => void): string {
   seq += 1;
-  const path = `/stuff/idea/material/_wx/m${seq}`;
+  const path = `/nature/idea/material/_wx/m${seq}`;
   makeStuffAtPath(() => {
     const m = new Finish();
     m.setName(`m${seq}`);

@@ -68,6 +68,7 @@ import { StuffApi } from '../mud/api/stuff';
 import { PackApi, type PackConflict } from '../mud/api/pack';
 import { SubscriptionApi } from '../mud/api/subscription';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
+import { PackTrees } from '../mud/lib/pack/PackLayout';
 import { BuildVersion } from '../mud/lib/update/BuildVersion';
 import { ImportGraph, type SourceLayout } from '../mud/lib/update/ImportGraph';
 import { DEPLOY_NEEDS, DeployNeed, type DeployNeedWord, type DeployRaise } from '../mud/lib/update/DeployNeed';
@@ -338,7 +339,7 @@ export class MasterFollower {
   }
 
   /**
-   * ⭐ The kernel's `src/` and every capability pack's `src/`, read from disk
+   * ⭐ The kernel's `src/` and every capability pack's `source/`, read from disk
    * now — what `ImportGraph` is built from (tests and declarations left
    * out). The testharness's `reload-set` reads the same scan.
    */
@@ -360,8 +361,9 @@ export class MasterFollower {
     const contentDir = join(REPO_ROOT, 'packages', 'content');
     for (const pack of readdirSync(contentDir)) {
       const dir = join(contentDir, pack);
-      if (!existsSync(join(dir, 'src')) || !existsSync(join(dir, 'package.json'))) continue;
-      walk(join(dir, 'src'));
+      const source = join(dir, PackTrees.source);
+      if (!existsSync(source)) continue; // a pack with no code of its own
+      walk(source);
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { name?: string };
       if (manifest.name) packages.set(manifest.name, dir);
     }

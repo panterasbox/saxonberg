@@ -22,11 +22,11 @@ This doc is the source of truth for:
   `platform/idea/cmd/movement/LocomotionControllerBase.ts`,
   `AscendController` + `DescendController` (over `SwimVerticalControllerBase`), the water branches of `SwimController` and
   `LieController`, `lib/spatial/{Pullable,Tossable}.ts`, `BuoyMixin`;
-- the water pack — `packages/content/water/src/place/Band.ts`,
+- the water pack — `packages/content/water/source/place/Band.ts`,
   `idea/ColumnWarren.ts`, `idea/exits/ColumnExit.ts`, `lib/AirPocket.ts`,
   `lib/Tide.ts`, the tide halves of `WaterExpanse` and
   `WatercourseCatalogue`, and the band rows under
-  `content/system/water/place/band/`;
+  `content/place/band/`;
 - `packages/content/trade-diving/` entire.
 
 The breath itself — the store, the urge, cold shock, the ears, the bends,
@@ -450,7 +450,7 @@ Reused: `wear`/`remove`, `pump`, `drop`, `get`, `read`, `buy`, `shelf consign`,
 `house appoint`/`job apply`/`clock`, `job`/`job fulfill`, `analyze water`, `cast`/`zap`,
 `climb`.
 
-**The gear** (`content/trade/diving/thing/`):
+**The gear** (`/trade/diving/thing/`):
 
 - **Diving stone** and **weight belt** (a worn garment) — ballast down.
 - **Lifeline** — ⭐ a kernel **`Rope`** row (20 m of tarred hemp; cordage
@@ -625,14 +625,14 @@ breath burn (respiration.md).
   `platform/idea/cmd/posture/LieController.ts`,
   `platform/idea/cmd/inventory/{PullController,WriteOnController}.ts`;
   views `platform/cmd/movement/{descend,ascend,swim}.yaml`.
-- water pack: `src/place/Band.ts`, `src/idea/ColumnWarren.ts`,
-  `src/idea/exits/ColumnExit.ts`, `src/lib/{AirPocket,Tide}.ts`; rows
-  `content/system/water/place/band/{lit,dark,bed}.yaml`,
-  `content/system/water/idea/exits/{column,underwater}.yaml`.
-- trade-diving: `src/thing/{Lifeline,LineEnd,Bell,Hoist,AirPump,AirBag,SignalBell,Slate,Spear,TideAlmanac}.ts`,
-  `src/behavior/{tends,cranks,surveys}.ts`,
-  `src/idea/cmd/diving/{Tug,Ring,Lash}Controller.ts`, rows under
-  `content/trade/diving/`.
+- water pack: `source/place/Band.ts`, `source/idea/ColumnWarren.ts`,
+  `source/idea/exits/ColumnExit.ts`, `source/lib/{AirPocket,Tide}.ts`; rows
+  `content/place/band/{lit,dark,bed}.yaml`,
+  `content/idea/exits/{column,underwater}.yaml`.
+- trade-diving: `source/thing/{Lifeline,LineEnd,Bell,Hoist,AirPump,AirBag,SignalBell,Slate,Spear,TideAlmanac}.ts`,
+  `source/behavior/{tends,cranks,surveys}.ts`,
+  `source/idea/cmd/diving/{Tug,Ring,Lash}Controller.ts`, rows in
+  `content/`.
 - venues: terminus `wharfside/water/` (basin, intake mouth, quay steps,
   bell and hoist, heaving line, lost anchor), `wharfside/diving/` (the
   shop, its outfit and crew), `estuary/{channel,tidepool,strandline}.yaml`;

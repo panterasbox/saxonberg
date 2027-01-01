@@ -71,7 +71,7 @@ function walk(dir: string, out: string[]): void {
 
 const files: string[] = [];
 walk(MUD_ROOT, files);
-// A capability pack's src/ is held to the same rule as the kernel tree.
+// A capability pack's source/ is held to the same rule as the kernel tree.
 for (const pack of packSources()) walk(pack.srcDir, files);
 
 interface Finding {

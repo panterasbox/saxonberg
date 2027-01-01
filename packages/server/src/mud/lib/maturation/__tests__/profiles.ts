@@ -6,13 +6,12 @@
  * fixtures used when the two were Ideas.
  */
 
-import { readFileSync, readdirSync, existsSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { BulkableApi } from '../../../api/bulk';
 import type MaturationProfile from '../MaturationProfile';
 import type FractionSchedule from '../../fractionation/FractionSchedule';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 /** Remember the profile `factory` builds, at `path`; returns it. */
 export function rememberProfile(factory: () => MaturationProfile, path: string): MaturationProfile {
@@ -34,9 +33,6 @@ export function forgetProfiles(): void {
   BulkableApi.fractionSchedules().forget();
 }
 
-/** `packages/content`. */
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', '..', '..', 'content');
-
 /**
  * ⭐ Remember a SHIPPED profile or schedule, read from its document file on
  * disk and parsed through its catalogue — so a suite proves the shipped
@@ -44,20 +40,10 @@ const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 
  * (`/trade/winemaking/maturation-profiles/mead`).
  */
 export function rememberShipped<T extends MaturationProfile | FractionSchedule>(path: string): T {
-  for (const pack of readdirSync(CONTENT)) {
-    const manifest = join(CONTENT, pack, 'pack.yaml');
-    if (!existsSync(manifest)) continue;
-    const m = (YAML.parse(readFileSync(manifest, 'utf8')) ?? {}) as { id?: string; root?: string };
-    const root = m.root ?? `/${m.id ?? pack}`;
-    if (!path.startsWith(`${root}/`)) continue;
-    const file = join(CONTENT, pack, 'content', `${path.slice(root.length + 1)}.yaml`);
-    if (!existsSync(file)) continue;
-    const data = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
-    const cat = path.includes('/fraction-schedules/')
-      ? BulkableApi.fractionSchedules()
-      : BulkableApi.maturationProfiles();
-    return (cat as unknown as { remember(p: string, v: T): T; parse(d: Record<string, unknown>, p: string): T })
-      .remember(path, (cat as unknown as { parse(d: Record<string, unknown>, p: string): T }).parse(data, path));
-  }
-  throw new Error(`rememberShipped: no shipped document at ${path}`);
+  const data = (YAML.parse(readFileSync(documentFile(path), 'utf8')) ?? {}) as Record<string, unknown>;
+  const cat = path.includes('/fraction-schedules/')
+    ? BulkableApi.fractionSchedules()
+    : BulkableApi.maturationProfiles();
+  return (cat as unknown as { remember(p: string, v: T): T; parse(d: Record<string, unknown>, p: string): T })
+    .remember(path, (cat as unknown as { parse(d: Record<string, unknown>, p: string): T }).parse(data, path));
 }

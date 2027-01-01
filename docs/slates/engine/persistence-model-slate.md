@@ -255,7 +255,7 @@ keeping rows at requirements.
 
 | concept | what already does it | reuse / retire |
 |---|---|---|
-| a part recalled, re-minted only if destroyed | `ToolRack` (`trade-farming/src/thing/ToolRack.ts:51-170`, `_lent` by stuffId) — a SECOND reset-sweep consumer beside `Stock` | **generalize** to the recall/re-mint policies |
+| a part recalled, re-minted only if destroyed | `ToolRack` (`trade-farming/source/thing/ToolRack.ts:51-170`, `_lent` by stuffId) — a SECOND reset-sweep consumer beside `Stock` | **generalize** to the recall/re-mint policies |
 | a stage's staff tidying strays into a kept inside | `ShipWarren.stow()` (`platform/idea/ShipWarren.ts:188-240`); `fitOut` on wake | **generalize** — a stray "look" the author names |
 | lease end | `LettingWarren` end-let → estate storage | **re-point** — the landlord's kept storeroom |
 | part identity | none stamped; `as:` is a list key only (`Template.ts:543-555`); Cast singletons only (`Cast.ts:29-33`) | genuinely new — (stage, part) on the instance |

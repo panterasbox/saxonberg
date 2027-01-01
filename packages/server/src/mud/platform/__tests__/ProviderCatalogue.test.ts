@@ -8,23 +8,17 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import ProviderCatalogue from "../idea/catalogue/ProviderCatalogue";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
-
-const PROVIDERS = fileURLToPath(
-  new URL("../../../../../content/platform/content/platform/providers/", import.meta.url),
-);
+import { shippedDocuments } from "../../../../scripts/pack-roots";
 
 function shipped(): Array<{ path: string; data: Record<string, unknown> }> {
-  return readdirSync(PROVIDERS)
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => ({
-      path: `/platform/providers/${f.slice(0, -".yaml".length)}`,
-      data: YAML.parse(readFileSync(PROVIDERS + f, "utf8")) as Record<string, unknown>,
-    }));
+  return shippedDocuments("provider").map((d) => ({
+    path: d.path,
+    data: YAML.parse(readFileSync(d.file, "utf8")) as Record<string, unknown>,
+  }));
 }
 
 describe("ProviderCatalogue", () => {

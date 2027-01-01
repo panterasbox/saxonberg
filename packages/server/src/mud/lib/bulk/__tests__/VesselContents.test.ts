@@ -71,7 +71,7 @@ function installBank(): void {
   );
 }
 
-function makeDraught(path = `/stuff/idea/material/potion/test-${seq++}`): Material {
+function makeDraught(path = `/nature/idea/material/potion/test-${seq++}`): Material {
   return makeStuffAtPath(() => {
     const m = new TestDraught();
     m.setName('veiling draught');
@@ -92,7 +92,7 @@ function makePlainMaterial(name: string): Material {
     m.setTags(['liquid']);
     m.setAppearance(`some ${name}`);
     return m;
-  }, `/stuff/idea/material/bulk/${name}-${seq++}`) as unknown as Material;
+  }, `/nature/idea/material/bulk/${name}-${seq++}`) as unknown as Material;
 }
 
 function makeVessel(material?: Material, amountL = 0.25): Stuff & Bulkable {
@@ -164,7 +164,7 @@ describe('getContentsDescriptionFor — the identifiable path', () => {
   });
 
   it('the record keys on the MATERIAL, so it covers every flask', () => {
-    const draught = makeDraught('/stuff/idea/material/potion/shared');
+    const draught = makeDraught('/nature/idea/material/potion/shared');
     const first = makeVessel(draught);
     const second = makeVessel(draught);
     const knower = makeStuff(() => new Viewer());

@@ -16,9 +16,7 @@
 import "../../../../test-bootstrap";
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { MagicApi } from '../../../api/magic';
 import { CommandApi } from '../../../api/command';
@@ -30,7 +28,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
-import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
+import Scroll from '../../../../../../content/arcana/source/thing/Scroll';
 import { LightSourceMixin } from '../../perception/LightSource';
 import Good from '../../stuff/Good';
 import { Template } from '../../stuff/Template';
@@ -57,6 +55,7 @@ import {
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
 // Since paths W1 an item names its descriptor bank by path and setting it
 // LOADS the bank from the store. These kernel tests have no store and only
@@ -64,9 +63,9 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 beforeEach(() => {
   vi.spyOn(MagicApi.descriptorBanks(), 'ensure').mockResolvedValue(null as never);
 });
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; this
@@ -90,22 +89,17 @@ class TestDraught extends IdentifiableMixin(Material) {}
 /** …and the vessel, which is just glass and knows nothing. */
 class TestFlask extends BulkableMixin(ContainableMixin(NamedMixin(Idea))) {}
 
-const __filename = fileURLToPath(import.meta.url);
-const SPELL_SEEDS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
-          YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as {
+          YAML.parse(readFileSync(f.file, 'utf-8')) as {
             data: Record<string, unknown>;
           }
         ).data,
@@ -133,7 +127,7 @@ function makeActor(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cons-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cons-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/cons-actor-${n}`);
@@ -151,7 +145,7 @@ function makeScroll(spellId: string): Scroll {
   const s = makeStuff(() => new Scroll());
   stampTemplatePathForTest(s, `/obj/test/scroll-${seq++}`);
   s.setMarkText('a dense column of glyphs');
-  s.setCarriedSpellPath(`/stuff/idea/magic/Spell/${spellId}`);
+  s.setCarriedSpellPath(`/system/arcana/idea/Spell/${spellId}`);
   return s;
 }
 
@@ -495,7 +489,7 @@ describe('Wave 2 — consumables', () => {
         m.setIdentifiedName('a veiling draught');
         return m;
       },
-      `/stuff/idea/material/potion/cons-${seq++}`,
+      `/nature/idea/material/potion/cons-${seq++}`,
     );
     const flask = makeStuff(() => {
       const v = new TestFlask();

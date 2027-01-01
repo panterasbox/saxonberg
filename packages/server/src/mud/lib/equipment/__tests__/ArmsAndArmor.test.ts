@@ -28,7 +28,7 @@ function steel(): Material {
   m.setName('steel');
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, '/stuff/idea/material/alloy/steel');
+  stampTemplatePathForTest(m, '/nature/idea/material/alloy/steel');
   return m;
 }
 
@@ -142,7 +142,7 @@ describe('Weapon — delivery half', () => {
   });
 
   it('can be wielded into a body-plan hand slot', () => {
-    const planPath = '/stuff/idea/species/BodyPlan/wield-test';
+    const planPath = '/nature/idea/species/BodyPlan/wield-test';
     const plan = makeStuff(() => new BodyPlan());
     plan.setName('wield-test');
     plan.setSlots([
@@ -152,7 +152,7 @@ describe('Weapon — delivery half', () => {
     stampTemplatePathForTest(plan, planPath);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/wielder');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/wielder');
     const wielder = makeStuff(() => new Creature());
     wielder.setSpecies(species);
 

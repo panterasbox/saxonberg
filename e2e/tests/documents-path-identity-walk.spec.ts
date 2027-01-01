@@ -18,7 +18,7 @@ const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();

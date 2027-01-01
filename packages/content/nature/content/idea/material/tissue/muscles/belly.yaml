@@ -1,0 +1,17 @@
+# belly — a muscle that worked barely
+#
+# ⭐ `work: 0.5` is the whole of it: The wall of the abdomen: it holds everything in and does little else.
+#
+# ⚠ Texture is DERIVED from this, never authored on the cut. A cut claims
+# the muscles it is made of and its toughness is their share-weighted
+# `work`, so nobody can author a tender shank.
+extends: /nature/idea/material/kind/muscle-cut
+data:
+  name: belly
+  keywords: [belly, flank]
+  work: 0.5
+  # ⭐ Intramuscular fat as `composition`, not a field — the existing
+  # readers (`NutritionLabel`, `BlendLabel`) then derive a belly's fat
+  # against a loin's for free.
+  composition:
+    - { materialPath: /trade/ranching/idea/material/organic/animal-fat, fraction: 0.3 }

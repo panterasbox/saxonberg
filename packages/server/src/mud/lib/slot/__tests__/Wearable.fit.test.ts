@@ -49,10 +49,10 @@ function bipedPlan(planMass = 70, planStature = 1.75): BodyPlan {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/fit-${seq++}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/fit-${seq++}`);
   return plan;
 }
 
@@ -75,7 +75,7 @@ function body(opts: {
   species.setBodyPlan(plan);
   species.setAdultMass(opts.massKg);
   species.setStature(opts.statureM);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/fit-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/fit-${n}`);
 
   const creature = makeStuff(() => new Creature());
   creature.setSpecies(species);
@@ -89,7 +89,7 @@ function garment(planPath: string, massKg = 1.0): TestGarment {
   m.setDensity(Quantity.of(1310, 'kg/m³'));
   m.setThermalConductivity(Quantity.of(0.04, 'W/(m·K)'));
   m.setWaterAbsorptionCapacity(Quantity.of(33, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/textile/fit-wool-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/textile/fit-wool-${seq++}`);
   g.setMaterial(m);
   g.setMass(Quantity.of(massKg, 'kg'));
   g.setConstructionForm(fabricPath('woven'));
@@ -182,7 +182,7 @@ describe('the measurement pair', () => {
     // distance alone would never catch.
     const measured = g.fitOn(creature);
     g.setCutTo(
-      '/stuff/idea/species/BodyPlan/quadruped',
+      '/nature/idea/species/BodyPlan/quadruped',
       measured.body.statureM,
       measured.body.girthIndex,
     );

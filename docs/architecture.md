@@ -48,7 +48,7 @@ packages/server/src/
     │   └── location/  Room, Void, …
     └── world/       a locality's own classes (mirrors its content)
                      (the YAML command VIEWS are content —
-                     packages/content/platform/content/platform/cmd/)
+                     packages/content/platform/documents/cmd/)
 ```
 
 ## api/ vs lib/ — which layer owns this code?
@@ -799,7 +799,7 @@ host reaches that are not imports — `process`, `globalThis`,
 | **mudlib** (the default) | `lib/`, `platform/` outside `platform/idea/api/`, `world/`, … | relative imports resolving inside `src/mud/`, `@saxonberg/types`, and any `import type` |
 | **Api** | `mud/api/**` **and** `mud/platform/idea/api/**` | the above, plus an enumerated set of Node built-ins and npm packages, plus `backend/` |
 | **test** | `**/__tests__/**` | unrestricted |
-| **pack** | `packages/content/<pkg>/src/**` (tests unrestricted) | `@saxonberg/server/<subpath>` only where the server's `exports` map serves it (the pack import profile: `mud/lib/*`, `mud/api/*`, `mud/platform/{thing,idea,agent,location}/*` minus `platform/idea/api/**` + `hooks/**`), `@saxonberg/types`, a pack it depends on; relative imports inside its own `src/`; no Node built-ins — see content-packs.md § The capability rung |
+| **pack** | `packages/content/<pkg>/source/**` (tests unrestricted) | `@saxonberg/server/<subpath>` only where the server's `exports` map serves it (the pack import profile: `mud/lib/*`, `mud/api/*`, `mud/platform/{thing,idea,agent,location}/*` minus `platform/idea/api/**` + `hooks/**`), `@saxonberg/types`, a pack it depends on; relative imports inside its own `source/`; no Node built-ins — see content-packs.md § The capability rung |
 
 The Api tier is **both halves of the `XApi` ↔ `XLogic` split**, not just
 `api/`. `api/` is the thin non-HMR forwarding shell; the logic singleton
@@ -1421,7 +1421,7 @@ registry) lives in `lib/mixin.ts`.
 | `domain/lounge/` | `LoungeMixin` | lounge-room behavior (self-register, population witnesses, over-capacity re-seat); requires `WarrenMemberMixin`. A content mixin under `/world/lounge/`, not the generic substrate. |
 | `lib/spatial/` | `SealableMixin` | open/closed state (doors) |
 | `lib/spatial/` | `ThrottleableMixin` | ⭐ a Sealable that opens BY AN AMOUNT (`opening` 0..1, an opening trajectory, a work log of who set it) — `open … to a quarter`; `settleOpening` / `passingCapM3S` @hooks. On the water pack's `Gate` and the kernel `Sprinkler`. See [water-supply.md](./subsystems/water-supply.md). |
-| `lib/supply/` | `PlumbedMixin` | ⭐ whether a place has water piped into it: `plumbing: <word> \| none`, default `plumbing.defaultRun`. A tap implies its pipe — the room stands up `/stuff/thing/fixture/<word>-run` the first time a fixture needs it. On the room rung only (`Room`, `Hall`, `PersistentRoom`, `PersistentHall`) — `lint:water-plumbed` refuses the word on any other row. ⛔ Not `Enclosed` (a pipe bounds nothing), not `Structure`. See [water-supply.md](./subsystems/water-supply.md). |
+| `lib/supply/` | `PlumbedMixin` | ⭐ whether a place has water piped into it: `plumbing: <word> \| none`, default `plumbing.defaultRun`. A tap implies its pipe — the room stands up `/platform/thing/issued/<word>-run` the first time a fixture needs it. On the room rung only (`Room`, `Hall`, `PersistentRoom`, `PersistentHall`) — `lint:water-plumbed` refuses the word on any other row. ⛔ Not `Enclosed` (a pipe bounds nothing), not `Structure`. See [water-supply.md](./subsystems/water-supply.md). |
 | `lib/` | `BistateMixin` | shared guarded-boolean base (typeof-boolean guard, round-trip persistence) under `Sealable` / `Switchable` / `Foldable`. **Unregistered / unmarked** — an implementation base, not a registry mixin. See [boundary.md](./subsystems/boundary.md). |
 | `lib/boundary/` | `SwitchableMixin` | generic two-state on/off toggle over `BistateMixin`; the `device`-category `switch` verb. Consumed by `Beacon` (walk/stop). See [boundary.md](./subsystems/boundary.md). |
 | `lib/boundary/` | `LockableMixin` | ⭐ **a keyway AND a bolt** (`Lockable.ts`) — the `lib/lock/` `Lock` value-object composed with the boolean, on `Door` (and the gangway's `BerthExit` / `AshoreExit`, which delegate to `Ship.gangwayLocked`). `canPass = !isLocked() \|\| opensFor(mover)`, so a key-holder passes a locked door and `unlock` is how you let everyone else through; `Door.freeFrom` names the side that opens with no key. The starting bolt is the row's `locked:`. `Exit.canTraverse` vetoes with gate `'locked'` **before** destination resolution (reads off the way's boundary in hand, `getBoundary()`, so a locked gate can point at an unbuilt far side). `lock`/`unlock` afforded by `MobileMixin.self`. See [boundary.md](./subsystems/boundary.md). |
@@ -1599,7 +1599,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/expanse/` · `lib/place/` | `AnchoringMixin` · `LaunchableMixin` | ⭐ **protocols** (W8): `anchor` over a small craft's killick and a ship's `anchorHere`; the water that says where a boat goes in and comes out (the river's and the sea's warrens), so the transport pack narrows on `MixinApi.isLaunchable` and never imports water. See [river.md](./subsystems/river.md), [expanse.md](./subsystems/expanse.md). |
 | `lib/place/` | `WayIndexMixin` | *this Idea knows the realm's ways* (W21): the kernel declares the question, the transport pack's `LaneCatalogue` composes it and names it in `ways.indexPath`; the one consumer is `analyze rooms`' corridor scope. No pack → no ways, an absence. See [logistics.md](./subsystems/logistics.md). |
 | `lib/structure/` | `Maintainable` | ⚠ **a shape, not a mixin** (W13): the fabric `maintain` keeps up, implemented by `Building` and `Ship` — each answers its words' facts, Discipline and whether a thin coat matters. It mends the `Durable` fabric only; a coat is `paint`'s. See [painting.md](./subsystems/painting.md), [ship.md](./subsystems/ship.md). |
-| pack `src/lib/` | `FellableMixin` (trade-forestry) · `AssayingMixin` (trade-mining) · `HammerableMixin` · `QuenchableMixin` (trade-smithing) · `PrintingMixin` (trade-printing) | ⭐ **pack protocol mixins** (controller-liquidity W9–W13): `fell` on a stand or a planted tree; an assay kit and an assay bench (time, fee, ceiling — never access); what a blow does is the piece's; the tub answers what the piece is (a build finishes, hot steel hardens); a press and a printer. Value objects beside them, not mixins: `DyeBath` (trade-dyeing — the vessel's contents decide mordant vs dye), `TextileWork` (trade-textiles — `scutch`/`spin`/`weave` at a worker's hands), `IronCarbon` (trade-smithing — the one copy of the carbon facts), `Ascent` (residence — the ladder's condition gate); and `LettingWarren` (residence — a circulation warren whose units are let, the dorms' and the flats' one act). |
+| pack `source/lib/` | `FellableMixin` (trade-forestry) · `AssayingMixin` (trade-mining) · `HammerableMixin` · `QuenchableMixin` (trade-smithing) · `PrintingMixin` (trade-printing) | ⭐ **pack protocol mixins** (controller-liquidity W9–W13): `fell` on a stand or a planted tree; an assay kit and an assay bench (time, fee, ceiling — never access); what a blow does is the piece's; the tub answers what the piece is (a build finishes, hot steel hardens); a press and a printer. Value objects beside them, not mixins: `DyeBath` (trade-dyeing — the vessel's contents decide mordant vs dye), `TextileWork` (trade-textiles — `scutch`/`spin`/`weave` at a worker's hands), `IronCarbon` (trade-smithing — the one copy of the carbon facts), `Ascent` (residence — the ladder's condition gate); and `LettingWarren` (residence — a circulation warren whose units are let, the dorms' and the flats' one act). |
 | `lib/supply/` · `lib/description/` | `PoweredMixin` · `WaterPoweredMixin` · `NameTakingMixin` | markers a pack's reader narrows on (D7a): the supply a thing draws, the generator that makes it, a thing that takes a name. |
 | `lib/supply/` | `PowerSourceMixin` · `MeterKeeperMixin` | ⭐ **protocols** (power-utility, 2026-12): `PowerSource` is *a thing that makes watts for somebody else to draw, at a posted rate* — `outputW` · `capacityW` · `getRate` · `powerPayee` · `supplyReport`, composed by the water pack's `HydroStation`, energy's `Intertie` / `WindSource` / `SunSource` and arcana's `ManaConverter`, read by the grid's dispatch and `analyze power`. `MeterKeeper` is the `WayIndexMixin` shape — the kernel declares the question (*whose meter is this premises on, and what does it read*) so the platform `power` verb can ask a pack; energy's `PowerLedger` composes it, found by `ReadingCatalogue`'s `/idea/meter/` dictionary. Defaults refuse (`no-meter`). See [energy.md](./subsystems/energy.md). |
 
@@ -1710,7 +1710,7 @@ for the full rule.
   `mixin.ts`, `containment.ts`, `message.ts`, …
 
 - **Command YAML views**: `perception/look.yaml`, `social/say.yaml`,
-  in the platform content pack's `content/platform/cmd/<category>/` (grouped into
+  in the platform content pack's `documents/cmd/<category>/` (grouped into
   category subdirs; the `command-view` document kind). Served store-first
   by `CommandApi`, disk as the counted fallback.
 
@@ -1961,7 +1961,7 @@ refuse it).
 If you're reading the older planning docs and wondering where Phases
 5 and 6 went: they got **absorbed**, not skipped. Phase 5
 (Communications) shipped as part of Phase 3 messaging plus the
-say/tell controllers in `content/platform/cmd/` and `mud/platform/idea/cmd/`. Phase 6
+say/tell controllers in `documents/cmd/` and `mud/platform/idea/cmd/`. Phase 6
 (Extended Object Model) shipped as `Thing.ts`, `Detailed.ts`,
 `Propertied.ts`, `Location.ts` in `lib/stuff/` and
 `lib/spatial/`. Implementation status now lives in

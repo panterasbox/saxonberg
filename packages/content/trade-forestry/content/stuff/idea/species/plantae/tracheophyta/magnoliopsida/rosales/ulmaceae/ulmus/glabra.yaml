@@ -1,8 +1,0 @@
-# Ulmus glabra — the wych elm. The wood that will not split (the wheel
-# hub, the chair seat) and does not rot under water (the pipe, the pile).
-# In the vocabulary for the wood it yields; no venue stands it yet.
-extends: /stuff/idea/species/kind/plant
-data:
-  binomial: Ulmus glabra
-  commonNames: ["elm", "wych elm"]
-  lifespanMax: 350

@@ -108,7 +108,7 @@ function mat<M extends Material>(make: () => M, tags: string[], hardness: number
   m.setName(tags[0]!);
   m.setTags(tags);
   (m as unknown as { setHardness(q: unknown): void }).setHardness(Quantity.of(hardness, 'MPa'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/tread/${tags[0]}-${++k}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/tread/${tags[0]}-${++k}`);
   return m;
 }
 function ground(tags: string[], hardness: number, worked = false): Floor {

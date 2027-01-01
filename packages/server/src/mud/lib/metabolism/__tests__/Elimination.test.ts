@@ -45,7 +45,7 @@ function advance(bodies: Creature | Creature[], gameSec: number, chunkSec = 600)
 
 function kind(makesWaste = true): Species {
   const s = makeStuff(() => (makesWaste ? new Animal() : new Fauna()));
-  stampTemplatePathForTest(s, `/stuff/idea/species/test/waste-${(seq += 1)}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/test/waste-${(seq += 1)}`);
   return s;
 }
 

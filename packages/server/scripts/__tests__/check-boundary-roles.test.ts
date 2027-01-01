@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { undeclaredHolders } from "../check-boundary-roles";
 
 const KERNEL = "/r/packages/server/src/mud/platform/idea";
-const PACK = "/r/packages/content/water/src/idea";
+const PACK = "/r/packages/content/water/source/idea";
 const names = (file: string, src: string): string[] => undeclaredHolders([{ file, src }]).map((h) => h.cls);
 const ROLE = `  static boundaryRole: BoundaryRole = 'commons';\n`;
 
@@ -49,6 +49,6 @@ describe("a holder that does not say what it is", () => {
     expect(names(`${KERNEL}/Spell.ts`, `export default class Spell extends Idea {\n}`)).toEqual([]);
     expect(names(`${KERNEL}/cmd/shell/LedgerSource.ts`, `export default class LedgerSource extends Idea {\n}`)).toEqual([]);
     expect(names(`${KERNEL}/api/PowerLedger.ts`, `export default class PowerLedger extends Idea {\n}`)).toEqual([]);
-    expect(names("/r/packages/content/transport/src/thing/HarborLedger.ts", `export default class HarborLedger extends Good {\n}`)).toEqual([]);
+    expect(names("/r/packages/content/transport/source/thing/HarborLedger.ts", `export default class HarborLedger extends Good {\n}`)).toEqual([]);
   });
 });

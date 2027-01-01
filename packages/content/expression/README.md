@@ -1,13 +1,13 @@
 # expression
 
 The starter emote roster — the `emote` document kind, one file per verb
-under `content/emotes/<verb>.yaml`, installed at `/expression/emotes/<verb>`
+under `documents/emotes/<verb>.emote.yaml`, installed at `/expression/emotes/<verb>`
 (owned by the pack root `/expression`, stamped `sourcePack: expression`).
 
 One Liquid template per emote; slot kinds = `stuff` (MQL-resolved at
 scope `'online'`), `free` (raw text) or `enum` (a word from a list). The
 seven emotes that take a `manner` name the manner vocabulary,
-`content/vocabularies/manners.yaml` (the `emote-vocabulary` kind, at
+`documents/vocabularies/manners.emote-vocabulary.yaml` (the `emote-vocabulary` kind, at
 `/expression/vocabularies/manners`), with `open: true`: anyone may type any
 manner, and a person held to emotes may use only the vocabulary's words. The bare emote with no target is
 the default register; the target / manner clauses extend it via Liquid

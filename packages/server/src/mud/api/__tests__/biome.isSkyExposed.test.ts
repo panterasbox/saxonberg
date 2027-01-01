@@ -35,7 +35,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 describe('BiomeApi.isSkyExposed', () => {
@@ -53,7 +53,7 @@ describe('BiomeApi.isSkyExposed', () => {
   it('returns true for a room whose biome composes SkyExposedMixin', () => {
     const biome = makeStuffAtPath(
       () => new SkyExposedBiome(),
-      '/stuff/idea/biome/outdoor/temperate/quad',
+      '/nature/idea/biome/outdoor/temperate/quad',
     );
     const room = makeStuff(() => new TestLocation());
     room.setBiome(biome);
@@ -63,7 +63,7 @@ describe('BiomeApi.isSkyExposed', () => {
   it('returns false for an indoor biome (plain Biome)', () => {
     const biome = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/indoor/academic/classroom',
+      '/nature/idea/biome/indoor/academic/classroom',
     );
     const room = makeStuff(() => new TestLocation());
     room.setBiome(biome);
@@ -78,7 +78,7 @@ describe('BiomeApi.isSkyExposed', () => {
   it('walks outward through a vessel to the outer Place biome', () => {
     const biome = makeStuffAtPath(
       () => new SkyExposedBiome(),
-      '/stuff/idea/biome/outdoor/temperate/quad',
+      '/nature/idea/biome/outdoor/temperate/quad',
     );
     const room = makeStuff(() => new TestLocation());
     room.setBiome(biome);
@@ -92,11 +92,11 @@ describe('BiomeApi.isSkyExposed', () => {
   it('nearest atmospheric ancestor wins — vessel biome trumps outer room', () => {
     const indoor = makeStuffAtPath(
       () => new Biome(),
-      '/stuff/idea/biome/special/vehicle-cabin',
+      '/nature/idea/biome/special/vehicle-cabin',
     );
     const outdoor = makeStuffAtPath(
       () => new SkyExposedBiome(),
-      '/stuff/idea/biome/outdoor/temperate/quad',
+      '/nature/idea/biome/outdoor/temperate/quad',
     );
     const room = makeStuff(() => new TestLocation());
     room.setBiome(outdoor);

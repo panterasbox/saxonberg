@@ -12,7 +12,7 @@ const LIME = new KineticChange({
   key: 'calcine',
   rate: { referenceK: 1170, zK: 60, fullDoseS: 3600 },
   massRetained: 0.56,
-  ladder: [{ atDegree: 1, becomes: '/stuff/idea/material/caustic/quicklime' }],
+  ladder: [{ atDegree: 1, becomes: '/nature/idea/material/caustic/quicklime' }],
 } as KineticSpec);
 const TURNS = new KineticChange({
   key: 'turning',

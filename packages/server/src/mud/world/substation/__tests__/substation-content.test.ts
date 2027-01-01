@@ -8,16 +8,15 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const SEEDS = fileURLToPath(new URL('../../../../../../content/test-fixtures/content/', import.meta.url));
-const PACK = fileURLToPath(
-  new URL(
-    '../../../../../../content/base-library/content/',
-    import.meta.url,
-  ),
+/** The rows the two packs under test ship. */
+const ROWS = new Set(
+  packFiles()
+    .filter((f) => f.tree === 'content' && ['test-fixtures', 'nature'].includes(f.pack))
+    .map((f) => f.address),
 );
 
 interface Seed {
@@ -28,29 +27,27 @@ interface Seed {
 
 function seed(templatePath: string): Seed {
   return YAML.parse(
-    readFileSync(`${SEEDS}${templatePath}.yaml`, 'utf8'),
+    readFileSync(rowFile(templatePath), 'utf8'),
   ) as Seed;
 }
 /** A `/lib/...` template path resolves to either a seed file or a pack file. */
 function templateExists(path: string): boolean {
-  return (
-    existsSync(`${SEEDS}${path}.yaml`) || existsSync(`${PACK}${path}.yaml`)
-  );
+  return ROWS.has(path);
 }
 
 describe('The Drowned Substation — content integrity', () => {
   it('the zone is a CartesianZone', () => {
-    expect(seed('world/substation').class).toBe('/platform/idea/zone/CartesianZone');
+    expect(seed('/world/substation').class).toBe('/platform/idea/zone/CartesianZone');
   });
 
   it('the flooded-cell room is a Location subclass at authored coords', () => {
-    const cell = seed('world/substation/flooded-cell');
+    const cell = seed('/world/substation/flooded-cell');
     expect(cell.class).toBe('/world/substation/FloodedCell');
     expect(cell.data?.coords).toEqual({ x: 0, y: 0, z: 0 });
   });
 
   it("the cell's adornments + populates resolve to real templates", () => {
-    const cell = seed('world/substation/flooded-cell');
+    const cell = seed('/world/substation/flooded-cell');
     const adornments = (cell.data?.adornments ?? []) as string[];
     const props = (cell.data?.props ?? []) as string[];
     expect(adornments).toContain('/world/substation/flooded-floor');
@@ -62,25 +59,25 @@ describe('The Drowned Substation — content integrity', () => {
   });
 
   it('the pooled floor authors a resolvable conductive brine pool', () => {
-    const floor = seed('world/substation/flooded-floor');
+    const floor = seed('/world/substation/flooded-floor');
     // The class comes from the floor kind the row extends (thing-rows W9).
-    expect(floor.extends).toBe('/stuff/thing/kind/floor');
+    expect(floor.extends).toBe('/platform/thing/kind/floor');
     expect(floor.data?.surfaceBulk).toBe(true);
     expect(floor.data?.surfaceAmount).toBeGreaterThan(0);
     const material = String(floor.data?.surfaceMaterial ?? '');
-    expect(material).toBe('/stuff/idea/material/bulk/salt-water');
+    expect(material).toBe('/nature/idea/material/bulk/salt-water');
     expect(templateExists(material), material).toBe(true);
   });
 
   it('the live wire is an Energized source held at a real potential', () => {
-    const wire = seed('world/substation/live-wire');
+    const wire = seed('/world/substation/live-wire');
     expect(wire.class).toBe('/platform/thing/LiveWire');
     expect(wire.data?.voltage).toBeGreaterThan(0);
     expect(wire.data?.on).toBe(true);
   });
 
   it('the stun baton is an authored Energized weapon, shipped safed', () => {
-    const baton = seed('world/substation/stun-baton');
+    const baton = seed('/world/substation/stun-baton');
     expect(baton.class).toBe('/platform/thing/equipment/StunBaton');
     // A hafted weapon (mechanical) with an electrical layer on top.
     expect(baton.data?.constructionForm).toBe('hafted');

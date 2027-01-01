@@ -26,7 +26,7 @@
  *
  * Every class declared under an `idea/` branch directory — the kernel's
  * `platform/idea/**` (and `world/**\/idea/**`), and every pack's
- * `src/**\/idea/**` — that reaches `lib/stuff/Idea` through its `extends`
+ * `source/**\/idea/**` — that reaches `lib/stuff/Idea` through its `extends`
  * chain and is **data-only**: no member in its own body, nor in any class
  * or mixin factory it composes between itself and `Idea`, carries
  * behavior. A member carries behavior when it

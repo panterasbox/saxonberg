@@ -43,13 +43,13 @@ function body(ambientK: number): Probe {
 }
 
 function ectothermSpecies(): Species {
-  const bp = makeStuffAtPath(() => new BodyPlan(), "/stuff/idea/species/BodyPlan/_shiver/ecto") as unknown as BodyPlan;
+  const bp = makeStuffAtPath(() => new BodyPlan(), "/nature/idea/species/BodyPlan/_shiver/ecto") as unknown as BodyPlan;
   return makeStuffAtPath(() => {
     const s = new Fauna();
     s.setBodyPlan(bp);
     s.setThermalStrategy("ectotherm");
     return s;
-  }, "/stuff/idea/species/_shiver/ecto") as unknown as Species;
+  }, "/nature/idea/species/_shiver/ecto") as unknown as Species;
 }
 
 describe("a shivering body burns more food than a warm one (#317)", () => {

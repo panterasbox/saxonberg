@@ -89,12 +89,13 @@ declareFile({
     'platform',
     'test-fixtures',
     'saxonberg',
-      'tpa',
+    'tpa',
     'transport',
     'water',
     'trade-shopkeeping',
     'trade-hospitality',
-    'generic-objects',
+    'clothing',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -106,10 +107,10 @@ const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
 const SQUARE = '/world/terminus/city/market/square';
 const STALLS = '/world/terminus/city/market/stalls';
 const TIP_JAR = '/trade/hospitality/thing/tip-jar';
-const COIN = '/stuff/thing/Coin';
+const COIN = '/platform/thing/issued/Coin';
 const CARD = '/system/tpa/thing/travel-card';
-const COAT = '/stuff/thing/clothes/greatcoat';
-const MITTENS = '/stuff/thing/clothes/mittens';
+const COAT = '/goods/clothing/thing/greatcoat';
+const MITTENS = '/goods/clothing/thing/mittens';
 
 /** Pieces of coin for `units` zorkmids (one coin is a hundredth). */
 const coin = (units: number): { quantity: number } => ({ quantity: Math.round(units * 100) });

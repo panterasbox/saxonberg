@@ -523,7 +523,7 @@ describe('LocomotionApi', () => {
       // Set up a bird-shaped bodyplan with default='fly'.
       const bodyplan = makeAtPath(
         () => new BodyPlan(),
-        '/stuff/idea/species/bodyplan/test-avian',
+        '/nature/idea/species/bodyplan/test-avian',
       );
       bodyplan.setName('test-avian');
       setFlatGaits(bodyplan, ['walk', 'fly']);
@@ -531,7 +531,7 @@ describe('LocomotionApi', () => {
 
       const species = makeAtPath(
         () => new Species(),
-        '/stuff/idea/species/test-bird',
+        '/nature/idea/species/test-bird',
       );
       species.setBodyPlan(bodyplan);
 
@@ -543,14 +543,14 @@ describe('LocomotionApi', () => {
     it('falls back to "walk" for an Organism whose bodyplan has no default', () => {
       const bodyplan = makeAtPath(
         () => new BodyPlan(),
-        '/stuff/idea/species/bodyplan/test-bareplan',
+        '/nature/idea/species/bodyplan/test-bareplan',
       );
       bodyplan.setName('test-bareplan');
       // defaultLocomotionMode stays at default null.
 
       const species = makeAtPath(
         () => new Species(),
-        '/stuff/idea/species/test-noplan',
+        '/nature/idea/species/test-noplan',
       );
       species.setBodyPlan(bodyplan);
 

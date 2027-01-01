@@ -70,9 +70,11 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
+    'clothing',
+    'furniture',
+    'tableware',
+    'tools',
     'arcana',
     'water',
     'panterasbox-lounge',
@@ -117,19 +119,19 @@ const TESTBED_YARD = '/world/testbed/place/yard';
 
 const PINT = '/trade/hospitality/thing/serving-vessel/pint';
 const LAGER = '/trade/brewing/idea/material/lager';
-const WATER = '/stuff/idea/material/bulk/water';
-const MILK = '/stuff/idea/material/food/milk';
-const CUP = '/stuff/thing/vessel/cup';
-const POT = '/stuff/thing/vessel/chamber-pot';
-const SCARF = '/stuff/thing/clothes/scarf';
+const WATER = '/nature/idea/material/bulk/water';
+const MILK = '/trade/ranching/idea/material/food/milk';
+const CUP = '/goods/tableware/thing/vessel/cup';
+const POT = '/goods/tableware/thing/vessel/chamber-pot';
+const SCARF = '/goods/clothing/thing/scarf';
 const PRUNES = '/goods/cuisine/thing/larder/prunes';
 const LOAF = '/goods/cuisine/thing/food/lean-loaf';
 const ROLL = '/world/eternal-city/restaurant-supply/thing/toilet-paper';
-const TOILET = '/stuff/thing/fixture/toilet';
+const TOILET = '/goods/furniture/thing/fixture/toilet';
 const NEEDLE_CASE = '/trade/tailoring/thing/needle-case';
-const HIDE = '/stuff/thing/items/hide-stock';
+const HIDE = '/goods/tools/thing/hide-stock';
 const SALMONELLA = '/platform/idea/Condition/pathogen/salmonella';
-const SHADE = '/stuff/idea/species/shade';
+const SHADE = '/nature/idea/species/shade';
 const COFFEE = '/world/eternal-city/grocer/thing/coffee';
 const MUG = '/trade/hospitality/thing/serving-vessel/mug';
 
@@ -449,7 +451,7 @@ async function quietlyTo(hour: number): Promise<void> {
 /** The lounge restroom's three stalls, in the order `go stall` takes them. */
 async function stalls(): Promise<string[]> {
   return ev<string[]>(
-    `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/stuff/thing/fixture/stall').map((t) => t.stuffId)`,
+    `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/goods/furniture/thing/fixture/stall').map((t) => t.stuffId)`,
   );
 }
 
@@ -596,7 +598,7 @@ suite('sanitation — the blocking drive', () => {
     // The solids were unmade: nothing waits.
     expect(after.backlog).toBe(0);
     // …at the derived price: dry mass × c(waste) × (ashing − room) ÷ η, at 1 kJ a τ.
-    const c = await ev<number>(`MaterialApi.materials().ensure('/stuff/idea/material/organic/waste').then((m) => m.getSpecificHeat().rawValue())`);
+    const c = await ev<number>(`MaterialApi.materials().ensure('/nature/idea/material/organic/waste').then((m) => m.getSpecificHeat().rawValue())`);
     expect(price).toBeCloseTo((0.15 * 0.25 * c * (773 - 293)) / 0.85 / 1000, 6);
     // ⚠ The main is abundant by construction (it refills on every read), so
     // what it gave is read off the reclaimer's own store when it had one.
@@ -628,7 +630,7 @@ suite('sanitation — the blocking drive', () => {
     expectLine((await say(ana, 'go stall')).text, LINES.intoStall);
     const rolls = await ev<string[]>(
       `StuffApi.findById('${await idOf(ana)}').getContainer().getContents()` +
-        `.find((h) => h.getTemplatePath() === '/stuff/thing/fixture/paper-holder').getContents().map((r) => r.stuffId)`,
+        `.find((h) => h.getTemplatePath() === '/goods/furniture/thing/fixture/paper-holder').getContents().map((r) => r.stuffId)`,
     );
     for (const roll of rolls) expect((await say(founder, `testharness vanish #${roll}`, 300)).r.status).toBe('ok');
     expect((await say(ana, 'look holder')).text).not.toMatch(/toilet paper/);
@@ -1453,15 +1455,15 @@ suite('sanitation — the blocking drive', () => {
     const nth = (await stalls()).indexOf(kitStall);
     expect(nth).toBeGreaterThanOrEqual(0);
     // Runtime ids do not survive a restart: the worn toilet is read back by its stall's place in the room.
-    const WORN = `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/stuff/thing/fixture/stall')[${nth}]` +
+    const WORN = `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/goods/furniture/thing/fixture/stall')[${nth}]` +
       `.getContents().find((t) => t.getTemplatePath() === '${TOILET}')`;
     await stage(`#${worn}`, 'wear', 0.75);
     await holds(kit, { bladderL: 0.3, bowelKg: 0.1 });
     expectLine((await say(kit, 'relieve')).text, LINES.wontFlush);
     expectOk((await say(kit, 'out')).r);
     const sheets = await ev<number[]>(
-      `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/stuff/thing/fixture/stall')` +
-        `.map((st) => st.getContents().find((h) => h.getTemplatePath() === '/stuff/thing/fixture/paper-holder')?.getContents().reduce((n, r) => n + (r.getQuantity?.() ?? 0), 0) ?? -1)`,
+      `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/goods/furniture/thing/fixture/stall')` +
+        `.map((st) => st.getContents().find((h) => h.getTemplatePath() === '/goods/furniture/thing/fixture/paper-holder')?.getContents().reduce((n, r) => n + (r.getQuantity?.() ?? 0), 0) ?? -1)`,
     );
     const leftBy = await ev<unknown[]>(`StuffApi.findByTemplatePath('${RESTROOM}').getFloor().leftByAt()`);
     const cupHolds = await ev<number>(
@@ -1501,8 +1503,8 @@ suite('sanitation — the blocking drive', () => {
     // The supplies' stock.
     expect(
       await ev<number[]>(
-        `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/stuff/thing/fixture/stall')` +
-          `.map((st) => st.getContents().find((h) => h.getTemplatePath() === '/stuff/thing/fixture/paper-holder')?.getContents().reduce((n, r) => n + (r.getQuantity?.() ?? 0), 0) ?? -1)`,
+        `StuffApi.findByTemplatePath('${RESTROOM}').getContents().filter((t) => t.getTemplatePath() === '/goods/furniture/thing/fixture/stall')` +
+          `.map((st) => st.getContents().find((h) => h.getTemplatePath() === '/goods/furniture/thing/fixture/paper-holder')?.getContents().reduce((n, r) => n + (r.getQuantity?.() ?? 0), 0) ?? -1)`,
       ),
     ).toEqual(sheets);
     // The lost-and-found box still holds Kit's scarf, for Kit alone.

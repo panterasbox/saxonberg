@@ -69,7 +69,7 @@ import {
 
 declareFile({
   file: 'hydration.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'test-fixtures'],
+  packs: ['platform', 'arms', 'nature', 'test-fixtures'],
 });
 
 const open: Session[] = [];
@@ -94,7 +94,7 @@ suite('step 2 — an author reads what will fill a row in', () => {
   it('⭐⭐ `cat` names the keys that APPLY, and the birth-only one', async () => {
     // A stack row that authors its starting count — an arrow bundle. (The
     // coin row states no value at all since money-sweep D6: coin is issued.)
-    const said = (await say(wiz, 'cat /stuff/thing/arms/arrow')).toLowerCase();
+    const said = (await say(wiz, 'cat /goods/arms/thing/arrow')).toLowerCase();
     // ⚠ The assertion that can fail, and the one worth the whole line.
     // Before this build `cat` printed the author's keys plus a
     // `hydratorClass:` line — a strategy name with one value

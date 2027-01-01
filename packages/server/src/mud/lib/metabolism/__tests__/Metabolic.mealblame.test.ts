@@ -317,7 +317,7 @@ describe('the bad BOTTLE names the hand that cut it', () => {
  */
 describe('the cook is named however the food got to the plate', () => {
   const OTHER = '/platform/agent/Avatar/another-cook';
-  const STEW = '/stuff/idea/material/_test/mealblame-stew';
+  const STEW = '/nature/idea/material/_test/mealblame-stew';
 
   function vessel(liters: number, payload: BulkPayload | null): Receptacle {
     const stew =

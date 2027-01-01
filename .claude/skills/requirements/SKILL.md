@@ -130,7 +130,7 @@ Survey the built surface for this feature's nouns and verbs, at the
 level a *player* would recognize — not file-level (that is the plan's
 Grounding section):
 
-- **Verbs** already near this (`packages/content/**/cmd/**.yaml`).
+- **Verbs** already near this (`packages/content/*/documents/**/*.command-view.yaml`).
 - **Trades / packs** that own adjacent ground (`packages/content/`).
 - **Subsystem docs** whose subject overlaps (`docs/subsystems/`).
 - **Disciplines** already in the catalogue.

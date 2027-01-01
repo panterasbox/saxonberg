@@ -54,14 +54,14 @@ const DRIP: readonly Signature[] = [
   { file: join(MUD, 'lib/material/Percolating.ts'), pattern: /\b(percolatesInto|drainsInto)\s*\(/g },
   { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bdrainsInto\s*\(/g },
   { file: join(MUD, 'lib/thermal/Thermal.ts'), pattern: /\b(drainsInto|drainLiquorInto)\s*\(/g },
-  { file: join(PACKS, 'trade-fuel/src/thing/Ash.ts'), pattern: /\bpercolatesInto\s*\(/g },
-  { file: join(PACKS, 'trade-sugar/src/thing/SugarLoaf.ts'), pattern: /\bpercolatesInto\s*\(/g },
+  { file: join(PACKS, 'trade-fuel/source/thing/Ash.ts'), pattern: /\bpercolatesInto\s*\(/g },
+  { file: join(PACKS, 'trade-sugar/source/thing/SugarLoaf.ts'), pattern: /\bpercolatesInto\s*\(/g },
 ];
 
 const VAPOR: readonly Signature[] = [
   { file: join(MUD, 'lib/thermal/Thermal.ts'), pattern: /\brouteVolatile\s*\(/g },
   { file: join(MUD, 'platform/idea/api/BulkableLogic.ts'), pattern: /\broom\.addAtmosphereContent\s*\(/g },
-  { file: join(PACKS, 'trade-fuel/src/thing/Retort.ts'), pattern: /typeof\s+receiver\.receive\b/g },
+  { file: join(PACKS, 'trade-fuel/source/thing/Retort.ts'), pattern: /typeof\s+receiver\.receive\b/g },
   { file: join(MUD, 'lib/material/Compounding.ts'), pattern: /\broom\.addAtmosphereContent\s*\(/g },
   { file: join(MUD, 'lib/cleanliness/CleanserUse.ts'), pattern: /\bouter\.addAtmosphereContent\s*\(/g },
 ];

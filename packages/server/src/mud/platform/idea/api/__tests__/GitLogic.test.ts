@@ -16,7 +16,8 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { GitApi } from '../../../../api/git';
@@ -60,6 +61,9 @@ const ACTOR = {
 const BAR_REL = 'packages/server/src/mud/lib/lounge/Bar.ts';
 const OTHER_REL = 'packages/server/src/mud/obj/Other.ts';
 const DOCS_REL = 'docs/foo.md';
+// A pack's code, which the follower's classifier reads, and a row, which it does not.
+const PACK_REL = 'packages/content/trade-glass/source/thing/Gather.ts';
+const PACK_ROW_REL = 'packages/content/trade-glass/content/thing/gather.yaml';
 const BAR_LOGICAL = '/server/src/mud/lib/lounge/Bar.ts';
 // A pack's content row in the same writable slice — content, not code.
 const ROW_REL = 'packages/server/src/mud/lib/lounge/bar.yaml';
@@ -410,6 +414,8 @@ describe('GitApi.upstream / advanceTo / rewindTo — the follower', () => {
       [BAR_REL]: 'export const bar = 1;\n',
       'deploy/needs/the-bar.yaml': 'need: restart\nwhy: the bar moves\n',
       [DOCS_REL]: '# docs, again\n',
+      [PACK_REL]: 'export class Gather {}\n',
+      [PACK_ROW_REL]: 'class: /trade/glass/thing/Gather\n',
     });
     put(OTHER_REL, 'export const other = 9;\n'); // a live edit
     const read = await asUpdate(() => GitApi.upstream('origin/main'));
@@ -420,9 +426,11 @@ describe('GitApi.upstream / advanceTo / rewindTo — the follower', () => {
     const m = read.ahead[0]!;
     expect([m.sha, m.parent, m.iid, m.title]).toEqual([sha, before, 42, 'the lounge bar']);
     expect(m.files.map((f) => `${f.status} ${f.path}`).sort()).toEqual(
-      [`M ${BAR_REL}`, `M ${DOCS_REL}`, 'A deploy/needs/the-bar.yaml'].sort(),
+      [`M ${BAR_REL}`, `M ${DOCS_REL}`, `A ${PACK_REL}`, `A ${PACK_ROW_REL}`, 'A deploy/needs/the-bar.yaml'].sort(),
     );
-    expect(Object.keys(m.texts).sort()).toEqual([BAR_REL, 'deploy/needs/the-bar.yaml'].sort());
+    expect(Object.keys(m.texts).sort()).toEqual([BAR_REL, PACK_REL, 'deploy/needs/the-bar.yaml'].sort());
+    // The pack file is where a real one is, or this proves nothing.
+    expect(existsSync(fileURLToPath(new URL(`../../../../../../../../${PACK_REL}`, import.meta.url)))).toBe(true);
     expect(m.texts[BAR_REL]).toBe('export const bar = 1;\n');
     expect(read.dirty).toContain(OTHER_REL);
 

@@ -15,7 +15,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { setFlatBreathing, setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
 let seq = 0;
-const plan = (): BodyPlan => makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-breath-${seq++}`);
+const plan = (): BodyPlan => makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-breath-${seq++}`);
 
 describe('breathing — derived from organs (D10)', () => {
   it('an unmodeled body breathes air, as a person does', () => {

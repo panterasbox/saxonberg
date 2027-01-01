@@ -33,12 +33,12 @@
  * Usage: pnpm -C packages/server lint:laws
  */
 
-import { existsSync, readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join, relative } from "path";
 import { pathToFileURL } from "url";
 import YAML from "yaml";
 import ts from "typescript";
-import { CONTENT, MUD, extendsExpressions, mudSourceFiles, parseTs } from "./pack-roots";
+import { CONTENT, MUD, extendsExpressions, mudSourceFiles, parseTs, shippedDocuments } from "./pack-roots";
 import {
   LAW_BINDING_FILE,
   REPO,
@@ -208,17 +208,9 @@ export function checkLaws(input: LawsInput): string[] {
   return fail;
 }
 
-/** Every pack's `content/law/` file, repo-relative. */
+/** Every `law` document the packs ship, its file repo-relative. */
 function shippedLaws(): Array<{ file: string; text: string }> {
-  const out: Array<{ file: string; text: string }> = [];
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, "content", "law");
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
-      if (entry.endsWith(".yaml")) out.push({ file: relative(REPO, join(dir, entry)), text: readFileSync(join(dir, entry), "utf8") });
-    }
-  }
-  return out;
+  return shippedDocuments("law").map(({ file }) => ({ file: relative(REPO, file), text: readFileSync(file, "utf8") }));
 }
 
 function main(): void {

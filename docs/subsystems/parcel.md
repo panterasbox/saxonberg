@@ -245,7 +245,7 @@ act: *"this ground is residential, at this size."*
 
 > **⚠ `wild` admits nothing, and that default is load-bearing.** Most rows
 > in this collection are not ground at all — `/studio`, `/compact`,
-> `/stuff/idea/lounge` and the `/platform/… + /stuff/…` roots are path-branch titles over the
+> `/home` and the `/platform/… + /stuff/…` roots are path-branch titles over the
 > template tree, and they all answer `wild`. Were `wild` to admit cultivation, it would be
 > legal on every branch nobody thought to zone. Leave those rows unzoned;
 > the fail-closed answer is the correct one.
@@ -558,7 +558,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   with `/ops/archive/share-archivist` for the organization `/compact/executive/organization/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for
   the group `/platform/groups/wiki-editors`.
-- **`panterasbox-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
+- **`panterasbox-lounge`** — `/world/lounge` → the `lounge`
   group.
 - **`world-seed`** (transitional) — `/world/lounge` again for `lounge`
   (`kept`), the Terminus municipality's ground (`/world/terminus/city/terminal`,
@@ -567,8 +567,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   `duncan-hall`.
 - **`expression`** — `/expression` → the `soul` group;
   **`newbie-wilds`** — `/world/newbie-wilds` → `newbie-wilds`; the
-  object packs (`generic-objects`, `species`, …) claim their
-  `/stuff/<branch>/<cluster>` branches; each **corpo pack** claims `/corpo/<key>` — the firm's folder,
+  packs of goods and `nature` claim their own roots for the Ministry of Trade; each **corpo pack** claims `/corpo/<key>` — the firm's folder,
   holding its organization (`/corpo/<key>/organization`) and its marks
   (`/corpo/<key>/brands/<mark>`) — for its committee group.
 

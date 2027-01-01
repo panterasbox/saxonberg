@@ -49,7 +49,7 @@ describe('ContentVersion', () => {
 
   it('the refusal\'s own words are the stale-version row\'s line (the REST 409 says them unread)', () => {
     const row = parseYaml(
-      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/reasons/cms/stale-version.yaml', import.meta.url)), 'utf8'),
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/documents/reasons/cms/stale-version.reason.yaml', import.meta.url)), 'utf8'),
     ) as { says: string };
     const v = new ContentVersion({ bytes: 'x' });
     expect(v.staleFor('abcdefabcdef')?.message).toBe(row.says.replace('{{ version }}', v.toString()));

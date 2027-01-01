@@ -1,9 +1,0 @@
-# What is left in the pot when the coffee has been poured off it.
-class: /platform/thing/Good
-data:
-  shortDescription: clump of coffee grounds
-  keywords: [grounds, clump, coffee, "coffee grounds"]
-  longDescription: |
-    A wet black clump that keeps the shape of the pot it came out of. It smells better than it has any right to.
-  _materialPath: /stuff/idea/material/organic/leavings
-  mass: 0.12

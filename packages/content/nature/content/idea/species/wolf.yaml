@@ -1,0 +1,54 @@
+# Gray wolf — the combat-demonstrator beast. A quadruped carnivore of
+# kingdom Animalia; a non-sentient natural killer (the cull path — lethal
+# is the natural resolution, no consent, no blame). Smaller blood volume
+# than a human, so a decisive blow ends it.
+#
+# ⭐ **Two natural attacks, and they are different weapons.** A wolf does
+# not have one mouth-shaped attack: it *bites* (fangs closing — a `point`
+# puncture) and it *worries* (a caught limb shaken side to side, the
+# carnivore's killing action — an `edge` tear). The engine rotates them by
+# session beat, so a wolf fight alternates between a deep narrow wound and
+# a gaping one, and a bad worry is what can take a hand off. Before this
+# the wolf wore a single legacy `naturalAttackChannel` on its NPC row,
+# which is the wrong home — what a wolf's mouth does is a fact about
+# wolves, not about this particular animal in this particular wood.
+extends: /nature/idea/species/kind/mammal
+data:
+  sleepDepth: deep
+  cover: [bracken, den]
+  smells: [{ aroma: /nature/aromas/living/animal/dog, strength: 10 }]
+  binomial: Canis lupus
+  commonNames: ["wolf", "gray wolf", "wolfshead", "beast"]
+  _bodyPlanPath: /nature/idea/species/BodyPlan/quadruped
+  vitalProfile:
+    coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
+    heartRate: { baseline: 90, survivableMin: 40, survivableMax: 240 }
+    respiratoryRate: { baseline: 24, survivableMin: 8, survivableMax: 60 }
+    bloodPressureSystolic: { baseline: 130, survivableMin: 70, survivableMax: 210 }
+    bloodPressureDiastolic: { baseline: 85, survivableMin: 40, survivableMax: 140 }
+    spo2: { baseline: 97, survivableMin: 68, survivableMax: 100 }
+    bloodVolume: { baseline: 3, survivableMin: 2, survivableMax: 3 }
+  naturalAttacks:
+    # Fangs closing — a deep narrow puncture.
+    - key: bite
+      channel: point
+      massScaled: true
+    # ⭐ The worry — a caught limb shaken until it tears. `edge`, so it
+    # climbs the laceration → avulsion ladder, and a wolf that gets hold of
+    # a finished opponent can take the limb.
+    - key: worry
+      channel: edge
+      massScaled: true
+  lifespanMax: 15
+  # ⭐ Crepuscular (organism-sleep D21): a wolf hunts at dusk and dawn and
+  # lies up through the day and the dead of night, not the whole dark.
+  circadianBand: crepuscular
+  diet: carnivore
+  longDescription: >-
+    A rangy gray wolf, all wire and hunger, its coat matted with the burrs
+    of the deep wood. It moves low and certain, the way a thing moves when
+    it has never once been the prey.
+  temperament:
+    - { disposition: boldness, valence: 30 }
+    - { disposition: sociability, valence: 30 }
+  clade: /nature/idea/species/animalia/chordata/mammalia/carnivora/canidae

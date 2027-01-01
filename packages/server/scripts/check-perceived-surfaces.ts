@@ -45,7 +45,7 @@
  * `platform/idea/api/CommandLogic.ts`, `lib/script/**`,
  * `platform/idea/registry/CardRegistry.ts`, `platform/idea/registry/MqlSubscriptionRegistry.ts`,
  * and every subscribable `read` body under the kernel's `lib/**` and every
- * pack's `src/lib/**`. Brains and logic singletons outside those roots
+ * pack's `source/lib/**`. Brains and logic singletons outside those roots
  * emit to nobody and are excluded by (b), never by an allowlist.
  *
  * Census, then ratchet: the ceiling is today's count; it may fall, never

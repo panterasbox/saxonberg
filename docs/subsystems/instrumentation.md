@@ -31,7 +31,7 @@ about the simulation, so they live on a free `system` verb beside
 The whole registration story for a fact the world can tell you:
 
 ```
-packages/content/<pack>/content/<root>/idea/reading/<channel>.yaml
+packages/content/<pack>/content/idea/reading/<channel>.yaml
   class: /<root>/idea/reading/<Channel>Reading
 ```
 

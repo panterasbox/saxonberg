@@ -39,7 +39,7 @@ function silence(): void {
 const ctxFor = (actor: unknown): CommandContext =>
   ({ commandGiver: actor, location: null, note } as unknown as CommandContext);
 
-const WATER = '/stuff/idea/material/_test/cool-water';
+const WATER = '/nature/idea/material/_test/cool-water';
 
 function ensureWater(): Material {
   return (

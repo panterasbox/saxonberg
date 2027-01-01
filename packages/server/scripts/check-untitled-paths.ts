@@ -6,27 +6,18 @@
  * and every `can` there fails closed. A row nobody claims is therefore
  * a row nobody can edit, broadcast over, or teleport within — silently.
  * This gate reads every shipped `pack.yaml`, collects the claims
- * (`requires.title[].extent`) and every path the packs ship (the
- * installer's template walk mirrored: every `content/**\/*.yaml` outside
- * the kind dirs, `cmd/` skipped at any depth; plus every document path —
- * `root + '/' + contentDir + '/' + key`, command views at `/platform/cmd/**` and
- * `/world/**\/cmd/**`), and reports any path under one of the nine
- * title roots with no claim as a prefix. Zero is green. It does not
- * import the mudlib (a script), so the walk rule is duplicated minimally.
+ * (`requires.title[].extent`) and the address of every row and document the
+ * packs ship, and reports any path under one of the title roots with no
+ * claim as a prefix. Zero is green.
  *
  * The `check-test-content.ts` shape: exported pure `classify`, a `--lint`
  * mode, a test beside it. CI-gating.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
-import { join, dirname, relative, basename } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
+import { join } from "path";
 import YAML from "yaml";
-import { NON_TEMPLATE_DIRS as LIB_NON_TEMPLATE_DIRS } from "../src/mud/lib/paths";
-import { inTreeDirNames, kindDocumentFiles, shippedDirNames, shippedKindDirs } from "./pack-roots";
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(HERE, "..", "..", "content");
+import { packManifests, packYaml } from "./pack-roots";
 
 /**
  * The title-bearing namespace roots, DERIVED from the claims (the
@@ -38,11 +29,6 @@ const CONTENT = join(HERE, "..", "..", "content");
 export function titleRootsOf(claims: readonly string[]): string[] {
   return [...new Set(claims.map((c) => "/" + c.split("/")[1]))];
 }
-/** The `content/` dirs that are NOT the template kind (`lib/paths.ts`), plus the two non-yaml trees this walk special-cases. */
-const NON_TEMPLATE_DIRS = new Set([...LIB_NON_TEMPLATE_DIRS, ...shippedKindDirs().keys(), "kinds", "msh", "wiki"]);
-/** The yaml document kinds' content dirs — read from the kind declarations (a hand copy had gone stale). */
-const DOCUMENT_DIRS = [...shippedKindDirs()].filter(([, k]) => k.ext === "yaml").map(([dir]) => dir);
-
 export interface Untitled {
   path: string;
   pack: string;
@@ -72,85 +58,14 @@ export function classify(
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-function* walk(dir: string, skipCmd: boolean, depth = 0): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const entry of readdirSync(dir)) {
-    if (entry.startsWith(".")) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      // An in-tree kind's dir (`cmd`, `ops`, `offices`) holds documents — unless it sits under `idea`.
-      if (skipCmd && inTreeDirNames().has(entry) && basename(dir) !== "idea") continue;
-      // A shipped kind's dir one folder down holds documents (one folder per culture).
-      if (skipCmd && depth === 0 && shippedDirNames().has(entry)) continue;
-      yield* walk(full, skipCmd, depth + 1);
-    } else yield full;
-  }
-}
-
-/** Every path a pack ships, the installer's rules mirrored: `[path, isTemplate]`. */
-export function shippedPathsOf(packRoot: string, root: string): Array<[string, boolean]> {
-  const content = join(packRoot, "content");
-  const out: Array<[string, boolean]> = [];
-  if (!existsSync(content)) return out;
-  for (const entry of readdirSync(content)) {
-    const full = join(content, entry);
-    const isDir = statSync(full).isDirectory();
-    if (isDir && NON_TEMPLATE_DIRS.has(entry)) {
-      if (DOCUMENT_DIRS.includes(entry)) {
-        for (const f of walk(full, false)) {
-          if (f.endsWith(".yaml")) out.push([`${root}/${entry}/` + relative(full, f).replace(/\.yaml$/, "").split("\\").join("/"), false]);
-        }
-      } else if (entry === "msh") {
-        for (const f of walk(full, false)) {
-          if (f.endsWith(".msh")) out.push([`${root}/msh/` + relative(full, f).replace(/\.msh$/, "").split("\\").join("/"), false]);
-        }
-      } else if (entry === "wiki") {
-        // Zone rows (`wiki/<ns>.yaml`) are templates; pages (`wiki/<ns>/<slug>.md`) are documents.
-        for (const f of walk(full, false)) {
-          const rel = relative(content, f).split("\\").join("/");
-          if (f.endsWith(".yaml")) out.push(["/" + rel.replace(/\.yaml$/, ""), true]);
-          else if (f.endsWith(".md")) out.push(["/" + rel.replace(/\.md$/, ""), false]);
-        }
-      }
-      continue;
-    }
-    if (isDir) {
-      for (const f of walk(full, true)) {
-        if (f.endsWith(".yaml")) out.push(["/" + relative(content, f).replace(/\.yaml$/, "").split("\\").join("/"), true]);
-      }
-      // A locality's views: `world/**/cmd/*.yaml` → `/world/**/cmd/<verb>`.
-      for (const f of walk(full, false)) {
-        const rel = relative(content, f).split("\\").join("/");
-        const dirs = rel.split("/").slice(0, -1);
-        const at = dirs.lastIndexOf("cmd");
-        if (f.endsWith(".yaml") && at >= 0 && dirs[at - 1] !== "idea" && !rel.includes("__tests__")) out.push(["/" + rel.replace(/\.yaml$/, ""), false]);
-      }
-    } else if (entry.endsWith(".yaml")) {
-      out.push(["/" + basename(entry, ".yaml"), true]);
-    }
-  }
-  // Documents in a kind's dir below the content root: `<root>/<content-relative path>`.
-  for (const d of kindDocumentFiles(content)) {
-    if (d.rel.split("/")[0] === d.dir || !d.file.endsWith(".yaml")) continue;
-    out.push([`${root}/${d.rel}`, false]);
-  }
-  return out;
-}
-
-interface Manifest { id: string; root?: string; requires?: { title?: Array<{ extent: string }> } }
+interface Manifest { requires?: { title?: Array<{ extent: string }> } }
 
 function scan(): { shipped: Shipped[]; claims: string[] } {
-  const shipped: Shipped[] = [];
-  const claims: string[] = [];
-  if (!existsSync(CONTENT)) return { shipped, claims };
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack);
-    const file = join(root, "pack.yaml");
-    if (!existsSync(file)) continue;
-    const m = YAML.parse(readFileSync(file, "utf8")) as Manifest;
-    for (const t of m.requires?.title ?? []) claims.push(t.extent);
-    for (const [path, template] of shippedPathsOf(root, m.root ?? `/${m.id}`)) shipped.push({ pack: m.id, path, template });
-  }
+  const claims = packManifests().flatMap((m) => {
+    const manifest = YAML.parse(readFileSync(join(m.dir, "pack.yaml"), "utf8")) as Manifest;
+    return (manifest.requires?.title ?? []).map((t) => t.extent);
+  });
+  const shipped = packYaml().map(({ pack, address, tree }) => ({ pack, path: address, template: tree === "content" }));
   return { shipped, claims };
 }
 

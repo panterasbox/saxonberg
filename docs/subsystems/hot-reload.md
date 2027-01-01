@@ -131,7 +131,7 @@ keeps its old prototype chain until the next restart.
 
 **Which files make a set** is `ImportGraph`'s answer
 (`lib/update/ImportGraph.ts`): a static scan of the server's `src/` and
-every pack's `src/` (non-type-only `import`/`export … from`, side-effect
+every pack's `source/` (non-type-only `import`/`export … from`, side-effect
 imports, literal `import()`, resolved relative and by `@saxonberg/…`
 specifier; an Api's edge to its own logic file left out) —
 `dependentsOf(files)` is the transitive closure. It also answers two of
@@ -170,9 +170,9 @@ so there is no built-JS path to plan for: the same `.ts` resolution
 holds in dev, test and prod. `reload <target>` accepts a **class path**
 (`/platform/thing/Thing`, `/system/arcana/thing/Wand`) and resolves it through
 `StuffApi.resolveClassFile` — the kernel tree, or a capability pack's
-`src/` (content-packs.md § The capability rung) — before falling back to
+`source/` (content-packs.md § The capability rung) — before falling back to
 the workspace-logical join; `pack sync <id>` reloads a pack's changed
-`src/` files the same way before re-hydrating its rows. Because tsx strips types without
+`source/` files the same way before re-hydrating its rows. Because tsx strips types without
 checking them, the `reload` verb then type-checks the reloaded file out
 of process (`--no-check` skips it, `--force` checks first and refuses on
 errors, and `typecheck` checks without swapping): see

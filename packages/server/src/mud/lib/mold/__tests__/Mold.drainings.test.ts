@@ -80,9 +80,9 @@ const advanceTo = (s: number): void => {
 };
 
 const WHEEL = '/stuff/thing/_drain/wheel';
-const CURD = '/stuff/idea/material/_drain/curd';
-const CHEESE = '/stuff/idea/material/_drain/cheese';
-const WHEY = '/stuff/idea/material/_drain/whey';
+const CURD = '/nature/idea/material/_drain/curd';
+const CHEESE = '/nature/idea/material/_drain/cheese';
+const WHEY = '/nature/idea/material/_drain/whey';
 const MILKER = '/platform/agent/Avatar/milker';
 
 function material(path: string, setup: (m: Syrup) => void): Syrup {

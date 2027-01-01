@@ -1,0 +1,14 @@
+# Dark rum wort — molasses and water, before the yeast has had it (sugar D8).
+extends: /nature/idea/material/kind/wort
+data:
+  smells: [{ aroma: /nature/aromas/food/sugar/molasses, strength: 300 }]
+  tastes: [{ type: sweet, amount: 120 }]
+  name: dark rum wort
+  keywords: [wort, rum, "dark rum wort"]
+  appearance: "a black, sticky-sweet wort"
+  density: 1050
+  nutrientAmounts:
+    sugar: 114300
+    water: 880000
+  tags: ["liquid", "dark-rum-wort"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

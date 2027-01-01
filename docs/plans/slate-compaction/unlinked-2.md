@@ -421,7 +421,7 @@ ferment build's W7); *"zero of the 22 `measure`/`analyze` controllers band
 on a discipline"* → the kernel tree has 18 `Measure*`/`Analyze*`
 controllers today (32 at 2026-09-01 by `git ls-tree`; the paths sweep and
 the mining pack moved several), none of which band — but
-`trade-mining/src/idea/cmd/perception/{MeasureStrike,MeasureDip,AnalyzeGround}Controller.ts`
+`trade-mining/source/idea/cmd/perception/{MeasureStrike,MeasureDip,AnalyzeGround}Controller.ts`
 DO band by `geology`, so *zero* is no longer literally true of the verb
 family. The status block now says so; the retrofit's step 1 is the
 inventory that re-takes them.

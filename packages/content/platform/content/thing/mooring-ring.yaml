@@ -1,0 +1,16 @@
+# A mooring ring — an iron ring leaded into rock, the bollard
+# of a landing that has no quay. A ship's line is made fast through it as
+# round any bollard.
+class: /platform/thing/Bollard
+data:
+  shortDescription: mooring ring
+  keywords: [ring, "mooring ring", "ring bolt", bollard]
+  longDescription: >-
+    A ring of iron as broad as two hands, leaded into the rock, the stone
+    around it scored by years of lines.
+  _materialPath: /nature/idea/material/element/iron
+  mass: 20
+  # ⭐ Rusted in FACT (decomposition D12): a bloom of rust on the whole —
+  # `look` says it, and a wire brush takes it off.
+  decay:
+    whole: { corrosion: bloom }

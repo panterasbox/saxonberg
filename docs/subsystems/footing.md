@@ -153,7 +153,7 @@ paving never wears an unshod hoof short.
 
 ## Authoring a place's footing
 
-- List the hazards in the place's `props:`. The commons (`/stuff/thing/footing/`) has a loose cobble, a curb, a root,
+- List the hazards in the place's `props:`. The commons (`/platform/thing/footing/`) has a loose cobble, a curb, a root,
   a step down, wet stone and ice; a place that is worse or kinder extends one and states its `difficulty`.
 - ⭐ **Say it so it can be read first.** `look floor` says what lies there, while it lies there; a hazard nobody could
   have read is a trap.
@@ -162,13 +162,13 @@ paving never wears an unshod hoof short.
 - A `difficulty` that the worst issued pair clears at a walk in the dark is a street's. Over 1 it puts a sober walker
   down by day.
 
-⭐ **The launch world lists no hazard**, pinned beside the content (`test-fixtures/src/launch/__tests__/footing.test.ts`):
+⭐ **The launch world lists no hazard**, pinned beside the content (`test-fixtures/source/launch/__tests__/footing.test.ts`):
 not the lounge or Dave's Bar, not Market Street, not Saxonberg. Glass on a floor there is glass somebody dropped, and it
 is on their record; any issued shoe turns it. The testbed's cobbled yard is where the footing rows are used.
 
 ## Dials
 
-`footing.*`, in the platform pack's `content/settings/body/footing.yaml`, each with what it comes to in meters or
+`footing.*`, in the platform pack's `documents/settings/body/footing.settings.yaml`, each with what it comes to in meters or
 steps, and read at use.
 
 ## Cost

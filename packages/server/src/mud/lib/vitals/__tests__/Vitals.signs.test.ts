@@ -41,7 +41,7 @@ function profiledSpecies(): Species {
     ...UNIVERSE_DEFAULT_VITAL_PROFILE,
     heartRate: { baseline: 50, survivableMin: 25, survivableMax: 200 },
   });
-  stampTemplatePathForTest(species, '/stuff/idea/species/test/profiled');
+  stampTemplatePathForTest(species, '/nature/idea/species/test/profiled');
   return species;
 }
 
@@ -84,7 +84,7 @@ describe('VitalsMixin — composition + storage', () => {
       ...UNIVERSE_DEFAULT_VITAL_PROFILE,
       bloodVolume: { baseline: 40, survivableMin: 30, survivableMax: 48 },
     });
-    stampTemplatePathForTest(cow, '/stuff/idea/species/test/cow');
+    stampTemplatePathForTest(cow, '/nature/idea/species/test/cow');
     const creature = makeStuff(() => new Creature());
     creature.setSpecies(cow);
     expect(creature.getVitalSign('bloodVolume').rawValue()).toBe(40);
@@ -124,7 +124,7 @@ describe('VitalsMixin — band lookup', () => {
 
   it('falls back to the universe default when the species has no profile', () => {
     const bare = makeStuff(() => new Fauna());
-    stampTemplatePathForTest(bare, '/stuff/idea/species/test/bare');
+    stampTemplatePathForTest(bare, '/nature/idea/species/test/bare');
     const creature = makeStuff(() => new Creature());
     creature.setSpecies(bare);
     expect(creature.getVitalBand('coreTemperature')).toEqual(

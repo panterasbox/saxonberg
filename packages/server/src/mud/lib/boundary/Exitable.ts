@@ -327,7 +327,7 @@ export interface ExitInstruction {
    */
   destination?: string;
   /**
-   * Exit-KIND template path (`/stuff/idea/exits/<kind>` — e.g. `archway`,
+   * Exit-KIND template path (`/platform/idea/exits/<kind>` — e.g. `archway`,
    * `stair`). When present, the exit is **cloned from the kind**
    * (hydrating the kind's authored traverse messages / media /
    * concealment / wheelPassable defaults) and then bound to this edge;

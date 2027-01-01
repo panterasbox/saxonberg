@@ -6,7 +6,7 @@
  *
  * ```yaml
  * enclosure:
- *   material: /stuff/idea/material/rock/granite
+ *   material: /nature/idea/material/rock/granite
  *   thicknessM: 0.45
  * ```
  *
@@ -70,10 +70,10 @@
  *
  * ```yaml
  * enclosure:                       # the walls — one layer, or a list
- *   - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
- *   - { material: /stuff/idea/material/organic/sawdust, thicknessM: 0.3 }
- *   - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
- * roof: { material: /stuff/idea/material/glass/glass, thicknessM: 0.004 }
+ *   - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+ *   - { material: /nature/idea/material/organic/sawdust, thicknessM: 0.3 }
+ *   - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+ * roof: { material: /nature/idea/material/glass/glass, thicknessM: 0.004 }
  * ```
  *
  * Either part may be `none` — an awning has no walls, a yard inside a

@@ -83,6 +83,10 @@ describe('the readers arm (#213)', () => {
     expect(bypassesReader(`${ownWalk}\nfor (const r of effectiveRows()) {}`)).toBe(false);
     expect(bypassesReader('// YAML.parse( CONTENT — prose only')).toBe(false);
   });
+  it('⭐ a walk of `packFiles` or `packYaml` is a walk: it reads every row, and folds none', () => {
+    const own = 'for (const { file } of packYaml()) { const d = YAML.parse(read(file)); if (d.class === "/x/Y") n++; }';
+    expect([bypassesReader(own), walksRawClass(own)]).toEqual([true, true]);
+  });
   it('an unlisted bypassing script fails; a stale listing fails; the test count is a ratchet', () => {
     expect(checkReaders({ scripts: ['check-x.ts'], tests: [] }, [], 0)[0]).toMatch(/never calls the one row reader/);
     expect(checkReaders({ scripts: [], tests: [] }, [{ file: 'check-x.ts' }], 0)[0]).toMatch(/drop the entry/);

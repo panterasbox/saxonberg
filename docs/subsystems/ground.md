@@ -271,7 +271,7 @@ and `reconcileSupport` (no-op). The pool, bare `stand`, bare `swim`, the
 shore's `drawAt` gate and the animal's refusal all read this ONE typed
 protocol, never shapes.
 
-- **`platform/thing/WaterSurface`** (row `/stuff/thing/surface/water-surface`,
+- **`platform/thing/WaterSurface`** (row `/platform/thing/surface/water-surface`,
   `TemplatePaths.waterSurface`) answers it the other way round:
   `bears → false` while the water is open, `supportIsSlotted → true`
   (standing here is holding `ground:1`; whoever does not hold it is in
@@ -458,7 +458,7 @@ kind) holds each body's withdrawal **per straw**, because a reservoir
 spans holdings and two bores into one are two straws in one glass.
 Capacity is never stored; recharge is **zero**.
 
-⭐ `GroundQueryMixin` (`src/lib/GroundQuery.ts`) is the place-based
+⭐ `GroundQueryMixin` (`source/lib/GroundQuery.ts`) is the place-based
 position trio — resolve the deposit, convert the cell, derive the seed —
 promoted here after being written three times privately.
 `GroundPointMixin` composes it and supplies the place from its container,

@@ -55,7 +55,7 @@ services: { boots: commission }
 serviceWords: { boots: Boots, made to your foot }   # how the slate lists it
 commissions:
   boots:
-    makes: /trade/tailoring/recipes/leather-boots
+    makes: /goods/arms/recipes/leather-boots
     taken: 'takes {whose} foot on a sheet of paper. "Boots to {whose} foot. Come back tomorrow."'
 ordersKeptOn: /…/thing/rack                          # a held-goods fixture in the room
 ```
@@ -254,7 +254,7 @@ build with *a counter is a vocation's instrument; it ships in
 ⭐ And a store in a **new locality is rows only**: the pack ships a `shop`
 archetype (counter · shelf · light · keeper) whose defaults
 `Archetype.materialize()` clones, proved by
-`trade-shopkeeping/src/__tests__/shop-archetype.test.ts`.
+`trade-shopkeeping/source/__tests__/shop-archetype.test.ts`.
 
 ## The counter (`Stock`)
 
@@ -587,7 +587,7 @@ goods at lease end ([furnishing.md](./furnishing.md) § Lease end). ⚠ The
 reclaim line still says *"back off the rack"* at a locker (wording, open).
 
 **The check rack (`rack check` — the bar-fight build)** composes **only the
-base**. `CheckRack` (`trade-hospitality/src/thing/CheckRack.ts` — a
+base**. `CheckRack` (`trade-hospitality/source/thing/CheckRack.ts` — a
 cloakroom is the publican's) `extends Locker` and narrows `accepts` to
 arms, affording `rack check` + `rack reclaim` (the `rack` noun), never
 `shelf consign`/`buy` — a checked weapon is a plain held good (no ask, no
@@ -603,7 +603,7 @@ shelf and a check rack. The lounge's warren stands its rack in the
 main room (its row's `props:`), so it is
 on the combat-free lounge side of the door to Dave's Bar.
 
-The `ConsignmentShelf` (`trade-shopkeeping/src/thing/ConsignmentShelf.ts`;
+The `ConsignmentShelf` (`trade-shopkeeping/source/thing/ConsignmentShelf.ts`;
 its mixin and surfaces stay in `lib/retail/HeldGoods.ts` (the rack half) and `lib/retail/ConsignmentShelf.ts`) composes
 `Persistable`, which is **load-bearing, not incidental**: it captures the
 consigned goods + their `_chattelId`s into a durable record, so a consigned
@@ -673,7 +673,7 @@ Sealable so the crafting gather walk finds the limes; the fruit are
 ## Content: the store on the new-player path
 
 Authored off the counting-houses avenue block
-(`world-seed/content/world/terminus/city/general-store/`), NORTH from the street, on the
+(`/world/terminus/city/general-store`), NORTH from the street, on the
 arrival→campus path. Its own zone + parcel (terminus-titled), addressed
 under the counting-houses Locality. A shop floor `props` the counter,
 the consignment shelf, and the cast (Pemby the clerk on the roster, Odell

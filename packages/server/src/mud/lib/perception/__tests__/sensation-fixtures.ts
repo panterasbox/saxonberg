@@ -1,25 +1,22 @@
 /** Stand the SHIPPED sensation rows up where a mouth reads them, with no document store behind them. */
 
-import { readdirSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { PerceptionApi } from '../../../api/perception';
-
-const DIR = fileURLToPath(new URL('../../../../../../content/base-library/content/sensations/', import.meta.url));
+import { documentFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
 export function sensationPath(word: string): string {
-  return `/base-library/sensations/${word}`;
+  return `/nature/sensations/${word}`;
 }
 
 /** A shipped row's data, by its word. */
 export function shippedSensation(word: string): Record<string, unknown> {
-  return YAML.parse(readFileSync(`${DIR}${word}.yaml`, 'utf8')) as Record<string, unknown>;
+  return YAML.parse(readFileSync(documentFile(sensationPath(word)), 'utf8')) as Record<string, unknown>;
 }
 
 export function installSensations(): void {
   const catalogue = PerceptionApi.sensations();
-  for (const file of readdirSync(DIR)) {
-    const word = file.replace(/\.yaml$/, '');
-    catalogue.remember(sensationPath(word), catalogue.parse(shippedSensation(word), sensationPath(word)));
+  for (const { path } of shippedDocuments('sensation')) {
+    catalogue.remember(path, catalogue.parse(shippedSensation(path.split('/').pop()!), path));
   }
 }

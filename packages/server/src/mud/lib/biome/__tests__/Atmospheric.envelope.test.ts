@@ -42,12 +42,12 @@ import type { Burner } from '../../fire/Burner';
 import { ContainmentApi } from '../../../api/containment';
 import { standRootBiome } from './root-biome';
 
-const GRANITE = '/stuff/idea/material/_env/granite';
-const OAK = '/stuff/idea/material/_env/oak';
-const TIN = '/stuff/idea/material/_env/tin';
-const BRICK = '/stuff/idea/material/_env/brick';
-const INDOOR = '/stuff/idea/biome/_env/indoor';
-const OUTDOOR = '/stuff/idea/biome/_env/outdoor';
+const GRANITE = '/nature/idea/material/_env/granite';
+const OAK = '/nature/idea/material/_env/oak';
+const TIN = '/nature/idea/material/_env/tin';
+const BRICK = '/nature/idea/material/_env/brick';
+const INDOOR = '/nature/idea/biome/_env/indoor';
+const OUTDOOR = '/nature/idea/biome/_env/outdoor';
 
 let clockS = 0;
 const advance = (gameSec: number): void => {

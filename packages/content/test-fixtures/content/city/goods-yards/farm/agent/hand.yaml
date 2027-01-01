@@ -1,0 +1,50 @@
+# Wen Hartley — the farm outfit's hand. Holds the outfit's `hand` position
+# (`purchases: true`): dealt the house card at hire, then the `consigns`
+# brain drives the literal verbs — `get`, `wallet use house`, `consign …
+# --ask` — carrying the stock to the cash-and-carry counter and consigning
+# it AS the outfit. The counter path is this config's, never the trade's.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  # ⭐ What this person has on comes from the person kind
+  # (`/platform/agent/person`). Until the envelope build no
+  # NPC row could author clothing at all — every authored person in
+  # the realm was naked, invisible only because every interior was
+  # 21 °C by decree.
+  # ⭐ The base three come from the parent; this row adds what is
+  # different about THIS person.
+  name: Wen Hartley
+  keywords: [hand, wen, hartley, sun-browned, market, knife, string]
+  pronouns: they
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  alternateNames: ["wen", "hartley"]
+  shortDescription: "sun-browned market hand with a knife on a string"
+  longDescription: |
+    A sun-browned hand with a paring knife on a string round their neck, who tastes one of everything before it goes out.
+  dispositions:
+    - { disposition: diligence, valence: 60 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values: each entry below expands into the same rows a
+  # lived history would have written, marked `claim`. Seeded once at
+  # onCreate and skipped if any claim already exists, so a reclone or
+  # a reboot cannot mint a second history.
+  # ⚠ A best-guess pass, explicitly provisional — the considered version
+  # is a content pass of its own before go-live.
+  archetype: hand
+  competence:
+    - { discipline: agriculture, asserting: novice }
+    - { discipline: retail-sales, asserting: novice }
+  behaviors:
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - "Looking for something?"
+          - "Everything out front's today's."
+          - "Mind the crates."
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "halves a lime and sniffs it." }
+          - { kind: free, value: "wets the sacking down again." }

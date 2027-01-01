@@ -42,8 +42,8 @@ import { chargeHot } from '../../../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../../../lib/fire/Burner';
 import { watchPlace, unwatchPlaces } from '../../../../lib/connection/__tests__/watched-places';
 
-const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
-const SMOKE = '/stuff/idea/material/gas/smoke';
+const CO2 = '/nature/idea/material/gas/carbon-dioxide';
+const SMOKE = '/nature/idea/material/gas/smoke';
 
 class Firewood extends CombustibleMixin(
   WetMixin(ThermalMixin(ReservedMixin(Good))),
@@ -69,7 +69,7 @@ function woodMaterial(): SolidFuel {
     m.setHeatOfCombustion(Quantity.of(16, 'MJ/kg'));
     m.setSpecificHeat(Quantity.of(2000, 'J/(kg·K)'));
     return m;
-  }, `/stuff/idea/material/_test/chem-wood-${seq}`) as unknown as SolidFuel;
+  }, `/nature/idea/material/_test/chem-wood-${seq}`) as unknown as SolidFuel;
 }
 
 /**
@@ -225,7 +225,7 @@ describe('fire chemistry — the oxygen leg, derived', () => {
     yard.setBiome(
       makeStuffAtPath(
         () => new SkyExposedBiome(),
-        '/stuff/idea/biome/_test/open-yard',
+        '/nature/idea/biome/_test/open-yard',
       ) as unknown as SkyExposedBiome,
     );
     const fire = await burningStack(yard, 20);

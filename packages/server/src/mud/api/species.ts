@@ -119,7 +119,7 @@ export class SpeciesApi {
 
   /**
    * ⭐ The body modules — the reusable pieces a body plan is composed of
-   * (a limb, a head, a torso), any pack's `content/body-modules/`, served
+   * (a limb, a head, a torso), any pack's `*.body-module.yaml`, served
    * by {@link BodyModuleCatalogue} (organism-biology D1). A plan's
    * `modules` setter ensures the ones it cites; a body reads them resident.
    */

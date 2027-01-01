@@ -108,7 +108,7 @@ const UNREMARKABLE_FLESH = 55;
  * ⭐ Trim — what a poor hand produces where a joint should have been, and
  * what a good hand's offcuts are.
  */
-const TRIM_ROW = '/stuff/thing/items/stew-meat';
+const TRIM_ROW = '/nature/thing/stew-meat';
 
 /**
  * What breaking a carcass puts on the butcher (cleanliness D6): blood and

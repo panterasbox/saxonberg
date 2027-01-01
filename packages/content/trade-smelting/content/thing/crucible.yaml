@@ -1,0 +1,15 @@
+# A crucible (dairy D19) — a thick refractory pot that stands IN the
+# furnace and catches the metal when it runs. ⭐ NOT a mold: what is left
+# to cool in it sets as a lump, and a lump wants remelting. Pour it into a
+# mold while it is bright. Bare-handed it burns (the shipped hot grab);
+# pouring it where it stands burns nobody.
+class: /platform/thing/Receptacle
+data:
+  shortDescription: crucible
+  keywords: [crucible, pot]
+  longDescription: >-
+    A thick-walled pot of gray refractory clay with a pinched lip, its
+    outside glazed in drips of old slag.
+  interiorCapacity: 1.5
+  _materialPath: /nature/idea/material/ceramic/refractory
+  mass: 4

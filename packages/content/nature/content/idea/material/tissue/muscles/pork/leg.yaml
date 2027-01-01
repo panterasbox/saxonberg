@@ -1,0 +1,10 @@
+# Pork leg. A pig walks less than a sheep does, and its leg is the leaner for it. Salted, it is a ham.
+extends: /nature/idea/material/kind/pork
+data:
+  name: pork leg
+  keywords: [leg, ham, pork, "pork leg"]
+  work: 0.6
+  composition:
+    - { materialPath: /trade/ranching/idea/material/organic/animal-fat, fraction: 0.08 }
+  # The word a recipe asks for it by.
+  tags: [tissue, animal, muscle, organic, edible, food, meat, pork, pork-leg, raw]

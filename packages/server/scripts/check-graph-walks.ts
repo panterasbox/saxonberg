@@ -63,7 +63,7 @@
 import { readFileSync } from "fs";
 import { relative } from "path";
 import ts from "typescript";
-import { MUD, SERVER_SRC, packSources, packSrcFiles } from "./pack-roots";
+import { MUD, SERVER_SRC, packSources, packSrcFiles, CONTENT } from "./pack-roots";
 
 /**
  * ⭐⭐⭐ The ceiling, and it is **ZERO**.
@@ -89,7 +89,7 @@ export const WALK_CEILING = 0;
 /**
  * The one file that is allowed to BE a walk, plus the sites whose
  * residue is a decision rather than an omission. Keyed by the
- * `src`-relative path (kernel) or `<pack>/src`-relative path.
+ * `src`-relative path (kernel) or the path under `packages/content` (a pack).
  */
 const RESIDUE_REASONS: Record<string, string> = {};
 
@@ -514,7 +514,7 @@ function main(): void {
         ...scanSource(
           file,
           readFileSync(file, "utf8"),
-          `${pack.id}/src/${relative(pack.srcDir, file)}`
+          relative(CONTENT, file)
         )
       );
     }

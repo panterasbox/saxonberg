@@ -12,7 +12,7 @@
  * rows).
  *
  * Counted: every call expression `AccessApi.asWorld(…)` in the kernel and
- * in every pack `src/` (tests excluded — a test may elevate freely).
+ * in every pack `source/` (tests excluded — a test may elevate freely).
  *
  * Census, then ratchet: the ceiling may fall and may only rise with a
  * reviewed site.

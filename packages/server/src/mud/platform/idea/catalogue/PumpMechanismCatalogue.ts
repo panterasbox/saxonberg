@@ -1,7 +1,7 @@
 /**
  * PumpMechanismCatalogue — the singleton that serves the `pump-mechanism`
  * documents (how a displacement machine moves its fluid: `suction`,
- * `force`, any pack's `content/pump-mechanisms/`), reached as
+ * `force`, any pack's `*.pump-mechanism.yaml`), reached as
  * `BulkableApi.pumpMechanisms()`. What a mechanism IS:
  * `lib/pump/PumpMechanism.ts`.
  *

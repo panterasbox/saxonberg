@@ -1,6 +1,6 @@
 /**
  * ReasonCatalogue — the singleton that serves the `reason` documents (why
- * an act can be refused: `locked`, `no-key`, any pack's `content/reasons/`),
+ * an act can be refused: `locked`, `no-key`, any pack's `*.reason.yaml`),
  * reached as `CommandApi.reasons()`. What a reason IS: `lib/command/Reason.ts`.
  *
  * ⭐ **A reason's code is its row's word** (failure-model D1, row-folders

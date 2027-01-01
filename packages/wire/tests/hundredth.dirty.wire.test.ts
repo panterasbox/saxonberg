@@ -88,7 +88,7 @@ declareFile({
     'water',
     'trade-mining',
     'trade-ice',
-    'generic-objects',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -100,7 +100,7 @@ const CROSSROADS_HUB = '/world/newbie-wilds/crossroads/hub';
 const TRAVEL_CARD = '/system/tpa/thing/travel-card';
 const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
 const ICEHOUSE_PLATFORM = '/world/terminus/hills/hollow-mere/icehouse/place/platform';
-const ICE_BLOCK = '/stuff/thing/casting/ice-block';
+const ICE_BLOCK = '/nature/thing/ice-block';
 const YARDS = '/world/terminus/city/goods-yards/yard';
 const ORE = '/world/terminus/hills/rejection/thing/copper-ore';
 const WHARFSIDE_BANK = '/world/terminus/city/wharfside/bank';

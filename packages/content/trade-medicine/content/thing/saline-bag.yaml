@@ -1,0 +1,12 @@
+# A saline bag — half a liter of salt water, the untyped volume floor
+# (blood build). `transfuse` reads salt-water as an expander.
+class: /platform/thing/Receptacle
+data:
+  shortDescription: bag of saline
+  keywords: [bag, saline, salt, water]
+  longDescription: |
+    A sealed pouch of clear salt water with a stoppered spout — no cells,
+    but it puts the volume back.
+  interiorCapacity: 0.5
+  interiorMaterial: /nature/idea/material/bulk/salt-water
+  interiorAmount: 0.5

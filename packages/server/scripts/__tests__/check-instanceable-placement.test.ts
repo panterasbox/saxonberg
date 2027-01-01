@@ -48,7 +48,7 @@ describe('check-instanceable-placement over a capability pack', () => {
     expect(tradePlacementOk('/system/arcana/Wand', true, [])).toBe(true);
   });
 
-  it('invariant 8: a pack src/ holds branches, behavior/ and lib/, and nothing else', () => {
+  it('invariant 8: a pack source/ holds branches, behavior/ and lib/, and nothing else', () => {
     expect(packSrcPlacementOk('thing/Wand.ts')).toBe(true);
     expect(packSrcPlacementOk('idea/cmd/magic/CastController.ts')).toBe(true);
     expect(packSrcPlacementOk('__tests__/x.test.ts')).toBe(true);
@@ -96,7 +96,7 @@ describe('check-instanceable-placement over a capability pack', () => {
 });
 
 describe('check-instanceable-placement invariant 19 — coin is issued, never authored (money-sweep D6)', () => {
-  const coin = { file: 'Coin.yaml', path: '/stuff/thing/Coin', data: { keywords: ['coin'] } };
+  const coin = { file: 'Coin.yaml', path: '/platform/thing/issued/Coin', data: { keywords: ['coin'] } };
 
   it('one blank coin row passes', () => {
     expect(cashRowFindings([coin])).toEqual([]);

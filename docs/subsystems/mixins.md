@@ -199,7 +199,7 @@ it twice, so its default hands on to the layer beneath, read from the
 mixin registry — [decay.md](./decay.md)), `SampleableMixin` (`lib/instrument/`),
 `ReadableMixin` (`lib/description/`), `WaterDrawableMixin` (`lib/bulk/`,
 water in reach), `AnchoringMixin` (`lib/expanse/`) and `LaunchableMixin`
-(`lib/place/`); and in packs' `src/lib/`: `FellableMixin`
+(`lib/place/`); and in packs' `source/lib/`: `FellableMixin`
 (trade-forestry), `AssayingMixin` (trade-mining), `HammerableMixin` and
 `QuenchableMixin` (trade-smithing). `WayIndexMixin` (`lib/place/`, W21)
 is a capability, not a protocol — no verb calls it. Table:
@@ -316,7 +316,7 @@ running total, not *what since last time?*: then no order of reads can lose any 
 ### ⭐ The file rule — a factory `FooMixin` lives in `Foo.ts`
 
 One factory, one file, named for it, without the suffix — in the kernel's
-`lib/**` and `world/**` and every pack's `src/lib/**`.
+`lib/**` and `world/**` and every pack's `source/lib/**`.
 `lint:mixin-files` holds it at 0 (controllers-are-io D7b moved the twelve
 that broke it: `Tooled.ts` → `Tool.ts`, `reserve.ts` →
 `reserve/Reserved.ts`, the two-factory `Consignment.ts` → `HeldGoods.ts` +
@@ -388,7 +388,7 @@ meant a pack could ship a mixin, compose it, match it from MQL — and
 still not be able to NAME it in its own command view, because
 `requires:` validated against `Object.values(Mixins)`. Since 2026-09-14
 the namespace is **federated**: `PackApi` reads every `_mixinName` under
-a discovered pack's `src/` and registers it with
+a discovered pack's `source/` and registers it with
 `MixinApi.registerPackMixin`, and `MixinApi.isDeclaredMixin` answers for
 both halves. A pack owns its own name constant instead
 (`export const SHIPMENT_DESK_MIXIN = 'ShipmentDeskMixin'`), and

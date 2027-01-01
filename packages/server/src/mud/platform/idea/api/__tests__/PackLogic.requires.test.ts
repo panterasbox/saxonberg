@@ -354,12 +354,12 @@ describe('the requires phase — coverage and the bounded reconcile', () => {
   });
 
   it('a pack whose whole host chain claims nothing passes coverage vacuously (pre-wave-3 shape)', async () => {
-    const root = writePack('base-library', [ROW('stuff/idea/material/x.yaml')]);
+    const root = writePack('nature', [ROW('nature/idea/material/x.yaml')]);
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     // Only its own maintainers group's path — the pen over the roll (paths D6).
-    expect(r!.requires.titlesGranted).toEqual(['/base-library/groups/maintainers']);
-    expect(r!.requires.groupsCreated).toEqual(['/base-library/groups/maintainers']);
+    expect(r!.requires.titlesGranted).toEqual(['/nature/groups/maintainers']);
+    expect(r!.requires.groupsCreated).toEqual(['/nature/groups/maintainers']);
   });
 
   it('a sold extent\'s rows are skipped-and-counted, never written; the host\'s holder still counts', async () => {
@@ -443,6 +443,21 @@ describe('the requires phase — the non-bootstrap precondition', () => {
   });
 });
 
+describe('the ground a manifest names', () => {
+  const host = (): string => writePack('host', [ROW('host/thing/h.yaml')], { root: '/host', manifest: { registers: ['/host/roll'], requires: { title: [{ extent: '/host' }] } } });
+
+  it('⭐ ground that is another pack\'s stops the install of the pack that names it, by name, and a register does not', async () => {
+    const thief = writePack('thief', [ROW('thief/thing/t.yaml')], { root: '/thief', dependsOn: ['host'], manifest: { grounds: { x: '/host/thing' } } });
+    const clerk = writePack('clerk', [ROW('clerk/thing/c.yaml')], { root: '/clerk', dependsOn: ['host'], manifest: { grounds: { roll: '/host/roll' }, requires: { title: [{ extent: '/clerk' }] } } });
+    const results = await PackApi.install([host(), thief, clerk]);
+    const of = (id: string) => results.find((r) => r.packId === id)!;
+    expect(of('host').failure).toBeNull();
+    expect(of('thief').failure?.error).toBe("PackApi: pack 'thief': grounds: 'x' (/host/thing) is not this pack's: /host is host's");
+    expect(of('clerk').failure).toBeNull();
+    expect(store.rows.some((r) => r.path === '/thief/thing/t')).toBe(false);
+  });
+});
+
 describe('the manifest', () => {
   // A manifest is read at discovery, before any pack is reconciled — a
   // malformed one throws out of `install` (nothing is written), exactly
@@ -450,7 +465,7 @@ describe('the manifest', () => {
   it('an unknown key fails at read', async () => {
     const root = writePack('typo', [ROW('stuff/thing/x.yaml')], { manifest: { requries: {} } });
     await expect(PackApi.install([root])).rejects.toThrow(
-      /unknown key 'requries' \(known: id, version, description, root, requires, boot, maintainers, testOnly\)/,
+      /unknown key 'requries' \(known: id, version, description, root, grounds, registers, requires, boot, maintainers, testOnly\)/,
     );
     expect(store.rows.filter((x) => x.__col === 'content')).toHaveLength(0);
   });
