@@ -145,10 +145,13 @@ describe("reserve supply — where every one is, in the approved words (alpha-mo
     expect(lines).not.toContain("In balance.");
   });
 
-  it("⛔ too much, or a count nobody finished, is never told as agreeing or as missing", async () => {
-    const much = await supply(reconcile({ found: 101_000, surplus: 1_000, outcome: "surplus", fullyBalanced: false }), null);
-    expect(sums(much)).toEqual([]);
+  it("⭐ nor with too much, which is the alarm besides", async () => {
+    const much = await supply(reconcile({ supply: 600_000, found: 601_000, surplus: 1_000, outcome: "surplus", fullyBalanced: false }), null);
+    expect(sums(much)).toEqual(["⚠ THEY DO NOT AGREE: 6,000 put in, 6,010 found. 10 too many."]);
     expect(much).toContain("⚠ OUT OF BALANCE: ⊙10 more in the world than was ever issued. Not posted — this is a bug.");
+  });
+
+  it("⛔ a count nobody finished is never told as agreeing or not", async () => {
     expect(sums(await supply(reconcile({ outcome: "unproved", unproved: "a record with no state" }), null))).toEqual([]);
   });
 });

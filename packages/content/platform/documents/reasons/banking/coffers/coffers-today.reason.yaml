@@ -1,0 +1,7 @@
+# `coffers`: one line of today's. The day is said once, on the first.
+facts:
+  first: text?
+  entry: text
+  amount: text
+says: "  {% if first %}today{% else %}     {% endif %}    {{ entry }}  {{ amount }}"
+topic: act.deed

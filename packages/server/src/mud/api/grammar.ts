@@ -102,6 +102,21 @@ const ORDINAL_NUMERIC: RegExp = /^(\d+)(st|nd|rd|th)$/;
  * The keyword tiers — see {@link GrammarApi.TIER_PHRASE}. Module constants
  * so the pure scorer below reads them without a static dispatch.
  */
+/** What follows an act and never the name of a thing: *fixed THE roof*, *helped OUT*. */
+const AFTER_AN_ACT: ReadonlySet<string> = new Set([
+  'the', 'a', 'an', 'my', 'our', 'your', 'his', 'her', 'its', 'their', 'this', 'that', 'these', 'those', 'some', 'all',
+  'us', 'me', 'them', 'him', 'it', 'up', 'out', 'off', 'down',
+]);
+
+/** Past acts that do not end in *-ed*, as they are said after *for*. */
+const IRREGULAR_ACTS: Readonly<Record<string, string>> = {
+  bought: 'buying', brought: 'bringing', built: 'building', caught: 'catching', did: 'doing', dug: 'digging',
+  drove: 'driving', fed: 'feeding', fought: 'fighting', found: 'finding', gave: 'giving', got: 'getting',
+  held: 'holding', kept: 'keeping', led: 'leading', lent: 'lending', lost: 'losing', made: 'making', paid: 'paying',
+  ran: 'running', sang: 'singing', sent: 'sending', sold: 'selling', stood: 'standing', taught: 'teaching',
+  told: 'telling', took: 'taking', went: 'going', won: 'winning', wrote: 'writing',
+};
+
 const TIER_PHRASE = 100;
 const TIER_WORDS = 60;
 const TIER_PREFIX = 40;
@@ -483,6 +498,32 @@ export class GrammarApi {
   @CallSecurity(SecurityPolicies.Public)
   static midSentence(title: string): string {
     return title.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+  }
+
+  /**
+   * ⭐ A reason as it was typed, as it reads after *for*: `a new sign` and
+   * `for a new sign` are both *a new sign*, `to fix the roof` is *fixing the
+   * roof*, and `found the missing keg` is *finding the missing keg*. A past
+   * act is read as one only with a word after it that the name of a thing
+   * never has there, so `used chairs` stays as it is.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static asCause(reason: string): string {
+    const bare = reason.trim().replace(/[.\s]+$/, '').replace(/^for\s+/i, '');
+    const [, to] = /^to\s+([a-z]+)\b/i.exec(bare) ?? [];
+    if (to !== undefined && !AFTER_AN_ACT.has(to.toLowerCase())) {
+      const act = to.toLowerCase();
+      const root = act.endsWith('e')
+        ? act.replace(/ie$/, 'y').replace(/([^eoy])e$/, '$1')
+        : act.replace(/^([^aeiou]*[aeiou])([bdfgklmnprtvz])$/, '$1$2$2');
+      return `${root}ing${bare.replace(/^to\s+[a-z]+/i, '')}`;
+    }
+    const [, verb, next] = /^([a-z]+)\s+([a-z]+)\b/i.exec(bare) ?? [];
+    if (verb === undefined || next === undefined || !AFTER_AN_ACT.has(next.toLowerCase())) return bare;
+    const past = verb.toLowerCase();
+    const root = past.replace(/ied$/, 'yed').replace(/ed$/, '');
+    const doing = IRREGULAR_ACTS[past] ?? (/[^e]ed$/.test(past) && /[aeiouy]/.test(root) ? `${root}ing` : null);
+    return doing === null ? bare : `${doing}${bare.slice(verb.length)}`;
   }
 
   /**

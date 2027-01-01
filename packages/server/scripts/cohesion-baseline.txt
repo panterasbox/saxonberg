@@ -168,7 +168,7 @@ packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts#TestHarnessLogic 4
 packages/server/src/mud/platform/idea/api/ZoneLogic.ts#ZoneLogic 2
 packages/server/src/mud/platform/idea/App.ts#App 2
 packages/server/src/mud/platform/idea/Band.ts#Band 2
-packages/server/src/mud/platform/idea/Business.ts#BusinessMixin 6
+packages/server/src/mud/platform/idea/Business.ts#BusinessMixin 5
 packages/server/src/mud/platform/idea/catalogue/AromaCatalogue.ts#AromaCatalogue 3
 packages/server/src/mud/platform/idea/catalogue/ConditionCatalogue.ts#ConditionCatalogue 2
 packages/server/src/mud/platform/idea/catalogue/IllustrationCatalogue.ts#IllustrationCatalogue 2

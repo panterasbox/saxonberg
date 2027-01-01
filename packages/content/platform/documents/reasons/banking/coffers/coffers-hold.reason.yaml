@@ -1,0 +1,6 @@
+# More was asked out of the coffers than there is in them.
+facts:
+  ground: text
+  holds: text
+says: "{{ ground | cap }} holds {{ holds }}."
+topic: act.deed

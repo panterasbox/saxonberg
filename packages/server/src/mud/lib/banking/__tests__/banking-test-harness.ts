@@ -73,6 +73,7 @@ function matches(
     k in d ? d[k] : k.split('.').reduce<unknown>((o, part) => (o as Record<string, unknown> | null | undefined)?.[part], d);
   return Object.entries(q).every(([k, v]) => {
     const held = at(k);
+    if (v !== null && typeof v === 'object' && '$gte' in v) return (held as number) >= (v as { $gte: number }).$gte;
     return held === v || (Array.isArray(held) && !Array.isArray(v) && held.includes(v));
   });
 }

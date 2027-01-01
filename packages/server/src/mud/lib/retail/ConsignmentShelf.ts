@@ -285,6 +285,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       amountMinor: number,
       taxableMinor: number,
       splits: RemittanceSplit[] = [],
+      good?: Stuff,
     ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
       const venuePath = (this as unknown as Stuff).getIdentityPath();
       if (this.tradeOnly) {
@@ -293,7 +294,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()), null, till);
         if (quote?.by !== "credential") return null;
       }
-      return EmploymentApi.settleSale(venuePath, amountMinor, taxableMinor, "a purchase", splits);
+      return EmploymentApi.settleSale(venuePath, amountMinor, taxableMinor, "a purchase", splits, good);
     }
 
     public getListingCapOverride(): number | null {
@@ -601,6 +602,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           ask,
           commission, // only the commission is the store's taxable revenue
           splits,
+          item,
         );
         if (!paid) return this.refusedBroke(item, sale.word, ask);
       }

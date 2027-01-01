@@ -47,6 +47,11 @@ export interface Charge {
   payeeKey?: string;
   /** Off-ledger destination — the receiver of cash (for the cash method). */
   payeeContainer?: Stuff & Container;
+  /**
+   * The good bought, where it is somebody else's and not the seller's own: a
+   * seat that buys for a place may buy it only as stock (alpha-money W5).
+   */
+  good?: Stuff;
   /** Cuts routed to third-party accounts alongside the main leg. */
   splits?: RemittanceSplit[];
   /** The P&L line the main leg rolls up into (default `sales`). */

@@ -139,6 +139,10 @@ const PayTermsCallers = SecurityPolicies.AnyOf(
     },
   }),
 );
+const CoffersReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/cmd/banking/coffers/CoffersShowController"),
+  SecurityPolicies.FromModule("/platform/idea/cmd/banking/coffers/CoffersBookController"),
+);
 const DisburseCallers = SecurityPolicies.AnyOf(
   FromContractLogic,
   SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic"),
@@ -210,6 +214,51 @@ export interface CoffersView {
   accountId: string;
   /** The institution keeping them now: the Land Bank, unless they were moved; the Central Bank for the treasury's. */
   bank: string;
+}
+
+/** A sum for coffers as it was typed, and what it is for. */
+export interface CoffersAsked {
+  amount: string;
+  why: string;
+}
+
+/** Why coffers said no: a reason row words it. */
+export interface CoffersRefusal {
+  ok: false;
+  reason: string;
+  facts: Record<string, string | Stuff>;
+}
+
+/** What `coffers put`, `take` and `pay` did, for the row that says it. */
+export type CoffersAct =
+  | { ok: true; facts: { amount: string; why: string; ground: string; holds: string; payee?: Stuff } }
+  | CoffersRefusal;
+
+/** One line of coffers, told from their side. */
+export interface CoffersLine {
+  /** The game second it was posted. */
+  at: number;
+  /** Whoever was at the other end, by name, or `''`. */
+  who: string;
+  /** What it was for. */
+  why: string;
+  /** Signed; money that came straight back has no sign. */
+  amount: string;
+  /** The act it was part of, or `''` for work nobody chose. */
+  act: string;
+}
+
+/** Coffers as one of those who hold them reads them (`BankingApi.coffersBook`). */
+export interface CoffersBook {
+  ok: true;
+  /** What they are called, mid-sentence. */
+  ground: string;
+  /** Whether the ground asked about has none of its own. */
+  elsewhere: boolean;
+  holds: Money;
+  lines: CoffersLine[];
+  /** What went out and came straight back, in the same span: how much (`''` for none), and for what. */
+  back: { amount: string; for: string[] };
 }
 
 export class BankingApi {
@@ -367,6 +416,42 @@ export class BankingApi {
   @CallSecurity(SecurityPolicies.Public)
   public static async coffersOf(path: string): Promise<CoffersView | null> {
     return logic().coffersOf(path);
+  }
+
+  /**
+   * ⭐ The coffers the ground at `path` pays from, as the one asking may read
+   * them: what they hold, and their lines. `today`'s leave out what went out
+   * and came straight back, which has a sum of its own; `all` is every line.
+   * Refused to anybody who is not one of those who hold that ground.
+   */
+  @CallSecurity(CoffersReaders)
+  public static coffersBook(path: string, span: "today" | "all"): Promise<CoffersBook | CoffersRefusal> {
+    return logic().coffersBook(path, span);
+  }
+
+  /**
+   * ⭐ Put money of your own into the coffers the ground at `path` pays from:
+   * out of your bank, or your hand, whichever covers it. Anybody may.
+   */
+  @CallSecurity(SecurityPolicies.FromModule("/platform/idea/cmd/banking/coffers/CoffersPutController"))
+  public static coffersPut(path: string, asked: CoffersAsked): Promise<CoffersAct> {
+    return logic().coffersPut(path, asked);
+  }
+
+  /**
+   * ⭐⭐ Take money out of the coffers the ground at `path` pays from, into your
+   * bank, or your hand if you have none. Whoever holds that ground may; where
+   * more than one does, another of them has to say yes.
+   */
+  @CallSecurity(SecurityPolicies.FromModule("/platform/idea/cmd/banking/coffers/CoffersTakeController"))
+  public static coffersTake(path: string, asked: CoffersAsked): Promise<CoffersAct> {
+    return logic().coffersTake(path, asked);
+  }
+
+  /** {@link coffersTake}, to a player: their bank, or coin if they have none and are here. */
+  @CallSecurity(SecurityPolicies.FromModule("/platform/idea/cmd/banking/coffers/CoffersPayController"))
+  public static coffersPay(path: string, payee: Stuff, asked: CoffersAsked): Promise<CoffersAct> {
+    return logic().coffersPay(path, payee, asked);
   }
 
   /**

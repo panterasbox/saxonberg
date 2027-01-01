@@ -25,10 +25,19 @@ import type { Cash } from "../../../lib/banking/Cash";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import type { Business } from "../Business";
 import type { Terms } from "../../../lib/banking/Terms";
 import { GrammarApi } from "../../../api/grammar";
 import BankApp from "../BankApp";
-import type { BankAnswer, CoffersView } from "../../../api/banking";
+import type {
+  BankAnswer,
+  CoffersAct,
+  CoffersAsked,
+  CoffersBook,
+  CoffersLine,
+  CoffersRefusal,
+  CoffersView,
+} from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
 import type { CredentialWallet } from "../../../lib/credential/CredentialWallet";
 import PaymentCard from "../../thing/PaymentCard";
@@ -39,6 +48,7 @@ import type {
   SettleQuote,
 } from "../../../lib/banking/Charge";
 import { Refusal } from "../../../lib/errors";
+import { Zone } from "../../../lib/zone/Zone";
 import { SecurityError } from "../../../lib/security/errors";
 import { AppApi } from "../../../api/app";
 import { AddressApi } from "../../../api/address";
@@ -2236,7 +2246,14 @@ async function settleLegs(
     throw new Refusal("insufficient-funds", { amount: charge.amount.render() });
   }
   legs.push(...taxLegs);
-  const txId = await postTransaction("payment", legs, { by: "seat", duty: "stock" });
+  const right: CoffersRight = { by: "seat", duty: "stock", good: charge.good, priceMinor: charge.amount.minor };
+  // A person's good that the place has no call to buy: the card says no, and whoever keeps the ground is told why.
+  if (charge.good && drawnFrom(legs).includes(routingAccount)) {
+    const party = actingParty();
+    const why = await lacksRight(right, party, "payment", legs, routingAccount);
+    if (why !== null) throw new Refusal("house-card-declined", {}, { message: refusedOutOf(routingAccount, "payment", why, party).message });
+  }
+  const txId = await postTransaction("payment", legs, right);
   const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
   return { method: "credential", accountId: routingAccount, corpoKey, txId };
 }
@@ -2551,12 +2568,18 @@ async function cardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
 
 /** Does `person` buy for a house that pays from `accountId`: a company's own account, or the coffers of its ground? */
 async function buysOn(person: Stuff, accountId: string): Promise<boolean> {
-  if (!MixinApi.isEmployed(person)) return false;
+  return (await housesPaidFrom(person, accountId)).length > 0;
+}
+
+/** The houses `person` buys for that pay from `accountId`. */
+async function housesPaidFrom(person: Stuff, accountId: string): Promise<(Stuff & Business)[]> {
+  if (!MixinApi.isEmployed(person)) return [];
   const owner = partyOf(accountId);
+  const out: (Stuff & Business)[] = [];
   for (const house of await person.buysFor()) {
-    if (house.getIdentityPath() === owner || (await standingAccountOfImpl(house.getAccountPath())) === accountId) return true;
+    if (house.getIdentityPath() === owner || (await standingAccountOfImpl(house.getAccountPath())) === accountId) out.push(house);
   }
-  return false;
+  return out;
 }
 
 async function payDrawImpl(
@@ -3506,7 +3529,7 @@ async function lacksRight(
     case "holder":
       if (treasury) return "the treasury is the Minister of Finance's to spend";
       if (!party.isPlayer || party.forced || party.agent || !party.played) return "its holder is a person, asking for themselves";
-      return holderLacks(party, partyOf(accountId).slice(Account.COFFERS_PREFIX.length));
+      return HOLDER_LACKS[await holderLacks(party.person, partyOf(accountId).slice(Account.COFFERS_PREFIX.length)) ?? "nothing"];
     case "minister":
       if (!treasury) return "the Minister of Finance spends the treasury, and no other ground's";
       return (await holdsSeat(party, MINISTER_OFFICE)) ? null : "only the Minister of Finance spends the treasury";
@@ -3516,7 +3539,12 @@ async function lacksRight(
     case "seat": {
       if (party.person === null || !(await buysOn(party.person, accountId))) return "nobody acting holds a seat that buys there";
       for (const leg of out) {
-        if (leg.category === "transfer" || !(await sellsStock(leg.to))) return "a seat buys stock and posts orders, and never pays a person";
+        if (leg.category === "transfer") return "a seat buys stock and posts orders, and never pays a person";
+        if (await sellsStock(leg.to)) continue;
+        if (leg.category !== "consignment" || !right.good) return "a seat buys stock and posts orders, and never pays a person";
+        const most = await worthAsStock(party.person, accountId, right.good);
+        if (most === null) return "what somebody is selling is bought only where the place is short of it";
+        if ((right.priceMinor ?? Infinity) > most) return "its usual supplier sells it for less";
       }
       return null;
     }
@@ -3539,17 +3567,24 @@ async function holdsSeat(party: ActingParty, office: string): Promise<boolean> {
   return CompactApi.holdsOffice(party.person, office);
 }
 
+/** What {@link holderLacks} finds, for the log: the doors word it from a row. */
+const HOLDER_LACKS = {
+  nothing: null,
+  "not-holder": "they do not hold that ground",
+  "another-yes": "another member has to say yes",
+} as const;
+
 /**
- * Why whoever is acting may not take money out of `extent`'s coffers as its holder, or
+ * Why `person` may not take money out of `extent`'s coffers as its holder, or
  * null (alpha-money D4): whoever the title names, whoever heads the
  * organization it names, or any member of the group it names. ⭐ Where more
  * than one could, another of them has to have said yes: that answer is kept by
  * the ask, which W6 builds, and until it does there is none to read.
  */
-async function holderLacks({ person }: ActingParty, extent: string): Promise<string | null> {
+async function holderLacks(person: Stuff | null, extent: string): Promise<"not-holder" | "another-yes" | null> {
   const owner = await ParcelApi.ownerOf(extent);
   const who = person?.getIdentityPath() ?? "";
-  const no = "they do not hold that ground";
+  const no = "not-holder";
   if (owner === null || person === null || !who) return no;
   if (owner.kind === "player") return owner.templatePath === who ? null : no;
   if (owner.kind === "office") {
@@ -3569,7 +3604,235 @@ async function holderLacks({ person }: ActingParty, extent: string): Promise<str
     // A committee heads it: all of them do. An office, a seat or a person: one.
     roll = authority?.kind !== "committee" ? [who] : over?.kind === "group" ? await GroupApi.rollOf(over.path) : [];
   }
-  return roll.length === 1 ? null : "another member has to say yes";
+  return roll.length === 1 ? null : "another-yes";
+}
+
+/* ─────────── coffers, by hand (alpha-money W5) ─────────── */
+
+/** The coffers the ground at a path pays from, as its people know them. */
+interface Pot extends CoffersView {
+  /** What they are called, mid-sentence: the house standing there, else the ground. */
+  name: string;
+  /** Whether the ground at the path has none of its own, and pays from these. */
+  elsewhere: boolean;
+}
+
+/** The pot the ground at `path` pays from, or null on ground nobody holds, where nobody is a member. */
+async function potAt(path: string): Promise<Pot | null> {
+  const view = await coffersOfImpl(path);
+  if (view === null) return null;
+  const own = ParcelApi.coveringParcelOfSync(path)?.extent === view.extent;
+  return { ...view, name: await potName(view.extent, path), elsewhere: !own };
+}
+
+/**
+ * ⭐ What the coffers of `extent` are called, asked from `path`: by the house
+ * there that is paid from them and stands on that ground (*Dave's Bar*), else
+ * by the ground itself (*the lounge*).
+ */
+async function potName(extent: string, path: string): Promise<string> {
+  const { EmploymentApi } = await import("../../../api/employment");
+  const house = EmploymentApi.operatorsAt(StuffApi.findByTemplatePath<Stuff>(path) ?? null).find(
+    (b) => !b.getBanksAt() && (b.getIdentityPath() ?? "").startsWith(`${extent}/`),
+  );
+  return house ? house.label() : groundName(extent);
+}
+
+/** A piece of ground by name, mid-sentence: the place addressed there, else its zone's name, else its path's last part. */
+async function groundName(extent: string): Promise<string> {
+  if (extent === Account.TREASURY_OWNER) return "the treasury";
+  const leaf = (extent.split("/").pop() ?? extent).replace(/-/g, " ");
+  const at = await StuffApi.singleton<Stuff>(extent).catch(() => null); // @quiet ground with no row of its own goes by its path
+  if (at === null) return leaf;
+  const { locality, address } = await AddressApi.resolveFor(at);
+  // Only a place that IS this ground: a lot is not called by its town's name.
+  if (locality !== null && locality.getAddress() === address) return GrammarApi.midSentence(locality.getName());
+  const own = at instanceof Zone ? at.getName() : at.getPresentation();
+  return own === "" ? leaf : GrammarApi.midSentence(own);
+}
+
+/** May `person` read the coffers of `extent`: is it theirs, or are they one of those who hold it? */
+async function readsCoffers(person: Stuff | null, extent: string): Promise<boolean> {
+  if (person === null) return false;
+  const { CompactApi } = await import("../../../api/compact");
+  if (extent === Account.TREASURY_OWNER) return CompactApi.holdsOffice(person, MINISTER_OFFICE);
+  const owner = await ParcelApi.ownerOf(extent);
+  if (owner?.kind === "player") return owner.templatePath === person.getIdentityPath();
+  if (owner?.kind === "office") return CompactApi.holdsOffice(person, owner.office);
+  return CompactApi.isCommitteeMember(person, extent);
+}
+
+const no = (reason: string, facts: Record<string, string | Stuff> = {}): CoffersRefusal => ({ ok: false, reason, facts });
+
+/** What somebody who is no member of `pot`'s ground reads. */
+function notMember(pot: Pot): CoffersRefusal {
+  return pot.elsewhere ? no("coffers-elsewhere", { ground: pot.name }) : no("coffers-not-member");
+}
+
+/** What `pot` holds, as a line of it says: the number alone. */
+function potHolds(pot: Pot): string {
+  return Money.of(balanceMinor(pot.accountId), BankingApi.compactCurrency()).renderFigure();
+}
+
+/** What a sum was typed as, and what for: both in hand, or why not. */
+function askedFor(asked: CoffersAsked): { ok: true; amount: Money; why: string } | CoffersRefusal {
+  const currency = BankingApi.compactCurrency();
+  const typed = asked.amount.trim();
+  const minor = typed === "" ? null : unitsToMinor(Number(typed.replace(/,/g, "")), currency);
+  if (minor === null || minor <= 0) return no("reserve-bad-amount", { amount: typed });
+  const why = asked.why.trim().replace(/^["'](.*)["']$/, "$1").trim();
+  return why === "" ? no("coffers-no-reason") : { ok: true, amount: Money.of(minor, currency), why };
+}
+
+/** See {@link BankingApi.coffersPut}. */
+async function coffersPutImpl(path: string, asked: CoffersAsked): Promise<CoffersAct> {
+  const by = ExecutionContextApi.getActor();
+  const pot = await potAt(path);
+  if (pot === null) return no("coffers-not-member");
+  const sum = askedFor(asked);
+  if (!sum.ok) return sum;
+  const { amount, why } = sum;
+  const key = by instanceof Stuff ? by.getIdentityPath() : null;
+  if (!(by instanceof Stuff) || !key) throw new Refusal("no-payer");
+  let have = 0;
+  let from: string | null = null;
+  for (const account of (await accountsOfImpl(key)).sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))) {
+    const held = balanceMinor(account.accountId);
+    have = Math.max(have, held);
+    if (held >= amount.minor && !(await frozenReasonOf(account.accountId))) {
+      from = account.accountId;
+      break;
+    }
+  }
+  if (from !== null) {
+    await postTransaction("transfer", [legBetween(from, pot.accountId, amount, "transfer", why)], null);
+  } else {
+    const purse = MixinApi.isContainer(by) ? by : null;
+    have = Math.max(have, purse === null ? 0 : cashOnHand(purse, amount.currency));
+    // ⭐⭐ The coin is taken first, in one block; a posting that fails gives it back (money-sweep D4).
+    const take = purse === null ? null : takeCoin(purse, amount.minor, amount.currency);
+    if (take === null) return no("coffers-you-have", { have: Money.of(have, amount.currency).renderFigure() });
+    try {
+      await postTransaction("deposit", [legBetween(Account.CASH_BRIDGE, pot.accountId, amount, "transfer", why)], null);
+    } catch (err) {
+      await restoreCoin(take);
+      throw err;
+    }
+    settleTake(take);
+  }
+  return { ok: true, facts: { amount: amount.renderFigure(), why: GrammarApi.asCause(why), ground: pot.name, holds: potHolds(pot) } };
+}
+
+/**
+ * See {@link BankingApi.coffersTake} and {@link BankingApi.coffersPay}: out of
+ * the coffers, to whoever is asking or to `payee`. Every no is said here, before
+ * the ledger's own check ({@link clearCoffers}), which still has the last word.
+ */
+async function coffersOut(path: string, asked: CoffersAsked, payee: Stuff | null): Promise<CoffersAct> {
+  const { person } = actingParty();
+  const pot = await potAt(path);
+  if (pot === null) return no("coffers-not-member");
+  // The treasury is the Minister's to appropriate, and nobody takes from it as its holder.
+  const lacks = pot.extent === Account.TREASURY_OWNER ? "not-holder" : await holderLacks(person, pot.extent);
+  if (person === null || lacks === "not-holder") return notMember(pot);
+  const sum = askedFor(asked);
+  if (!sum.ok) return sum;
+  const { amount, why } = sum;
+  const short = (): CoffersRefusal => no("coffers-hold", { ground: pot.name, holds: potHolds(pot) });
+  if (balanceMinor(pot.accountId) < amount.minor) return short();
+  if (lacks === "another-yes") return no("coffers-another-yes");
+  const to = payee ?? person;
+  const account = await receivingAccountOfImpl(to.getIdentityPath() ?? "");
+  const leg = legBetween(pot.accountId, account ?? Account.CASH_BRIDGE, amount, "transfer", why, to.getIdentityPath());
+  try {
+    if (account !== null) {
+      await postTransaction("transfer", [leg], { by: "holder", ask: null });
+      touchEstateOfAccount(account);
+    } else {
+      const here = to === person || (MixinApi.isContainable(to) && MixinApi.isContainable(person) && to.getContainer() === person.getContainer());
+      if (!here || !MixinApi.isContainer(to)) return no("coffers-no-bank", { payee: to });
+      await payOutCoin(to, amount, "withdraw", [leg], { by: "holder", ask: null });
+    }
+  } catch (err) {
+    // Spent by somebody else since it was read: the same answer, with what there is now.
+    if (err instanceof Refusal && err.reason === "insufficient-funds") return short();
+    throw err;
+  }
+  return {
+    ok: true,
+    facts: { ...(payee === null ? {} : { payee }), amount: amount.renderFigure(), why: GrammarApi.asCause(why), ground: pot.name, holds: potHolds(pot) },
+  };
+}
+
+/** What a category is called when its money came straight back. */
+const BACK_WORDS: Partial<Record<PnlCategory, string>> = {
+  piecework: "wages",
+  sales: "stock",
+  terms: "stock",
+  consignment: "stock",
+};
+
+/** See {@link BankingApi.coffersBook}. */
+async function coffersBookImpl(path: string, span: "today" | "all"): Promise<CoffersBook | CoffersRefusal> {
+  const pot = await potAt(path);
+  if (pot === null) return no("coffers-not-member");
+  const actor = ExecutionContextApi.getActor();
+  if (!(await readsCoffers(actor instanceof Stuff ? actor : null, pot.extent))) return notMember(pot);
+  const today = Math.floor(WorldClockApi.getNow().rawValue() / SECONDS_PER_GAME_DAY) * SECONDS_PER_GAME_DAY;
+  const rows = (await entriesForImpl(pot.accountId, span === "today" ? today : null)).sort(
+    (a, b) => (a.realAt || 0) - (b.realAt || 0) || (a.at || 0) - (b.at || 0),
+  );
+  const back = rows.filter((r) => r.cameStraightBack());
+  const figure = (minor: number): string => Money.of(minor, BankingApi.compactCurrency()).renderFigure();
+  const lines: CoffersLine[] = [];
+  for (const r of span === "today" ? rows.filter((row) => !row.cameStraightBack()) : rows) {
+    const delta = r.deltaFor(pot.accountId);
+    lines.push({
+      at: r.at,
+      who: await partyWords((delta > 0 ? r.fromParty : r.toParty) || (r.actor === "system" ? "" : r.actor)),
+      why: r.category === "wages" ? "a shift" : (await r.memoFor(pot.accountId, "book")) || r.category,
+      amount: r.cameStraightBack() ? figure(r.amount) : `${delta > 0 ? "+" : ""}${figure(delta)}`,
+      act: r.actId,
+    });
+  }
+  return {
+    ok: true,
+    ground: pot.name,
+    elsewhere: pot.elsewhere,
+    holds: Money.of(balanceMinor(pot.accountId), BankingApi.compactCurrency()),
+    lines,
+    back: {
+      amount: back.length === 0 ? "" : figure(back.reduce((n, r) => n + r.amount, 0)),
+      for: [...new Set(back.map((r) => BACK_WORDS[r.category] ?? r.category))],
+    },
+  };
+}
+
+/** Whoever was at the other end of a line, by name; `''` when nobody was. */
+async function partyWords(party: string): Promise<string> {
+  if (party === "") return "";
+  if (isCoffersOwner(party)) return groundName(party.replace(Account.COFFERS_PREFIX, ""));
+  if (!party.startsWith("/")) return "";
+  const leaf = party.slice(party.lastIndexOf("/") + 1);
+  if (PlayerApi.isAvatarIdentityPath(party)) return (await PlayerApi.nameInFullOf(leaf)) ?? leaf;
+  const at = StuffApi.findByIdentityPath(party)[0] ?? (await StuffApi.singleton<Stuff>(party).catch(() => null)); // @quiet somebody who is gone goes by their path
+  if (at === null) return leaf.replace(/-/g, " ");
+  if (MixinApi.isOrganization(at)) return at.label();
+  return MixinApi.isNamed(at) ? at.getNameInFull() || at.getPresentation() : at.getPresentation();
+}
+
+/**
+ * ⭐ The most a seat of `person`'s may pay out of `accountId` for a good
+ * somebody is selling there (alpha-money W5): the usual supplier's price, for a
+ * line their house is short of. ⚠ The owner has still to say so; this is the one rule.
+ */
+async function worthAsStock(person: Stuff, accountId: string, good: Stuff): Promise<number | null> {
+  let most: number | null = null;
+  for (const house of await housesPaidFrom(person, accountId)) {
+    const worth = await house.stockWorth(good);
+    if (worth !== null) most = Math.max(most ?? 0, worth);
+  }
+  return most;
 }
 
 /** Does stock or work bought with a place's money go to `accountId`: a house, other coffers, a job's stake? Never a person, never coin. */
@@ -3880,13 +4143,12 @@ async function bumpSupply(
   await SupplyAggregate.warm();
 }
 
-/** All ledger rows touching `accountId` on either side (dedup by `_id`). */
-async function entriesForImpl(accountId: string): Promise<LedgerEntry[]> {
+/** All ledger rows touching `accountId` on either side (dedup by `_id`), from game second `sinceS` on. */
+async function entriesForImpl(accountId: string, sinceS: number | null = null): Promise<LedgerEntry[]> {
   if (!active()) return [];
-  const out = await LedgerEntry.find<LedgerEntry>({ fromAccount: accountId });
-  const incoming = await LedgerEntry.find<LedgerEntry>({
-    toAccount: accountId,
-  });
+  const since = sinceS === null ? {} : { at: { $gte: sinceS } };
+  const out = await LedgerEntry.find<LedgerEntry>({ fromAccount: accountId, ...since });
+  const incoming = await LedgerEntry.find<LedgerEntry>({ toAccount: accountId, ...since });
   const seen = new Set(out.map((r) => r._id));
   for (const r of incoming) if (!seen.has(r._id)) out.push(r);
   return out;
@@ -4194,6 +4456,33 @@ export class BankingLogic extends ApiLogic {
   @CallSecurity(BankingApiCallers)
   public async receivingAccountOf(key: string, at?: string): Promise<string | null> {
     return receivingAccountOfImpl(key, at);
+  }
+
+  /** See {@link BankingApi.coffersBook}. */
+  @CallSecurity(BankingApiCallers)
+  public async coffersBook(path: string, span: "today" | "all"): Promise<CoffersBook | CoffersRefusal> {
+    return coffersBookImpl(path, span);
+  }
+
+  /** See {@link BankingApi.coffersPut}. */
+  @CallSecurity(BankingApiCallers)
+  public async coffersPut(path: string, asked: CoffersAsked): Promise<CoffersAct> {
+    SecurityApi.assertNotFromEval("BankingApi.coffersPut", 'coffers put <amount> "<why>"');
+    return coffersPutImpl(path, asked);
+  }
+
+  /** See {@link BankingApi.coffersTake}. */
+  @CallSecurity(BankingApiCallers)
+  public async coffersTake(path: string, asked: CoffersAsked): Promise<CoffersAct> {
+    SecurityApi.assertNotFromEval("BankingApi.coffersTake", 'coffers take <amount> "<why>"');
+    return coffersOut(path, asked, null);
+  }
+
+  /** See {@link BankingApi.coffersPay}. */
+  @CallSecurity(BankingApiCallers)
+  public async coffersPay(path: string, payee: Stuff, asked: CoffersAsked): Promise<CoffersAct> {
+    SecurityApi.assertNotFromEval("BankingApi.coffersPay", 'coffers pay <person> <amount> "<why>"');
+    return coffersOut(path, asked, payee);
   }
 
   /** See {@link BankingApi.coffersOf}. */

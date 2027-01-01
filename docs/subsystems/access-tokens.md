@@ -214,7 +214,8 @@ reopens `list`, `join`, `who` and the rest. `help <verb>` says it beside the
 
 Marked in the platform pack: combat (`fight` whole, `attack`, `defend`,
 `intervene`, `shoot`), votes (`poll vote`, `election vote`, `bill support` and
-`oppose`, `court decide`, `forum vote`), speech (`say`, `shout`, `whisper`,
+`oppose`, `court decide`, `forum vote`), taking a place's money (`coffers take`,
+`coffers pay`), speech (`say`, `shout`, `whisper`,
 `dm`, `reply`, `hail`, `call`, `talk`, `broadcast`), emotes (`emote`,
 `flourish`, `react`), chat lines (`chat`'s fallthrough, `tune`'s posting
 shape), and `token`. Not marked, by ruling: forum posts and replies, throwing

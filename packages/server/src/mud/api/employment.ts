@@ -712,6 +712,7 @@ export class EmploymentApi {
     taxableMinor: number,
     reason: string,
     extraSplits?: RemittanceSplit[],
+    good?: Stuff,
   ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
     return logic().settleSale(
       venuePath,
@@ -719,6 +720,7 @@ export class EmploymentApi {
       taxableMinor,
       reason,
       extraSplits ?? [],
+      good,
     );
   }
 

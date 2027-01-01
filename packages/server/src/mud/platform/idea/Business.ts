@@ -145,6 +145,13 @@ export interface BusinessTrade {
    * looked up). Null when it operates none.
    */
   supplyCounter(): Promise<SupplyCounter | null>;
+  /**
+   * ⭐ The most this house pays for `item` as its stock, minor units
+   * (alpha-money W5): what its usual supplier asks, where it is a line the
+   * house is short of. Null when it is no line of theirs, when there is enough
+   * of it, and when the supplier sells none to price it by.
+   */
+  stockWorth(item: Stuff): Promise<number | null>;
   /** The wages it owes and could not pay (economic bootstrap D18), oldest first. */
   getPayrollArrears(): readonly PayrollArrear[];
   /** Record a wage it could not pay. */
@@ -452,6 +459,46 @@ export function BusinessMixin<
             return { room: loc, counter: c as Stuff & Container & ConsignmentShelf };
           }
         }
+      }
+      return null;
+    }
+
+    public async stockWorth(item: Stuff): Promise<number | null> {
+      const { MixinApi } = await import('../../api/mixin');
+      const { StuffApi } = await import('../../api/stuff');
+      const { CategoryMeasure } = await import('../../lib/employment/CategoryMeasure');
+      const { default: Stock } = await import('../../lib/retail/Stock');
+      const supplierOf = async (path: string): Promise<SupplyCounter['counter'] | null> => {
+        const house = path === '' ? null : await StuffApi.singleton<Stuff>(path).catch(() => null); // @quiet a supplier that cannot stand sells nothing
+        return house && MixinApi.isBusiness(house) ? ((await house.supplyCounter())?.counter ?? null) : null;
+      };
+      const places = this.operatingLocations.flatMap((p) => StuffApi.findByTemplatePath<Stuff>(p) ?? []);
+      for (const counter of places) {
+        if (!(counter instanceof Stock)) continue;
+        const key = counter.lineKeyFor(item);
+        const line = counter.shortSuppliedLines().find((l) => l.itemTemplatePath === key);
+        const sells = line ? await supplierOf(line.supplier) : null;
+        const ask = sells && MixinApi.isPricedOffer(sells) ? sells.priceFor(key) : null;
+        if (ask !== null) return ask * (MixinApi.isStackable(item) ? item.getQuantity() : 1);
+      }
+      // ⭐ Counted over the house's own rooms, wherever the one buying stands.
+      const goods = new Set<Stuff>();
+      const count = (holder: Stuff): void => {
+        if (!MixinApi.isContainer(holder)) return;
+        for (const inside of holder.getContents() as Stuff[]) {
+          if (goods.has(inside)) continue;
+          goods.add(inside);
+          count(inside);
+        }
+      };
+      for (const place of places) count((MixinApi.isContainable(place) ? place.getContainer() : null) ?? place);
+      for (const line of this.getParLines()) {
+        const holds = CategoryMeasure.contribution(item, line.category, line.unit);
+        if (holds <= 0) continue;
+        let there = 0;
+        for (const good of goods) there += CategoryMeasure.contribution(good, line.category, line.unit);
+        const piece = there < line.level ? (await supplierOf(line.supplier))?.pieceFor(line) : null;
+        if (piece && piece.holds > 0) return Math.floor((piece.priceMinor / piece.holds) * holds);
       }
       return null;
     }

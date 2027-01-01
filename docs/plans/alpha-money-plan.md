@@ -738,6 +738,25 @@ line says *They agree*.
 
 **W5 — `coffers`, `book`, `put`, `take`, `pay`.** `BankingLogic` / `api/banking.ts`, five controllers, the view, the
 reasons with the approved words, help. One-member ground end to end. *Commit:* `feat(coffers): put, take, pay and the book`.
+⏳ **Written, not yet typechecked, tested whole or driven** (2027-01-01). Re-planned in six places. (1) One read and not two: `coffersBook(path, 'today' | 'all')` serves `coffers` and
+`coffers book`, and `coffersOf` stays the public *whose*. (2) **What the coffers are called** had no home. The house where
+you stand that is paid from them names them (*Dave's Bar*), else the ground does (*the lounge*), which is how the
+transcript has both. ⚠ Until W9 the bar is a company, so it reads *The lounge holds …* there. (3) `coffers` is on
+`PersonaMixin` beside `house`, not with the wallet: somebody with no bank may put in coin. (4) More than one on the roll:
+take and pay say *Somebody else has to say yes to that one.*, the approved line for a yes to your own, until W6 keeps the
+ask. (5) A reason is said after *for* (`GrammarApi.asCause`), and a drink's ledger line is the drink's name and not *a
+drink*, both because the transcript has them so. (6) **The seat's rule**: `Business.stockWorth` is what a good somebody is
+selling is worth to a house as stock; `worthAsStock`, at the seat's right, is the one place that asks it, and the
+`Charge` names the `good`.
+*Not driven until W9:* the treasury's ground and ground that cites another's by its row (no launch claim does yet). The
+drive reads the same line off a part of Terminus; the rest is unit tests.
+*Product gaps, none filled with new words:* `coffers book` has no approved layout (when, who and why, how much, and the
+act's id); nobody tells a player that they were paid out of coffers; the Minister who types `coffers take` on the
+treasury's ground, somebody on ground nobody holds, and an organization's staff who do not head it all read *You are not a
+member here.*, or *there*; a person who is not a player cannot be paid, and it says nobody is by that name; the approved
+line for `put` tells anybody who puts in what the place holds.
+⚠ **`lint:subcommand-words` is red by two** (`coffers put`, `coffers pay`, beside the flat `put` and `pay`), and W6's `move`
+makes it three. They are words on the agreed sheet, and its ceiling is the owner's to raise from 80.
 
 **W6 — `yes`, `no`, `move`.** D14. The `coffers-ask` kind row, `coffersAnswer`, `coffersMove`, three controllers, the
 inbox notices. ⛔ Needs the owner's P1 answer on the kind; N2, N5, N6 for words and the clock.
@@ -870,77 +889,12 @@ layout after it is merged in.
 
 ## Owed once the pack move lands
 
-Found in Stage A, and each in a file Stage A may not touch (`packages/content`, `scripts/`).
-
-- **The fixture test** `packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts` still expects a clerk who is
-  not a player to be opened an account (D6 ended that in W2), so it is red until this is applied:
-
-````diff
-diff --git a/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts b/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
-index a5047568c7..500e3eaef3 100644
---- a/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
-+++ b/packages/content/test-fixtures/src/__tests__/city-budget-wage.test.ts
-@@ -4,9 +4,8 @@
-  * would), drive a shift on→off boundary, and the terminal clerk is paid from
-  * the city budget: clerk balance up, city budget down, money conserved.
-  *
-- * Also covers the worker-account guard ([DECIDE-W]): the clerk never opened an
-- * account, yet `settleShiftWage` provisions one and pays — closing the loop
-- * for NPC workers that the bar mechanism left open.
-+ * The clerk is not a player and keeps no account (alpha-money D6): the wage
-+ * lands in the coffers of the ground they work on, and none is opened.
-  */
- 
- import "@saxonberg/server/test-bootstrap";
-@@ -23,6 +22,7 @@ import {
- } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
- import {
-   installBankingHarness,
-+  onGround,
-   teardownBankingHarness,
- } from "@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness";
- 
-@@ -58,14 +58,10 @@ function shift(onSince: number): Employment {
-   });
- }
- 
--async function balanceOf(ownerKey: string): Promise<number> {
--  const acct = await BankingApi.primaryAccountIdOf(ownerKey);
--  return acct ? BankingApi.balanceOf(acct).minor : 0;
--}
--
- describe("Terminus city-budget wage loop", () => {
-   beforeEach(() => {
-     installBankingHarness();
-+    onGround("/world/terminus");
-     setGameClock(8 * HOUR);
-   });
-   afterEach(() => teardownBankingHarness());
-@@ -85,13 +81,13 @@ describe("Terminus city-budget wage loop", () => {
-     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
-     const cityBefore = BankingApi.balanceOf(cityAccount).minor;
- 
--    // The clerk has NO account — the worker-account guard must provision one.
-     expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
- 
-     // onShiftSince = 0, now = 8h → 8 game-hours × 4 = 32 zorkmids (3200 minor).
-     await EmploymentApi.settleShiftWage(biz, CLERK, shift(0));
- 
--    expect(await balanceOf(CLERK)).toBe(3200); // paid (account auto-provisioned)
-+    expect(await BankingApi.primaryAccountIdOf(CLERK)).toBeNull();
-+    expect(BankingApi.balanceOf((await BankingApi.coffersOf(BUDGET))!.accountId).minor).toBe(3200);
-     expect(BankingApi.balanceOf(cityAccount).minor).toBe(cityBefore - 3200);
-     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore); // no mint on wage
-     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-````
-
-- **`packages/server/scripts/cohesion-baseline.txt`**, lowered to what the code now measures: `PricedOfferMixin` 2 to 1,
-  `ParcelRecord` 3 to 2.
-- **`packages/server/scripts/check-api-gates.ts`**, its ceiling of public statics with no stated gate 1512 to 1511: W4 gated
-  `fullReconcile`. `lint:api-gates` is red until then.
-- **The ash round in `trade-potash`** pays nobody: it paid out of the hand's own account, and somebody who is not a player
-  keeps none (W2). W9 gives it the seam.
-- **The packs `transport` and `water`**: their tests were not rerun after W3.
+✅ **Paid, 2027-01-01** (`7a456f6368`): the clerk's fixture test, the two cohesion lines, the ungated statics' ceiling, and the
+ash round, which pays out of the coffers of the ground its hand works on. ⚠ `payTerms` admitted somebody who is not a
+player only to an account of their own, and there are none: it admits them to where money sent to them lands. No other
+pack gives one of its people an account, a card or a balance. Green: `transport`, `energy`, `exchange`, `trade-shopkeeping`,
+`trade-potash`. To rerun on a quieter box: `tpa` and `test-fixtures` (timeouts at a load of 37, no wrong answer), `water`
+(its count was not read).
 
 ## Deferred seams
 
@@ -982,7 +936,7 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 
 | asked of the owner, 2027-01-01 | built until they answer | to change it |
 |---|---|---|
-| may a buying seat buy what a player is selling | yes: only a line the place is short of, never above the usual supplier's price | one rule in the seat's right |
+| may a buying seat buy what a player is selling | yes: only a line the place is short of, never above the usual supplier's price. **Built** | `worthAsStock` in `BankingLogic`, one rule |
 | may staff order whatever they like | yes | one line in `Patron` |
 | where `reserve` prints the sums | under `reserve supply` | one controller |
-| the line for too much money | *⚠ THEY DO NOT AGREE: 6,000 put in, 6,010 found. 10 too many.* | words |
+| the line for too much money | *⚠ THEY DO NOT AGREE: 6,000 put in, 6,010 found. 10 too many.* **Built** | words |

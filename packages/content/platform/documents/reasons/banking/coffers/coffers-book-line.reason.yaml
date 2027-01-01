@@ -1,0 +1,8 @@
+# `coffers book`: one line of it: when, who and why, how much, and the act.
+facts:
+  when: text
+  entry: text
+  amount: text
+  act: text?
+says: "  {{ when }}  {{ entry }}  {{ amount }}{% if act %}  {{ act }}{% endif %}"
+topic: act.deed

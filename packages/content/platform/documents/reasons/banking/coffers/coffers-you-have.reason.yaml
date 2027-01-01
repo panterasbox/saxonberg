@@ -1,0 +1,5 @@
+# `coffers put` of more than any one of your accounts, or your hand, holds.
+facts:
+  have: text
+says: "You have {{ have }}."
+topic: act.deed

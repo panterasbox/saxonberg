@@ -224,6 +224,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // for everybody on its first drive run, with its controller tests
         // green, because nothing afforded it.
         'platform/cmd/banking/house.yaml',
+        // ⭐ The `coffers` noun (banking) — what the ground you stand on
+        // holds. Universal because anybody may put money in; who may read
+        // it or take it out is the ground's to say, and it says no itself.
+        'platform/cmd/banking/coffers.yaml',
         // ⭐ The `job` noun (work) — the job board's book and the
         // worker's side of a house's roster: `job apply` / `job quit`,
         // and `job fulfill` at the drop, away from any board (the flat

@@ -1,0 +1,8 @@
+facts:
+  payee: thing
+  amount: text
+  why: text
+  ground: text
+  holds: text
+says: "{{ payee }} has {{ amount }}, for {{ why }}. {{ ground | cap }} holds {{ holds }}."
+topic: act.deed

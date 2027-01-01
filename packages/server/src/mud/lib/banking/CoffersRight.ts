@@ -10,6 +10,7 @@
  */
 
 import type { LedgerKind, PnlCategory } from "./LedgerEntry";
+import type { Stuff } from "../stuff/Stuff";
 
 /** What the engine itself may pay out of coffers, and nobody's say-so. */
 export type EngineCause =
@@ -37,8 +38,8 @@ export type CoffersRight =
   | { by: "minister" }
   /** The Governor of the Central Bank, taking money out of the world, from the treasury. */
   | { by: "governor" }
-  /** A seat that buys, buying. */
-  | { by: "seat"; duty: "stock" }
+  /** A seat that buys, buying: for what, and the good itself where a player is selling it. */
+  | { by: "seat"; duty: "stock"; good?: Stuff; priceMinor?: number }
   | { by: "engine"; cause: EngineCause };
 
 /** What one engine cause may do: what it posts, whose code must be running, and out of whose coffers. */

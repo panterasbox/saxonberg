@@ -1,0 +1,7 @@
+facts:
+  amount: text
+  why: text
+  ground: text
+  holds: text
+says: "Taken: {{ amount }}, for {{ why }}. {{ ground | cap }} holds {{ holds }}."
+topic: act.deed

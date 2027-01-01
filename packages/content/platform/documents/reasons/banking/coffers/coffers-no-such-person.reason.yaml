@@ -1,0 +1,5 @@
+# The words `pay` says for a name nobody answers to.
+facts:
+  word: text
+says: "There's no one called '{{ word }}' to pay."
+topic: act.deed

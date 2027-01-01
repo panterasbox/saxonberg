@@ -1,0 +1,82 @@
+verbs: [coffers]
+category: banking
+controller: /platform/idea/cmd/banking/coffers/CoffersShowController
+description: "The money this ground holds, and putting in or taking out"
+help: |
+  A piece of ground may have money of its own, its coffers. Every
+  house there is paid into them, and its wages and stock are paid out
+  of them. `coffers` is about the ground you are standing on. If that
+  ground pays from another's, you are told whose.
+
+  Bare `coffers` says what is there, who put in or took out today and
+  why, and how much was paid out today and came straight back: what
+  people who are not players earn and spend stays with the place.
+  `coffers book` is every line there ever was. Both are for the people
+  who hold the ground.
+
+  Anybody may put money in. Only whoever holds the ground may take it
+  out or pay a player with it, and where more than one person holds it,
+  one of the others has to say yes. Every sum needs a reason, and the
+  reason is in the book for the others to read.
+
+  The Treasury is the Compact's own coffers. Anybody may put money in
+  there too, but only the Minister of Finance spends it (`treasury`).
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresEmbodied
+subcommands:
+  book:
+    controller: /platform/idea/cmd/banking/coffers/CoffersBookController
+    description: "Every line: when, who, how much, why, and which act"
+  put:
+    controller: /platform/idea/cmd/banking/coffers/CoffersPutController
+    description: "Put in money of your own, from your bank or your hand"
+    args:
+      - name: amount
+        type: string
+        required: true
+      # Optional to the binder, so that leaving it out is answered in the
+      # coffers' own words.
+      - name: why
+        type: string
+        required: false
+        greedy: true
+    examples:
+      - cmd: coffers put 20 "for the roof"
+        note: Your bank pays if it can, and your hand if it cannot
+  take:
+    agents: refused
+    controller: /platform/idea/cmd/banking/coffers/CoffersTakeController
+    description: "Take money out, into your bank or your hand"
+    args:
+      - name: amount
+        type: string
+        required: true
+      - name: why
+        type: string
+        required: false
+        greedy: true
+    examples:
+      - cmd: coffers take 200 "a new sign"
+        note: The others who hold the ground read why
+  pay:
+    agents: refused
+    controller: /platform/idea/cmd/banking/coffers/CoffersPayController
+    description: "Pay a player out of them: their bank, or coin if they are here"
+    args:
+      - name: person
+        type: object
+        required: true
+        scope: ["~reachable", "~contacts"]
+        requires: any
+      - name: amount
+        type: string
+        required: true
+      - name: why
+        type: string
+        required: false
+        greedy: true
+    examples:
+      - cmd: coffers pay ben 20 "found the missing keg"
+        note: Ben is paid, and the book says for what

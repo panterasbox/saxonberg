@@ -1,0 +1,4 @@
+facts:
+  payee: thing
+says: "{{ payee }} has no bank account, and is not here to be handed it."
+topic: act.deed

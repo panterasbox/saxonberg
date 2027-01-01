@@ -1,0 +1,7 @@
+# Ground with no coffers of its own pays from another's. `member` when the one
+# asking is one of those who hold that other ground, and reads on.
+facts:
+  ground: text
+  member: text?
+says: "This ground pays from {{ ground }}'s coffers.{% unless member %} You are not a member there.{% endunless %}"
+topic: act.deed

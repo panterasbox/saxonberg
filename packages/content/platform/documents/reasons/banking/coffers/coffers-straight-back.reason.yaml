@@ -1,0 +1,7 @@
+# `coffers`: what went out and came straight back today, in one sum and never
+# line by line.
+facts:
+  amount: text
+  for: text
+says: "  Paid out and straight back today: {{ amount }} ({{ for }})."
+topic: act.deed

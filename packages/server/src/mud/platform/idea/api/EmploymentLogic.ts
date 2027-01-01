@@ -5193,6 +5193,7 @@ export class EmploymentLogic extends ApiLogic {
     taxableMinor: number,
     reason: string,
     extraSplits: RemittanceSplit[],
+    good?: Stuff,
   ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
     if (!venuePath) return null;
     const business = await this.ensureOperatorAtInternal(venuePath);
@@ -5217,6 +5218,7 @@ export class EmploymentLogic extends ApiLogic {
       payeeAccountId: account,
       category: 'sales',
       splits: splits.length > 0 ? splits : undefined,
+      ...(good ? { good } : {}),
       // ⭐ The tax rides the sale's own posting (money-sweep W4, #278): one
       // transaction id carries the sale and its tax leg, split to the
       // sale's covering locality where it keeps a treasury (energy D12).

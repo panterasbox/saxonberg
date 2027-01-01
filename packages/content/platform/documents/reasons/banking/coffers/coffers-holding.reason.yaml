@@ -1,0 +1,6 @@
+# Bare `coffers` (alpha-money W5): what the ground you stand on holds.
+facts:
+  ground: text
+  holds: text
+says: "{{ ground | cap }} holds {{ holds }}."
+topic: act.deed

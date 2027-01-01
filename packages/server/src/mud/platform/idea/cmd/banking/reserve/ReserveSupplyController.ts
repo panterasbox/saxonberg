@@ -60,9 +60,8 @@ export default class ReserveSupplyController extends BankingControllerBase<Comma
   }
 
   /**
-   * The four sums, in the approved words. Two cases have none yet, and nothing
-   * is said for them here: too MUCH (the alarm below says it, and the logic
-   * logs it), and a count that could not be finished (logged).
+   * The four sums, in the approved words. A count that could not be finished
+   * has none, and nothing is said of it here: the logic logs it.
    */
   private sumsLine(r: FullReconcileResult): string[] {
     const n = (minor: number): string => Money.of(minor, r.currency).renderFigure();
@@ -76,7 +75,9 @@ export default class ReserveSupplyController extends BankingControllerBase<Comma
       }
       case "missing":
         return [`⚠ THEY DO NOT AGREE: ${n(r.supply)} put in, ${n(r.found)} found. ${n(r.missing)} is missing.`];
+      // ⚠ The owner has still to approve these words.
       case "surplus":
+        return [`⚠ THEY DO NOT AGREE: ${n(r.supply)} put in, ${n(r.found)} found. ${n(r.surplus)} too many.`];
       case "unproved":
         return [];
     }

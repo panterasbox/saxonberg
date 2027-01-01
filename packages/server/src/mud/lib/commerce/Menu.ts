@@ -196,7 +196,7 @@ export default class CommerceMenu extends CommerceMenuBase {
         let paid: Awaited<ReturnType<typeof EmploymentApi.settleSale>> = null;
         if (price != null) {
           try {
-            paid = await EmploymentApi.settleSale(venuePath, price, price, 'a drink');
+            paid = await EmploymentApi.settleSale(venuePath, price, price, drink.getPresentation());
           } catch (err) {
             await StuffApi.destruct(drink);
             throw err;

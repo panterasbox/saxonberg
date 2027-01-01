@@ -1213,12 +1213,17 @@ never asked about.
 
 | right | who has it | what it may pay |
 |---|---|---|
-| `holder` | a player who holds the ground (D4), asking by hand: not a brain, not a token. Where more than one could, another's yes | anything. ⚠ No door posts under it until alpha-money W5, and no yes can be read until W6, so a ground with more than one is refused |
+| `holder` | a player who holds the ground (D4), asking by hand: not a brain, not a token. Where more than one could, another's yes | anything: `coffers take` and `coffers pay`. ⚠ No yes can be read until alpha-money W6, so a ground with more than one is refused |
 | `minister` | whoever holds `minister-of-finance`, acting | the treasury's, and no other ground's |
 | `governor` | whoever holds the Governor's seat | a retirement, out of the treasury |
-| `seat:stock` | somebody who buys for a house on that ground (`buysFor`) | a house, other coffers or a job's stake. ⛔ Never a person's account, never coin, and never a gift (`category: transfer`), not even one that would come straight back |
+| `seat:stock` | somebody who buys for a house on that ground (`buysFor`) | a house, other coffers or a job's stake, and what a player is selling (below). ⛔ Never a person's account otherwise, never coin, and never a gift (`category: transfer`), not even one that would come straight back |
 | `engine:<cause>` | nobody: the code named in `ENGINE_RULES` (`lib/banking/CoffersRight.ts`), posting the kinds and categories it names | a wage, a supplier, power, a till's float, a posted job; out of the treasury alone, the arrival, the opening advance and unclaimed property |
 
+- ⭐ **A seat buys what a player is selling** (a consigned good) only as stock: a
+  line its house is short of, at no more than the usual supplier asks
+  (`Business.stockWorth`, counted over the house's own places). The
+  `Charge` names the `good`; else the card says no. ⚠ One rule (`worthAsStock`),
+  built while the owner has still to say whether a seat may at all.
 - **A `SecurityError`** is the backstop, recorded on the ground's own diagnostics,
   since nobody reads a keeper's error. A door a person knocks at asks
   `clearCoffers` first, which posts nothing, and words its own no.
@@ -1232,6 +1237,28 @@ never asked about.
   says how the act arrived.
 - ⭐ **Adding a posting site:** state its right, and its line in the census in
   `CoffersRight.test.ts`, which reads the source and fails on a site it does not list.
+
+### ⭐⭐ The `coffers` verb (alpha-money W5)
+
+What the ground under your feet holds. On every person (`PersonaMixin`), as
+`house` is: anybody may put in, and the ground says who may do the rest.
+
+| typed | who | door |
+|---|---|---|
+| `coffers`, `coffers book` | a member of what holds it: the owner, an office's holder, `CompactApi.isCommitteeMember`; of the treasury, the Minister | `coffersBook(path, span)` |
+| `coffers put <amount> "<why>"` | anybody | `coffersPut`: an account of theirs that covers it, the primary first, else coin in hand. No fee |
+| `coffers take`, `coffers pay <person>` | the holder (`holderLacks`); ⛔ no agent | `coffersTake`, `coffersPay`: their bank, else coin if they are here |
+
+- Each door answers `{ ok: false, reason, facts }` or the facts of what was done,
+  and a row under `reasons/banking/coffers/` words either. Somebody who is no
+  member is told nothing of what there is.
+- **What they are called**: the house standing where you are that is paid from
+  them (*Dave's Bar*), else the ground, by its own place's name, its zone's, or its
+  path's last word (*the lounge*); *the treasury*.
+- **Today** is the game's day, and its rows are read by `at`. What came straight
+  back is one sum there, and a line each in the book.
+- A reason is kept as it was typed and said after *for* (`GrammarApi.asCause`:
+  *found the missing keg* → *finding the missing keg*).
 
 > **History (work-contracts build, `3969a34e..d8389518`).** This build
 > added the closed `LEDGER_KINDS` vocabulary + the escrow family +

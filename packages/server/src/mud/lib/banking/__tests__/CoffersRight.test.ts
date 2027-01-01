@@ -445,7 +445,6 @@ function postingSites(source: string): string[] {
 }
 
 const engine = (cause: string): string => `{ by: "engine", cause: "${cause}" }`;
-const SEAT = '{ by: "seat", duty: "stock" }';
 
 /** ⭐ Every posting site, and by what right it takes money out of coffers. `null`: it takes none, and is refused if it does. */
 const CENSUS: readonly string[] = [
@@ -457,6 +456,12 @@ const CENSUS: readonly string[] = [
   // The one check's own two answers.
   'clearCoffers: null',
   'clearCoffers: wordFor(right!, party)',
+  // Into them by hand: from an account, else from a hand.
+  'coffersPutImpl: null',
+  'coffersPutImpl: null',
+  // And out: to an account, else in coin.
+  'coffersOut: { by: "holder", ask: null }',
+  'coffersOut: { by: "holder", ask: null }',
   'deposit: null',
   'deposit: null',
   'disburseImpl: { by: "engine", cause: category === "arrival" ? "arrival" : "wage" }',
@@ -483,7 +488,8 @@ const CENSUS: readonly string[] = [
   'retireImpl: { by: "governor" }',
   // In coin (the payer's own), then by card.
   'settleLegs: null',
-  `settleLegs: ${SEAT}`,
+  // A seat buying stock, with what it is buying.
+  'settleLegs: right',
   'transfer: null',
   'windowAdvanceImpl: null',
   'windowRepayImpl: null',
