@@ -896,7 +896,16 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
           continue;
         }
         if ('talk' in step) {
-          const whom = step.talk === 'bartender' ? bartenderWord(await flat(await typeWay('look'))) : step.talk;
+          let whom = step.talk;
+          if (whom === 'bartender') {
+            // The rail is empty for a minute now and then (a shift changes hands,
+            // a bartender steps out): a person waits and looks again.
+            whom = bartenderWord(await flat(await typeWay('look')));
+            for (let n = 0; n < 12 && !whom; n++) {
+              await new Promise((go) => setTimeout(go, 15_000));
+              whom = bartenderWord(await flat(await typeWay('look')));
+            }
+          }
           if (!whom) throw new BenchVenueError(`bench: the way to ${venue.name} found nobody behind the bar to ask`);
           const r = await typeWay(`talk ${whom}`);
           if (r.status !== 'ok') {
