@@ -162,7 +162,7 @@ describe('⭐⭐ nobody will buy the gasoline', () => {
   it('⭐ the two disposal routes that ship need NO code', () => {
     // Stored: a cask of it is a fire risk by the material's own authored
     // fields. Flared: a `Lamp` with a tank, `fill` + `light`.
-    const gasoline = data(rowFile('/trade/fuel/idea/material/bulk/gasoline'));
+    const gasoline = data(rowFile('/trade/fuel/idea/material/gasoline'));
     expect(Number(gasoline.autoignitionTemperature)).toBeGreaterThan(0);
     expect(Number(gasoline.heatOfCombustion)).toBeGreaterThan(0);
     expect((gasoline.tags ?? []) as string[]).toContain('flammable');
@@ -190,11 +190,11 @@ describe('⭐⭐ nobody will buy the gasoline', () => {
 describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
   it('the kerosene fraction names `lamp-oil`, which the lamp already burns', () => {
     const kerosene = fractions.find((f) => f.key === 'kerosene')!;
-    expect(kerosene.material).toBe('/trade/fuel/idea/material/bulk/lamp-oil');
+    expect(kerosene.material).toBe('/trade/fuel/idea/material/lamp-oil');
     // ⭐ So the lantern, the civic fuel store and the street-lighting
     // bill needed nothing: the store counts casks whose interior carries
     // the `lamp-oil` TAG, and this is that material.
-    const oil = data(rowFile('/trade/fuel/idea/material/bulk/lamp-oil'));
+    const oil = data(rowFile('/trade/fuel/idea/material/lamp-oil'));
     expect((oil.tags ?? []) as string[]).toContain('lamp-oil');
     // ...and the row's own keywords already said `kerosene`, which is
     // why renaming it would have been a rename across five packs for no
@@ -203,7 +203,7 @@ describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
   });
 
   it('⭐⭐ paraffin wax carries `candle-stock`, so CHANDLERY is untouched', () => {
-    const wax = data(rowFile('/trade/fuel/idea/material/bulk/paraffin-wax'));
+    const wax = data(rowFile('/trade/fuel/idea/material/paraffin-wax'));
     const recipe = YAML.parse(
       readFileSync(documentFile('/trade/chandlery/recipes/candle'), 'utf8'),
     ) as { inputSlots: Array<{ category?: string }> };

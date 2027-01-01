@@ -59,7 +59,7 @@ describe('the fuel store', () => {
       m.setTags(['liquid', 'lamp-oil', 'fuel', 'flammable']);
       m.setDensity(Quantity.of(820, 'kg/m³'));
       return m;
-    }, '/trade/fuel/idea/material/bulk/lamp-oil') as unknown;
+    }, '/trade/fuel/idea/material/lamp-oil') as unknown;
   });
   afterEach(() => StuffApi.clearAll());
 

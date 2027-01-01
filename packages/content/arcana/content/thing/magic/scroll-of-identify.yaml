@@ -19,7 +19,7 @@ data:
   markText: >-
     a dense column of glyphs that will not hold still long enough to be
     copied
-  carriedSpellPath: /system/arcana/idea/magic/Spell/identify
+  carriedSpellPath: /system/arcana/idea/Spell/identify
   usesRemaining: 1
   censusKey: scroll
   materialTags: [vellum]

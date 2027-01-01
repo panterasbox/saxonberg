@@ -659,14 +659,14 @@ a clamp have no lining). A row authors the line in its `bill`:
 ```yaml
 bill:
   parts:
-    - { part: lining, template: /platform/thing/kind/firebrick, count: 8, role: wear }
+    - { part: lining, template: /platform/thing/issued/firebrick, count: 8, role: wear }
   joints:
     - { key: lining, method: dry-laid, members: [lining] }
 ```
 
 Shipped counts: the smelting furnace 8, the limekiln 24, the retort 12, the
 commons `Kiln` (the Rejection glasshouse's) 30. The member row is the
-COMMONS `/platform/thing/kind/firebrick` (generic-objects), so packs that do not
+COMMONS `/platform/thing/issued/firebrick` (generic-objects), so packs that do not
 depend on the ceramics trade can name it; the potter's made firebrick
 `extends:` it and fits the same line by row lineage.
 

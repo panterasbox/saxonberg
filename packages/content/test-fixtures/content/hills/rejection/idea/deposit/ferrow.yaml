@@ -239,7 +239,7 @@ data:
     # ⭐ `headAtm0: 2.5` — it flows, and then it does not. The decline is
     # the whole of Stage C's content, and nothing announces it.
     - key: oil-leg
-      fluid: /trade/fuel/idea/material/bulk/crude-oil
+      fluid: /trade/fuel/idea/material/crude-oil
       trap:
         crest: [220, 140, -205]
         strike: 41
@@ -269,7 +269,7 @@ data:
     # the instruments.** There is no reading anywhere in the game that
     # distinguishes this row from the one above it.
     - key: dry-trap
-      fluid: /trade/fuel/idea/material/bulk/crude-oil
+      fluid: /trade/fuel/idea/material/crude-oil
       trap:
         crest: [140, 160, -190]
         strike: 41

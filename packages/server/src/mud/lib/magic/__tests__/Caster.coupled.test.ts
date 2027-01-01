@@ -47,7 +47,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { packFiles } from '../../../../../scripts/pack-roots';
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; this
@@ -66,7 +66,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
@@ -266,7 +266,7 @@ describe('AC7 — the endpoint takes the reaction', () => {
 
     const wand = makeStuff(() => new Wand());
     stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-    wand.setCarriedSpellPath('/system/arcana/idea/magic/Spell/shove');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/shove');
     wand.setCapacityTau(1000);
     ContainmentApi.move(wand, user);
     actingAs(user);
@@ -286,7 +286,7 @@ describe('AC7 — the endpoint takes the reaction', () => {
     ContainmentApi.move(user, room);
     const wand = makeStuff(() => new Wand());
     stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-    wand.setCarriedSpellPath('/system/arcana/idea/magic/Spell/glowlight'); // costs 10
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/glowlight'); // costs 10
     wand.setCapacityTau(25);
     ContainmentApi.move(wand, user);
     vi.spyOn(StuffApi, 'clone').mockImplementation(async () =>

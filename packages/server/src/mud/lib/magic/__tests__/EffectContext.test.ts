@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 /** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 /** A magic item: `Thing` + the grid footprint + a tank to spend from. */
@@ -84,7 +84,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 /** Warm a real SpellCatalogue from the authored roster seeds. */
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
@@ -127,7 +127,7 @@ function makeActor(sentient = true): TestCharacter {
 function makeWand(spellId: string, maker: string): TestWand {
   const wand = makeStuff(() => new TestWand());
   stampTemplatePathForTest(wand, `/obj/test/wand-${seq++}`);
-  wand.setCarriedSpellPath(`/system/arcana/idea/magic/Spell/${spellId}`);
+  wand.setCarriedSpellPath(`/system/arcana/idea/Spell/${spellId}`);
   wand.setMakerId(maker);
   return wand;
 }
@@ -369,7 +369,7 @@ describe('EffectContext — the four separated jobs', () => {
     // Same authored effect, same prose — the item duplicates nothing.
     expect(fired.reports).toEqual(cast.reports);
     // The wand stores an id, never a copy of the effects.
-    expect(wand.getCarriedSpellPath()).toBe('/system/arcana/idea/magic/Spell/glowlight');
+    expect(wand.getCarriedSpellPath()).toBe('/system/arcana/idea/Spell/glowlight');
     expect(wand.getDeclaredAddresses()).toEqual([]);
   });
 
@@ -554,7 +554,7 @@ describe('EffectContext — the four separated jobs', () => {
     expect(wand.getArcaneFootprint()).toEqual([
       { verb: 'create', noun: 'fire' },
     ]);
-    wand.setCarriedSpellPath('/system/arcana/idea/magic/Spell/glowlight');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/glowlight');
     expect(wand.getArcaneFootprint()).toEqual([
       { verb: 'create', noun: 'light' },
     ]);
@@ -613,7 +613,7 @@ describe('EffectContext — the four separated jobs', () => {
     ]);
     // …and a carried spell that does not resolve does NOT fall back to
     // the stale declaration.
-    wand.setCarriedSpellPath('/system/arcana/idea/magic/Spell/no-such-spell');
+    wand.setCarriedSpellPath('/system/arcana/idea/Spell/no-such-spell');
     expect(wand.getArcaneFootprint()).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@
  * (the `DisciplineCatalogue` / `SoulCatalogue` recipe). The caches are
  * transient instance state; the source of truth is the per-`Corpo` leaf
  * templates and the `Brand` rows WHEREVER THEY LIE (a firm's own at
- * `/corpo/<firm>/idea/Corpo/<key>`, its marks at `/corpo/<firm>/brands/<mark>`, an
+ * `/corpo/<firm>/idea/<key>`, its marks at `/corpo/<firm>/brands/<mark>`, an
  * independent's beside its business) in the `content` collection — found by
  * their class, as the material roster is. Both are pure data (`key` / edges /
  * `owner`), so the catalogue loads descriptors directly from the template

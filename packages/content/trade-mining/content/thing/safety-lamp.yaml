@@ -36,7 +36,7 @@ data:
   flameEnclosed: true
   interiorBulk: true
   interiorCapacity: 0.4
-  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/lamp-oil
   interiorAmount: 0.4
   maxBurnPowerW: 240
   # Dimmer than a lantern, and the gauze is why. ⭐ The ceiling is scaled

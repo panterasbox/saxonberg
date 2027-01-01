@@ -7,6 +7,6 @@ data:
   longDescription: >
     A slender rod of dark basalt, splintered at its tip to a spike that
     looks ready to be driven through something.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/stone-lance
+  carriedSpellPath: /system/arcana/idea/Spell/stone-lance
   materialTags: [stone, wood]
   identifiedName: a wand of stone-lance

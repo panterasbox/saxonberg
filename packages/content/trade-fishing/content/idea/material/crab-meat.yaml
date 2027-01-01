@@ -1,6 +1,6 @@
 # Crab meat — what is in a claw when you have broken it. Sweeter than any fish,
 # and it turns sooner than most.
-extends: /trade/fishing/idea/material/food/meat/fish-flesh
+extends: /trade/fishing/idea/material/fish-flesh
 data:
   name: crab meat
   keywords: [crab, meat, "crab meat"]

@@ -24,7 +24,7 @@ abstract: true
 class: /platform/thing/Lamp
 data:
   interiorBulk: true
-  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/lamp-oil
   mass: 3
   emittedColorTemperature: 2400
   details:

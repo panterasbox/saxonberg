@@ -9,6 +9,6 @@ data:
   longDescription: >
     A short, heavy rod capped with a knuckle of gray granite. It sits in
     the hand like a thing that wants to be swung.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/stonefist
+  carriedSpellPath: /system/arcana/idea/Spell/stonefist
   materialTags: [stone, wood]
   identifiedName: a wand of stonefist

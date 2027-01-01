@@ -59,7 +59,7 @@ import { packFiles } from "../../../../../scripts/pack-roots";
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** An energized locus standing in for arcana's SparkLocus, the same way. */
 class SparkLocus extends EnergizedMixin(Good) {}
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 class MagicTester extends HasInteractiveMixin(Character) {
@@ -79,7 +79,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/magic/Spell/"))
+    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/Spell/"))
     .map(
       (f) =>
         (

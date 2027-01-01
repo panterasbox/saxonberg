@@ -289,7 +289,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
     );
     expect(MixinApi.hasToxicity(whale)).toBe(false);
     const wax = await row(
-      "/trade/fuel/idea/material/bulk/paraffin-wax",
+      "/trade/fuel/idea/material/paraffin-wax",
       M + "Hydrocarbon",
     );
     expect(MixinApi.hasSolidity(wax)).toBe(true);

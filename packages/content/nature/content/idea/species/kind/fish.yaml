@@ -10,7 +10,7 @@ data:
   sleepBout: 0.5
   sleepsStanding: true
   _bodyPlanPath: /nature/idea/species/BodyPlan/fish
-  _defaultMaterialPath: /trade/fishing/idea/material/food/meat/fish-flesh
+  _defaultMaterialPath: /trade/fishing/idea/material/fish-flesh
   thermalStrategy: ectotherm
   senses:
     smell: {acuity: dull}

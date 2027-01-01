@@ -41,7 +41,7 @@ function row(address: string): { data: Record<string, unknown>; class: string } 
 
 describe('lamp oil rows', () => {
   it('the material carries a fuel value, a density, and the market tags', () => {
-    const m = row('/trade/fuel/idea/material/bulk/lamp-oil');
+    const m = row('/trade/fuel/idea/material/lamp-oil');
     // Lamp oil is a Hydrocarbon: it burns, boils and smells (its class composes each).
     expect(m.class).toBe('/platform/idea/material/Hydrocarbon');
     expect(m.data.name).toBe('lamp-oil');
@@ -80,7 +80,7 @@ describe('lamp oil rows', () => {
   it('the filled cask names lamp oil, forty liters, and the census bucket', () => {
     const filled = row('/trade/fuel/thing/lamp-oil-cask');
     expect(filled.data.interiorMaterial).toBe(
-      '/trade/fuel/idea/material/bulk/lamp-oil',
+      '/trade/fuel/idea/material/lamp-oil',
     );
     expect(filled.data.interiorAmount).toBe(40);
     expect(filled.data.censusKey).toBe('fuel:lamp-oil');
@@ -105,7 +105,7 @@ describe('the tally the market stands on', () => {
       m.setTags(['liquid', 'lamp-oil', 'fuel', 'flammable']);
       m.setDensity(Quantity.of(820, 'kg/m³'));
       return m;
-    }, '/trade/fuel/idea/material/bulk/lamp-oil') as unknown as never;
+    }, '/trade/fuel/idea/material/lamp-oil') as unknown as never;
 
     const cask = makeStuff(() => new Package());
     cask.interiorBulk = true;

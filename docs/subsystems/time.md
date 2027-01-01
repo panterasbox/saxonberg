@@ -572,7 +572,7 @@ Content comments:
 - `packages/content/trade-distilling/documents/maturation-profiles/whiskey-aging.maturation-profile.yaml:13` — W3 ✅ (reworded).
 - `packages/content/tools/content/thing/gear/hollis-pal.yaml:27` — W3 ✅ (reworded).
 - `/world/terminus/city/counting-houses/bank-counter` — W3 ✅ (reworded).
-- `packages/content/transport/documents/archetypes/passenger-conveyance.archetype.yaml:6` *"five real minutes"* — W3 ✅ (reworded).
+- `packages/content/furniture/documents/archetypes/passenger-conveyance.archetype.yaml:6` *"five real minutes"* — W3 ✅ (reworded).
 - Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — **game hours; no change.** *"Real"* there means *realistic*, not
   wall-clock: the envelope build (S8, `277dc0584d`) moved 22 houses off `[0, 24]` onto a trade's hours of the game
   day (a baker `[4, 14]`, works floors `[6, 18]`), read by `ShiftSchedule` against the world calendar's hour, so

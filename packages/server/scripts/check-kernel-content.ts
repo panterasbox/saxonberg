@@ -69,7 +69,8 @@ export interface ContentVocabulary {
   trades: ReadonlySet<string>;
 }
 
-const CONTENT_PATH = /^\/(trade|world|stuff|nature|goods)\//;
+/** A row's address. Nature's documents (its aromas and sensations) are what the kernel's own senses name, and are not counted. */
+const CONTENT_PATH = /^\/(?:trade|world|stuff|goods|nature\/(?:agent|idea|thing))\//;
 
 /** The vocabulary, read from the shipped rows and pack directories. */
 export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary {

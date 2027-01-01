@@ -684,7 +684,7 @@ suite('⭐ 18 — glaze', () => {
     await say(potter, 'fill pail from butt');
     // ⚠ The lead is SETUP, handed: the shop's one pig went into the potter
     // NPC's own lead glaze, and `get lead` found only the tub (run 35).
-    const pig = await hand(potter, '/trade/smelting/thing/bar/lead-pig');
+    const pig = await hand(potter, '/trade/smelting/thing/ingot/lead-pig');
     await say(potter, `put #${pig} in "lead tub"`);
     await say(potter, 'pour pail into "lead tub"');
     await act(potter, 'stir "lead tub"', '20 minutes');
@@ -1207,7 +1207,7 @@ suite('⭐ 20 — flame and body', () => {
     // 17's and 18's firings to a kiln that holds ~1345 K (B38 — the lining
     // is a wear part): the crock came out earthenware (run 28). Relined
     // first, with thirty firebricks handed over (setup).
-    for (let i = 0; i < 30; i++) await hand(potter, '/platform/thing/kind/firebrick');
+    for (let i = 0; i < 30; i++) await hand(potter, '/platform/thing/issued/firebrick');
     const relined = await act(potter, 'fit lining to kiln', '3 hours');
     expect(refusedFor(relined.r), `reline the kiln: ${relined.said}`).toBeNull();
     await freeHands(potter);

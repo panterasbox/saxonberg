@@ -18,7 +18,7 @@ data:
   longDescription: >
     A plain band of silver, worn smooth on the inside. Held up to the
     light it seems a little less there than it should be.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/veil
+  carriedSpellPath: /system/arcana/idea/Spell/veil
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.2
   capacityTau: 900

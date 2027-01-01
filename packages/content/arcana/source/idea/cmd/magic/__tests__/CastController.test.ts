@@ -48,7 +48,7 @@ import Person from '@saxonberg/server/mud/platform/idea/species/Person';
 /** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** Where the commons' spell rows live, and the class every one names (the catalogue warms BY CLASS). */
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; pinned

@@ -2,7 +2,7 @@
  * Spell — one authored cast as a pure-data leaf Idea.
  *
  * A spell is **data, never a bespoke class** (the `Discipline`/`Topic`
- * recipe): a leaf template under `/system/arcana/idea/magic/Spell/<spellId>`, read by
+ * recipe): a leaf template under `/system/arcana/idea/Spell/<spellId>`, read by
  * the `SpellCatalogue` directly from `template.data` at boot (never
  * cloned as live Stuff), keyed on the durable `spellId`.
  *
@@ -82,7 +82,7 @@ export const SPELL_COST_MODELS = [
 export interface SpellDescriptor {
   /**
    * **The durable key** — this spell's template path
-   * (`/system/arcana/idea/magic/Spell/<id>`, or a pack's own extent). Every stored
+   * (`/system/arcana/idea/Spell/<id>`, or a pack's own extent). Every stored
    * reference to a working uses THIS, never {@link spellId}: the path is
    * namespaced and packs claim path extents, so two packs shipping a
    * `firebolt` stay distinct by construction.
@@ -147,7 +147,7 @@ export interface SpellDescriptor {
 }
 
 export default class Spell extends Idea {
-  /** Per-instance template path prefix: `/system/arcana/idea/magic/Spell/<spellId>`. */
+  /** Per-instance template path prefix: `/system/arcana/idea/Spell/<spellId>`. */
   /** The class every Spell row names — what the catalogue warms by. */
   static readonly CLASS_PATH = '/platform/idea/magic/Spell';
 

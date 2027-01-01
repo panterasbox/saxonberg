@@ -20,7 +20,7 @@ data:
     a spiral of pressed characters reading inward, patient and
     unhurried
   markForm: embossed
-  carriedSpellPath: /system/arcana/idea/magic/Spell/remove-curse
+  carriedSpellPath: /system/arcana/idea/Spell/remove-curse
   usesRemaining: 1
   censusKey: scroll
   materialTags: [vellum]

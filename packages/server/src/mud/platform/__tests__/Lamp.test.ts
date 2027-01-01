@@ -251,7 +251,7 @@ describe("a hung lantern burns oil", () => {
   function hungLantern(): Lamp {
     const d = row();
     const oilRow = YAML.parse(
-      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/idea/material/bulk/lamp-oil.yaml", import.meta.url)), "utf8"),
+      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/idea/material/lamp-oil.yaml", import.meta.url)), "utf8"),
     ) as { data: Record<string, number> };
     const oil = makeStuffAtPath(() => {
       const m = new Hydrocarbon();

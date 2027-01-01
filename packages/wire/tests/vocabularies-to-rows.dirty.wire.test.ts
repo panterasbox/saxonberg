@@ -238,7 +238,7 @@ suite('smell and taste', () => {
 
     it('6. a little sulfur leads a lot of grain', async () => {
       const s = await open('sulfur', { startLocation: LOBBY, ...WIZARD });
-      await hand(s, '/trade/smelting/thing/bar/lead-pig', { _materialPath: '/nature/idea/material/mineral/sulfur', mass: 1 });
+      await hand(s, '/trade/smelting/thing/ingot/lead-pig', { _materialPath: '/nature/idea/material/mineral/sulfur', mass: 1 });
       await hand(s, '/goods/cuisine/thing/crop/barley', { mass: 50 });
       const line = await say(s, 'measure aroma me with gas');
       expect(line.indexOf('sulfur'), line).toBeLessThan(line.indexOf('grain'));
@@ -329,7 +329,7 @@ suite('smell and taste', () => {
       expect(await say(taster, 'taste floor')).toMatch(/can't taste/);
       await hand(taster, '/goods/tableware/thing/cutlery/table-knife');
       expect(await say(taster, 'taste me:i:knife')).toMatch(/can't taste/);
-      await hand(taster, '/trade/smelting/thing/bar/lead-pig');
+      await hand(taster, '/trade/smelting/thing/ingot/lead-pig');
       expect(await say(taster, 'taste me:i:pig')).toMatch(/can't taste/);
     });
 

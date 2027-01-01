@@ -46,6 +46,6 @@ data:
   # sets the heat the chamber can hold; burnt through, it will not light.
   bill:
     parts:
-      - { part: lining, template: /platform/thing/kind/firebrick, count: 24, role: wear }
+      - { part: lining, template: /platform/thing/issued/firebrick, count: 24, role: wear }
     joints:
       - { key: lining, method: /platform/joints/dry-laid, members: [lining] }

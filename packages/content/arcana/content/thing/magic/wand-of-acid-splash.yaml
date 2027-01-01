@@ -7,6 +7,6 @@ data:
   longDescription: >
     A thick glass rod stoppered in brass, half-full of an oily liquid
     that fumes faintly against the walls of its own wand.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/acid-splash
+  carriedSpellPath: /system/arcana/idea/Spell/acid-splash
   materialTags: [brass, wood]
   identifiedName: a wand of acid-splash

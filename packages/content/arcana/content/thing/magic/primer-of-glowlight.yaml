@@ -27,7 +27,7 @@ data:
     too often. Someone has penciled corrections in the margins.
   identifiedName: a primer of glowlight
   descriptorClass: /system/arcana/descriptor-banks/spellbook
-  teachesSpellPath: /system/arcana/idea/magic/Spell/glowlight
+  teachesSpellPath: /system/arcana/idea/Spell/glowlight
   comprehensionBand: untrained
   gradeBand: fine
   markText: >-

@@ -47,7 +47,7 @@ data:
     - /goods/furniture/thing/fixture/water-butt
     # What a glaze is made of, a starting heap of each — bounded.
     - { template: /trade/fuel/thing/wood-ash, count: 3 }
-    - /trade/smelting/thing/bar/lead-pig
+    - /trade/smelting/thing/ingot/lead-pig
     # ⭐ Salt for the salt glaze (D16): thrown into the kiln at its peak, it
     # is vapor in the kiln's air. Bounded, like the rest.
     - { template: /nature/thing/salt-crystals, count: 3 }

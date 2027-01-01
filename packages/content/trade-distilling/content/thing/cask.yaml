@@ -27,7 +27,7 @@
 # ⚠ This row is the PLAIN cask and `charred-cask.yaml` the toasted one.
 # ⭐ The KIND is the commons cask (assembly D10): the bill, the charred
 # profile a re-fire reveals, and the cooper's recipe that makes one.
-extends: /platform/thing/kind/cask
+extends: /platform/thing/issued/cask
 data:
   shortDescription: "whiskey cask"
   # ⚠⚠ `plain` and the MULTI-WORD `"plain cask"` — added because this

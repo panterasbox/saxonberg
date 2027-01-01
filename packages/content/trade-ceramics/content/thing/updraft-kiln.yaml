@@ -20,6 +20,6 @@ data:
   fuelCapacityKg: 300
   bill:
     parts:
-      - { part: lining, template: /platform/thing/kind/firebrick, count: 30, role: wear }
+      - { part: lining, template: /platform/thing/issued/firebrick, count: 30, role: wear }
     joints:
       - { key: lining, method: /platform/joints/dry-laid, members: [lining] }

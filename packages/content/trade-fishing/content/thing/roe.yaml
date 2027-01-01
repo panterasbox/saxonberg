@@ -4,5 +4,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: skein of roe
   keywords: [roe, eggs, skein]
-  _materialPath: /trade/fishing/idea/material/food/meat/fish-flesh
+  _materialPath: /trade/fishing/idea/material/fish-flesh
   mass: 0.1

@@ -2,7 +2,7 @@
 # on the hearth (lead runs at 600 K, a fire's worth) and pours into a pipe
 # mold or onto the sand bed. The commons pig of lead, with the smelter's
 # mark on it and a plumber's weight.
-extends: /trade/smelting/thing/bar/lead-pig
+extends: /trade/smelting/thing/ingot/lead-pig
 data:
   keywords: [pig, "lead pig", "pig of lead", lead, ingot]
   longDescription: >-

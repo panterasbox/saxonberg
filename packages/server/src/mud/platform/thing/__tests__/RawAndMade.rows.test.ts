@@ -127,7 +127,7 @@ describe('a beeswax cake is a Casting, and melts', () => {
 
 describe('the commons firebrick is a Brick', () => {
   it('the row is a Brick, and the pottery\'s firebrick inherits it', () => {
-    expect(classOf('/platform/thing/kind/firebrick')).toBe('/platform/thing/Brick');
+    expect(classOf('/platform/thing/issued/firebrick')).toBe('/platform/thing/Brick');
     expect(classOf('/trade/ceramics/thing/brick/firebrick')).toBe('/platform/thing/Brick');
   });
 

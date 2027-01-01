@@ -92,7 +92,7 @@ const LANTERN_ROW = '/world/terminus/city/general-store/thing/lantern';
  * The lantern is sold DRY (the fire build: `light` answers `no-fuel` on an
  * empty one), so it is handed FILLED — setup, not the act under test.
  */
-const LANTERN_FILLED = { interiorMaterial: '/trade/fuel/idea/material/bulk/lamp-oil', interiorAmount: 0.5 };
+const LANTERN_FILLED = { interiorMaterial: '/trade/fuel/idea/material/lamp-oil', interiorAmount: 0.5 };
 const RATIONS_ROW = '/world/terminus/city/general-store/thing/rations';
 
 /* Part E's places. */

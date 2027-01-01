@@ -3,7 +3,7 @@
 # SEALED where it stands — real ale, naturally carbonated. `liquidTight`,
 # NOT `sealed`, and that is not an oversight: a cask breathes through
 # the oak; bung it (`close`) and the conditioning profile takes over.
-extends: /platform/thing/kind/cask
+extends: /platform/thing/issued/cask
 data:
   longDescription: "An oak cask, hooped and bunged, that once held something stronger."
   interiorCapacity: 50

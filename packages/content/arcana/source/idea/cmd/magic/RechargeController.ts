@@ -59,7 +59,7 @@ import { Mml } from '@saxonberg/server/mud/api/mml';
 const TOPIC = 'act.deed';
 
 /** The working that specifies the transfer. */
-const TRANSFER_SPELL_PATH = '/system/arcana/idea/magic/Spell/transfer';
+const TRANSFER_SPELL_PATH = '/system/arcana/idea/Spell/transfer';
 
 interface RechargeModel extends CommandModel {
   target: MqlOneResult;

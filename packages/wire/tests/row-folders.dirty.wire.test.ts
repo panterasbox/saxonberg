@@ -436,7 +436,7 @@ suite('7 — materials', () => {
     const subjects: [string, string][] = [
       ['hard cheese', `#${await hand(s, pail, { interiorMaterial: '/trade/dairying/idea/material/hard-cheese', interiorAmount: 0.5 })}`],
       ['a cut', `#${await hand(s, firstRowUnder('trade-cooking', '/trade/cooking/thing/cut'))}`],
-      ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/trade/fuel/idea/material/bulk/lamp-oil', interiorAmount: 0.5 })}`],
+      ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/trade/fuel/idea/material/lamp-oil', interiorAmount: 0.5 })}`],
     ];
     for (const [what, ref] of subjects) {
       const { r, said } = await act(s, `analyze chemistry ${ref}`);

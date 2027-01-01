@@ -49,7 +49,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { packFiles } from '../../../../../scripts/pack-roots';
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 
@@ -71,7 +71,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (
@@ -123,7 +123,7 @@ function makeScroll(spellId: string): Scroll {
   const s = makeStuff(() => new Scroll());
   stampTemplatePathForTest(s, `/obj/test/mi-scroll-${seq++}`);
   s.setMarkText('a spiral of pressed characters');
-  s.setCarriedSpellPath(`/system/arcana/idea/magic/Spell/${spellId}`);
+  s.setCarriedSpellPath(`/system/arcana/idea/Spell/${spellId}`);
   return s;
 }
 

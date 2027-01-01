@@ -54,7 +54,7 @@ import Fauna from '../../../../lib/species/Fauna';
 import { packFiles } from "../../../../../../scripts/pack-roots";
 /** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The band gate reads the caster's own competenceBandFor since the
@@ -76,7 +76,7 @@ let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/magic/Spell/"))
+    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/Spell/"))
     .map(
       (f) =>
         (

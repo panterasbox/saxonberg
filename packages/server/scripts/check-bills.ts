@@ -127,7 +127,7 @@ export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   // firebrick — no recipe, by design; it never wears (the valve is the wear
   // part, D103), so the mend never needs it made.
   ["/goods/furniture/thing/toilet-bowl", "a porcelain bowl is shaped and fired — no recipe, by design; the valve is the wear part"],
-  ["/platform/thing/kind/firebrick", "a firebrick is molded by `shape` at the brick table and fired — no recipe, by design"],
+  ["/platform/thing/issued/firebrick", "a firebrick is molded by `shape` at the brick table and fired — no recipe, by design"],
   ["/trade/ceramics/thing/handle", "a handle is pulled by `shape` and joined green with slip — no recipe, by design"],
   ["/trade/chandlery/thing/wick", "the lantern's wick — no maker"],
   ["/trade/glass/thing/pane", "a pane is made at the glass bench, not by a recipe"],

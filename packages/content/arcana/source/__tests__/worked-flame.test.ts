@@ -138,7 +138,7 @@ describe('the worked flame', () => {
 
   describe('the rows', () => {
     it('⭐ the spell names the locus, and the locus names the class', () => {
-      const spell = row('/system/arcana/idea/magic/Spell/conjure-flame')
+      const spell = row('/system/arcana/idea/Spell/conjure-flame')
         .data as Record<string, unknown>;
       expect(spell.verb).toBe('create');
       expect(spell.noun).toBe('fire');
@@ -156,9 +156,9 @@ describe('the worked flame', () => {
     });
 
     it('⚠ it costs more than a glowlight, and the physics is why', () => {
-      const flameCost = (row('/system/arcana/idea/magic/Spell/conjure-flame')
+      const flameCost = (row('/system/arcana/idea/Spell/conjure-flame')
         .data as { cost: number }).cost;
-      const lightCost = (row('/system/arcana/idea/magic/Spell/glowlight')
+      const lightCost = (row('/system/arcana/idea/Spell/glowlight')
         .data as { cost: number }).cost;
       // A glowlight is a field. This heats a room and breathes its air.
       expect(flameCost).toBeGreaterThan(lightCost);

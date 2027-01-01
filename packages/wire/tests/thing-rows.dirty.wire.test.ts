@@ -146,7 +146,7 @@ const WATER = '/nature/idea/material/bulk/water';
  */
 const NEARLY_EMPTY_OIL_L = 0.00125;
 const NEARLY_EMPTY_OAK_KG = 0.0012;
-const LAMP_OIL = '/trade/fuel/idea/material/bulk/lamp-oil';
+const LAMP_OIL = '/trade/fuel/idea/material/lamp-oil';
 const OAK = '/nature/idea/material/wood/oak';
 
 /** `analyze light`'s words for a place too dark to work in, and for one lit. */

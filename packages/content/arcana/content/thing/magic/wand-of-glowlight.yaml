@@ -10,7 +10,7 @@ data:
     and a cord loop at the butt, made to be carried on a wrist.
   _materialPath: /nature/idea/material/wood/ash
   mass: 0.05
-  carriedSpellPath: /system/arcana/idea/magic/Spell/glowlight
+  carriedSpellPath: /system/arcana/idea/Spell/glowlight
   deliveryEfficiency: 1.2
   capacityTau: 300
   materialTags: [wood, glass]

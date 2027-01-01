@@ -34,7 +34,7 @@ grounds:
   water: {wiki: /wiki}
 ends: [arcane-library, base-library, generic-objects, species]
 folders: {/stuff/idea/species: /nature/idea/species, /stuff/idea/biome: /nature/idea/biome, /stuff/idea/material: /nature/idea/material, /base-library: /nature, /species: /nature,
-  /arcane-library: /system/arcana, /stuff/idea/magic: /system/arcana/idea/magic, /stuff/thing/magic: /system/arcana/thing/magic}
+  /arcane-library: /system/arcana, /stuff/idea/magic: /system/arcana/idea, /stuff/thing/magic: /system/arcana/thing/magic}
 moves:
   - { from: /arcane-library/__tests__/library.test, to: /system/arcana/__tests__/library.test, pack: arcana }
   - { from: /arcane-library/__tests__/worked-flame.test, to: /system/arcana/__tests__/worked-flame.test, pack: arcana }
@@ -336,11 +336,11 @@ moves:
   - { from: /stuff/idea/biome/water, to: /nature/idea/biome/water, pack: nature }
   - { from: /stuff/idea/biome/water/open, to: /nature/idea/biome/water/open, pack: nature }
   - { from: /stuff/idea/biome/water/under, to: /nature/idea/biome/water/under, pack: nature }
-  - { from: /stuff/idea/corpo/Corpo/aevex, to: /corpo/aevex/idea/Corpo/aevex, pack: corpo-aevex }
-  - { from: /stuff/idea/corpo/Corpo/goodkin, to: /corpo/goodkin/idea/Corpo/goodkin, pack: corpo-goodkin }
-  - { from: /stuff/idea/corpo/Corpo/hollis, to: /corpo/hollis/idea/Corpo/hollis, pack: corpo-hollis }
-  - { from: /stuff/idea/corpo/Corpo/veshko, to: /corpo/veshko/idea/Corpo/veshko, pack: corpo-veshko }
-  - { from: /stuff/idea/corpo/Corpo/vionne, to: /corpo/vionne/idea/Corpo/vionne, pack: corpo-vionne }
+  - { from: /stuff/idea/corpo/Corpo/aevex, to: /corpo/aevex/idea/aevex, pack: corpo-aevex }
+  - { from: /stuff/idea/corpo/Corpo/goodkin, to: /corpo/goodkin/idea/goodkin, pack: corpo-goodkin }
+  - { from: /stuff/idea/corpo/Corpo/hollis, to: /corpo/hollis/idea/hollis, pack: corpo-hollis }
+  - { from: /stuff/idea/corpo/Corpo/veshko, to: /corpo/veshko/idea/veshko, pack: corpo-veshko }
+  - { from: /stuff/idea/corpo/Corpo/vionne, to: /corpo/vionne/idea/vionne, pack: corpo-vionne }
   - { from: /stuff/idea/drop-in-warren/restroom, to: /goods/furniture/idea/drop-in-warren/restroom, pack: furniture }
   - { from: /stuff/idea/exits/archway, to: /platform/idea/exits/archway, pack: platform }
   - { from: /stuff/idea/exits/crawlway, to: /platform/idea/exits/crawlway, pack: platform }
@@ -348,28 +348,28 @@ moves:
   - { from: /stuff/idea/exits/restroom-door, to: /goods/furniture/idea/exits/restroom-door, pack: furniture }
   - { from: /stuff/idea/exits/restroom-out, to: /goods/furniture/idea/exits/restroom-out, pack: furniture }
   - { from: /stuff/idea/exits/stair, to: /platform/idea/exits/stair, pack: platform }
-  - { from: /stuff/idea/magic/Spell/acid-splash, to: /system/arcana/idea/magic/Spell/acid-splash, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/arcane-sight, to: /system/arcana/idea/magic/Spell/arcane-sight, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/breathe-water, to: /system/arcana/idea/magic/Spell/breathe-water, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/conjure-flame, to: /system/arcana/idea/magic/Spell/conjure-flame, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/conjure-water, to: /system/arcana/idea/magic/Spell/conjure-water, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/dispel, to: /system/arcana/idea/magic/Spell/dispel, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/dread, to: /system/arcana/idea/magic/Spell/dread, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/firebolt, to: /system/arcana/idea/magic/Spell/firebolt, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/frost, to: /system/arcana/idea/magic/Spell/frost, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/glowlight, to: /system/arcana/idea/magic/Spell/glowlight, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/identify, to: /system/arcana/idea/magic/Spell/identify, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/keep-warm, to: /system/arcana/idea/magic/Spell/keep-warm, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/mend, to: /system/arcana/idea/magic/Spell/mend, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/remove-curse, to: /system/arcana/idea/magic/Spell/remove-curse, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/shove, to: /system/arcana/idea/magic/Spell/shove, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/spark, to: /system/arcana/idea/magic/Spell/spark, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/stone-lance, to: /system/arcana/idea/magic/Spell/stone-lance, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/stonefist, to: /system/arcana/idea/magic/Spell/stonefist, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/teleport, to: /system/arcana/idea/magic/Spell/teleport, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/transfer, to: /system/arcana/idea/magic/Spell/transfer, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/veil, to: /system/arcana/idea/magic/Spell/veil, pack: arcana }
-  - { from: /stuff/idea/magic/Spell/windrazor, to: /system/arcana/idea/magic/Spell/windrazor, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/acid-splash, to: /system/arcana/idea/Spell/acid-splash, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/arcane-sight, to: /system/arcana/idea/Spell/arcane-sight, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/breathe-water, to: /system/arcana/idea/Spell/breathe-water, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/conjure-flame, to: /system/arcana/idea/Spell/conjure-flame, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/conjure-water, to: /system/arcana/idea/Spell/conjure-water, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/dispel, to: /system/arcana/idea/Spell/dispel, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/dread, to: /system/arcana/idea/Spell/dread, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/firebolt, to: /system/arcana/idea/Spell/firebolt, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/frost, to: /system/arcana/idea/Spell/frost, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/glowlight, to: /system/arcana/idea/Spell/glowlight, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/identify, to: /system/arcana/idea/Spell/identify, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/keep-warm, to: /system/arcana/idea/Spell/keep-warm, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/mend, to: /system/arcana/idea/Spell/mend, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/remove-curse, to: /system/arcana/idea/Spell/remove-curse, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/shove, to: /system/arcana/idea/Spell/shove, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/spark, to: /system/arcana/idea/Spell/spark, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/stone-lance, to: /system/arcana/idea/Spell/stone-lance, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/stonefist, to: /system/arcana/idea/Spell/stonefist, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/teleport, to: /system/arcana/idea/Spell/teleport, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/transfer, to: /system/arcana/idea/Spell/transfer, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/veil, to: /system/arcana/idea/Spell/veil, pack: arcana }
+  - { from: /stuff/idea/magic/Spell/windrazor, to: /system/arcana/idea/Spell/windrazor, pack: arcana }
   - { from: /stuff/idea/material/alloy/bloom-iron, to: /nature/idea/material/alloy/bloom-iron, pack: nature }
   - { from: /stuff/idea/material/alloy/brass, to: /nature/idea/material/alloy/brass, pack: nature }
   - { from: /stuff/idea/material/alloy/bronze, to: /nature/idea/material/alloy/bronze, pack: nature }
@@ -379,19 +379,19 @@ moves:
   - { from: /stuff/idea/material/alloy/steel, to: /nature/idea/material/alloy/steel, pack: nature }
   - { from: /stuff/idea/material/alloy/sulfurous-iron, to: /nature/idea/material/alloy/sulfurous-iron, pack: nature }
   - { from: /stuff/idea/material/alloy/white-cast-iron, to: /nature/idea/material/alloy/white-cast-iron, pack: nature }
-  - { from: /stuff/idea/material/bulk/asphalt, to: /trade/fuel/idea/material/bulk/asphalt, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/asphalt, to: /trade/fuel/idea/material/asphalt, pack: trade-fuel }
   - { from: /stuff/idea/material/bulk/bittern, to: /nature/idea/material/bulk/bittern, pack: nature }
   - { from: /stuff/idea/material/bulk/coal-tar, to: /nature/idea/material/bulk/coal-tar, pack: nature }
   - { from: /stuff/idea/material/bulk/compost, to: /nature/idea/material/bulk/compost, pack: nature }
-  - { from: /stuff/idea/material/bulk/crude-oil, to: /trade/fuel/idea/material/bulk/crude-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/crude-oil, to: /trade/fuel/idea/material/crude-oil, pack: trade-fuel }
   - { from: /stuff/idea/material/bulk/drift, to: /nature/idea/material/bulk/drift, pack: nature }
   - { from: /stuff/idea/material/bulk/fouled-water, to: /system/water/idea/material/bulk/fouled-water, pack: water }
-  - { from: /stuff/idea/material/bulk/gasoline, to: /trade/fuel/idea/material/bulk/gasoline, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/gasoline, to: /trade/fuel/idea/material/gasoline, pack: trade-fuel }
   - { from: /stuff/idea/material/bulk/ice, to: /nature/idea/material/bulk/ice, pack: nature }
-  - { from: /stuff/idea/material/bulk/lamp-oil, to: /trade/fuel/idea/material/bulk/lamp-oil, pack: trade-fuel }
-  - { from: /stuff/idea/material/bulk/lubricating-oil, to: /trade/fuel/idea/material/bulk/lubricating-oil, pack: trade-fuel }
-  - { from: /stuff/idea/material/bulk/naphtha, to: /trade/fuel/idea/material/bulk/naphtha, pack: trade-fuel }
-  - { from: /stuff/idea/material/bulk/paraffin-wax, to: /trade/fuel/idea/material/bulk/paraffin-wax, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/lamp-oil, to: /trade/fuel/idea/material/lamp-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/lubricating-oil, to: /trade/fuel/idea/material/lubricating-oil, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/naphtha, to: /trade/fuel/idea/material/naphtha, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/paraffin-wax, to: /trade/fuel/idea/material/paraffin-wax, pack: trade-fuel }
   - { from: /stuff/idea/material/bulk/pitch, to: /nature/idea/material/bulk/pitch, pack: nature }
   - { from: /stuff/idea/material/bulk/potting-soil, to: /nature/idea/material/bulk/potting-soil, pack: nature }
   - { from: /stuff/idea/material/bulk/rushes, to: /nature/idea/material/bulk/rushes, pack: nature }
@@ -401,7 +401,7 @@ moves:
   - { from: /stuff/idea/material/bulk/tainted-water, to: /system/water/idea/material/bulk/tainted-water, pack: water }
   - { from: /stuff/idea/material/bulk/urine, to: /nature/idea/material/bulk/urine, pack: nature }
   - { from: /stuff/idea/material/bulk/vitriol, to: /nature/idea/material/bulk/vitriol, pack: nature }
-  - { from: /stuff/idea/material/bulk/washing-soda, to: /trade/fuel/idea/material/bulk/washing-soda, pack: trade-fuel }
+  - { from: /stuff/idea/material/bulk/washing-soda, to: /trade/fuel/idea/material/washing-soda, pack: trade-fuel }
   - { from: /stuff/idea/material/bulk/water, to: /nature/idea/material/bulk/water, pack: nature }
   - { from: /stuff/idea/material/bulk/wood-tar, to: /nature/idea/material/bulk/wood-tar, pack: nature }
   - { from: /stuff/idea/material/caustic/quicklime, to: /nature/idea/material/caustic/quicklime, pack: nature }
@@ -451,7 +451,7 @@ moves:
   - { from: /stuff/idea/material/food/malt, to: /nature/idea/material/food/malt, pack: nature }
   - { from: /stuff/idea/material/food/maple-sap, to: /trade/forestry/idea/material/food/maple-sap, pack: trade-forestry }
   - { from: /stuff/idea/material/food/meat/blood, to: /nature/idea/material/food/meat/blood, pack: nature }
-  - { from: /stuff/idea/material/food/meat/fish-flesh, to: /trade/fishing/idea/material/food/meat/fish-flesh, pack: trade-fishing }
+  - { from: /stuff/idea/material/food/meat/fish-flesh, to: /trade/fishing/idea/material/fish-flesh, pack: trade-fishing }
   - { from: /stuff/idea/material/food/meat/gut, to: /nature/idea/material/food/meat/gut, pack: nature }
   - { from: /stuff/idea/material/food/meat/offal, to: /nature/idea/material/food/meat/offal, pack: nature }
   - { from: /stuff/idea/material/food/meat/stew-meat, to: /nature/idea/material/food/meat/stew-meat, pack: nature }
@@ -996,7 +996,7 @@ moves:
   - { from: /stuff/thing/firebox/brazier, to: /platform/thing/firebox/brazier, pack: platform }
   - { from: /stuff/thing/firebox/range, to: /platform/thing/firebox/range, pack: platform }
   - { from: /stuff/thing/firebox/stove, to: /platform/thing/firebox/stove, pack: platform }
-  - { from: /stuff/thing/firebrick, to: /platform/thing/kind/firebrick, pack: platform }
+  - { from: /stuff/thing/firebrick, to: /platform/thing/issued/firebrick, pack: platform }
   - { from: /stuff/thing/fixture/fitting/clothes-line, to: /goods/furniture/thing/fixture/fitting/clothes-line, pack: furniture }
   - { from: /stuff/thing/fixture/fitting/coat-pegs, to: /goods/furniture/thing/fixture/fitting/coat-pegs, pack: furniture }
   - { from: /stuff/thing/fixture/fitting/counter, to: /goods/furniture/thing/fixture/fitting/counter, pack: furniture }
@@ -1034,7 +1034,7 @@ moves:
   - { from: /stuff/thing/footing/root, to: /platform/thing/footing/root, pack: platform }
   - { from: /stuff/thing/footing/step-down, to: /platform/thing/footing/step-down, pack: platform }
   - { from: /stuff/thing/footing/wet-stone, to: /platform/thing/footing/wet-stone, pack: platform }
-  - { from: /stuff/thing/furnishing/rug, to: /goods/furniture/thing/furnishing/rug, pack: furniture }
+  - { from: /stuff/thing/furnishing/rug, to: /goods/furniture/thing/rug, pack: furniture }
   - { from: /stuff/thing/gear/aevex-meridian, to: /goods/tools/thing/gear/aevex-meridian, pack: tools }
   - { from: /stuff/thing/gear/air-compressor, to: /goods/tools/thing/gear/air-compressor, pack: tools }
   - { from: /stuff/thing/gear/air-tank, to: /goods/tools/thing/gear/air-tank, pack: tools }
@@ -1081,7 +1081,7 @@ moves:
   - { from: /stuff/thing/items/platter, to: /goods/tableware/thing/platter, pack: tableware }
   - { from: /stuff/thing/items/prime-cut, to: /nature/thing/prime-cut, pack: nature }
   - { from: /stuff/thing/items/stew-meat, to: /nature/thing/stew-meat, pack: nature }
-  - { from: /stuff/thing/items/toilet-paper, to: /goods/furniture/thing/items/toilet-paper, pack: furniture }
+  - { from: /stuff/thing/items/toilet-paper, to: /goods/furniture/thing/toilet-paper, pack: furniture }
   - { from: /stuff/thing/items/wet-log, to: /goods/tools/thing/wet-log, pack: tools }
   - { from: /stuff/thing/kind/bed, to: /platform/thing/kind/bed, pack: platform }
   - { from: /stuff/thing/kind/blade-weapon, to: /platform/thing/kind/blade-weapon, pack: platform }
@@ -1105,7 +1105,7 @@ moves:
   - { from: /stuff/thing/kind/slick-footing, to: /platform/thing/kind/slick-footing, pack: platform }
   - { from: /stuff/thing/kind/timepiece, to: /platform/thing/kind/timepiece, pack: platform }
   - { from: /stuff/thing/kind/wand, to: /system/arcana/thing/kind/wand, pack: arcana }
-  - { from: /stuff/thing/lead-pig, to: /trade/smelting/thing/bar/lead-pig, pack: trade-smelting }
+  - { from: /stuff/thing/lead-pig, to: /trade/smelting/thing/ingot/lead-pig, pack: trade-smelting }
   - { from: /stuff/thing/likeness, to: /platform/thing/issued/likeness, pack: platform }
   - { from: /stuff/thing/magic/amulet-of-glowlight, to: /system/arcana/thing/magic/amulet-of-glowlight, pack: arcana }
   - { from: /stuff/thing/magic/brass-conduit, to: /system/arcana/thing/magic/brass-conduit, pack: arcana }
@@ -1138,7 +1138,7 @@ moves:
   - { from: /stuff/thing/sweepings, to: /platform/thing/issued/sweepings, pack: platform }
   - { from: /stuff/thing/timepiece/kind/lever, to: /platform/thing/timepiece/kind/lever, pack: platform }
   - { from: /stuff/thing/timepiece/kind/verge, to: /platform/thing/timepiece/kind/verge, pack: platform }
-  - { from: /stuff/thing/tin-bar, to: /trade/smelting/thing/bar/tin-bar, pack: trade-smelting }
+  - { from: /stuff/thing/tin-bar, to: /trade/smelting/thing/ingot/tin-bar, pack: trade-smelting }
   - { from: /stuff/thing/toilet-bowl, to: /goods/furniture/thing/toilet-bowl, pack: furniture }
   - { from: /stuff/thing/traps/deadfall, to: /goods/arms/thing/traps/deadfall, pack: arms }
   - { from: /stuff/thing/traps/lime-seep, to: /goods/arms/thing/traps/lime-seep, pack: arms }
@@ -1148,7 +1148,7 @@ moves:
   - { from: /stuff/thing/traps/trap-kit, to: /goods/arms/thing/traps/trap-kit, pack: arms }
   - { from: /stuff/thing/vessel/bottle, to: /goods/tableware/thing/vessel/bottle, pack: tableware }
   - { from: /stuff/thing/vessel/carboy, to: /goods/tableware/thing/vessel/carboy, pack: tableware }
-  - { from: /stuff/thing/vessel/cask, to: /platform/thing/kind/cask, pack: platform }
+  - { from: /stuff/thing/vessel/cask, to: /platform/thing/issued/cask, pack: platform }
   - { from: /stuff/thing/vessel/chamber-pot, to: /goods/tableware/thing/vessel/chamber-pot, pack: tableware }
   - { from: /stuff/thing/vessel/colander, to: /goods/tableware/thing/vessel/colander, pack: tableware }
   - { from: /stuff/thing/vessel/compost-sack, to: /goods/tableware/thing/vessel/compost-sack, pack: tableware }
@@ -1314,3 +1314,4 @@ moves:
   - { from: /wiki/main/the-psalms, pack: jeruelism }
   - { from: /wiki/main/the-signing, pack: jeruelism }
   - { from: /wiki/main/the-wandering, pack: jeruelism }
+  - { from: /system/transport/archetypes/passenger-conveyance, to: /goods/furniture/archetypes/passenger-conveyance, pack: furniture }

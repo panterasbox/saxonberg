@@ -1348,7 +1348,7 @@ the **arcane library**: `packages/content/arcane-library/source/thing/{Glowlight
 (`applyMintOdds`) · `platform/idea/api/ResidencyLogic.ts` (the mint-site roll) ·
 `lib/vitals/Vitals.ts` (`canAfflict`) · arcana's `Wand.ts` / `Scroll.ts` / `Ring.ts` / `Amulet.ts`
 (the only composers) · `platform/idea/api/MagicLogic.ts` (`BUC_POTENCY`,
-`execAdjustBlessing`) · `arcana/content/idea/magic/Spell/remove-curse.yaml` ·
+`execAdjustBlessing`) · `arcana/content/idea/Spell/remove-curse.yaml` ·
 `arcana/content/thing/magic/scroll-of-remove-curse.yaml` ·
 `arcana/content/thing/magic/wand-of-firebolt-cursed.yaml` ·
 `ring-of-veil.yaml` · `amulet-of-glowlight.yaml` (the worn exemplars)

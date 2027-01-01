@@ -146,7 +146,7 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every tracker recount
     const reader = await Session.open(uniqueHandle('s2k-reader'), { startLocation: BANK });
     const thing = await hand(reader, '/system/arcana/thing/magic/ring-of-veil');
     const wand = await hand(reader, '/system/arcana/thing/magic/wand-of-stonefist', {
-      carriedSpellPath: '/system/arcana/idea/magic/Spell/identify',
+      carriedSpellPath: '/system/arcana/idea/Spell/identify',
       blessingBand: 'cursed',
     });
     expectOk(await reader.cmd(`zap #${wand} at #${thing}`));

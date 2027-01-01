@@ -740,7 +740,7 @@ describe('sweep 2 — the foundation, driven', () => {
     // Read by somebody with nothing else to do: a cursed wand is not let go of.
     const reader = await Session.open(uniqueHandle('s2-reader'), { startLocation: BANK });
     const thing = await hand(reader, RING);
-    const wand = await hand(reader, WAND, { carriedSpellPath: '/system/arcana/idea/magic/Spell/identify', blessingBand: 'cursed' });
+    const wand = await hand(reader, WAND, { carriedSpellPath: '/system/arcana/idea/Spell/identify', blessingBand: 'cursed' });
     const said: string[] = [];
     for (let i = 0; i < 2; i++) {
       const { text } = await say(reader, `zap #${wand} at #${thing}`, 3_000);

@@ -1,6 +1,6 @@
 # corpo-veshko
 
-The Corpo mark (`/corpo/veshko/idea/Corpo/veshko`), its Brands at
+The Corpo mark (`/corpo/veshko/idea/veshko`), its Brands at
 `/corpo/veshko/brands/<mark>` (Volk), and the Organization at
 `/corpo/veshko/organization` (the chart; `maintainers`). `/corpo/veshko` is the
 firm's folder; its pen is the committee's title claim.

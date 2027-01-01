@@ -20,7 +20,7 @@ data:
     about brass.
   identifiedName: a manual of transfer
   descriptorClass: /system/arcana/descriptor-banks/spellbook
-  teachesSpellPath: /system/arcana/idea/magic/Spell/transfer
+  teachesSpellPath: /system/arcana/idea/Spell/transfer
   comprehensionBand: untrained
   markText: >-
     a workmanlike account of holding a channel open, mostly tables of

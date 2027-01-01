@@ -58,7 +58,7 @@ data:
   # shape, which is the one that works.
   interiorBulk: true
   interiorCapacity: 0.5
-  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/lamp-oil
   # ⭐ Sold DRY — no `interiorAmount`. The oil is a separate purchase,
   # which is the point of selling a lamp in a shop that also sells oil,
   # and the refusal when you light it is the thing that tells you so.

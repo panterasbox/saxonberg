@@ -50,7 +50,7 @@ requiresHeatK: 350
 # ⚠ EMPTY, and the validator insists: there is no such thing as THE
 # product of a column.
 productMaterial: ''
-residueMaterial: /trade/fuel/idea/material/bulk/asphalt
+residueMaterial: /trade/fuel/idea/material/asphalt
 # A refiner's nose is not the question here and the boundaries are a
 # thermometer's, so the blur is small — but it is not zero, because
 # nobody reads a column perfectly either.
@@ -61,7 +61,7 @@ fractions:
   # character and not a gauge, and the validator refuses one.
   - key: gasoline
     upTo: 0.18
-    material: /trade/fuel/idea/material/bulk/gasoline
+    material: /trade/fuel/idea/material/gasoline
     character: >-
       It comes over fast and cold and you can see the fumes moving over
       the top of the measure. Whatever this is, it is in a hurry.
@@ -71,7 +71,7 @@ fractions:
   # barrel. The whole economics of early refining in one `upTo`.
   - key: kerosene
     upTo: 0.42
-    material: /trade/fuel/idea/material/bulk/lamp-oil
+    material: /trade/fuel/idea/material/lamp-oil
     character: >-
       Pale gold, slow, and it smells like a clean lamp. This is the
       thing the hole was sunk for.
@@ -79,7 +79,7 @@ fractions:
     requiresHeatK: 450
   - key: lubricating
     upTo: 0.62
-    material: /trade/fuel/idea/material/bulk/lubricating-oil
+    material: /trade/fuel/idea/material/lubricating-oil
     character: >-
       Heavier now, and amber, and it clings to the side of the measure
       and comes down slowly.
@@ -87,7 +87,7 @@ fractions:
     requiresHeatK: 550
   - key: wax
     upTo: 0.74
-    material: /trade/fuel/idea/material/bulk/paraffin-wax
+    material: /trade/fuel/idea/material/paraffin-wax
     character: >-
       It runs clear and sets white on the rim of anything cold it
       touches, which is how you know to change the cask.

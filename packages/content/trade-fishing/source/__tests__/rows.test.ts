@@ -168,7 +168,7 @@ describe('the whale (organism-biology D13)', () => {
 
 describe('the material and the cuts', () => {
   it('fish flesh is meat (the shipped cure/smoke/dry rows match by category) and perishable', () => {
-    const m = YAML.parse(readFileSync(rowFile('/trade/fishing/idea/material/food/meat/fish-flesh'), 'utf8'));
+    const m = YAML.parse(readFileSync(rowFile('/trade/fishing/idea/material/fish-flesh'), 'utf8'));
     expect(m.data.tags).toContain('meat');
     expect(m.data.tags).toContain('food');
     expect(m.data.spoilActivationEnergy).toBeGreaterThan(0);
@@ -178,7 +178,7 @@ describe('the material and the cuts', () => {
     for (const cut of ['fillet', 'roe']) {
       const row = YAML.parse(readFileSync(rowFile(`/trade/fishing/thing/${cut}`), 'utf8'));
       expect(row.class).toBe('/platform/thing/Provision');
-      expect(row.data._materialPath).toBe('/trade/fishing/idea/material/food/meat/fish-flesh');
+      expect(row.data._materialPath).toBe('/trade/fishing/idea/material/fish-flesh');
     }
   });
 });

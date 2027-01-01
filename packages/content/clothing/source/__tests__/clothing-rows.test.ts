@@ -21,7 +21,7 @@ import YAML from "yaml";
 import { rowFile, packFiles, shippedDocuments } from "@saxonberg/server/pack-roots";
 import type { PackFile } from "@saxonberg/server/pack-roots";
 
-const CLOTHES = "/stuff/thing/clothes";
+const CLOTHES = "/goods/clothing/thing";
 const ARMOR = "/goods/arms/thing/armor";
 
 interface Row {

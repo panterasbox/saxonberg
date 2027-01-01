@@ -13,4 +13,4 @@ data:
     A turned wooden spindle in a brass bracket screwed to the wall, at the height of a seated hand.
   mass: 0.4
   props:
-    - /goods/furniture/thing/items/toilet-paper
+    - /goods/furniture/thing/toilet-paper

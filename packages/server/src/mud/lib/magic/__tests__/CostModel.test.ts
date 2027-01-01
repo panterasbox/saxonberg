@@ -66,7 +66,7 @@ class TestCharacter extends Character {
 }
 
 const SPELL_CLASS = '/platform/idea/magic/Spell';
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
@@ -74,7 +74,7 @@ const elevations = new Map<Stuff, number | null>();
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
     .map(
       (f) =>
         (

@@ -22,7 +22,7 @@ data:
   longDescription: >
     A finger-length rod of pale ash, banded at the grip with tarnished
     brass. Held still, it is faintly warm.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/firebolt
+  carriedSpellPath: /system/arcana/idea/Spell/firebolt
   # ── distribution (D21) ──
   # Material tags weigh PLACE AFFINITY; effect tags are READ from
   # Arcane and never repeated here — a copy would drift from the spell

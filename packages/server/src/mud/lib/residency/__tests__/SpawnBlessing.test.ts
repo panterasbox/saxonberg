@@ -50,7 +50,7 @@ function seedCirculatingWand(): TestWand {
   const w = makeStuffAtPath(() => new TestWand(), WAND_PATH);
   w.setCensusKey('wand');
   w.setMaterialTags(['wood']);
-  w.setCarriedSpellPath('/system/arcana/idea/magic/Spell/firebolt');
+  w.setCarriedSpellPath('/system/arcana/idea/Spell/firebolt');
   // Below target, so the table always has something eligible to place.
   w.regionTarget = 99;
   w.setBlessingOdds({ blessed: 1 });

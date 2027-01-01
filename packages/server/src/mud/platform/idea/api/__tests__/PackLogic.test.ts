@@ -428,7 +428,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // 46 → 47: the wand kind (thing-rows W7), the abstract row six wands extend.
     expect(arcane!.inserted).toHaveLength(47);
     expect(arcane!.inserted).toContain('/system/arcana/thing/kind/wand');
-    expect(arcane!.inserted).toContain('/system/arcana/idea/magic/Spell/glowlight');
+    expect(arcane!.inserted).toContain('/system/arcana/idea/Spell/glowlight');
     expect(arcane!.inserted).toContain('/system/arcana/thing/magic/glowlight-mote');
     expect(arcane!.inserted).toContain('/system/arcana/thing/magic/ring-of-veil');
     const hollis = results.find((r) => r.packId === 'corpo-hollis');
@@ -438,7 +438,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
       '/corpo/hollis/brands/hollis-pal',
       '/corpo/hollis/brands/old-hollis',
       '/corpo/hollis/organization', // the org chart (content-packs wave 3)
-      '/corpo/hollis/idea/Corpo/hollis',
+      '/corpo/hollis/idea/hollis',
       // Capital + the mark, nothing else: Hollis's bottling floor is a
       // product of the distilling trade and ships with trade-distilling.
     ]);

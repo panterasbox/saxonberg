@@ -4,7 +4,7 @@
 # AUTHORED row and coopering cannot be a dependency of the trades that
 # fill casks (brewing, distilling): so the kind is here, and
 # `/trade/brewing/thing/cask` and `/trade/distilling/thing/cask` say
-# `extends: /platform/thing/kind/cask` and keep their own words.
+# `extends: /platform/thing/issued/cask` and keep their own words.
 #
 # A cask is thirty riven staves, two heads and six iron hoops driven down
 # over the set (`tight-hooped` — the proficient cooper's joint). Every

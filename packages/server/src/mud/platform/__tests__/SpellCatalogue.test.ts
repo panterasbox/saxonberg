@@ -17,7 +17,7 @@ import { CastingProfiles } from "../../lib/magic/CastingProfile";
 import { Template } from "../../lib/stuff/Template";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
 import { templateRows } from "../../../../scripts/pack-roots";
-const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 type Loose = Record<string, unknown>;
@@ -78,10 +78,10 @@ describe("SpellCatalogue — warm + lookup", () => {
         effects: [{ kind: "emit-field", field: "light", locus: "/system/arcana/thing/magic/glowlight-mote" }],
       },
     ]);
-    const bolt = cat.getSpellAt("/system/arcana/idea/magic/Spell/test-bolt")!;
+    const bolt = cat.getSpellAt("/system/arcana/idea/Spell/test-bolt")!;
     expect(bolt.family).toBe("impulse");
     expect(bolt.cost).toBe(20);
-    const light = cat.getSpellAt("/system/arcana/idea/magic/Spell/test-light")!;
+    const light = cat.getSpellAt("/system/arcana/idea/Spell/test-light")!;
     expect(light.family).toBe("modifier");
     expect(light.name).toBe("test-light"); // name defaults to id
     expect(cat.spellNamed("test bolt")).toEqual({ kind: "one", one: bolt });
@@ -190,7 +190,7 @@ describe("the authored roster seeds", () => {
     // `firebolt`; keyed on the flat id the second loader silently won,
     // and every item in the world naming `firebolt` was repointed at it.
     const cat = await warmCatalogueAt([
-      ["/system/arcana/idea/magic/Spell/firebolt", { spellId: "firebolt", name: "Core Firebolt",
+      ["/system/arcana/idea/Spell/firebolt", { spellId: "firebolt", name: "Core Firebolt",
         verb: "create", noun: "fire", cost: 20,
         effects: [{ kind: "inject-channel", channel: "heat", energy: 2 }] }],
       ["/pack/ember/Spell/firebolt", { spellId: "firebolt", name: "Ember Firebolt",
@@ -200,7 +200,7 @@ describe("the authored roster seeds", () => {
 
     // Both survive, and a durable reference reaches exactly the one it names.
     expect(cat.allSpells()).toHaveLength(2);
-    expect(cat.getSpellAt("/system/arcana/idea/magic/Spell/firebolt")!.name).toBe("Core Firebolt");
+    expect(cat.getSpellAt("/system/arcana/idea/Spell/firebolt")!.name).toBe("Core Firebolt");
     expect(cat.getSpellAt("/pack/ember/Spell/firebolt")!.name).toBe("Ember Firebolt");
 
     // The short name is ambiguous, and says so rather than pretending: a

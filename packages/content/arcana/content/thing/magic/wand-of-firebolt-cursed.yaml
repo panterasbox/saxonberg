@@ -52,7 +52,7 @@ data:
   longDescription: >
     A finger-length rod of pale ash, banded at the grip with tarnished
     brass. Held still, it is faintly warm.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/firebolt
+  carriedSpellPath: /system/arcana/idea/Spell/firebolt
   deliveryEfficiency: 1.4
   capacityTau: 900
   materialTags: [wood, brass]

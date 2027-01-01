@@ -28,7 +28,7 @@ interface Row { class?: string; extends?: string; abstract?: boolean; data?: Rec
 
 describe('the arcane library — every row installs', () => {
   const rows = packFiles()
-    .filter((f) => f.pack === 'arcana' && f.address.includes('/magic') && f.tree !== 'source')
+    .filter((f) => f.tree === 'content' && /^\/system\/arcana\/(?:idea\/Spell|idea\/material\/potion|thing\/magic|thing\/kind)\//.test(f.address))
     .map((f) => ({ file: f.file, path: f.address, row: YAML.parse(readFileSync(f.file, 'utf-8')) as Row }));
 
   /** A row's class, or its parent's when it extends one in this pack (the wand kind). */
@@ -57,7 +57,7 @@ describe('the arcane library — every row installs', () => {
     expect(rows.filter((r) => r.row.abstract === true)).toHaveLength(1);
   });
 
-  it('every class resolves — the loci into this pack, the item classes into arcana, the rest into the kernel', async () => {
+  it('every class resolves — the pack's own into it, the rest into the kernel', async () => {
     for (const { file, row } of rows) {
       const cls = classOf(row);
       expect(cls, file).toBeTruthy();
@@ -65,8 +65,6 @@ describe('the arcane library — every row installs', () => {
       if (cls!.startsWith('/system/arcana/')) {
         expect(res.origin, file).toMatchObject({ root: '/system/arcana' });
         expect(res.file.startsWith(SRC), file).toBe(true);
-      } else if (cls!.startsWith('/system/arcana/')) {
-        expect(res.origin, file).toMatchObject({ root: '/system/arcana' });
       } else {
         expect(res.origin, file).toBe('kernel');
       }

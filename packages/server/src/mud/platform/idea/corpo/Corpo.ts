@@ -4,7 +4,7 @@
  * A handful of fictional megacorps own most of the private sector. A
  * `Corpo` is a **reference-identity** (the `Material` / `Species` /
  * `Discipline` shape): a pure-data leaf template authored under
- * `/corpo/<firm>/idea/Corpo/<key>`, read by the catalogue directly from
+ * `/corpo/<firm>/idea/<key>`, read by the catalogue directly from
  * `template.data` (never cloned as live Stuff). The catalogue
  * (`/platform/idea/catalogue/CorpoCatalogue`) scans these templates at boot to build its
  * descriptor cache.

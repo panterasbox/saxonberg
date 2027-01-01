@@ -309,7 +309,7 @@ async function relightCreamery(): Promise<void> {
   const gov = await Session.open('founder', { startLocation: CREAMERY });
   try {
     await gov.drainProse();
-    await hand(gov, '/trade/coopering/thing/pail', { interiorMaterial: '/trade/fuel/idea/material/bulk/lamp-oil', interiorAmount: 1 });
+    await hand(gov, '/trade/coopering/thing/pail', { interiorMaterial: '/trade/fuel/idea/material/lamp-oil', interiorAmount: 1 });
     const filled = await gov.cmd('fill lantern from me:i:pail');
     note(`(founder: fill lantern → ${refusedFor(filled) ?? 'ok'} · ${(await filled.said()).slice(0, 120)})`);
     const lit = await gov.cmd('light lantern');

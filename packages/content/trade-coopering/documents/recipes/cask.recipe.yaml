@@ -8,7 +8,7 @@ inputSlots:
   - { slot: head, category: wood, minGrade: poor, kind: item, count: 2 }
   - { slot: hoop, category: metal, minGrade: poor, kind: item, count: 6 }
 toolCapabilities: [driving, crozing]
-outputTemplate: /platform/thing/kind/cask
+outputTemplate: /platform/thing/issued/cask
 outputMaterial: ''
 outputApplication: tangible
 difficulty: hard

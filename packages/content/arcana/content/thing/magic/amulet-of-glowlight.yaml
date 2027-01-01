@@ -15,7 +15,7 @@ data:
   longDescription: >
     A disc of brass the size of a coin, hung on a leather cord. A
     hairline seam runs around its edge, and it is never quite cold.
-  carriedSpellPath: /system/arcana/idea/magic/Spell/glowlight
+  carriedSpellPath: /system/arcana/idea/Spell/glowlight
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.0
   capacityTau: 600

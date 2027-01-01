@@ -37,7 +37,7 @@ import type { FluidBody } from '../idea/Deposit';
 const SLATE = '/nature/idea/material/rock/slate';
 const GRANITE = '/nature/idea/material/rock/granite';
 const BRINE = '/nature/idea/material/bulk/salt-water';
-const CRUDE = '/trade/fuel/idea/material/bulk/crude-oil';
+const CRUDE = '/trade/fuel/idea/material/crude-oil';
 const WATER = '/nature/idea/material/bulk/water';
 
 /** A trap directly under the origin, 200 m along by 120 m across. */

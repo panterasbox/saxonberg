@@ -27,7 +27,7 @@ data:
   thermalConductivity: 0.6
   specificHeat: 3900
   tags: [liquid, arcane, caustic]
-  carriedSpellPath: /system/arcana/idea/magic/Spell/firebolt
+  carriedSpellPath: /system/arcana/idea/Spell/firebolt
   deliveryEfficiency: 1
   # ── the half this build exists for ──
   route: contact

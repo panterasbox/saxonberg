@@ -29,7 +29,7 @@ describe('Hollow Mere is lit at night by its lantern', () => {
     expect(row.extends).toBe('/platform/thing/kind/lantern');
     const kind = read('/platform/thing/kind/lantern');
     expect(kind.class).toBe('/platform/thing/Lamp');
-    expect(kind.data?.interiorMaterial).toBe('/trade/fuel/idea/material/bulk/lamp-oil');
+    expect(kind.data?.interiorMaterial).toBe('/trade/fuel/idea/material/lamp-oil');
     const d = row.data ?? {};
     expect(d.lit).toBe(true);
     expect(Number(d.interiorAmount)).toBeGreaterThan(0);

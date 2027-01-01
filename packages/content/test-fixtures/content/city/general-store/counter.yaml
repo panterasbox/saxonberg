@@ -364,7 +364,7 @@ data:
     - { itemTemplatePath: /goods/tools/thing/gear/carpet-beater, par: 2 }
     - { itemTemplatePath: /goods/tools/thing/gear/flue-brush, par: 1 }
     - { itemTemplatePath: /goods/furniture/thing/rushes, par: 6 }
-    - { itemTemplatePath: /goods/furniture/thing/furnishing/rug, par: 2 }
+    - { itemTemplatePath: /goods/furniture/thing/rug, par: 2 }
     - { itemTemplatePath: /goods/furniture/thing/fixture/fitting/clothes-line, par: 2 }
     - { itemTemplatePath: /goods/tableware/thing/vessel/colander, par: 2 }
     # ⭐ What a body goes in when there is no toilet (sanitation): a chamber
@@ -533,7 +533,7 @@ data:
     /goods/tools/thing/gear/carpet-beater: 2
     /goods/tools/thing/gear/flue-brush: 6
     /goods/furniture/thing/rushes: 1
-    /goods/furniture/thing/furnishing/rug: 8
+    /goods/furniture/thing/rug: 8
     /goods/furniture/thing/fixture/fitting/clothes-line: 3
     # ⭐⭐ **A JOINT costs four times TRIM**, and that price gap is the
     # butchery chain's whole economic argument standing in one place: the

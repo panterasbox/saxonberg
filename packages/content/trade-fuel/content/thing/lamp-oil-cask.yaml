@@ -26,7 +26,7 @@ data:
   category: oil-cask
   _materialPath: /nature/idea/material/wood/oak
   interiorCapacity: 40
-  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/lamp-oil
   interiorAmount: 40
   materialTags: [lamp-oil, fuel]
   # A week of an oil-lit town's demand as buffer (6 L/night × 7 ≈ one cask a

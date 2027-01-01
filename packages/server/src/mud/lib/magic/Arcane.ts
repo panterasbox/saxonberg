@@ -169,13 +169,13 @@ export function ArcaneMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⚠ A bare id is the mistake this field exists to prevent, and the
       // type system cannot catch it — both are strings. So the setter
       // does, which turns the rename from a naming convention into an
-      // actual guardrail: `firebolt` throws, `/system/arcana/idea/magic/Spell/firebolt`
+      // actual guardrail: `firebolt` throws, `/system/arcana/idea/Spell/firebolt`
       // does not. Empty clears.
       const v = typeof path === 'string' ? path.trim() : '';
       if (v.length > 0 && !v.startsWith('/')) {
         throw new RangeError(
           `carriedSpellPath: '${v}' is a bare id, not a template path ` +
-            `(did you mean '/system/arcana/idea/magic/Spell/${v}'?)`,
+            `(did you mean '/system/arcana/idea/Spell/${v}'?)`,
         );
       }
       this.carriedSpellPath = v;

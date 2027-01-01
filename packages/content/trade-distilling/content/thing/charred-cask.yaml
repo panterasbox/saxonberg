@@ -24,7 +24,7 @@
 # profile, same grade cap at the cut's band. What you choose when you
 # choose a cask is CHARACTER, not quality — and the whiskey-aging
 # profile's `productAtFraction` is where *when to bottle* lives.
-extends: /platform/thing/kind/cask
+extends: /platform/thing/issued/cask
 data:
   shortDescription: "charred cask"
   keywords: [cask, barrel, oak, charred, whiskey, empty, "charred cask"]
