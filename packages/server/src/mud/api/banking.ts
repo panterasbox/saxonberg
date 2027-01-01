@@ -114,6 +114,7 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 const FromContractLogic = SecurityPolicies.FromModule("/platform/idea/api/ContractLogic#ContractLogic");
 const FromPowerLedger = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
 const OverrideCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveOverrideController");
+const SupplyCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveSupplyController");
 const RetireCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveRetireController"),
   SecurityPolicies.FromModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic"),
@@ -993,10 +994,12 @@ export class BankingApi {
   /**
    * The **complete** conservation audit for `currency` — supply against
    * every reservoir of value, including vault float and coin captured in
-   * `holder_snapshots`. Async, because the snapshot term is a collection
-   * read; {@link reconcile} stays sync and circulating-only for paths that
-   * cannot await.
+   * `holder_snapshots`, and which of four places each zorkmid is in
+   * (`places`, alpha-money D12). ⚠ Reads every saved record in the world, so
+   * only the audit verb asks it, for the Governor; {@link reconcile} stays
+   * sync and circulating-only for paths that cannot await.
    */
+  @CallSecurity(SupplyCallers)
   public static async fullReconcile(
     currency: string
   ): Promise<FullReconcileResult> {

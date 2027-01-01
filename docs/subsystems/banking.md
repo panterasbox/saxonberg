@@ -564,8 +564,33 @@ two consumers are derive-on-read with no backfill:
     The snapshot term is the one the audit genuinely was missing — it is
     where a logged-out player's cash lives, and nothing on the ledger
     corresponds to it.
+  - ⭐⭐ **The four sums** (alpha-money D12) — `fullReconcile(currency).places`:
+    every account and every coin outside a vault is in exactly one of
+    `coffers` (any ground's, wherever it banks, **the treasury's among
+    them**), `players` (their own accounts; coin in hand, in a bag they
+    carry, or in their saved record while they are signed out), `jobs`
+    (escrow) and `elsewhere` (a company's or a corporation's account, a
+    `till:` float, coin in a till, on a floor, on somebody who is not a
+    player). `found` is the four added up; `missing` / `surplus` is how far
+    that is from `supply`, which is what was *put in*. ⭐ One reckoning with
+    the boot audit: both read coin through `coinOf`, and the property test
+    asserts after every operation that they agree. `accountTotal` is the
+    account half of the same four.
+    - ⚠ **A house that authors `banksAt` is *elsewhere***, which today is every
+      shipped house; on coffers it is *coffers*. The total does not change.
+    - ⚠ **It reads every saved record**, so only `reserve supply` asks it, and
+      bare `reserve` does not: a dashboard must not cost the size of the world.
+    - It is a count of a moving world, so it is taken inside the currency's
+      posting section, and one that does not agree is taken again (up to
+      three times) before it says so. `outcome` is what may be said of it:
+      `unproved` is a count that could not be finished, and neither *agree*
+      nor *missing* is said of one.
+    - A count that is out, either way, is an error in the log with the four
+      figures. ⚠ After a restart a shortfall is gone from it: the boot audit
+      has written it off, and *put in* fell by that much.
   - `reserve supply` (governor-gated) renders one block per registered
-    currency from the **complete** read — *In balance.*, or the surplus
+    currency from the **complete** read — first the four sums, *They agree.*
+    or *⚠ THEY DO NOT AGREE* when some is missing; then *In balance.*, or the surplus
     alarm (*⚠ OUT OF BALANCE: ⊙40 more in the world than was ever issued.
     Not posted — this is a bug.*, `FullReconcileResult.surplus`) — then the
     last boot audit's line (below).

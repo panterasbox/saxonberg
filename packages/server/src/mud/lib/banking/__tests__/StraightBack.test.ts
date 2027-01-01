@@ -124,7 +124,7 @@ afterEach(async () => {
     acting: { system: 'boot' },
   });
   const audit = reports.find((r) => r.currency === CUR());
-  const full = await BankingApi.fullReconcile(CUR());
+  const full = await asModule(DOOR_CALLERS.supplyController, () => BankingApi.fullReconcile(CUR()));
   vi.restoreAllMocks();
   teardownBankingHarness();
   expect(audit?.outcome, audit?.reason ?? '').toBe('balanced');

@@ -247,6 +247,9 @@ async function assertAuditBalanced(label: string): Promise<void> {
   const r = reports.find((x) => x.currency === currency());
   const why = r ? `${r.reason ?? ""} residual ${r.residual} surplus ${r.surplus}` : "no report";
   expect(r?.outcome, `${label}: the boot audit's identity (${why})`).toBe("balanced");
+  // ⭐ One reckoning (alpha-money D12): the Governor's four sums agree wherever the audit does.
+  const sums = await asModule(DOOR_CALLERS.supplyController, () => BankingApi.fullReconcile(currency()));
+  expect(sums, `${label}: the four sums`).toMatchObject({ fullyBalanced: true, missing: 0, surplus: 0, outcome: "agrees" });
 }
 
 /* ───────────────────────────── the operations ───────────────────────────── */

@@ -38,7 +38,7 @@ import { Collections } from "../../../../backend/PersistenceManager";
 import { PersistenceManager } from "../../../../backend/PersistenceManager";
 import { makeStuffAtPath, withRootContext } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
-import { col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
+import { DOOR_CALLERS, asModule, col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
 
 const COIN_ROW = "/stuff/thing/Coin";
 const zm = (minor: number): Money => Money.of(minor, BankingApi.compactCurrency());
@@ -273,6 +273,6 @@ describe("⭐⭐ the boot audit (money-sweep D9)", () => {
     expect(bank.getTillLiquidity().minor).toBeGreaterThan(0);
 
     expect(zorkmid(await audit(true)).outcome).toBe("balanced");
-    expect((await BankingApi.fullReconcile(BankingApi.compactCurrency())).fullyBalanced).toBe(true);
+    expect((await asModule(DOOR_CALLERS.supplyController, () => BankingApi.fullReconcile(BankingApi.compactCurrency()))).fullyBalanced).toBe(true);
   });
 });

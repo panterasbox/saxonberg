@@ -123,6 +123,13 @@ export class Money {
     return Currency.renderSign(this.minor, this.currency);
   }
 
+  /** The number alone, as a line of sums says it — `"5,953"`, `"0.24"`. */
+  public renderFigure(): string {
+    const per = Currency.of(this.currency).minorPerUnit;
+    const digits = this.minor % per === 0 ? 0 : String(per - 1).length;
+    return (this.minor / per).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
   /** By the sign, always to the hundredth — `"⊙18.00"`: a purse's line. */
   public renderSignFixed(): string {
     return Currency.renderSign(this.minor, this.currency, true);

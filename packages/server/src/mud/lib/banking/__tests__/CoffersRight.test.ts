@@ -123,7 +123,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  const full = await BankingApi.fullReconcile(CUR());
+  const full = await asModule(DOOR_CALLERS.supplyController, () => BankingApi.fullReconcile(CUR()));
   vi.restoreAllMocks();
   teardownBankingHarness();
   expect(full.fullyBalanced).toBe(true);

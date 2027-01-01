@@ -188,6 +188,21 @@ export interface ReconcileResult {
 }
 
 /**
+ * ⭐ The four places a zorkmid can be (alpha-money D12), in minor units. Every
+ * account and every coin outside a vault is in exactly one.
+ */
+export interface MoneyPlaces {
+  /** Ground's money, wherever it banks: every piece of ground's coffers, the treasury's among them. */
+  coffers: number;
+  /** In a player's own account, or in coin on them, signed in or out. */
+  players: number;
+  /** Held against a posted job. */
+  jobs: number;
+  /** Anything else: a company's or a corporation's account, a till's float, coin in a till, on a floor, on somebody who is not a player. */
+  elsewhere: number;
+}
+
+/**
  * The **complete** conservation read — the follow-the-money instrument.
  *
  * {@link ReconcileResult} is *circulating*-value only: it walks live coin
@@ -205,10 +220,14 @@ export interface FullReconcileResult extends ReconcileResult {
   vaultCoin: number;
   /** Σ face value of coins captured inside `holder_snapshots`. */
   snapshotCoin: number;
+  /** Where all of it is. */
+  places: MoneyPlaces;
+  /** The four places added up. */
+  found: number;
   /**
-   * Whether
-   * `supply === accountTotal + circulatingCoin + vaultCoin + snapshotCoin`.
-   * This is the identity that actually holds.
+   * Whether `supply === found`, which is
+   * `accountTotal + circulatingCoin + snapshotCoin`: the boot audit's own
+   * identity. Vault coin is backed by accounts and is not added.
    */
   fullyBalanced: boolean;
   /**
@@ -217,6 +236,15 @@ export interface FullReconcileResult extends ReconcileResult {
    * way out of balance, and the boot audit's to write off.
    */
   surplus: number;
+  /** How much LESS is in the world than was put in (minor units), or 0. */
+  missing: number;
+  /**
+   * What may be said of it. `unproved` — some of it could not be counted, so
+   * neither that it agrees nor that any is missing.
+   */
+  outcome: "agrees" | "missing" | "surplus" | "unproved";
+  /** Why it is `unproved`, else null. */
+  unproved: string | null;
 }
 
 /**

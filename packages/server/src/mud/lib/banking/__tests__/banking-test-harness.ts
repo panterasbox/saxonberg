@@ -214,5 +214,6 @@ export const DOOR_CALLERS = {
   powerLedger: "/system/energy/idea/PowerLedger",
   contractLogic: "/platform/idea/api/ContractLogic#ContractLogic",
   overrideController: "/platform/idea/cmd/banking/reserve/ReserveOverrideController",
+  supplyController: "/platform/idea/cmd/banking/reserve/ReserveSupplyController",
   retireController: "/platform/idea/cmd/banking/reserve/ReserveRetireController",
 } as const;

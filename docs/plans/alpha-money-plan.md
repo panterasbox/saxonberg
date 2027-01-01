@@ -720,6 +720,19 @@ account. It is refused, and the owner should say whether that is meant before W9
 **W4 — The four sums.** D12. `BankingLogic.ts` (`fourSums`), `ReserveSupplyController`, `ReserveDashboardController`, the
 boot audit's log. *Accepts:* the treasury counted once; a till float shows *elsewhere*; a world that does not agree says
 so. *Commit:* `feat(reserve): coffers, players, held, elsewhere`.
+✅ **Done**, re-planned in three places. (1) **No `fourSums` static.** The sums are `fullReconcile`'s own (`places`, `found`,
+`missing`, `outcome`), so there is one census, one instant and one reckoning; the gate the plan gave `fourSums` is on
+`fullReconcile` (the one controller, the Governor's seat), which was open to any code. Coin is read by one function that
+the boot audit asks too, and the property test holds the two to one answer after every operation. (2) **The line is on
+`reserve supply` and not on bare `reserve`.** A signed-out player's coin is only in their saved record, so the sums read
+every record in the world, most of them holding no coin (45 s once, on a loaded box). Bare `reserve` is unchanged. ⚠ The
+approved line is written under `reserve`, and the drive's step 14 types it: **the owner's, before W11.** (3) It counts a
+moving world, so it counts inside the currency's posting section, and a count that is out is taken again, up to three
+times, before it says so.
+*No words, and none invented:* too much (the shipped *OUT OF BALANCE* alarm still prints, and the log has the four
+figures), and a count that could not be finished (the log alone).
+*Surprise:* a shortfall does not survive a restart. The boot audit writes it off, *put in* falls by that much, and the
+line says *They agree*.
 
 ### Stage B — after the pack move is on master and merged in
 
@@ -923,6 +936,8 @@ index a5047568c7..500e3eaef3 100644
 
 - **`packages/server/scripts/cohesion-baseline.txt`**, lowered to what the code now measures: `PricedOfferMixin` 2 to 1,
   `ParcelRecord` 3 to 2.
+- **`packages/server/scripts/check-api-gates.ts`**, its ceiling of public statics with no stated gate 1512 to 1511: W4 gated
+  `fullReconcile`. `lint:api-gates` is red until then.
 - **The ash round in `trade-potash`** pays nobody: it paid out of the hand's own account, and somebody who is not a player
   keeps none (W2). W9 gives it the seam.
 - **The packs `transport` and `water`**: their tests were not rerun after W3.

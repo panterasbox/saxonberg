@@ -32,6 +32,11 @@ function reconcile(over: Partial<FullReconcileResult> = {}): FullReconcileResult
     snapshotCoin: 0,
     fullyBalanced: true,
     surplus: 0,
+    places: { coffers: 90_000, players: 10_000, jobs: 0, elsewhere: 0 },
+    found: 100_000,
+    missing: 0,
+    outcome: "agrees",
+    unproved: null,
     ...over,
   };
 }
@@ -111,5 +116,39 @@ describe("reserve supply — the boot audit's lines (money-sweep D9)", () => {
     const lines = await supply(reconcile(), null);
     expect(lines).toContain("In balance.");
     expect(lines.some((l) => l.startsWith("Last boot audit"))).toBe(false);
+  });
+});
+
+describe("reserve supply — where every one is, in the approved words (alpha-money D12)", () => {
+  const places = { coffers: 595_300, players: 4_700, jobs: 0, elsewhere: 0 };
+  const sums = (lines: string[]): string[] => lines.filter((l) => /^Coffers |AGREE/.test(l));
+
+  it("⭐ they agree", async () => {
+    const lines = await supply(reconcile({ supply: 600_000, found: 600_000, places }), null);
+    expect(lines[0]).toBe("Coffers 5,953 · with players 47 · held for jobs 0 · elsewhere 0. Put in: 6,000. They agree.");
+  });
+
+  it("an amount that is not whole is said to the hundredth", async () => {
+    const lines = await supply(
+      reconcile({ supply: 600_000, found: 600_000, places: { ...places, coffers: 595_276, elsewhere: 24 } }),
+      null,
+    );
+    expect(lines[0]).toBe("Coffers 5,952.76 · with players 47 · held for jobs 0 · elsewhere 0.24. Put in: 6,000. They agree.");
+  });
+
+  it("⭐ they do not", async () => {
+    const lines = await supply(
+      reconcile({ supply: 600_000, found: 599_000, missing: 1_000, outcome: "missing", fullyBalanced: false, places }),
+      null,
+    );
+    expect(sums(lines)).toEqual(["⚠ THEY DO NOT AGREE: 6,000 put in, 5,990 found. 10 is missing."]);
+    expect(lines).not.toContain("In balance.");
+  });
+
+  it("⛔ too much, or a count nobody finished, is never told as agreeing or as missing", async () => {
+    const much = await supply(reconcile({ found: 101_000, surplus: 1_000, outcome: "surplus", fullyBalanced: false }), null);
+    expect(sums(much)).toEqual([]);
+    expect(much).toContain("⚠ OUT OF BALANCE: ⊙10 more in the world than was ever issued. Not posted — this is a bug.");
+    expect(sums(await supply(reconcile({ outcome: "unproved", unproved: "a record with no state" }), null))).toEqual([]);
   });
 });

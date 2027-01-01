@@ -14,6 +14,7 @@ import type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
+  MoneyPlaces,
 } from "../../../lib/banking/LedgerEntry";
 import AccountBalance, { type AccountEntry } from "../../../lib/banking/AccountBalance";
 import SupplyAggregate from "../../../lib/banking/SupplyAggregate";
@@ -2772,14 +2773,17 @@ async function issueCashImpl(
 }
 
 /**
- * Σ value of live coin of `currency`, split vault vs circulating. Coin born
- * in a circle is the circle's money and is not counted (money-sweep D9).
+ * Σ value of live coin of `currency`, split vault vs circulating, and how much
+ * of what circulates is on a player — in hand, or in anything they carry. Coin
+ * born in a circle is the circle's money and is not counted (money-sweep D9).
  */
 function liveCoinOf(currency: string): {
   circulating: number;
+  onPlayers: number;
   vault: number;
 } {
   let circulating = 0;
+  let onPlayers = 0;
   let vault = 0;
   for (const coin of StuffApi.findAllByTemplatePath(Currency.of(currency).coinRow)) {
     if (!MixinApi.isCash(coin)) continue;
@@ -2789,15 +2793,23 @@ function liveCoinOf(currency: string): {
     const container = MixinApi.isContainable(coin)
       ? (coin.getContainer() as unknown as Stuff | null)
       : null;
-    if (container && MixinApi.isBank(container)) vault += coin.getValueMinor();
-    else circulating += coin.getValueMinor();
+    if (container && MixinApi.isBank(container)) {
+      vault += coin.getValueMinor();
+      continue;
+    }
+    circulating += coin.getValueMinor();
+    if (MixinApi.isContainable(coin) && coin.getContainerChain().some((c) => PlayerApi.isAvatarStuff(c))) {
+      onPlayers += coin.getValueMinor();
+    }
   }
-  return { circulating, vault };
+  return { circulating, onPlayers, vault };
 }
 
 /** What the records hold of one currency's coin — and the first thing that could not be read. */
 interface SnapshotCoin {
   total: number;
+  /** How much of `total` is in players' own records: somebody signed out, with coin on them. */
+  onPlayers: number;
   /** Why some coin could not be valued (an unreadable record), else null. */
   unreadable: string | null;
 }
@@ -2832,6 +2844,7 @@ function sliceFields(state: Record<string, unknown>, key: string): Record<string
  */
 function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin {
   let total = 0;
+  let onPlayers = 0;
   let unreadable: string | null = null;
   const fail = (where: string, why: string): void => {
     unreadable ??= `the record ${where} ${why}`;
@@ -2889,9 +2902,31 @@ function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin 
       fail(where, "has no state it can read");
       continue;
     }
+    const before = total;
     visitState(state, where);
+    if (PlayerApi.isAvatarIdentityPath(record.scope)) onPlayers += total - before;
   }
-  return { total, unreadable };
+  return { total, onPlayers, unreadable };
+}
+
+/**
+ * ⭐ All the coin there is, standing and saved, read in ONE tick — and why it
+ * may not be all of it. The boot audit and the Governor's count both ask this,
+ * so there is one reckoning. `unproved`: a record was missed or could not be
+ * valued. `moved`: a restore or a record write ran under the census, so a purse
+ * may have been read twice, or not at all.
+ */
+function coinOf(
+  currency: string,
+  census: SnapshotCensus,
+): { live: ReturnType<typeof liveCoinOf>; saved: SnapshotCoin; unproved: string | null; moved: boolean } {
+  const live = liveCoinOf(currency);
+  const saved = snapshotCoinOf(currency, census);
+  const unproved =
+    census.records.length !== census.counted
+      ? `the snapshot scan read ${census.records.length} of ${census.counted} records`
+      : saved.unreadable;
+  return { live, saved, unproved, moved: !census.stillQuiet() };
 }
 
 /**
@@ -2907,7 +2942,8 @@ function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin 
  */
 function reconcileImpl(currency: string): ReconcileResult {
   const supply = SupplyAggregate.cachedSupply(currency);
-  const { total: accountTotal, overdraft } = accountTotals(currency);
+  const { places, overdraft } = accountTotals(currency);
+  const accountTotal = foundIn(places);
   const { circulating: circulatingCoin } = liveCoinOf(currency);
   return {
     currency,
@@ -2920,8 +2956,25 @@ function reconcileImpl(currency: string): ReconcileResult {
   };
 }
 
+/** Every place money can be, added up. */
+function foundIn(places: MoneyPlaces): number {
+  return places.coffers + places.players + places.jobs + places.elsewhere;
+}
+
 /**
- * What every account in `currency` holds, summed, and what they owe: Σ of the
+ * ⭐ Which of the four an account's money is in (alpha-money D12). Exactly one,
+ * told by whose it is: the treasury's account is coffers like any ground's, and
+ * nothing else is. A company's own, a corporation's and a till's are elsewhere.
+ */
+function placeOfAccount(accountId: string, owner: string): keyof MoneyPlaces {
+  if (isCoffersOwner(owner)) return "coffers";
+  if (PlayerApi.isAvatarIdentityPath(owner)) return "players";
+  if (Account.isEscrowAccount(accountId)) return "jobs";
+  return "elsewhere";
+}
+
+/**
+ * What every account in `currency` holds, by place, and what they owe: Σ of the
  * NEGATIVE balances as a positive number — the world's outstanding overdraft.
  *
  * ⭐ Why the overdraft is told apart: an account allowed to go negative is a
@@ -2933,17 +2986,17 @@ function reconcileImpl(currency: string): ReconcileResult {
  *
  * Reads every account, because every account is the answer.
  */
-function accountTotals(currency: string): { total: number; overdraft: number } {
-  let total = 0;
+function accountTotals(currency: string): { places: MoneyPlaces; overdraft: number } {
+  const places: MoneyPlaces = { coffers: 0, players: 0, jobs: 0, elsewhere: 0 };
   let overdraft = 0;
-  if (!active()) return { total, overdraft };
+  if (!active()) return { places, overdraft };
   for (const id of TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER)) {
     const held = accountEntry(id);
     if (held === undefined || held.currency !== currency) continue;
-    total += held.balance;
+    places[placeOfAccount(id, held.row.owner)] += held.balance;
     if (held.balance < 0) overdraft -= held.balance;
   }
-  return { total, overdraft };
+  return { places, overdraft };
 }
 
 /** The census of every record — the spine's read, asked lazily (the banking ↔ persistence module cycle). */
@@ -2960,33 +3013,83 @@ async function takeCensus(): Promise<SnapshotCensus> {
  * `supply === accountTotal + circulatingCoin + snapshotCoin` is the identity
  * that actually holds; anything else is a gauge with a hole in it, and an
  * audit run against a leaky gauge proves nothing. ⚠ A read, not a proof:
- * an unreadable record's coin is left out here; the boot audit
- * ({@link bootAuditImpl}) is what refuses to act on one.
+ * only the boot audit ({@link bootAuditImpl}) acts on one.
+ *
+ * ⭐ It says "missing" out loud, so it must not say it of money in the middle
+ * of a movement. The count is one tick inside the currency's {@link postings}
+ * section, where no posting is half-applied; and a count that does not agree
+ * is taken again from the start, since coin just lowered may still be waiting
+ * on its posting and a record may have moved under the read.
  */
-async function fullReconcileImpl(
-  currency: string,
-): Promise<FullReconcileResult> {
-  const census = active() ? await takeCensus() : null;
+async function fullReconcileImpl(currency: string): Promise<FullReconcileResult> {
+  await accountsStanding();
+  for (let attempt = 1; ; attempt++) {
+    const census = active() ? await takeCensus() : null;
+    const { result, moved } = await postings.run(currency, () => countAll(currency, census));
+    const out = result.outcome === "missing" || result.outcome === "surplus";
+    if (out && attempt < COUNT_ATTEMPTS) continue;
+    if (out && moved) {
+      result.outcome = "unproved";
+      result.unproved = "a restore or a record write moved under the snapshot read";
+    }
+    reportCount(result);
+    return result;
+  }
+}
+
+/** How often a count that does not agree is taken before it is believed. */
+const COUNT_ATTEMPTS = 3;
+
+/** One count of everything, in one tick: {@link fullReconcileImpl}'s body. */
+function countAll(currency: string, census: SnapshotCensus | null): { result: FullReconcileResult; moved: boolean } {
   const base = reconcileImpl(currency);
-  const { vault } = liveCoinOf(currency);
-  const snapshotCoin = census ? snapshotCoinOf(currency, census).total : 0;
+  const coin = census === null ? null : coinOf(currency, census);
+  const live = coin?.live ?? liveCoinOf(currency);
+  const saved = { total: coin?.saved.total ?? 0, onPlayers: coin?.saved.onPlayers ?? 0 };
   // ⚠⚠ VAULT COIN IS REPORTED BUT NOT ADDED. Every coin in a vault got
   // there by a DEPOSIT, whose `deposit` leg credited the depositor's balance
   // 1:1, or by a FLOAT, whose `transfer` credited the branch's till account
   // (money-sweep D9) — so the vault is already represented on the ledger by
   // those balances (M1 excludes vault cash for the same reason).
   //
-  // `snapshotCoin` is different in kind: coin captured into `holder_snapshots`
-  // has no on-ledger counterpart at all, so it is a genuinely missing
-  // reservoir and DOES belong in the identity.
-  const bottomUp = base.accountTotal + base.circulatingCoin + snapshotCoin;
+  // Saved coin is different in kind: coin captured into `holder_snapshots`
+  // has no on-ledger counterpart at all, so it belongs in the identity.
+  const { places } = accountTotals(currency);
+  const onPlayers = live.onPlayers + saved.onPlayers;
+  places.players += onPlayers;
+  places.elsewhere += live.circulating + saved.total - onPlayers;
+  const found = foundIn(places);
+  const unproved = coin?.unproved ?? null;
   return {
-    ...base,
-    vaultCoin: vault,
-    snapshotCoin,
-    fullyBalanced: base.supply === bottomUp,
-    surplus: Math.max(0, bottomUp - base.supply),
+    result: {
+      ...base,
+      vaultCoin: live.vault,
+      snapshotCoin: saved.total,
+      places,
+      found,
+      fullyBalanced: base.supply === found,
+      surplus: Math.max(0, found - base.supply),
+      missing: Math.max(0, base.supply - found),
+      outcome:
+        unproved !== null ? "unproved" : base.supply === found ? "agrees" : base.supply > found ? "missing" : "surplus",
+      unproved,
+    },
+    moved: coin?.moved ?? false,
   };
+}
+
+/** A count that does not agree, or could not be finished, is the operator's to see as well as the Governor's. */
+function reportCount(r: FullReconcileResult): void {
+  const m = (minor: number): string => Money.of(minor, r.currency).renderSignFixed();
+  if (r.outcome === "unproved") {
+    console.error(`BankingLogic.fullReconcile: ${r.currency} could not be counted: ${r.unproved}`);
+  } else if (r.outcome !== "agrees") {
+    console.error(
+      `BankingLogic.fullReconcile: ⚠ ${r.currency} DOES NOT AGREE — ${m(r.supply)} put in, ${m(r.found)} found: ` +
+        (r.outcome === "surplus" ? `${m(r.surplus)} too much` : `${m(r.missing)} missing`) +
+        ` (${JSON.stringify(r.places)})`,
+    );
+  }
 }
 
 /* ─────────────────────────── the boot audit ─────────────────────────── */
@@ -3094,19 +3197,15 @@ async function auditCurrency(currency: string, dryRun: boolean): Promise<BootAud
     const census = await takeCensus();
     // ⭐ From here to the compare is ONE synchronous block: the residency,
     // the live coin and the quiet check all describe the same instant.
-    if (census.records.length !== census.counted) {
-      return incomplete(`the snapshot scan read ${census.records.length} of ${census.counted} records`);
-    }
-    if (!census.stillQuiet()) return incomplete("a restore or a record write moved under the snapshot read");
-    const held = snapshotCoinOf(currency, census);
-    if (held.unreadable !== null) return incomplete(held.unreadable);
-    const live = liveCoinOf(currency);
+    const { live, saved, unproved, moved } = coinOf(currency, census);
+    if (unproved !== null) return incomplete(unproved);
+    if (moved) return incomplete("a restore or a record write moved under the snapshot read");
 
     // ── 3. compare ──
     let accounts = 0;
     for (const balance of balances.values()) accounts += balance;
     const supply = minted - drained;
-    const reality = accounts + live.circulating + held.total;
+    const reality = accounts + live.circulating + saved.total;
     if (reality > supply) {
       return { ...report, outcome: "surplus", surplus: reality - supply };
     }
@@ -4760,6 +4859,7 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.fullReconcile}. The complete audit (async). */
   @CallSecurity(BankingApiCallers)
   public async fullReconcile(currency: string): Promise<FullReconcileResult> {
+    await assertGovernorSeat("fullReconcile", false);
     return fullReconcileImpl(currency);
   }
 

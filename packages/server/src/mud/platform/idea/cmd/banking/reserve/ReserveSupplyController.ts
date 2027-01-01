@@ -5,6 +5,11 @@
  * and coin captured in `holder_snapshots` (over {@link
  * BankingControllerBase}).
  *
+ * ⭐ It opens with where every one is, in four sums, and whether they add up to
+ * what was put in (alpha-money D12). That is said HERE and not by bare
+ * `reserve`: a signed-out player's coin is only in their saved record, so the
+ * sums take a read of every record in the world.
+ *
  * ⚠ It never sums across currencies. There is no rate, so a combined total
  * would be a number nobody can justify — and asking for one is the first
  * step toward an exchange this design deliberately refuses.
@@ -54,6 +59,29 @@ export default class ReserveSupplyController extends BankingControllerBase<Comma
     return lines;
   }
 
+  /**
+   * The four sums, in the approved words. Two cases have none yet, and nothing
+   * is said for them here: too MUCH (the alarm below says it, and the logic
+   * logs it), and a count that could not be finished (logged).
+   */
+  private sumsLine(r: FullReconcileResult): string[] {
+    const n = (minor: number): string => Money.of(minor, r.currency).renderFigure();
+    switch (r.outcome) {
+      case "agrees": {
+        const { coffers, players, jobs, elsewhere } = r.places;
+        return [
+          `Coffers ${n(coffers)} · with players ${n(players)} · held for jobs ${n(jobs)} · elsewhere ${n(elsewhere)}. ` +
+            `Put in: ${n(r.supply)}. They agree.`,
+        ];
+      }
+      case "missing":
+        return [`⚠ THEY DO NOT AGREE: ${n(r.supply)} put in, ${n(r.found)} found. ${n(r.missing)} is missing.`];
+      case "surplus":
+      case "unproved":
+        return [];
+    }
+  }
+
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const blocks: string[] = [];
     for (const record of Currency.all()) {
@@ -68,7 +96,10 @@ export default class ReserveSupplyController extends BankingControllerBase<Comma
           ? `\n  of which overdraft: ${amount(r.overdraft)} (unissued credit — THE FLOOR IS BREACHED)`
           : "";
       blocks.push(
-        `Money supply (${record.plural}): ${amount(r.supply)}\n` +
+        this.sumsLine(r)
+          .map((line) => `${line}\n`)
+          .join("") +
+          `Money supply (${record.plural}): ${amount(r.supply)}\n` +
           `  in accounts:       ${amount(r.accountTotal)}${overdraft}\n` +
           `  in circulation:    ${amount(r.circulatingCoin)}\n` +
           `  in bank vaults:    ${amount(r.vaultCoin)} (backed on-ledger)\n` +
