@@ -60,7 +60,8 @@ describe('Exit.wayFor — the verdict is the check moving runs', () => {
   it('a plain yes when every gate was asked and the far side stands', async () => {
     const way = await north.wayFor(walker);
     expect(way.take).toEqual({ ok: true });
-    expect(way.destination).toMatch(/Place B/);
+    // Where it leads is your map's to say, standing or not.
+    expect(way).not.toHaveProperty('destination');
   });
 
   it('⭐ a refusal is the refusal: the probe\'s reason is the one trying gives', async () => {

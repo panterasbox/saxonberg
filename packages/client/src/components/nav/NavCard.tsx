@@ -25,7 +25,6 @@ import {
   boundariesView,
   crumbsView,
   longDirection,
-  inferStanding,
   PRESENT_KEY,
   localityKnowledge,
   placeByKey,
@@ -120,14 +119,8 @@ export function NavCard(props: NavCardProps): React.ReactElement {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const bodies = React.useRef(new Map<string, HTMLDivElement>());
 
-  // Where you stand: the server's position, else inferred from a way that
-  // leads to a place your map has placed (the lounge sends none).
-  const standAt = React.useMemo(
-    () =>
-      sections.place?.at ??
-      (sections.zone?.id ? inferStanding(mapCopy, sections.zone.id.path, sections.ways?.ways ?? []) : undefined),
-    [sections.place?.at, sections.zone?.id, sections.ways, mapCopy],
-  );
+  // Where you stand: the server's position.
+  const standAt = sections.place?.at;
   const standing: Standing | null =
     sections.zone?.id && standAt
       ? { zone: sections.zone.id.path, at: standAt, ways: sections.ways?.ways ?? [] }
@@ -195,7 +188,7 @@ export function NavCard(props: NavCardProps): React.ReactElement {
   const ghostNames = React.useMemo(() => {
     const m = new Map<string, string>();
     for (const w of sections.ways?.ways ?? []) {
-      const name = standing ? wayLeadsTo(mapCopy, standing, w)?.name : w.destination;
+      const name = standing ? wayLeadsTo(mapCopy, standing, w)?.name : undefined;
       if (!name) continue;
       const dir = longDirection(w.direction);
       if (herePlace) m.set(`${herePlace.key}|${dir}`, name);
@@ -315,7 +308,7 @@ export function NavCard(props: NavCardProps): React.ReactElement {
     if (command) props.onSendCommand(command);
   };
   const leadsTo = (w: NavWay): string | undefined =>
-    standing ? wayLeadsTo(mapCopy, standing, w)?.name : w.destination;
+    standing ? wayLeadsTo(mapCopy, standing, w)?.name : undefined;
 
   const section = (
     name: (typeof SECTION_ORDER)[number],

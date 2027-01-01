@@ -14,7 +14,7 @@ describe("a fresh player in the lounge", () => {
       zone: { v: 1, id: tag("/test/lounge"), kind: "grid", label: "the lounge" },
       // The lounge sends no position, and nothing is on your map.
       place: { v: 1, stuffId: "l", name: "the lounge", light: "lit" },
-      ways: { v: 1, ways: [{ direction: "north", state: "open", crossesZone: false, destination: "Dave's Bar" }] },
+      ways: { v: 1, ways: [{ direction: "north", state: "open", crossesZone: false }] },
     });
   });
 

@@ -32,6 +32,7 @@
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Exit from '../boundary/Exit';
+import DeferredDestinationExit from '../boundary/DeferredDestinationExit';
 import type { WaterDraw, WaterRead, WaterSource } from './WaterSource';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
@@ -453,6 +454,15 @@ export function ShoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     public async wayIntoWater(_actor: Stuff): Promise<WaterEntryAnswer> {
       const self = this as unknown as Stuff;
       if (MixinApi.isFrameSited(self)) await self.frameSiteStood();
+      // Going in is the act, and the act stands what it must to know: each
+      // way a swimmer could take, until one of them is water.
+      if (MixinApi.isExitable(self)) {
+        for (const exit of self.getExits().values()) {
+          if (exit instanceof DeferredDestinationExit || exit.isUnbuilt() || !exit.getMedia().includes('water')) continue;
+          if (exit.peekDestination() === null) await exit.resolveDestination();
+          if (exit.leadsIntoWater()) break;
+        }
+      }
       const way = this.exitIntoWater();
       if ('refusal' in way) return { ok: false, reason: way.refusal };
       return { ok: true, facts: { exit: way.exit } };

@@ -1,8 +1,9 @@
 /**
- * ⭐⭐ **A way waits for its far side** (lazy-places W-A1): making a place
- * makes that place and not the one next door, and what must be true of the
- * two together is judged from their two ROWS — so it does not matter which
- * is made first, or whether the other ever is.
+ * ⭐⭐ **A way waits for its far side** (lazy places): making a place makes
+ * that place and not the one next door, and reads nothing about it. What must
+ * be true of the two together is judged with both standing: by the second to
+ * install its ways, and by the first act through a way, which stands the far
+ * side and so cannot miss it.
  */
 
 import '../../../../test-bootstrap';
@@ -20,6 +21,7 @@ import { NamedMixin } from '../../description/Named';
 import { MobileMixin } from '../../spatial/Mobile';
 import type Location from '../../place/Location';
 import type Pool from '../../../platform/place/Pool';
+import type Shore from '../../../platform/place/Shore';
 import { buildMode } from '../../locomotion/__tests__/test-helpers';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, seedKernelContentStore } from '../../security/__tests__/test-setup';
@@ -102,44 +104,74 @@ describe('making one place', () => {
 describe('what must be true of the two places together', () => {
   const doored = place(`${ZONE}/a`, [0, 0, 0], { north: { destination: `${ZONE}/b`, door: DOOR } });
   const doorless = place(`${ZONE}/b`, [0, 1, 0], { south: { destination: `${ZONE}/a` } });
+  const TOLD =
+    `exit south on ${ZONE}/b has no door, but the way back (north on ${ZONE}/a) has ${DOOR}. ` +
+    'A way is one boundary with two sides: author the same door: on both. ' +
+    'The doorless side is walled until then.';
+
+  function walkerIn(room: Location): Walker {
+    const w = makeStuff(() => new Walker());
+    w.setName('Alice');
+    ContainmentApi.move(w, room);
+    return w;
+  }
+  const go = async (from: Location, dir: string) => LocomotionApi.go(walkerIn(from), from.getExit(dir)!, 'walk');
+
+  beforeEach(() => buildMode('walk'));
+
+  it('⭐⭐ a place alone knows nothing of the other, and reads no row to find out', async () => {
+    rows(doored, doorless);
+    const b = await stand(`${ZONE}/b`);
+    expect(b.getExit('south')!.isBlocked()).toBe(false);
+    expect(recorded).toEqual([]);
+    expect(stands(`${ZONE}/a`)).toBe(false);
+  });
 
   it.each([
-    ['the doorless side alone', [`${ZONE}/b`]],
     ['the doorless side first', [`${ZONE}/b`, `${ZONE}/a`]],
     ['the doorless side second', [`${ZONE}/a`, `${ZONE}/b`]],
-  ])('⭐ a door on one side only walls the doorless side, told once: %s', async (_how, order) => {
+  ])('⭐ the second to install walls the doorless side, told once: %s', async (_how, order) => {
     rows(doored, doorless);
     for (const p of order) await stand(p);
-    expect((await stand(`${ZONE}/b`)).getExit('south')!.isBlocked()).toBe(true);
-    if (order.length > 1) expect((await stand(`${ZONE}/a`)).getExit('north')!.isBlocked()).toBe(false);
-    expect(recorded.map((d) => d.message)).toEqual([
-      `exit south on ${ZONE}/b has no door, but the way back (north on ${ZONE}/a) has ${DOOR}. ` +
-        'A way is one boundary with two sides: author the same door: on both. ' +
-        'The doorless side is walled until then.',
-    ]);
-  });
-
-  it('the side with the door walls nobody and reports nothing', async () => {
-    rows(doored, doorless);
+    const b = await stand(`${ZONE}/b`);
+    expect(b.getExit('south')!.isBlocked()).toBe(true);
     expect((await stand(`${ZONE}/a`)).getExit('north')!.isBlocked()).toBe(false);
-    expect(recorded).toEqual([]);
+    expect((await go(b, 'south')).ok).toBe(false);
+    expect(recorded.map((d) => d.message)).toEqual([TOLD]);
   });
 
-  it('⭐ a way that does not join adjacent cells is unbuilt, the far place never made', async () => {
-    rows(place(`${ZONE}/a`, [0, 0, 0], { north: { destination: `${ZONE}/b` } }), place(`${ZONE}/b`, [0, 3, 0]));
-    const a = await stand(`${ZONE}/a`);
-    expect(a.getExit('north')!.isUnbuilt()).toBe(true);
-    expect(stands(`${ZONE}/b`)).toBe(false);
-    expect(recorded[0]!.message).toContain('the far place (0,3,0) is not the cell north of (0,0,0)');
+  it('⭐⭐ the walker is stopped by a mismatch the far place had to stand to show', async () => {
+    rows(doored, doorless);
+    const b = await stand(`${ZONE}/b`);
+    expect(await go(b, 'south')).toMatchObject({ ok: false });
+    expect(b.getExit('south')!.isBlocked()).toBe(true);
+    expect(recorded.map((d) => d.message)).toEqual([TOLD]);
   });
 
-  it('⭐ the two sides are opposite, read off the far row', async () => {
+  it('⭐⭐ two places made together each miss the other, and the first act finds it', async () => {
     rows(
       place(`${ZONE}/a`, [0, 0, 0], { north: { destination: `${ZONE}/b` } }),
-      place(`${ZONE}/b`, [0, 1, 0], { east: { destination: `${ZONE}/a` } }),
+      place(`${ZONE}/b`, [0, 3, 0], { south: { destination: `${ZONE}/a` } }),
     );
-    expect((await stand(`${ZONE}/a`)).getExit('north')!.isUnbuilt()).toBe(true);
-    expect(recorded[0]!.message).toContain("the far side's way back is 'east', and it must be 'south'");
+    const [a, b] = await Promise.all([stand(`${ZONE}/a`), stand(`${ZONE}/b`)]);
+    expect(await go(a, 'north')).toMatchObject({ ok: false, gate: 'unbuilt' });
+    expect(await go(b, 'south')).toMatchObject({ ok: false, gate: 'unbuilt' });
+    expect(a.getExit('north')!.isUnbuilt()).toBe(true);
+    expect(recorded.map((d) => d.message.includes('is not the cell')).every(Boolean)).toBe(true);
+    expect(recorded).toHaveLength(2);
+  });
+
+  it('⭐ sides that are not opposite stop the walker, and a true way is judged once and walked', async () => {
+    rows(
+      place(`${ZONE}/a`, [0, 0, 0], { north: { destination: `${ZONE}/b` }, east: { destination: `${ZONE}/c` } }),
+      place(`${ZONE}/b`, [0, 1, 0], { east: { destination: `${ZONE}/a` } }),
+      place(`${ZONE}/c`, [1, 0, 0], { west: { destination: `${ZONE}/a` } }),
+    );
+    const a = await stand(`${ZONE}/a`);
+    expect(a.getExit('north')!.isUnbuilt()).toBe(false);
+    expect(await go(a, 'north')).toMatchObject({ ok: false, gate: 'unbuilt' });
+    expect(recorded.map((d) => d.message).join()).toContain("the far side's way back is 'east', and it must be 'south'");
+    expect((await go(a, 'east')).ok).toBe(true);
   });
 
   it('a named way inside one zone is refused; into another zone it is a threshold, judged by nothing', async () => {
@@ -165,13 +197,18 @@ describe('a way into the water, the water not made', () => {
     rows(
       {
         path: `${ZONE}/bank`,
-        class: '/platform/place/Location',
+        class: '/platform/place/Shore',
         data: {
           coords: { x: 0, y: 0, z: 0 },
-          exits: { north: { destination: `${ZONE}/pool`, media: ['water'] }, south: { destination: `${ZONE}/lawn` } },
+          exits: {
+            west: { destination: `${ZONE}/towpath`, media: ['ground', 'water'] },
+            north: { destination: `${ZONE}/pool`, media: ['water'] },
+            south: { destination: `${ZONE}/lawn` },
+          },
         },
       },
       place(`${ZONE}/lawn`, [0, -1, 0]),
+      place(`${ZONE}/towpath`, [-1, 0, 0]),
       {
         path: `${ZONE}/pool`,
         class: '/platform/place/Pool',
@@ -191,9 +228,17 @@ describe('a way into the water, the water not made', () => {
     ContainmentApi.move(walker, bank);
   });
 
-  it('⭐ says it is a way into the water, so a bare swim finds it', () => {
+  it('⭐ this side says so when only a swimmer can take it; a way that admits both does not say', () => {
     expect(bank.getExit('north')!.leadsIntoWater()).toBe(true);
+    expect(bank.getExit('west')!.leadsIntoWater()).toBe(false);
     expect(bank.getExit('south')!.leadsIntoWater()).toBe(false);
+    expect(stands(`${ZONE}/pool`)).toBe(false);
+  });
+
+  it('⭐ a bare swim finds the water, past a towpath a swimmer might have tried', async () => {
+    const shore = bank as Location & Shore;
+    expect(await shore.wayIntoWater(walker)).toMatchObject({ ok: true, facts: { exit: bank.getExit('north') } });
+    expect([`${ZONE}/pool`, `${ZONE}/lawn`].filter(stands)).toEqual([`${ZONE}/pool`]);
   });
 
   it('⭐ refuses a walk and offers the swim, as it does when the pool stands', async () => {

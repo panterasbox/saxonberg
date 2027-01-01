@@ -321,10 +321,11 @@ export default class Location extends LocationBase {
    * between, and nothing can hang in it — a boundary needs a shared face.
    *
    * Across zones (each copy of a plan is a zone of its own) a way is a
-   * THRESHOLD: the grids share no face and nothing is checked. ⭐ The far
-   * place need not stand: a way an author wrote is judged from the far ROW
-   * ({@link FarSide}). A third room not loaded is not seen between, which
-   * `lint:locations` checks from the rows. Returns the reason, or null.
+   * THRESHOLD: the grids share no face and nothing is checked. Only places
+   * that stand plotted are judged: a far side nobody has stood is judged by
+   * the act that stands it (`Exitable.judgeWay`), and a third room not loaded
+   * is not seen between. `lint:locations` checks both from the rows. Returns
+   * the reason, or null.
    *
    * @hook
    */
@@ -332,15 +333,9 @@ export default class Location extends LocationBase {
     const here = this as unknown as Stuff;
     const zone = this.getZone();
     const far = exit.peekDestination();
-    const row = exit.getFar();
-    if (zone === null) return null;
-    const sameZone = far !== null
-      ? far.getZone() === zone
-      : row !== null && row.zone !== null && row.zone === zone.getIdentityPath();
-    if (!sameZone) return null;
+    if (zone === null || far === null || far.getZone() !== zone) return null;
     const a = this.getCoords();
-    // A far place still being made has no cell yet; its row does.
-    const b = (far instanceof Location ? far.getCoords() : null) ?? row?.coords ?? null;
+    const b = far instanceof Location ? far.getCoords() : null;
     if (a === null || b === null) return null;
     const direction = exit.getDirection();
     const off = NavigationApi.directionOffset(direction);
@@ -367,12 +362,11 @@ export default class Location extends LocationBase {
       return `the far place (${b.x},${b.y},${b.z}) is not the cell ${direction} of (${a.x},${a.y},${a.z}) — a way joins adjacent cells (a long walk over open ground is a \`track\`)`;
     }
     const backDir = NavigationApi.invertDirection(direction);
-    const live = far !== null && MixinApi.isExitable(far)
-      ? [...far.getExits().entries()].filter(([, x]) => x.peekDestination() === here).map(([d]) => d)
-      : [];
-    const backs = live.length > 0 ? live : (row?.backs ?? []).map((w) => w.direction);
-    if (backs.length > 0 && !backs.some((d) => d === backDir)) {
-      return `the far side's way back is '${backs.join("', '")}', and it must be '${backDir}' — the two sides are opposite`;
+    if (MixinApi.isExitable(far)) {
+      const backs = [...far.getExits().entries()].filter(([, x]) => x.peekDestination() === here);
+      if (backs.length > 0 && !backs.some(([d]) => d === backDir)) {
+        return `the far side's way back is '${backs.map(([d]) => d).join("', '")}', and it must be '${backDir}' — the two sides are opposite`;
+      }
     }
     const face = this.getLinearExtent();
     const opening = exit.getOpening();

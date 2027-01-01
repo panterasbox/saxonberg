@@ -317,12 +317,13 @@ export class LocomotionLogic extends ApiLogic {
     // in the mode THAT goes by. No way takes a mode called `ride`. With nothing
     // carrying it, the conveyance gate below says so.
     const carrier = mode.getPassthrough() ? this.findConveyanceHost(actor, mode) : null;
-    const exitGuard =
+    const asked = async (way: Exit): Promise<TraversalGuard> =>
       carrier !== null && MixinApi.isContainable(carrier) && MixinApi.isMobile(carrier)
-        ? await exit.canTraverse(carrier, this.resolveHostMode(carrier).getName(), opts)
+        ? way.canTraverse(carrier, this.resolveHostMode(carrier).getName(), opts)
         : mode.getPassthrough()
           ? { ok: true as const }
-          : await exit.canTraverse(actor, mode.getName(), opts);
+          : way.canTraverse(actor, mode.getName(), opts);
+    const exitGuard = await asked(exit);
     if (!exitGuard.ok) return exitGuard;
     // ⭐ A held lead brings its animal (size and carrying D18) — and the
     // animal's own refusal stops you: the panniers that will not fit the
@@ -342,7 +343,20 @@ export class LocomotionLogic extends ApiLogic {
         }
       }
     }
-    const deep = this.overYourHead(actor, exit, mode);
+    // ⭐ The act stands the far side before it judges it (lazy places D9):
+    // everything below — and the mover's own say after the cascade — reads
+    // it. A probe makes nothing, and reads it when it stands. A rider with
+    // nothing carrying it is going nowhere.
+    const taken = !opts?.probe && exit.hasSpatialDestination() && (carrier !== null || !mode.getPassthrough());
+    const beyond = taken ? await exit.resolveDestination() : exit.peekDestination();
+    // ⭐ Only now can the two places be held against each other. A way that
+    // was not true to them is a wall or unbuilt from here on, and says so.
+    const source = exit.getSource() as Stuff | null;
+    if (taken && source !== null && MixinApi.isExitable(source) && !(await source.judgeWay(exit))) {
+      const now = await asked(source.getExit(direction) ?? exit);
+      if (!now.ok) return now;
+    }
+    const deep = this.overYourHead(actor, beyond, mode);
     if (deep !== null) return deep;
     let enablement = this.checkEnablement(actor, mode, direction);
     // ⭐ The far side: an exit whose DESTINATION is the medium (the
@@ -458,9 +472,8 @@ export class LocomotionLogic extends ApiLogic {
    * refused, in the water's words — swim in, or go down to it. A frozen
    * water is the floor's question (the ice bears you or breaks).
    */
-  private overYourHead(actor: Stuff, exit: Exit, mode: LocomotionMode): TraversalGuard | null {
+  private overYourHead(actor: Stuff, dest: Stuff | null, mode: LocomotionMode): TraversalGuard | null {
     if (mode.getMedium() !== 'ground') return null;
-    const dest = exit.peekDestination();
     if (!dest || !MixinApi.isWaterPlace(dest)) return null;
     // ⭐ Over YOUR head (size and carrying D22): by the body's stature.
     if (dest.stateFor(actor) !== 'swimming') return null;
@@ -489,11 +502,12 @@ export class LocomotionLogic extends ApiLogic {
     if (!mixinName || mode.getPassthrough()) return null;
     let dest: Stuff | null;
     if (opts?.probe) {
-      // ⭐ A probe makes nothing (navigation-server D8): a far side that does
-      // not stand is read off its row, which says whether it is a water.
+      // ⭐ A probe makes nothing (navigation-server D8). A far side that does
+      // not stand is not asked: a way whose own `media:` takes a swimmer is
+      // one to try, and trying is what finds the water, or none.
       dest = exit.peekDestination();
       if (dest === null) {
-        return mode.getMedium() === 'water' && exit.getFar()?.water === true ? { ok: true } : null;
+        return mode.getMedium() === 'water' && exit.getMedia().includes('water') ? { ok: true } : null;
       }
     } else {
       try {

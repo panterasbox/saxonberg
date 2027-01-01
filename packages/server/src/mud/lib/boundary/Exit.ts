@@ -66,7 +66,6 @@ import { MixinApi } from '../../api/mixin';
 import { SubscriptionApi } from '../../api/subscription';
 import { GrammarApi } from '../../api/grammar';
 import { ParcelApi } from '../../api/parcel';
-import { TemplateApi } from '../../api/template';
 import { NavigationApi } from '../../api/navigation';
 import { Creature } from '../creature/Creature';
 import type { LocomotionMode } from '../../platform/idea/LocomotionMode';
@@ -189,23 +188,6 @@ export interface TraverseOptions {
 }
 
 /**
- * ⭐ What a way knows of its far place from the far ROW — read once, when the
- * way is installed, so the place itself is not made. Facts an author wrote,
- * never the place's state now (who is in it, how deep the water is): that is
- * asked of the place when it stands.
- */
-export interface FarSide {
-  /** The path of the spatial zone it lies in, or `null` in none. */
-  readonly zone: string | null;
-  /** Its cell in that zone's grid, when its row states one. */
-  readonly coords: { x: number; y: number; z: number } | null;
-  /** Its ways back here, and the boundary row each names. */
-  readonly backs: ReadonlyArray<{ direction: string; door: string | null }>;
-  /** It is a water. */
-  readonly water: boolean;
-}
-
-/**
  * Constructor options for `Exit`.
  *
  * Exactly one of `destination` (live ref) or `destinationPath` (templatePath
@@ -217,8 +199,8 @@ export interface ExitOptions {
   source: Stuff & Container;
   destination?: Stuff & Container;
   destinationPath?: string;
-  /** What the far row says, for a way bound by path (see {@link FarSide}). */
-  far?: FarSide;
+  /** The zone `destinationPath` lies in, by that path; `null` in none. */
+  destinationZone?: string | null;
   /**
    * Keep `destination` as a within-session **live ref** (an instance ref) even
    * when it carries a templatePath, instead of degrading to path
@@ -520,21 +502,21 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
   }
 
   /**
-   * ⭐ A threshold: the far place is in another zone's frame — the place's own
-   * zone when it stands, else the one its row lies in. A way whose far side
-   * is worked out (no row of its own) and does not stand reads as none.
+   * ⭐ A threshold: the far place is in another zone's frame. An authored way
+   * says it from its PATH, so it reads the same whether or not that place
+   * stands. Any other way joins places made in code and compares the two
+   * zones; one whose far side is not worked out yet reads as no threshold.
    */
   private crossesZone(): boolean {
     const here = this.source ? this.source.getZone() : null;
+    if (this._destinationZone !== null) return this._destinationZone !== (here?.getIdentityPath() ?? null);
     const far = this.peekDestination();
-    if (far !== null) return far.getZone() !== here;
-    const zone = this._far?.zone ?? null;
-    return zone !== null && zone !== (here?.getIdentityPath() ?? null);
+    return far !== null && far.getZone() !== here;
   }
 
   /**
    * ⭐⭐ This way as `viewer` would take it NOW (navigation-server D8, D9):
-   * the {@link wayRecord}, the far side's name, the way's and its
+   * the {@link wayRecord}, the way's and its
    * boundary's facts by composition (`aspect: 'way'`), and `take`
    * — the very cascade `go` runs, asked as a probe, so it never disagrees
    * with what this side can see. Two forms: *no* in trying's words (and what
@@ -542,10 +524,11 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * (a doorman inside) is found out by trying. Only what
    * differs from way to way is here; what is true of you whichever way you
    * leave (a fight) is the `you` section's. Nothing is materialized.
+   * ⛔ It never names the far place: you know where a way leads once you have
+   * been through it, and your own map is what remembers.
    */
   public async wayFor(viewer: Stuff & Containable): Promise<NavWay> {
     const record = this.wayRecord();
-    const farName = await this.farPresentation();
     const facts: Record<string, string | number | boolean> = MixinApi.isSensor(viewer)
       ? { ...SubscriptionApi.projectAspect(this as unknown as Stuff, 'way', viewer) }
       : {};
@@ -555,7 +538,6 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     }
     const way: NavWay = {
       ...record,
-      ...(farName !== null ? { destination: farName } : {}),
       ...(this.isOneWay() ? { oneWay: true } : {}),
       ...(this.isMuffled() ? { muffled: true } : {}),
       ...(Object.keys(facts).length > 0 ? { facts } : {}),
@@ -746,19 +728,11 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       this._destination = value;
       this._destinationPath = null;
     }
-    this._far = null;
+    this._destinationZone = null;
   }
 
-  /** What the far row said at install; `null` on a way bound any other way. */
-  private _far: FarSide | null = null;
-
-  /**
-   * ⭐ What this way knows of its far place without it standing (see
-   * {@link FarSide}) — `null` for a way bound to a live place, or one whose
-   * far side is worked out when it is taken. A place that stands answers for
-   * itself ({@link peekDestination} first).
-   */
-  public getFar(): FarSide | null { return this._far; }
+  /** Which zone the destination path lies in (an authored way); `null` otherwise. */
+  private _destinationZone: string | null = null;
 
   public getDestination(): Stuff & Container { return this.destination; }
 
@@ -877,18 +851,6 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    */
   public markUnbuilt(): void {
     this._unbuilt = true;
-  }
-
-  /**
-   * What the far place is called: its own answer when it stands, else its
-   * row's (one row read, nothing made). `null` for a way with no row to ask
-   * — nobody built it, or its far side is worked out when it is taken.
-   */
-  private async farPresentation(): Promise<string | null> {
-    const far = this.peekDestination();
-    if (far !== null) return far.getPresentation();
-    if (this._far === null || this._destinationPath === null) return null;
-    return (await TemplateApi.presentationOf(this._destinationPath))?.render() ?? null;
   }
 
   /**
@@ -1475,7 +1437,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     } else {
       this._destination = null;
     }
-    this._far = opts.far ?? null;
+    this._destinationZone = opts.destinationZone ?? null;
     // D1: map the legacy `hidden` flag onto the concealment band. An
     // un-hidden exit stays at the mixin's `obvious` default. An explicit
     // `concealment` band (the authored form) takes precedence over the
@@ -1569,7 +1531,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     } else {
       this._destination = null;
     }
-    this._far = opts.far ?? null;
+    this._destinationZone = opts.destinationZone ?? null;
     // Per-site overrides — delta-only from here down.
     if (opts.concealment) {
       this.setConcealment(opts.concealment);
@@ -1666,7 +1628,9 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
   /**
    * ⭐ Does this way go into the water — what a bare `swim` beside a water
    * takes (river D8)? By default: its far side is a water place with water
-   * in it — or, when it does not stand, its row says it is a water.
+   * in it — or, when it does not stand, this side says only the water takes
+   * you that way (its `media:` has water and no ground). One that admits both
+   * may be a wade or a towpath: trying it tells.
    * @hook Override on a way worked out against moving water, whose far
    *   side is not known until it is taken.
    */
@@ -1703,7 +1667,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
 
   public leadsIntoWater(): boolean {
     const dest = this.peekDestination();
-    if (dest === null) return this._far?.water === true;
+    if (dest === null) return this.media.includes('water') && !this.media.includes('ground');
     return MixinApi.isWaterPlace(dest) && dest.depthNow() > 0;
   }
 
@@ -1866,7 +1830,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       return {
         ok: false,
         gate: 'unpublished',
-        reason: `${GrammarApi.cap((await this.farPresentation()) ?? this.farSideName())} is not open.`,
+        reason: `${GrammarApi.cap(this.farSideName())} is not open.`,
       };
     }
     // Lock gate runs BEFORE the shut gate so a locked door reports

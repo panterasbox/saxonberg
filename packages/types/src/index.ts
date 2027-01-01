@@ -1791,8 +1791,6 @@ export interface WayRecord {
   state: WayState;
   /** ⭐ It leaves this zone's coordinate frame — a threshold, a list entry not a compass arm. */
   crossesZone: boolean;
-  /** Where it leads, by name — the whereabouts producer only (the navigator earns it by standing here). */
-  destination?: string;
   /** The boundary standing in it, when there is one. */
   boundary?: { stuffId: string; name: string; primaryKeyword?: string };
 }

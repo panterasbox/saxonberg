@@ -68,7 +68,8 @@ does. Each of them may load content of its own.
 | go through a way, or look through it | the place on the other side |
 | look around where you are | nothing more, if the place has light of its own. If its light comes from next door, the place the light comes from. At a shore, the water at its edge |
 | listen, smell, call out | nothing. A place that is not loaded has nobody in it to hear or be heard |
-| read a map, a route, a travel board or a way's name | nothing. These read records |
+| read a map, a route or a travel board | nothing. These read records |
+| read a way | nothing. What this side shows; the far place's name once you have been there |
 | do something that names a far place (call, travel, send goods) | that place |
 
 *Not loaded yet* is never an answer to something you did. Staff at work follow the same rule as players.
@@ -127,7 +128,13 @@ What a zone loads with a room today (the house that runs it, its building, its h
 4. **Zones load upward, never sideways or down.** A place brings its chain to the root. A zone does not bring its other places or its
    sister zones by being loaded.
 5. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
-6. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
+6. ⭐⭐ **Nothing reads another place's record to learn about it.** The owner, 2026-12-31: *"you dont' need the location graph to know what
+   zone somethings in, the path tells you. why do you need to know the far rooms name? why would you know it without actaully stepping
+   through the exit. thats why these patterns are in place. but yes get rid of all the peeking. the one exception is when the player
+   actually looks into the next room with a command. that's not lazy loading anything that's executing the player's command and loading the
+   room as if they passed through the exit but enforced by whatever the commands semantics are (scry or whatever else)"*. Whether a place
+   is in memory never shows.
+7. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
 
 ## What a workplace that waits does not do
 

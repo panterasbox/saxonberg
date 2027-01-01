@@ -25,7 +25,7 @@ import type { Mobile } from '../spatial/Mobile';
 import Exit from './Exit';
 import DeferredDestinationExit from './DeferredDestinationExit';
 import type { ConcealmentLevel } from '../concealment/ConcealmentLevel';
-import type { ExitOptions, FarSide } from './Exit';
+import type { ExitOptions } from './Exit';
 import { NavigationApi } from '../../api/navigation';
 import { TemplatePaths } from '../paths';
 import { StuffApi } from '../../api/stuff';
@@ -150,7 +150,7 @@ export interface Exitable {
   /**
    * Declarative-content applier. Iterates the YAML-shape exits map
    * and installs each entry bound to its destination's PATH: the far
-   * place is not made (its row is read), the door standing in the way is.
+   * place is not made, the door standing in the way is.
    * Per-direction idempotency: matching existing exit → no-op;
    * mismatching exit → throws with a diagnostic naming both seed paths.
    * Per declarative-content-slate § exits on ExitableMixin.
@@ -162,6 +162,17 @@ export interface Exitable {
    */
   applyExits(map: Record<string, ExitInstruction>): Promise<void>;
   verifyOutboundExits(): void;
+  /**
+   * ⭐ **Is the way `exit` still what it was, now that its far side stands?**
+   * What must be true of two places together (their cells meet, their sides
+   * are opposite, one door stands between) can only be seen with both of them
+   * standing. Each place looks as it installs its ways, and sees nothing of a
+   * far side that is not there, or is still being made; so the act that
+   * stands the far side asks again here, once, when both places are finished.
+   * That is why two places made together cannot miss each other. `false`: the
+   * way has become a wall, or is unbuilt, and its author has been told.
+   */
+  judgeWay(exit: Exit): Promise<boolean>;
 
   /**
    * ⭐⭐ **The ONE install path for a code-minted exit.** Clone the kind
@@ -544,6 +555,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       // A side leaving the map leaves its boundary too.
       if (exit?.getBoundary()) BoundaryApi.detach(exit);
       if (exit) this._pendingVerify.delete(exit);
+      if (exit) this._unjudged.delete(exit);
       return this.exits.delete(direction);
     }
 
@@ -778,8 +790,9 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
     /**
      * Declarative-content applier. The instruction field is consumed
      * here: each `ExitInstruction` becomes one `Exit`, this side of its way
-     * and no other. ⭐ The destination is a PATH: its row is read, and the
-     * place waits until somebody takes the way. The door standing in the way
+     * and no other. ⭐ The destination is a PATH: only whether anything is
+     * there is asked, never what it is like, and the place waits until
+     * somebody takes the way. The door standing in the way
      * does not wait (`look` prints its state and the crossing reads its
      * lock) — it is a `StuffApi.singleton`, made by whichever side installs
      * first, and it makes no place.
@@ -819,8 +832,10 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
        * stream and in `errors`. Only an absent row is unbuilt: a store that
        * fails, or a row that cannot be read, throws from here.
        */
-      const far = await this._farSide(destination);
-      if (far === null) {
+      const exists =
+        StuffApi.findAllByTemplatePath(destination).length > 0 ||
+        (await Template.findByPath(destination)) !== null;
+      if (!exists) {
         await this._installUnbuiltExit(direction, spec);
         return;
       }
@@ -871,7 +886,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         direction,
         source: this as unknown as Stuff & Container,
         destinationPath: destination,
-        far,
+        destinationZone: await ZoneApi.zonePathFor(destination),
         hidden: spec.hidden,
         concealment: spec.concealment,
         concealmentHint: spec.hint,
@@ -890,54 +905,23 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       });
       await this.addExit(exit);
       if (boundary) BoundaryApi.attach(boundary, exit);
+      this._unjudged.set(exit, spec);
       if (await this._refuseIfUntrue(direction, spec, boundary ?? null)) return;
       await this._reconcileBoundaryPair(exit);
     }
 
-    /**
-     * ⭐ What this side reads of the place at `path` without making it: its
-     * ROW (`extends:` resolved), or — for a place that stands with no row —
-     * the place itself. `null` when there is neither: nothing lies there.
-     *
-     * The row first, even when the place stands: one that is still being
-     * made has not installed its own ways yet, and its row already says
-     * them.
-     */
-    private async _farSide(path: string): Promise<FarSide | null> {
-      const here = (this as unknown as Stuff).getTemplatePath();
-      const row = await Template.findByPath(path);
-      if (row === null) {
-        const live = StuffApi.findByTemplatePath<Stuff>(path);
-        if (live === undefined) return null;
-        const ways = MixinApi.isExitable(live) ? [...live.getExits().values()] : [];
-        return {
-          zone: live.getZone()?.getIdentityPath() ?? null,
-          coords: null,
-          backs: ways
-            .filter((w) => !w.isUnbuilt() && here !== null && w.getDestinationTemplatePath() === here)
-            .map((w) => {
-              const boundary = w.getBoundary();
-              return {
-                direction: w.getDirection(),
-                door: boundary ? (boundary.getTemplatePath() ?? boundary.getPresentation()) : null,
-              };
-            }),
-          water: MixinApi.isWaterPlace(live),
-        };
-      }
-      const data = row.data as {
-        coords?: { x: number; y: number; z: number };
-        exits?: Record<string, ExitInstruction>;
-        water?: { of?: string };
-      };
-      return {
-        zone: await ZoneApi.zonePathFor(path),
-        coords: data.coords ?? null,
-        backs: Object.entries(data.exits ?? {})
-          .filter(([, way]) => here !== null && way.destination === here)
-          .map(([direction, way]) => ({ direction, door: way.door ?? null })),
-        water: typeof data.water?.of === 'string',
-      };
+    /** Ways an author wrote that no act has judged against a far side that stands. */
+    private _unjudged: Map<Exit, ExitInstruction> = new Map();
+
+    /** See {@link Exitable.judgeWay}. */
+    public async judgeWay(exit: Exit): Promise<boolean> {
+      const spec = this._unjudged.get(exit);
+      if (spec === undefined || exit.peekDestination() === null) return true;
+      this._unjudged.delete(exit);
+      if (await this._refuseIfUntrue(exit.getDirection(), spec, exit.getBoundary())) return false;
+      const walled = exit.isBlocked();
+      await this._reconcileBoundaryPair(exit);
+      return exit.isBlocked() === walled;
     }
 
     /**
@@ -1040,33 +1024,42 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
 
     /**
      * ⭐ D4 (boundary build): **both sides of a way agree on what stands in
-     * it, or the boundary-less side is a wall.** If this side carries none
-     * and the far row's way back here carries one (the pump house's `out`
-     * with no `door:` while the bank's way in has one), this side is BLOCKED
-     * and the author is told — never a silent half-lock where leaving
-     * ignores the bolt. Each side judges itself as it installs, from the two
-     * rows, so it does not matter which is made first or whether the other
-     * ever is.
+     * it, or the boundary-less side is a wall.** An authored pair installs
+     * one side at a time; whichever is judged with both standing checks the
+     * pair. If one side carries a boundary and the far place's way back
+     * carries none (the pump house's `out` with no `door:` while the bank's
+     * way in has one), the boundary-less side is BLOCKED and the author is
+     * told, once — never a silent half-lock where leaving ignores the bolt.
      *
-     * Runs only when the far row has exactly ONE way back here; anything
-     * else is ambiguous and left alone.
+     * Runs only when the far place stands and has exactly ONE way back here;
+     * anything else is ambiguous and left alone.
      */
     private async _reconcileBoundaryPair(exit: Exit): Promise<void> {
-      if (exit.getBoundary() !== null) return;
-      const backs = exit.getFar()?.backs ?? [];
-      if (backs.length !== 1 || backs[0]!.door === null) return;
-      const back = backs[0]!;
-      exit.setBlocked(true);
+      const far = exit.peekDestination();
+      if (!far || !MixinApi.isExitable(far)) return;
       const here = this as unknown as Stuff;
-      const row = here.getTemplatePath() ?? here.stuffId;
+      const backs = [...far.getExits().values()].filter((x) => !x.isUnbuilt() && x.peekDestination() === here);
+      if (backs.length !== 1) return;
+      const back = backs[0]!;
+      const mine = exit.getBoundary();
+      const theirs = back.getBoundary();
+      if ((mine === null) === (theirs === null)) return;
+      const walled = mine === null ? exit : back;
+      const doored = mine === null ? back : exit;
+      if (walled.isBlocked()) return;
+      walled.setBlocked(true);
+      const walledHost = walled.getSource();
+      const dooredHost = doored.getSource();
+      const row = (s: Stuff) => s.getTemplatePath() ?? s.stuffId;
       await DiagnosticApi.record({
-        path: row,
+        path: row(walledHost),
         severity: 'error',
         message:
-          `exit ${exit.getDirection()} on ${row} has no door, but the ` +
-          `way back (${back.direction} on ${exit.getDestinationTemplatePath()}) has ` +
-          `${back.door}. A way is one boundary with two sides: author the same ` +
-          `door: on both. The doorless side is walled until then.`,
+          `exit ${walled.getDirection()} on ${row(walledHost)} has no door, but the ` +
+          `way back (${doored.getDirection()} on ${row(dooredHost)}) has ` +
+          `${doored.getBoundary()?.getTemplatePath() ?? 'one'}. A way is one ` +
+          `boundary with two sides: author the same door: on both. ` +
+          `The doorless side is walled until then.`,
         channel: 'location-graph',
       });
     }
@@ -1276,6 +1269,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         }
       }
       this._pendingVerify.clear();
+      this._unjudged.clear();
 
       // Chain to super — Location overrides onDestruct to detach
       // from the owning zone, which then chains into Adornable for

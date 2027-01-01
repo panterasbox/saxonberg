@@ -24,7 +24,6 @@ A hairline seam runs up the north wall behind the taps, and a thread of cooler a
   "ways": [
     {
       "crossesZone": false,
-      "destination": "the kitchen",
       "direction": "east",
       "oneWay": true,
       "state": "open",
@@ -34,7 +33,6 @@ A hairline seam runs up the north wall behind the taps, and a thread of cooler a
     },
     {
       "crossesZone": false,
-      "destination": "The Lounge",
       "direction": "south",
       "state": "open",
       "take": {
@@ -96,7 +94,6 @@ The great hall.
         "stuffId": "#",
       },
       "crossesZone": false,
-      "destination": "the vault",
       "direction": "north",
       "facts": {
         "keyHeld": false,
@@ -115,7 +112,6 @@ The great hall.
     },
     {
       "crossesZone": false,
-      "destination": "the store",
       "direction": "south",
       "oneWay": true,
       "state": "open",
@@ -136,7 +132,6 @@ The great hall.
     },
     {
       "crossesZone": false,
-      "destination": "the coal chute",
       "direction": "west",
       "oneWay": true,
       "state": "open",
@@ -146,7 +141,6 @@ The great hall.
     },
     {
       "crossesZone": true,
-      "destination": "the pavement",
       "direction": "gate",
       "oneWay": true,
       "state": "open",
@@ -168,7 +162,7 @@ exports[`the words of a way > a way into a place that is not open yet names the 
 {
   "gate": "unpublished",
   "ok": false,
-  "reason": "The coal chute is not open.",
+  "reason": "Chute is not open.",
 }
 `;
 
@@ -181,7 +175,6 @@ exports[`the words of a way > a way whose far side was let go 1`] = `
   },
   "way": {
     "crossesZone": false,
-    "destination": "the store",
     "direction": "south",
     "oneWay": true,
     "state": "open",
