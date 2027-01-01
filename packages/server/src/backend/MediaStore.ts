@@ -19,7 +19,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import type { S3Client } from '@aws-sdk/client-s3';
 
 /** What the store needs to know. */
 export interface MediaStoreConfig {
@@ -81,7 +81,8 @@ export class MediaStore {
         writeFileSync(file, bytes);
         return { ok: true };
       }
-      await this.#client().send(
+      const { PutObjectCommand } = await import('@aws-sdk/client-s3');
+      await (await this.#client()).send(
         new PutObjectCommand({ Bucket: bucket, Key: `${prefix}${key}`, Body: bytes, ContentType: contentType, IfNoneMatch: '*' }),
       );
       return { ok: true };
@@ -100,7 +101,8 @@ export class MediaStore {
         if (!existsSync(file)) return { ok: false, failure: `${key} is not there` };
         return { ok: true, bytes: new Uint8Array(readFileSync(file)) };
       }
-      const out = await this.#client().send(new GetObjectCommand({ Bucket: bucket, Key: `${prefix}${key}` }));
+      const { GetObjectCommand } = await import('@aws-sdk/client-s3');
+      const out = await (await this.#client()).send(new GetObjectCommand({ Bucket: bucket, Key: `${prefix}${key}` }));
       if (!out.Body) return { ok: false, failure: `${key} is empty` };
       return { ok: true, bytes: await out.Body.transformToByteArray() };
     } catch (err) {
@@ -126,7 +128,9 @@ export class MediaStore {
     return file;
   }
 
-  #client(): S3Client {
+  /** ⭐ The storage library loads when an image is put or read, never at the start. */
+  async #client(): Promise<S3Client> {
+    const { S3Client } = await import('@aws-sdk/client-s3');
     return (this.#s3 ??= new S3Client({
       region: this.#config.aws?.region,
       credentials:

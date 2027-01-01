@@ -1043,17 +1043,32 @@ async function restoreState(
 }
 
 /**
- * **The record is authoritative.** A non-host content item is restored by
- * re-cloning its template, and a clone re-runs the template's `props:`
- * — so a container that declares born-with contents (a stocked chest, a
- * pre-planted pot) arrives holding a fresh set of them, which then collides
- * with the recorded set: doubled contents, and a `Slotted` re-occupy that
- * throws because the born-with occupant already claimed the slot.
+ * ⭐ **The record is authoritative, so the row's stock is never made.** A
+ * non-host item is restored by cloning its row, and a clone lays down the row's
+ * `props:` and `cast:`: a jar saved with twenty-four olives was made with
+ * twenty-four new ones, which were destroyed to make room for its own. When
+ * the record says what is in the thing, *nothing* included, the clone is told
+ * to lay down neither. A record with no word about contents leaves the row to
+ * fill it. Only what the row states is withheld.
  *
  * A *host* never has this problem: `PersistableMixin.applyProps` only
  * retains the specs, and `seedBornWith` runs on the no-record branch alone.
- * This is the same rule for the non-host case — clear what the clone seeded
- * before applying what the record says.
+ */
+async function unstocked(
+  path: string,
+  state: Record<string, MixinSlice>,
+): Promise<{ dataOverlay: Record<string, unknown> } | undefined> {
+  if (!Object.values(state).some(isContainerSlice)) return undefined;
+  const row = await Template.findByPath(path);
+  const stated = ['props', 'cast'].filter((key) => row !== null && key in row.data);
+  return stated.length === 0 ? undefined : { dataOverlay: Object.fromEntries(stated.map((key) => [key, []])) };
+}
+
+/**
+ * What a clone may still arrive holding: a class's own founding stock, what a
+ * costume or a loadout puts on a body. It is cleared before the recorded set goes
+ * in, or the two would double, and a `Slotted` re-occupy would throw on a slot
+ * the born-with occupant had claimed.
  *
  * Scoped by the record: contents are cleared only when the captured state
  * actually carries a `ContainerMixin` slice (the record speaks to contents),
@@ -1130,8 +1145,8 @@ async function restoreItem(
   const path = entry.templatePath;
   // ⚠ `host` is null for a hung fixture (Adornable re-hangs it by slot).
   const where = host ? `an item in ${host.getIdentityPath() ?? host.stuffId}` : 'a hung fixture';
-  const clone = await setAsideIfStale(path, where, () =>
-    StuffApi.clone<Stuff>(path),
+  const clone = await setAsideIfStale(path, where, async () =>
+    StuffApi.clone<Stuff>(path, undefined, await unstocked(path, entry.state)),
   );
   if (clone === null) return null;
   clearSeededContents(clone, entry.state);

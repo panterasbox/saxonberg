@@ -33,7 +33,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFile
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from 'mongodb';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { CopiedCollections } from './RecordCopy';
 
 /** How many copies the box keeps — of the nightly copies, and of the hand-made ones, each. */
@@ -242,6 +241,8 @@ export class ArchiveStore {
     const bucket = slash < 0 ? rest : rest.slice(0, slash);
     const prefix = slash < 0 ? '' : rest.slice(slash + 1).replace(/\/+$/, '');
     const aws = this.#config.aws ?? {};
+    // ⭐ The storage library loads when a copy is put, never at the start.
+    const { PutObjectCommand, S3Client } = await import('@aws-sdk/client-s3');
     const client = new S3Client({
       ...(aws.region ? { region: aws.region } : {}),
       ...(aws.accessKeyId && aws.secretAccessKey
