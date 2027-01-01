@@ -547,6 +547,9 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     // jumps (no meals in a blocking drive) dies there (the first runs).
     for (const s of [player, observer, ...opened]) if (s?.isOpen()) s.close();
     const misses: string[] = [];
+    // ⚠ Dave's seat is in the office, and nobody in this drive walks in there. Stood, as it is once anybody
+    // has: with no office to go to he spends his shifts in the bar (lazy places, W-A4 — put to the owner).
+    await stage('/world/lounge/place/office');
     for (const [weekday, hour, want, chronicle] of stages) {
       if (wiz?.isOpen()) wiz.close();
       await advanceToWeekday(weekday, hour, 20);

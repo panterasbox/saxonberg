@@ -414,7 +414,7 @@ async function stewUntil(want: Array<{ s: Session; line: string }>, maxBeats = 4
 
 /** Drive Stew's round until he stands in `place`. He is one of the bar's people, so the bar stands first; his round walks to the rest. */
 async function stewTo(place: string, maxBeats = 20): Promise<void> {
-  await ev(`StuffApi.singleton('${BAR}').then(() => true)`);
+  await stage(BAR);
   for (let i = 0; i < maxBeats; i++) {
     const here = await ev<string>(`StuffApi.findByTemplatePath('${STEW}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`);
     if (here === place) return;

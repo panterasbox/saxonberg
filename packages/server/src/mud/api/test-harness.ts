@@ -225,11 +225,13 @@ export class TestHarnessApi {
    * Stage a state a drive cannot reach by playing: load the Stuff at
    * `path` (its live instance, else its singleton) and call one of its own
    * authored mutators — `set*`, `add*`, `pond`, `invalidateCache`, a house's `appoint`, a Durable's `wear` — with
-   * `args`. Outside the eval sandbox, which (rightly) will not let a
-   * parcel-bound eval reach a realm-level aquifer or the catchment.
+   * `args`. With no `method` it is stood, and nothing more: a place nobody has
+   * walked to. Outside the eval sandbox, which (rightly) will not let a
+   * parcel-bound eval reach a realm-level aquifer or the catchment, nor stand a
+   * place at all.
    */
   @TestOnly('In a test world, stage state with the wire harness\u2019s stage() (POST /auth/test-stage).')
-  public static stage(path: string, method: string, args: readonly unknown[] = []): Promise<StageReport> {
+  public static stage(path: string, method: string | null, args: readonly unknown[] = []): Promise<StageReport> {
     // Staging is the SYSTEM acting (call-security pass D3): it may set a
     // state on anybody's behalf, and every check it meets says so.
     return ExecutionContextApi.runAsSystem('test-stage', () => logic().stage(path, method, args));

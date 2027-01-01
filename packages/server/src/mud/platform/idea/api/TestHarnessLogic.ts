@@ -151,7 +151,8 @@ const STAGEABLE_METHOD = /^(set[A-Z]\w*|add[A-Z]\w*|pond|invalidateCache|appoint
 /** What `testharness stage` did. */
 export interface StageReport {
   path: string;
-  method: string;
+  /** Null when it was only stood. */
+  method: string | null;
   /** The method's return, JSON-safe (`null` for none). */
   result: unknown;
 }
@@ -1639,10 +1640,10 @@ export class TestHarnessLogic extends ApiLogic {
   @CallSecurity(TestHarnessApiCallers)
   public async stage(
     path: string,
-    method: string,
+    method: string | null,
     args: readonly unknown[],
   ): Promise<StageReport> {
-    if (!STAGEABLE_METHOD.test(method)) {
+    if (method !== null && !STAGEABLE_METHOD.test(method)) {
       throw new Error(
         `testharness stage: '${method}' is not a mutator a row authors — ` +
           `stage calls set*/add*/pond/invalidateCache/appoint/wear only`,
@@ -1657,6 +1658,12 @@ export class TestHarnessLogic extends ApiLogic {
       : await StuffApi.singleton<Stuff>(path).catch(() => null);
     if (target === null || target.isDestroyed()) {
       throw new Error(`testharness stage: nothing loads at '${path}'`);
+    }
+    if (method === null) {
+      // Whoever is due in a place is there before the drive reads it, as for a look.
+      const zone = target.isPlace() ? target.getZone() : null;
+      if (target.isPlace() && zone !== null && MixinApi.isLocationZone(zone)) await zone.attachedStood(target);
+      return { path, method, result: null };
     }
     const fn = (target as unknown as Record<string, unknown>)[method];
     if (typeof fn !== 'function') {

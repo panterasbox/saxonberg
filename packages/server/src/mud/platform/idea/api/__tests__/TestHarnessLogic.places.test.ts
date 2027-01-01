@@ -82,3 +82,12 @@ describe('the harness and a place nobody has stood', () => {
     expect(StuffApi.findAllByTemplatePath(BAR)).toHaveLength(1);
   });
 });
+
+describe('the harness stands a place', () => {
+  it('⭐ with no method, and whoever belongs in it is there; a person in it is not made twice', async () => {
+    expect(await TestHarnessApi.stage(BAR, null)).toEqual({ path: BAR, method: null, result: null });
+    expect(placeOf(KEEPER)).toBe(BAR);
+    await TestHarnessApi.stage(BAR, null);
+    expect(StuffApi.findAllByTemplatePath(KEEPER)).toHaveLength(1);
+  });
+});

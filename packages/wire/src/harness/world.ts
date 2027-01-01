@@ -850,13 +850,16 @@ export async function unpinWeather(scope: string): Promise<WeatherPinResult> {
  * that takes a person — `setRegard(subject, n)`); `{ $character: '<name>' }`
  * a resident character by name. A house's `appoint` is stageable too (a seat
  * no player path reaches). Returns the method's
- * result. Only in a world this run owns.
+ * result. ⭐ With no method it only stands what is at `path`, and whoever is due
+ * there: a place nobody has walked to is not in memory, and an `eval` cannot
+ * stand one. Name the ROOM, never a person or a thing written into it, which
+ * would make a second one. Only in a world this run owns.
  */
-export async function stage(path: string, method: string, ...args: unknown[]): Promise<unknown> {
+export async function stage(path: string, method?: string, ...args: unknown[]): Promise<unknown> {
   const res = await postTestRoute('/auth/test-stage', { path, method, args });
   const out = (await res.json()) as { result?: unknown; error?: string };
   if (!res.ok) {
-    throw new Error(`stage('${path}', '${method}') failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
+    throw new Error(`stage('${path}', '${method ?? 'stood'}') failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
   }
   return out.result ?? null;
 }

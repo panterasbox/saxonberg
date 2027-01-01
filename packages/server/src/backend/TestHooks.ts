@@ -739,10 +739,11 @@ export class TestHooks {
   /**
    * TEST-ONLY: call one authored mutator on the Stuff at `path` — the
    * staging a drive needs for a state its players cannot make in time (an
-   * aquifer drawn low, an outfall loaded, a ditch lined). Same gates as
+   * aquifer drawn low, an outfall loaded, a ditch lined), or with no method
+   * only stand it. Same gates as
    * the clock; the call is `TestHarnessApi.stage`'s.
    */
-  public static async stage(path: string, method: string, args: readonly unknown[]): Promise<StageReport> {
+  public static async stage(path: string, method: string | null, args: readonly unknown[]): Promise<StageReport> {
     TestHooks.#assertTestMode('stage');
     return ExecutionContextApi.runRoot(TestHooks, 'stage', () => TestHarnessApi.stage(path, method, args), { acting: { system: 'test-harness' } });
   }

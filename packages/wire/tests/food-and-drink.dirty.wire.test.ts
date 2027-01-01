@@ -235,7 +235,7 @@ async function ev<T = unknown>(expr: string, parcel = LOUNGE): Promise<T> {
 const byId = (id: string): string => `StuffApi.findById('${id}')`;
 const at = (path: string): string => `StuffApi.findByTemplatePath('${path}')`;
 /** These places, standing: one nobody has walked to is not in memory until something needs it. */
-const standing = (...places: string[]): Promise<unknown> => ev(`Promise.all(${JSON.stringify(places)}.map((p) => StuffApi.singleton(p))).then(() => true)`.replaceAll('"', "'"));
+const standing = (...places: string[]): Promise<unknown> => Promise.all(places.map((place) => stage(place)));
 const founderAt = async (place: string): Promise<unknown> => say(founder, `goto ${place}`);
 const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me', 'ref'))?.stuffId);
 

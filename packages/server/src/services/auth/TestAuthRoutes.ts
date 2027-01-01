@@ -727,8 +727,9 @@ export class TestAuthRoutes {
         return;
       }
       const body = req.body as { path?: unknown; method?: unknown; args?: unknown } | undefined;
-      if (typeof body?.path !== 'string' || typeof body.method !== 'string') {
-        res.status(400).json({ error: 'test-stage wants {path, method, args?: []}' });
+      const method = body?.method ?? null;
+      if (typeof body?.path !== 'string' || (method !== null && typeof method !== 'string')) {
+        res.status(400).json({ error: 'test-stage wants {path, method?, args?: []}' });
         return;
       }
       const args = body.args === undefined ? [] : body.args;
@@ -736,7 +737,7 @@ export class TestAuthRoutes {
         res.status(400).json({ error: 'args, when given, must be an array' });
         return;
       }
-      TestHooks.stage(body.path, body.method, args)
+      TestHooks.stage(body.path, method, args)
         .then((report) => res.json(report))
         .catch((err: unknown) => {
           console.error('TestAuthRoutes: test-stage failed:', err);
