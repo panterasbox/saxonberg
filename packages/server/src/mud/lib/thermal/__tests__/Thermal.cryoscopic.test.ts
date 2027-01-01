@@ -26,7 +26,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 
 class Shed extends ContainerMixin(Good) {}
 
-const M = '/stuff/idea/material/_cryo/';
+const M = '/nature/idea/material/_cryo/';
 const COOK = '/platform/agent/Avatar/the-dairymaid';
 const mat = <T extends Material>(leaf: string): T => StuffApi.findByTemplatePath<T>(M + leaf)!;
 

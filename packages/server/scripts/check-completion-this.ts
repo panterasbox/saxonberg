@@ -16,7 +16,7 @@
  * nutrition-fitness drive had been tolerating the symptom as a finding.
  *
  * ⭐ Census, then ratchet (docs/lint-family.md): every `onComplete:` closure
- * in a controller (kernel and every pack `src/`), comments stripped, that
+ * in a controller (kernel and every pack `source/`), comments stripped, that
  * mentions `this.`. The ceiling is today's count; it may fall, never rise.
  * The fix is always the same — resolve what the completion needs BEFORE
  * engaging, or call a module function / a `static`.
@@ -163,7 +163,7 @@ export function scanCompletionThis(src: string, file: string): CompletionThisFin
 /**
  * Every controller module — `pack-roots.controllerFiles()`, the enumerator
  * the controller gates share (controllers-are-io W0): the kernel's
- * `platform/idea/cmd/**` and `lib/**` bases, every pack's `src/**\/idea/cmd/**`
+ * `platform/idea/cmd/**` and `lib/**` bases, every pack's `source/**\/idea/cmd/**`
  * (the domain-local ones included) and `src/lib/**` bases.
  */
 export function collectLiveFindings(): CompletionThisFinding[] {

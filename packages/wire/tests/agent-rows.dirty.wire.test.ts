@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'trade-fishing'],
+  packs: ['platform', 'test-fixtures', 'clothing', 'nature', 'trade-fishing'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -54,12 +54,12 @@ const TESTBED = '/world/testbed';
 const PLAZA = '/world/testbed/place/plaza';
 const WORKS = '/world/testbed/place/works';
 const SMITH = '/world/testbed/agent/smith';
-const JACKET = '/stuff/thing/clothes/field-jacket';
+const JACKET = '/trade/tailoring/thing/field-jacket';
 const PERSON_KIND_CLOTHES = [
-  '/stuff/thing/clothes/canvas-shoes',
-  '/stuff/thing/clothes/jumper',
-  '/stuff/thing/clothes/student-shirt',
-  '/stuff/thing/clothes/student-trousers',
+  '/goods/clothing/thing/canvas-shoes',
+  '/goods/clothing/thing/jumper',
+  '/goods/clothing/thing/student-shirt',
+  '/goods/clothing/thing/student-trousers',
 ];
 
 let wiz: Session;
@@ -239,7 +239,7 @@ suite('6 — a new animal from its kind alone', () => {
 suite('7 — a kind can’t be cloned', () => {
   it('⭐ cloning the animal kind is refused with the line, and nothing appears', async () => {
     // The founder holds the commons (`clone` checks title first).
-    const r = await founder.cmd('clone /stuff/agent/animal --here');
+    const r = await founder.cmd('clone /platform/agent/animal --here');
     const said = await r.said();
     expect(said, said).toMatch(/is a kind, not a thing/);
     expect(r.status).not.toBe('ok');
@@ -251,7 +251,7 @@ suite('8, 9 — the gate', () => {
   it('⭐ 8: a row copying a dead line fails the gate, the row and both lines named', () => {
     const dir = plant({
       copied:
-        'extends: /stuff/agent/person\nclass: /platform/agent/Extra\ndata:\n' +
+        'extends: /platform/agent/person\nclass: /platform/agent/Extra\ndata:\n' +
         '  register: indefinite\n  institution: /world/testbed/idea/venue\n',
     });
     const r = gate(dir);
@@ -267,7 +267,7 @@ suite('8, 9 — the gate', () => {
     Object.fromEntries(
       Array.from({ length: n }, (_, i) => [
         `pasted-${i}`,
-        'extends: /stuff/agent/person\ndata:\n  behaviors:\n' +
+        'extends: /platform/agent/person\ndata:\n  behaviors:\n' +
           '    - brain: /lib/behavior/idles\n      trigger: candidate\n' +
           '      config: { pool: [{ kind: free, value: "taps the counter twice." }] }\n',
       ]),

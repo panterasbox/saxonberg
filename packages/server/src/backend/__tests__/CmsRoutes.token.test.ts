@@ -29,7 +29,7 @@ import { GitRoutes } from '../GitRoutes';
 import { StudioRoutes } from '../StudioRoutes';
 import { AuthRoutes } from '../../services/auth/AuthRoutes';
 import { Backend } from '../Backend';
-import { CmsApi } from '../../mud/api/cms';
+import { CmsApi, CmsError } from '../../mud/api/cms';
 import { GitApi } from '../../mud/api/git';
 import { StudioApi } from '../../mud/api/studio';
 import { ExecutionContextApi } from '../../mud/api/execution-context';
@@ -215,6 +215,36 @@ describe('a token on the CMS routes', () => {
     expect(cookie.status).toBe(403);
     expect(cookie.body.message).toBe('csrf');
     expect(write).toHaveBeenCalledTimes(1);
+  });
+
+  it('⭐ the kinds a person may make, signed in or by token, and to nobody else', async () => {
+    account({ A: fakeAvatar('A') });
+    const admit = vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(tokenFor('A', ['read']));
+    vi.spyOn(CmsApi, 'documentKinds').mockReturnValue([{ name: 'msh', title: 'Msh script' }]);
+    const app = makeApp();
+    expect((await request(app).get('/api/cms/kinds')).status).toBe(401);
+    const res = await request(app).get('/api/cms/kinds').set('Authorization', `Bearer ${SECRET}`);
+    expect([res.status, res.body]).toEqual([200, { kinds: [{ name: 'msh', title: 'Msh script' }] }]);
+    expect(admit).toHaveBeenCalledWith(SECRET, 'read');
+  });
+
+  it('⭐ a write hands on the kind it says; the refusal of one it does not say comes back 400 in its own words', async () => {
+    account({ A: fakeAvatar('A') });
+    vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(tokenFor('A'));
+    const line = 'Nothing was saved: say what kind of document it is. You can make: msh, text.';
+    const write = vi.spyOn(CmsApi, 'write').mockRejectedValue(new CmsError('invalid', line));
+    const app = makeApp();
+    const send = (extra: object) =>
+      request(app)
+        .post('/api/cms/write')
+        .set('Authorization', `Bearer ${SECRET}`)
+        .send({ backend: 'document', path: '/home/A/x', body: '{}', version: 'new', ...extra });
+    const refused = await send({});
+    expect([refused.status, refused.body]).toEqual([400, { error: 'invalid', message: line }]);
+    await send({ kind: 'text' });
+    expect(write.mock.calls.map((c) => c[5])).toEqual([undefined, 'text']);
+    expect((await send({ kind: 7 })).status).toBe(400);
+    expect(write).toHaveBeenCalledTimes(2);
   });
 
   it('a refusal comes back 403 denied with its reason and its row\'s words', async () => {

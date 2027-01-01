@@ -17,6 +17,9 @@ import { describe, expect, it, vi } from "vitest";
 import { BootstrapManager } from "../backend/BootstrapManager";
 import { SchedulerApi } from "../mud/api/scheduler";
 import { ensureFrameworkWiring } from "../test-bootstrap";
+import { DocumentApi } from "../mud/api/document";
+import { MaterialApi } from "../mud/api/material";
+import { ContainmentApi } from "../mud/api/containment";
 
 describe("test-bootstrap", () => {
   it("installs the wiring at import time", () => {
@@ -29,6 +32,15 @@ describe("test-bootstrap", () => {
     // Registry-backed and otherwise cheap: unwired, `resolveRegistry`
     // throws "SchedulerRegistry ... class is not registered".
     expect(() => SchedulerApi.getEngagementById("no-such-id")).not.toThrow();
+  });
+
+  it("⭐ stands the shipped documents at their own addresses", () => {
+    // A pack's kind, and one in a folder of its own.
+    expect(DocumentApi.kinds().pathOf("msh")).toBe("/platform/kinds/shell/msh");
+    expect(DocumentApi.kinds().pathOf("warehouse-receipt")).toMatch(/\/kinds\/warehouse-receipt$/);
+    expect(DocumentApi.kinds().declared().length).toBeGreaterThan(90);
+    expect(MaterialApi.dirtKinds().peek("/platform/dirt/mud")).not.toBeNull();
+    expect(ContainmentApi.placements().peek("/platform/placements/on")).not.toBeNull();
   });
 
   it("does not re-install on repeated calls", () => {

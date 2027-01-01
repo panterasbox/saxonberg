@@ -24,7 +24,7 @@
  *   tsx scripts/check-scaling.ts --report   # every species' four indices
  */
 
-import { allRows, bodyPlanRows, rowPathOf } from './check-anatomy';
+import { allRows, bodyPlanRows } from './check-anatomy';
 import { extendsAny } from './pack-roots';
 
 /** Species over a limit with no payer — measured 0 at organism-biology W10. */
@@ -72,7 +72,7 @@ export function readScaling(): ScalingRead[] {
     if (gaits.includes('fly') && mass > FLIGHT_MASS_MAX_KG) over.push('flight');
     if (!ecto && mass < HEAT_MASS_MIN_KG) over.push('heat');
     const paid = new Set(((d.pays as { limit?: string }[] | undefined) ?? []).map((p) => p?.limit));
-    out.push({ species: rowPathOf(row.file) ?? row.file, file: row.file, over, unpaid: over.filter((l) => !paid.has(l)), bone });
+    out.push({ species: row.path, file: row.file, over, unpaid: over.filter((l) => !paid.has(l)), bone });
   }
   return out;
 }

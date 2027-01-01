@@ -73,7 +73,7 @@ function liquor(tags: string[]): Material {
     m.setTags(tags);
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     return m;
-  }, `/stuff/idea/material/_density/${seq}`);
+  }, `/nature/idea/material/_density/${seq}`);
 }
 
 describe('density on a lye', () => {

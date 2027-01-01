@@ -61,9 +61,9 @@ interface PackArgs extends CommandModel {
 }
 
 const OK: PackReconcileResult = {
-  packId: 'base-library',
+  packId: 'nature',
   inserted: [],
-  updated: ['/stuff/idea/material/spirit/gin'],
+  updated: ['/nature/idea/material/spirit/gin'],
   deleted: [],
   kept: [],
   merged: [],
@@ -231,13 +231,13 @@ describe('pack — one controller per subcommand', () => {
     expect(told.join('\n')).toContain("/stuff/thing/old-tumbler — deleted-vs-kept: 3 in somebody's keeping (since T)");
   });
 
-  it('sync <packId> → PackApi.sync; defaults to base-library', async () => {
+  it('sync <packId> → PackApi.sync; defaults to nature', async () => {
     const sync = vi.spyOn(PackApi, 'sync').mockResolvedValue(OK);
     await run({ subcommand: 'sync', packId: 'species' });
     expect(sync).toHaveBeenCalledWith('species');
     expect(note).not.toHaveBeenCalled();
     await run({ subcommand: 'sync' });
-    expect(sync).toHaveBeenLastCalledWith('base-library');
+    expect(sync).toHaveBeenLastCalledWith('nature');
   });
 
   it('status [<packId>] → PackApi.status, and always prints the pin line', async () => {
@@ -250,7 +250,7 @@ describe('pack — one controller per subcommand', () => {
         rung: 'data',
         code: null,
         dependsOn: [],
-      maintainers: { group: 'base-library-maintainers', staffed: false },
+      maintainers: { group: 'nature-maintainers', staffed: false },
       titleConflicts: [],
         record: {
           version: '0.1.0',
@@ -355,7 +355,7 @@ describe('pack — one controller per subcommand', () => {
 
   it('a sync failure emits controller-rejected', async () => {
     vi.spyOn(PackApi, 'sync').mockRejectedValue(new Error('requires class X'));
-    await run({ subcommand: 'sync', packId: 'base-library' });
+    await run({ subcommand: 'sync', packId: 'nature' });
     rejected('sync-failed');
   });
 });

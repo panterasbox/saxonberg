@@ -1,0 +1,30 @@
+# Roots buried in a pot of hot sand. ⭐ Sand has no boiling point and no smoke
+# point, so it sets no ceiling: the fire decides, which is why a sand roast takes
+# heat a boil never could.
+name: Sand-Roasted Roots
+keywords:
+- sand-roasted-roots
+- sand-roasted
+inputSlots:
+- slot: sand
+  category: sand
+  minGrade: poor
+  # Sand is won by the load, never poured.
+  kind: item
+  count: 1
+- slot: roots
+  category: root-vegetable
+  minGrade: poor
+  kind: item
+  count: 2
+toolCapabilities:
+- pot
+outputTemplate: /goods/tableware/thing/bowl
+outputAppearance: black-tipped roots roasted in sand
+outputApplication: edible
+outputPortionL: 0.4
+requiresHeatK: 450
+maxHeatK: 560
+medium: sand
+difficulty: easy
+discipline: cooking

@@ -255,7 +255,7 @@ test.describe('how the game reaches you, in a browser', () => {
       await post('/auth/test-force-document', {
         path: `/world/testbed/recipes/${word}`,
         kind: 'recipe',
-        data: { inputSlots: [{ type: 'iron', minGrade: 'legendary' }], outputTemplate: '/generic-objects/thing/knife', baseGradeBand: 'shoddy' },
+        data: { inputSlots: [{ type: 'iron', minGrade: 'legendary' }], outputTemplate: '/goods/test/thing/knife', baseGradeBand: 'shoddy' },
       });
       await say(a.page, 'say $nowhere', /unknown variable: \$nowhere/);
       const broke = await say(a.page, `fit ${word}`, /Reference [2-9A-Z]{4}\./);

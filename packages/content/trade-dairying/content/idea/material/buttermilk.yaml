@@ -1,0 +1,19 @@
+# Buttermilk — what draws off a churn when the butter has come (dairy D5).
+# Sour-sweet, thin, a drink and a baker's liquid.
+extends: /nature/idea/material/kind/dairy
+data:
+  smells: [{ aroma: /nature/aromas/food/souring/yogurt, strength: 100 }]
+  name: "buttermilk"
+  keywords: [buttermilk]
+  appearance: thin, white and flecked
+  density: 1030
+  tastes: [{ type: sour, amount: 8 }]
+  nutrientAmounts: { fat: 5000, protein: 33000, sugar: 45000, water: 905000 }
+  spoilActivationEnergy: 60000
+  waterActivity: 0.99
+  # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
+  ph: 4.5
+  tags: ["food", "dairy", "liquid", "perishable", "buttermilk"]
+  # ⭐ What it washes as (cleanliness B50): the wash reads this row,
+  # loaded with the material — never a search of cleansers by tag.
+  cleanser: /platform/cleansers/sour-milk

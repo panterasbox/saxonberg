@@ -150,9 +150,9 @@ describe('AtmosphericMixin — the standing-gas restore door (soak lane census, 
     // read cold after a restart and a firedamp ignition check could skip.
     const room = makeStuff(() => new TestLocation());
     const cited = vi.spyOn(MaterialApi.materials(), 'ensureCited').mockReturnValue(undefined);
-    const firedamp = [{ type: '/stuff/idea/material/firedamp', amount: 0.04 }];
+    const firedamp = [{ type: '/nature/idea/material/firedamp', amount: 0.04 }];
     room.set_atmosphereStanding(firedamp);
-    expect(cited).toHaveBeenCalledWith(['/stuff/idea/material/firedamp']);
+    expect(cited).toHaveBeenCalledWith(['/nature/idea/material/firedamp']);
     expect(room._atmosphereStanding).toEqual(firedamp);
     vi.restoreAllMocks();
   });

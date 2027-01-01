@@ -21,7 +21,7 @@ const VESTIBULE = '/world/newbie-wilds/delve/vestibule';
 const WARD = '/world/terminus/city/infirmary/ward';
 const ANALGESIA = '/platform/idea/Condition/metabolism/analgesia';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
-const STEP_DART = '/stuff/thing/traps/step-dart';
+const STEP_DART = '/goods/arms/thing/traps/step-dart';
 
 /** Re-arm the Delve's one-shot dart, however the last walk left it (the
  * test-world `test-stage` seam, as the wire drives re-arm theirs). */

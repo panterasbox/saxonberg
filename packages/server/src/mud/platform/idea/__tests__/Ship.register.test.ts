@@ -146,7 +146,7 @@ function installStore(): void {
   // A landing on a frame keeps who lies at it (its roll); a Shore is the plain one.
   add(LANDING, '/platform/place/Shore', { shortDescription: 'a landing', props: [BOLLARD] });
   add(BOLLARD, '/platform/thing/Bollard', { shortDescription: 'a bollard', fixedInPlace: true });
-  add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
+  add('/platform/thing/issued/Key', '/platform/thing/Key', { shortDescription: 'a key' });
   add('/platform/idea/Government/test-city', '/platform/idea/Government', { key: 'test-city', name: 'the City of Test', shipRegister: REG });
   add('/platform/idea/Government/test-port', '/platform/idea/Government', { key: 'test-port', name: 'the Port of Test' });
   add(REG, '/platform/idea/ShipRegister', {

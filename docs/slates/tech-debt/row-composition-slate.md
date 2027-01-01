@@ -4,7 +4,7 @@
 
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
-> agents pass** (2026-11-28): `/stuff/agent/person` (abstract) replaced the
+> agents pass** (2026-11-28): `/platform/agent/person` (abstract) replaced the
 > student row; `abstract: true` and invariants 17–18; `{ remove, why }`
 > in every by-entry list; `behaviors` merges by entry. The **place pass** ✅
 > **BUILT** (place-rows, 2026-12-01): construction kinds, premises rows, the
@@ -363,7 +363,7 @@ For the agent-rows build (MR !757; its requirements and plan were retired at its
 
 | concept | what already does it | reuse / generalize / new |
 |---|---|---|
-| a kind every creature extends | `/stuff/agent/person` (abstract, `abstract: true`, invariant 17) | **reuse**: the animal and fish kinds are rows of the same shape |
+| a kind every creature extends | `/platform/agent/person` (abstract, `abstract: true`, invariant 17) | **reuse**: the animal and fish kinds are rows of the same shape |
 | proving a refactor changed nothing | `rows:dump` / `rows:diff` (`scripts/resolved-rows.ts`, the agents pass) | **reuse**: empty diff = the acceptance for every deletion |
 | the merge rule per field | `FieldMetaEntry.inherit` (replace · by-key · by-entry · never) | **generalize**: the same fieldMeta entry gains the per-individual declaration; no second registry |
 | the lint family's view of a row's effective data | `scripts/pack-roots.ts` merge (parity-tested against `Template`) | **reuse**: both new gates read effective rows through it, never a third merge |
@@ -379,7 +379,7 @@ For the place-rows build (requirements and plan retired at its sweep, 2026-12-02
 | concept the build needs | what already does it | reuse or generalize |
 |---|---|---|
 | a parent for rows that share lines | `extends:` (templates.md), resolved at read; 7 place rows use it | reuse — construction kinds and premises rows are ordinary rows |
-| a non-instanced parent | the agent kinds (`/stuff/agent/person`, animal, fish) are rows nothing places | reuse — ⚠ check how places load (zone membership, path walk, location graph): a premises row under `place/` must never be minted as a room |
+| a non-instanced parent | the agent kinds (`/platform/agent/person`, animal, fish) are rows nothing places | reuse — ⚠ check how places load (zone membership, path walk, location graph): a premises row under `place/` must never be minted as a room |
 | the pasted-line count and its ceiling | `lint:row-repeats` arm P, `PASTED_CEILINGS.place: null` | reuse — arm it at the count left |
 | which fields are who a row is | `INDIVIDUAL_FIELDS` in the gate | reuse — add `coords`, `_address`, `ambientIntensity` |
 | proof a re-parenting changes nothing | `rows:dump --fold-defaults` + `rows:diff` | reuse; the only expected diff is dropped sky colors |
@@ -410,7 +410,7 @@ For idea-rows (!785; requirements and plan retired at its sweep — `git log --a
 | concept the idea pass needs | what already does it | reuse or generalize |
 |---|---|---|
 | a family states its lines once | `abstract: true` kinds + `extends:` (the thing pass: 29 kinds) | reuse; material, species, condition, discipline, business and counter kinds are rows |
-| species families | organism-sleep's (!768) `/stuff/idea/species/kind/*` | reuse and extend (`animal` parent, `plant`, `fungus`); never a parallel set |
+| species families | organism-sleep's (!768) `/nature/idea/species/kind/*` | reuse and extend (`animal` parent, `plant`, `fungus`); never a parallel set |
 | a species' kingdom | `SpeciesLogic.resolveKingdom` walks folders; `_parentCladePath` is read by nobody | generalize: read the inherited field; retire `_parentCladePath` |
 | a renamed class is a pure rename | `rows:diff --class-map` (thing-rows W0) | reuse |
 | a re-homed row lands on the right class | an allowance's checked `change:` | reuse |
@@ -560,7 +560,7 @@ The place-rows build armed arm P for `place` (433), added seven construction kin
 - **`_biomePath` — 222 lines.** The biome build's (biome-normalization-slate D2/D13): a locality cites the biome, indoors is never one.
 - **`ambientSource` 33 + `ambientOpening` 27.** Single-room buildings with a window. A kind is a way of building and carries no window, so these stay until a kind may carry one — an open question for whoever arms it: *may a construction kind state a window, or is a window always the room's?*
 - **`enclosure` 29 + `roof` 28.** One layer shared across buildings of different fabric (granite walls under three different roofs), and the kinds' own lines inside clusters their restaters join.
-- **Rooms that want two parents** — evidence for the composition primitive: the Hinkley house's bedroom and living room and the farmstead house extend a room archetype (`/stuff/place/room/*`, for its window and plumbing) and so cannot also extend `brick-and-slate`; Seznick House's bathroom the same.
+- **Rooms that want two parents** — evidence for the composition primitive: the Hinkley house's bedroom and living room and the farmstead house extend a room archetype (`/goods/furniture/place/room/*`, for its window and plumbing) and so cannot also extend `brick-and-slate`; Seznick House's bathroom the same.
 - **Ships.** The smack's and the *Ostrander*'s cabin and hold share oak-under-pine, but a ship is a Structure, not a building, and *premises* is a building's word. If ships want a shared-fabric parent, it wants its own name.
 - **The testbed's granite rooms** (cellar, passage, shaft-foot) share granite all round but are not one working; left stated.
 - **The trade-field tail, ~94 lines** — `fields`, `oreRow`, `legumeFraction`, `groundSpotX/Y`, `harbor`, `faceRunM`, `areaM2`, `woodName`, `waters`, `publicLighting`, a shared `details` entry. Which of these are measurements (per-individual) and which want a parent (a tract kind, a working kind, the harbor) is each trade's question.

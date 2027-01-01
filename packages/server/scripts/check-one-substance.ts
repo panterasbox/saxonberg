@@ -22,15 +22,15 @@ import { effectiveRow, inheritanceIndex, isAbstractRow, type TemplateRow } from 
 /** One word, two stuffs: the rows that may share it, and why. */
 export const TWO_THINGS: Readonly<Record<string, { rows: readonly string[]; why: string }>> = {
   ash: {
-    rows: ["/stuff/idea/material/mineral/ash", "/stuff/idea/material/wood/ash"],
+    rows: ["/nature/idea/material/mineral/ash", "/nature/idea/material/wood/ash"],
     why: "what a fire leaves, and the timber of the ash tree",
   },
   blood: {
-    rows: ["/stuff/idea/material/food/meat/blood", "/stuff/idea/material/tissue/blood"],
+    rows: ["/nature/idea/material/food/meat/blood", "/nature/idea/material/tissue/blood"],
     why: "the kitchen's blood, a food that spoils, and the blood in a body",
   },
   plaster: {
-    rows: ["/stuff/idea/material/mineral/plaster", "/trade/ceramics/idea/material/cast-plaster"],
+    rows: ["/nature/idea/material/mineral/plaster", "/trade/ceramics/idea/material/cast-plaster"],
     why: "the powder in the sack, and what it is once it has set in a mold; a second word is the owner's to choose, for a player reads it",
   },
 };

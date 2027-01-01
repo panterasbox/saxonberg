@@ -50,16 +50,10 @@
  * lint that boots the world is a lint nobody runs.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import YAML from 'yaml';
-import { packSources, classFileOf,
-  effectiveDoc,
-  inheritanceIndex,
-  isAbstractRow,
-  type InheritanceIndex,
-} from './pack-roots';
+import { packSources, classFileOf, effectiveDoc, inheritanceIndex, isAbstractRow, type InheritanceIndex } from './pack-roots';
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -72,9 +66,7 @@ function inheritIdx(): InheritanceIndex {
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 const MUD = join(SERVER_ROOT, 'src', 'mud');
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
 
 /**
  * Which mixin reads which dial. ⭐ `biddability` is the ASKING axis
@@ -98,44 +90,21 @@ interface Row {
   klass: string;
 }
 
-function walk(dir: string, ext: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (SKIP.has(entry)) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full, ext));
-    else if (entry.endsWith(ext)) out.push(full);
+function dataRows(): Row[] {
+  const out: Row[] = [];
+  const { rows } = inheritIdx();
+  for (const { path, file, raw } of rows.values()) {
+    // ⭐ A kind (`abstract: true`) is inherited, never kept itself (D3).
+    if (isAbstractRow(path, rows)) continue;
+    const r = effectiveDoc(file, raw, inheritIdx()) as { class?: unknown; data?: unknown };
+    out.push({
+      path,
+      file: relative(REPO_ROOT, file),
+      data: (r.data ?? {}) as Record<string, unknown>,
+      klass: typeof r.class === 'string' ? r.class : '',
+    });
   }
   return out;
-}
-
-function templateRows(): Row[] {
-  const rows: Row[] = [];
-  if (!existsSync(CONTENT)) return rows;
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root)) continue;
-    for (const file of walk(root, '.yaml')) {
-      let parsed: unknown;
-      try {
-        parsed = YAML.parse(readFileSync(file, 'utf8'));
-      } catch {
-        continue;
-      }
-      if (!parsed || typeof parsed !== 'object') continue;
-      // ⭐ A kind (`abstract: true`) is inherited, never kept itself (D3).
-      if (isAbstractRow('/' + relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'), inheritIdx().rows)) continue;
-      const r = effectiveDoc(file, parsed as Record<string, unknown>, inheritIdx()) as { class?: unknown; data?: unknown };
-      rows.push({
-        path:
-          '/' + relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'),
-        file: relative(REPO_ROOT, file),
-        data: (r.data ?? {}) as Record<string, unknown>,
-        klass: typeof r.class === 'string' ? r.class : '',
-      });
-    }
-  }
-  return rows;
 }
 
 /** See `check-perishable` — a comment naming the mixin is not composing it. */
@@ -206,8 +175,8 @@ function reachesBonded(
 }
 
 function main(): void {
-  const sources = packSources(CONTENT);
-  const rows = templateRows();
+  const sources = packSources();
+  const rows = dataRows();
 
   // Species rows that declare either dial.
   const dialed = new Map<string, { biddability: boolean; range: boolean }>();

@@ -7,23 +7,16 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
 import { CommandDefinition } from '../CommandDefinition';
 import type { CommandGiver } from '../CommandGiver';
 import type { Stuff } from '../../stuff/Stuff';
 import type Place from '../../stuff/Place';
-
-const CMD = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'cmd',
-);
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 function bind(view: string, line: string): Record<string, unknown> | { error: string } {
-  const file = join(CMD, view);
+  const file = documentFile(`/platform/cmd/${view.replace(/\.yaml$/, '')}`);
   const def = CommandDefinition.fromYaml(readFileSync(file, 'utf-8'), file);
   const parsed = CommandLineApi.parsePipeline(line).commands[0]!;
   const built = CommandApi.assemble(parsed, def, {

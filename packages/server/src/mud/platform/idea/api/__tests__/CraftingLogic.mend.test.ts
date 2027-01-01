@@ -58,8 +58,8 @@ class TestHand extends ThermalMixin(ContainerMixin(ContainableMixin(AdvancementM
   }
 }
 
-const IRON = '/stuff/idea/material/_test/md-iron';
-const ASH = '/stuff/idea/material/_test/md-ash';
+const IRON = '/nature/idea/material/_test/md-iron';
+const ASH = '/nature/idea/material/_test/md-ash';
 const PICK = '/x/thing/pick';
 const HEAD = '/x/thing/pick-head';
 const HAFT = '/x/thing/pick-haft';

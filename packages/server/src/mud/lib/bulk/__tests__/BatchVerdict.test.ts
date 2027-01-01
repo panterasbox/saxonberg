@@ -27,7 +27,7 @@ class Maker extends CraftedMixin(Good) {
   static _mixinName = 'BatchVerdictMaker';
 }
 
-const GIN = '/stuff/idea/material/_verdict/gin';
+const GIN = '/nature/idea/material/_verdict/gin';
 
 function gin(): Material {
   return makeStuffAtPath(() => {

@@ -73,8 +73,8 @@ const CONTAINMENT_DEPTH_CAP = 32;
 /**
  * Path of the root universe biome — the inheritance-hierarchy root
  * with `_extendsBiomePath: null`. The biome admin folder lives at
- * `/stuff/idea/biome/` (a `FolderZone`); the root biome itself lives at
- * `/stuff/idea/biome/universe`.
+ * `/nature/idea/biome/` (a `FolderZone`); the root biome itself lives at
+ * `/nature/idea/biome/universe`.
  */
 const ROOT_BIOME_PATH = TemplatePaths.rootBiome;
 
@@ -809,7 +809,7 @@ function findBiomeByPath(path: string): Biome | null {
 }
 
 /**
- * Cached accessor for the root universe biome at `/stuff/idea/biome/`. Throws
+ * Cached accessor for the root universe biome at `/nature/idea/biome/`. Throws
  * when the root biome isn't loaded — a boot-time invariant.
  */
 function rootBiome(): Biome {
@@ -819,7 +819,7 @@ function rootBiome(): Biome {
       throw new Error(
         `BiomeApi.getRootBiome: root universe biome at ` +
           `'${ROOT_BIOME_PATH}' is not loaded — check ` +
-          `packages/content/base-library/content/stuff/idea/biome/universe.yaml`
+          `packages/content/nature/content/idea/biome/universe.yaml`
       );
     }
     rootBiomeCache = b;
@@ -1724,7 +1724,7 @@ async function runChainWalk<V>(
     throw new Error(
       `BiomeApi.resolve${capitalize(fieldBare)}For: root universe biome ` +
         `at '${ROOT_BIOME_PATH}' is missing the '${fieldBare}' default. ` +
-        `This is a boot-time invariant violation; check the base-library pack's content/stuff/idea/biome/universe.yaml.`,
+        `This is a boot-time invariant violation; check the nature pack's /nature/idea/biome/universe.`,
     );
   }
   return {

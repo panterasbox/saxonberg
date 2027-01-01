@@ -1,8 +1,0 @@
-# The garden pepper. Sweet and hot are one species; the sweet ones carry a
-# broken copy of the gene that makes the heat.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum
-  binomial: Capsicum annuum
-  commonNames: [pepper, sweet pepper, bell pepper]
-  lifespanMax: 1

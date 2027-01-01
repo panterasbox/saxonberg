@@ -3288,7 +3288,7 @@ function reconcileBulkPhase(
     // keeps what set in it, in its own shape (an ice pan → a block; an
     // ingot mold → an ingot); any other vessel falls back to the
     // material's `castTemplate` (water → a lump of ice; a metal → the
-    // generic `/stuff/thing/casting/Casting`), in it or beside it (above).
+    // generic `/platform/thing/casting/Casting`), in it or beside it (above).
     const setPayload = v.getBulkPayload(aff);
     v.setBulkAmount(aff, Quantity.of(0, 'L'));
     v.setBulkMaterial(aff, null);

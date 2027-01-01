@@ -44,17 +44,12 @@
  * census.
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { join, relative, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
+import { join, relative } from 'path';
 import YAML from 'yaml';
-import { effectiveDoc, extendsAny, inheritanceIndex } from './pack-roots';
+import { CONTENT, effectiveDoc, extendsAny, inheritanceIndex, packYaml, shippedDocuments } from './pack-roots';
 import { Body, type BodyDelta, type ModuleRef } from '../src/mud/lib/species/Body';
 import { BodyModule } from '../src/mud/lib/species/BodyModule';
-
-const HERE = resolve(fileURLToPath(import.meta.url), '..');
-const CONTENT = resolve(HERE, '../../content');
-const SKIP = new Set(['node_modules', '.git', 'dist']);
 
 /** How far a row's shares may sum from 1 before it is a finding. */
 const SUM_TOLERANCE = 1e-3;
@@ -64,39 +59,11 @@ interface Finding {
   detail: string;
 }
 
-function walk(dir: string, ext: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (SKIP.has(entry)) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full, ext));
-    else if (entry.endsWith(ext)) out.push(full);
-  }
-  return out;
-}
-
-/** A pack's namespace root: its manifest's `root:`, else `/<id>`. */
-function packRoot(pack: string): string {
-  const manifest = join(CONTENT, pack, 'pack.yaml');
-  if (!existsSync(manifest)) return `/${pack}`;
-  const m = YAML.parse(readFileSync(manifest, 'utf8')) as { id?: string; root?: string } | null;
-  return m?.root ?? `/${m?.id ?? pack}`;
-}
-
 /** Every shipped body-module document, by its document path (organism-biology D1). */
 function moduleDocs(): Map<string, Record<string, unknown>> {
-  const out = new Map<string, Record<string, unknown>>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, 'content', 'body-modules');
-    if (!existsSync(dir)) continue;
-    const root = packRoot(pack);
-    for (const file of walk(dir, '.yaml')) {
-      const rel = relative(dir, file).replace(/\.yaml$/, '');
-      out.set(`${root}/body-modules/${rel}`, (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>);
-    }
-  }
-  return out;
+  return new Map(
+    shippedDocuments('body-module').map((d) => [d.path, (YAML.parse(readFileSync(d.file, 'utf8')) ?? {}) as Record<string, unknown>]),
+  );
 }
 
 /**
@@ -119,7 +86,7 @@ export function bodyPlanRows(): { file: string; path: string; body: Body | null;
     return mod;
   };
   const rows = allRows().filter((r) => (r as { cls?: string }).cls === '/platform/idea/species/BodyPlan');
-  const byPath = new Map(rows.map((r) => [rowPathOf(r.file) ?? '', r]));
+  const byPath = new Map(rows.map((r) => [r.path, r]));
   const dataOf = (path: string, depth = 0): Record<string, unknown> => {
     const row = byPath.get(path);
     if (!row || depth > 8) return {};
@@ -129,7 +96,7 @@ export function bodyPlanRows(): { file: string; path: string; body: Body | null;
   };
   const out: { file: string; path: string; body: Body | null; modules?: ModuleRef[]; error?: string; authorsBodyParts: boolean }[] = [];
   for (const row of rows) {
-    const path = rowPathOf(row.file) ?? row.file;
+    const path = row.path;
     const data = dataOf(path);
     const authorsBodyParts = 'bodyParts' in (row.doc as object);
     try {
@@ -147,46 +114,25 @@ export function bodyPlanRows(): { file: string; path: string; body: Body | null;
 export function allRows(): AnyRow[] {
   if (rowCache) return rowCache;
   const out: AnyRow[] = [];
-  let idx: ReturnType<typeof inheritanceIndex> | undefined;
-  if (existsSync(CONTENT)) {
-    for (const pack of readdirSync(CONTENT)) {
-      const root = join(CONTENT, pack, 'content');
-      if (!existsSync(root)) continue;
-      for (const file of walk(root, '.yaml')) {
-        let parsed: unknown;
-        try {
-          parsed = YAML.parse(readFileSync(file, 'utf8'));
-        } catch {
-          continue;
-        }
-        // ⭐ Through the shim: a child species inherits its parent's
-        // `_bodyPlanPath` and `class` (agent-rows W1 deleted the restated lines).
-        const row = (
-          parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-            ? effectiveDoc(file, parsed as Record<string, unknown>, (idx ??= inheritanceIndex()))
-            : parsed
-        ) as { data?: unknown; class?: string; extends?: string } | null;
-        const data = row?.data;
-        if (!data || typeof data !== 'object') continue;
-        out.push({ file: relative(resolve(HERE, '../../..'), file), doc: data, cls: row?.class, ext: row?.extends });
-      }
-    }
+  const idx = inheritanceIndex();
+  for (const { file, address } of packYaml()) {
+    const parsed: unknown = YAML.parse(readFileSync(file, 'utf8'));
+    // ⭐ Through the shim: a child species inherits its parent's
+    // `_bodyPlanPath` and `class` (agent-rows W1 deleted the restated lines).
+    const row = (
+      parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? effectiveDoc(file, parsed as Record<string, unknown>, idx)
+        : parsed
+    ) as { data?: unknown; class?: string; extends?: string } | null;
+    const data = row?.data;
+    if (!data || typeof data !== 'object') continue;
+    out.push({ file: relative(join(CONTENT, '..'), file), path: address, doc: data, cls: row?.class, ext: row?.extends });
   }
   rowCache = out;
   return out;
 }
 let rowCache: AnyRow[] | null = null;
-interface AnyRow { file: string; doc: unknown; cls?: string; ext?: string }
-
-/**
- * The template path a content file ships at — `content/<root>/<rest>`
- * becomes `/<root>/<rest>` without the extension, which is the path a
- * `_bodyPlanPath` names.
- */
-export function rowPathOf(file: string): string | null {
-  const m = /content\/[^/]+\/content\/(.+)\.yaml$/.exec(file);
-  return m ? `/${m[1]}` : null;
-}
+interface AnyRow { file: string; /** Its address. */ path: string; doc: unknown; cls?: string; ext?: string }
 
 /**
  * Clause (0) — no row authors `bodyParts:` (organism-biology W1: a plan is
@@ -332,9 +278,8 @@ export function clauseCarcassWords(rows: ReturnType<typeof bodyPlanRows>): Findi
   const out: Finding[] = [];
   const keywordsOf = new Map<string, string[]>();
   for (const r of allRows()) {
-    const path = rowPathOf(r.file);
     const kw = (r.doc as { keywords?: unknown }).keywords;
-    if (path && Array.isArray(kw)) keywordsOf.set(path, kw.map((k) => String(k).toLowerCase()));
+    if (Array.isArray(kw)) keywordsOf.set(r.path, kw.map((k) => String(k).toLowerCase()));
   }
   // The generic words every meat row shares (`cut`, `meat`) name no one line.
   const GENERIC = new Set(['cut', 'cuts', 'meat', 'joint']);
@@ -420,11 +365,10 @@ function planTissues(): Map<string, Set<string>> {
 /** What each shipped cut row claims, by row path. */
 function cutClaims(): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const { file, doc } of allRows()) {
+  for (const { path, doc } of allRows()) {
     const tissues = (doc as { tissues?: unknown }).tissues;
     if (!Array.isArray(tissues)) continue;
-    const rowPath = rowPathOf(file);
-    if (rowPath) out.set(rowPath, tissues.filter((t): t is string => typeof t === 'string'));
+    out.set(path, tissues.filter((t): t is string => typeof t === 'string'));
   }
   return out;
 }
@@ -432,10 +376,9 @@ function cutClaims(): Map<string, string[]> {
 /** Every shipped Material row's path. */
 function materialPaths(): Set<string> {
   const out = new Set<string>();
-  for (const { file, doc } of allRows()) {
+  for (const { path, doc } of allRows()) {
     if (!(doc as { name?: unknown }).name) continue;
-    const rowPath = rowPathOf(file);
-    if (rowPath && rowPath.includes('/idea/material/')) out.add(rowPath);
+    if (path.includes('/idea/material/')) out.add(path);
   }
   return out;
 }

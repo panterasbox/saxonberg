@@ -1,8 +1,0 @@
-# The potato. What is eaten is a swollen stem, not a root, which is why it has
-# eyes and why a piece with an eye in it grows the plant again.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum
-  binomial: Solanum tuberosum
-  commonNames: [potato, potatoes]
-  lifespanMax: 1

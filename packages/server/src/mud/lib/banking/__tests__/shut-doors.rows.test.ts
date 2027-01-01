@@ -8,20 +8,18 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse as parseYaml } from "yaml";
 import { Mml } from "../../../api/mml";
 import ReasonCatalogue from "../../../platform/idea/catalogue/ReasonCatalogue";
 import { makeStuff } from "../../security/__tests__/test-setup";
-
-const REASONS = fileURLToPath(new URL("../../../../../../content/platform/content/reasons/", import.meta.url));
+import { shippedDocuments } from "../../../../../scripts/pack-roots";
 
 function says(code: string, facts: Record<string, unknown>): string {
-  const rel = (readdirSync(REASONS, { recursive: true }) as string[]).find((r) => r.endsWith(`/${code}.yaml`));
-  if (!rel) throw new Error(`no row for ${code}`);
-  const data = parseYaml(readFileSync(`${REASONS}${rel}`, "utf8")) as Record<string, unknown>;
-  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`);
+  const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+  if (!shipped) throw new Error(`no row for ${code}`);
+  const data = parseYaml(readFileSync(shipped.file, "utf8")) as Record<string, unknown>;
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, shipped.path);
   return Mml.flatten(String(row.say(facts)));
 }
 

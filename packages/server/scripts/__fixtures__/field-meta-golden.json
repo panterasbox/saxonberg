@@ -1,6 +1,6 @@
 [
   {
-    "file": "packages/content/arcana/src/thing/Spellbook.ts",
+    "file": "packages/content/arcana/source/thing/Spellbook.ts",
     "index": 0,
     "className": "Spellbook",
     "persistentFields": [
@@ -69,7 +69,7 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/content/residence/src/idea/LotHolder.ts",
+    "file": "packages/content/residence/source/idea/LotHolder.ts",
     "index": 0,
     "className": "LotHolder",
     "persistentFields": [
@@ -82,7 +82,7 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/content/residence/src/idea/PlatBook.ts",
+    "file": "packages/content/residence/source/idea/PlatBook.ts",
     "index": 0,
     "className": "PlatBook",
     "persistentFields": [

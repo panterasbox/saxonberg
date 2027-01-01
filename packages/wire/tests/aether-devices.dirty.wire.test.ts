@@ -48,8 +48,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'aether-devices.dirty.wire.test.ts',
   packs: [
-    'base-library',
-    'generic-objects',
+    'nature',
     'expression',
     'test-fixtures',
     'panterasbox-lounge',

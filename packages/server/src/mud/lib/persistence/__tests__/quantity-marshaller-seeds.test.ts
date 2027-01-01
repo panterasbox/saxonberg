@@ -2,7 +2,7 @@
  * QuantityMarshaller seed coverage — every unit any field marshaller
  * references (`QuantityMarshaller.pathFor('<unit>')` anywhere in src)
  * must have a seed row at
- * the platform pack's `content/platform/idea/persistence/QuantityMarshaller/<slug>.yaml`, or cloning any
+ * `/platform/idea/persistence/QuantityMarshaller/<slug>`, or cloning any
  * template whose class marshals that unit fails at hydrate time with
  * `Template not found` — IN LIVE PLAY ONLY, because unit tests install
  * marshallers by hand (`installV1QuantityMarshallers`) and so cannot see
@@ -13,15 +13,18 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync } from "fs";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { basename, dirname, join } from "path";
 import { execSync } from "child_process";
+import { packFiles } from "../../../../../scripts/pack-roots";
 
 const __filename = fileURLToPath(import.meta.url);
 const SRC_ROOT = join(dirname(__filename), "../../../..");
-// The marshaller rows are the platform pack's content (content-packs wave 3).
-const SEEDS_DIR = join(SRC_ROOT, "../../content/platform/content/platform/idea/persistence/QuantityMarshaller");
+/** Every marshaller row; a compound unit's sits in `compound/` (row-folders W5: `pathFor`). */
+const SEEDS = packFiles().filter(
+  (f) => f.tree === "content" && f.address.startsWith("/platform/idea/persistence/QuantityMarshaller/"),
+);
 
 /** Mirror of QuantityMarshaller's `encodeUnit` (kept in lockstep by this test). */
 function encodeUnit(unit: string): string {
@@ -54,12 +57,7 @@ describe("QuantityMarshaller seed coverage", () => {
     }
     expect(units.size).toBeGreaterThan(10); // the sweep found the call sites
 
-    const seeded = new Set(
-      // A compound unit's row sits in `compound/` (row-folders W5: `pathFor`).
-      (readdirSync(SEEDS_DIR, { recursive: true }) as string[])
-        .filter((f) => f.endsWith(".yaml"))
-        .map((f) => basename(f).slice(0, -5)),
-    );
+    const seeded = new Set(SEEDS.map((f) => basename(f.address)));
     const missing = [...units]
       .map((u) => ({ unit: u, slug: encodeUnit(u) }))
       .filter(({ slug }) => !seeded.has(slug));
@@ -67,13 +65,13 @@ describe("QuantityMarshaller seed coverage", () => {
   });
 
   it("every seeded row round-trips its declared unit through the slug", () => {
-    for (const f of readdirSync(SEEDS_DIR, { recursive: true }) as string[]) {
-      if (!f.endsWith(".yaml")) continue;
-      const body = readFileSync(join(SEEDS_DIR, f), "utf-8");
+    expect(SEEDS.length).toBeGreaterThan(0);
+    for (const { address: f, file } of SEEDS) {
+      const body = readFileSync(file, "utf-8");
       const m = body.match(/unit:\s*"?([^"\n]+)"?/);
       expect(m, `${f} declares no unit`).toBeTruthy();
       expect(encodeUnit(m![1]!.trim()), `${f} slug mismatch`).toBe(
-        basename(f).slice(0, -5),
+        basename(f),
       );
     }
   });

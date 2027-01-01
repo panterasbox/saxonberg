@@ -1,0 +1,15 @@
+# Loaf sugar — what a cone of strike sets into once its molasses has
+# drained (W2). White at the head when it has been clayed, brown at the
+# foot; the grade says which.
+extends: /nature/idea/material/kind/sugar
+data:
+  name: loaf sugar
+  keywords: [loaf-sugar, sugar, loaf]
+  appearance: hard and crystalline, white shading to brown
+  density: 1590
+  electricalConductivity: 0
+  tastes: [{ type: sweet, amount: 1000 }]
+  nutrients: ["sugar"]
+  nutrientAmounts: { sugar: 995000 }
+  tags: ["solid", "food", "sugar", "loaf-sugar", "sweetener"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

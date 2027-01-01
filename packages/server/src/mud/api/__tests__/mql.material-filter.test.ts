@@ -44,10 +44,10 @@ class TestGiver extends ContainerMixin(
   ContainableMixin(SensorMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(Idea))))),
 ) {}
 
-const STEEL = '/stuff/idea/material/alloy/steel';
-const CAST_IRON = '/stuff/idea/material/alloy/cast-iron';
-const OAK = '/stuff/idea/material/wood/oak';
-const LEATHER = '/stuff/idea/material/organic/leather';
+const STEEL = '/nature/idea/material/alloy/steel';
+const CAST_IRON = '/nature/idea/material/alloy/cast-iron';
+const OAK = '/nature/idea/material/wood/oak';
+const LEATHER = '/nature/idea/material/organic/leather';
 
 let ctx: MqlContext;
 let room: TestRoom;

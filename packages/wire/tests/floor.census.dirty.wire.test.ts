@@ -56,7 +56,7 @@ declareFile({
   file: 'floor.census.dirty.wire.test.ts',
   // `test-fixtures` ships the Moderators' Guild a constable is hired from (D212).
   // `compact-law` ships the Acts whose subjects sit on the floor (C-b4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law'],
+  packs: ['platform', 'test-fixtures', 'nature', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

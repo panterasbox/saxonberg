@@ -206,19 +206,19 @@ describe('⚠ dangling subjects (51, 65)', () => {
   it('reports an article whose template is gone', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
     await create('oak', '', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     const dangling = await registry.dangling();
     expect(dangling).toHaveLength(1);
-    expect(dangling[0]!.ref).toBe('/stuff/idea/material/oak');
+    expect(dangling[0]!.ref).toBe('/nature/idea/material/oak');
   });
 
   it('does NOT report one whose template is there', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
-      { path: '/stuff/idea/material/oak' } as never,
+      { path: '/nature/idea/material/oak' } as never,
     );
     await create('oak', '', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/oak' },
+      subject: { kind: 'template', ref: '/nature/idea/material/oak' },
     });
     expect(await registry.dangling()).toEqual([]);
   });
@@ -251,7 +251,7 @@ describe('⚠ dangling subjects (51, 65)', () => {
   it('the article STILL RENDERS — the prose is the article (65)', async () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
     const page = await create('oak', 'Oak is a hardwood.', {
-      subject: { kind: 'template', ref: '/stuff/idea/material/gone' },
+      subject: { kind: 'template', ref: '/nature/idea/material/gone' },
     });
     // Dangling is a report, not a failure state on the page.
     expect(page.getBody()).toContain('hardwood');
@@ -314,7 +314,7 @@ describe('the wiki-starter pack (29)', () => {
     const oak = db.all(Collections.Wiki).find((r) => r.slug === 'oak')!;
     expect(oak.subject).toEqual({
       kind: 'template',
-      ref: '/stuff/idea/material/wood/oak',
+      ref: '/nature/idea/material/wood/oak',
     });
     expect(String(oak.body)).toContain('<composition');
   });

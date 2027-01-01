@@ -1,0 +1,9 @@
+extends: /trade/sugar/thing/sugar-sack
+data:
+  shortDescription: bag of sugar
+  keywords: [sugar, bag, "bag of sugar"]
+  primaryKeyword: bag
+  longDescription: "A one-kilo paper bag of sugar, folded shut. Imported by the Grocer, Market Street."
+  interiorCapacity: 1
+  interiorAmount: 0.625
+  _materialPath: /nature/idea/material/organic/paper

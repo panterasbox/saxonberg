@@ -41,7 +41,7 @@ import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests_
 import type { CompetenceBandName } from '../../../../lib/advancement/CompetenceBand';
 import type { MessageFrame } from '@saxonberg/types';
 
-const SP = '/stuff/idea/species';
+const SP = '/nature/idea/species';
 const P = {
   animalia: `${SP}/animalia`,
   plantae: `${SP}/plantae`,

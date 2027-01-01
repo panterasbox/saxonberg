@@ -1,6 +1,6 @@
 /**
  * The root biome a drying solid's water reads its air off — the test-side
- * stand-in for `base-library`'s `universe.yaml`.
+ * stand-in for `nature`'s `universe.yaml`.
  *
  * ⭐ Anything that composes `MoistureMixin` and has been dried (a board
  * minted seasoned, a cured ham) reads the air of wherever it is, and with
@@ -25,5 +25,5 @@ export function installDryingAir(humidityPct = 50): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }

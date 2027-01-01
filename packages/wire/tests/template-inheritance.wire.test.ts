@@ -62,7 +62,7 @@ declareFile({
     'trade-hospitality',
     'trade-farming',
     'trade-bottling',
-    'generic-objects',
+    'nature',
     'ground',
   ],
 });
@@ -228,7 +228,7 @@ suite('C2 — the costume cohort: six outfits from one bundle', () => {
     const said = await someoneDressed();
     expect(said, 'nobody from the cast is behind the bar').not.toBeNull();
     // ⭐ Not one of those rows states a pair of trousers: they come from the
-    // person kind (`/stuff/agent/person`), which every row extends; each
+    // person kind (`/platform/agent/person`), which every row extends; each
     // bartender's row replaces only the shirt (`as: shirt`).
     expect(said!, 'the parent’s shirt').toMatch(/shirt/);
     expect(said!, 'the parent’s trousers').toMatch(/trousers/);

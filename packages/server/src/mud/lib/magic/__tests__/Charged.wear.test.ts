@@ -16,9 +16,7 @@
 import '../../../../test-bootstrap';
 import type { CompetenceBandName } from '../../advancement/CompetenceBand';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -41,14 +39,11 @@ import { ArcaneMixin } from '../Arcane';
 import { ReservedMixin } from '../../reserve/Reserved';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { packFiles } from '../../../../../scripts/pack-roots';
 
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 const VEIL = `${SPELL_PATH_PREFIX}veil`;
-const SPELL_SEEDS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../content/arcane-library/content/stuff/idea/magic/Spell',
-);
 
 // The competence read runs ON the caster since the OO sweep; pinned
 // per test (credits no-op — PM is disconnected here).
@@ -78,9 +73,9 @@ let catalogue: SpellCatalogue | null = null;
 let now = 100000;
 
 async function installCatalogue(): Promise<void> {
-  const seeds = readdirSync(SPELL_SEEDS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => (YAML.parse(readFileSync(join(SPELL_SEEDS_DIR, f), 'utf-8')) as { data: Record<string, unknown> }).data);
+  const seeds = packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/Spell/'))
+    .map((f) => (YAML.parse(readFileSync(f.file, 'utf-8')) as { data: Record<string, unknown> }).data);
   const spy = vi.spyOn(Template, 'findByClass').mockImplementation(async (cls: string) => {
     if (cls !== SPELL_CLASS) return [];
     return seeds.map((seed) => ({ path: `${SPELL_PATH_PREFIX}${String(seed.spellId)}`, data: seed })) as unknown as Template[];
@@ -99,7 +94,7 @@ function makeWearer(): Wearer {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/wear-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/wear-${n}`);
   const w = makeStuff(() => new Wearer());
   w.setSpecies(species);
   stampTemplatePathForTest(w, `/obj/test/wearer-${n}`);

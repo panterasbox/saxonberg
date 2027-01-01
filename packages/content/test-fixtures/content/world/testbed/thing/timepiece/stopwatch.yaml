@@ -1,8 +1,0 @@
-# A stopwatch: a button and a hand, and no hour on it. ⚠ TEST-ONLY.
-extends: /stuff/thing/kind/timepiece
-class: /platform/thing/Stopwatch
-data:
-  shortDescription: stopwatch
-  keywords: [stopwatch]
-  longDescription: A nickel-plated stopwatch, one long hand on a dial marked in fifths of a second and a button where the crown would be.
-  mass: 0.1

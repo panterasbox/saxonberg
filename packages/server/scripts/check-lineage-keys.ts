@@ -11,7 +11,7 @@
  * under other names (controller-liquidity D11).
  *
  * **What it counts** (the TypeScript AST, the kernel mudlib and every
- * pack's `src/`, tests excluded): a `getTemplatePath()` call
+ * pack's `source/`, tests excluded): a `getTemplatePath()` call
  *
  *   - initializing or assigned to a property, variable or parameter-default
  *     whose NAME is a person-word — `holder · maker · owner · member ·
@@ -72,7 +72,7 @@ export const LINEAGE_KEY_EXEMPTIONS: ReadonlyArray<{
     why: "a ship of a kind shares its kind's plan; the owner of a plan is the kind",
   },
   {
-    file: "residence/src/idea/LotGateExit.ts",
+    file: "residence/source/idea/LotGateExit.ts",
     name: "holderPath",
     why: "the holder is the PlatWarren (a minted singleton whose template path is its identity), not a person",
   },

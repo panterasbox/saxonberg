@@ -47,9 +47,9 @@ describe("⭐⭐ PlumbedMixin composes on the room rung and nowhere else", () =>
 
   it("a room with no word stands up the universe default run; `none` is dry", () => {
     const room = makeStuffAtPath(() => new Room(), "/test/room/scullery");
-    expect(room.plumbingRunRow()).toBe("/stuff/thing/fixture/iron-run");
+    expect(room.plumbingRunRow()).toBe("/platform/thing/issued/iron-run");
     room.setPlumbing("lead");
-    expect(room.plumbingRunRow()).toBe("/stuff/thing/fixture/lead-run");
+    expect(room.plumbingRunRow()).toBe("/platform/thing/issued/lead-run");
     room.setPlumbing("none");
     expect(room.isPlumbed()).toBe(false);
     expect(room.plumbingRunRow()).toBeNull();
@@ -79,7 +79,7 @@ describe("⭐ a room is roofed in its walls unless its row says otherwise", () =
   });
 
   it("walls authored: the roof is the same layers", () => {
-    const brick = { material: "/stuff/idea/material/ceramic/brick", thicknessM: 0.23 };
+    const brick = { material: "/nature/idea/material/ceramic/brick", thicknessM: 0.23 };
     const room = makeStuffAtPath(() => new PersistentRoom(), "/test/room/brick");
     room.setEnclosure(brick);
     expect(room.roofDefaults()).toEqual(brick);
@@ -99,8 +99,8 @@ describe("⭐ a room is roofed in its walls unless its row says otherwise", () =
     // The roof is a constituent of the place (`identity:constituent`): the
     // applier loads its material with the row. The setter called by hand
     // skips that door, so the slate is stood in.
-    standMaterials(["/stuff/idea/material/rock/slate"]);
-    hall.setRoof({ material: "/stuff/idea/material/rock/slate", thicknessM: 0.01 });
+    standMaterials(["/nature/idea/material/rock/slate"]);
+    hall.setRoof({ material: "/nature/idea/material/rock/slate", thicknessM: 0.01 });
     const built = hall.construction();
     expect(built.walls.none).toBe(true);
     expect(built.roof.none).toBe(false);

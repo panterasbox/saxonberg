@@ -65,7 +65,7 @@ function advance(seconds: number): void {
 }
 
 function kind<T extends Animal>(make: () => T, temperament: readonly ClaimSeed[]): T {
-  const sp = makeStuffAtPath(make, `/stuff/idea/species/_test/kind-${seq++}`);
+  const sp = makeStuffAtPath(make, `/nature/idea/species/_test/kind-${seq++}`);
   sp.setTemperament(temperament);
   return sp;
 }
@@ -118,7 +118,7 @@ describe('Mind.temperament — the setter', () => {
   });
 
   it('throws on a typo: an unknown axis, a pole word, a zero or out-of-range weight, an axis twice', () => {
-    const sp = makeStuffAtPath(() => new Animal(), `/stuff/idea/species/_test/typo-${seq++}`);
+    const sp = makeStuffAtPath(() => new Animal(), `/nature/idea/species/_test/typo-${seq++}`);
     expect(() => sp.setTemperament([{ disposition: 'sociabilty', valence: 3 }])).toThrow(/unknown axis/);
     expect(() =>
       sp.setTemperament([{ disposition: 'sociability', valence: 3, pole: 'Gregarious' } as unknown as ClaimSeed]),

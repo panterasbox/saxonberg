@@ -22,9 +22,9 @@ const rung = (Body as unknown as { subscribableFields: SubscribableFieldDescript
   (d) => d.name === 'rung',
 )!;
 
-const PROCYONIDAE = '/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae';
-const CARNIVORA = '/stuff/idea/species/animalia/chordata/mammalia/carnivora';
-const MAMMALIA = '/stuff/idea/species/animalia/chordata/mammalia';
+const PROCYONIDAE = '/nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae';
+const CARNIVORA = '/nature/idea/species/animalia/chordata/mammalia/carnivora';
+const MAMMALIA = '/nature/idea/species/animalia/chordata/mammalia';
 
 /** The tree above procyonidae, as `FieldMarked.treeNode()` answers it. */
 const PARENT: Record<string, string | null> = {
@@ -58,7 +58,7 @@ beforeEach(() => {
 
 describe('⭐ the species chip', () => {
   it('the porter: no picture of his own, and a troll chip that opens the troll page', () => {
-    const TROLL = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius';
+    const TROLL = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius';
     vi.spyOn(WikiApi, 'pageAbout').mockImplementation((p) => (p === TROLL ? 'troll' : null));
     expect(rung.read!(body({ read: read(TROLL, 'troll') }), viewer)).toEqual({
       folkName: 'troll',

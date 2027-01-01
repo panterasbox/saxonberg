@@ -17,13 +17,13 @@ const CONTENT = fileURLToPath(new URL('../../../../../content/', import.meta.url
 
 /** Each document path → [kind, the pack file it ships from]. */
 const SHIPPED: Record<string, [string, string]> = {
-  '/culture/ninefold-hold/cultures/ninefold-hold': ['culture', 'cultures/content/ninefold-hold/cultures/ninefold-hold.yaml'],
-  '/culture/ninefold-hold/languages/hold-tongue': ['language', 'cultures/content/ninefold-hold/languages/hold-tongue.yaml'],
-  '/culture/ninefold-hold/scripts/tally': ['script', 'cultures/content/ninefold-hold/scripts/tally.yaml'],
-  '/culture/terminus/cultures/terminus': ['culture', 'cultures/content/terminus/cultures/terminus.yaml'],
-  '/culture/terminus/name-banks/terminus': ['name-bank', 'cultures/content/terminus/name-banks/terminus.yaml'],
-  '/platform/languages/trade': ['language', 'platform/content/languages/trade.yaml'],
-  '/platform/scripts/braille': ['script', 'platform/content/scripts/braille.yaml'],
+  '/culture/ninefold-hold/cultures/ninefold-hold': ['culture', 'cultures/documents/ninefold-hold/cultures/ninefold-hold.culture.yaml'],
+  '/culture/ninefold-hold/languages/hold-tongue': ['language', 'cultures/documents/ninefold-hold/languages/hold-tongue.language.yaml'],
+  '/culture/ninefold-hold/scripts/tally': ['script', 'cultures/documents/ninefold-hold/scripts/tally.script.yaml'],
+  '/culture/terminus/cultures/terminus': ['culture', 'cultures/documents/terminus/cultures/terminus.culture.yaml'],
+  '/culture/terminus/name-banks/terminus': ['name-bank', 'cultures/documents/terminus/name-banks/terminus.name-bank.yaml'],
+  '/platform/languages/trade': ['language', 'platform/documents/languages/trade.language.yaml'],
+  '/platform/scripts/braille': ['script', 'platform/documents/scripts/braille.script.yaml'],
 };
 
 function stored(path: string): StoredDocument | null {

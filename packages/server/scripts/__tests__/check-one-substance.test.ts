@@ -7,7 +7,7 @@ import { checkOneSubstance } from '../check-one-substance';
 import type { TemplateRow } from '../pack-roots';
 
 function rows(...all: Array<[string, Record<string, unknown>]>): Map<string, TemplateRow> {
-  return new Map(all.map(([path, raw]) => [path, { path, file: `/content/x/content${path}.yaml`, pack: path.split('/')[2]!, raw }]));
+  return new Map(all.map(([path, raw]) => [path, { path, file: `/packs/x${path}.yaml`, pack: path.split('/')[2]!, raw }]));
 }
 const stuff = (name: string, more: Record<string, unknown> = {}) => ({ class: '/platform/idea/material/LiquidFood', data: { name }, ...more });
 

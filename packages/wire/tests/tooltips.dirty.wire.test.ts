@@ -31,7 +31,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'tooltips.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'base-library', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

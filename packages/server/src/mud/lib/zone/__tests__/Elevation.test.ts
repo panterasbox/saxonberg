@@ -90,7 +90,7 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 /** A room stamped into `zone`, with the root biome on it. */
@@ -262,9 +262,9 @@ describe('⭐ pressure derives from elevation — the altimeter reads a cause', 
     const deep = makeStuffAtPath(() => {
       const b = new Biome();
       b.setDefaultPressure(Quantity.of(120_000, 'Pa'));
-      b.setExtendsBiomePath('/stuff/idea/biome/universe');
+      b.setExtendsBiomePath('/nature/idea/biome/universe');
       return b;
-    }, '/stuff/idea/biome/deep');
+    }, '/nature/idea/biome/deep');
     room.setBiome(deep as never);
 
     expect((await BiomeApi.resolvePressureFor(room)).rawValue()).toBe(120_000);

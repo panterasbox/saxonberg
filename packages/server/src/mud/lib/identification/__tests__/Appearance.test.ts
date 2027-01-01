@@ -19,9 +19,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
@@ -46,6 +44,7 @@ import {
   makeStuffAtPath,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
 /** A stackable, labelable, identifiable consumable — the potion shape. */
@@ -54,12 +53,6 @@ class Flask extends LabeledMixin(
 ) {}
 /** A charged item: continuous per-instance state, so it must NOT stack. */
 class Wand extends ChargedMixin(ReservedMixin(IdentifiableMixin(Good))) {}
-
-const __filename = fileURLToPath(import.meta.url);
-const BANKS_DIR = join(
-  dirname(__filename),
-  '../../../../../../content/arcana/content/descriptor-banks',
-);
 
 let seq = 0;
 let clockS = 1_200;
@@ -70,14 +63,10 @@ const POTION = `${BANK_ROOT}/potion`;
 
 /** Keep the real authored banks resident — what citing one by path does in production. */
 function installBanks(): DescriptorBank[] {
-  return readdirSync(BANKS_DIR)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => {
-      const doc = YAML.parse(readFileSync(join(BANKS_DIR, f), 'utf-8')) as
-        Record<string, unknown>;
-      const path = `${BANK_ROOT}/${f.replace(/\.yaml$/, '')}`;
-      return MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
-    });
+  return shippedDocuments('descriptor-bank').map(({ file, path }) => {
+    const doc = YAML.parse(readFileSync(file, 'utf-8')) as Record<string, unknown>;
+    return MagicApi.descriptorBanks().remember(path, MagicApi.descriptorBanks().parse(doc, path));
+  });
 }
 
 function makeFlask(path = '/obj/test/flask-shared'): Flask {

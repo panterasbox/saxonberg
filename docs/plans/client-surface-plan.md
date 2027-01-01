@@ -142,7 +142,7 @@ each file. Line numbers are current at plan time.
   `CARD_ACTIONS = ['list','pin','dismiss','auto']` :34, echo on
   `shell.control` tagged `control:card` :126–132, refusals
   `controller-rejected` with reasons :123. YAML
-  `packages/content/platform/content/platform/cmd/shell/cockpit.yaml`
+  `packages/content/platform/documents/cmd/shell/cockpit.command-view.yaml`
   :188–196 (`action`, `cardId` positionals). `cockpit layout save`
   `LayoutController.ts:129–187` captures `[...new Set(open.map(cardId))]`.
   `cockpit mode` `CockpitModeController.ts:111–121` applies the
@@ -1122,7 +1122,7 @@ bar; `play` is `explore`; settings are a card. Drive step 19's wire half
   `barId` from the originating `CommandContext.barId`, threaded through
   the `PromptApi` call shape.
 - `platform/idea/cmd/social/ChatController.ts:125–141`: `.tags(['channel:' + handle])`.
-- `packages/content/platform/content/platform/cmd/shell/settings.yaml`
+- `packages/content/platform/documents/cmd/shell/settings.command-view.yaml`
   gains `opens_card: settings`;
   `platform/idea/cmd/shell/SettingsController.ts` opens the card
   (`CardApi.open(context, 'settings')`) beside its report.

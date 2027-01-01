@@ -37,8 +37,8 @@ import { standRootBiome } from './root-biome';
 // load-on-use W8: the universe's default walls are the root biome's.
 beforeEach(() => void standRootBiome());
 
-const SMOKE = '/stuff/idea/material/gas/smoke';
-const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
+const SMOKE = '/nature/idea/material/gas/smoke';
+const CO2 = '/nature/idea/material/gas/carbon-dioxide';
 
 let seq = 0;
 
@@ -55,7 +55,7 @@ function openYard(zone: CartesianZone, x: number): Location {
   r.setBiome(
     makeStuffAtPath(
       () => new SkyExposedBiome(),
-      `/stuff/idea/biome/_test/contents-yard-${seq}`,
+      `/nature/idea/biome/_test/contents-yard-${seq}`,
     ) as unknown as SkyExposedBiome,
   );
   return r;

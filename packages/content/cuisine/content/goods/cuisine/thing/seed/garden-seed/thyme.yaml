@@ -1,9 +1,0 @@
-# Thyme seed.
-extends: /goods/cuisine/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of thyme seed
-  keywords: [seed, seeds, packet, thyme, "thyme seed"]
-  longDescription: |
-    Brown dust, more or less. A pinch would plant a hillside.
-  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/thyme
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris

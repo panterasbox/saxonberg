@@ -69,7 +69,7 @@ test('money: a coffee in coin, the purse by value, a wage in coin, the reserve i
   // 1 · The Buttonwood, with ⊙20 in coin (2000 pieces at the hundredth).
   const cafe = await openWorldAs(browser, 'money-walk-cafe', { startLocation: BUTTONWOOD });
   try {
-    await route('/auth/test-hand', { handle: cafe.handle, template: '/stuff/thing/Coin', data: { quantity: 2000 } });
+    await route('/auth/test-hand', { handle: cafe.handle, template: '/platform/thing/issued/Coin', data: { quantity: 2000 } });
     await sayAwaiting(cafe.page, 'i', /a purse of coin \(⊙20\.00\)/);
     await sayAwaiting(cafe.page, 'order coffee', /pours you a coffee\. That's (?:⊙2(?:\.00)?|2 zorkmids)\./);
     await sayAwaiting(cafe.page, 'i', /a purse of coin \(⊙18\.00\)/);

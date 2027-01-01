@@ -1,9 +1,0 @@
-# Bryum custodis — wardmoss. A moss on the north face of old stone;
-# steeped, it keeps a wound from turning — the source of the antibiotic
-# (D10). Saxonberg-native; the fiction is ours.
-extends: /stuff/idea/species/kind/plant
-data:
-  binomial: Bryum custodis
-  commonNames: ["wardmoss"]
-  sexDeterminationSystem: hermaphroditic-simultaneous
-  lifespanMax: 5

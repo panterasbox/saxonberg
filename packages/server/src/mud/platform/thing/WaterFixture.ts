@@ -114,8 +114,8 @@ function supplyAugmenter(text: string, host: Stuff): string {
 // The same order `Receptacle` uses, and for the same reason: Thermal outer
 // of Bulkable, so a holder's heat capacity derives from what is in it.
 /** What a tap delivers, clean and fouled. */
-const PLAIN_WATER_PATH = '/stuff/idea/material/bulk/water';
-const FOULED_WATER_PATH = '/stuff/idea/material/bulk/fouled-water';
+const PLAIN_WATER_PATH = '/nature/idea/material/bulk/water';
+const FOULED_WATER_PATH = '/system/water/idea/material/bulk/fouled-water';
 
 // ⭐ A piped outlet has a VALVE (the browser walk: the public health
 // officer had no way to take a fouled standpipe out of service). `switch

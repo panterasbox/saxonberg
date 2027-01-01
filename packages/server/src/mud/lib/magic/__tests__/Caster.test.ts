@@ -35,7 +35,7 @@ function makeActor(profile: FacultyProfile | null, confers = true): TestCharacte
   const species = makeStuff(() => new Person());
   if (profile) species.setFacultyProfile(profile);
   if (confers) species.setInnateMixins(["CasterMixin"]);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/caster-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/caster-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   return actor;

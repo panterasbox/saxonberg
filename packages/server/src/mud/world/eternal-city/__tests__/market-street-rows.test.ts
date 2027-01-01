@@ -8,10 +8,9 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
-const CITY = '../../../../../../content/eternal-city/content/world/eternal-city/';
 const KIND = '/world/eternal-city/thing/kind/trade-counter';
 /** A shop's own things — each shop is a venue folder (alpha-places, at the !861 merge). */
 const root = (shop: string): string => `/world/eternal-city/${shop}/thing/`;
@@ -30,7 +29,7 @@ interface Row {
 }
 
 function row(rel: string): Row {
-  return YAML.parse(readFileSync(fileURLToPath(new URL(CITY + rel, import.meta.url)), 'utf-8')) as Row;
+  return YAML.parse(readFileSync(rowFile(`/world/eternal-city/${rel}`), 'utf-8')) as Row;
 }
 
 /**
@@ -74,14 +73,14 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
   it('the trade counter kind is a trade-only Stock', () => {
-    const kind = row('thing/kind/trade-counter.yaml');
+    const kind = row('thing/kind/trade-counter');
     expect(kind.class).toBe('/trade/shopkeeping/thing/Stock');
     expect(kind.data?.tradeOnly).toBe(true);
   });
 
   for (const [shop, list] of Object.entries(PRICE_LIST)) {
     describe(shop, () => {
-      const counter = row(`${shop}/thing/${shop}-counter.yaml`);
+      const counter = row(`${shop}/thing/${shop}-counter`);
 
       it('is a trade counter that writes its refusal', () => {
         expect(counter.extends).toBe(KIND);

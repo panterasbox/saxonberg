@@ -58,9 +58,9 @@
  *   pnpm lint:placement-words --lint   CI gate (exit 1 on any violation)
  */
 
-import { shippedDirOf, CONTENT, walkYamlFiles } from "./pack-roots";
-import { existsSync, readFileSync, readdirSync } from "fs";
-import { join, relative } from "path";
+import { CONTENT, commandViewFiles, shippedDocuments } from "./pack-roots";
+import { readFileSync } from "fs";
+import { relative } from "path";
 import YAML from "yaml";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -82,91 +82,61 @@ interface AcceptingArg {
   file: string;
 }
 
-/** Every authored `placement` document, from every pack (`content/placements/`). */
+/** Every authored `placement` document, from every pack. */
 export function members(contentDir: string = CONTENT): Member[] {
   const out: Member[] = [];
-  if (!existsSync(contentDir)) return out;
-  // Read once: asked per file, it walked every pack's kinds seven thousand times.
-  const under = `/content/${shippedDirOf("placement")}/`;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      const rel = file.split("\\").join("/");
-      if (!rel.includes(under)) continue;
-      let raw: unknown;
-      try {
-        raw = YAML.parse(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      // A placement is a document: the file IS its data; its name is its leaf.
-      const data = raw as Record<string, unknown> | null;
-      if (!data) continue;
-      const name = rel.slice(rel.lastIndexOf("/") + 1).replace(/\.yaml$/, "");
-      const words = Array.isArray(data.prepositions)
-        ? (data.prepositions as unknown[]).filter(
-            (w): w is string => typeof w === "string",
-          )
-        : [];
-      if (name === "") continue;
-      out.push({ name, words, file });
-    }
+  for (const { file, path } of shippedDocuments("placement", contentDir)) {
+    const raw: unknown = YAML.parse(readFileSync(file, "utf8"));
+    // A placement is a document: the file IS its data; its name is its leaf.
+    const data = raw as Record<string, unknown> | null;
+    if (!data) continue;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const words = Array.isArray(data.prepositions)
+      ? (data.prepositions as unknown[]).filter(
+          (w): w is string => typeof w === "string",
+        )
+      : [];
+    out.push({ name, words, file });
   }
   return out;
 }
 
 /**
  * Every command-view arg whose `requires:` names `PlacingMixin` — the
- * set an author has to touch when they add a member. A view lives at
- * `<root>/cmd/<category>/<verb>.yaml`; `<root>/idea/cmd/` is
- * controllers, not views.
+ * set an author has to touch when they add a member.
  */
 export function acceptingArgs(contentDir: string = CONTENT): AcceptingArg[] {
   const out: AcceptingArg[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir).sort()) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      const path = file.split("\\").join("/");
-      if (!path.includes("/cmd/") || path.includes("/idea/cmd/")) continue;
-      let raw: unknown;
-      try {
-        raw = YAML.parse(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      const doc = raw as {
-        verbs?: unknown;
-        args?: Array<Record<string, unknown>>;
-      };
-      const verb = Array.isArray(doc?.verbs)
-        ? String(doc.verbs[0] ?? "")
-        : "";
-      for (const arg of doc?.args ?? []) {
-        const requires = arg.requires;
-        const terms: string[] =
-          typeof requires === "string"
-            ? [requires]
-            : Array.isArray(requires)
-              ? requires.map(String)
-              : [];
-        // An alternation (`ContainerMixin|PlacingMixin`) counts: the arg
-        // accepts a placement host on one of its limbs.
-        if (!terms.some((t) => t.split("|").includes(PLACING))) continue;
-        const words = Array.isArray(arg.prepositions)
-          ? (arg.prepositions as unknown[]).filter(
-              (w): w is string => typeof w === "string",
-            )
-          : [];
-        out.push({
-          verb: verb || rel(file),
-          arg: String(arg.name ?? "?"),
-          words,
-          file,
-        });
-      }
+  for (const file of commandViewFiles(contentDir)) {
+    const doc = YAML.parse(readFileSync(file, "utf8")) as {
+      verbs?: unknown;
+      args?: Array<Record<string, unknown>>;
+    };
+    const verb = Array.isArray(doc?.verbs)
+      ? String(doc.verbs[0] ?? "")
+      : "";
+    for (const arg of doc?.args ?? []) {
+      const requires = arg.requires;
+      const terms: string[] =
+        typeof requires === "string"
+          ? [requires]
+          : Array.isArray(requires)
+            ? requires.map(String)
+            : [];
+      // An alternation (`ContainerMixin|PlacingMixin`) counts: the arg
+      // accepts a placement host on one of its limbs.
+      if (!terms.some((t) => t.split("|").includes(PLACING))) continue;
+      const words = Array.isArray(arg.prepositions)
+        ? (arg.prepositions as unknown[]).filter(
+            (w): w is string => typeof w === "string",
+          )
+        : [];
+      out.push({
+        verb: verb || rel(file),
+        arg: String(arg.name ?? "?"),
+        words,
+        file,
+      });
     }
   }
   return out;

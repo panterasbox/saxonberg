@@ -91,7 +91,7 @@ describe('LocomotionApi — load-aware veto', () => {
       m.setName('test-lead');
       m.setDensity(Quantity.of(11340, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_test/test-lead') as unknown as Metal);
+    }, '/nature/idea/material/_test/test-lead') as unknown as Metal);
     bearer.seatInSlot(lead, 'hand:left');
 
     expect(LocomotionApi.checkEnablement(bearer, swim, 'down')).toMatchObject({ ok: true });

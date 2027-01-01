@@ -37,6 +37,7 @@ import { Stuff } from '../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
+import { documentFile } from '../../../../scripts/pack-roots';
 
 const ON_AIR = { title: 'The Bobalu Show', startedAt: Date.parse('2026-01-02T18:00:00Z'), zone: 'UTC' };
 const AT = Date.parse('2026-01-02T19:00:00Z');
@@ -50,8 +51,8 @@ const users: Record<string, string> = { u1: 'wren', founder: 'bob' };
 
 function splitRow(service: string): Record<string, unknown> {
   // (the shipped row, with the run's receiving channel)
-  const url = new URL(`../../../../../content/platform/content/compact/executive/organization/capital/splits/${service}.yaml`, import.meta.url);
-  return { ...(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>), channel: 'bobalu' };
+  const file = documentFile(`/compact/executive/organization/capital/splits/${service}`);
+  return { ...(parse(readFileSync(file, 'utf-8')) as Record<string, unknown>), channel: 'bobalu' };
 }
 
 function userRow(id: string): User {

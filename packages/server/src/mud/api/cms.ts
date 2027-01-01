@@ -30,6 +30,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type {
   CmsBackend,
+  CmsDocumentKind,
   CmsNodeRef,
   CmsRowForm,
   CmsSearchResult,
@@ -41,6 +42,7 @@ import type {
 
 export type {
   CmsBackend,
+  CmsDocumentKind,
   CmsNodeKind,
   CmsNodeRef,
   CmsSearchResult,
@@ -199,15 +201,30 @@ export class CmsApi {
    * row written as JSON, `('invalid')` for a malformed body; lets
    * `SourceTreeSandboxError` propagate. The result carries the new
    * version.
+   *
+   * ⭐ `kind` is a document's: a NEW one is refused (`'invalid'`, nothing
+   * saved) unless it names a kind a person may make ({@link documentKinds}),
+   * and a kind named for a document that exists must be the one it is. Said
+   * of any other tree it is refused.
    */
   public static write(
     backend: CmsBackend,
     path: string,
     body: string,
     version: string,
-    form: CmsRowForm = 'json'
+    form: CmsRowForm = 'json',
+    kind?: string
   ): Promise<CmsWriteResult> {
-    return logic().write(backend, path, body, version, form);
+    return logic().write(backend, path, body, version, form, kind);
+  }
+
+  /**
+   * ⭐ Every kind of document a person may make: a script, and each kind
+   * whose declaration says so. Needs a character, as browsing does.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static documentKinds(): CmsDocumentKind[] {
+    return logic().documentKinds();
   }
 
   /**

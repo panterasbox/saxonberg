@@ -56,7 +56,8 @@ declareFile({
   packs: [
     'panterasbox-lounge',
     'test-fixtures',
-    'generic-objects',
+    'tools',
+    'nature',
     'transport',
     'water',
   ],
@@ -80,8 +81,8 @@ const HESPER = '/world/terminus/ships/hesper/structure';
 const HESPER_DECK = '/world/terminus/ships/hesper/deck';
 const BAR = '/stuff/idea/WaterExpanse/greywater/bar';
 const ROCK_NODE = '/stuff/idea/WaterExpanse/greywater/gannet-rock';
-const COMPASS = '/stuff/thing/instrument/hand-compass';
-const SEXTANT = '/stuff/thing/instrument/sextant';
+const COMPASS = '/goods/tools/thing/instrument/hand-compass';
+const SEXTANT = '/goods/tools/thing/instrument/sextant';
 const DAY = 86_400;
 /** Where the drive reads the sky — pinned clear (one pin per covering Locality), unpinned after. */
 const PINNED = [MARKET, HINKLEY, BANK, AVENUE];

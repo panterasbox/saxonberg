@@ -10,7 +10,6 @@
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { CommandApi } from '../command';
 import { CommandLineApi } from '../command-line';
 import { CommandDefinition } from '../../lib/command/CommandDefinition';
@@ -24,18 +23,17 @@ import { PerceptibleMixin } from '../../lib/description/Perceptible';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { CommandGiver } from '../../lib/command/CommandGiver';
+import { documentFile } from '../../../../scripts/pack-roots';
 
 class TestGiver extends ContainerMixin(
   ContainableMixin(FocusedMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(Idea))))),
 ) {}
 
-/** A platform view by its `cmd/` path, or any pack's by `<pack>:<path under content/>`. */
+/** A platform view by its `cmd/` path, or any pack's by its whole address. */
 function view(rel: string): CommandDefinition {
-  const [pack, file] = rel.includes(':') ? rel.split(':') : ['platform', `platform/cmd/${rel}`];
-  const path = fileURLToPath(
-    new URL(`../../../../../content/${pack}/content/${file}`, import.meta.url),
-  );
-  return CommandDefinition.fromYaml(readFileSync(path, 'utf8'), file!);
+  const file = rel.startsWith('/') ? rel.slice(1) : `platform/cmd/${rel}`;
+  const path = documentFile(`/${file.replace(/\.yaml$/, '')}`);
+  return CommandDefinition.fromYaml(readFileSync(path, 'utf8'), file);
 }
 
 /** The file the line lands on, or `null` when every view refuses it. */
@@ -117,7 +115,7 @@ describe('notify — every act is a word (W7b)', () => {
 });
 
 describe('berth — a quay is the fallthrough, the roads a word (W7b)', () => {
-  const BERTH = ['transport:system/transport/cmd/harbor/berth.yaml'];
+  const BERTH = ['/system/transport/cmd/harbor/berth.yaml'];
   it.each(['berth kittiwake at town quay', 'berth roads corrigan', 'berth roads corrigan in book'])(
     '%s binds',
     (line) => {

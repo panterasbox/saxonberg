@@ -72,7 +72,7 @@ declareFile({
 const LAMP = '/trade/mining/thing/safety-lamp';
 
 /** The fire a drive lights in the shop: the hearth's authored fuel bed. */
-const HEARTH_FUEL = { '/stuff/idea/material/wood/oak': 6 };
+const HEARTH_FUEL = { '/nature/idea/material/wood/oak': 6 };
 
 const open: Session[] = [];
 

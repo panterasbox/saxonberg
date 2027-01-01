@@ -12,8 +12,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, existsSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import { parse } from "yaml";
 import { GovernmentApi } from "../../../../api/government";
 import { AddressApi } from "../../../../api/address";
@@ -28,20 +27,12 @@ import { Template } from "../../../../lib/stuff/Template";
 import {
   makeStuffAtPath,
 } from "../../../../lib/security/__tests__/test-setup";
+import { rowFile } from "../../../../../../scripts/pack-roots";
 
 type Loose = Record<string, unknown>;
 
-// The realm row is the cultures pack's (`/address/terminus`, culture-language ruling 31), the city
-// and the reference Locality/Government rows test-fixtures', and the venue rows their locality
-// packs' (residences D18) — search them all.
-const SEED_ROOTS = ["platform", "cultures", "test-fixtures"].map(
-  (p) => fileURLToPath(new URL(`../../../../../../../content/${p}/content`, import.meta.url)),
-);
-
-function seedData(relative: string): Loose {
-  const file = SEED_ROOTS.map((r) => `${r}/${relative}`).find((f) => existsSync(f));
-  if (!file) throw new Error(`no pack ships ${relative}`);
-  const doc = parse(readFileSync(file, "utf8")) as {
+function seedData(address: string): Loose {
+  const doc = parse(readFileSync(rowFile(address), "utf8")) as {
     data?: Loose;
   };
   return doc.data ?? {};
@@ -49,18 +40,18 @@ function seedData(relative: string): Loose {
 
 /** The shipped Locality roster — each row at `/address/<its address>` (paths W11). */
 const LOCALITY_SEEDS = [
-  "address/narnia.yaml",
-  "address/narnia/castle.yaml",
-  "address/narnia/wild.yaml",
-  "address/terminus.yaml",
-  "address/terminus/city.yaml",
-  "address/terminus/city/campus.yaml",
+  "/address/narnia",
+  "/address/narnia/castle",
+  "/address/narnia/wild",
+  "/address/terminus",
+  "/address/terminus/city",
+  "/address/terminus/city/campus",
 ];
 
 const GOVERNMENT_SEEDS = [
-  "platform/idea/Government/terminus-realm.yaml",
-  "platform/idea/Government/terminus-city.yaml",
-  "stuff/idea/Government/eternal-university.yaml",
+  "/platform/idea/Government/terminus-realm",
+  "/platform/idea/Government/terminus-city",
+  "/stuff/idea/Government/eternal-university",
 ];
 
 const CLERK_PATH = "/world/terminus/city/registry/agent/clerk";
@@ -68,7 +59,7 @@ const CLERK_PATH = "/world/terminus/city/registry/agent/clerk";
 async function wireFromSeeds(): Promise<void> {
   makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/registry/AddressRegistry");
 
-  const governments = GOVERNMENT_SEEDS.map((file) => seedData(file));
+  const governments = GOVERNMENT_SEEDS.map((address) => seedData(address));
   vi.spyOn(Template, "findDescendants").mockImplementation(
     async (basePath: string) => {
       if (basePath !== Government.TEMPLATE_PATH_PREFIX) return [];
@@ -79,7 +70,7 @@ async function wireFromSeeds(): Promise<void> {
     }
   );
   // The Registry business template row, exactly as authored.
-  const business = seedData("world/terminus/city/registry/business.yaml");
+  const business = seedData("/world/terminus/city/registry/business");
   vi.spyOn(Template, "findByPath").mockImplementation(
     async (path: string) => {
       if (path !== "/world/terminus/city/registry/business") return null;
@@ -94,8 +85,8 @@ async function wireFromSeeds(): Promise<void> {
   await cat.onCreate();
   // After the dictionary: a locality's government setter loads it
   // (documents D7), so it must already be standing in a suite.
-  for (const file of LOCALITY_SEEDS) {
-    const data = seedData(file);
+  for (const address of LOCALITY_SEEDS) {
+    const data = seedData(address);
     const loc = makeStuffAtPath(() => {
       const l = new Locality();
       l.setName(String(data.name ?? ""));
@@ -103,7 +94,7 @@ async function wireFromSeeds(): Promise<void> {
         typeof data._governmentKey === "string" ? data._governmentKey : null
       );
       return l;
-    }, `/${file.replace(".yaml", "")}`);
+    }, address);
     AddressApi.registerLocality(loc);
   }
 }
@@ -121,7 +112,7 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
 
   it("a dorm address resolves the three-deep chain", async () => {
     // The address the duncan-hall room seeds declare.
-    const dorm = seedData("world/terminus/eternal/duncan-hall/unit/room.yaml");
+    const dorm = seedData("/world/terminus/eternal/duncan-hall/unit/room");
     expect(dorm._address).toBe("terminus/city/campus/duncan-hall");
     const chain = await GovernmentApi.governmentChainAt(String(dorm._address));
     expect(chain.map((g) => g.key)).toEqual([
@@ -137,14 +128,14 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
   });
 
   it("the terminal resolves [city, realm] — sparse inheritance on real content", async () => {
-    const gate = seedData("world/terminus/city/terminal/place/arrival-gate.yaml");
+    const gate = seedData("/world/terminus/city/terminal/place/arrival-gate");
     expect(gate._address).toBe("terminus/city/arrival-gate");
     const chain = await GovernmentApi.governmentChainAt(String(gate._address));
     expect(chain.map((g) => g.key)).toEqual(["terminus-city", "terminus-realm"]);
   });
 
   it("the Registry office sits under the city, and its exits pair with the gate", async () => {
-    const office = seedData("world/terminus/city/registry/office.yaml");
+    const office = seedData("/world/terminus/city/registry/office");
     expect(office._address).toBe("terminus/city/civic/registry");
     expect(
       (await GovernmentApi.governmentAt(String(office._address)))?.key
@@ -154,7 +145,7 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
     expect(exits.west!.destination).toBe(
       "/world/terminus/city/terminal/place/arrival-gate"
     );
-    const gate = seedData("world/terminus/city/terminal/place/arrival-gate.yaml");
+    const gate = seedData("/world/terminus/city/terminal/place/arrival-gate");
     const gateExits = gate.exits as Record<string, { destination: string }>;
     expect(gateExits.east!.destination).toBe(
       "/world/terminus/city/registry/office"
@@ -190,7 +181,7 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
   });
 
   it("the clerk's authored domicile resolves [city, realm]", async () => {
-    const clerkSeed = seedData("world/terminus/city/registry/agent/clerk.yaml");
+    const clerkSeed = seedData("/world/terminus/city/registry/agent/clerk");
     const clerk = makeStuffAtPath(() => {
       const n = new NPC();
       n.setDomicileAddress(String(clerkSeed._domicileAddress));
@@ -218,12 +209,12 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
       []
     );
     // And the shipped narnia Locality seeds declare no government.
-    for (const file of [
-      "address/narnia.yaml",
-      "address/narnia/castle.yaml",
-      "address/narnia/wild.yaml",
+    for (const address of [
+      "/address/narnia",
+      "/address/narnia/castle",
+      "/address/narnia/wild",
     ]) {
-      expect(seedData(file)._governmentKey).toBeUndefined();
+      expect(seedData(address)._governmentKey).toBeUndefined();
     }
   });
 });

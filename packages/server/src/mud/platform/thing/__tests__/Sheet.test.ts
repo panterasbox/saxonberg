@@ -23,9 +23,9 @@ class Pot extends BulkableMixin(Good) {
   static _mixinName = 'SheetTestInkPot';
 }
 
-const INK = '/stuff/idea/material/_sheet/ink';
-const PAPER = '/stuff/idea/material/_sheet/paper';
-const ASH = '/stuff/idea/material/_sheet/ash';
+const INK = '/nature/idea/material/_sheet/ink';
+const PAPER = '/nature/idea/material/_sheet/paper';
+const ASH = '/nature/idea/material/_sheet/ash';
 const SHEET_ROW = '/test/thing/sheet';
 
 function material(path: string, tags: string[]): void {

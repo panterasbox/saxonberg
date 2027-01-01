@@ -25,7 +25,7 @@ Two design rules carry the whole thing:
   shift — and, in the mirror, what a body looks like. `competence`
   shows a **band**; the tape shows a mass.
 - ⭐ **Every rate is a per-read dial.** `body.*` and `exertion.*` in
-  `AppSettingKeys`, shipped in `platform/content/settings/body/body.yaml`,
+  `AppSettingKeys`, shipped in `platform/documents/settings/body/body.settings.yaml`,
   read through a module-private `dial()` on every use — so `config`
   turns a season up inside one session and turns it back. The
   structure is the deliverable; the rates are playtest. The one set of
@@ -232,7 +232,7 @@ differently (*wiry*, *in good flesh, hard*, *running to fat*,
 the phrase as one sentence about a body to `look`, naming nobody — and
 because the walk collects class statics, it reaches every person and
 **no animal**: the stockman's read on a `Livestock` is byte-identical
-(`trade-ranching/src/__tests__/stockman-read.test.ts` is the permanent
+(`trade-ranching/source/__tests__/stockman-read.test.ts` is the permanent
 contract). `assess` says the BMI band in the physician's words for a
 competent looker (`Creature.bodyMassIndexBand`); the number is derived
 and rendered nowhere. `getBodyDensity()` — fat floats — waits for water.
@@ -288,9 +288,9 @@ own slate at 14.
 - `platform/thing/Ladder.ts`, `platform/thing/LoadDevice.ts`,
   `platform/idea/cmd/device/LiftController.ts`,
   `platform/idea/cmd/perception/AssessController.ts`
-- `lib/config/AppSettings.ts` + `platform/content/settings/body/body.yaml`
+- `lib/config/AppSettings.ts` + `platform/documents/settings/body/body.settings.yaml`
 - content: `platform/idea/Condition/metabolism/scurvy.yaml`,
-  `platform/idea/Discipline/wind.yaml`, `generic-objects/archetypes/
+  `platform/idea/Discipline/wind.yaml`, `furniture/documents/archetypes/
   gym.yaml`, `trade-smithing/…/barbell.yaml` + `recipes/barbell.yaml`,
   the `cuisine` fruit rows and `wholemeal-loaf.
   yaml`, rejection's `winze-ladder` + `winze-foot`

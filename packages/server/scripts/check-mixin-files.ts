@@ -8,7 +8,7 @@
  * in `reserve.ts`, two factories sharing `Consignment.ts`.
  *
  * **What it counts**: each `export function <Name>Mixin` declared in the
- * kernel's `lib/**` and `world/**` and every pack's `src/lib/**`, whose
+ * kernel's `lib/**` and `world/**` and every pack's `source/lib/**`, whose
  * file's basename is not `<Name>.ts` (controllers-are-io D7b). The census
  * is the twelve moves in the plan's § Fault lines; W3 makes them and drives
  * the ceiling to 0.

@@ -47,7 +47,7 @@ describe('check-test-content.classify', () => {
 
 describe('check-test-content.isExemptPath', () => {
   it('a capability pack test is a content test beside its content — exempt even when it names /world/', () => {
-    expect(isExemptPath('packages/content/arcana/src/__tests__/x.test.ts')).toBe(true);
+    expect(isExemptPath('packages/content/arcana/source/__tests__/x.test.ts')).toBe(true);
     expect(isExemptPath('packages/server/src/mud/world/Venue/__tests__/x.test.ts')).toBe(true);
     expect(isExemptPath('packages/server/src/mud/lib/magic/__tests__/x.test.ts')).toBe(false);
   });

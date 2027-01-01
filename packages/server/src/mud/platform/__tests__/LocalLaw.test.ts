@@ -10,8 +10,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import LawCatalogue from "../idea/catalogue/LawCatalogue";
 import { DocumentApi } from "../../api/document";
@@ -25,9 +24,9 @@ import { CompactApi } from "../../api/compact";
 import { ExecutionContextApi } from "../../api/execution-context";
 import type { StoredDocument } from "../../lib/document/StoredDocument";
 import type Locality from "../idea/Locality";
+import { documentFile, shippedDocuments } from "../../../../scripts/pack-roots";
 
-const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
-const TREASURY_ACT = `${CONTENT}compact-law/content/law/treasury-credit-act.yaml`;
+const TREASURY_ACT = documentFile("/compact/law/treasury-credit-act");
 
 /** A stored document as the readers see it. */
 function doc(path: string, data: Record<string, unknown>, kind = "law"): StoredDocument {
@@ -40,10 +39,9 @@ function catalogue(): LawCatalogue {
 
 /** Rows of the reason folder, by code — the words the controllers say. */
 function word(code: string, facts: Record<string, unknown>): string {
-  const root = `${CONTENT}platform/content/reasons/`;
-  const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`));
-  if (!rel) throw new Error(`no row ${code}`);
-  const row = YAML.parse(readFileSync(root + rel, "utf8")) as { says: string };
+  const shipped = shippedDocuments("reason").find((d) => d.path.startsWith("/platform/reasons/") && d.path.endsWith(`/${code}`));
+  if (!shipped) throw new Error(`no row ${code}`);
+  const row = YAML.parse(readFileSync(shipped.file, "utf8")) as { says: string };
   return row.says.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => String(facts[k] ?? ""));
 }
 

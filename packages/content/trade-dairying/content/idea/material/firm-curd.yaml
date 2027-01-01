@@ -1,0 +1,29 @@
+# Firm curd — renneted milk the culture has set (dairy D7). ⭐ Pressed in a
+# hoop it drains down to about half its water and becomes a HARD cheese
+# that keeps for months (D9b); unweighted, it stays wetter and keeps
+# less. Nothing enumerates "hard cheese keeps" — the press drove the water
+# out.
+extends: /trade/dairying/idea/material/kind/cheese
+data:
+  smells: [{ aroma: /nature/aromas/food/souring/cheese, strength: 200 }]
+  tastes: [{ type: sour, amount: 3 }, { type: salty, amount: 2 }]
+  name: "firm curd"
+  keywords: [curd, "firm curd"]
+  appearance: white, springy and close
+  density: 1030
+  specificHeat: 3250
+  thermalConductivity: 0.42
+  nutrientAmounts: { fat: 120000, protein: 110000, sugar: 15000, water: 700000 }
+  spoilActivationEnergy: 60000
+  waterActivity: 0.99
+  # Cheddared to 5.2 or 5.4 before it is salted.
+  ph: 5.3
+  tags: ["food", "dairy", "perishable", "curd", "firm-curd"]
+  drainSetting:
+    days: 0.5
+    becomes: /trade/dairying/idea/material/hard-cheese
+    # ⭐ The whey it gives up runs into whatever the hoop stands on — a
+    # pail under it catches next time's starter, culture and all (R1-D8).
+    drains: /trade/dairying/idea/material/whey
+    moisture: { unloaded: 0.8, loaded: 0.55 }
+    loadRef: 2

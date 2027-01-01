@@ -1,0 +1,28 @@
+# Canvas — a heavy, tightly woven cloth (flax or hemp, in this epoch):
+# sails, tents, tarpaulins, the striped awning over a market stall.
+#
+# ⭐ Authored for the rubber build's construction model: an awning is a
+# place whose roof is canvas a couple of millimeters thick and whose
+# walls are `none`. Opaque (it authors no `lightAbsorption` — a canvas
+# roof shades), sheds a shower until it is soaked, and conducts little.
+#
+# ⚠ `cellulose`, like linen: it is a plant fiber, and the narrowed
+# vitriol list names cellulose, so acid still eats a canvas awning.
+extends: /nature/idea/material/kind/bast-fiber
+data:
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/straw, strength: 3 }]
+  name: canvas
+  keywords: [canvas, sailcloth, duck]
+  appearance: striped canvas
+  density: 600
+  specificHeat: 1300
+  hardness: 5
+  toughness: 4
+  # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
+  tensileStrengthMPa: 30
+  # Water absorption capacity (% of dry mass): a heavy weave swells shut
+  # as it wets, which is why canvas sheds a shower.
+  waterAbsorptionCapacity: 25
+  # The weave gives more than the thread does.
+  elasticity: 9
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "once-living"]

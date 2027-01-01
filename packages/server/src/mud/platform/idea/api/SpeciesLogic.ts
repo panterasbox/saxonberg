@@ -121,7 +121,7 @@ export class SpeciesLogic extends ApiLogic {
     const sections: DossierSection[] = [];
 
     // Classification — the Linnaean ladder. The species template path IS
-    // the taxonomy (/stuff/idea/species/animalia/chordata/.../homo/<epithet>),
+    // the taxonomy (/nature/idea/species/animalia/chordata/.../homo/<epithet>),
     // so the ancestor-clade segments map onto the standard major ranks.
     const classRows = buildClassificationRows(speciesPath);
     if (classRows.length) {

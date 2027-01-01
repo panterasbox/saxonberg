@@ -1,0 +1,9 @@
+# Tea comes true only from a cutting, so a grower buys sticks.
+extends: /goods/cuisine/thing/seed/kind/tree-seed
+data:
+  shortDescription: tea cutting
+  keywords: [cutting, slip, tea, seed, "tea cutting"]
+  longDescription: |
+    A single leaf on an inch of green stem, stuck in a plug of damp moss with a thread round it.
+  growsIntoPath: /goods/cuisine/thing/plant/orchard-tree/tea
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis

@@ -27,7 +27,7 @@ import {
 import { installV1QuantityMarshallers } from "../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { bearerCreature } from "../../lib/encumbrance/__tests__/encumbrance-fixtures";
 
-const COIN_PATH = "/stuff/thing/Coin";
+const COIN_PATH = "/platform/thing/issued/Coin";
 
 /** One piece's mass (kg): 0.02 g (PG1). */
 const PIECE_KG = 0.00002;

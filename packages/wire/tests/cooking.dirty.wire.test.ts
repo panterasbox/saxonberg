@@ -55,7 +55,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'cooking.dirty.wire.test.ts',
-  packs: ['trade-cooking', 'test-fixtures', 'generic-objects'],
+  packs: ['trade-cooking', 'test-fixtures', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

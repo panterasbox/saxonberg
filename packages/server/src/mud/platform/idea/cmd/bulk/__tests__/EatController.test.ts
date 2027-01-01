@@ -99,7 +99,7 @@ describe("EatController", () => {
     eater = makeStuff(() => new TestEater());
     (eater as unknown as { setName(n: string): void }).setName("bob");
     ContainmentApi.move(eater as never, loc as never);
-    apple = material("/stuff/idea/material/food/apple", "apple", true, ["sugar"]);
+    apple = material("/nature/idea/material/food/apple", "apple", true, ["sugar"]);
   });
   afterEach(() => StuffApi.clearAll());
 
@@ -134,7 +134,7 @@ describe("EatController", () => {
   });
 
   it("mustBeEdible rejects a non-edible target and accepts an edible one", () => {
-    const rockMat = material("/stuff/idea/material/element/granite", "granite", false, []);
+    const rockMat = material("/nature/idea/material/element/granite", "granite", false, []);
     const rock = edibleItem("a rock", rockMat);
     const fruit = edibleItem("an apple", apple);
     expect(mustBeEdible(one(rock, "rock"), "target", {} as never)).toBeTypeOf(

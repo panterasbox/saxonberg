@@ -152,7 +152,7 @@ describe('a bare Thing is fixed in place (thing-rows D10)', () => {
 
   it('Container: under water it stays in an open bucket where a cork item bobs out', () => {
     installShapes();
-    const cork = material('/stuff/idea/material/_fixed/cork', 240);
+    const cork = material('/nature/idea/material/_fixed/cork', 240);
     const room = place(3, 'ceiling', 'walled');
     const bucket = thing(() => new OpenBox(), { kg: 1, box: { width: 0.3, depth: 0.3, height: 0.3 } });
     ContainmentApi.move(bucket, room);

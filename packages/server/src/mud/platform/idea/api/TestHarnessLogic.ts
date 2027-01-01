@@ -741,7 +741,7 @@ export class TestHarnessLogic extends ApiLogic {
   /**
    * See {@link TestHarnessApi.stageReloadSet}: the reload set of one source
    * file — the file and every file that imports it, by an
-   * {@link ImportGraph} over the kernel's `src/` and every pack's `src/`
+   * {@link ImportGraph} over the kernel's `src/` and every pack's `source/`
    * read now. `path` is absolute or relative to the repository. ⛔ Refuses
    * a set that reaches an Api, backend or services file (none of them is
    * reloadable) or more than 40 dependents (the reload set's bound) — a test

@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows-content.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'panterasbox-lounge', 'eternal-city', 'morality-commons', 'test-fixtures', 'transport', ],
+  packs: ['platform', 'arms', 'clothing', 'tableware', 'nature', 'panterasbox-lounge', 'eternal-city', 'morality-commons', 'test-fixtures', 'transport'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -30,7 +30,7 @@ const STEADING = '/world/newbie-wilds/steading/yard';
 const MERE = '/world/terminus/hills/hollow-mere';
 const POOL = '/world/terminus/hills/hollow-mere/place/pool';
 const FROG = '/world/terminus/hills/hollow-mere/agent/frog';
-const JACKET = '/stuff/thing/clothes/field-jacket';
+const JACKET = '/trade/tailoring/thing/field-jacket';
 
 /**
  * The bar staff's shipped words — or their names, once the viewer has been
@@ -98,10 +98,10 @@ async function barReadsAsBefore(): Promise<void> {
     // One plain work outfit: a work shirt over the person kind's trousers,
     // shoes and jumper (culture-language W8).
     expect(bev).toEqual([
-      '/stuff/thing/clothes/canvas-shoes',
-      '/stuff/thing/clothes/jumper',
-      '/stuff/thing/clothes/student-trousers',
-      '/stuff/thing/clothes/work-shirt',
+      '/goods/clothing/thing/canvas-shoes',
+      '/goods/clothing/thing/jumper',
+      '/goods/clothing/thing/student-trousers',
+      '/goods/clothing/thing/work-shirt',
     ]);
   }
 }
@@ -194,7 +194,7 @@ suite('10 — restart (content)', () => {
 
 // ───────────────────────── the ground in the launch world ─────────────────────────
 
-const BOTTLE = '/stuff/thing/vessel/bottle';
+const BOTTLE = '/goods/tableware/thing/vessel/bottle';
 const FELL = /sprawling|out from under/;
 const CUT = /You step on broken glass\. It opens the sole of your foot\./;
 const squash = (t: string): string => plain(t).replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/ ([;,.])/g, '$1').trim();
@@ -225,7 +225,7 @@ suite('⭐ wearables 17 — the lounge trips nobody', () => {
     await measure(s, 'me', 1.75, 0.266);
     await dressing(s, 'remove me:i:shoes:worn');
     expectOk(await s.cmd('drop shoes'));
-    const said = plain(await s.prose('testharness garment /stuff/thing/armor/leather-boots 4')).replace(/&quot;/g, '"');
+    const said = plain(await s.prose('testharness garment /goods/arms/thing/armor/leather-boots 4')).replace(/&quot;/g, '"');
     await dressing(s, `wear #${/"id":"([^"]+)"/.exec(said)![1]}`);
     const me = String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
     const bac = await ev<number>(`(StuffApi.findById('${me}').introduceToxin('alcohol', 110), StuffApi.findById('${me}').getBAC().rawValue())`, LOUNGE);

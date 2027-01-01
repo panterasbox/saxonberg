@@ -57,11 +57,10 @@ declareFile({
     'trade-textiles',
     'trade-tailoring',
     'trade-shopkeeping',
-    'generic-objects',
+    'nature',
     'trade-painting',
-    'base-library',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

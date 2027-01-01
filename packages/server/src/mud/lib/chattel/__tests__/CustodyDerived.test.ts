@@ -194,7 +194,7 @@ describe("custody derived by the movement primitive", () => {
       const c = new Coin();
       c._stampForTesting({ currency: "zorkmid", quantity: 0 });
       return c;
-    }, "/stuff/thing/Coin");
+    }, "/platform/thing/issued/Coin");
     // Alice is paying: the stack moved in blank to receive her coin is not hers.
     await withRootContext(null, "custody.test", async () => {
       ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: alice });

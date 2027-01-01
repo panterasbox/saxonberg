@@ -35,7 +35,7 @@ function pint(stampedK: number, ambientK: number): Pint {
     m.setSpecificHeat(Quantity.of(4186, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(0.6, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_test/law-water-${stampedK}`) as unknown as Material;
+  }, `/nature/idea/material/_test/law-water-${stampedK}`) as unknown as Material;
   return makeStuff(() => {
     const t = new Pint();
     t.setMass(Quantity.of(0.5, "kg"));

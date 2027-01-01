@@ -1,8 +1,0 @@
-# Sweet basil: the mint family again, square-stemmed, and the only one of the
-# kitchen herbs that a frost kills in a night.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum
-  binomial: Ocimum basilicum
-  commonNames: [basil, sweet basil]
-  lifespanMax: 1

@@ -47,7 +47,7 @@ async function fundedPayer(
   funds: number
 ): Promise<{ who: TestAvatar; accountId: string }> {
   const who = avatar(path);
-  const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+  const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
   ContainmentApi.move(card, who as never);
   const accountId = await asOwner(who, () =>
     BankingApi.openAccount(BANK_A, "goodkin", BankingApi.compactCurrency())
@@ -61,7 +61,7 @@ function coinsIn(holder: Stuff, qty: number): Coin {
     const coin = new Coin();
     coin._stampForTesting({ currency: "zorkmid" });
     return coin;
-  }, "/stuff/thing/Coin");
+  }, "/platform/thing/issued/Coin");
   c.setMass(Quantity.of(0.01, "kg"));
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test

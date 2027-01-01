@@ -1,0 +1,10 @@
+id: tableware
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /goods/tableware
+description: >-
+  What food and drink are kept in, served in and eaten with, and how a place
+  is set.
+requires:
+  title:
+    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.
+    - { extent: /goods/tableware, holder: { organization: /compact/executive/organization/trade } }

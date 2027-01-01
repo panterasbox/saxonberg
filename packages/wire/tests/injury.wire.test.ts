@@ -71,7 +71,7 @@ import { Session, declareFile, expectOk, standIn, PLAZA, SHOP, WORKS } from '../
 /** Every command here is a read: the file is clean. */
 declareFile({
   file: 'injury.wire.test.ts',
-  packs: ['test-fixtures', 'trade-shopkeeping', 'species'],
+  packs: ['test-fixtures', 'trade-shopkeeping', 'nature'],
 });
 
 let player: Session;

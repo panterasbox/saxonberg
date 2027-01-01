@@ -124,7 +124,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paths.dirty.wire.test.ts',
   // `saxonberg` ships the guild, its roll, ad and hall; `compact-law` the bill
-  // kind; `arcana` + `arcane-library` the wand and its bank; the trade packs
+  // kind; `arcana` + `arcana` the wand and its bank; the trade packs
   // the felling axe's parts and recipe; the lounge the Volk neon and Dave's
   // Bar's house; `veshko` its mark; `eternal-city` Market Street, its grocer,
   // its 5% and its lampposts (with `energy`, `corpo-goodkin`, `trade-haulage`
@@ -135,9 +135,8 @@ declareFile({
     'saxonberg',
     'compact-law',
     'tpa',
-    'generic-objects',
+    'nature',
     'arcana',
-    'arcane-library',
     'trade-forestry',
     'trade-smithing',
     'trade-carpentry',
@@ -149,7 +148,6 @@ declareFile({
     'corpo-goodkin',
     'trade-haulage',
     'wiki-starter',
-    'species',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -238,8 +236,8 @@ async function read(s: Session, backend: 'document' | 'content', path: string): 
   return { status: got.status, text: got.text, data };
 }
 
-/** The CMS's write (a person's own write): `backend` and a JSON body. */
-async function write(s: Session, backend: 'document' | 'content', path: string, data: Record<string, unknown>): Promise<{ status: number; text: string }> {
+/** The CMS's write (a person's own write): `backend` and a JSON body, and a new document's `kind`. */
+async function write(s: Session, backend: 'document' | 'content', path: string, data: Record<string, unknown>, kind?: 'msh'): Promise<{ status: number; text: string }> {
   const base = SERVER_URL();
   const headers = { cookie: s.cookie };
   const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
@@ -249,7 +247,7 @@ async function write(s: Session, backend: 'document' | 'content', path: string, 
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new' }),
+    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new', ...(kind ? { kind } : {}) }),
   });
   return { status: res.status, text: await res.text() };
 }
@@ -499,7 +497,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     expect(await homeOf(alice)).toBe(homes.alice);
     // A fresh player has no scripts folder until she saves a script (the transcript's
     // player has some): she saves one in the CMS, which makes the folder.
-    const saved = await write(alice, 'document', `${homes.alice}/scripts/hello`, { source: 'say hello' });
+    const saved = await write(alice, 'document', `${homes.alice}/scripts/hello`, { source: 'say hello' }, 'msh');
     expect(saved.status, saved.text).toBe(200);
     const cd = await say(alice, 'cd ~/scripts');
     expectOk(cd.r);
@@ -558,7 +556,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   // ── W1 — kept-apart data ──────────────────────────────────────────────────
 
   it("step 6 [instant · player] — a wand reads with its bank's descriptor; the bank is a document at the arcana pack's path", async () => {
-    await hand(alice, '/stuff/thing/magic/wand-of-firebolt');
+    await hand(alice, '/system/arcana/thing/magic/wand-of-firebolt');
     const look = await say(alice, 'look at wand');
     expectOk(look.r);
     expect(look.text, look.text).toMatch(

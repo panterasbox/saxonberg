@@ -4,7 +4,7 @@
  *
  * Two counts over every controller module (`pack-roots.controllerFiles()`
  * — the kernel's, every pack's, the domain-local ones at
- * `<pack>/src/<locality>/idea/cmd/`, and the `*Controller.ts` bases):
+ * `<pack>/source/<locality>/idea/cmd/`, and the `*Controller.ts` bases):
  *
  *   1. **Instrument hunts** — the original `lint:instrument-args` rule,
  *      absorbed whole (controllers-are-io W0, D26): a walk over the

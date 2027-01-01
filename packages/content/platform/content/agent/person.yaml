@@ -1,0 +1,43 @@
+# ⭐⭐ The PERSON kind — what every NPC person in the realm is, before they
+# are anyone in particular (agent-taxonomy D4).
+#
+# ABSTRACT: a kind, not a thing. Every person row extends it, and nothing
+# clones it — `clone /platform/agent/person` is refused, because nobody in
+# the world is only a person (lint:instanceable invariants 17 and 18).
+#
+# It states exactly what every person shares and nothing a person would
+# want to differ on: plain clothes. Each piece carries an `as:`, which is
+# what lets a person's own row put boots in place of the shoes, add a
+# jacket, or take one off with `{ remove: shoes, why: … }`.
+# Somebody who comes barefoot has always gone so: their soles start hard.
+#
+# ⚠ What it deliberately does NOT state: a description, a register or
+# keywords (every person says their own), `introduces` or a diligence (a
+# default most people would not want). A job's work and its clothes are
+# the SEAT's, not the person's (`positions[].duties` / `kit` on the house).
+# ⭐ Alive is stated HERE, once (agent-rows): every authored person starts
+# alive, so no person row says so.
+# ⭐ A body's needs (`fends`, cast-in-winter D12): declared here, so every
+# person looks after itself — cold, thirst, hunger — and a person who must
+# not says `{ remove: /lib/behavior/fends, why: … }` on their own row.
+#
+# This replaced `/stuff/agent/costume/student`, a row named for an outfit
+# that 111 people of every trade extended.
+abstract: true
+class: /platform/agent/Extra
+data:
+  lifecycleState: alive
+  # ⭐ What nobody calls a supper while there is anything else to be had: what is still
+  # to be cooked, and what is sold for a beast. (The tags are the food's own row's.)
+  lastResort: [raw, feed]
+  costume:
+    - { template: /goods/clothing/thing/student-shirt, as: shirt }
+    - { template: /goods/clothing/thing/student-trousers, as: trousers }
+    - { template: /goods/clothing/thing/canvas-shoes, as: shoes }
+    # ⭐ A jumper over the shirt (sweep 1, wave 7): an unheated room in
+    # winter reads 5–8 °C, and a shirt alone left every person shivering
+    # through the day on food they could not get — then cold when the food
+    # ran out. A person's row takes it off with `{ remove: jumper, why: … }`.
+    - { template: /goods/clothing/thing/jumper, as: jumper }
+  behaviors:
+    - { brain: /lib/behavior/fends, trigger: candidate }

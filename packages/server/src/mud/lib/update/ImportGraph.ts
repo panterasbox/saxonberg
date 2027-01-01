@@ -1,6 +1,6 @@
 /**
  * ImportGraph — who imports whom across the server's source and every
- * capability pack's `src/`, and therefore what a change reaches.
+ * capability pack's `source/`, and therefore what a change reaches.
  *
  * A value class: built from source TEXT its caller read (a path → text
  * map), it reads no file of its own. The scan is static and deliberately

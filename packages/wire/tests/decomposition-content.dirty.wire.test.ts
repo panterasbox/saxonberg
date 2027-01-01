@@ -40,10 +40,8 @@ declareFile({
     'trade-cordage',
     'trade-diving',
     'trade-quarrying',
-    'arcane-library',
     'arcana',
-    'generic-objects',
-    'base-library',
+    'nature',
     'water',
   ],
   dirtyReason: DIRTY_REASON,
@@ -57,7 +55,7 @@ const GANNET = '/world/terminus/coast/gannet-rock/landing';
 const ANCHOR = '/world/terminus/city/wharfside/water/thing/lost-anchor';
 const KNIFE = '/trade/cordage/thing/rigging-knife';
 const HAFT = '/trade/carpentry/thing/timber/pick-haft';
-const RING = '/stuff/thing/magic/ring-of-veil';
+const RING = '/system/arcana/thing/magic/ring-of-veil';
 const YARD = '/world/terminus/hills/rejection/place/pithead-yard';
 
 // ⚠ Not the moor: `/world/moor` is held by an organization, whose office

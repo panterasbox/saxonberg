@@ -1,0 +1,14 @@
+# Distiller's wort — the still-house's own rough grist, mashed from
+# bought malt (D7: gin opens at the process tier over bought malt).
+# Its own category so the wash profile, not the ale's, takes it.
+extends: /nature/idea/material/kind/wort
+data:
+  name: distiller's wort
+  keywords: [wort, "distiller's", distiller]
+  appearance: "a rough, gray-amber wort"
+  density: 1042
+  nutrientAmounts:
+    sugar: 91200
+    water: 900000
+  tags: ["liquid", "distillers-wort"]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

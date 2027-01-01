@@ -22,7 +22,7 @@ import { createHash } from "crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative, resolve } from "path";
 import ts from "typescript";
-import { CONTENT, MUD, mudSourceFiles, parseTs } from "./pack-roots";
+import { CONTENT, MUD, mudSourceFiles, packCode, parseTs, shippedDocuments } from "./pack-roots";
 
 /** The repository's top level (scripts/ → server → packages → repo). */
 export const REPO = resolve(MUD, "..", "..", "..", "..");
@@ -177,7 +177,7 @@ export function bindingsIn(
   return out;
 }
 
-/** ⭐ Every binding in the kernel's mudlib and every capability pack's `src/`, by binding key. */
+/** ⭐ Every binding in the kernel's mudlib and every capability pack's `source/`, by binding key. */
 export function allBindings(problems: string[] = []): LawBindingSite[] {
   const clauses = lawClauses();
   const out: LawBindingSite[] = [];
@@ -185,7 +185,7 @@ export function allBindings(problems: string[] = []): LawBindingSite[] {
   return out.sort((a, b) => a.binding.localeCompare(b.binding));
 }
 
-/** Every clause test (`*.law.test.ts`) under the server's `src/` and the packs' `src/`. */
+/** Every clause test (`*.law.test.ts`) under the server's `src/` and the packs' `source/`. */
 export function lawTestFiles(): string[] {
   const out: string[] = [];
   const walk = (dir: string): void => {
@@ -198,7 +198,7 @@ export function lawTestFiles(): string[] {
     }
   };
   walk(join(SERVER, "src"));
-  if (existsSync(CONTENT)) for (const pack of readdirSync(CONTENT)) walk(join(CONTENT, pack, "src"));
+  for (const { file } of packCode()) if (file.endsWith(".law.test.ts")) out.push(file);
   return out.sort();
 }
 
@@ -219,25 +219,16 @@ export function isVerified(site: LawBindingSite, record: LawVerification | undef
 
 /**
  * The provisions shipped law declares, as citations (`<leaf>/<id>`): every
- * `law` document under a pack's `content/law/` (the Compact's root), each
- * article's provisions.
+ * `law` document a pack ships, each article's provisions.
  */
 export function shippedProvisions(parse: (text: string) => unknown): Set<string> {
   const out = new Set<string>();
-  const walk = (dir: string): void => {
-    if (!existsSync(dir)) return;
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith(".yaml")) {
-        const leaf = entry.slice(0, -".yaml".length);
-        const doc = parse(readFileSync(full, "utf8")) as { articles?: Array<{ provisions?: Array<{ id?: unknown }> }> } | null;
-        for (const article of doc?.articles ?? []) {
-          for (const p of article?.provisions ?? []) if (p && p.id !== undefined) out.add(`${leaf}/${String(p.id)}`);
-        }
-      }
+  for (const { file, path } of shippedDocuments("law")) {
+    const leaf = path.slice(path.lastIndexOf("/") + 1);
+    const doc = parse(readFileSync(file, "utf8")) as { articles?: Array<{ provisions?: Array<{ id?: unknown }> }> } | null;
+    for (const article of doc?.articles ?? []) {
+      for (const p of article?.provisions ?? []) if (p && p.id !== undefined) out.add(`${leaf}/${String(p.id)}`);
     }
-  };
-  if (existsSync(CONTENT)) for (const pack of readdirSync(CONTENT)) walk(join(CONTENT, pack, "content", "law"));
+  }
   return out;
 }

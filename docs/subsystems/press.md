@@ -612,7 +612,7 @@ frame — the stamp keeps a driven act off a player's name), while a
 release derives its author from the frame and fails closed without one.
 The editor's beat is their own act, so `prints` calls `executeCommand`
 and the release carries Hesper Quill as its author. The editor is a
-terminus class (`src/city/gazette/agent/Editor`) that affords the platform
+terminus class (`source/city/gazette/agent/Editor`) that affords the platform
 `press` view on self: a `Cast` with the platform bundle finds the
 crafting `press` first (the verb-collision rule — the paper's chart is
 the instrument here, not a machine).

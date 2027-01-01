@@ -1,22 +1,18 @@
 /** `lint:one-word` seen to FAIL: each of its three counts FINDS its violation. */
 
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { PackFixture } from "./pack-fixture";
 import {
   CONTROLLERS_ACROSS_VERBS_CEILING,
   MULTI_WORD_VIEWS_CEILING,
   census,
 } from "../check-one-word";
 
-/** `p/content/platform/cmd/x/<name>.yaml` bodies in a throwaway tree. */
+/** View bodies at `/platform/cmd/x/<name>` in a throwaway tree. */
 function tree(views: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "oneword-"));
-  const dir = join(root, "p", "content", "platform", "cmd", "x");
-  mkdirSync(dir, { recursive: true });
-  for (const [name, body] of Object.entries(views)) writeFileSync(join(dir, `${name}.yaml`), body);
-  return root;
+  const packs = new PackFixture().pack("p", "/platform");
+  for (const [name, body] of Object.entries(views)) packs.document("p", `/platform/cmd/x/${name}`, "command-view", body);
+  return packs.contentDir;
 }
 
 describe("(a) multi-word views", () => {

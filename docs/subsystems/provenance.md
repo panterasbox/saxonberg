@@ -143,7 +143,7 @@ path, a text's) — no zone walk. Ungated: authorship is public.
 ### Authorship from git (standing plan D28–D30)
 
 **`pnpm gen:authorship`** (`packages/server/scripts/gen-authorship.ts`)
-blames every tracked `packages/content/<pack>/content/**.yaml` at HEAD —
+blames every pack's rows, and the documents filed by their whole address, at HEAD —
 `git blame -M -C -w --porcelain` (moves, copies and whitespace do not move
 credit) — and writes the uncommitted
 `packages/server/.generated/authorship.json`:

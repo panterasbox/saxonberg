@@ -3,10 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The dyeing trade \u2014 mordants, dyestuffs, the living woad vat, and fastness as the craft's whole product.",
+  "description": "The dyeing trade — mordants, dyestuffs, the living woad vat, and fastness as the craft's whole product.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-farming": "workspace:*",
     "@saxonberg/content-trade-textiles": "workspace:*",

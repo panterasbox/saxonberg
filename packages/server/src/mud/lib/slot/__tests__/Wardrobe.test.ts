@@ -13,9 +13,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { WardrobeMixin } from '../Wardrobe';
 import { Idea } from '../../stuff/Idea';
@@ -23,35 +21,15 @@ import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
+import { documentFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class TestWardrobe extends WardrobeMixin(Idea) {}
 
-const here = dirname(fileURLToPath(import.meta.url));
-const CMD_ROOT = join(
-  here, '..', '..', '..', '..', '..', '..',
-  'content', 'platform', 'content', 'platform', 'cmd',
-);
-
-function allViews(root: string): Array<{ file: string; doc: Record<string, unknown> }> {
-  const out: Array<{ file: string; doc: Record<string, unknown> }> = [];
-  const stack = [root];
-  while (stack.length > 0) {
-    const dir = stack.pop()!;
-    for (const entry of readdirSync(dir)) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) stack.push(full);
-      else if (entry.endsWith('.yaml')) {
-        out.push({
-          file: full,
-          doc: (YAML.parse(readFileSync(full, 'utf-8')) ?? {}) as Record<
-            string,
-            unknown
-          >,
-        });
-      }
-    }
-  }
-  return out;
+/** Every command view shipped under an address, parsed. */
+function allViews(under: string): Array<{ path: string; doc: Record<string, unknown> }> {
+  const views = shippedDocuments('command-view').filter((d) => d.path.startsWith(`${under}/`));
+  expect(views.length, `no view ships under ${under}`).toBeGreaterThan(0);
+  return views.map(({ file, path }) => ({ path, doc: (YAML.parse(readFileSync(file, 'utf-8')) ?? {}) as Record<string, unknown> }));
 }
 
 describe('WardrobeMixin — the variable-key escape hatch', () => {
@@ -140,7 +118,7 @@ describe('the verb shape — `equip` dresses, `outfit` keeps the saved sets', ()
     args?: Array<{ required?: boolean; requires?: string }>;
   } {
     return YAML.parse(
-      readFileSync(join(CMD_ROOT, 'inventory', 'wearing', `${name}.yaml`), 'utf-8'),
+      readFileSync(documentFile(`/platform/cmd/inventory/wearing/${name}`), 'utf-8'),
     ) as never;
   }
 
@@ -219,9 +197,9 @@ describe('the verb shape — `equip` dresses, `outfit` keeps the saved sets', ()
      * so it stays unclaimed.
      */
     const owners: string[] = [];
-    for (const { file, doc } of allViews(CMD_ROOT)) {
+    for (const { path, doc } of allViews('/platform/cmd')) {
       const words = (doc.verbs as string[] | undefined) ?? [];
-      if (words.includes('dress')) owners.push(file);
+      if (words.includes('dress')) owners.push(path);
     }
     expect(owners).toHaveLength(0);
   });
@@ -230,7 +208,7 @@ describe('the verb shape — `equip` dresses, `outfit` keeps the saved sets', ()
     // `outfit` is the wardrobe's own verb since W16; any OTHER new word
     // for getting dressed shows up here.
     const inventoryVerbs = new Set<string>();
-    for (const { doc } of allViews(join(CMD_ROOT, 'inventory'))) {
+    for (const { doc } of allViews('/platform/cmd/inventory')) {
       for (const v of (doc.verbs as string[] | undefined) ?? []) {
         inventoryVerbs.add(v);
       }

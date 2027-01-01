@@ -1,0 +1,10 @@
+# A lump of pulp — what a sheet of paper becomes when it is
+# soaked through: the felt lets go and the fiber slumps into a gray wad.
+# Worth nothing as paper; a papermaker would beat it back into the vat.
+class: /platform/thing/Lump
+data:
+  shortDescription: lump of wet pulp
+  keywords: [pulp, lump, wad]
+  longDescription: A sodden gray wad of paper fiber, all its writing gone.
+  _materialPath: /nature/idea/material/organic/paper
+  mass: 0.005

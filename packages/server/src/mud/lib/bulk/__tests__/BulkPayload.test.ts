@@ -23,7 +23,7 @@ class TestVessel extends BulkableMixin(Good) {
   static _mixinName = 'TestVesselPayload';
 }
 
-const BROTH = '/stuff/idea/material/_test/payload-broth';
+const BROTH = '/nature/idea/material/_test/payload-broth';
 
 function makeVessel(amountL: number): TestVessel {
   const v = makeStuff(() => new TestVessel());
@@ -41,7 +41,7 @@ function makeVessel(amountL: number): TestVessel {
 // these — so this suite asserts the round-trip of the facts, not of a
 // derived string.
 const ROOT = '/goods/cuisine/idea/material/vegetable/root-vegetable';
-const MEAT = '/stuff/idea/material/food/meat/stew-meat';
+const MEAT = '/nature/idea/material/food/meat/stew-meat';
 const STEW_PAYLOAD: BulkPayload = {
   recipeId: 'hearty-stew',
   makeup: [

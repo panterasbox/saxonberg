@@ -51,7 +51,7 @@ class TestGiver extends ContainerMixin(
 /** throw.yaml with the item scanned focus-first, the way `talk` is. */
 function throwFocusFirst(): CommandDefinition {
   const path = fileURLToPath(
-    new URL('../../../../../content/platform/content/platform/cmd/inventory/throw.yaml', import.meta.url)
+    new URL('../../../../../content/platform/documents/cmd/inventory/throw.command-view.yaml', import.meta.url)
   );
   const text = readFileSync(path, 'utf8').replace(
     /scope: "~reachable"/,

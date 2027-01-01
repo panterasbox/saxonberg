@@ -14,12 +14,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
-
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
+import { templateRows } from '../../../../scripts/pack-roots';
 
 const KEYS = [
   'lime',
@@ -43,40 +38,18 @@ interface Row {
   abstract?: boolean;
 }
 
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else if (entry.endsWith('.yaml')) out.push(full);
-  }
-  return out;
-}
-
 function allRows(): Row[] {
   const rows: Row[] = [];
-  for (const pack of readdirSync(PACKS)) {
-    const root = join(PACKS, pack, 'content');
-    if (!existsSync(join(PACKS, pack, 'pack.yaml')) || !existsSync(root)) continue;
-    for (const file of walk(root)) {
-      const rel = relative(root, file);
-      if (rel.startsWith('recipes/') || rel.startsWith('settings/') || rel.startsWith('archetypes/') || rel.startsWith('name-banks/')) continue;
-      const raw = parse(readFileSync(file, 'utf8')) as {
-        class?: string;
-        extends?: string;
-        abstract?: boolean;
-        data?: Record<string, unknown>;
-      } | null;
-      if (!raw || (typeof raw.class !== 'string' && typeof raw.extends !== 'string')) continue;
-      rows.push({
-        pack,
-        path: '/' + rel.replace(/\.yaml$/, ''),
-        class: raw.class ?? '',
-        data: raw.data ?? {},
-        ...(raw.extends ? { extends: raw.extends } : {}),
-        ...(raw.abstract ? { abstract: true } : {}),
-      });
-    }
+  for (const { pack, path, raw } of templateRows().values()) {
+    if (typeof raw.class !== 'string' && typeof raw.extends !== 'string') continue;
+    rows.push({
+      pack,
+      path,
+      class: typeof raw.class === 'string' ? raw.class : '',
+      data: (raw.data ?? {}) as Record<string, unknown>,
+      ...(typeof raw.extends === 'string' ? { extends: raw.extends } : {}),
+      ...(raw.abstract ? { abstract: true } : {}),
+    });
   }
   // ⭐ A row that extends a kind (idea-rows W4: the fruits extend `fruit`)
   // reads as the game reads it — the kind's class and lines under its own;

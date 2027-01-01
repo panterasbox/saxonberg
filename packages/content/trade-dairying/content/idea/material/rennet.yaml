@@ -1,0 +1,22 @@
+# Rennet — the extract of a dried vell steeped in brine (dairy D8): what
+# turns milk into a curd firm enough to press. ⭐ The `coagulant` tag is the
+# whole of what it does in the engine: a pour of it into a working milk
+# batch REKEYS the batch to renneted milk (the soft-curd profile's
+# `transforms`), whatever the order of rennet and starter.
+#
+# Authors no spoilage constants: a salt extract keeps.
+extends: /nature/idea/material/kind/dairy
+data:
+  smells: [{ aroma: /nature/aromas/food/souring, strength: 300 }]
+  name: rennet
+  keywords: [rennet]
+  appearance: clear and faintly brown
+  density: 1050
+  electricalConductivity: 1.5
+  nutrients: ["water"]
+  nutrientAmounts: { water: 900000 }
+  tags: ["liquid", "coagulant", "rennet"]
+  # A spoonful, and nobody takes it neat.
+  servingKg: 0.005
+  # Stomach juice in brine, let down: 5.5.
+  ph: 5.5

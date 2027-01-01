@@ -96,7 +96,7 @@ describe('analyze pump', () => {
       b.setDefaultWind(Quantity.of(0, 'm/s'));
       b.setDefaultAtmosphere('air');
       return b;
-    }, '/stuff/idea/biome/universe');
+    }, '/nature/idea/biome/universe');
     room = makeStuff(() => new Location());
     room.setBiome(BiomeApi.getRootBiome());
     avatar = makeStuff(() => new FakeAvatar());

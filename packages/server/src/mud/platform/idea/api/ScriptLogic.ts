@@ -123,7 +123,7 @@ function settingNum(key: string, fallback: number): number {
 /**
  * Resolve the resource ceiling for a run. Tiered by **authorship** —
  * player-home / inline scripts get the tight budget, released platform
- * content (`/platform/`, `/stuff/`, `/world/`, `/trade/`, `/goods/`) the large one. v1 only has inline
+ * content (`/platform/`, `/stuff/`, `/nature/`, `/world/`, `/trade/`, `/goods/`) the large one. v1 only has inline
  * prompt scripts (the path-addressed store is P7), so `authorPath` is
  * absent and the tight tier applies; the platform tier lights up when a
  * stored recipe-script invokes with its `/stuff/…` path.
@@ -131,7 +131,7 @@ function settingNum(key: string, fallback: number): number {
 function resolveLimits(authorPath?: string): ResourceLimits {
   const platform =
     authorPath !== undefined &&
-    (authorPath.startsWith("/platform/") || authorPath.startsWith("/stuff/") || authorPath.startsWith("/world/") || authorPath.startsWith("/trade/") || authorPath.startsWith("/goods/"));
+    /^\/(?:platform|stuff|nature|world|trade|goods)\//.test(authorPath);
   return {
     sliceSteps: settingNum(AppSettingKeys.scriptSliceSteps, 1000),
     maxSteps: platform

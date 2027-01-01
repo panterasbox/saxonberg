@@ -52,8 +52,8 @@ declareFile({
   file: 'documents-path-identity.dirty.wire.test.ts',
   packs: [
     'cuisine',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'furniture',
     'expression',
     'test-fixtures',
     'panterasbox-lounge',
@@ -70,7 +70,6 @@ declareFile({
     'trade-distilling',
     'trade-shopkeeping',
     'arcana',
-    'arcane-library',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -82,7 +81,7 @@ const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 const SAWMILL = '/world/terminus/country/hearts-delight/place/sawmill';
 const POTTERS = '/world/terminus/country/hearts-delight/brickfield/place/potters-shop';
 const BAR = '/world/lounge/place/bar';
@@ -96,7 +95,7 @@ const T = {
   clay: '/trade/quarrying/thing/clay',
   alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
   gin: '/goods/cuisine/thing/drink/spirit-bottle/crowsfoot-gin',
-  primer: '/stuff/thing/magic/primer-of-glowlight',
+  primer: '/system/arcana/thing/magic/primer-of-glowlight',
 };
 
 const WIZARD = { wizard: true, committees: ['/world/terminus'] };

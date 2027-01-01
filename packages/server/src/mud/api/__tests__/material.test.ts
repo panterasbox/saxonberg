@@ -45,7 +45,7 @@ describe('Tangible.getMaterial (direct object read)', () => {
   it('returns the Material singleton for a Tangible Stuff with a path set', () => {
     const oak = makeStuff(() => new Wood());
     oak.setName('oak');
-    stampTemplatePathForTest(oak, '/stuff/idea/material/wood/oak');
+    stampTemplatePathForTest(oak, '/nature/idea/material/wood/oak');
 
     const log = makeStuff(() => new Good());
     if (!MixinApi.isTangible(log)) throw new Error('expected tangible');
@@ -56,9 +56,9 @@ describe('Tangible.getMaterial (direct object read)', () => {
 
   it('reads per-Detail overrides when detailKey is supplied', () => {
     const oak = makeStuff(() => new Wood());
-    stampTemplatePathForTest(oak, '/stuff/idea/material/wood/oak');
+    stampTemplatePathForTest(oak, '/nature/idea/material/wood/oak');
     const iron = makeStuff(() => new ElementalMetal());
-    stampTemplatePathForTest(iron, '/stuff/idea/material/element/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/element/iron');
 
     const axe = makeStuff(() => new Good());
     if (!MixinApi.isTangible(axe)) throw new Error('expected tangible');
@@ -93,7 +93,7 @@ describe('MaterialApi v2 — classification queries', () => {
   } {
     const iron = withTemplatePath(
       makeStuff(() => new ElementalMetal()),
-      '/stuff/idea/material/element/iron'
+      '/nature/idea/material/element/iron'
     );
     iron.setName('iron');
     iron.setTags(['element', 'metal', 'ferrous']);
@@ -103,7 +103,7 @@ describe('MaterialApi v2 — classification queries', () => {
 
     const carbon = withTemplatePath(
       makeStuff(() => new NonMetal()),
-      '/stuff/idea/material/element/carbon'
+      '/nature/idea/material/element/carbon'
     );
     carbon.setName('carbon');
     carbon.setTags(['element', 'non-metal']);
@@ -113,13 +113,13 @@ describe('MaterialApi v2 — classification queries', () => {
 
     const steel = withTemplatePath(
       makeStuff(() => new Alloy()),
-      '/stuff/idea/material/alloy/steel'
+      '/nature/idea/material/alloy/steel'
     );
     steel.setName('steel');
     steel.setTags(['alloy', 'metal', 'ferrous']);
     steel.setComposition([
-      { materialPath: '/stuff/idea/material/element/iron', fraction: 0.998 },
-      { materialPath: '/stuff/idea/material/element/carbon', fraction: 0.002 },
+      { materialPath: '/nature/idea/material/element/iron', fraction: 0.998 },
+      { materialPath: '/nature/idea/material/element/carbon', fraction: 0.002 },
     ]);
 
     return { iron, carbon, steel };
@@ -142,7 +142,7 @@ describe('MaterialApi v2 — classification queries', () => {
     it('a mixture without composition refs yields an empty flat map', () => {
       const granite = withTemplatePath(
         makeStuff(() => new Ore()),
-        '/stuff/idea/material/rock/granite'
+        '/nature/idea/material/rock/granite'
       );
       granite.setTags(['rock', 'igneous', 'mixture']);
       // composition empty by default
@@ -223,47 +223,47 @@ describe('MaterialApi.makeupOf / foldMakeup — combining is one rule (ceramics 
     entries.find((e) => e.materialPath === p)?.fraction ?? 0;
 
   it('a material with no record and no kind composition is itself, whole', () => {
-    const gin = mat('/stuff/idea/material/_fold/gin');
-    expect(MaterialApi.makeupOf(gin)).toEqual([{ materialPath: '/stuff/idea/material/_fold/gin', fraction: 1 }]);
+    const gin = mat('/nature/idea/material/_fold/gin');
+    expect(MaterialApi.makeupOf(gin)).toEqual([{ materialPath: '/nature/idea/material/_fold/gin', fraction: 1 }]);
   });
 
   it('⭐ a partial kind composition leaves the rest to the material itself — no mass goes missing', () => {
-    const shoulder = mat('/stuff/idea/material/_fold/shoulder', [
-      { materialPath: '/stuff/idea/material/_fold/fat', fraction: 0.12 },
+    const shoulder = mat('/nature/idea/material/_fold/shoulder', [
+      { materialPath: '/nature/idea/material/_fold/fat', fraction: 0.12 },
     ]);
     const out = MaterialApi.makeupOf(shoulder);
-    expect(share(out, '/stuff/idea/material/_fold/fat')).toBeCloseTo(0.12, 9);
-    expect(share(out, '/stuff/idea/material/_fold/shoulder')).toBeCloseTo(0.88, 9);
+    expect(share(out, '/nature/idea/material/_fold/fat')).toBeCloseTo(0.12, 9);
+    expect(share(out, '/nature/idea/material/_fold/shoulder')).toBeCloseTo(0.88, 9);
   });
 
   it('a piece’s own record wins over the kind; an over-full record scales to 1', () => {
-    const clay = mat('/stuff/idea/material/_fold/clay', [
-      { materialPath: '/stuff/idea/material/_fold/mineral', fraction: 1 },
+    const clay = mat('/nature/idea/material/_fold/clay', [
+      { materialPath: '/nature/idea/material/_fold/mineral', fraction: 1 },
     ]);
     const own = [
-      { materialPath: '/stuff/idea/material/_fold/mineral', fraction: 1 },
-      { materialPath: '/stuff/idea/material/_fold/sand', fraction: 1 },
+      { materialPath: '/nature/idea/material/_fold/mineral', fraction: 1 },
+      { materialPath: '/nature/idea/material/_fold/sand', fraction: 1 },
     ];
     const out = MaterialApi.makeupOf(clay, own);
-    expect(share(out, '/stuff/idea/material/_fold/mineral')).toBeCloseTo(0.5, 9);
-    expect(share(out, '/stuff/idea/material/_fold/sand')).toBeCloseTo(0.5, 9);
+    expect(share(out, '/nature/idea/material/_fold/mineral')).toBeCloseTo(0.5, 9);
+    expect(share(out, '/nature/idea/material/_fold/sand')).toBeCloseTo(0.5, 9);
   });
 
   it('⭐ folds by mass, expanding each part: 8 kg of 0.4 % iron sand in 16 kg is 0.2 % iron', () => {
-    const sand = mat('/stuff/idea/material/_fold/sand');
-    const ash = mat('/stuff/idea/material/_fold/ash');
-    const iron = '/stuff/idea/material/_fold/iron';
+    const sand = mat('/nature/idea/material/_fold/sand');
+    const ash = mat('/nature/idea/material/_fold/ash');
+    const iron = '/nature/idea/material/_fold/iron';
     const out = MaterialApi.foldMakeup([
       { material: sand, kg: 8, makeup: [{ materialPath: iron, fraction: 0.004 }] },
       { material: ash, kg: 8 },
     ]);
     expect(share(out, iron)).toBeCloseTo(0.002, 9);
-    expect(share(out, '/stuff/idea/material/_fold/sand')).toBeCloseTo(0.498, 9);
-    expect(share(out, '/stuff/idea/material/_fold/ash')).toBeCloseTo(0.5, 9);
+    expect(share(out, '/nature/idea/material/_fold/sand')).toBeCloseTo(0.498, 9);
+    expect(share(out, '/nature/idea/material/_fold/ash')).toBeCloseTo(0.5, 9);
     expect(out.reduce((a, e) => a + e.fraction, 0)).toBeCloseTo(1, 9);
   });
 
   it('nothing weighed folds to nothing', () => {
-    expect(MaterialApi.foldMakeup([{ material: mat('/stuff/idea/material/_fold/x'), kg: 0 }])).toEqual([]);
+    expect(MaterialApi.foldMakeup([{ material: mat('/nature/idea/material/_fold/x'), kg: 0 }])).toEqual([]);
   });
 });

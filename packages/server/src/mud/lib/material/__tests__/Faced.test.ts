@@ -60,7 +60,7 @@ function mat<K extends Material>(
     m.setSpecificHeat(Quantity.of(900, 'J/(kg·K)'));
     fill(m);
     return m;
-  }, `/stuff/idea/material/_faced/${name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_faced/${name}-${seq}`) as unknown as Material;
 }
 
 let terracotta: Material;
@@ -110,7 +110,7 @@ beforeEach(() => {
           key: 'fuse',
           rate: { referenceK: refK, zK: 30, fullDoseS: 3600 },
           scorchAboveK: runK,
-          ladder: [{ atDegree: 1, becomes: `/stuff/idea/material/_faced/${name}` }],
+          ladder: [{ atDegree: 1, becomes: `/nature/idea/material/_faced/${name}` }],
         },
       ]);
       if (leaches) m.setLeaches([{ toxin: 'lead', mgPerLPerDay: 4 }]);

@@ -1,0 +1,90 @@
+# A water mill — ⭐ the top rung, and what it BUYS you is your time back.
+#
+# `throughputKgPerMin: 0` and `kgPerMinPerKw: 0.5`: this thing has no
+# rate of its own at all. It grinds at whatever the river gives it, so a
+# mill with no wheel beside it is a building — and it says so rather than
+# quietly falling back to hand speed.
+#
+# ⚠⚠ Which also means the rate is SEASONAL, and nobody authored that. The
+# power is `rho*g*dh*Q*eta` and `Q` is the flow passing this week; a mill
+# that grinds ten sacks in spring grinds fewer in a dry August. The
+# miller's year is a real thing the physics produces for free.
+#
+# ⭐ `control: fine` — the mill FLOORS the flour at `fine`. Trued stones
+# and a good cloth embed a millwright's skill in the capital, and that
+# raises the floor of what comes out. It never raises the ceiling:
+# exceptional grain still makes exceptional flour, and poor grain still
+# makes poor flour at best.
+#
+# The toll is a tenth, in kind. That is a multure — the mill's pay is a
+# share of the flour, which pays the premises with no coin changing hands.
+class: /trade/milling/thing/GristMill
+data:
+  shortDescription: millstones
+  keywords: [millstones, stones, mill, grist]
+  register: definite
+  longDescription: |
+    A pair of stones four feet across, the runner turning slow and steady over the bedstone with the shaft coming up through the floor from the wheel below. Flour comes off warm and the whole room smells of it.
+  mass: 900
+  capabilities:
+    - { kind: millstone, control: fine }
+  kgPerMinPerKw: 0.5
+  maxThroughputKgPerMin: 10
+  extractionMin: 0.55
+  extractionMax: 1
+  extractionDefault: 0.75
+  residueFraction: 0.25
+  # ⭐⭐ **What the stones make depends on what you feed them.** Before
+  # this table there was ONE `productMaterial` per mill row and both rows
+  # pinned it to wheat flour — so a sack of malt ground here came out as
+  # WHEAT FLOUR, and every grain of grist in the realm came off a shop
+  # counter. A mill is not a flour machine; it is a machine that makes
+  # what it is fed, smaller.
+  #
+  # ⚠ First match wins, so author the specific before the general. `malt`
+  # carries no `barley` tag, so these three cannot collide.
+  products:
+  # ⭐ Malt grinds to GRIST, and bolts NOTHING (`residueFraction: 0`).
+  # The husk is the filter bed the mash lauters through — throwing it out
+  # is how you get a stuck mash, not a cleaner wort. That is why a
+  # brewer's grind and a baker's grind are different acts on one machine.
+  # Pale malt before malt: it is both.
+  - inputTag: pale-malt
+    product: /trade/milling/idea/material/food/cereal/pale-grist
+    residueFraction: 0
+    vessel: /trade/milling/thing/grist-sack
+  - inputTag: malt
+    product: /trade/milling/idea/material/food/cereal/grist
+    residueFraction: 0
+    vessel: /trade/milling/thing/grist-sack
+  - inputTag: wheat
+    product: /trade/milling/idea/material/food/cereal/wheat-flour
+    residue: /trade/milling/idea/material/food/cereal/bran
+    vessel: /trade/milling/thing/flour-sack
+    residueVessel: /trade/milling/thing/bran-sack
+  - inputTag: barley
+    product: /trade/milling/idea/material/food/cereal/barley-flour
+    residue: /trade/milling/idea/material/food/cereal/bran
+    vessel: /trade/milling/thing/flour-sack
+    residueVessel: /trade/milling/thing/bran-sack
+  # ⭐ Maize, oats and rice go through whole: there is nothing to bolt out.
+  - inputTag: maize
+    product: /trade/milling/idea/material/food/cereal/cornmeal
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
+  - inputTag: oats
+    product: /trade/milling/idea/material/food/cereal/oatmeal
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
+  - inputTag: rice
+    product: /trade/milling/idea/material/food/cereal/rice-flour
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
+  productMaterial: /trade/milling/idea/material/food/cereal/wheat-flour
+  residueMaterial: /trade/milling/idea/material/food/cereal/bran
+  productVessel: /trade/milling/thing/flour-sack
+  residueVessel: /trade/milling/thing/bran-sack
+  tollFraction: 0.1
+  tollBinPath: /trade/milling/thing/toll-bin
+  # ⭐ The dust a grind throws into a shut room (cleanliness D22).
+  dustMaterial: /nature/idea/material/gas/flour-dust

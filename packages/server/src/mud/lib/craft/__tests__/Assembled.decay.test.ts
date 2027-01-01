@@ -30,9 +30,9 @@ import type { MendRecord } from '../../material/Durable';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { rememberShippedJoints } from './joint-fixtures';
 
-const IRON = '/stuff/idea/material/_test/dc-iron';
-const ASH = '/stuff/idea/material/_test/dc-ash';
-const GLASS = '/stuff/idea/material/_test/dc-glass';
+const IRON = '/nature/idea/material/_test/dc-iron';
+const ASH = '/nature/idea/material/_test/dc-ash';
+const GLASS = '/nature/idea/material/_test/dc-glass';
 const PICK = '/x/thing/dc-pick';
 const ANCHOR = '/x/thing/dc-anchor';
 
@@ -215,9 +215,9 @@ describe('refusals name the row, the part and the reason', () => {
       w.setName('linenish');
       w.setDegradation({ rot: { perYear: 0.03 } });
       return w;
-    }, '/stuff/idea/material/_test/dc-linen');
+    }, '/nature/idea/material/_test/dc-linen');
     const bar = makeStuffAtPath(() => new Assembly(), '/x/thing/dc-fade');
-    bar.setMaterial(StuffApi.findByTemplatePath('/stuff/idea/material/_test/dc-linen') as never);
+    bar.setMaterial(StuffApi.findByTemplatePath('/nature/idea/material/_test/dc-linen') as never);
     await expect(applier().apply(bar, { decay: { whole: { fade: 'faded' } } }, { mode: 'mint' })).rejects.toThrow(
       /fade is a dyed thing's/,
     );

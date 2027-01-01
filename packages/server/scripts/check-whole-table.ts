@@ -40,7 +40,7 @@
  * reads, and *"the operation really is over all of them"* is an argument
  * for moving the narrowing INTO the owner, not for an exemption.
  *
- * Walks the kernel tree and every capability pack's `src/`; tests are
+ * Walks the kernel tree and every capability pack's `source/`; tests are
  * exempt (a test asserting on a whole table is asserting, not querying).
  *
  * Self-enrolls: `lint:family` derives its roster from package.json.

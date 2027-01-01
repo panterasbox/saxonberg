@@ -32,19 +32,18 @@ import type {
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { CultureApi } from '../../../../../api/culture';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 const SAPIENS_PATH =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
 const ELF_PATH =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
-const FLESH_PATH = '/stuff/idea/material/flesh';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
+const FLESH_PATH = '/nature/idea/material/flesh';
 const TERMINUS = '/culture/terminus/cultures/terminus';
 const TERMINUS_BANK = '/culture/terminus/name-banks/terminus';
-const CULTURES_PACK = fileURLToPath(new URL('../../../../../../../../content/cultures/content/', import.meta.url));
-const shipped = (rel: string): Record<string, unknown> =>
-  YAML.parse(readFileSync(CULTURES_PACK + rel, 'utf8')) as Record<string, unknown>;
+const shipped = (path: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 
 /** Every name Terminus's shipped bank holds, by half. */
 function terminusNames(part: 'given' | 'surname'): string[] {
@@ -67,10 +66,10 @@ describe('EmbodyController step model', () => {
     CultureApi.nameBanks().forget();
     EmbodyController.resetConfigCache();
     // The upbringing's culture and its bank, as the store serves them.
-    CultureApi.cultures().remember(TERMINUS, CultureApi.cultures().parse(shipped('terminus/cultures/terminus.yaml'), TERMINUS));
+    CultureApi.cultures().remember(TERMINUS, CultureApi.cultures().parse(shipped(TERMINUS), TERMINUS));
     CultureApi.nameBanks().remember(
       TERMINUS_BANK,
-      CultureApi.nameBanks().parse(shipped('terminus/name-banks/terminus.yaml'), TERMINUS_BANK),
+      CultureApi.nameBanks().parse(shipped(TERMINUS_BANK), TERMINUS_BANK),
     );
 
     const interactive = makeStuff(
@@ -432,6 +431,6 @@ describe('EmbodyController.loadConfig — the starting kit (aether-devices D11)'
   it('carries the starting kit: a bound Hollis Pal, into a pocket', async () => {
     const { default: EmbodyController } = await import('../EmbodyController');
     const kit = EmbodyController.loadConfig().startingKit ?? [];
-    expect(kit).toContainEqual({ item: '/stuff/thing/gear/hollis-pal', bound: true, into: 'pocket' });
+    expect(kit).toContainEqual({ item: '/goods/tools/thing/gear/hollis-pal', bound: true, into: 'pocket' });
   });
 });

@@ -29,7 +29,7 @@ declareFile({
     'trade-baking',
     'trade-smithing',
     'test-fixtures',
-    'generic-objects',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

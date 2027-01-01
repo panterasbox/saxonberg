@@ -27,8 +27,8 @@
  * ```
  *
  * ⭐ **Installing a pack installs its channels, and nothing else
- * registers them.** A trade ships `content/<root>/idea/reading/<x>.yaml`
- * and `src/idea/reading/<X>Reading.ts` and is done: no platform file
+ * registers them.** A trade ships `content/idea/reading/<x>.yaml`
+ * and `source/idea/reading/<X>Reading.ts` and is done: no platform file
  * changes, no list to edit, no stanza in a kernel view. That is the
  * requirements doc's load-bearing test, and the reason this is a row
  * rather than a `subcommands:` key — a stanza in the platform's view is

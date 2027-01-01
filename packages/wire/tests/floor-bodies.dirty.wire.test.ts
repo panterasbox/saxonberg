@@ -70,7 +70,7 @@ declareFile({
   file: 'floor-bodies.dirty.wire.test.ts',
   // `saxonberg` ships the guild (its hall on B Street) and `tpa` the Authority its
   // member seat names in `issuedBy`; `compact-law` the `law` kind a draft is.
-  packs: ['platform', 'saxonberg', 'tpa', 'generic-objects', 'compact-law'],
+  packs: ['platform', 'saxonberg', 'tpa', 'nature', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -2,9 +2,9 @@
  * PackApi — the content-pack installer surface.
  *
  * A **content pack** is a standalone, git-versioned package
- * (`@saxonberg/content-*`) of `content/` (YAML — the installer's
- * jurisdiction) and, at the **capability rung**, `src/` (the TypeScript
- * classes that content names). The pack files are the **source of
+ * (`@saxonberg/content-*`) of rows (`content/`), documents (`documents/`) and,
+ * at the **capability rung**, the TypeScript classes those rows name
+ * (`source/`); `PackLayout` says which file is what, and at which address. The pack files are the **source of
  * truth**; the database is a *derived install* of them, and a pack's
  * code loads through the same class-path resolver as the kernel's.
  *
@@ -138,6 +138,16 @@ export interface PackManifest {
    * Optional in `pack.yaml` (defaults to `/<id>`); must start with `/`.
    */
   root: string;
+  /**
+   * The other ground it stands on: a folder's name to the address it means
+   * (`{ wiki: '/wiki' }`), for its rows and documents. See `PackLayout`.
+   */
+  grounds: Readonly<Record<string, string>>;
+  /**
+   * Paths on its ground that any pack may file entries in, each at the address
+   * of the thing it is about (the wiki, the addresses). `lint:pack-layout` holds it.
+   */
+  registers: readonly string[];
   /** What the registries grant this pack at install (wave 3). */
   requires: PackRequires;
   /** The pack's eager-at-boot templates (wave 3). */
@@ -213,11 +223,11 @@ export interface PackReconcileResult {
   boot: Record<'sync-read' | 'producer', number>;
   /** A maintainers group with ≥1 member, or an organization with ≥1 position holder. */
   staffed: boolean;
-  /** `capability` when the pack ships a `src/`, else `data` (D4). */
+  /** `capability` when the pack ships a `source/`, else `data` (D4). */
   rung: 'capability' | 'data';
-  /** Every class the pack's rows name → `kernel`, or the pack `src/` file that backs it. */
+  /** Every class the pack's rows name → `kernel`, or the pack `source/` file that backs it. */
   classOrigins: Record<string, string>;
-  /** `pack sync` only: the `src/`-relative files hot-swapped because their hash changed. */
+  /** `pack sync` only: the `source/`-relative files hot-swapped because their hash changed. */
   codeReloaded: string[];
 }
 
@@ -308,10 +318,10 @@ export interface PackInstallRecord {
   /** The manifest's `boot:` as applied (`[]` on a failed pack) — what `bootManifest` reads. */
   boot: PackBootEntry[];
   maintainers: PackMaintainers;
-  /** Derived at install: `capability` when the pack ships a `src/`, else `data`. */
+  /** Derived at install: `capability` when the pack ships a `source/`, else `data`. */
   rung: 'capability' | 'data';
   /**
-   * `src/`-relative file → sha256 of the source the install (or the
+   * `source/`-relative file → sha256 of the source the install (or the
    * last `pack sync`) ran against. `pack status` compares it to disk:
    * a differing file is code the running server has not loaded.
    */
@@ -327,10 +337,10 @@ export interface PackStatusReport {
   refused: 'test-only' | null;
   /** The manifest version (when discovered). */
   manifestVersion: string | null;
-  /** `capability` (ships `src/`) or `data`; `null` when neither discovered nor recorded. */
+  /** `capability` (ships `source/`) or `data`; `null` when neither discovered nor recorded. */
   rung: 'capability' | 'data' | null;
   /**
-   * Capability packs only: `current` when every `src/` file on disk
+   * Capability packs only: `current` when every `source/` file on disk
    * matches what the record installed against, `stale` when an edit
    * has not been loaded (`pack sync` in dev; a restart in prod).
    */
@@ -498,7 +508,7 @@ export class PackApi {
 
   /**
    * Discovery's registration half, with no install: publish every
-   * capability pack's `src/` to the class-namespace table
+   * capability pack's `source/` to the class-namespace table
    * (`ModuleApi.registerPackSource`) so `StuffApi.resolveClassFile` can
    * serve `/<root>/…` class paths. `install` does this itself first
    * thing; this is for `test-bootstrap` and any caller that needs pack
@@ -510,14 +520,12 @@ export class PackApi {
   }
 
   /**
-   * The shipped packs' `content/` roots, in install order (sync — a
-   * disk read of the manifests, honoring `SAXONBERG_PACKS`). What the
-   * command preload reads OFFLINE (no document store): the files are
-   * the source of truth, and with no store to serve them they are read
-   * directly. A booted server never reads them — a store miss is a miss.
+   * Every document of one kind the discoverable packs ship, and the file it is
+   * in — off disk, with no database: the command views a stripped boot or a
+   * unit test reads before any store exists.
    */
-  public static contentRoots(): string[] {
-    return logic().contentRoots();
+  public static shippedDocuments(kind: string): Array<{ path: string; file: string }> {
+    return logic().shippedDocuments(kind);
   }
 
   /**

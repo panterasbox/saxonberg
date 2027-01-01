@@ -79,14 +79,14 @@ and structurally the kernel's. Three things moved:
 |---|---|
 | `packages/server/src/mud/lib/travel/TravelNode.ts` | **the seam** — the shape a travel network answers, declared in the kernel |
 | `packages/server/src/mud/platform/idea/cmd/movement/TeleportController.ts` | **the verb** — free movement + the anchored spell, delegating the ride; bare `teleport` is `TeleportBareController` (*Teleport where?* + the node's `boardHint()`) |
-| `packages/content/tpa/src/lib/FastTravel.ts` | the node mixin — routes, board, timetable, `boardLabel`, `priceRide`/`quoteRide`, `sellTicket`, and `ride()`: everything the NETWORK decides |
-| `packages/content/tpa/src/thing/TpaTerminal.ts` | the concrete terminal: a node that runs on mana |
-| `packages/content/tpa/src/thing/TpaBooth.ts` | ⭐ **the booth** — an optional enclosure a console stands in: one at a time, the house rule's clocks, the street's words ([The booth](#-the-booth--the-standard-stop)) |
-| `packages/content/tpa/src/thing/TravelCard.ts` | the carryable instrument |
-| `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
-| `packages/content/tpa/src/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
-| `packages/content/tpa/content/system/tpa/` | `tpa` (bare · `register` · `ticket`) + `procure card`, the card, the ticket, the Authority |
-| `packages/content/arcana/src/lib/ManaPowered.ts` | the socket every mana-powered device draws from |
+| `packages/content/tpa/source/lib/FastTravel.ts` | the node mixin — routes, board, timetable, `boardLabel`, `priceRide`/`quoteRide`, `sellTicket`, and `ride()`: everything the NETWORK decides |
+| `packages/content/tpa/source/thing/TpaTerminal.ts` | the concrete terminal: a node that runs on mana |
+| `packages/content/tpa/source/thing/TpaBooth.ts` | ⭐ **the booth** — an optional enclosure a console stands in: one at a time, the house rule's clocks, the street's words ([The booth](#-the-booth--the-standard-stop)) |
+| `packages/content/tpa/source/thing/TravelCard.ts` | the carryable instrument |
+| `packages/content/tpa/source/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
+| `packages/content/tpa/source/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
+| `packages/content/tpa/content/` | `tpa` (bare · `register` · `ticket`) + `procure card`, the card, the ticket, the Authority |
+| `packages/content/arcana/source/lib/ManaPowered.ts` | the socket every mana-powered device draws from |
 | `packages/server/src/mud/api/magic.ts` | `relocationCost` — the kernel's `m·g·Δh` |
 
 ⚠ A pack cannot add to the kernel's `Mixins` registry, so narrowing is
@@ -590,7 +590,7 @@ people. ⭐ **Agencies are documents** (alpha-places W11 — lens 2: a second
 agency is one file, no code). The `tpa` pack declares the kind `tpa-agency`
 (`shipped: { in-tree: agencies }`); a realm pack that wants an agency ships
 **one document per agent** at `/system/tpa/agencies<agent's identity path>`
-(`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
+(`documents/agencies/world/lounge/idea/business.tpa-agency.yaml` →
 `/system/tpa/agencies/world/lounge/idea/business`):
 
 ```yaml
@@ -601,7 +601,7 @@ to: { list: /world/lounge/idea/business/records/runners }   # or { seat: member 
 
 The path is under the Authority's pen (`/system/tpa`), so an agent cannot
 grant itself a stop; the document is read by the value class
-`tpa/src/lib/AgencyGrant.ts`, which **throws** on a malformed grant (`from`
+`tpa/source/lib/AgencyGrant.ts`, which **throws** on a malformed grant (`from`
 a path, `stops` non-empty, `to` exactly one of `list` or `seat`). Each reader
 holds the agent and reads ONE path — no merge, no search, no boot entry.
 (Retired: the `tpa.agencies` setting, first-installer-wins.)
@@ -625,7 +625,7 @@ is the market run's build):
   ([npc-dialogue.md](./npc-dialogue.md)).
 - **On joining — `to: { seat }`** (the Moderators' Guild → its members, to
   Saxonberg). The Authority's row is the pack class `TeleportAuthority`
-  (`tpa/src/idea/TeleportAuthority.ts` — the kernel `Business`, composing
+  (`tpa/source/idea/TeleportAuthority.ts` — the kernel `Business`, composing
   `SeatIssuerMixin`), so a seat names it in `issuedBy`
   ([employment.md](./employment.md)). At a hire into that seat employment
   asks it; it reads the organization's agency, requires `to.seat` to be the

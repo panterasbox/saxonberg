@@ -175,7 +175,7 @@ deliberately does not ship.*
 
 *Shipped — legibility rides the `worn` field + the impression line, no
 engine gauge from dress to regard, the demonstrator brain is
-`trade-tailoring/src/behavior/tailors.ts` → textiles.md § The
+`trade-tailoring/source/behavior/tailors.ts` → textiles.md § The
 presentation + § The social and arcane seams. `livery` did not ship
 (see Decision 7's naming note).*
 
@@ -389,7 +389,7 @@ genuinely bad, collapses the whole question back to a solved one.
    zoning and may not belong in either. This is the cosmetics slate's
    open question 9, still open.
 2. *Resolved — `dyeing` is its own Discipline
-   (`trade-dyeing/content/trade/dyeing/idea/Discipline/dyeing.yaml`).*
+   (`trade-dyeing/content/idea/Discipline/dyeing.yaml`).*
 3. *Resolved — two chemistries, 2 × 4 plus woad → textiles.md § Dye,
    wash and fade.*
 4. *Resolved — flax only → textiles.md § What this build deliberately

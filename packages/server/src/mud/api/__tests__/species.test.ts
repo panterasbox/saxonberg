@@ -30,16 +30,16 @@ function setupAnimaliaOrganism(): {
 } {
   const animalia = withTemplatePath(
     makeStuff(() => new Clade()),
-    '/stuff/idea/species/animalia'
+    '/nature/idea/species/animalia'
   );
   animalia.setName('Animalia');
   animalia.setRank('kingdom');
 
   const sapiens = withTemplatePath(
     makeStuff(() => new Person()),
-    '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+    '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
   );
-  sapiens.setClade('/stuff/idea/species/animalia');
+  sapiens.setClade('/nature/idea/species/animalia');
   // ⭐ Its kind's five channels, each the human default (kind/animal, species D8).
   sapiens.setSenses({ vision: {}, hearing: {}, smell: {}, touch: {}, taste: {} });
 
@@ -51,16 +51,16 @@ function setupAnimaliaOrganism(): {
 function setupConstructaOrganism(): InstanceType<typeof OrganismThing> {
   const constructa = withTemplatePath(
     makeStuff(() => new Clade()),
-    '/stuff/idea/species/constructa'
+    '/nature/idea/species/constructa'
   );
   constructa.setName('Constructa');
   constructa.setRank('kingdom');
 
   const robot = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/constructa/constructa/sapiens'
+    '/nature/idea/species/constructa/constructa/sapiens'
   );
-  robot.setClade('/stuff/idea/species/constructa');
+  robot.setClade('/nature/idea/species/constructa');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(robot);
@@ -137,15 +137,15 @@ describe('SpeciesApi', () => {
     it('Plantae: never animate (no Agent surface in v1)', () => {
       const plantae = withTemplatePath(
         makeStuff(() => new Clade()),
-        '/stuff/idea/species/plantae'
+        '/nature/idea/species/plantae'
       );
       plantae.setName('Plantae');
       plantae.setRank('kingdom');
       const peace = withTemplatePath(
         makeStuff(() => new Species()),
-        '/stuff/idea/species/plantae/.../wallisii'
+        '/nature/idea/species/plantae/.../wallisii'
       );
-      peace.setClade('/stuff/idea/species/plantae');
+      peace.setClade('/nature/idea/species/plantae');
       const plant = makeStuff(() => new OrganismThing());
       plant.setSpecies(peace);
       plant.setLifecycleState('alive');
@@ -210,7 +210,7 @@ describe('the dossier shows the effective sense (idea-rows W6)', () => {
   it('an animal that authors no eye or nose reads the default ones', async () => {
     setupAnimaliaOrganism();
     const sapiens = StuffApi.findByTemplatePath<Person>(
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
     )!;
     expect(sapiens.senseProfile('vision')).toBeNull();
     const dossier = await SpeciesApi.buildDossier(sapiens, sapiens.getTemplatePath()!);
@@ -222,7 +222,7 @@ describe('the dossier shows the effective sense (idea-rows W6)', () => {
   it('a species outside the animals claims no eye it lacks', async () => {
     setupConstructaOrganism();
     const robot = StuffApi.findByTemplatePath<Species>(
-      '/stuff/idea/species/constructa/constructa/sapiens'
+      '/nature/idea/species/constructa/constructa/sapiens'
     )!;
     const dossier = await SpeciesApi.buildDossier(robot, robot.getTemplatePath()!);
     const labels = dossier.sections.flatMap((s) => s.rows).map((r) => r.label);

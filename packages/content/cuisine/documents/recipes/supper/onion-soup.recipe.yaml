@@ -1,0 +1,42 @@
+# Onion soup, and the whole of it is patience. ⭐ An hour in butter turns something
+# that made you cry into something sweet, and no ingredient on this list is sweet:
+# taste the onion first. Ten minutes of the same fire makes a sharp thin soup.
+#
+# ⭐ A dish inside a dish: the toast and cheese on top was cooked by itself, and it
+# goes on tasting of that.
+name: Onion Soup
+keywords: [onion-soup, "onion soup"]
+inputSlots:
+- slot: onions
+  category: onion
+  minGrade: poor
+  kind: item
+  massKg: 0.4
+- slot: butter
+  category: cooking-fat
+  minGrade: poor
+  measureL: 0.03
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.3
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.0015
+- slot: toast
+  category: recipe:toasted-cheese
+  minGrade: poor
+  measureL: 0.15
+toolCapabilities: [pot]
+outputTemplate: /goods/tableware/thing/bowl
+outputAppearance: a deep brown onion soup under a raft of toasted cheese
+outputApplication: edible
+outputPortionL: 0.6
+stages:
+- { requiresHeatK: 385, holdS: 3600, maxHeatK: 480, medium: cooking-fat }
+- { requiresHeatK: 373, holdS: 900, maxHeatK: 373, medium: water }
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.05, where: hands }

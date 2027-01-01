@@ -11,7 +11,7 @@ import Good from '../../../../lib/stuff/Good';
 import { StuffApi } from '../../../../api/stuff';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 
-const BIPED = '/stuff/idea/species/BodyPlan/biped';
+const BIPED = '/nature/idea/species/BodyPlan/biped';
 
 afterEach(() => StuffApi.clearAll());
 
@@ -32,6 +32,6 @@ describe('Garment', () => {
     g.setSlotClaims({ [BIPED]: ['torso'] });
     expect(g.getSlotClaim(BIPED)).toEqual(['torso']);
     // Unknown body plan → no claim.
-    expect(g.getSlotClaim('/stuff/idea/species/BodyPlan/quadruped')).toEqual([]);
+    expect(g.getSlotClaim('/nature/idea/species/BodyPlan/quadruped')).toEqual([]);
   });
 });

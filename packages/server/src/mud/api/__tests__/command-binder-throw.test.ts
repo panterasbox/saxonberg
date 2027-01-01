@@ -24,7 +24,6 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { CommandApi, type CommandContext } from '../command';
 import { CommandLineApi } from '../command-line';
 import type { MqlOneResult } from '../mql';
@@ -46,6 +45,7 @@ import type Interactive from '../../platform/idea/Interactive';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Container } from '../../lib/spatial/Container';
 import type { CommandGiver } from '../../lib/command/CommandGiver';
+import { documentFile } from '../../../../scripts/pack-roots';
 
 const THROW_YAML = 'platform/cmd/inventory/throw.yaml';
 
@@ -66,7 +66,7 @@ class TestGiver extends ContainerMixin(
  * scope so a test can pin what a *narrower* scope would cost.
  */
 function realThrow(itemScope?: string, file = 'throw.yaml'): CommandDefinition {
-  const path = fileURLToPath(new URL(`../../../../../content/platform/content/platform/cmd/inventory/${file}`, import.meta.url));
+  const path = documentFile(`/platform/cmd/inventory/${file.replace(/\.yaml$/, '')}`);
   let text = readFileSync(path, 'utf8');
   if (itemScope !== undefined) {
     text = text.replace(/scope: "~reachable"/, `scope: "${itemScope}"`);

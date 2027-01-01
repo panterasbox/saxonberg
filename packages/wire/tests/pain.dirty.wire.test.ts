@@ -46,7 +46,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'pain.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'trade-medicine', 'species'],
+  packs: ['platform', 'test-fixtures', 'trade-medicine', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

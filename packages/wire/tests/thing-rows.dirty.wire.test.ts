@@ -51,8 +51,11 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'generic-objects',
-    'base-library',
+    'arms',
+    'clothing',
+    'tableware',
+    'tools',
+    'nature',
     'test-fixtures',
     'panterasbox-lounge',
     'trade-bottling',
@@ -114,25 +117,25 @@ const R = {
   can: '/goods/cuisine/thing/drink/can-of-cola',
   highball: '/trade/hospitality/thing/serving-vessel/highball',
   flourSack: '/trade/milling/thing/flour-sack',
-  pail: '/stuff/thing/vessel/pail',
-  thermos: '/stuff/thing/vessel/thermos',
+  pail: '/trade/coopering/thing/pail',
+  thermos: '/goods/tableware/thing/vessel/thermos',
   wineBottle: '/trade/winemaking/thing/wine-bottle',
-  dryLog: '/stuff/thing/items/dry-log',
+  dryLog: '/goods/tools/thing/dry-log',
   charcoal: '/trade/fuel/thing/charcoal',
   mug: '/trade/hospitality/thing/serving-vessel/mug',
   campChair: `${T}/city/university-avenue/thing/camp-chair`,
-  trapKit: '/stuff/thing/traps/trap-kit',
+  trapKit: '/goods/arms/thing/traps/trap-kit',
   axeHead: '/trade/smithing/thing/part/axe-head',
   axeHaft: '/trade/carpentry/thing/timber/axe-haft',
   fieldStone: '/trade/farming/thing/field-stone',
   slag: '/trade/smelting/thing/slag',
   lime: '/goods/cuisine/thing/produce/lime',
   soap: '/trade/chandlery/thing/soap-bar',
-  shirt: '/stuff/thing/clothes/work-shirt',
+  shirt: '/goods/clothing/thing/work-shirt',
   boots: '/trade/diving/thing/boots',
 };
 
-const WATER = '/stuff/idea/material/bulk/water';
+const WATER = '/nature/idea/material/bulk/water';
 /**
  * ⭐ "Nearly empty", in numbers. Below the mass where its power stops
  * binding a fire burns at 1500 W/kg, so its tail is exponential with a time
@@ -143,8 +146,8 @@ const WATER = '/stuff/idea/material/bulk/water';
  */
 const NEARLY_EMPTY_OIL_L = 0.00125;
 const NEARLY_EMPTY_OAK_KG = 0.0012;
-const LAMP_OIL = '/stuff/idea/material/bulk/lamp-oil';
-const OAK = '/stuff/idea/material/wood/oak';
+const LAMP_OIL = '/trade/fuel/idea/material/lamp-oil';
+const OAK = '/nature/idea/material/wood/oak';
 
 /** `analyze light`'s words for a place too dark to work in, and for one lit. */
 const DARK = /pitch dark|barely enough to move by/;
@@ -1029,14 +1032,14 @@ const PASTED_JERKIN = [
   'data:',
   '  shortDescription: plain jerkin',
   '  mass: 0.6',
-  '  slotClaims: { "/stuff/idea/species/BodyPlan/biped": [torso, arms] }',
+  '  slotClaims: { "/nature/idea/species/BodyPlan/biped": [torso, arms] }',
 ];
 
 suite('18 — the gate', () => {
   it('⭐ a planted garment pasting the top family’s slots fails, naming the family to extend', () => {
     const { status, out } = plantedGate(PASTED_JERKIN);
     expect(status, out).not.toBe(0);
-    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
+    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/platform\/thing\/clothes\/kind\/top`/);
   }, 300_000);
 });
 
@@ -1121,7 +1124,7 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
 
   it('18: the gate against the same garment extending its family', async () => {
     await red('18 · extends the kind', () => {
-      const { status, out } = plantedGate(['extends: /stuff/thing/clothes/kind/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
+      const { status, out } = plantedGate(['extends: /platform/thing/clothes/kind/top', 'data:', '  shortDescription: plain jerkin', '  mass: 0.6']);
       expect(status, out).not.toBe(0);
     });
   }, 300_000);

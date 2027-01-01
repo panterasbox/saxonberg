@@ -9,35 +9,24 @@
  * Each shipped template earns its place by demonstrating a
  * substrate property:
  *
- *   /stuff/idea/biome/                        FolderZone     ← admin root
- *   /stuff/idea/biome/universe                Biome          ← inheritance root
- *   /stuff/idea/biome/outdoor/                FolderZone     ← admin sub-tree
- *   /stuff/idea/biome/outdoor/baseline        SkyExposedBiome
- *   /stuff/idea/biome/outdoor/meadow          SkyExposedBiome ← 3-deep chain
- *   /stuff/idea/biome/indoor/                 FolderZone
- *   /stuff/idea/biome/indoor/baseline         Biome
+ *   /nature/idea/biome/                        FolderZone     ← admin root
+ *   /nature/idea/biome/universe                Biome          ← inheritance root
+ *   /nature/idea/biome/outdoor/                FolderZone     ← admin sub-tree
+ *   /nature/idea/biome/outdoor/baseline        SkyExposedBiome
+ *   /nature/idea/biome/outdoor/meadow          SkyExposedBiome ← 3-deep chain
+ *   /nature/idea/biome/indoor/                 FolderZone
+ *   /nature/idea/biome/indoor/baseline         Biome
  *
  * (The two cafeteria rows were deleted by the rubber build: no place named
  * them, and a glass roof is now a place's own `roof:`, never a biome.)
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
-import { createRequire } from 'module';
-import { fileURLToPath } from 'url';
-import { dirname, join, relative } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const __filename = fileURLToPath(import.meta.url);
-// The biome roster now ships in the base-library content pack (lifted out of
-// `seeds/`). Resolve the pack root the same way the installer does, then read
-// its `content/stuff/idea/biome` namespace mirror.
-const PACK_ROOT = dirname(
-  createRequire(import.meta.url).resolve(
-    '@saxonberg/content-base-library/package.json',
-  ),
-);
-const SEEDS_DIR = join(PACK_ROOT, 'content/stuff/idea/biome');
+const ROOT = '/nature/idea/biome';
 
 interface BiomeSeed {
   class: string;
@@ -46,41 +35,26 @@ interface BiomeSeed {
   data?: Record<string, unknown>;
 }
 
-function loadSeed(relativePath: string): BiomeSeed {
-  const path = join(SEEDS_DIR, relativePath);
-  expect(existsSync(path), `seed missing: ${relativePath}`).toBe(true);
-  return YAML.parse(readFileSync(path, 'utf-8')) as BiomeSeed;
-}
-
-function listYamlsRelative(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      out.push(...listYamlsRelative(full));
-    } else if (entry.endsWith('.yaml')) {
-      out.push(relative(SEEDS_DIR, full));
-    }
-  }
-  return out;
+function loadSeed(at: string): BiomeSeed {
+  return YAML.parse(readFileSync(rowFile(`${ROOT}/${at}`), 'utf-8')) as BiomeSeed;
 }
 
 describe('Biome roster — slim demonstrative inventory', () => {
-  it('the /stuff/idea/biome folder template is a FolderZone', () => {
+  it('the /nature/idea/biome folder template is a FolderZone', () => {
     const seed = YAML.parse(
-      readFileSync(join(SEEDS_DIR, '../biome.yaml'), 'utf-8'),
+      readFileSync(rowFile(ROOT), 'utf-8'),
     ) as BiomeSeed;
     expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 
   it('sub-folders for sub-team scoping are FolderZones', () => {
-    for (const f of ['outdoor.yaml', 'indoor.yaml']) {
+    for (const f of ['outdoor', 'indoor']) {
       expect(loadSeed(f).class).toBe('/platform/idea/zone/FolderZone');
     }
   });
 
   it('universe is the inheritance root with all five defaults and no parent', () => {
-    const seed = loadSeed('universe.yaml');
+    const seed = loadSeed('universe');
     expect(seed.class).toBe('/platform/idea/Biome');
     const d = seed.data ?? {};
     expect(seed.extends).toBeUndefined();
@@ -92,24 +66,24 @@ describe('Biome roster — slim demonstrative inventory', () => {
   });
 
   it('outdoor/baseline is SkyExposed and extends universe', () => {
-    const seed = loadSeed('outdoor/baseline.yaml');
+    const seed = loadSeed('outdoor/baseline');
     expect(seed.class).toBe('/platform/idea/SkyExposedBiome');
-    expect(seed.extends).toBe('/stuff/idea/biome/universe');
+    expect(seed.extends).toBe('/nature/idea/biome/universe');
   });
 
   it('outdoor/meadow is SkyExposed and extends outdoor/baseline (3-deep chain)', () => {
-    const seed = loadSeed('outdoor/meadow.yaml');
+    const seed = loadSeed('outdoor/meadow');
     // Its class is outdoor/baseline's, inherited — not restated (agent-rows W1).
     expect(seed.class).toBeUndefined();
-    expect(seed.extends).toBe('/stuff/idea/biome/outdoor/baseline');
+    expect(seed.extends).toBe('/nature/idea/biome/outdoor/baseline');
   });
 
   it('indoor/baseline is plain Biome and extends universe', () => {
-    const seed = loadSeed('indoor/baseline.yaml');
+    const seed = loadSeed('indoor/baseline');
     // Plain Biome is the universe's class, inherited — not restated (agent-rows W1).
     expect(seed.class).toBeUndefined();
-    expect(loadSeed('universe.yaml').class).toBe('/platform/idea/Biome');
-    expect(seed.extends).toBe('/stuff/idea/biome/universe');
+    expect(loadSeed('universe').class).toBe('/platform/idea/Biome');
+    expect(seed.extends).toBe('/nature/idea/biome/universe');
   });
 
   it('no other biome seeds have crept in (slim roster discipline)', () => {
@@ -118,15 +92,23 @@ describe('Biome roster — slim demonstrative inventory', () => {
     // same pattern: a curated handful of leaves that prove out the
     // substrate, not a content roster.
     const expected = new Set([
-      'universe.yaml',
-      'outdoor.yaml',
-      'outdoor/baseline.yaml',
-      'outdoor/meadow.yaml',
-      'indoor.yaml',
-      'indoor/baseline.yaml',
+      'universe',
+      'outdoor',
+      'outdoor/baseline',
+      'outdoor/meadow',
+      'indoor',
+      'indoor/baseline',
+      // The wood's, and the water's: nature has every biome, whoever's place names it.
+      'outdoor/woodland',
+      'outdoor/open-water',
+      'water',
+      'water/open',
+      'water/under',
     ]);
     const actual = new Set(
-      listYamlsRelative(SEEDS_DIR).map((p) => p.split('/').join('/')),
+      packFiles()
+        .filter((f) => f.tree === 'content' && f.pack === 'nature' && f.address.startsWith(`${ROOT}/`))
+        .map((f) => f.address.slice(ROOT.length + 1)),
     );
     expect(actual).toEqual(expected);
   });

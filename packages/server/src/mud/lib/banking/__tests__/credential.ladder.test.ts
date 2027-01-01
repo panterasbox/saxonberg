@@ -68,7 +68,7 @@ async function pocket(
   funds: number
 ): Promise<{ alice: TestAvatar; card: PaymentCard; accountId: string }> {
   const alice = avatar("/platform/agent/Avatar/alice");
-  const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+  const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
   ContainmentApi.move(card, alice as never);
   const accountId = await asOwner(alice, () =>
     BankingApi.openAccount(BANK_A, "goodkin", BankingApi.compactCurrency())
@@ -123,7 +123,7 @@ describe("Credential risk ladder", () => {
 
     // reissue a fresh card for the same account → spends again
     vi.spyOn(StuffApi, "clone").mockImplementation((async () => {
-      return makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+      return makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     }) as unknown as typeof StuffApi.clone);
     await asOwner(alice, () => BankingApi.issueCard(accountId, 1000));
     await asOwner(alice, () =>
@@ -144,7 +144,7 @@ describe("Credential risk ladder", () => {
   it("the person holds the payment link as their own state; a card is the carryable one (the Exchange build)", () => {
     class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(Idea))) {}
     const person = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/ladder");
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     expect(MixinApi.isContainable(card)).toBe(true);
     expect(MixinApi.isCredentialWallet(person)).toBe(true);
     expect(person.hasCredential("payment")).toBe(true);

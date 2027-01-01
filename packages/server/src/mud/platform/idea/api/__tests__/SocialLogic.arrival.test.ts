@@ -14,8 +14,7 @@
  */
 
 import '../../../../../test-bootstrap';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SocialApi } from '../../../../api/social';
@@ -57,22 +56,23 @@ import { StuffApi } from '../../../../api/stuff';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import { rowFile, shippedDocuments } from '../../../../../../scripts/pack-roots';
 
 const AVA = '/platform/agent/Avatar/ava';
 const MESSAGES = '/platform/idea/app/messages';
 const HELLO = '/test/pack/idea/app/hello';
-const CONTENT = join(process.cwd(), '../content/platform/content');
-const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(join(CONTENT, at), 'utf8')) as Record<string, unknown>;
+const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(at, 'utf8')) as Record<string, unknown>;
+/** The platform's shipped documents under `/platform/<dir>`, by their words. */
 const under = (dir: string): Map<string, Record<string, unknown>> =>
   new Map(
-    (readdirSync(join(CONTENT, dir), { recursive: true }) as string[])
-      .filter((f) => f.endsWith('.yaml'))
-      .map((f) => [f.slice(f.lastIndexOf('/') + 1, -5), yaml(`${dir}/${f}`)]),
+    shippedDocuments()
+      .filter((d) => d.path.startsWith(`/platform/${dir}/`))
+      .map((d) => [d.path.split('/').pop()!, yaml(d.file)]),
   );
 const NEWS = under('news');
 const REASONS = under('reasons').set('hired', { topic: 'system', says: "You've been appointed." });
 const APPS: Record<string, Record<string, unknown>> = {
-  [MESSAGES]: yaml('platform/idea/app/messages.yaml').data as Record<string, unknown>,
+  [MESSAGES]: yaml(rowFile(MESSAGES)).data as Record<string, unknown>,
   [HELLO]: { appName: 'Hello', notifications: { hi: { reason: '/test/pack/reasons/hi', when: 'reached' } } },
 };
 

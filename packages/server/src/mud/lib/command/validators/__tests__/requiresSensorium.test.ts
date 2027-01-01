@@ -60,7 +60,7 @@ function withTemplatePath<T extends Stuff>(obj: T, path: string): T {
 function makeOrganismWith(channels: SenseChannel[]): Stuff {
   const bp = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/test-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/BodyPlan/test-${channels.join('-') || 'sessile'}`,
   );
   setFlatSenses(bp, 
     channels.map((ch) => ({
@@ -71,7 +71,7 @@ function makeOrganismWith(channels: SenseChannel[]): Stuff {
   );
   const sp = withTemplatePath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/test/${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/test/${channels.join('-') || 'sessile'}`,
   );
   sp.setBodyPlan(bp);
   const actor = makeStuff(() => new OrganismGiver()) as OrganismGiver & {

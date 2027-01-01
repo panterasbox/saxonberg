@@ -15,16 +15,11 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const VENUE = fileURLToPath(
-  new URL(
-    '../../../../../../content/panterasbox-lounge/content/world/lounge/',
-    import.meta.url,
-  ),
-);
+const VENUE = '/world/lounge/';
 
 interface Spec {
   brain: string;
@@ -40,17 +35,18 @@ interface Row {
   };
 }
 const load = (rel: string): Row =>
-  YAML.parse(readFileSync(`${VENUE}${rel}`, 'utf8')) as Row;
+  YAML.parse(readFileSync(rowFile(`${VENUE}${rel}`), 'utf8')) as Row;
 const cast = (): readonly (readonly [string, Row])[] =>
-  readdirSync(`${VENUE}agent/`)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => [f, load(`agent/${f}`)] as const);
+  packFiles()
+    .filter((f) => f.tree === 'content' && f.address.startsWith(`${VENUE}agent/`))
+    .map((f) => f.address.slice(VENUE.length))
+    .map((rel) => [rel, load(rel)] as const);
 
 describe('the lounge: off shift, its cast is out of the narrative', () => {
   it('⭐ the HAND’s presence takes it out of the narrative off shift (cast-in-winter D17) — no room means "nowhere"', () => {
     // The house says nothing since cast-in-winter: a Cast's default presence is out.
-    expect((load('idea/business.yaml').data as { offShift?: string }).offShift).toBeUndefined();
-    expect(() => load('place/offstage.yaml')).toThrow();
+    expect((load('idea/business').data as { offShift?: string }).offShift).toBeUndefined();
+    expect(() => load('place/offstage')).toThrow();
   });
 
   it('⚠ and no cast row names a retired brain', () => {
@@ -69,7 +65,7 @@ describe('the lounge: off shift, its cast is out of the narrative', () => {
     // hand who isn't loaded only when the on-shift slot names one, so a
     // bartender evicted off shift would otherwise never come back. Dave's
     // is the office: in the office IS on shift (owner, 2026-11-28).
-    const biz = load('idea/business.yaml').data;
+    const biz = load('idea/business').data;
     // ⚠ Index 0 is the room; the bar COUNTER follows it (a sale settles at
     // the counter's path — lint:shopfronts) and is never a place to stand.
     expect(biz.operatingLocations![0]).toBe('/world/lounge/place/bar');

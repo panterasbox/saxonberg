@@ -14,7 +14,7 @@
  * `scrub.yaml` keys still declared after the view was retired with one
  * view, one word — nothing failed, because nothing asked whether the key
  * resolves. This asks, over the kernel tree and every capability pack's
- * `src/`, against every view under every pack's `content/` (the kernel's
+ * `source/`, against every view every pack ships (the kernel's
  * platform pack, the trades, the systems and the domain-local localities —
  * {@link commandViews} is the one walk).
  *

@@ -1,0 +1,30 @@
+# Ham: a pig's hind leg, packed in salt and then hung in smoke. ⭐ Two hurdles and neither
+# is much alone. The salt takes the water that anything would grow in, the smoke dries it
+# further, and a slow fire under both finishes it, so it is sliced and eaten as it is.
+name: Ham
+keywords: [ham, "smoked ham"]
+inputSlots:
+- slot: leg
+  category: pork-leg
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.1
+toolCapabilities: []
+outputTemplate: /goods/cuisine/thing/food/ham
+outputApplication: tangible
+portions: 12
+portionNoun: slice
+requiresHeatK: 345
+maxHeatK: 400
+holdS: 14400
+imparts:
+- { type: /nature/aromas/works/smoke/wood-smoke, amount: 25 }
+cure:
+  moisture: 0.75
+  solute: 0.3
+difficulty: standard
+discipline: butchery

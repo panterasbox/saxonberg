@@ -1,0 +1,13 @@
+title: Constructed person
+subject:
+  kind: template
+  ref: /nature/idea/species/constructa/constructa/sapiens
+tags:
+- species
+- people
+body: |
+  # Constructed person {#constructed-person}
+
+  One of the realm's peoples: a person who was made rather than born.
+
+  <composition kind="template" of="/nature/idea/species/constructa/constructa/sapiens"/>

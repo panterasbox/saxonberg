@@ -17,7 +17,7 @@ import { Session, declareFile, uniqueHandle, plain, advanceWorldClock } from '..
 // kit's (generic-objects), so no locality is named.
 declareFile({
   file: 'aether-devices.soak.wire.test.ts',
-  packs: ['platform', 'base-library', 'generic-objects', 'expression', 'energy', 'arcana'],
+  packs: ['platform', 'nature', 'expression', 'energy', 'arcana'],
 });
 
 suite('aether devices — a session\'s battery (soak)', () => {

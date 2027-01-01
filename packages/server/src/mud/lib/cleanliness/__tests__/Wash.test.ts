@@ -64,7 +64,7 @@ function material(name: string, tags: string[], corrosiveTo: string[] = []): Mat
     : makeStuff(() => new Fiber());
   m.setName(name);
   m.setTags(tags);
-  stampTemplatePathForTest(m, `/stuff/idea/material/_test/${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/_test/${name}-${seq++}`);
   return m;
 }
 
@@ -150,8 +150,8 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   it('⭐⭐ boiling felts wool — and felted wool is small', async () => {
     const wool = material('wool', ['textile', 'fiber', 'protein']);
     const jumper = garment(wool);
-    jumper.setSlotClaim('/stuff/idea/species/BodyPlan/_t', ['torso']);
-    jumper.setCutToBodyPlan('/stuff/idea/species/BodyPlan/_t');
+    jumper.setSlotClaim('/nature/idea/species/BodyPlan/_t', ['torso']);
+    jumper.setCutToBodyPlan('/nature/idea/species/BodyPlan/_t');
     (jumper as unknown as { cutToStature: number }).cutToStature = 1.75;
     (jumper as unknown as { cutToGirth: number }).cutToGirth = 6.3;
     const out = jumper.washSite(spec({ waterK: 370 }));
@@ -164,7 +164,7 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   it('⭐ hot water shrinks linen a little; cold does not', () => {
     const linen = material('linen', ['textile', 'fiber', 'cellulose']);
     const shirt = garment(linen);
-    shirt.setCutToBodyPlan('/stuff/idea/species/BodyPlan/_t');
+    shirt.setCutToBodyPlan('/nature/idea/species/BodyPlan/_t');
     (shirt as unknown as { cutToStature: number }).cutToStature = 1.8;
     (shirt as unknown as { cutToGirth: number }).cutToGirth = 6;
     expect(shirt.washSite(spec({ waterK: 290 })).damage).not.toContain('shrunk');

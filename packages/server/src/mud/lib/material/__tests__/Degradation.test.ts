@@ -6,8 +6,7 @@
  */
 import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { PersistenceManager, Collections } from '../../../../backend/PersistenceManager';
@@ -24,27 +23,19 @@ import Metal from '../Metal';
 import Stone from '../../../platform/idea/material/Stone';
 import Glass from '../../../platform/idea/material/Glass';
 import Ceramic from '../../../platform/idea/material/Ceramic';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
-const MATERIAL = fileURLToPath(
-  new URL('../../../../../../content/base-library/content/stuff/idea/material/', import.meta.url),
-);
-const ROOT = '/stuff/idea/material/';
+const ROOT = '/nature/idea/material/';
 
 type Doc = { path: string; class?: string | null; extends?: string; data?: Record<string, unknown> };
 
 function row(key: string): Doc {
-  const raw = YAML.parse(readFileSync(`${MATERIAL}${key}.yaml`, 'utf8')) as Omit<Doc, 'path'>;
-  return { ...raw, path: `${ROOT}${key}` };
+  return shipped(`${ROOT}${key}`);
 }
 
-const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
 /** A shipped row by its template path, in whichever pack ships it. */
 function shipped(path: string): Doc {
-  for (const pack of readdirSync(CONTENT)) {
-    const file = `${CONTENT}${pack}/content${path}.yaml`;
-    if (existsSync(file)) return { ...(YAML.parse(readFileSync(file, 'utf8')) as Omit<Doc, 'path'>), path };
-  }
-  throw new Error(`no row ships ${path}`);
+  return { ...(YAML.parse(readFileSync(rowFile(path), 'utf8')) as Omit<Doc, 'path'>), path };
 }
 
 /**

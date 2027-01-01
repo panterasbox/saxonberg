@@ -1,7 +1,7 @@
 /**
  * CleanserCatalogue — the singleton that serves the `cleanser` documents
  * (what you wash WITH: `soap`, `lye`, `/trade/potash/cleansers/potash`, any
- * pack's `content/cleansers/`), reached as `MaterialApi.cleansers()`. What a
+ * pack's `*.cleanser.yaml`), reached as `MaterialApi.cleansers()`. What a
  * cleanser IS: `lib/cleanliness/Cleanser.ts`.
  *
  * ⭐ A cleanser is named by the MATERIAL that is one (cleanliness B50):

@@ -1,6 +1,8 @@
 id: arcana
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /system/arcana
+grounds:
+  wiki: /wiki
 description: >-
   Arcana — magic's substrate pack, and the first CAPABILITY pack: it ships
   classes. The item classes every catalogue of magic items is made from
@@ -8,9 +10,8 @@ description: >-
   the eighteen casting disciplines its code derives, the six descriptor
   banks its item classes cannot function without, the casting settings, and
   the five casting verbs (cast, spells, study, zap, recharge) with their
-  controllers. Nothing here is specific to one effect — a class or row that
-  exists for one spell is the arcane library's. Capability packs, arcana
-  first.
+  controllers; and the library: the twelve spells, the wands, scrolls, books,
+  rings and potions made from them, and what a spell holds up in a room.
 requires:
   groups:
     - path: /system/arcana/groups/arcana

@@ -51,12 +51,9 @@
 import { readFileSync } from 'fs';
 import { relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT, walkYamlFiles } from './pack-roots';
+import { CONTENT, shippedDocuments } from './pack-roots';
 
 const EXIT_ON_FINDINGS = true; // CI-gating
-
-/** The dir every fraction-schedule DOCUMENT sits in (load-on-use W4). */
-const PATH_INFIX = '/content/fraction-schedules/';
 
 interface Finding {
   file: string;
@@ -67,9 +64,7 @@ const findings: Finding[] = [];
 let scanned = 0;
 let columns = 0;
 
-for (const file of walkYamlFiles(CONTENT)) {
-  if (file.includes('node_modules')) continue;
-  if (!file.replace(/\\/g, '/').includes(PATH_INFIX)) continue;
+for (const { file, path } of shippedDocuments('fraction-schedule')) {
   let parsed: { data?: Record<string, unknown> } | null = null;
   try {
     parsed = YAML.parse(readFileSync(file, 'utf8')) as {
@@ -85,15 +80,14 @@ for (const file of walkYamlFiles(CONTENT)) {
   // A document: the file IS the data (no `data:` wrapper, no `class:`).
   const data = parsed as Record<string, unknown> | null;
   if (!data || typeof data !== 'object') continue;
-  // A fractionation row is one that declares spans. Anything else under
-  // the infix is somebody else's business.
+  // A fractionation row is one that declares spans.
   const spans = data.fractions;
   if (!Array.isArray(spans)) continue;
   scanned += 1;
 
   const separation = String(data.separation ?? 'cuts');
   const product = String(data.productMaterial ?? '');
-  const key = String(relative(CONTENT, file).split('/').pop()?.replace(/\.yaml$/, '') ?? file);
+  const key = path.slice(path.lastIndexOf('/') + 1);
 
   if (separation !== 'cuts' && separation !== 'fractions') {
     findings.push({

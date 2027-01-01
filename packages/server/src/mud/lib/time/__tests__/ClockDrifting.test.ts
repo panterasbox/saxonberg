@@ -5,7 +5,6 @@
 
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Wristwatch from '../../../platform/thing/Wristwatch';
@@ -15,6 +14,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { rowFile } from '../../../../../scripts/pack-roots';
 
 const DAY = 86_400;
 let clockS = 0;
@@ -26,7 +26,7 @@ interface Escapement {
   motionError: number;
 }
 const shipped = (kind: string): Escapement =>
-  (parse(readFileSync(fileURLToPath(new URL(`../../../../../../content/generic-objects/content/stuff/thing/timepiece/kind/${kind}.yaml`, import.meta.url)), 'utf8')) as { data: Escapement }).data;
+  (parse(readFileSync(rowFile(`/platform/thing/timepiece/kind/${kind}`), 'utf8')) as { data: Escapement }).data;
 
 /** A watch of these figures, whose own temperature is and stays `atK`. */
 function watch(figures: Partial<Escapement>, atK = 293): Wristwatch {

@@ -1,6 +1,8 @@
 id: cultures
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /culture
+grounds:
+  address: /address
 description: >-
   The canonical cultures (culture-language): one folder per culture under
   /culture, each holding its culture row, its language, its script and its

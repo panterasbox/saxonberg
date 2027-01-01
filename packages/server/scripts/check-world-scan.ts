@@ -50,7 +50,7 @@
  * allowlist entry's REASON expires, the entry goes — that is what keeps
  * the list from becoming the place exceptions retire to.
  *
- * ⚠ **It walks capability packs' `src/` as well as the kernel tree.**
+ * ⚠ **It walks capability packs' `source/` as well as the kernel tree.**
  * It did not until the watershed build put a scan in one and nothing
  * said a word — the rule is about the codebase, not about one
  * directory, and a gate that cannot see half the code is worse than it

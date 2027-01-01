@@ -1,15 +1,15 @@
 # lint:host-branches (G4, sweep-2 W4) — host-kind branches in lib/ mixins, and lib/ naming a platform/ class, per file: `file count`.
 # Measured when the gate landed (2026-12-24), and again when it learned to tell a narrowing from a branch (W11, 2026-12-27: 883 → 327), and when it began to count the branch methods and the helpers beside a mixin (review, 2026-12-27: 327 → 388, nothing new). A line may fall (lower it with the file), never rise:
 # a rise is its own commit quoting the owner (G10). A file not listed holds none.
-packages/content/energy/src/lib/GridPowered.ts 1
-packages/content/ground/src/lib/GroundQuery.ts 1
-packages/content/ground/src/lib/Strata.ts 1
-packages/content/tpa/src/lib/FastTravel.ts 1
-packages/content/trade-mining/src/lib/SurveyReading.ts 1
-packages/content/trade-mining/src/lib/Working.ts 1
-packages/content/trade-printing/src/lib/Printing.ts 1
-packages/content/trade-quarrying/src/lib/OpenWorking.ts 2
-packages/content/water/src/lib/RiverWater.ts 1
+packages/content/energy/source/lib/GridPowered.ts 1
+packages/content/ground/source/lib/GroundQuery.ts 1
+packages/content/ground/source/lib/Strata.ts 1
+packages/content/tpa/source/lib/FastTravel.ts 1
+packages/content/trade-mining/source/lib/SurveyReading.ts 1
+packages/content/trade-mining/source/lib/Working.ts 1
+packages/content/trade-printing/source/lib/Printing.ts 1
+packages/content/trade-quarrying/source/lib/OpenWorking.ts 2
+packages/content/water/source/lib/RiverWater.ts 1
 packages/server/src/mud/lib/advancement/Advancement.ts 4
 packages/server/src/mud/lib/augmentation/HasLine.ts 6
 packages/server/src/mud/lib/behavior/Behaved.ts 4

@@ -15,7 +15,6 @@
 
 import '../../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MessageFrame } from '@saxonberg/types';
@@ -53,17 +52,17 @@ import { Document } from '../../../../lib/persistence/Document';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { asModule, makeStuff, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import { rowFile, documentFile } from '../../../../../../scripts/pack-roots';
 
 // Each test crosses for real: the vessel's whole session ceremony.
 vi.setConfig({ testTimeout: 30_000 });
 
-const CONTENT = join(process.cwd(), '../content/platform/content');
-const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(join(CONTENT, at), 'utf8')) as Record<string, unknown>;
+const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(at, 'utf8')) as Record<string, unknown>;
 const WORDS: Record<string, string> = {
-  'security-alert': 'reasons/notify/security-alert.yaml',
-  'message-said': 'reasons/notify/message-said.yaml',
-  'notify-mentioned': 'reasons/notify/notify-mentioned.yaml',
-  'floor-notice-law': 'reasons/floor/told/floor-notice-law.yaml',
+  'security-alert': '/platform/reasons/notify/security-alert',
+  'message-said': '/platform/reasons/notify/message-said',
+  'notify-mentioned': '/platform/reasons/notify/notify-mentioned',
+  'floor-notice-law': '/platform/reasons/floor/told/floor-notice-law',
 };
 
 const INA = PrimaryAvatar.getTemplatePath('ina');
@@ -123,7 +122,7 @@ beforeEach(async () => {
   seedKernelContentStore([
     { path: '/platform/place/sandbox/CircleFloor', class: '/platform/place/sandbox/CircleFloor', data: {} },
     { path: '/platform/agent/sandbox/SandboxAvatar', class: '/platform/agent/sandbox/SandboxAvatar', data: { playerId: '' } },
-    { ...(yaml('platform/idea/app/messages.yaml') as { class: string; data: Record<string, unknown> }), path: '/platform/idea/app/messages' },
+    { ...(yaml(rowFile('/platform/idea/app/messages')) as { class: string; data: Record<string, unknown> }), path: '/platform/idea/app/messages' },
   ]);
   Document.setMarshallerResolver(() => undefined, async () => undefined);
   StuffApi.clearAll();
@@ -150,10 +149,10 @@ beforeEach(async () => {
   vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
     const at = WORDS[code];
     if (at === undefined) return null;
-    const reason = rowed.parse(yaml(at), `/platform/${at.slice(0, -5)}`);
+    const reason = rowed.parse(yaml(documentFile(at)), at);
     return { line: reason.say(facts), topic: reason.getTopic() };
   });
-  const news = ['security', 'mentions', 'bills'].map((k) => ({ getPath: () => `/platform/news/${k}`, getData: () => yaml(`news/${k}.yaml`) }));
+  const news = ['security', 'mentions', 'bills'].map((k) => ({ getPath: () => `/platform/news/${k}`, getData: () => yaml(documentFile(`/platform/news/${k}`)) }));
   vi.spyOn(DocumentApi, 'shippedOfKind').mockImplementation((async (_kind: string, at?: string) => news.filter((n) => at === undefined || n.getPath() === at)) as never);
   vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as never);
   vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) => (p == null ? null : `/home/${p.slice(p.lastIndexOf('/') + 1)}`));

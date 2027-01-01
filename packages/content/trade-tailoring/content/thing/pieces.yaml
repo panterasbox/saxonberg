@@ -1,0 +1,9 @@
+# A bundle of cut pieces.
+class: /trade/tailoring/thing/CutPieces
+data:
+  shortDescription: bundle of cut pieces
+  keywords: [pieces, pattern, cut, panels, bundle]
+  longDescription: |
+    Panels of cloth with chalk lines still on them, stacked in the order they go together and pinned at the corners. Whoever cut them knew whose body they were for.
+  _materialPath: /nature/idea/material/textile/linen
+  mass: 1

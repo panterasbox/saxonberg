@@ -1,0 +1,32 @@
+# The plaster case (ceramics W7, D23) — ⭐ a TWO-PIECE mold: two boxed
+# halves of board, keyed to close true, that plaster slurry is poured into
+# and a model pressed down into before the slurry cures. Fifteen minutes
+# later the case holds a plaster mold with the model's shape in it (`get
+# mold from case`).
+#
+# ⭐ Two pieces is what lets it take a shape with something standing out of
+# it — the halves part along the line, where a one-piece mold could not
+# draw it (`undercut`). It is an assembly: worn and mended at its joint.
+class: /platform/thing/Mold
+data:
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
+  gradeBand: fine
+  shortDescription: plaster case
+  keywords: [case, "plaster case", "mold case", cottle]
+  longDescription: >-
+    Two shallow boxes of planed board that close face to face on wooden
+    keys, white to the brim with old plaster splashes.
+  _materialPath: /nature/idea/material/wood/pine
+  mass: 4
+  interiorBulk: true
+  interiorCapacity: 2
+  impressible: true
+  # What a cured fill in the case IS: a plaster mold, which takes the
+  # case's impression as its own cavity.
+  castTemplate: /trade/ceramics/thing/mold/plaster-mold
+  discipline: pottery
+  bill:
+    parts:
+      - { part: half, plural: halves, template: /trade/ceramics/thing/case-half, count: 2, role: structural, material: /nature/idea/material/wood/pine }
+    joints:
+      - { key: keying, method: /platform/joints/seated, members: [half] }

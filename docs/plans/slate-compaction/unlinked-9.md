@@ -25,7 +25,7 @@ Batch-wide findings first:
 ## docs/slates/world/bathroom-slate.md — 141 → 144 · Status UNBUILT → PARTIAL
 
 The stamp said *"no bathroom content, state or fixture exists"*; the
-residences build shipped exactly that. `packages/content/generic-objects/content/stuff/place/room/bathroom.yaml`
+residences build shipped exactly that. `packages/content/generic-objects/elsewhere/stuff/content/place/room/bathroom.yaml`
 (a `PersistentLocation` row with `props:` toilet · basin · tub),
 `content/archetypes/bathroom.yaml` (the capability archetype:
 `bulkSource: water` + `presence: toilet`), and the three fixture rows under
@@ -86,7 +86,7 @@ block and `Left` did.
 
 Captured three days ago and still exactly true. The census holds at
 today's tree: `FireLogic.ts:236-243` flood-fills rooms with a `visited`
-set; `packages/content/transport/src/idea/LaneCatalogue.ts:189` `planRoute`
+set; `packages/content/transport/source/idea/LaneCatalogue.ts:189` `planRoute`
 breadth-firsts a compiled lane adjacency (called from
 `JourneyController.ts:114` and `lib/behavior/consigns.ts:300`);
 `Mobile.firstStepToward` is absent from `lib/spatial/Mobile.ts` (reverted,

@@ -73,7 +73,7 @@ their kept twins — and nowhere else): `plumbing: lead`,
 `plumbing: none` (not plumbed — waiting for a plumber), or nothing at all,
 which is the default (`plumbing.defaultRun`, `iron`). A plumbed room with no
 run in it stands up the run its word names
-(`/stuff/thing/fixture/<word>-run`) the first time a fixture needs one, and
+(`/platform/thing/issued/<word>-run`) the first time a fixture needs one, and
 keeps it. A run an author or a plumber put in the room is the room's run.
 Not `Enclosed` (a pipe bounds nothing); not a `Structure` (a structure is
 never made of anything, and a lone hut is plumbed with no building). Not
@@ -156,7 +156,7 @@ sprinklers are core to farming). What the rain reaches, it reaches.
 
 - **`Sprinkler`** (kernel `platform/thing/Sprinkler.ts` =
   `IrrigatingMixin(ThrottleableMixin(SealableMixin(Good)))`, row
-  `/stuff/thing/gear/sprinkler`) is a good you set down and `open`, by an
+  `/goods/tools/thing/gear/sprinkler`) is a good you set down and `open`, by an
   amount like a gate.
   - **Flow and throw are the tap's head:** an orifice, `Cd·A·√(2gh)`
     (`nozzleMm`), thrown half its head round, up to `maxThrowM`. Twenty

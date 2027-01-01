@@ -18,29 +18,29 @@
 # 4b039af951): each row carries the census's verdict and note. See
 # scripts/check-set-scans.ts for the rules.
 
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.carryingW | dispatches.values() | sweep-5 | bounded (census FINE): sums one source over all trunk plans; trunks few
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.energizedAtSync | for-of cuts | sweep-5 | bounded (census FINE): scan of current cuts per energization read; cuts usually 0-few
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.isCutAt | for-of cuts | sweep-5 | bounded (census FINE): is node under any cut; cuts set tiny (usually empty)
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of cuts | sweep-5 | bounded (census FINE): cut scan; tiny set
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.refreshSources | for-of ownSources | LEGIT | hourly tick re-reads every own source (all are needed); bounded
-M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.supplyStateAt | for-of cuts | sweep-5 | bounded (census FINE): same cut scan as energizedAtSync
-M4 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of outages | sweep-5 | bounded (census FINE, gap g6): the outages list is tiny
-M1b | packages/content/trade-ceramics/src/behavior/relines.ts | furnaceOf | findAllByTemplatePath | FP | trie keyed lookup of one row's instances
-M1b | packages/content/trade-diving/src/behavior/surveys.ts | brain.lyingUnderWater | findAllByTemplatePath | FP | trie keyed lookup by row path, takes [0]
-D4 | packages/content/trade-drilling/src/idea/BoreRegistry.ts | BoreRegistry.bookOf | DocumentApi.list | FP | indexed path-prefix read of one address's book
-M1b | packages/content/trade-haulage/src/behavior/hauls.ts | destinationOf | findAllByTemplatePath | FP | trie keyed lookup by path, takes [0]
-D4 | packages/content/trade-haulage/src/idea/RateCardRegistry.ts | RateCardRegistry.cardsOf | DocumentApi.list | FP | indexed prefix read of one carrier's cards; answer is the whole list
-D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.freightOf | DocumentApi.list | sweep-5 | census WARM; keep: index bills by (from,to,filedAt) or keep per-carrier leg counts on bill file
-D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.receiptsOf | DocumentApi.list | FP | indexed prefix read; answer is every receipt of the bailee
-M1b | packages/content/trade-medicine/src/idea/reading/BloodReading.ts | BloodReading.systemMates | findByPathGlob | sweep-5 | bounded (census FINE): glob over species rows (content-bounded) to filter by blood system
-D4 | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.all | DocumentApi.list | sweep-5 | census WARM; keep: name/keyword index over herds kept on file/update
-M1b | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.reapStrays | findAllByTemplatePath | sweep-5 | census WARM; keep: index live Livestock by herdId on mint/destruct
-M2 | packages/content/transport/src/idea/LaneCatalogue.ts | LaneCatalogue.laneLabelFor | lanes.entries() | sweep-5 | census WARM; keep: node→lanes index at compile (lanesAt)
-D4 | packages/content/water/src/idea/WaterRightRegistry.ts | WaterRightRegistry.filedRightsOn | DocumentApi.list | FP | indexed prefix read of one reach's rights
-M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.readWater | sharedReads.keys() | FP | LRU eviction takes first key only
-M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.riverStateAt | riverCache.keys() | FP | LRU eviction takes first key only
-M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.tributariesOfSync | descriptors.values() | sweep-5 | bounded (census FINE): scans all river descriptors for mouths into one course; content-bounded
-M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.works | reaches.values() | sweep-5 | bounded (census FINE): rebuilds union of every reach's works each call; content-bounded
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.carryingW | dispatches.values() | sweep-5 | bounded (census FINE): sums one source over all trunk plans; trunks few
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.energizedAtSync | for-of cuts | sweep-5 | bounded (census FINE): scan of current cuts per energization read; cuts usually 0-few
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.isCutAt | for-of cuts | sweep-5 | bounded (census FINE): is node under any cut; cuts set tiny (usually empty)
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of cuts | sweep-5 | bounded (census FINE): cut scan; tiny set
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.refreshSources | for-of ownSources | LEGIT | hourly tick re-reads every own source (all are needed); bounded
+M2 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.supplyStateAt | for-of cuts | sweep-5 | bounded (census FINE): same cut scan as energizedAtSync
+M4 | packages/content/energy/source/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of outages | sweep-5 | bounded (census FINE, gap g6): the outages list is tiny
+M1b | packages/content/trade-ceramics/source/behavior/relines.ts | furnaceOf | findAllByTemplatePath | FP | trie keyed lookup of one row's instances
+M1b | packages/content/trade-diving/source/behavior/surveys.ts | brain.lyingUnderWater | findAllByTemplatePath | FP | trie keyed lookup by row path, takes [0]
+D4 | packages/content/trade-drilling/source/idea/BoreRegistry.ts | BoreRegistry.bookOf | DocumentApi.list | FP | indexed path-prefix read of one address's book
+M1b | packages/content/trade-haulage/source/behavior/hauls.ts | destinationOf | findAllByTemplatePath | FP | trie keyed lookup by path, takes [0]
+D4 | packages/content/trade-haulage/source/idea/RateCardRegistry.ts | RateCardRegistry.cardsOf | DocumentApi.list | FP | indexed prefix read of one carrier's cards; answer is the whole list
+D4 | packages/content/trade-haulage/source/idea/WaybillRegistry.ts | WaybillRegistry.freightOf | DocumentApi.list | sweep-5 | census WARM; keep: index bills by (from,to,filedAt) or keep per-carrier leg counts on bill file
+D4 | packages/content/trade-haulage/source/idea/WaybillRegistry.ts | WaybillRegistry.receiptsOf | DocumentApi.list | FP | indexed prefix read; answer is every receipt of the bailee
+M1b | packages/content/trade-medicine/source/idea/reading/BloodReading.ts | BloodReading.systemMates | findByPathGlob | sweep-5 | bounded (census FINE): glob over species rows (content-bounded) to filter by blood system
+D4 | packages/content/trade-ranching/source/idea/HerdRegistry.ts | HerdRegistry.all | DocumentApi.list | sweep-5 | census WARM; keep: name/keyword index over herds kept on file/update
+M1b | packages/content/trade-ranching/source/idea/HerdRegistry.ts | HerdRegistry.reapStrays | findAllByTemplatePath | sweep-5 | census WARM; keep: index live Livestock by herdId on mint/destruct
+M2 | packages/content/transport/source/idea/LaneCatalogue.ts | LaneCatalogue.laneLabelFor | lanes.entries() | sweep-5 | census WARM; keep: node→lanes index at compile (lanesAt)
+D4 | packages/content/water/source/idea/WaterRightRegistry.ts | WaterRightRegistry.filedRightsOn | DocumentApi.list | FP | indexed prefix read of one reach's rights
+M2 | packages/content/water/source/idea/WatercourseCatalogue.ts | WatercourseCatalogue.readWater | sharedReads.keys() | FP | LRU eviction takes first key only
+M2 | packages/content/water/source/idea/WatercourseCatalogue.ts | WatercourseCatalogue.riverStateAt | riverCache.keys() | FP | LRU eviction takes first key only
+M2 | packages/content/water/source/idea/WatercourseCatalogue.ts | WatercourseCatalogue.tributariesOfSync | descriptors.values() | sweep-5 | bounded (census FINE): scans all river descriptors for mouths into one course; content-bounded
+M2 | packages/content/water/source/idea/WatercourseCatalogue.ts | WatercourseCatalogue.works | reaches.values() | sweep-5 | bounded (census FINE): rebuilds union of every reach's works each call; content-bounded
 D1 | packages/server/src/backend/AppBootstrap.ts | AppBootstrap.run | UpdateEvent.find | FP | boot; sort at -1 limit 1 (at index exists)
 D3 | packages/server/src/backend/ArchiveStore.ts | ArchiveStore.readAll | collection.find | LEGIT | archive full read
 M2c | packages/server/src/backend/Backend.ts | Backend.closeAllConnections | socketsBySocketId.entries() | LEGIT | shutdown closes every socket

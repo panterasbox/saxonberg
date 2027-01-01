@@ -28,7 +28,7 @@ let idCounter = 0;
 
 /**
  * The REAL shipped default-custodian value from the platform pack's
- * `content/settings/economy/banking.yaml` (the pack file is the single source of
+ * `/platform/settings/economy/banking` document (the pack file is the single source of
  * the value — no code default anywhere).
  * The harness makes just this one key ambient so fixtures read true
  * config; a test that re-stubs `AppApi.setting` overrides the harness
@@ -40,7 +40,7 @@ function seededDefaultCustodian(): string {
     const doc = YAML.parse(
       readFileSync(
         fileURLToPath(
-          new URL("../../../../../../content/platform/content/settings/economy/banking.yaml", import.meta.url),
+          new URL("../../../../../../content/platform/documents/settings/economy/banking.settings.yaml", import.meta.url),
         ),
         "utf8",
       ),

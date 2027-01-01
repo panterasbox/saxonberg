@@ -11,13 +11,9 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { existsSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-import { effectiveRows } from "../../../../../scripts/pack-roots";
+import { effectiveRows, shippedDocuments } from "../../../../../scripts/pack-roots";
 import { DISCIPLINE_CHANNELS } from "../../../platform/idea/Discipline";
 
-const __filename = fileURLToPath(import.meta.url);
 // A discipline row ships with the pack whose code derives or teaches its
 // key (D6): the trades' rows are the platform's, the 18 `magic-*` rows
 // are arcana's. The roster under test is the union, read as the game reads
@@ -25,8 +21,12 @@ const __filename = fileURLToPath(import.meta.url);
 // extends a kind (`Discipline/kind/knowledge`) and sits in a family folder
 // (row-folders W4) is read with its kind's class and data.
 const SEED_ROOTS = ["/platform/idea/Discipline", "/system/arcana/idea/Discipline"];
-// The engine verbs are the platform pack's content (content-packs wave 2).
-const CMD_DIR = join(dirname(__filename), "../../../../../../content/platform/content/platform/cmd");
+/** Every shipped command view the platform holds, by its `<category>/<verb>.yaml`. */
+const VIEWS = new Set(
+  shippedDocuments("command-view")
+    .filter((d) => d.path.startsWith("/platform/cmd/"))
+    .map((d) => `${d.path.slice("/platform/cmd/".length)}.yaml`),
+);
 
 function loadAll(): Map<string, Record<string, unknown>> {
   const byKey = new Map<string, Record<string, unknown>>();
@@ -75,7 +75,7 @@ describe("Discipline seed roster", () => {
       for (const rule of rules) {
         for (const verb of rule.verbs ?? []) {
           expect(
-            existsSync(join(CMD_DIR, verb)),
+            VIEWS.has(verb),
             `${key} confers missing verb '${verb}'`
           ).toBe(true);
         }

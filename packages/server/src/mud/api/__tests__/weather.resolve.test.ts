@@ -56,16 +56,16 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(5, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 /** A SkyExposed (weather-eligible) outdoor room. */
 function skyRoom(): TestLocation {
   const biome = makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/outdoor/field');
+  }, '/nature/idea/biome/outdoor/field');
   const room = makeStuff(() => new TestLocation());
   room.setBiome(biome);
   return room;
@@ -75,9 +75,9 @@ function skyRoom(): TestLocation {
 function indoorRoom(): TestLocation {
   const biome = makeStuffAtPath(() => {
     const b = new Biome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/indoor/hall');
+  }, '/nature/idea/biome/indoor/hall');
   const room = makeStuff(() => new TestLocation());
   room.setBiome(biome);
   return room;

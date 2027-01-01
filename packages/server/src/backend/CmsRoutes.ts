@@ -1,13 +1,14 @@
 /**
  * CmsRoutes — the REST data surface for the CMS editor.
  *
- * Five routes, each 1:1 with a `CmsApi` op through the
+ * Each route is 1:1 with a `CmsApi` op through the
  * {@link CmsSession} attribution bridge:
  *
  *   GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
  *   GET  /api/cms/read?backend=&path=[&form=yaml] → CmsApi.read
  *   GET  /api/cms/stat?backend=&path=   → CmsApi.stat
  *   GET  /api/cms/search?q=             → CmsApi.search
+ *   GET  /api/cms/kinds                 → CmsApi.documentKinds
  *   POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
  *   GET  /api/cms/csrf                  → mint a double-submit token
  *
@@ -18,7 +19,7 @@
  * the shell's `edit` meets (`TemplateApi`'s for a row) — so the REST layer
  * adds no new authz surface.
  *
- * The six data routes are `requireCaller` — a session OR a personal
+ * The data routes are `requireCaller` — a session OR a personal
  * access token (the MCP build, D2); the CSRF mint is `requireAuth`
  * (session only). A session write additionally requires a CSRF
  * double-submit token: the client fetches `/api/cms/csrf` once, then
@@ -30,6 +31,7 @@
 import type { Express, Request, Response } from 'express';
 import type {
   CmsBackend,
+  CmsDocumentKinds,
   CmsErrorBody,
   CmsRowForm,
   CmsWriteRequest,
@@ -130,7 +132,7 @@ export class CmsRoutes {
    */
   public static setup(app: Express): void {
     const requireAuth = AuthMiddleware.requireAuthApi;
-    // ⭐ The five data routes take a session OR an access token (the MCP
+    // ⭐ The data routes take a session OR an access token (the MCP
     // build, D2); the CSRF mint stays session-only — a token has none.
     const requireCaller = AuthMiddleware.requireCaller;
 
@@ -212,6 +214,19 @@ export class CmsRoutes {
       }
     });
 
+    // The kinds of document a person may make (the new-document form's picker).
+    app.get('/api/cms/kinds', requireCaller, async (req, res) => {
+      try {
+        const kinds = await CmsSession.runAsSessionPlayer(req, 'cms.kinds', async () =>
+          CmsApi.documentKinds()
+        );
+        const out: CmsDocumentKinds = { kinds };
+        res.json(out);
+      } catch (e) {
+        await sendCmsError(res, e);
+      }
+    });
+
     // ---- diagnostics (author-diagnostics panel; read-only) --------
     // Binds 1:1 to the gated DiagnosticApi.list through the same
     // attribution bridge — no new authorization surface (the author-tier
@@ -275,11 +290,15 @@ export class CmsRoutes {
         res.status(400).json({ error: 'invalid', message: 'bad form' });
         return;
       }
-      const { path } = body;
+      const { path, kind } = body;
+      if (kind !== undefined && typeof kind !== 'string') {
+        res.status(400).json({ error: 'invalid', message: 'bad write request' });
+        return;
+      }
       const content = typeof body.body === 'string' ? body.body : '';
       try {
         const out = await CmsSession.runAsSessionPlayer(req, 'cms.write', () =>
-          CmsApi.write(backend, path, content, version, form)
+          CmsApi.write(backend, path, content, version, form, kind)
         );
         res.json(out);
       } catch (e) {

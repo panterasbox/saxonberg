@@ -95,8 +95,8 @@ const REFERENCE_MASS_KG = 70;
 const DUE_SHARE = 0.1;
 
 /** What a body's output is, by the rows W1 shipped (D37). */
-const URINE_PATH = '/stuff/idea/material/bulk/urine';
-const WASTE_PATH = '/stuff/idea/material/organic/waste';
+const URINE_PATH = '/nature/idea/material/bulk/urine';
+const WASTE_PATH = '/nature/idea/material/organic/waste';
 
 /** The dirt kinds a body's output leaves where it lands. */
 const URINE_DIRT = DirtKinds.URINE;

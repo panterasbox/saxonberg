@@ -1,12 +1,12 @@
 /**
  * Brains in packs (libations 1g): a capability pack ships a brain under
- * `src/behavior/<name>.ts`, an agent row names it by the pack's own
+ * `source/behavior/<name>.ts`, an agent row names it by the pack's own
  * namespace (`/<root>/behavior/<name>`), the resolver finds it through
  * the pack source table (never the kernel tree), and the behavior
  * engine fires it on its cadence exactly as a kernel brain.
  *
  * The pack is a real directory (the `stuff.resolveClassFile` pattern):
- * a tmp `src/` registered with `ModuleApi.registerPackSource`, so the
+ * a tmp dir registered with `ModuleApi.registerPackSource`, so the
  * import is the loader's real one — no stub stands in for it.
  */
 

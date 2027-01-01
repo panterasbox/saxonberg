@@ -4,8 +4,7 @@
  */
 
 import '../../../../../../../test-bootstrap';
-import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import { Liquid } from 'liquidjs';
@@ -33,10 +32,12 @@ import { makeStuff } from '../../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext } from '../../../../../../api/command';
 import type { ReasonLine } from '../../../../../../lib/command/CommandController';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
+import { shippedDocuments } from '../../../../../../../../scripts/pack-roots';
 
-const ROWS = fileURLToPath(new URL('../../../../../../../../../content/platform/content/reasons/clock/', import.meta.url));
 const words = Object.fromEntries(
-  readdirSync(ROWS).map((f) => [f.replace('.yaml', ''), (parse(readFileSync(ROWS + f, 'utf8')) as { says: string }).says]),
+  shippedDocuments('reason')
+    .filter((d) => d.path.startsWith('/platform/reasons/clock/'))
+    .map((d) => [d.path.split('/').pop()!, (parse(readFileSync(d.file, 'utf8')) as { says: string }).says]),
 );
 const liquid = new Liquid();
 

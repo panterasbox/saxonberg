@@ -47,7 +47,7 @@ function material(name: string, elasticityPct: number): Material {
   m.setDensity(Quantity.of(1200, 'kg/m³'));
   m.setThermalConductivity(Quantity.of(0.05, 'W/(m·K)'));
   m.setElasticity(Quantity.of(elasticityPct, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/stretch-${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/stretch-${name}-${seq++}`);
   return m;
 }
 
@@ -56,7 +56,7 @@ function wearer(massKg: number, statureM: number): Creature {
   species.setBodyPlan(plan);
   species.setAdultMass(massKg);
   species.setStature(statureM);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/stretch-${seq++}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/stretch-${seq++}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;
@@ -87,9 +87,9 @@ beforeEach(() => {
   plan.setBaseStature(1.75);
   plan.setSlots([{ name: 'torso', accepts: 'WearableMixin', capacity: 4, covers: ['body.torso'] }]);
   setFlatParts(plan, [
-    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1 }] },
+    { key: 'body.torso', parent: null, tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1 }] },
   ]);
-  planPath = `/stuff/idea/species/BodyPlan/stretch-${seq++}`;
+  planPath = `/nature/idea/species/BodyPlan/stretch-${seq++}`;
   stampTemplatePathForTest(plan, planPath);
   standMaterials(TEST_TISSUES); // body-plan tissues (load-on-use W8)
 });

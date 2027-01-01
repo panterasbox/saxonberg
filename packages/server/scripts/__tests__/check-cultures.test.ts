@@ -3,20 +3,17 @@
  * naming the entry, and the shipped tree passes.
  */
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { dirname, join } from 'path';
-import YAML from 'yaml';
+import { PackFixture } from './pack-fixture';
 import { checkCultures, vocabulary, type Vocabulary } from '../check-cultures';
 
 const KINDS = {
-  'kinds/people/culture.yaml': { title: 'Culture', traits: { shipped: { dir: 'cultures' }, titled: { field: 'name' } } },
-  'kinds/people/language.yaml': {
+  'kinds/people/culture.kind': { title: 'Culture', traits: { shipped: { dir: 'cultures' }, titled: { field: 'name' } } },
+  'kinds/people/language.kind': {
     title: 'Language',
     traits: { shipped: { dir: 'languages' }, keyworded: { keywords: 'handle', unique: true }, titled: { field: 'name' } },
   },
-  'kinds/people/script.yaml': { title: 'Script', traits: { shipped: { dir: 'scripts' }, titled: { field: 'name' } } },
-  'kinds/people/name-bank.yaml': { title: 'Name bank', traits: { shipped: { dir: 'name-banks' } } },
+  'kinds/people/script.kind': { title: 'Script', traits: { shipped: { dir: 'scripts' }, titled: { field: 'name' } } },
+  'kinds/people/name-bank.kind': { title: 'Name bank', traits: { shipped: { dir: 'name-banks' } } },
 };
 
 const SOUNDS = {
@@ -54,30 +51,23 @@ const VOCAB: Vocabulary = {
   anthromes: new Set(['rangeland', 'village']),
 };
 
-/** `<tmp>/{platform,cultures}/…` — the platform declares the kinds, the cultures pack ships one folder per culture. */
+/** The platform declares the kinds and ships the trade tongue; the cultures pack ships `files`, each at `/culture/<path>.<kind>`. */
 function tree(files: Record<string, unknown>): string {
-  const content = mkdtempSync(join(tmpdir(), 'cultures-'));
-  const packs: Record<string, { root: string; files: Record<string, unknown> }> = {
-    platform: { root: '/platform', files: { ...KINDS, 'languages/trade.yaml': { name: 'the trade tongue', handle: 'trade', common: true } } },
-    cultures: { root: '/culture', files },
-  };
-  for (const [id, p] of Object.entries(packs)) {
-    const dir = join(content, id);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'pack.yaml'), YAML.stringify({ id, root: p.root }));
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: `@saxonberg/content-${id}`, dependencies: {} }));
-    for (const [rel, body] of Object.entries(p.files)) {
-      const file = join(dir, 'content', rel);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, YAML.stringify(body));
+  const packs = new PackFixture().pack('platform', '/platform').pack('cultures', '/culture');
+  const put = (pack: string, root: string, all: Record<string, unknown>): void => {
+    for (const [named, body] of Object.entries(all)) {
+      const dot = named.lastIndexOf('.');
+      packs.document(pack, `${root}/${named.slice(0, dot)}`, named.slice(dot + 1), body as object);
     }
-  }
-  return content;
+  };
+  put('platform', '/platform', { ...KINDS, 'languages/trade.language': { name: 'the trade tongue', handle: 'trade', common: true } });
+  put('cultures', '/culture', files);
+  return packs.contentDir;
 }
 
 const hold = (c: Record<string, unknown> = {}, l: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): string[] =>
   checkCultures(
-    tree({ 'hold/cultures/hold.yaml': culture(c), 'hold/languages/hold-tongue.yaml': language(l), ...extra }),
+    tree({ 'hold/cultures/hold.culture': culture(c), 'hold/languages/hold-tongue.language': language(l), ...extra }),
     VOCAB,
   );
 
@@ -123,12 +113,12 @@ describe('lint:cultures', () => {
   });
 
   it('a script citing a claim its culture lacks fails', () => {
-    const out = hold({}, {}, { 'hold/scripts/tally.yaml': { name: 'tally script', culture: CULTURE, expresses: 'conditions.scarce.time' } });
+    const out = hold({}, {}, { 'hold/scripts/tally.script': { name: 'tally script', culture: CULTURE, expresses: 'conditions.scarce.time' } });
     expect(out.join('\n')).toMatch(/script 'tally script' cites 'conditions\.scarce\.time'/);
   });
 
   it('two languages with one handle fail; a reference to an unshipped row fails', () => {
-    const twice = hold({}, {}, { 'other/languages/hold.yaml': { name: 'another', handle: 'hold' } });
+    const twice = hold({}, {}, { 'other/languages/hold.language': { name: 'another', handle: 'hold' } });
     expect(twice.join('\n')).toMatch(/handle 'hold' is already/);
     expect(hold({ script: '/culture/hold/scripts/nothing' }).join('\n')).toMatch(/script '\/culture\/hold\/scripts\/nothing' names no shipped script/);
   });
@@ -144,7 +134,7 @@ describe('lint:cultures', () => {
       ...over,
     });
     const banked = (b: Record<string, unknown> = {}, c: Record<string, unknown> = named): string[] =>
-      hold(c, {}, { 'hold/name-banks/hold.yaml': bank(b) });
+      hold(c, {}, { 'hold/name-banks/hold.name-bank': bank(b) });
 
     it('a sound bank passes', () => {
       expect(banked()).toEqual([]);
@@ -152,7 +142,7 @@ describe('lint:cultures', () => {
 
     it('⭐ a bank with no culture fails', () => {
       const { culture: _c, ...none } = bank();
-      const out = hold(named, {}, { 'hold/name-banks/hold.yaml': none });
+      const out = hold(named, {}, { 'hold/name-banks/hold.name-bank': none });
       expect(out.join('\n')).toMatch(/'culture' is required/);
     });
 
@@ -178,8 +168,8 @@ describe('lint:cultures', () => {
 
     it('⭐ a retired (Tolkien) name fails in any bank, whatever its culture or mark', () => {
       expect(banked({ given: { common: ['Tolla'], rare: [{ name: 'Durin', loan: 'x' }] } }).join('\n')).toMatch(/'Durin' is a retired name/);
-      const city = { 'city/cultures/city.yaml': { name: 'City', naming: { bank: '/culture/city/name-banks/city' } },
-        'city/name-banks/city.yaml': { culture: '/culture/city/cultures/city', given: { common: ['Lúthien', 'Alden'] } } };
+      const city = { 'city/cultures/city.culture': { name: 'City', naming: { bank: '/culture/city/name-banks/city' } },
+        'city/name-banks/city.name-bank': { culture: '/culture/city/cultures/city', given: { common: ['Lúthien', 'Alden'] } } };
       expect(hold({}, {}, city).join('\n')).toMatch(/given\.common 'Lúthien' is a retired name/);
     });
   });

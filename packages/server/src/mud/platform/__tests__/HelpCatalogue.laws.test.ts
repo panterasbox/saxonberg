@@ -14,9 +14,7 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 import type { HelpTopic } from "@saxonberg/types";
 import HelpCatalogue from "../idea/catalogue/HelpCatalogue";
@@ -31,19 +29,14 @@ import type { Law } from "../../lib/governance/Law";
 import type { StoredDocument } from "../../lib/document/StoredDocument";
 import { makeStuff, makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import { TemplatePaths } from "../../lib/paths";
+import { shippedDocuments } from "../../../../scripts/pack-roots";
 
-const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
-const LAWS = `${CONTENT}compact-law/content/law/`;
-const SKIP = new Set(["node_modules", ".git", "dist"]);
 
 /** Every shipped law of the Compact, as the store would hold it. */
 function shippedLaws(): Array<{ path: string; data: Record<string, unknown> }> {
-  return (readdirSync(LAWS, { recursive: true }) as string[])
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => ({
-      path: `/compact/law/${f.slice(0, -".yaml".length)}`,
-      data: YAML.parse(readFileSync(LAWS + f, "utf8")) as Record<string, unknown>,
-    }));
+  return shippedDocuments("law")
+    .filter((d) => d.path.startsWith("/compact/law/"))
+    .map((d) => ({ path: d.path, data: YAML.parse(readFileSync(d.file, "utf8")) as Record<string, unknown> }));
 }
 
 function parsed(): Law[] {
@@ -171,61 +164,28 @@ describe("a law as a reference entry", () => {
 
 // ── The census: the rung takes no word from anything asked before it ──
 
-function* yamlFiles(dir: string): Generator<string> {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    if (SKIP.has(e)) continue;
-    const p = join(dir, e);
-    if (statSync(p).isDirectory()) yield* yamlFiles(p);
-    else if (e.endsWith(".yaml")) yield p;
-  }
-}
-
-/** Every command view every pack ships — a `cmd` dir is views unless its parent is `idea`. */
+/** Every command view every pack ships. */
 function views(): CommandDefinition[] {
-  const out: CommandDefinition[] = [];
-  for (const pack of readdirSync(CONTENT)) {
-    const root = join(CONTENT, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of yamlFiles(root)) {
-      const rel = file.slice(root.length);
-      if (!/\/cmd\//.test(rel) || /\/idea\/cmd\//.test(rel)) continue;
-      try {
-        out.push(CommandDefinition.fromYaml(readFileSync(file, "utf8"), file));
-      } catch {
-        // @quiet not a view (a cmd dir's README row, a fixture): the census counts views only.
-      }
-    }
-  }
-  return out;
+  return shippedDocuments("command-view").map((d) => CommandDefinition.fromYaml(readFileSync(d.file, "utf8"), d.file));
 }
 
 /** Every concept every pack ships, as its topic. */
 function concepts(): HelpTopic[] {
   const out: HelpTopic[] = [];
-  for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, "content", "concepts");
-    if (!existsSync(dir)) continue;
-    for (const file of yamlFiles(dir)) {
-      const data = YAML.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-      const key = file.slice(file.lastIndexOf("/") + 1, -".yaml".length);
-      out.push({
-        id: `concept.${key}`,
-        kind: "concept",
-        title: String(data.title ?? key),
-        summary: "",
-        keywords: [key],
-        body: "",
-        relations: [],
-        spoiler: false,
-        source: { subdivision: "commands", ref: `concept:${key}` },
-      });
-    }
+  for (const { file, path } of shippedDocuments("help-concept")) {
+    const data = YAML.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+    const key = path.split("/").pop()!;
+    out.push({
+      id: `concept.${key}`,
+      kind: "concept",
+      title: String(data.title ?? key),
+      summary: "",
+      keywords: [key],
+      body: "",
+      relations: [],
+      spoiler: false,
+      source: { subdivision: "commands", ref: `concept:${key}` },
+    });
   }
   return out;
 }

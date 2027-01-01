@@ -35,7 +35,7 @@ beforeEach(() => {
     const m = new Material();
     m.setName('water');
     return m;
-  }, '/stuff/idea/material/bulk/water');
+  }, '/nature/idea/material/bulk/water');
 });
 afterEach(() => {
   vi.restoreAllMocks();

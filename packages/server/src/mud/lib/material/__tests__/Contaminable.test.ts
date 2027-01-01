@@ -115,7 +115,7 @@ function material(aw = 0.99): Material {
     m.setSpoilActivationEnergy(Quantity.of(80000, 'J/mol'));
     m.setWaterActivity(aw);
     return m;
-  }, `/stuff/idea/material/_test/contam-${matSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/contam-${matSeq}`) as unknown as Material;
 }
 
 function food(tempK = 293, aw = 0.99): Provision {

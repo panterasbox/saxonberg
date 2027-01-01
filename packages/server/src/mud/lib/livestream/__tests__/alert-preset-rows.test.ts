@@ -8,27 +8,25 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { STREAM_ALERT_KINDS } from '@saxonberg/types';
 import { AlertPreset } from '../AlertPreset';
 import { ProseApi } from '../../../api/prose';
 import { Mml } from '../../../api/mml';
+import { documentFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
-const DIR = fileURLToPath(new URL('../../../../../../content/platform/content/alert-presets/', import.meta.url));
 const DOOR = (platform: string) => ` Link your ${platform} at panterasbox.com and the realm will know your name.`;
 
 const preset = (kind: string): AlertPreset =>
-  AlertPreset.fromData(kind, parse(readFileSync(join(DIR, `${kind}.yaml`), 'utf8')) as Record<string, unknown>);
+  AlertPreset.fromData(kind, parse(readFileSync(documentFile(`/platform/alert-presets/${kind}`), 'utf8')) as Record<string, unknown>);
 
 const say = (kind: string, linked: boolean, vars: Record<string, unknown>): string =>
   Mml.stripTags(ProseApi.format(preset(kind).form(linked)!.words, vars).toString()).replace(/\s+/g, ' ').trim();
 
 describe('the shipped alert presets', () => {
   it('ships exactly one row per alert kind, each valid', () => {
-    const rows = readdirSync(DIR).filter((f) => f.endsWith('.yaml')).map((f) => f.replace(/\.yaml$/, '')).sort();
+    const rows = shippedDocuments('alert-preset').map((d) => d.path.split('/').pop()!).sort();
     expect(rows).toEqual([...STREAM_ALERT_KINDS].sort());
     for (const kind of rows) expect(preset(kind).getKind()).toBe(kind);
   });

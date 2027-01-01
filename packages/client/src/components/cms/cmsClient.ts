@@ -1,7 +1,7 @@
 /**
  * cmsClient — the thin `fetch` REST client for the CMS data surface.
  *
- * One method per CMS route (`/api/cms/{csrf,tree,read,stat,search,write}`), each
+ * One method per CMS route (`/api/cms/{csrf,tree,read,stat,search,kinds,write}`), each
  * a 1:1 binding to a `CmsApi` op behind the server's attribution bridge.
  * All calls carry the session cookie (`credentials: 'include'`); writes
  * additionally send the double-submit CSRF token in the `X-CMS-CSRF`
@@ -13,6 +13,8 @@
 
 import type {
   CmsBackend,
+  CmsDocumentKind,
+  CmsDocumentKinds,
   CmsErrorBody,
   CmsReadResult,
   CmsSearchResult,
@@ -115,13 +117,20 @@ export const cmsClient = {
     return unwrap<CmsStatResult>(res);
   },
 
+  /** The kinds of document a person may make. */
+  async documentKinds(): Promise<CmsDocumentKind[]> {
+    const res = await fetch(`${BASE}/kinds`, { credentials: "include" });
+    return (await unwrap<CmsDocumentKinds>(res)).kinds;
+  },
+
   /**
    * Persist a leaf's body, if it is still `version` — the version the
    * read reported (mcp D8). A write after somebody else's is refused 409
    * `stale`, thrown as a {@link CmsClientError} whose message is the
    * server's refusal. `csrf` is the token from {@link getCsrf}; the
    * server compares the `X-CMS-CSRF` header against the session token
-   * and 403s on mismatch.
+   * and 403s on mismatch. `kind` says what a NEW document is; the server
+   * refuses one without it.
    */
   async write(
     backend: CmsBackend,
@@ -129,8 +138,9 @@ export const cmsClient = {
     body: string,
     version: string,
     csrf: string,
+    kind?: string,
   ): Promise<CmsWriteResult> {
-    const payload: CmsWriteRequest = { backend, path, body, version };
+    const payload: CmsWriteRequest = { backend, path, body, version, ...(kind !== undefined ? { kind } : {}) };
     const res = await fetch(`${BASE}/write`, {
       method: "POST",
       credentials: "include",

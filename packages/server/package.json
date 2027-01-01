@@ -53,6 +53,7 @@
     "lint:goods-packs": "tsx scripts/check-goods-packs.ts",
     "lint:one-substance": "tsx scripts/check-one-substance.ts",
     "lint:pack-extends": "tsx scripts/check-pack-extends.ts",
+    "lint:pack-layout": "tsx scripts/check-pack-layout.ts",
     "lint:create-sites": "tsx scripts/check-create-sites.ts",
     "lint:ceiling-rises": "node scripts/ceiling-rises.mjs --lint",
     "lint:census": "tsx scripts/check-template-census.ts",

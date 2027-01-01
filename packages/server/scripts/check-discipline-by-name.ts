@@ -7,7 +7,7 @@
  * `Exercise` built from that row (`Exercise.from`). Writing
  * `creditDeed({ discipline: 'ropework', … })` beside the act decides in
  * code what the work is. Three checks, by the TypeScript AST, across the
- * kernel and every pack `src/` (tests excluded):
+ * kernel and every pack `source/` (tests excluded):
  *
  *   1. `.creditDeed(` / `.creditSignature(` call sites — a FALLING count
  *      (the legacy door; the sweep is tropes build 2);

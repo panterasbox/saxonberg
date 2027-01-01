@@ -1,0 +1,9 @@
+# The offal off a carcass — the cut a butcher sets aside and somebody's
+# dog is extremely interested in.
+class: /platform/thing/Provision
+data:
+  shortDescription: fold of dark offal
+  primaryKeyword: offal
+  keywords: [offal, organ, liver, pluck]
+  _materialPath: /nature/idea/material/food/meat/offal
+  mass: 0.3

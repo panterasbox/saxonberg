@@ -35,7 +35,7 @@ superseded by the shipped doc.
   table) than the slate's original sketch.
 - `## The sibling: scheduled state-reset` (~18 lines) — code confirmed:
   `lib/residency/Resettable.ts` (`ResettableMixin`), consumers at
-  `platform/thing/Stock.ts` and `packages/content/trade-farming/src/thing/ToolRack.ts`,
+  `platform/thing/Stock.ts` and `packages/content/trade-farming/source/thing/ToolRack.ts`,
   `installResetSweep`/`runResetSweep` in `ResidencyLogic.ts`; doc:
   `residency.md` § "The reset sweep" — fully documents clock split,
   presence-skip + opt-in override, and the `Stock` consumer. The

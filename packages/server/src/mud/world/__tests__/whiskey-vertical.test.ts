@@ -34,9 +34,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import Vat from '../../platform/thing/Vat';
 import CraftVessel from '../../platform/thing/CraftVessel';
@@ -62,15 +60,9 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '../../platform/idea/registry/WorldClockRegistry';
-import Still from '../../../../../content/trade-distilling/src/thing/Still';
+import Still from '../../../../../content/trade-distilling/source/thing/Still';
 import { forgetProfiles, rememberProfile, rememberSchedule } from '../../lib/maturation/__tests__/profiles';
-
-const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
-const MALTING = join(PACKS, 'trade-malting');
-const MILLING = join(PACKS, 'trade-milling');
-const DISTILLING = join(PACKS, 'trade-distilling');
-const CUISINE = join(PACKS, 'cuisine');
-const BASE = join(PACKS, 'base-library');
+import { rowFile, documentFile } from '../../../../scripts/pack-roots';
 
 let clockS = 0;
 
@@ -85,33 +77,23 @@ function effective(raw: { class?: string; extends?: string; data?: Record<string
   data?: Record<string, unknown>;
 } {
   if (typeof raw.extends !== 'string') return raw;
-  for (const p of readdirSync(PACKS)) {
-    const file = join(PACKS, p, 'content', `${raw.extends}.yaml`);
-    if (!existsSync(file)) continue;
-    const kind = effective(parse(readFileSync(file, 'utf8')) as typeof raw);
-    return { class: raw.class ?? kind.class, data: { ...(kind.data ?? {}), ...(raw.data ?? {}) } };
-  }
-  throw new Error(`no row ships ${raw.extends}`);
+  const kind = effective(parse(readFileSync(rowFile(raw.extends), 'utf8')) as typeof raw);
+  return { class: raw.class ?? kind.class, data: { ...(kind.data ?? {}), ...(raw.data ?? {}) } };
 }
-function rowClass(pack: string, rel: string): string {
-  return String(effective(parse(readFileSync(join(pack, rel), 'utf8'))).class);
+function rowClass(path: string): string {
+  return String(effective(parse(readFileSync(rowFile(path), 'utf8'))).class);
 }
 
-function row(pack: string, rel: string): Record<string, unknown> {
-  const raw = effective(parse(readFileSync(join(pack, rel), 'utf8'))) as {
-    data: Record<string, unknown>;
-  };
-  // A document (load-on-use W4) has no `data:` wrapper.
-  return raw.data ?? (raw as unknown as Record<string, unknown>);
+function row(path: string): Record<string, unknown> {
+  return effective(parse(readFileSync(rowFile(path), 'utf8'))).data ?? {};
+}
+/** A document's data: the file IS the data, with no `data:` wrapper. */
+function doc(path: string): Record<string, unknown> {
+  return parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
 }
 
-function recipeOf(pack: string, id: string): Recipe {
-  return Recipe.fromData(
-    parse(
-      readFileSync(join(pack, 'content', 'recipes', `${id}.yaml`), 'utf8'),
-    ) as Record<string, unknown>,
-    `/test/recipes/${id}`,
-  );
+function recipeOf(path: string): Recipe {
+  return Recipe.fromData(parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>, path);
 }
 
 /** The kinds the rows this test stands up name as their `class:`. */
@@ -124,10 +106,10 @@ const ROW_KINDS: Record<string, new () => Food | SolidFood | LiquidFood | Spirit
 };
 
 /** Stand an authored Material row up at a path, and return its tags. */
-function material(pack: string, rel: string, path: string): string[] {
-  const d = row(pack, rel);
-  const Kind = ROW_KINDS[rowClass(pack, rel)];
-  if (!Kind) throw new Error(`material: no kind for ${rowClass(pack, rel)}`);
+function material(from: string, path: string): string[] {
+  const d = row(from);
+  const Kind = ROW_KINDS[rowClass(from)];
+  if (!Kind) throw new Error(`material: no kind for ${rowClass(from)}`);
   makeStuffAtPath(() => {
     const m = new Kind();
     m.setName(String(d.name));
@@ -140,7 +122,7 @@ function material(pack: string, rel: string, path: string): string[] {
       }
     }
     if (d.toxicity) {
-      if (!MixinApi.hasToxicity(m)) throw new Error(`${rowClass(pack, rel)} has no toxicity`);
+      if (!MixinApi.hasToxicity(m)) throw new Error(`${rowClass(from)} has no toxicity`);
       m.setToxicity(d.toxicity as never);
     }
     return m;
@@ -149,8 +131,8 @@ function material(pack: string, rel: string, path: string): string[] {
 }
 
 /** Stand an authored MaturationProfile row up at its own path. */
-function profile(pack: string, rel: string, path: string): MaturationProfile {
-  const d = row(pack, rel);
+function profile(path: string): MaturationProfile {
+  const d = doc(path);
   return rememberProfile(() => {
     const p = new MaturationProfile();
     p.setMechanism(d.mechanism as never);
@@ -220,8 +202,8 @@ const P = {
   barley: '/goods/cuisine/idea/material/cereal/barley-grain',
   steeped: '/trade/malting/idea/material/steeped-barley',
   green: '/trade/malting/idea/material/green-malt',
-  malt: '/stuff/idea/material/food/malt',
-  grist: '/stuff/idea/material/food/cereal/grist',
+  malt: '/nature/idea/material/food/malt',
+  grist: '/trade/milling/idea/material/food/cereal/grist',
   wort: '/trade/distilling/idea/material/distillers-wort',
   wash: '/trade/distilling/idea/material/wash',
   newMake: '/trade/distilling/idea/material/spirit/new-make',
@@ -242,16 +224,16 @@ beforeEach(() => {
   WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 
   tags = {
-    barley: material(CUISINE, 'content/goods/cuisine/idea/material/cereal/barley-grain.yaml', P.barley),
-    steeped: material(MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml', P.steeped),
-    green: material(MALTING, 'content/trade/malting/idea/material/green-malt.yaml', P.green),
-    malt: material(BASE, 'content/stuff/idea/material/food/malt.yaml', P.malt),
-    grist: material(MILLING, 'content/stuff/idea/material/food/cereal/grist.yaml', P.grist),
-    wort: material(DISTILLING, 'content/trade/distilling/idea/material/distillers-wort.yaml', P.wort),
-    wash: material(DISTILLING, 'content/trade/distilling/idea/material/wash.yaml', P.wash),
-    newMake: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/new-make.yaml', P.newMake),
-    stillage: material(DISTILLING, 'content/trade/distilling/idea/material/stillage.yaml', P.stillage),
-    whiskey: material(DISTILLING, 'content/trade/distilling/idea/material/spirit/whiskey.yaml', P.whiskey),
+    barley: material('/goods/cuisine/idea/material/cereal/barley-grain', P.barley),
+    steeped: material('/trade/malting/idea/material/steeped-barley', P.steeped),
+    green: material('/trade/malting/idea/material/green-malt', P.green),
+    malt: material('/nature/idea/material/food/malt', P.malt),
+    grist: material('/trade/milling/idea/material/food/cereal/grist', P.grist),
+    wort: material('/trade/distilling/idea/material/distillers-wort', P.wort),
+    wash: material('/trade/distilling/idea/material/wash', P.wash),
+    newMake: material('/trade/distilling/idea/material/spirit/new-make', P.newMake),
+    stillage: material('/trade/distilling/idea/material/stillage', P.stillage),
+    whiskey: material('/trade/distilling/idea/material/spirit/whiskey', P.whiskey),
   };
 });
 
@@ -267,13 +249,13 @@ describe('⭐⭐⭐ barley to whiskey, one continuous chain on the shipped rows'
     // profile's inputCategory, a schedule's inputCategory — and compared
     // against the TAGS of the material the previous step emits. A link that
     // did not join would fail CLOSED and SILENT in play.
-    const steep = recipeOf(MALTING, 'steep-barley');
-    const kiln = recipeOf(MALTING, 'kiln-malt');
-    const mash = recipeOf(DISTILLING, 'wash-mash');
-    const maltingProfile = row(MALTING, 'content/maturation-profiles/malting.yaml');
-    const washProfile = row(DISTILLING, 'content/maturation-profiles/wash.yaml');
-    const washSchedule = row(DISTILLING, 'content/fraction-schedules/wash.yaml');
-    const aging = row(DISTILLING, 'content/maturation-profiles/whiskey-aging.yaml');
+    const steep = recipeOf('/trade/malting/recipes/steep-barley');
+    const kiln = recipeOf('/trade/malting/recipes/kiln-malt');
+    const mash = recipeOf('/trade/distilling/recipes/wash-mash');
+    const maltingProfile = doc('/trade/malting/maturation-profiles/malting');
+    const washProfile = doc('/trade/distilling/maturation-profiles/wash');
+    const washSchedule = doc('/trade/distilling/fraction-schedules/wash');
+    const aging = doc('/trade/distilling/maturation-profiles/whiskey-aging');
 
     const slotCat = (r: Recipe, i = 0) => r.getInputSlots()[i]!.category;
 
@@ -303,7 +285,7 @@ describe('⭐⭐⭐ barley to whiskey, one continuous chain on the shipped rows'
     // ⭐ So the mill is now IN the chain: the row the quern matches for a
     // feed tagged `malt` must produce the grist the mash asks for. Pin
     // `productMaterial` again and this fails.
-    const quern = row(MILLING, 'content/trade/milling/thing/quern.yaml');
+    const quern = row('/trade/milling/thing/quern');
     const products = (quern.products ?? []) as {
       inputTag: string;
       product: string;
@@ -338,13 +320,10 @@ describe('⭐⭐⭐ barley to whiskey, one continuous chain on the shipped rows'
   it('⭐⭐ and the chain RUNS: a steeped bed becomes whiskey that poisons nobody', () => {
     // ⚠ The joins above are static. This walks the two CLOCK links and the
     // VOLUME link in sequence, each consuming what the last produced.
-    profile(MALTING, 'content/maturation-profiles/malting.yaml',
-      '/trade/malting/maturation-profiles/malting');
-    profile(DISTILLING, 'content/maturation-profiles/wash.yaml',
-      '/trade/distilling/maturation-profiles/wash');
-    profile(DISTILLING, 'content/maturation-profiles/whiskey-aging.yaml',
-      '/trade/distilling/maturation-profiles/whiskey-aging');
-    const sched = row(DISTILLING, 'content/fraction-schedules/wash.yaml');
+    profile('/trade/malting/maturation-profiles/malting');
+    profile('/trade/distilling/maturation-profiles/wash');
+    profile('/trade/distilling/maturation-profiles/whiskey-aging');
+    const sched = doc('/trade/distilling/fraction-schedules/wash');
     rememberSchedule(() => {
       const s = new FractionSchedule();
       s.setKey(String(sched.key));

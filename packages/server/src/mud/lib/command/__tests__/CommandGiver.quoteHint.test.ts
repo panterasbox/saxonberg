@@ -11,13 +11,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import { CommandDefinition } from '../CommandDefinition';
 import { makeWorld, type MqlWorld } from '../../../api/__tests__/fixtures/mql-world';
 import type { Stuff } from '../../stuff/Stuff';
 import type Place from '../../stuff/Place';
 import type { Affordance, CommandGiver } from '../CommandGiver';
 import { TestHarnessApi } from '../../../api/test-harness';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
 const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };
 const defOf = (yaml: string): CommandDefinition => CommandDefinition.fromYaml(yaml, '<test>');
@@ -121,9 +121,8 @@ describe('the dispatcher says it when nothing claims the line', () => {
  * the thing, so it is the controller that knows a name was cut short: `read-book`.)
  */
 describe('W5 — the real views quote a phrase', () => {
-  const CMD = join(__dirname, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd');
   const real = (rel: string): CommandDefinition =>
-    CommandDefinition.fromYaml(readFileSync(join(CMD, rel), 'utf8'), rel);
+    CommandDefinition.fromYaml(readFileSync(documentFile(`/platform/cmd/${rel.replace(/\.yaml$/, '')}`), 'utf8'), rel);
   const cases: Array<[string, string, string, string, string]> = [
     // view, typed, quoted line, field, bound
     ['inventory/get.yaml', 'get boning knife', 'get "boning knife"', 'targets', 'boning knife'],

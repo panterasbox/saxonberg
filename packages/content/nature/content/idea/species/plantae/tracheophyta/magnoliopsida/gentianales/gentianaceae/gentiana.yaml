@@ -1,0 +1,6 @@
+# A rung of the living tree: a Clade the crops below it climb through. No folk
+# name, so nobody calls a thing by it.
+extends: /nature/idea/species/kind/genus
+data:
+  name: Gentiana
+  parent: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae

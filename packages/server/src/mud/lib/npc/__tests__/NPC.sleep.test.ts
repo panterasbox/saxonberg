@@ -53,7 +53,7 @@ class TestBasin extends WaterDrawableMixin(Furniture) {
   public holding = false;
   public override async drawWaterFor(): Promise<WaterDrawAnswer> {
     if (!this.holding) return { ok: false, reason: 'no-water' } as WaterDrawAnswer;
-    return { ok: true, source: this, draw: { materialPath: '/stuff/idea/material/water', temperatureK: 285 } } as never;
+    return { ok: true, source: this, draw: { materialPath: '/nature/idea/material/water', temperatureK: 285 } } as never;
   }
 }
 
@@ -92,7 +92,7 @@ describe('a person on stage answers tiredness', () => {
     s.setSleepNeed(8);
     s.setSleepBout(8);
     s.setSleepDepth('deep');
-    stampTemplatePathForTest(s, `/stuff/idea/species/test/npc-sleep-${seq++}`);
+    stampTemplatePathForTest(s, `/nature/idea/species/test/npc-sleep-${seq++}`);
     const p = makeStuffAtPath(() => new NPC(), `/test/npc-sleep/agent/hand-${seq++}`) as NPC;
     p.setSpecies(s);
     p.setLifecycleState('alive');
@@ -144,7 +144,7 @@ describe('a person on stage answers tiredness', () => {
     const { p } = person({ read: false });
     // What the taking up of a card, a brush or a billhook asks: can it carry this?
     vi.spyOn(Template, '_stageEntries').mockImplementation(async () => void p.getReserve('endurance'));
-    await p.applyProps(['/stuff/thing/PaymentCard']);
+    await p.applyProps(['/platform/thing/issued/PaymentCard']);
     now += 4 * DAY;
     // The order a beat asks in: tiredness sends it to bed, and going to bed reads its food and water.
     expect(p.discomfort('sleep').band).toBe('idle');

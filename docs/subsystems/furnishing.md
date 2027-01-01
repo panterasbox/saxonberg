@@ -311,7 +311,7 @@ Four archetypes ship, and they are four *different kinds of answer*:
 They add **zero new classes, mixins or verbs** — a test enumerates the six
 shipped classes every fixture uses.
 
-A fifth, **gym** (`generic-objects/archetypes/gym.yaml`, nutrition-and-
+A fifth, **gym** (furniture's `gym.archetype.yaml`, nutrition-and-
 fitness), is a **function** archetype like the bedroom: a room is a gym
 exactly when something in it is a `load` you can lift or a surface you
 can work on — a barbell dropped on a dorm floor makes the corner a gym
@@ -355,7 +355,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 > seedBornWith`). A bare `clone` never calls it — and cannot, having no unit
 > key to decide with.
 >
-> Verified in a live world: cloning `/stuff/place/room/bathroom` and walking in
+> Verified in a live world: cloning `/goods/furniture/place/room/bathroom` and walking in
 > gives the room's **prose** and **no fixtures at all**. That is correct
 > spine behavior, not a defect — but the consequence is sharper than
 > "Wave 6 is deferred": **the four archetypes are content that nothing in

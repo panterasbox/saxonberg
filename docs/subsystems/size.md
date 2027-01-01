@@ -21,7 +21,7 @@ a body. This doc is the measure that doc asks.
 |---|---|---|
 | `Dimensions` | `lib/spatial/Dimensions.ts` | a value object: a box, `width · depth · height` in meters, and every tape-measure read on it |
 | `SIZE_DEFAULTS` | beside `Dimensions` | the dials (packing, interior fraction, hang safety, the room words, standard gravity) — numbers, not an Api |
-| `shape` documents | `lib/spatial/Shape.ts` (value class) over `content/shapes/<name>.yaml` → `/platform/shapes/<name>`, served by `ShapeCatalogue` (`ContainmentApi.shapes()`) | a shape a thing can have: `rod` · `sheet` · `block` · `round` · `flexible` |
+| `shape` documents | `lib/spatial/Shape.ts` (value class) over `documents/shapes/<name>.shape.yaml` → `/platform/shapes/<name>`, served by `ShapeCatalogue` (`ContainmentApi.shapes()`) | a shape a thing can have: `rod` · `sheet` · `block` · `round` · `flexible` |
 | size reads | `ShapedMixin` (`lib/spatial/Shaped.ts`, beside `Containable`) | `shape`, `dimensions?`, `getShape`/`setShape`, `getDimensions`, `getVolumeM3`, `getFitBox`, `getPackedVolumeM3`, `foldPackingFactor` |
 | the matter's volume | `TangibleMixin` (`lib/material/Tangible.ts`) | `getMatterVolumeM3` — mass ÷ density, and nothing else of size |
 | container reads | `ContainerMixin` (`lib/spatial/Container.ts`) | `mouth?`, `shapedTo?`, `bounds`, `fitRefusal`, `closureLevel`, `reconcilePressing` |
@@ -60,7 +60,7 @@ not a `Dimensions`.
 A shape sets a thing's **proportions**; its volume sets the scale. ⭐ A
 shape is a **document** (W10j — the `Form` Idea it was retired: metadata
 nothing writes, read by name). Five ship in the platform pack's
-`content/shapes/`, stored at `/platform/shapes/<name>`; each file is the
+`documents/shapes/`, stored at `/platform/shapes/<name>`; each file is the
 data (`aspect: {width, depth, height}`, `rigid:`), no `class:`/`data:`
 wrapper:
 
@@ -77,7 +77,7 @@ word is the platform's (`/platform/shapes/rod`), a path any pack's
 (`shape: /trade/glass/shapes/cone`). ⚠ The field, the kind and the
 directory are `shape`, not `form`: the potter's `form` kind (the words an
 instrument makes — `mug`, `bottle`, `brick`, `lib/craft/FormSpec.ts`)
-owns `form`/`content/forms/`, and the glass pack's `GlassSheet`/`Gather` and
+owns `form`/`documents/forms/`, and the glass pack's `GlassSheet`/`Gather` and
 `Construction` own `form`/`getForm()`. The class default is the
 static `defaultShape` — `block` on `Shaped`, `flexible` on `Garment`,
 `Line` and `Pack`, `sheet` on `Sheet` (a milling sack states `shape: flexible` on its row). A word with numbers behind
@@ -272,7 +272,7 @@ min of the face (the source place's extent, square), the way's own
 authorable on the kind row or per site) is the longest rigid length that
 swings round the bend; unset = unbounded.
 
-| kind row (`generic-objects/…/idea/exits/`) | gap | note |
+| kind row (`platform/content/idea/exits/`) | gap | note |
 |---|---|---|
 | `crawlway` | 0.8 × 0.8 | a hands-and-knees body clears it bare; a pack on the back does not |
 | `ladder` | 0.7 × 0.7 | `media: [vertical]`; climbing takes both hands |
@@ -313,7 +313,7 @@ measured on its own cross-section against the gap, and its `longest`
 against `turn` when rigid.
 
 **`stoop` and `crawl`** are locomotion modes with verbs
-(`content/platform/cmd/movement/`), rows beside `sneak`: `stoop` (speed
+(`documents/cmd/movement/`), rows beside `sneak`: `stoop` (speed
 0.8, `crouched`, normal noise — stooping is not sneaking) and `crawl`
 (0.3, `prone`, quiet). The **plan** decides who has them
 (`requiresBodyPlanMode: [stoop]` / `[crawl]`): the biped lists both, the

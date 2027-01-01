@@ -41,7 +41,7 @@ class Mason extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
   static _mixinName = 'LineFitTestMason';
 }
 
-const REFRACTORY = '/stuff/idea/material/_test/lining-refractory';
+const REFRACTORY = '/nature/idea/material/_test/lining-refractory';
 const BRICK = '/x/thing/firebrick';
 const MADE = '/x/trade/thing/made-firebrick';
 

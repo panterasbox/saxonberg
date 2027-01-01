@@ -2,7 +2,7 @@
  * TrapKit — the carried, deployable trap (the player-trapper's acquisition,
  * kept deliberately **thin**: no recipe/component economy in v1). A plain
  * `Thing` you obtain ready-made and `arm` into a room or onto an exit; the
- * `arm` controller clones the kit's `trapTemplate` (one of the `/stuff/thing/traps/`
+ * `arm` controller clones the kit's `trapTemplate` (one of the `/goods/arms/thing/traps/`
  * generics), sets the deployed trap's concealment from the placer's own
  * `stealth` competence (the shared spine with self-hiding), and stamps the
  * placer on it (`HazardMixin.placedBy`) so a spring is attributable.
@@ -48,12 +48,12 @@ export default class TrapKit extends Good {
   };
 
   /**
-   * The template path of the `/stuff/thing/traps/` generic this kit deploys (cloned
+   * The template path of the `/goods/arms/thing/traps/` generic this kit deploys (cloned
    * by `arm`). Authored on the kit's seed.
    */
-  public trapTemplate = '/stuff/thing/traps/step-dart';
+  public trapTemplate = '/goods/arms/thing/traps/step-dart';
 
-  /** The trap generic this kit deploys (a `/stuff/thing/traps/` template path). */
+  /** The trap generic this kit deploys (a `/goods/arms/thing/traps/` template path). */
   public getTrapTemplate(): string {
     return this.trapTemplate;
   }

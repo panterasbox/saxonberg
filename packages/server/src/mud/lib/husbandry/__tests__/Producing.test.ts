@@ -2,7 +2,7 @@
  * The taps — **three renewable products, three genuine neglect failures,
  * and no invented punishments.**
  *
- * ⭐ Moved here from `trade-ranching/src/__tests__/taps.test.ts` by the
+ * ⭐ Moved here from `trade-ranching/source/__tests__/taps.test.ts` by the
  * taps build (W0) when `ProducingMixin` was promoted to the kernel: its
  * composers — a cow, a hive and a sap-bearing tree — have no common pack
  * ancestor. The breeding cases stayed in ranching with the species dial
@@ -36,7 +36,7 @@ import { setFlatTaps } from '../../species/__tests__/flat-body';
 
 
 const DAY = 86_400;
-const SPECIES_PATH = '/stuff/idea/species/_test/beast';
+const SPECIES_PATH = '/nature/idea/species/_test/beast';
 
 const TAPS: TapSpec[] = [
   // A dairy cow: twice a game day, and she dries off if you do not come.
@@ -193,7 +193,7 @@ describe('the taps', () => {
  * design was corrected out of.
  * ────────────────────────────────────────────────────────────────── */
 
-const SPECIES_2 = '/stuff/idea/species/_test/beast2';
+const SPECIES_2 = '/nature/idea/species/_test/beast2';
 
 /**
  * ⚠ The suites below start the clock here, not at zero.
@@ -358,7 +358,7 @@ describe('the window — when a tap is open at all', () => {
     const spec = (rising: boolean): TapSpec[] => [
       {
         key: 'sap',
-        yieldRow: '/stuff/idea/material/food/birch-sap',
+        yieldRow: '/trade/forestry/idea/material/food/birch-sap',
         perGameDay: 3,
         behavior: 'accrue',
         windowDays: 4,
@@ -523,7 +523,7 @@ describe('⭐ MILK: no judgment at the act, and the loss visible coming', () => 
   const MILK: TapSpec[] = [
     {
       key: 'milk',
-      yieldRow: '/stuff/idea/material/food/milk',
+      yieldRow: '/trade/ranching/idea/material/food/milk',
       perGameDay: 22,
       behavior: 'expire',
       windowDays: 0.6,
@@ -868,7 +868,7 @@ function dayFraction(d: number): number {
 describe('⭐⭐ activeIn — the body says whether it is in milk (D9)', () => {
   const LACTATING = '/platform/idea/Condition/reproduction/lactating';
   const MILK: TapSpec[] = [
-    { key: 'milk', yieldRow: '/stuff/idea/material/food/milk', perGameDay: 22, behavior: 'expire', windowDays: 0.6, yieldShape: 'volume', activeIn: LACTATING },
+    { key: 'milk', yieldRow: '/trade/ranching/idea/material/food/milk', perGameDay: 22, behavior: 'expire', windowDays: 0.6, yieldShape: 'volume', activeIn: LACTATING },
   ];
   const cow = (): TestBeast => {
     const path = `${SPECIES_2}-active`;

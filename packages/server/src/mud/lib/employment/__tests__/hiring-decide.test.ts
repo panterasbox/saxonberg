@@ -45,10 +45,10 @@ import { SocialApi } from '../../../api/social';
 import type { WaitingOn } from '../../social/Notice';
 import { installKeptFake, type KeptFake } from '../../document/__tests__/kept-fake';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
-import { readFileSync, readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import HouseRosterController from '../../../platform/idea/cmd/banking/house/HouseRosterController';
+import { shippedDocuments } from '../../../../../scripts/pack-roots';
 
 class Person extends EmployedMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'HiringDecidePerson';
@@ -258,13 +258,11 @@ const waiting = async (who: Person): Promise<string[]> => {
 /** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
   // A reason sits in its subsystem's folder (row-folders W3): find the shipped row by its word.
-  const dir = fileURLToPath(new URL('../../../../../../content/platform/content/reasons/', import.meta.url));
-  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((r) => r === `${code}.yaml` || r.endsWith(`/${code}.yaml`));
-  if (!rel) throw new Error(`no shipped reason '${code}'`);
-  const file = `${dir}${rel}`;
-  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  const row = shippedDocuments('reason').find((d) => d.path.startsWith('/platform/reasons/') && d.path.endsWith(`/${code}`));
+  if (!row) throw new Error(`no shipped reason '${code}'`);
+  const data = parseYaml(readFileSync(row.file, 'utf8')) as Record<string, unknown>;
   // Flattened, as a reader sees it (the row's text is markup-escaped).
-  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${rel.slice(0, -5)}`).say(facts).toString());
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, row.path).say(facts).toString());
 }
 
 let kept: KeptFake;

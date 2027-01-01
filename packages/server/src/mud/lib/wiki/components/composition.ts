@@ -3,7 +3,7 @@
  * the wiki is not just a help system with prose.
  *
  * ```
- * <composition kind="template" of="/stuff/idea/material/oak"/>
+ * <composition kind="template" of="/nature/idea/material/oak"/>
  * <composition kind="mixin"    of="CombustibleMixin"/>
  * <composition kind="command"  of="platform/cmd/inventory/planting/plant.yaml"/>
  * ```
@@ -126,7 +126,7 @@ export const component = class WikiComposition {
 
 /**
  * Decide the kind. Explicit `kind=` wins; absent, it is inferred from
- * the reference's shape, because `of="/stuff/idea/material/oak"` is
+ * the reference's shape, because `of="/nature/idea/material/oak"` is
  * unambiguous and making authors type `kind="template"` for the common
  * case is friction for nothing.
  */

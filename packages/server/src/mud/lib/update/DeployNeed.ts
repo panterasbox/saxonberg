@@ -16,12 +16,12 @@
  * | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `**\/__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, any `vitest*.config.*`, `typedoc.json`, `.env.example`, the repo's lint/format/spelling config, `LICENSE` | live, nothing to apply — the box never runs them |
  * | `packages/content/<pack>/pack.yaml` | restart — a pack's manifest (added or removed: a new pack) |
  * | any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | restart — a new dependency |
- * | `packages/content/<pack>/content/**` | content (that pack) |
+ * | a pack's `content/**`, `documents/**`, `elsewhere/**`, `content.yaml`, `documents.<kind>.yaml`, `quantity-tags.yaml` | content (that pack) |
  * | `packages/client/**` | client |
  * | `packages/types/**` | client, and restart — the server's core (the server imports it) |
  * | `packages/server/src/schema/**` | restart — a schema change |
  * | `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | restart — the server's core |
- * | any other source file under `src/mud/**` or a pack's `src/**` | by its RELOAD SET (below) |
+ * | any other source file under `src/mud/**` or a pack's `source/**` | by its RELOAD SET (below) |
  * | any `tsconfig*.json` | restart — how the server is built (it changes how the server compiles or starts) |
  * | anything else | restart — the server's core (fail closed) |
  *
@@ -51,6 +51,7 @@
  * reads nothing of its own.
  */
 
+import { PackTrees } from '../pack/PackLayout';
 import type { ImportGraph } from './ImportGraph';
 
 /** The six needs, lowest first — the words the PM reads in `update`. */
@@ -132,6 +133,19 @@ const NOTHING_TO_APPLY: readonly RegExp[] = [
   /^cspell\.json$/,
   /^LICENSE$/,
 ];
+
+/**
+ * What a pack ships as data, from the pack's own folder: the rows, the
+ * documents and what stands on other ground, each tree's own file beside it
+ * (`content.yaml`, `documents.<kind>.yaml`), and the quantity tags.
+ */
+const PACK_DATA = new RegExp(
+  `^(?:(?:${PackTrees.content}|${PackTrees.documents}|${PackTrees.elsewhere})/` +
+    `|${PackTrees.content}\\.yaml$|${PackTrees.documents}\\.[^/]+\\.yaml$|quantity-tags\\.yaml$)`,
+);
+
+/** A pack's code, from the pack's own folder. */
+const PACK_SOURCE = new RegExp(`^${PackTrees.source}/.+\\.(?:ts|js|mjs)$`);
 
 /** How the server compiles or starts: restart, *changes how the server is built*. */
 const BUILD_CONFIG: readonly RegExp[] = [/(^|\/)tsconfig[^/]*\.json$/];
@@ -300,13 +314,13 @@ export class DeployNeed {
     if (/(^|\/)package\.json$/.test(p) || p === 'pnpm-lock.yaml' || p === 'pnpm-workspace.yaml') {
       return { kind: 'restart', table: 'dependency' };
     }
-    if (pack && pack[2]!.startsWith('content/')) return { kind: 'content', pack: pack[1]! };
+    if (pack && PACK_DATA.test(pack[2]!)) return { kind: 'content', pack: pack[1]! };
     if (p.startsWith('packages/client/')) return { kind: 'client' };
     if (p.startsWith('packages/types/')) return { kind: 'restart', table: 'core' };
     if (p.startsWith('packages/server/src/schema/')) return { kind: 'restart', table: 'schema' };
     if (CORE.some((re) => re.test(p))) return { kind: 'restart', table: 'core' };
     const source =
-      /^packages\/server\/src\/mud\/.+\.(?:ts|js|mjs)$/.test(p) || (pack && /^src\/.+\.(?:ts|js|mjs)$/.test(pack[2]!));
+      /^packages\/server\/src\/mud\/.+\.(?:ts|js|mjs)$/.test(p) || (pack && PACK_SOURCE.test(pack[2]!));
     if (source && !p.endsWith('.d.ts')) {
       return { kind: 'source', abs: `${repoRoot.replace(/\/$/, '')}/${p}`, deleted: file.status === 'D' };
     }

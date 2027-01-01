@@ -72,8 +72,10 @@ describe('the sounds manifest', () => {
   });
 
   it('every sound an alert preset names ships', () => {
-    const presets = fileURLToPath(new URL('../../../content/platform/content/alert-presets/', import.meta.url));
-    for (const row of readdirSync(presets).filter((f) => f.endsWith('.yaml'))) {
+    const presets = fileURLToPath(new URL('../../../content/platform/documents/alert-presets/', import.meta.url));
+    const rows = readdirSync(presets).filter((f) => f.endsWith('.alert-preset.yaml'));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
       for (const m of readFileSync(join(presets, row), 'utf8').matchAll(/^\s+(?:sound|each):\s*(\S+)/gm)) {
         expect(oggs, `${row} names ${m[1]}`).toContain(m[1]!.replace(/^sound\//, ''));
       }

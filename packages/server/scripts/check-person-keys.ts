@@ -32,7 +32,7 @@
  * docs/antipatterns.md § Keying a PERSON on `getTemplatePath()`, and
  * the sweep it implies (the maker's-mark fallbacks) is tracked there.
  *
- * Scans the kernel mudlib and every capability pack's `src/`.
+ * Scans the kernel mudlib and every capability pack's `source/`.
  * Standalone script, not an ESLint rule, for the same reason as
  * `check-gate-strings` (ESLint 8 legacy config cannot load a local rule
  * without `--rulesdir`). CI-gating; self-enrolls, because `lint:family`
@@ -42,7 +42,7 @@
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join, relative, resolve } from "path";
 import { pathToFileURL } from "url";
-import { MUD, SERVER_SRC, packSources, packSrcFiles } from "./pack-roots";
+import { MUD, SERVER_SRC, packSources, packSrcFiles, CONTENT } from "./pack-roots";
 
 const EXIT_ON_FINDINGS = true; // CI-gating
 
@@ -106,7 +106,7 @@ function kernelFiles(dir: string = MUD): string[] {
   return out;
 }
 
-/** The live tree's findings — the kernel plus every pack `src/`. */
+/** The live tree's findings — the kernel plus every pack `source/`. */
 export function collectLiveFindings(): PersonKeyFinding[] {
   const out: PersonKeyFinding[] = [];
   for (const file of kernelFiles()) {
@@ -119,7 +119,7 @@ export function collectLiveFindings(): PersonKeyFinding[] {
       out.push(
         ...scanPersonKeys(
           readFileSync(file, "utf8"),
-          `packages/content/${pack.id}/src/${relative(pack.srcDir, file)}`,
+          `packages/content/${relative(CONTENT, file)}`,
         ),
       );
     }

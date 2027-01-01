@@ -364,7 +364,7 @@ describe('testharness controllers', () => {
   describe('the shipped view routes each form to its controller', () => {
     const view = (() => {
       const path = fileURLToPath(
-        new URL('../../../../../../../../../content/platform/content/platform/cmd/system/testharness.yaml', import.meta.url),
+        new URL('../../../../../../../../../content/platform/documents/cmd/system/testharness.command-view.yaml', import.meta.url),
       );
       return CommandDefinition.fromYaml(readFileSync(path, 'utf-8'), 'platform/cmd/system/testharness.yaml');
     })();

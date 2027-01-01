@@ -1,0 +1,13 @@
+{
+  "name": "@saxonberg/content-tableware",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What food and drink are kept in, served in and eaten with.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-nature": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

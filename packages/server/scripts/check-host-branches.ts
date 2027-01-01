@@ -20,7 +20,7 @@
  * ## What it counts (the TypeScript AST, syntax only)
  *
  * Over the kernel's `src/mud/lib/**` and every capability pack's
- * `src/lib/**`, tests excluded:
+ * `source/lib/**`, tests excluded:
  *
  *   1. inside a class returned by a mixin factory (an exported function
  *      named `…Mixin`): a `MixinApi.is…` / `MixinApi.has…` call whose

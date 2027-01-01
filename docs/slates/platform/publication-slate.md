@@ -189,6 +189,9 @@ pack, all absolute; **two** relative. So nothing can be installed anywhere but w
 
 ### Names **[PROPOSED 2026-12-30, in conversation]**
 
+> ⚖ **Changed 2026-12-31:** `./` and `../` count from the file's own folder and not the pack's root, and our own packs are changed over, the owner's ruling:
+> [packs-and-homes-requirements](../../requirements/packs-and-homes-requirements.md) § *How one file points at another*.
+
 | I mean | I write |
 |---|---|
 | a row of my own pack | `./thing/oven` (from the pack's root, not the file) |
@@ -301,33 +304,23 @@ says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 ove
 
 ### ⭐⭐ A pack says plainly what is what (2026-12-31)
 
+✅ **Built** (the pack-folders build). The live rule: [content-packs.md § The shape of a pack](../../subsystems/content-packs.md).
+
 The owner: *"I don't think I want our entire content pack structure based on naming conventions. we should be explicit about
 what gets filed where. Looking at this I would have no idea what's what."*
 
-**Today** the installer sorts by folder name: `src/` is code; a folder named for a document kind (`recipes/`, `msh/`, `law/`)
-holds documents; anything else under `content/` is a row. A document in the wrong folder silently becomes a row. Rows carry
-their whole path (`content/world/lounge/agent/tolla.yaml`) and documents do not (`content/msh/last-call.msh`). Counted
-2026-12-31: 3,617 of 3,844 rows say what they are (`class:` or `extends:`); **18 of 3,265 documents say their kind**.
+- ⭐⭐ **The folder and the name carry the record's path and kind; the file holds the data** (owner, 2026-12-31): *"its my content I should be able to organize it how
+  I want. but everything is still path addressed"*. In the editor a person edits the body, and the interface asks for the rest.
+- ⛔ **Nothing guesses**: *"you need to fail when people dont do things right."*
 
-```
-daves-bar/
-  pack.yaml                          who, what it needs, its root
-  content/agent/tolla.yaml           the content tree
-  documents/martini.recipe.yaml      the document tree
-  documents/last-call.msh.yaml
-  source/agent/tolla.ts              the source tree
-```
-
-- **Three folders, one for each tree [PROPOSED]**, with the names the game uses. Every path in them is relative to the
-  pack's root.
-- ⭐⭐ **A document's kind is in its file name, and every document is YAML [the owner]:** *"I dunno if I want msh scripts having a
-  different convention than any other doc. I think we want something like last-call.msh.yaml and there's always a packet of
-  data around the script for whatever. the same would work with any document 'kind'."* The script goes in `source:`, as the
-  store already keeps it, and may then say what it is for.
-- **The kind is said once**, there and not inside. Folders under `documents/` are for people.
-- *Follows:* a wiki page is `<slug>.wiki.yaml`, with no exception for long prose.
-- ⚠ An error in a script counts lines from the script, not from the file.
-- Mechanical, and of a piece with relative paths and the pack reorganization.
+**Left open by the build:**
+- **Which kinds a person may make in the editor.** Today a script and a text: the kinds that do nothing outside the path they are saved at (`authored: true` on the kind).
+  A recipe, an emote or a reason is read by the whole game wherever it lies, and a home is somewhere its member may write.
+- **An aroma in a folder that is no aroma is a root**, so a misspelled folder makes one without a word. `lint:aromas` catches it in our packs and nothing does in a stranger's.
+  Three of our own folders are only for grouping, so the game cannot tell one from a mistake.
+- **A kind's declaration still says the word our packs file it under** (`shipped: { dir | in-tree }`): it keys the install record and nothing else. And 38 documents say their `path:`
+  beside a place that says the same.
+- **Crediting every document's author from git**, and not only rows and the kinds credited before: a change to standing, and its own decision.
 
 ### When it commits: when you commit it **[DECIDED — the owner, 2026-12-31]**
 

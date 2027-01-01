@@ -1,0 +1,22 @@
+# ⭐ The WOOD kind — a timber: oak, ash, pine … (idea-rows W4, D17).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 12 members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Wood
+data:
+  burning: [{ aroma: /nature/aromas/works/smoke/wood-smoke, strength: 300 }]
+  electricalConductivity: 1.0e-4
+  smells: [{ aroma: /nature/aromas/living/wood, strength: 1 }]
+  specificHeat: 2000
+  # ⭐ Burnt, a timber leaves about a hundredth of itself in the grate: the
+  # lye-maker's ash (cleanliness D24). Along the grain it grows about 4
+  # millionths a kelvin and gives about 1 % before it breaks; the species differ
+  # less than two boards do.
+  ashFraction: 0.01
+  thermalExpansion: 4.2e-6
+  elasticity: 1
+  tags: ["wood", "mixture", "organic", "flammable", "once-living"]
+  heatOfCombustion: 16
+  autoignitionTemperature: 570

@@ -1,0 +1,9 @@
+# ⭐ The TIMEPIECE kind — a thing that tells the hour or measures a span of it.
+#
+# ABSTRACT: a kind, not a thing. The class is each one's own, for what it can
+# tell; the kind says only what a case is made of when a row does not. A
+# mechanical one takes its movement from an escapement (`timepiece/kind/`).
+abstract: true
+class: /platform/thing/Good
+data:
+  _materialPath: /nature/idea/material/alloy/brass

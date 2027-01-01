@@ -148,7 +148,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // front-page W5 −1 (the produce bag's `open: true` — a staged Vessel now) → 841.
   // food-and-drink W18 −1, measured: a midden and a wellhead are fixed by their class.
   // religion (2026-12-29) −3: the `seatIn:` lines of the things that are props → 837, both sides counted.
-  thing: 837,
+  thing: 835,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -249,7 +249,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // extend one `equine` kind for what every horse shares.
   // 1705 (wearables merge, 2026-12-28): base 1742, −20 here and −17 there, measured.
   // the cuisine move (2026-12-29): −1, measured.
-  idea: 1704,
+  idea: 1702,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -272,7 +272,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // measurement (D18), and three water patch places state it.
   // 422 (alpha-places: −7, and eternal-city W4 the same −7 apart): open
   // ground under the baseline sky — this branch's `open-air` kind folded
-  // into master's `/stuff/place/open-ground` at the !861 merge.
+  // into master's `/platform/place/open-ground` at the !861 merge.
   // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
   // a street spec three rows stated alike is no longer counted as pasted).
   place: 419,
@@ -561,45 +561,45 @@ export const RAW_READERS: readonly RawReader[] = [
   },
   {
     // ⚠ Not `name`: an empty name is kept as '' where an absent one is the key.
-    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    reader: "packages/content/transport/source/idea/LaneCatalogue.ts",
     classes: ["/system/transport/idea/Lane"],
     reads: "all",
     applies: ["key", "mode", "edges", "stops", "seeds", "operator"],
   },
   {
     // An empty or absent stop list both mean "stops everywhere it passes".
-    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    reader: "packages/content/transport/source/idea/LaneCatalogue.ts",
     classes: ["/system/transport/idea/ServiceRoute"],
     reads: "all",
     applies: ["key", "laneKey", "nodes", "stops"],
   },
   {
     // ⚠ Not `nodes` (absent = not a feeder at all) nor `name`.
-    reader: "packages/content/energy/src/idea/GridCatalogue.ts",
+    reader: "packages/content/energy/source/idea/GridCatalogue.ts",
     classes: ["/system/energy/idea/Feeder"],
     reads: "all",
     applies: ["key", "sources", "branchesFrom"],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/system/water/idea/Watercourse"],
     reads: "all",
     applies: [],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/platform/idea/Locality"],
     reads: ["_reach", "_catchmentKm2"],
     applies: ["_reach", "_catchmentKm2"],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/system/water/thing/Conduit", "/system/water/thing/Gate"],
     reads: ["at", "capacityM3S", "controlKind", "cut", "direction", "dischargeKind", "dischargeLoadPerSecond", "headM", "on", "open", "opening", "passFraction", "reachRef"],
     applies: [],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["*"],
     reads: ["ends", "frameSite", "river"],
     applies: [],
@@ -675,7 +675,8 @@ export interface PastedCluster {
 }
 
 /**
- * ⭐ Whom a kind is FOR. A kind in the commons (`/stuff/…`) is anybody's;
+ * ⭐ Whom a kind is FOR. A kind of the platform's, of nature's or in the commons
+ * (`/stuff/…`) is anybody's;
  * any other kind — a building's premises, a venue's staff kind — is for
  * the rows of its own venue: its path less its leaf and, when that ends in
  * a branch folder (`place`, `agent`, `thing`, `idea`), less that too. So
@@ -683,7 +684,7 @@ export interface PastedCluster {
  * never to Duncan Hall's (place-rows D8).
  */
 export function kindIsFor(kind: string, row: string): boolean {
-  if (kind.startsWith("/stuff/")) return true;
+  if (/^\/(?:platform|nature|stuff)\//.test(kind)) return true;
   let scope = kind.slice(0, kind.lastIndexOf("/"));
   if (/\/(place|agent|thing|idea)$/.test(scope))
     scope = scope.slice(0, scope.lastIndexOf("/"));

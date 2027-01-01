@@ -332,7 +332,7 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
     const issue = vi.spyOn(BankingApi, "issueCard").mockImplementation((async (account: string) => {
       // The clone is awaited: whoever asked beside it still finds no card.
       await new Promise((r) => setTimeout(r, 5));
-      const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+      const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
       card.ensureCredential("payment").linkAccount(account);
       ContainmentApi.move(card as never, buyer as never);
       return card;

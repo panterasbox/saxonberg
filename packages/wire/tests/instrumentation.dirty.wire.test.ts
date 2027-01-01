@@ -45,7 +45,8 @@ declareFile({
   packs: [
     'panterasbox-lounge',
     'test-fixtures',
-    'generic-objects',
+    'furniture',
+    'nature',
     'ground',
     'trade-farming',
     'trade-mining',
@@ -63,7 +64,7 @@ const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 /** Open ground with a sky over it — where a sundial has something to cast. */
 const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
 /** A working face at Rejection — where a sample comes from. */

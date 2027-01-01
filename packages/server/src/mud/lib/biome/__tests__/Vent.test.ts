@@ -46,7 +46,7 @@ import { standSolvent, SOLVENT_WATER_VAPOR } from '../../material/__tests__/mate
 
 beforeEach(() => void standRootBiome());
 
-const TAR = '/stuff/idea/material/bulk/_vent-tar';
+const TAR = '/nature/idea/material/bulk/_vent-tar';
 
 /** A chamber that takes everything — a retort with a condenser on its head. */
 class HeadedChamber extends Oven {
@@ -154,7 +154,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     const yard = room(zone, 0);
     seq += 1;
     yard.setBiome(
-      makeStuffAtPath(() => new SkyExposedBiome(), `/stuff/idea/biome/_test/vent-yard-${seq}`) as unknown as SkyExposedBiome,
+      makeStuffAtPath(() => new SkyExposedBiome(), `/nature/idea/biome/_test/vent-yard-${seq}`) as unknown as SkyExposedBiome,
     );
     const dish = lump();
     await ContainmentApi.move(dish, yard);
@@ -205,7 +205,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
 
   it('steam off a boiling flask raises the room\'s humidity; a day of air changes takes it back', async () => {
     seq += 1;
-    const vaporPath = `/stuff/idea/material/gas/_vent-water-vapor-${seq}`;
+    const vaporPath = `/nature/idea/material/gas/_vent-water-vapor-${seq}`;
     makeStuffAtPath(() => {
       const g = new Gas();
       g.setName('water vapor');
@@ -223,7 +223,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
       m.setVaporMaterial(vaporPath);
       return m;
-    }, `/stuff/idea/material/_vent/water-${seq}`) as unknown as Water;
+    }, `/nature/idea/material/_vent/water-${seq}`) as unknown as Water;
 
     const zone = makeStuff(() => new CartesianZone());
     const kitchen = room(zone, 0);
@@ -262,7 +262,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
 
   it('⭐ steam CONDENSES past saturation: a long boil fogs a shut room to 100 % and never makes its air unbreathable (found by the drive)', async () => {
     seq += 1;
-    const vaporPath = `/stuff/idea/material/gas/_vent-condense-${seq}`;
+    const vaporPath = `/nature/idea/material/gas/_vent-condense-${seq}`;
     makeStuffAtPath(() => {
       const g = new Gas();
       g.setName('water vapor');
@@ -303,7 +303,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
       m.setSolidsKgPerL(0.6);
       return m;
-    }, `/stuff/idea/material/_vent/raw-liquor-${seq}`) as unknown as Water;
+    }, `/nature/idea/material/_vent/raw-liquor-${seq}`) as unknown as Water;
     expect(liquor.getVaporMaterial()).toBe('');
 
     const zone = makeStuff(() => new CartesianZone());

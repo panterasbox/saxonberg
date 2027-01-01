@@ -45,20 +45,14 @@
  *   tsx scripts/check-menu-staff.ts --report   # who can make what
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
-import { dirname, join, relative, resolve } from 'path';
+import { readFileSync } from 'fs';
+import { dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { Competence } from '../src/mud/lib/advancement/Competence';
 import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
 import { DIFFICULTIES } from '../src/mud/lib/advancement/ActSignature';
-import {
-  composesMixin,
-  effectiveDoc,
-  inheritanceIndex,
-  packSources,
-  type InheritanceIndex,
-} from './pack-roots';
+import { composesMixin, effectiveDoc, inheritanceIndex, packSources, type InheritanceIndex, shippedDocuments } from './pack-roots';
 
 /**
  * ⭐ A ROLE (`Extra`, or a class extending it) keeps no competence of its
@@ -73,7 +67,6 @@ const isRole = (classPath: string): boolean =>
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
-const CONTENT = join(REPO_ROOT, 'packages/content');
 
 /**
  * ⭐ **Census-then-ratchet**, and ⚠ **not a burn-down to zero.** See rule 1:
@@ -124,44 +117,10 @@ interface Row {
 }
 
 function contentRows(): Row[] {
-  const out: Row[] = [];
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT).sort()) {
-    const root = join(CONTENT, pack, 'content');
-    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const abs = join(dir, entry);
-        if (statSync(abs).isDirectory()) {
-          walk(abs);
-          continue;
-        }
-        if (!entry.endsWith('.yaml')) continue;
-        let parsed: unknown;
-        try {
-          parsed = YAML.parse(readFileSync(abs, 'utf8'));
-        } catch {
-          continue;
-        }
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          continue;
-        }
-        const raw = effectiveDoc(
-          abs,
-          parsed as Record<string, unknown>,
-          inheritIdx(),
-        );
-        out.push({
-          path: '/' + relative(root, abs).replace(/\.yaml$/, ''),
-          file: relative(REPO_ROOT, abs),
-          raw,
-          data: (raw.data ?? {}) as Record<string, unknown>,
-        });
-      }
-    };
-    walk(root);
-  }
-  return out;
+  return [...inheritIdx().rows.values()].map(({ path, file, raw: own }) => {
+    const raw = effectiveDoc(file, own, inheritIdx());
+    return { path, file: relative(REPO_ROOT, file), raw, data: (raw.data ?? {}) as Record<string, unknown> };
+  });
 }
 
 const strList = (v: unknown): string[] =>
@@ -236,31 +195,23 @@ function main(): void {
   /** a propped/cast thing's path → the location rows that place it. */
   const placedIn = new Map<string, string[]>();
 
+  // A recipe's word is its file's name (its address's leaf) — no field repeats it.
+  for (const { file: abs, path } of shippedDocuments('recipe')) {
+    const raw = YAML.parse(readFileSync(abs, 'utf8')) as Record<string, unknown>;
+    const file = relative(REPO_ROOT, abs);
+    const id = path.slice(path.lastIndexOf('/') + 1);
+    const difficulty = typeof raw.difficulty === 'string' ? raw.difficulty : '';
+    if (difficulty && !DIFFICULTIES.includes(difficulty as never)) {
+      failures.push(
+        `${file}: recipe '${id}' has difficulty '${difficulty}', which ` +
+          `is not a difficulty (${DIFFICULTIES.join(' · ')}). The craft ` +
+          `ledger credits an unrecognized word as 'easy', silently.`,
+      );
+    }
+    recipes.set(id, { id, discipline: typeof raw.discipline === 'string' ? raw.discipline : '', difficulty, file });
+  }
   for (const row of rows) {
     byPath.set(row.path, row);
-    // A recipe document: a file under a pack's `content/recipes/`, or one folder
-    // down (a culture's own); its word
-    // is its file name (the path's leaf) — no field repeats it.
-    const recipeFile = /\/content\/(?:[^/]+\/)?recipes\/(?:.*\/)?([^/]+)\.yaml$/.exec(row.file);
-    if (recipeFile) {
-      const id = recipeFile[1]!;
-      const difficulty =
-        typeof row.raw.difficulty === 'string' ? row.raw.difficulty : '';
-      if (difficulty && !DIFFICULTIES.includes(difficulty as never)) {
-        failures.push(
-          `${row.file}: recipe '${id}' has difficulty '${difficulty}', which ` +
-            `is not a difficulty (${DIFFICULTIES.join(' · ')}). The craft ` +
-            `ledger credits an unrecognized word as 'easy', silently.`,
-        );
-      }
-      recipes.set(id, {
-        id,
-        discipline:
-          typeof row.raw.discipline === 'string' ? row.raw.discipline : '',
-        difficulty,
-        file: row.file,
-      });
-    }
     if (row.raw.class === '/platform/idea/Discipline') {
       const key = row.data.key;
       if (typeof key === 'string') {

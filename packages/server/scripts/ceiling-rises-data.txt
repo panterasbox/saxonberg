@@ -9,7 +9,6 @@
 # <script> <constant> — <what it is>
 check-actor-claims.ts ACTOR_PREDICATES — what the gate looks for; one more catches more
 check-actor-claims.ts RECEIVER_IS_ACTOR — what the gate looks for; one more catches more
-check-arg-kinds.ts ROOTS — where the gate looks; one more is read
 check-aromas.ts BASIC_TASTES — a vocabulary the code declares and this mirrors
 check-aromas.ts AROMA_FIELDS — what the gate looks for; one more catches more
 check-bills.ts ROLES — a vocabulary the code declares and this mirrors
@@ -33,7 +32,7 @@ check-counters.ts COUNTER_BASES — what the gate looks for; one more catches mo
 check-cultures.ts NEEDS — what a row must carry or be; one more asks more
 check-cultures.ts ETHOS_AXES — what a row must carry or be; one more asks more
 check-cultures.ts RETIRED_NAMES — what the gate looks for; one more catches more
-check-cultures.ts KIND_OF_DIR — where the gate looks; one more is read
+check-cultures.ts CULTURE_KINDS — where the gate looks; one more is read
 check-data-ideas.ts TIMERS — what the gate looks for; one more catches more
 check-descriptor-banks.ts EXPECTED_TYPES — what a row must carry or be; one more asks more
 check-discipline-by-name.ts ok — the words of a report
@@ -51,7 +50,6 @@ check-field-meta.ts SPOILER_VALUES — a vocabulary the code declares and this m
 check-field-meta.ts TRUE_ONLY — what a row must carry or be; one more asks more
 check-field-meta.ts STRING_PROPS — what a row must carry or be; one more asks more
 check-field-meta.ts NUMERIC_PROPS — what a row must carry or be; one more asks more
-check-folders.ts PACK_LOCAL_DIRS — where the gate looks; one more is read
 check-folders.ts BRANCHES — a vocabulary the code declares and this mirrors
 check-formulae.ts FAMILIES — how the index groups a formula; nothing is refused by it
 check-formulae.ts DERIVATIONS — how the index groups a formula; nothing is refused by it
@@ -129,6 +127,5 @@ check-test-content.ts SCAN_ROOTS — where the gate looks; one more is read
 check-thin-forwarder.ts API_ROOTS — where the gate looks; one more is read
 check-thin-forwarder.ts TRIVIAL_KEYWORDS — what the gate looks for; one more catches more
 check-turns.ts WAITS — what the gate looks for; one more catches more
-check-untitled-paths.ts DOCUMENT_DIRS — where the gate looks; one more is read
 check-water-posture.ts PREMISES_USES — what the gate looks for; one more catches more
 check-wire-content.ts PLACEHOLDER — what the gate looks for; one more catches more

@@ -27,7 +27,7 @@ import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
-import { stubRegistries } from './pack-harness';
+import { stubRegistries, packFile } from './pack-harness';
 import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
 import { matchesDocumentQuery } from '../../../../lib/document/__tests__/document-query';
@@ -83,10 +83,10 @@ function writeTopicPack(id: string, topicKey: string): string {
   tmpRoots.push(root);
   writeFileSync(
     join(root, 'pack.yaml'),
-    YAML.stringify({ id, version: '0.1.0' })
+    YAML.stringify({ id, version: '0.1.0', root: `/${id}` })
   );
   // A topic is a document: the file IS its data, named by its dotted key.
-  const file = join(root, 'content', 'topics', `${topicKey}.yaml`);
+  const file = packFile(root, `topics/${topicKey}`, 'topic');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(
     file,

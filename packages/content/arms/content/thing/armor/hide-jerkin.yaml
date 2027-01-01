@@ -1,0 +1,10 @@
+extends: /platform/thing/clothes/kind/vest
+data:
+  shortDescription: hide jerkin
+  keywords: [jerkin, hide]
+  longDescription: >
+    A sleeveless jerkin of boiled leather, molded to the chest. Middling
+    against everything and cheap — the poor traveler's protection.
+  _materialPath: /nature/idea/material/organic/leather
+  constructionForm: hide
+  mass: 4

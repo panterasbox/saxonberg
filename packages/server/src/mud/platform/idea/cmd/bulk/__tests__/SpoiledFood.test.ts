@@ -46,7 +46,7 @@ class TestEater extends SensorMixin(CommandGiverMixin(NamedMixin(Creature))) {
 }
 
 const PTOMAINE_PATH = "/platform/idea/Condition/metabolism/ptomaine";
-const RATION = "/stuff/idea/material/_test/spoil-ration";
+const RATION = "/nature/idea/material/_test/spoil-ration";
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -69,7 +69,7 @@ function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
 
 /**
  * ⚠ The `ptomaine` behavior fixture MIRRORS the shipped seed
- * (`platform/content/platform/idea/Condition/metabolism/ptomaine.yaml`).
+ * (`platform/content/idea/Condition/metabolism/ptomaine.yaml`).
  * A kernel test never names shipped content, so the numbers are restated
  * here; `ConditionCatalogue.test.ts` is what pins the real roster.
  */

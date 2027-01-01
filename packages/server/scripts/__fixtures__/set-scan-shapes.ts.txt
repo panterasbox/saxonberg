@@ -37,7 +37,7 @@ export class FixtureLogic {
 
   public species(): unknown[] {
     // FIRE: M1b
-    return StuffApi.findByPathGlob('/stuff/idea/species/**');
+    return StuffApi.findByPathGlob('/nature/idea/species/**');
   }
 
   public oneRow(): unknown[] {

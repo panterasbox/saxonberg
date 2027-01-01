@@ -12,15 +12,15 @@ leaves behind is a fruit set on trees it does not own.
 
 ## What is here
 
-- `src/lib/Colony.ts` — `ColonyMixin`: the population, the winter
+- `source/lib/Colony.ts` — `ColonyMixin`: the population, the winter
   equation, swarming, absconding, starvation, and the sting. Read-triggered
   and sync, shaped after the growth model.
-- `src/thing/Hive.ts` — a colony in a box. A `Vessel` composing
+- `source/thing/Hive.ts` — a colony in a box. A `Vessel` composing
   `AtmosphericMixin` for the envelope arithmetic, plus the taps, the
   handling, the lid, the forage census and `Splittable`.
-- `src/thing/Colony.ts` — bees with no box: a swarm, a nucleus, a split.
-- `src/thing/{HiveBox,Frame,Smoker}.ts` — a super, a frame, a smoker.
-- `src/idea/cmd/apiculture/RobController.ts` — the trade's **one** verb.
+- `source/thing/Colony.ts` — bees with no box: a swarm, a nucleus, a split.
+- `source/thing/{HiveBox,Frame,Smoker}.ts` — a super, a frame, a smoker.
+- `source/idea/cmd/apiculture/RobController.ts` — the trade's **one** verb.
 
 ## What it does NOT ship
 

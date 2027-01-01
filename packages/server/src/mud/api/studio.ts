@@ -124,7 +124,7 @@ export class StudioApi {
    * for a non-author (a null actor fails closed), `('not-found')` when the
    * class can't be resolved.
    *
-   * @param classPath - the backing class path (`/stuff/thing/Coin`, a template's
+   * @param classPath - the backing class path (`/platform/thing/issued/Coin`, a template's
    *   `class` field).
    * @param contextPath - optional template path of a representative live
    *   instance whose zone/biome resolution chain supplies effective

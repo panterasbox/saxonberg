@@ -842,7 +842,7 @@ kernel seam mixin; controller-liquidity W21) — the singleton the
 `ways.indexPath` setting names, narrowed by `MixinApi.isWayIndex`. The
 transport pack's `LaneCatalogue` composes it (`waysideOf(here)` — the union
 of every lane's nodes through here) and seeds the setting
-(`content/settings/ways.yaml`). So the kernel still imports no pack and
+(`documents/settings/ways.settings.yaml`). So the kernel still imports no pack and
 probes no shape (it resolved `lanesAt` **by shape** until W21, swallowing
 any error), a crossroads on two ways is asked about both, **outdoor ground
 that is on no lane is asked nothing at all**, and ⚠ **with no index named

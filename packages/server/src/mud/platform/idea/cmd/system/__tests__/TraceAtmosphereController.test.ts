@@ -81,7 +81,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 describe('TraceAtmosphereController', () => {
@@ -101,11 +101,11 @@ describe('TraceAtmosphereController', () => {
     const biome = makeStuffAtPath(
       () => {
         const b = new Biome();
-        b.setExtendsBiomePath('/stuff/idea/biome/universe');
+        b.setExtendsBiomePath('/nature/idea/biome/universe');
         b.setDefaultTemperature(Quantity.of(285, 'K'));
         return b;
       },
-      '/stuff/idea/biome/outdoor/temperate/quad',
+      '/nature/idea/biome/outdoor/temperate/quad',
     );
     const room = makeStuff(() => new TestLocation());
     room.setBiome(biome);
@@ -122,7 +122,7 @@ describe('TraceAtmosphereController', () => {
 
     expect(avatar.received).toHaveLength(1);
     const frame = avatar.received[0] as { body: string };
-    expect(frame.body).toContain('/stuff/idea/biome/outdoor/temperate/quad');
+    expect(frame.body).toContain('/nature/idea/biome/outdoor/temperate/quad');
     expect(frame.body).toContain('temperature:');
     expect(frame.body).toContain('value="285"');
     expect(frame.body).toContain('biome default');
@@ -130,8 +130,8 @@ describe('TraceAtmosphereController', () => {
     expect(frame.body).toContain('air');
     // Fields the leaf doesn't override resolve via biome-ancestor walk
     // (follows _extendsBiomePath) up to the root universe biome at
-    // /stuff/idea/biome/universe.
-    expect(frame.body).toContain('biome ancestor (/stuff/idea/biome/universe)');
+    // /nature/idea/biome/universe.
+    expect(frame.body).toContain('biome ancestor (/nature/idea/biome/universe)');
   });
 
   it('detail key reads the hearth override with detail provenance', async () => {

@@ -2,7 +2,7 @@
  * Joint — one way two or more parts are JOINED, as a `joint` document
  * (assembly D4; a document since the path-identity build).
  *
- * Pure authored data under any pack's `content/joints/`, named by its
+ * Pure authored data under any pack's `*.joint.yaml`, named by its
  * path (`/platform/joints/wedged`). What a joint IS — how portable the
  * means of making it are, what instrument and competence it wants, how it
  * comes apart, how much shock it takes before it slackens — is data; what

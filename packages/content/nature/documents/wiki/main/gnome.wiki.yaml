@@ -1,0 +1,13 @@
+title: Gnome
+subject:
+  kind: template
+  ref: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+tags:
+- species
+- people
+body: |
+  # Gnome {#gnome}
+
+  One of the realm's peoples, small and quick-fingered. Like every people of the hominid rung, [[mammalia|a mammal]].
+
+  <composition kind="template" of="/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus"/>

@@ -1,0 +1,99 @@
+# Biped — two legs, two prehensile hands, upright. Shared by humans,
+# dwarves, elves, orcs, halflings. Sensory anatomy: two frontal eyes,
+# two lateral ears, one forward nose. Capability variance lives on
+# species, not here.
+class: /platform/idea/species/BodyPlan
+data:
+  name: biped
+  # Whole-body default mass (kg). A Creature of this plan seeds its
+  # getMass() from this unless the instance authors its own mass. Shared
+  # body-size signal (encumbrance carry capacity now; metabolism basal
+  # drain + thermal mass later) — see docs/subsystems/encumbrance.md.
+  baseMass: 70
+  # The plan's reference stature (m), beside its reference mass — the
+  # linear half of the fit measurement. Every species that authors none
+  # inherits this; the ten playable ones all override.
+  baseStature: 1.75
+  # The sizes stock clothes and shoes come in, shares of each people's own mean.
+  sizeChart: /nature/size-charts/biped
+  # Slots reference anatomy where they have a home (the slot↔part
+  # relations live on the slot side): `bodyPart` = the part the slot
+  # attaches at (lose it → slot disabled); `covers` = parts an occupant
+  # protects (coverage relation, for armor / hit-location — no consumer
+  # yet). Multi-part wear slots (legs/feet/hands) have no single
+  # `bodyPart`; the cranial bay and neck attach at a part but cover
+  # nothing. See docs/subsystems/vitals.md.
+  # ⚠⚠ The covering slots carry `capacity: 4`, and without it LAYERING
+  # IS IMPOSSIBLE. Every wear slot defaulted to capacity 1, so a body
+  # could hold exactly one torso garment — the shipped gambeson and the
+  # shipped hauberk could never be worn together, and the whole
+  # outside-in covering model (the resist fold, the ladder, per-part
+  # insulation) had nothing to walk. Four is a real historical stack:
+  # shirt, gambeson, mail, surcoat.
+  #
+  # It is a CAP rather than unbounded because "wear forty shirts" would
+  # otherwise be free insulation; the ladder decides the ORDER, and this
+  # decides how deep it can get.
+  slots:
+    - { name: head,           accepts: WearableMixin, capacity: 4, covers: [body.head] }
+    - { name: torso,          accepts: WearableMixin, capacity: 4, covers: [body.torso] }
+    # ⭐ The arms are 15 % of the skin, and until cast-in-winter W3 nothing
+    # covered them: every sleeve was decoration. A sleeved garment claims
+    # [torso, arms] (one atomic multi-slot claim).
+    - { name: arms,           accepts: WearableMixin, capacity: 4, covers: [body.arm.left, body.arm.right] }
+    - { name: legs,           accepts: WearableMixin, capacity: 4, covers: [body.leg.left, body.leg.right] }
+    - { name: feet,           accepts: WearableMixin, capacity: 4, covers: [body.leg.left.foot, body.leg.right.foot] }
+    - { name: hands,          accepts: WearableMixin, capacity: 4, covers: [body.arm.left.hand, body.arm.right.hand] }
+    - { name: 'finger:left',  accepts: WearableMixin, bodyPart: body.arm.left.hand }
+    - { name: 'finger:right', accepts: WearableMixin, bodyPart: body.arm.right.hand }
+    # ⭐ A wrist takes a watch — a carry slot, not a covering.
+    - { name: 'wrist:left',   accepts: WearableMixin, capacity: 3, bodyPart: body.arm.left }
+    - { name: 'wrist:right',  accepts: WearableMixin, capacity: 3, bodyPart: body.arm.right }
+    - { name: neck,           accepts: WearableMixin }
+    - { name: 'hand:left',    accepts: WieldableMixin, bodyPart: body.arm.left.hand }
+    - { name: 'hand:right',   accepts: WieldableMixin, bodyPart: body.arm.right.hand }
+    # Belt sheath — a carry slot for a sheathed sidearm (the disarm answer:
+    # `fight draw` fast-switches a weapon from here into a grip). Accepts the
+    # broad SlottableMixin so a weapon can be sheathed here without claiming
+    # it as a wield slot. See docs/subsystems/combat.md (hand-slot economy).
+    - { name: 'sidearm',      accepts: SlottableMixin }
+    # ⭐ Size and carrying D15/D27: the BACK takes one thing — a pack, whose
+    # inside is *packed* (take it off to reach in), or a slung shield — and
+    # the WAIST takes a belt (or four: a belt, a sash, a bumbag's strap…),
+    # whose length is the wearer's waist and whose attachments are *ready*.
+    # Carry slots, not coverings: neither has `covers`.
+    - { name: back,           accepts: SlottableMixin }
+    - { name: waist,          accepts: WearableMixin, capacity: 4 }
+    # Cranial implant slot — accepts SlottableMixin (the broad
+    # interface every augment composes). The "implant" semantic
+    # lives in the slot's name and the augment's targetSlot field,
+    # not in the validator enum. See docs/subsystems/augmentation.md.
+    - { name: cranial,        accepts: SlottableMixin, bodyPart: body.head }
+  # ⭐ Bent under a low lintel, and on hands and knees (size and carrying
+  # D20): `stoop` and `crawl` are the biped LEG's gaits now (organism-biology
+  # W3 — gaits derive from limbs); a quadruped's legs list neither.
+  defaultLocomotionMode: walk
+  # Typed anatomy (Vitals substrate). Sixteen parts: limbs / head / torso,
+  # plus brain / spine ×2 / heart / lungs / liver. Tissue masses (kg) are
+  # the strength substrate AND the depth ladder's ordering; stable body.*
+  # keys are the trauma-site anchor.
+  #
+  # ⭐⭐ Two relations point at the capacity vocabulary and they are NOT
+  # interchangeable:
+  #   `governs` — this organ RUNS the thing. One brain, so consciousness is
+  #     the MIN over what governs it: lose the brain, lose the capacity.
+  #     Also makes the part INTERIOR.
+  #   `serves`  — this limb is FOR the thing. Two legs, so locomotion is
+  #     the MEAN over what serves it: one leg gone is a hobble, not a halt.
+  #     Does NOT make the part interior — a hand has to be coverable.
+  # Plus `innervatedBy` / `suppliedBy`, authored only where the supply path
+  # DIVERGES from the tree (for a limb, the parent chain already is it).
+  # ⭐ Composed from body modules (organism-biology D1): each entry names
+  # a module document, the absolute key of each instance (`as`) and the
+  # part it hangs from (`at`). The expansion reproduces the keys and the
+  # tissue shares this plan always had.
+  modules:
+    - { module: /nature/body-modules/torso/torso-biped, as: [body.torso] }
+    - { module: /nature/body-modules/head/head-biped, as: [body.head], at: body.torso }
+    - { module: /nature/body-modules/arm-biped, as: [body.arm.left, body.arm.right], at: body.torso, innervatedBy: [body.torso.spine.upper] }
+    - { module: /nature/body-modules/leg/leg-biped, as: [body.leg.left, body.leg.right], at: body.torso, innervatedBy: [body.torso.spine.lower] }

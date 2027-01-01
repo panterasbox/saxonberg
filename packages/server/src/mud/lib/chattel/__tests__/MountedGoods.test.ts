@@ -51,7 +51,7 @@ import type { Adornment } from "../../boundary/Adornment";
 import type { FieldMeta } from "../../mixin";
 import type { Chattel } from '../Chattel';
 
-const SCONCE_PATH = "/stuff/thing/fixture/sconce-lamp";
+const SCONCE_PATH = "/goods/furniture/thing/fixture/sconce-lamp";
 const ROOM_PATH = "/test/Parlor";
 const ALICE_PATH = "/platform/agent/Avatar/alice";
 

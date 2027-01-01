@@ -1,0 +1,30 @@
+# Hemp — plant-bast textile: the rope fiber (cordage). Retted from the
+# stalks of Cannabis sativa grown tall and close for fiber, scutched, and
+# spun hard. Long, coarse and the strongest of the bast fibers in tension,
+# which is why a rope is hemp before it is anything else: a hemp rope of a
+# given thickness holds more than a flax one, and a flax one more than
+# jute. It rots wet, as every plant fiber does, which is what the tar is
+# for.
+extends: /nature/idea/material/kind/bast-fiber
+data:
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/straw, strength: 20 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/paper-smoke, strength: 300 }]
+  name: hemp
+  keywords: [hemp]
+  appearance: coarse gray-gold hemp
+  density: 1480
+  thermalConductivity: 0.06
+  # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.
+  # ⭐ Toughness orders the rope fibers (cordage D6): hemp 4 > flax 3 > jute 2.
+  hardness: 6
+  toughness: 4
+  # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
+  tensileStrengthMPa: 60
+  waterAbsorptionCapacity: 20
+  elasticity: 1.9
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "once-living"]
+  heatOfCombustion: 16
+  combustionImparts:
+    - type: /nature/aromas/works/smoke
+      amount: 40
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

@@ -46,7 +46,7 @@
  * "unjustified" as "go and fix it" is the mistake to avoid: unminting
  * is per-site work for whoever owns the site.
  *
- * Scans the kernel mudlib and every capability pack's `src/`, the
+ * Scans the kernel mudlib and every capability pack's `source/`, the
  * `check-person-keys` scan root. `src/backend/` is outside it (a test
  * seam there mints through the same formula and carries a marker for
  * the reader, uncounted). Standalone script, not an ESLint rule, for
@@ -58,7 +58,7 @@ import { readdirSync, readFileSync, statSync } from "fs";
 import { join, relative } from "path";
 import { pathToFileURL } from "url";
 import { resolve } from "path";
-import { MUD, SERVER_SRC, packSources, packSrcFiles } from "./pack-roots";
+import { MUD, SERVER_SRC, packSources, packSrcFiles, CONTENT } from "./pack-roots";
 
 const EXIT_ON_FINDINGS = true; // CI-gating
 
@@ -180,7 +180,7 @@ function kernelFiles(dir: string = MUD): string[] {
   return out;
 }
 
-/** The live tree's mint sites — the kernel plus every pack `src/`. */
+/** The live tree's mint sites — the kernel plus every pack `source/`. */
 export function collectMintSites(): MintSite[] {
   const out: MintSite[] = [];
   for (const file of kernelFiles()) {
@@ -196,7 +196,7 @@ export function collectMintSites(): MintSite[] {
       out.push(
         ...scanIdentityMints(
           readFileSync(file, "utf8"),
-          `packages/content/${pack.id}/src/${relative(pack.srcDir, file)}`,
+          `packages/content/${relative(CONTENT, file)}`,
         ),
       );
     }

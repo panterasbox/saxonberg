@@ -52,7 +52,7 @@ function saltWater(): Material {
   const m = makeStuff(() => new Material());
   m.setName('salt-water');
   m.setElectricalConductivity(Quantity.of(5, 'S/m'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/salt-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/salt-${seq++}`);
   return m;
 }
 
@@ -95,13 +95,13 @@ function makeBody(room: Place, connected = true): TestBody {
     {
       key: 'body.leg.left.foot',
       parent: 'body.leg.left',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-sustain-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-sustain-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/sustain-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/sustain-${id}`);
   const c = makeStuff(() => new TestBody());
   c.setSpecies(species);
   // A body with no interactive reads as linkdead (reconcile freezes it); a

@@ -39,8 +39,8 @@ class Stickers extends PlacingMixin(Good) {
 const DAY = 86_400;
 const BASE = 10_000_000;
 let now = BASE;
-const OAK = '/stuff/idea/material/_test/seasoning-oak';
-const IRON = '/stuff/idea/material/_test/seasoning-iron';
+const OAK = '/nature/idea/material/_test/seasoning-oak';
+const IRON = '/nature/idea/material/_test/seasoning-iron';
 
 /** The air over the yard, and the rain falling on it. */
 let air = new Evaporation(55, 2, 290);

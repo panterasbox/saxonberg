@@ -43,7 +43,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'persistence-model.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species'],
+  packs: ['platform', 'test-fixtures', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 

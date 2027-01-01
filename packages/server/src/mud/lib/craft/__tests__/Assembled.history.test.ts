@@ -9,7 +9,6 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
 import Weapon from '../../../platform/thing/equipment/Weapon';
 import Assembly from '../../../platform/thing/Assembly';
@@ -27,15 +26,15 @@ import { Template } from '../../stuff/Template';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { rememberShippedJoints } from './joint-fixtures';
+import { documentFile } from '../../../../../scripts/pack-roots';
 
-const ROWS = join(__dirname, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'decay-environments');
 const ENV = (key: string): string => `/platform/decay-environments/${key}`;
 
-const STEEL = '/stuff/idea/material/_test/dh-steel';
-const IRON = '/stuff/idea/material/_test/dh-iron';
-const LEATHER = '/stuff/idea/material/_test/dh-leather';
-const OAK = '/stuff/idea/material/_test/dh-oak';
-const WOOL = '/stuff/idea/material/_test/dh-wool';
+const STEEL = '/nature/idea/material/_test/dh-steel';
+const IRON = '/nature/idea/material/_test/dh-iron';
+const LEATHER = '/nature/idea/material/_test/dh-leather';
+const OAK = '/nature/idea/material/_test/dh-oak';
+const WOOL = '/nature/idea/material/_test/dh-wool';
 
 const SWORD_BILL = {
   parts: [
@@ -52,13 +51,7 @@ const applier = (): TemplateApplier => makeStuff(() => new TemplateApplier());
 function serveShippedEnvironments(): void {
   vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
     if (!path.startsWith('/platform/decay-environments/')) return null;
-    const file = join(ROWS, `${path.slice(path.lastIndexOf('/') + 1)}.yaml`);
-    let data: Record<string, unknown>;
-    try {
-      data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-    } catch {
-      return null;
-    }
+    const data = YAML.parse(readFileSync(documentFile(path), 'utf8')) as Record<string, unknown>;
     return { getKind: () => 'decay-environment', getData: () => data };
   }) as never);
 }

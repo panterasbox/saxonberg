@@ -1,9 +1,0 @@
-# The cabbage, a sea-cliff weed that keeps its second year of flowering in a
-# tight head of leaves. Kale, broccoli and sprouts are the same species bred
-# to swell somewhere else.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica
-  binomial: Brassica oleracea
-  commonNames: [cabbage, cabbages]
-  lifespanMax: 2

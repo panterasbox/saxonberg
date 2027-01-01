@@ -35,9 +35,9 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 | `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | The ballots, stored in the vote's secrecy mode (§ Three secrecy modes); kept after close. |
 | `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; `askFor` (a one-line forward to `askOwned`), `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askOwned`, `cast`, `drop`, `closeOwned`, `houseCount`, `positionsOf`, `rankedResult`, `ownRanking` (the acting voter's own open ranking, by their own slip — floor D114), `everCast` — gated to `FloorLogic` (§ The legislature's votes); `holdsOpenPosition` — gated to `CompactLogic` (the Compact-character lock); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules, pure value objects: one house's count of a standing-counted vote at one moment (and its next crossing); the rounds of a weighted ranked count. |
-| `poll` view | `content/platform/cmd/social/gathering/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
-| reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
-| `poll` panel | `content/lower-third-panels/poll.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
+| `poll` view | `documents/cmd/social/gathering/poll.command-view.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
+| reason rows | `documents/reasons/poll/poll-*.reason.yaml` | Every line, verbatim from the court requirements' transcript. |
+| `poll` panel | `documents/lower-third-panels/poll.lower-third-panel.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
 | `BroadcastMixin.republishShow()` | `lib/livestream/Broadcast.ts` | Called by `VoteLogic` on its host's body — told locally, no event of its own (§ The overlay). |
 
 **The player's word stays *poll*.** The verb, its view and controllers, the

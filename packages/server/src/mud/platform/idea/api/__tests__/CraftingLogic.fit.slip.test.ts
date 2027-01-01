@@ -49,7 +49,7 @@ class GreenHandle extends GreenwareMixin(MoistureMixin(ThermalMixin(Good))) {
   static _mixinName = 'TestGreenHandleSlip';
 }
 
-const CLAY = '/stuff/idea/material/_test/slip-clay';
+const CLAY = '/nature/idea/material/_test/slip-clay';
 const JUG = '/x/thing/jug';
 const HANDLE = '/x/thing/handle';
 

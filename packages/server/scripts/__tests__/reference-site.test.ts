@@ -8,6 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { afterEach, describe, expect, it } from "vitest";
+import { PackFixture } from "./pack-fixture";
 import { authoredMixinPages, runs, siteParts } from "../build-reference";
 import { missingSitePages } from "../check-site-pages";
 
@@ -34,14 +35,10 @@ describe("site.json", () => {
   });
 
   it("reads the authored pages from any content tree", () => {
-    const content = mkdtempSync(join(tmpdir(), "site-"));
-    mkdirSync(join(content, "a-pack", "content", "wiki", "guide"), { recursive: true });
-    writeFileSync(
-      join(content, "a-pack", "content", "wiki", "guide", "the-seal.md"),
-      "---\ntitle: The seal\nsubject:\n  kind: mixin\n  ref: SealableMixin\n---\nBody.\n",
-    );
-    writeFileSync(join(content, "a-pack", "content", "wiki", "guide", "other.md"), "---\ntitle: Other\n---\nBody.\n");
-    expect(authoredMixinPages(content)).toEqual({ Sealable: "/wiki/guide/the-seal" });
+    const packs = new PackFixture().pack("a-pack", "/a");
+    packs.document("a-pack", "/wiki/guide/the-seal", "wiki", { title: "The seal", subject: { kind: "mixin", ref: "SealableMixin" }, body: "Body.\n" });
+    packs.document("a-pack", "/wiki/guide/other", "wiki", { title: "Other", body: "Body.\n" });
+    expect(authoredMixinPages(packs.contentDir)).toEqual({ Sealable: "/wiki/guide/the-seal" });
   });
 
   it("the wiki address is the build's SAXONBERG_PUBLIC_URL, or none", () => {

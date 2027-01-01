@@ -1,0 +1,24 @@
+# A coarse work apron — what `sew` makes.
+#
+# ⭐ THE APRON IS THE EXPOSURE-CHANNEL RULE MADE LITERAL. Nobody authored
+# "this is an apron": it is cheap, it is coarse, it sits OUTERMOST, and
+# it covers a lot — and apron-ness emerges from those four facts. It
+# routes a deposit away from the shirt underneath the moment a soiling
+# driver exists (`wearer.outermostAt(part)` is the seam, and it already
+# ships), and until then it is an honest, cheap, ugly garment.
+#
+# ⚠ It authors NO `clo`. Insulation derives from the material's
+# conductivity, the form's loft and the mass over the area covered — an
+# authored number would silently override the whole thermal model.
+extends: /platform/thing/clothes/kind/apron
+data:
+  shortDescription: coarse work apron
+  keywords: [apron, pinny, work, coarse]
+  longDescription: |
+    Sackcloth, cut wide, tied twice. It is not meant to look like anything — it is meant to be the thing that gets ruined instead of your shirt.
+  _materialPath: /nature/idea/material/textile/linen
+  constructionForm: /trade/textiles/fabrics/sackcloth
+  mass: 0.6
+  # ⭐ A deep bib pocket across the front (size and carrying D26).
+  placements:
+    - { member: /platform/placements/in, name: bib pocket, mouth: { width: 0.22, height: 0.06 }, volumeM3: 0.002 }

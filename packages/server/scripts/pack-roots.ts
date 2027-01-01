@@ -1,13 +1,17 @@
 /**
- * pack-roots — the lint family's shared reader of the capability packs.
+ * pack-roots — the lint family's shared reader of the packs.
  *
- * Which shipped packs carry a `src/`, and which class-namespace roots
- * that `src/` backs (the manifest `root` plus every `requires.title`
+ * ⭐ Every file a pack ships, at its address ({@link packFiles}): the rule is
+ * `PackLayout`'s, the installer's own, and a gate that wants rows, documents
+ * or one file by address asks here and never spells a pack's folders.
+ *
+ * Which shipped packs carry a `source/`, and which class-namespace roots
+ * that `source/` backs (the manifest `root` plus every `requires.title`
  * claim — the installer's `namespaceRootsOf`, mirrored minimally, the
  * same license `check-untitled-paths` already takes for the content
  * walk: a script does not import the mudlib). `classFileOf` is the
  * scripts' twin of `StuffApi.resolveClassFile`: a class path under a
- * pack root resolves into that pack's `src/` and nowhere else; anything
+ * pack root resolves into that pack's `source/` and nowhere else; anything
  * else is the kernel tree's.
  */
 
@@ -16,6 +20,7 @@ import { dirname, join, relative, resolve, sep } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
 import YAML from "yaml";
+import { InstallerKinds, PackLayout, PackTrees, type PackGrounds, type PackPlace, type PackTree } from "../src/mud/lib/pack/PackLayout";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SERVER_SRC = join(HERE, "..", "src");
@@ -27,9 +32,9 @@ export interface PackSource {
   id: string;
   /** Absolute pack dir. */
   packDir: string;
-  /** Absolute `src/` dir. */
+  /** Absolute `source/` dir. */
   srcDir: string;
-  /** The class-namespace roots this `src/` backs (`/arcana`, plus claims). */
+  /** The class-namespace roots this `source/` backs (`/arcana`, plus claims). */
   roots: string[];
   /** A test-only pack (`testOnly: true` — refused outside a test world). */
   testOnly: boolean;
@@ -38,8 +43,16 @@ export interface PackSource {
 interface Manifest {
   id: string;
   root?: string;
+  grounds?: PackGrounds;
+  registers?: string[];
   testOnly?: boolean;
   requires?: { title?: Array<{ extent: string }> };
+}
+
+/** A pack's own ground, as its manifest says it — and it must. */
+function rootOf(m: Manifest, file: string): string {
+  if (typeof m.root !== "string") throw new Error(`${file} does not say its root.`);
+  return m.root;
 }
 
 /**
@@ -49,7 +62,7 @@ interface Manifest {
  */
 const packSourcesCache = new Map<string, PackSource[]>();
 
-/** Every shipped pack that ships a `src/`, with the roots it backs. */
+/** Every shipped pack that ships a `source/`, with the roots it backs. */
 export function packSources(contentDir: string = CONTENT): PackSource[] {
   const cached = packSourcesCache.get(contentDir);
   if (cached) return cached;
@@ -77,15 +90,15 @@ function readPackSources(contentDir: string): PackSource[] {
   for (const pack of readdirSync(contentDir).sort()) {
     const packDir = join(contentDir, pack);
     const manifestFile = join(packDir, "pack.yaml");
-    const srcDir = join(packDir, "src");
+    const srcDir = join(packDir, PackTrees.source);
     if (!existsSync(manifestFile) || !existsSync(srcDir) || !statSync(srcDir).isDirectory()) continue;
     const m = YAML.parse(readFileSync(manifestFile, "utf8")) as Manifest;
-    const all = new Set<string>([m.root ?? `/${m.id}`]);
+    const all = new Set<string>([rootOf(m, manifestFile)]);
     for (const t of m.requires?.title ?? []) all.add(t.extent);
-    // Descendant roots are dropped — one src/, one covering root — the
+    // Descendant roots are dropped — one source/, one covering root — the
     // installer's namespaceRootsOf, mirrored (a locality pack claims
     // extents inside its own root, and a descendant root would misdirect
-    // longest-prefix class resolution into the wrong src/ subpath).
+    // longest-prefix class resolution into the wrong source/ subpath).
     const roots = [...all].filter(
       (r) => ![...all].some((o) => o !== r && (r === o || r.startsWith(o + "/"))),
     );
@@ -373,7 +386,7 @@ function importedClassPath(
       return classPathOfFile(resolve(dirname(file), spec) + ".ts", sources);
     }
     // ⭐ A pack extending ANOTHER pack's class imports it by package
-    // specifier (`@saxonberg/content-trade-textiles/src/thing/TextileStock`
+    // specifier (`@saxonberg/content-trade-textiles/source/thing/TextileStock`
     // — silk's `RawSilk`). Unfollowed, the base read as fieldless and every
     // key a row inherited from it counted as an orphan: a finding invented
     // by the reader, not the row.
@@ -386,7 +399,7 @@ function importedClassPath(
   return null;
 }
 
-/** Every `.ts` module under a pack's `src/`, `__tests__` excluded. */
+/** Every `.ts` module under a pack's `source/`, `__tests__` excluded. */
 export function packSrcFiles(srcDir: string): string[] {
   const out: string[] = [];
   const walk = (dir: string): void => {
@@ -426,11 +439,11 @@ export interface ControllerFile {
  *      (`CommandController`, `EngagedActController`);
  *   3. the kernel's `world/**\/idea/cmd/**` (none today; the rule holds a
  *      place for them so the first one is counted the day it lands);
- *   4. every pack's `src/**\/idea/cmd/**` — ⚠ at ANY depth, which is what
+ *   4. every pack's `source/**\/idea/cmd/**` — ⚠ at ANY depth, which is what
  *      reaches the domain-local controllers at
- *      `<pack>/src/<locality>/idea/cmd/` (`check-instrument-args` read only
- *      `src/idea/cmd/` and missed all ten);
- *   5. every pack's `src/lib/**\/*Controller.ts` — a pack's own bases
+ *      `<pack>/source/<locality>/idea/cmd/` (`check-instrument-args` read only
+ *      `source/idea/cmd/` and missed all ten);
+ *   5. every pack's `source/lib/**\/*Controller.ts` — a pack's own bases
  *      (`IceActController`, `HallController`, `LettingController`).
  *
  * A file qualifies by its NAME (`*Controller.ts`, or `*ControllerBase.ts`
@@ -470,7 +483,7 @@ export function controllerFiles(
 
 /**
  * Every mud source module — the kernel's `src/mud/**` and every pack's
- * `src/**` — `__tests__` excluded. The corpus the whole-tree census gates
+ * `source/**` — `__tests__` excluded. The corpus the whole-tree census gates
  * (`lint:duck-typing`, `lint:mixin-files`, `lint:mixin-clusters`) read.
  */
 export function mudSourceFiles(
@@ -531,53 +544,16 @@ export function parseTs(file: string, text: string = readFileSync(file, "utf8"))
   return ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
 }
 
-/**
- * Every `cmd/**\/*.yaml` command VIEW under every shipped pack's
- * `content/` — ⚠ every pack, a content-only locality included.
- *
- * ⚠ A `cmd` dir is views UNLESS its parent is `idea` — the shipped path
- * rule (`<root>/idea/cmd/**` holds CONTROLLER rows, which carry `class:`
- * and no `verbs:`). Moved here from `check-verb-collisions` at the view
- * gates' arrival (controllers-are-io W0), so every view gate reads one walk.
- */
+/** Every command view's file, every pack's (the `command-view` kind, wherever it is filed). */
 export function commandViewFiles(contentDir: string = CONTENT): string[] {
-  if (!existsSync(contentDir)) {
-    if (contentDir === CONTENT) refuseEmpty("pack", contentDir, 0);
-    return [];
-  }
-  const out: string[] = [];
-  const walk = (dir: string): void => {
-    let entries: string[];
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        walk(full);
-        continue;
-      }
-      if (!entry.endsWith(".yaml")) continue;
-      const parts = full.split(sep);
-      const cmdAt = parts.lastIndexOf("cmd");
-      if (cmdAt < 1 || parts[cmdAt - 1] === "idea") continue;
-      out.push(full);
-    }
-  };
-  for (const pack of readdirSync(contentDir).sort()) {
-    const content = join(contentDir, pack, "content");
-    if (existsSync(content)) walk(content);
-  }
-  return out;
+  return shippedDocuments("command-view", contentDir).map((d) => d.file);
 }
 
 /** One parsed command view. */
 export interface CommandView {
   /** Absolute file. */
   file: string;
-  /** Pack-relative-to-content path (`platform/cmd/perception/look.yaml`). */
+  /** The dispatcher's key: its address and `.yaml` (`platform/cmd/perception/look.yaml`). */
   rel: string;
   /** The pack id. */
   pack: string;
@@ -588,10 +564,8 @@ export interface CommandView {
 /** Every command view, parsed; an unparseable one is skipped (`lint:command-views` reports it). */
 export function commandViews(contentDir: string = CONTENT): CommandView[] {
   const out: CommandView[] = [];
-  for (const file of commandViewFiles(contentDir)) {
-    const fromPack = relative(contentDir, file).split(sep);
-    const pack = fromPack[0]!;
-    const rel = fromPack.slice(2).join("/");
+  for (const { file, pack, path } of shippedDocuments("command-view", contentDir)) {
+    const rel = `${path.slice(1)}.yaml`;
     try {
       const doc = YAML.parse(readFileSync(file, "utf8")) as Record<string, unknown> | null;
       if (doc && typeof doc === "object") out.push({ file, rel, pack, doc });
@@ -630,7 +604,7 @@ export interface MixinDeclaration {
 
 /**
  * Every `static _mixinName` declared in the kernel tree and in every
- * pack's `src/` — the flat mixin namespace, read from its one
+ * pack's `source/` — the flat mixin namespace, read from its one
  * declaration site.
  *
  * ⭐ This is the build-time twin of `MixinApi.registerComposedMixins`,
@@ -790,177 +764,114 @@ export interface EffectiveRow {
   removalProblems?: string[];
 }
 
-/**
- * The content subdirectories that are NOT template rows — the installer's
- * rule mirrored: the three non-document dirs (`lib/paths.ts`
- * `NON_TEMPLATE_DIRS`), `kinds`, and every shipped kind's `dir` read from
- * the declarations (`content/kinds/*.yaml`) — never enumerated, so a new
- * document kind does not silently start reading as a malformed template.
- */
-export function nonTemplateDirs(contentDir: string = CONTENT): Set<string> {
-  const out = new Set(["settings", "subjects", "quantity", "kinds"]);
-  for (const [dir] of shippedKindDirs(contentDir)) out.add(dir);
-  return out;
-}
-
-/**
- * Every shipped kind's top-level content dir → the kind's name and file
- * extension, read from the `kind` declarations (the scripts' twin of the
- * installer's read; in-tree kinds — command views' `cmd` — have no dir).
- */
-export function shippedKindDirs(contentDir: string = CONTENT): Map<string, { kind: string; ext: string }> {
-  const out = new Map<string, { kind: string; ext: string }>();
-  for (const d of kindDeclarations(contentDir)) {
-    const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as
-      | { dir?: unknown; "in-tree"?: unknown; ext?: unknown }
-      | undefined;
-    // The installer's rule (`PackLogic.nonTemplateDirs`): an in-tree kind's
-    // dir (`cmd`, `ops`) at the top of a tree holds documents too.
-    const dir = typeof shipped?.dir === "string" ? shipped.dir : shipped?.["in-tree"];
-    if (shipped && typeof dir === "string") {
-      out.set(dir, { kind: d.name, ext: typeof shipped.ext === "string" ? shipped.ext : "yaml" });
-    }
-  }
-  return out;
-}
-
-/**
- * ⭐ The dir names in-tree kinds ship under (`cmd`, `ops`, `offices`): a dir
- * of that name holds DOCUMENTS wherever it sits in a tree — unless its parent
- * is `idea` (the controller-template mirror). The installer's rule
- * (`PackLogic.walkFiles`), read from the kinds' own declarations.
- */
-let inTreeCache: ReadonlySet<string> | null = null;
-export function inTreeDirNames(contentDir: string = CONTENT): ReadonlySet<string> {
-  if (inTreeCache && contentDir === CONTENT) return inTreeCache;
-  const out = new Set<string>();
-  for (const d of kindDeclarations(contentDir)) {
-    const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as { "in-tree"?: unknown } | undefined;
-    if (typeof shipped?.["in-tree"] === "string") out.add(shipped["in-tree"]);
-  }
-  if (contentDir === CONTENT) inTreeCache = out;
-  return out;
-}
-
-/** The content dir a kind ships in (`recipe` → `recipes`), read from its declaration. */
-export function shippedDirOf(kind: string, contentDir: string = CONTENT): string {
-  for (const [dir, k] of shippedKindDirs(contentDir)) if (k.kind === kind) return dir;
-  throw new Error(`pack-roots: no shipped declaration for document kind '${kind}'`);
-}
-
-/**
- * Is this content-relative path a TEMPLATE row? The installer's rule:
- * every `.yaml` outside the declared kind dirs — and `cmd/` is skipped
- * at ANY depth, because a command view has no `class:` and is the
- * `command-view` document kind.
- */
-export function isTemplateRelPath(rel: string, kindDirs: ReadonlySet<string>): boolean {
-  const parts = rel.split("/");
-  const inTree = inTreeDirNames();
-  if (parts.slice(0, -1).some((d) => inTree.has(d))) return false;
-  // ⭐ A shipped kind's dir one folder down holds that kind's documents too
-  // (the installer's `nestedKindDirs`): `ninefold-hold/languages/hold-tongue`.
-  if (parts.length > 2 && !kindDirs.has(parts[0]!) && shippedDirNames().has(parts[1]!)) return false;
-  return !(parts.length > 1 && kindDirs.has(parts[0]!));
-}
-
-/** The shipped kinds' dir names (`recipes`, `cultures`), read once from the declarations. */
-let shippedDirCache: ReadonlySet<string> | null = null;
-export function shippedDirNames(contentDir: string = CONTENT): ReadonlySet<string> {
-  if (shippedDirCache && contentDir === CONTENT) return shippedDirCache;
-  const out = new Set<string>();
-  for (const d of kindDeclarations(contentDir)) {
-    const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as { dir?: unknown } | undefined;
-    if (typeof shipped?.dir === "string") out.add(shipped.dir);
-  }
-  if (contentDir === CONTENT) shippedDirCache = out;
-  return out;
-}
-
-/** One shipped document file: the kind dir it sits in and its content-relative path (no extension). */
-export interface KindDocumentFile {
+/** One file of a pack, in its tree and at its address. */
+export interface PackFile extends PackPlace {
+  /** Absolute file. */
   file: string;
-  /** The kind dir's name (`languages`). */
-  dir: string;
-  /** Content-relative, extension dropped: `ninefold-hold/languages/hold-tongue`. */
+  /** The pack id. */
+  pack: string;
+  /** Pack-relative, `/`-separated. */
   rel: string;
 }
 
-/**
- * ⭐ Every document file a pack's `content/` ships through a shipped kind's
- * dir — the root's (`content/recipes/…`) and one folder down
- * (`content/ninefold-hold/languages/…`) — the installer's rule mirrored
- * (`PackLogic.nestedKindDirs`): a kind dir's subtree is that kind's. No
- * deeper: a template tree's own `ships/` stays template rows. Files of
- * every extension (a kind's `ext` is the caller's filter).
- */
-export function kindDocumentFiles(contentRoot: string, contentDir: string = CONTENT): KindDocumentFile[] {
-  const out: KindDocumentFile[] = [];
-  const shipped = shippedDirNames(contentDir);
-  const topSkip = nonTemplateDirs(contentDir);
-  const files = (dir: string, kindDir: string): void => {
-    for (const e of readdirSync(dir)) {
-      if (e.startsWith(".")) continue;
-      const p = join(dir, e);
-      if (statSync(p).isDirectory()) files(p, kindDir);
-      else out.push({ file: p, dir: kindDir, rel: relative(contentRoot, p).split("\\").join("/").replace(/\.[^./]+$/, "") });
-    }
-  };
-  const walk = (dir: string, depth: number): void => {
-    let entries: string[];
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
-    }
-    for (const e of entries) {
-      if (e.startsWith(".") || e === "__tests__" || e === "node_modules") continue;
-      const p = join(dir, e);
-      if (!statSync(p).isDirectory()) continue;
-      if (depth === 0 && (shipped.has(e) || e === "kinds")) files(p, e);
-      else if (depth === 0 && topSkip.has(e)) continue;
-      else if (depth === 1 && shipped.has(e)) files(p, e);
-      else if (depth === 0) walk(p, depth + 1);
-    }
-  };
-  walk(contentRoot, 0);
-  return out;
-}
-
-/** One shipped document: its file, the dir of its kind, and the path it is stored at. */
-export interface ShippedDocument extends KindDocumentFile {
-  path: string;
-}
+const packFilesCache = new Map<string, PackFile[]>();
 
 /**
- * ⭐ Every document a pack ships, at the path the installer stores it: a kind's
- * dir under the pack's root ({@link kindDocumentFiles}), and an in-tree kind's
- * wherever it lies, at its content-relative path (`texts`, `offices`, `cmd`).
+ * ⭐⭐ Every file every pack ships — a row, a document, code — at the address
+ * the game gives it: `PackLayout`, the installer's own rule, over the files on
+ * disk. Every reader below is a filter on this one, and no gate walks a pack
+ * itself. A file in no tree throws, as it stops the install.
  */
-export function shippedDocuments(m: { dir: string; root: string }, contentDir: string = CONTENT): ShippedDocument[] {
-  const content = join(m.dir, "content");
-  const out: ShippedDocument[] = kindDocumentFiles(content, contentDir).map((f) => ({ ...f, path: `${m.root}/${f.rel}` }));
-  if (!existsSync(content)) return out;
-  const inTree = inTreeDirNames(contentDir);
-  for (const file of walkYamlFiles(content)) {
-    const rel = relative(content, file).split("\\").join("/").replace(/\.yaml$/, "");
-    const dirs = rel.split("/").slice(0, -1);
-    const dir = dirs.find((d, i) => inTree.has(d) && dirs[i - 1] !== "idea");
-    if (dir !== undefined) out.push({ file, dir, rel, path: `/${rel}` });
+export function packFiles(contentDir: string = CONTENT): PackFile[] {
+  const cached = packFilesCache.get(contentDir);
+  if (cached) return cached;
+  const kinds = kindNames(contentDir);
+  const out: PackFile[] = [];
+  for (const m of packManifests(contentDir)) {
+    const layout = new PackLayout(m.root, m.grounds, m.registers);
+    for (const file of filesUnder(m.dir)) {
+      const rel = relative(m.dir, file).split(sep).join("/");
+      let place: PackPlace | null;
+      try {
+        place = layout.read(rel, kinds, () => YAML.parse(readFileSync(file, "utf8")));
+      } catch (err) {
+        throw new Error(`pack '${m.id}': ${(err as Error).message}`);
+      }
+      if (place) out.push({ ...place, file, pack: m.id, rel });
+    }
+  }
+  if (contentDir === CONTENT) {
+    refuseEmpty("pack file", contentDir, out.length);
+    packFilesCache.set(contentDir, out);
   }
   return out;
 }
 
-/**
- * ⭐ Every YAML file of one shipped kind in a pack's `content/`: at the root and one
- * folder down (a culture's own recipes). A gate that reads a kind asks this, never
- * the root's folder by name.
- */
-export function shippedDocumentFiles(contentRoot: string, kind: string, contentDir: string = CONTENT): string[] {
-  const dir = shippedDirOf(kind, contentDir);
-  return kindDocumentFiles(contentRoot, contentDir)
-    .filter((d) => d.dir === dir && d.file.endsWith(".yaml"))
-    .map((d) => d.file);
+/** Every file under a pack, `node_modules` and dot folders aside. */
+function filesUnder(dir: string): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    if (e.name.startsWith(".") || e.name === "node_modules") continue;
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...filesUnder(p));
+    else if (e.isFile()) out.push(p);
+  }
+  return out;
+}
+
+/** Every kind a document's name may say: the declared ones and the installer's own. */
+export function kindNames(contentDir: string = CONTENT): ReadonlySet<string> {
+  const declared = [...kindDeclarations(contentDir), ...(contentDir === CONTENT ? [] : kindDeclarations(CONTENT))];
+  return new Set([...InstallerKinds, ...declared.map((d) => d.name)]);
+}
+
+/** ⭐ Every row and document the packs ship — all the YAML with an address. What a gate that reads both walks. */
+export function packYaml(contentDir: string = CONTENT): PackFile[] {
+  return packFiles(contentDir).filter((f) => f.tree !== "source");
+}
+
+/** Every module the packs ship, their `__tests__` included ({@link packSrcFiles} leaves those out). */
+export function packCode(contentDir: string = CONTENT): PackFile[] {
+  return packFiles(contentDir).filter((f) => f.tree === "source");
+}
+
+/** One shipped document: its file, its pack, its kind, and the path it is stored at. */
+export interface ShippedDocument {
+  file: string;
+  pack: string;
+  kind: string;
+  path: string;
+}
+
+/** ⭐ Every document the packs ship, of one kind or of all, wherever it is filed. */
+export function shippedDocuments(kind?: string, contentDir: string = CONTENT): ShippedDocument[] {
+  if (kind !== undefined && !kindNames(contentDir).has(kind)) throw new Error(`no pack declares a '${kind}' kind`);
+  return packFiles(contentDir)
+    .filter((f) => f.tree === "documents" && (kind === undefined || f.kind === kind))
+    .map((f) => ({ file: f.file, pack: f.pack, kind: f.kind!, path: f.address }));
+}
+
+/** The file of the row at an address (`/trade/hospitality/thing/back-bar`); throws when no pack ships it. */
+export function rowFile(address: string): string {
+  return fileAt(address, "content");
+}
+
+/** The file of the document at an address (`/trade/hospitality/recipes/martini`); throws when no pack ships it. */
+export function documentFile(address: string): string {
+  return fileAt(address, "documents");
+}
+
+/** The file of the class at an address (`/trade/glass/thing/Pane`), a pack's; throws when no pack ships it. */
+export function sourceFile(address: string): string {
+  return fileAt(address, "source");
+}
+
+const byAddress = new Map<string, string>();
+function fileAt(address: string, tree: PackTree): string {
+  if (byAddress.size === 0) for (const f of packFiles()) byAddress.set(`${f.tree} ${f.address}`, f.file);
+  const file = byAddress.get(`${tree} ${address}`);
+  if (file === undefined) throw new Error(`no pack ships ${address} in its ${tree}`);
+  return file;
 }
 
 /**
@@ -1101,9 +1012,21 @@ export function walkYamlFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** A command's controller row, at any root: a gate that wants one asks `controllerRows`. */
+const isControllerRow = (path: string): boolean => /\/idea\/cmd\//.test(path);
+
+/** Every row file, parsed. One that does not read as a row throws: a gate that skipped it would pass on nothing. */
+function contentRows(contentDir: string): TemplateRow[] {
+  return packFiles(contentDir).filter((f) => f.tree === "content").map(({ file, address: path, pack }) => {
+    const raw: unknown = YAML.parse(readFileSync(file, "utf8"));
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error(`${file} is not a row`);
+    return { file, path, pack, raw: raw as Record<string, unknown> };
+  });
+}
+
 /**
  * ⭐⭐ Every authored template row in the repo, keyed by template path —
- * **the lint family's one reader.**
+ * **the lint family's one reader** (a controller's row excepted).
  *
  * Fifteen gates grew their own local YAML walk, and every one of them
  * selected rows by `raw.class`. Under template inheritance a child row
@@ -1117,29 +1040,7 @@ export function templateRows(
 ): Map<string, TemplateRow> {
   const rows = new Map<string, TemplateRow>();
   void serverSrc;
-  const kindDirs = nonTemplateDirs(contentDir);
-  const add = (file: string, root: string, pack: string): void => {
-    const rel = relative(root, file).split("\\").join("/");
-    if (!isTemplateRelPath(rel, kindDirs)) return;
-    const path = "/" + rel.replace(/\.yaml$/, "");
-    let raw: unknown;
-    try {
-      raw = YAML.parse(readFileSync(file, "utf8"));
-    } catch {
-      return;
-    }
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
-    rows.set(path, { file, path, pack, raw: raw as Record<string, unknown> });
-  };
-  const seeds = join(serverSrc, "mud", "seeds");
-  for (const f of walkYamlFiles(seeds)) add(f, seeds, "kernel");
-  if (existsSync(contentDir)) {
-    for (const pack of readdirSync(contentDir)) {
-      const root = join(contentDir, pack, "content");
-      if (!existsSync(root)) continue;
-      for (const f of walkYamlFiles(root)) add(f, root, pack);
-    }
-  }
+  for (const r of contentRows(contentDir)) if (!isControllerRow(r.path)) rows.set(r.path, r);
   return rows;
 }
 
@@ -1768,36 +1669,18 @@ function ownData(raw: Record<string, unknown>): Record<string, unknown> {
   return d && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, unknown>) : {};
 }
 
-/** Every controller row (`<pack>/content/**\/idea/cmd/**\/*.yaml`), keyed by template path. */
+/** Every controller row (an `Idea` at `<root>/idea/cmd/…`). */
 function controllerRows(contentDir: string = CONTENT): TemplateRow[] {
-  const out: TemplateRow[] = [];
-  if (!existsSync(contentDir)) return out;
-  for (const pack of readdirSync(contentDir)) {
-    const root = join(contentDir, pack, "content");
-    if (!existsSync(root)) continue;
-    for (const file of walkYamlFiles(root)) {
-      const rel = relative(root, file).split("\\").join("/");
-      if (!/(^|\/)idea\/cmd\//.test(rel)) continue;
-      let raw: unknown;
-      try {
-        raw = YAML.parse(readFileSync(file, "utf8"));
-      } catch {
-        continue;
-      }
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-      out.push({ file, path: "/" + rel.replace(/\.yaml$/, ""), pack, raw: raw as Record<string, unknown> });
-    }
-  }
-  return out;
+  return contentRows(contentDir).filter((r) => isControllerRow(r.path));
 }
 
-/** One `kind` declaration as shipped in a pack's `content/kinds/`. */
+/** One `kind` declaration a pack ships (`<name>.kind.yaml`). */
 export interface KindDeclarationFile {
   /** The declaring pack's id. */
   pack: string;
   /** The declaring pack's document root (`/platform`, `/trade/dyeing`). */
   root: string;
-  /** The kind's name — the file's leaf, at any depth under `content/kinds/`. */
+  /** The kind's name — the file's own. */
   name: string;
   /** Absolute file path. */
   file: string;
@@ -1809,9 +1692,15 @@ export interface KindDeclarationFile {
 export interface PackManifestSummary {
   id: string;
   root: string;
+  /** The other ground its manifest names: a folder to an address. */
+  grounds: PackGrounds;
+  /** Paths on its ground that any pack may file entries in. */
+  registers: string[];
   dir: string;
   /** Pack ids this pack depends on (`@saxonberg/content-<id>`). */
   depends: string[];
+  /** A test-only pack (`testOnly: true` — refused outside a test world). */
+  testOnly: boolean;
 }
 
 /** Every pack's manifest summary (root, dependencies). */
@@ -1831,27 +1720,24 @@ export function packManifests(contentDir: string = CONTENT): PackManifestSummary
         if (d.startsWith("@saxonberg/content-")) depends.push(d.slice("@saxonberg/content-".length));
       }
     }
-    out.push({ id: m.id, root: m.root ?? `/${m.id}`, dir, depends });
+    out.push({ id: m.id, root: rootOf(m, manifestFile), grounds: m.grounds ?? {}, registers: m.registers ?? [], dir, depends, testOnly: m.testOnly === true });
   }
   return out;
 }
 
 /**
- * ⭐ Every shipped `kind` declaration (`<pack>/content/kinds/<kind>.yaml`) —
- * the scripts' reader of the document kinds, parsed by the caller with
- * `DocumentKind.fromData` (kinds are free text: nothing lists them).
+ * ⭐ Every shipped `kind` declaration — the scripts' reader of the document
+ * kinds, parsed by the caller with `DocumentKind.fromData` (kinds are free
+ * text: nothing lists them). Read by name alone, since what a document's name
+ * may say is not known until these are.
  */
 export function kindDeclarations(contentDir: string = CONTENT): KindDeclarationFile[] {
   const out: KindDeclarationFile[] = [];
   for (const m of packManifests(contentDir)) {
-    const dir = join(m.dir, "content", "kinds");
-    if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    // ⭐ Recursive, by leaf — the installer's read: a subsystem folder groups
-    // the declarations and never changes a kind's name (row-folders D2).
-    for (const file of walkYamlFiles(dir).sort()) {
-      const leaf = file.slice(file.lastIndexOf(sep) + 1);
-      const data = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
-      out.push({ pack: m.id, root: m.root, name: leaf.slice(0, -".yaml".length), file, data });
+    for (const file of filesUnder(m.dir)) {
+      if (!file.endsWith(".kind.yaml")) continue;
+      const name = file.slice(file.lastIndexOf(sep) + 1, -".kind.yaml".length);
+      out.push({ pack: m.id, root: m.root, name, file, data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown> });
     }
   }
   return out;

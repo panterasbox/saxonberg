@@ -1,0 +1,106 @@
+# The Charter of the Moderators' Guild — adopts the Model Guild Charter
+# (model-guild-charter), received law written by the founder, in force since
+# the code implemented it (the guild's row in the saxonberg pack:
+# /guild/moderators). A PRIVATE guild (owner, 2026-12-06): the Guild Master
+# left the Compact's office list and is the guild's own head — a seat kept
+# by the guild's body, the `body` document at /guild/moderators (floor
+# bodies build, 2026-12-12). Open: when the first election is held.
+title: The Charter of the Moderators' Guild
+instrument: charter
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
+    - packages/content/saxonberg/content/moderators.yaml
+    - packages/content/saxonberg/documents/moderators.body.yaml
+cites: [model-guild-charter]
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The guild is a way into moderating, never the only one. A holder who
+        needs moderators may appoint from the guild's members, and the appointment
+        is recorded on the holder's roster; the Constabulary and Bobalu Smallberries
+        Productions look to it first.
+      enforcement: wall
+      deliberation:
+      - owner, 2026-12-06 — a ramp, never a requirement
+    - id: '0.2'
+      text: The guild keeps its roll of members; the Guild Master admits and removes,
+        and the record of each is kept with the reason.
+      enforcement: wall
+      state: uncodified in part — removal with a reason is not yet built
+    - id: '0.3'
+      text: Leaving or losing membership never ends a seat held through it, and no
+        one may stop a member from leaving to found or join another guild.
+      enforcement: wall
+      deliberation:
+      - owner, 2026-12-06 — "the guild leaking members is how a new guild starts"
+    - id: '0.4'
+      text: The roll is read by the guild's members, its Guild Master, and the appointing authority
+        of each employer that hires from it. Anyone may read how many members it has.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: The guild
+    provisions:
+      - id: "1"
+        text: >-
+          The Moderators' Guild is a private guild of moderators, for a hiring
+          hall: any holder whose seats need moderators may appoint from its
+          members.
+        cites: [model-guild-charter/1]
+        enforcement: wall
+        deliberation: [the guild row's hiredBy — the Constabulary's constables, the Saxonberg Post's moderators, the Sergeant at Arms' floor deputies]
+      - id: "2"
+        text: >-
+          Its head is the Guild Master, elected by its members. Until the first
+          election the seat is vacant, and its duties rest with the guild's
+          appointing authority.
+        cites: [model-guild-charter/2]
+        state: "built (floor bodies, 2026-12-12) — the Guild Master is the seat the guild's body keeps (/guild/moderators), elected by its members (nominations, a closing count by heads, a ranked vote; the Clerk of the Courts attests); until the first election the seat is vacant and the appointing authority, the Clerk of the Courts' office, carries its duties as caretaker"
+      - id: "3"
+        text: >-
+          Any member of the Compact may apply to join through the guild's posted
+          notice. The Guild Master admits or declines each applicant.
+        cites: [model-guild-charter/3]
+        enforcement: wall
+        judges:
+          criterion: the Guild Master's judgment against the guild's published standards, if any
+          appeal: the guild's own process (not built)
+      - id: "4"
+        text: A member pays no dues.
+        cites: [model-guild-charter/4]
+        parameter: { key: guild.dues, value: { dues: 0 } }
+      - id: "5"
+        text: >-
+          No assessment is yet required. When the moderators' placement exam
+          exists, a member may be asked to pass it, and removed for refusing.
+        cites: [model-guild-charter/5]
+        deliberation: [moderation-slate § 25f — a placement exam]
+      - id: "6"
+        text: >-
+          A member may be removed only for unpaid dues, a refused or failed
+          assessment, or a ground in the guild's published rules. The reason is
+          recorded and given to the member.
+        cites: [model-guild-charter/6]
+        state: uncodified
+      - id: "7"
+        text: >-
+          A member may leave at any time. Membership hires a member nowhere by
+          itself, and never lapses through absence.
+        cites: [model-guild-charter/7]
+        enforcement: wall
+      - id: "8"
+        text: >-
+          The Guild Master appoints a Guild Clerk, and may vacate the office.
+          Any of a player's characters may hold it.
+        enforcement: wall
+        state: "built (paths W6) — approved by the owner 2026-12-19; the office row is /guild/moderators/offices/clerk"
+        deliberation: [paths requirements § W6 — the guild's first appointed office; paths plan D10]

@@ -42,7 +42,7 @@ function body(opts: { sleeps?: boolean } = {}): Avatar {
   (a as unknown as { playerId: string }).playerId = `night-${seq}`;
   // A kind that does not sleep composes no `Sleep` (species W1): the base.
   const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/night-${seq++}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/night-${seq++}`);
   a.setSpecies(species);
   a.setLifecycleState('alive');
   a.reconcileMetabolism(); // first touch seeds the stamp

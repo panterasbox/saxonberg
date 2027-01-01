@@ -48,7 +48,7 @@
  */
 
 import { readFileSync } from "fs";
-import { dirname, join, relative, resolve, sep } from "path";
+import { dirname, join, relative, resolve } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import Ajv, { type ValidateFunction } from "ajv";
 import YAML from "yaml";
@@ -160,8 +160,8 @@ export function schemaTrail(view: unknown): string | null {
 }
 
 /** The `cmd/<category>/` directory a view sits in, or null for a flat `cmd/<verb>.yaml`. */
-export function categoryDirOf(file: string): string | null {
-  const parts = file.split(sep);
+export function categoryDirOf(address: string): string | null {
+  const parts = address.split("/");
   const at = parts.lastIndexOf("cmd");
   if (at < 0 || parts.length - at - 1 < 2) return null;
   return parts[at + 1] ?? null;
@@ -195,17 +195,17 @@ export function nestedStanzas(doc: unknown): string[] {
 }
 
 export function run(contentDir: string = CONTENT): ViewsReport {
-  const files = allViews(contentDir);
+  const views = allViews(contentDir);
   const report: ViewsReport = {
-    views: files.length,
+    views: views.length,
     schema: [],
     category: [],
     noCategoryDir: [],
     nested: [],
     sleeper: [],
   };
-  const known = new Set(files.map(categoryDirOf).filter((d): d is string => d !== null));
-  for (const file of files) {
+  const known = new Set(views.map((v) => categoryDirOf(v.path)).filter((d): d is string => d !== null));
+  for (const { file, path } of views) {
     const rel = relative(contentDir, file);
     let doc: unknown;
     try {
@@ -235,7 +235,7 @@ export function run(contentDir: string = CONTENT): ViewsReport {
     }
     const trail = schemaTrail(doc);
     if (trail !== null) report.schema.push({ file: rel, detail: trail });
-    const dir = categoryDirOf(file);
+    const dir = categoryDirOf(path);
     const declared = (doc as { category?: unknown } | null)?.category;
     if (dir === null) {
       if (typeof declared !== "string" || !known.has(declared)) {

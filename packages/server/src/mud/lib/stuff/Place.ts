@@ -761,7 +761,7 @@ export default class Place extends PlaceBase {
    *
    * ⚠ A failure to mint is **warned, not thrown**. `onCreate` throwing
    * unregisters the half-built object, so a missing `default-floor` row —
-   * a realm that does not ship the generic-objects pack — would take every
+   * a realm that does not ship that row — would take every
    * room in the world down with it. A room with no floor is a degradation;
    * a world that will not boot is not.
    */
@@ -852,11 +852,11 @@ export default class Place extends PlaceBase {
       materialPath: onGrade
         ? dialStr(
             AppSettingKeys.groundFloorOutdoorMaterialPath,
-            '/stuff/idea/material/earth/loam',
+            '/nature/idea/material/earth/loam',
           )
         : dialStr(
             AppSettingKeys.groundFloorIndoorMaterialPath,
-            '/stuff/idea/material/wood/oak',
+            '/nature/idea/material/wood/oak',
           ),
     };
   }

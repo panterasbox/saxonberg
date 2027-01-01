@@ -1,0 +1,18 @@
+extends: /nature/idea/material/kind/leaf
+class: /platform/idea/material/Herb
+data:
+  smells: [{ aroma: /nature/aromas/food/herbs, strength: 100 }]
+  name: wardmoss
+  keywords: [wardmoss, moss, herb]
+  appearance: a dark cushion of north-face moss
+  density: 400
+  # A cushion: it squashes flat and comes back, and pulls apart in tufts.
+  hardness: 0.08
+  toughness: 0.04
+  elasticity: 30
+  # ⭐ Moss holds ten times its own weight of water, which is why it dresses wounds.
+  waterAbsorptionCapacity: 1000
+  spoilActivationEnergy: 70000
+  waterActivity: 0.9
+  tags: [herb, moss, organic, once-living]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, tissueType: frond }

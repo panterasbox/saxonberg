@@ -2,7 +2,7 @@
  * Operation — one entry of the surgical catalogue, as an `operation`
  * document (clinical-medicine D7; a document since the path-identity build).
  *
- * Pure authored data under a pack's `content/operations/`
+ * Pure authored data under a pack's `*.operation.yaml`
  * (`/trade/medicine/operations/amputation`). What an operation IS — which
  * wound it addresses, what it costs in blood and time, whether it needs
  * anesthesia, how it resolves — is data; what it DOES to a body

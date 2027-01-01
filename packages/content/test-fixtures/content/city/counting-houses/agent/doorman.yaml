@@ -1,0 +1,18 @@
+# Mr Pruitt, the Goodkin doorman (cleanliness D29) — he keeps the arch to
+# the Circle parlor, on shift, by the dress code below: the criterion is
+# on this row, and he says it out loud.
+class: /platform/agent/Cast
+extends: /platform/agent/account-holder
+data:
+  name: Mr Pruitt
+  keywords: [pruitt, doorman, porter, door]
+  pronouns: he
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.87
+  shortDescription: Mr Pruitt the doorman
+  register: proper
+  longDescription: |
+    A tall gray man in a frock coat by the archway, hands folded, who has looked at your boots before you have finished coming in.
+  archetype: doorman
+  competence:
+    - { discipline: guarding, asserting: novice }

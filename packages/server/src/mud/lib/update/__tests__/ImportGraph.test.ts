@@ -36,12 +36,12 @@ const TREE = new Map<string, string>([
   // A pack file importing the kernel by package specifier, and a second
   // pack by its package name.
   [
-    `${WATER}/src/thing/Pump.ts`,
+    `${WATER}/source/thing/Pump.ts`,
     `import { Leaf } from '@saxonberg/server/mud/lib/a/Leaf';\nexport class Pump extends Leaf {}\n`,
   ],
   [
-    '/repo/packages/content/mill/src/thing/Wheel.ts',
-    `import { Pump } from '@saxonberg/content-water/src/thing/Pump';\nexport class Wheel {}\nexport const is = (x: unknown) => x instanceof Pump;\n`,
+    '/repo/packages/content/mill/source/thing/Wheel.ts',
+    `import { Pump } from '@saxonberg/content-water/source/thing/Pump';\nexport class Wheel {}\nexport const is = (x: unknown) => x instanceof Pump;\n`,
   ],
   // The Api → own-logic edge is left out; an Api importing another logic is not.
   [`${MUD}/api/foo-bar.ts`, `import { FooBarLogic } from '../platform/idea/api/FooBarLogic';\nimport { Other } from '../platform/idea/api/OtherLogic';\n`],
@@ -116,9 +116,9 @@ describe('ImportGraph — the scan', () => {
   });
 
   it('resolves the kernel and another pack by package specifier', () => {
-    expect(graph.importsOf(`${WATER}/src/thing/Pump.ts`)).toEqual([`${MUD}/lib/a/Leaf.ts`]);
-    expect(graph.importsOf('/repo/packages/content/mill/src/thing/Wheel.ts')).toEqual([
-      `${WATER}/src/thing/Pump.ts`,
+    expect(graph.importsOf(`${WATER}/source/thing/Pump.ts`)).toEqual([`${MUD}/lib/a/Leaf.ts`]);
+    expect(graph.importsOf('/repo/packages/content/mill/source/thing/Wheel.ts')).toEqual([
+      `${WATER}/source/thing/Pump.ts`,
     ]);
   });
 
@@ -138,8 +138,8 @@ describe('ImportGraph — dependentsOf', () => {
         `${MUD}/lib/c/index.ts`,
         `${MUD}/lib/c/Side.ts`,
         `${MUD}/lib/c/Lazy.ts`,
-        `${WATER}/src/thing/Pump.ts`,
-        '/repo/packages/content/mill/src/thing/Wheel.ts',
+        `${WATER}/source/thing/Pump.ts`,
+        '/repo/packages/content/mill/source/thing/Wheel.ts',
       ].sort(),
     );
     expect(graph.dependentsOf([`${MUD}/lib/a/Mixin.ts`, `${MUD}/lib/a/Leaf.ts`]).has(`${MUD}/lib/a/Leaf.ts`)).toBe(false);
@@ -194,7 +194,7 @@ describe('ImportGraph — the instanceof check', () => {
   it('names an export tested through an import, and one tested in its own file', () => {
     expect(graph.instanceofTargets(`${MUD}/lib/i/Coin.ts`)).toEqual(['Coin']);
     expect(graph.instanceofTargets(`${MUD}/lib/i/Purse.ts`)).toEqual(['Purse']);
-    expect(graph.instanceofTargets(`${WATER}/src/thing/Pump.ts`)).toEqual(['Pump']);
+    expect(graph.instanceofTargets(`${WATER}/source/thing/Pump.ts`)).toEqual(['Pump']);
   });
 
   it('exempts an error class and an export nobody tests', () => {

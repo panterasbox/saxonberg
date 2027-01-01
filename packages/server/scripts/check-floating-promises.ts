@@ -4,7 +4,7 @@
  * silent-write census).
  *
  * Counts every `void <call>` expression statement in the kernel and every
- * pack `src/` (tests excluded) whose promise has no rejection handler: the
+ * pack `source/` (tests excluded) whose promise has no rejection handler: the
  * outermost call is not `.catch(…)`, not a two-argument `.then(…, onRejected)`,
  * and the callee is not `runRootGuarded` (which owns its own failure).
  *

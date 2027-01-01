@@ -1,0 +1,25 @@
+# Rice, boiled until it has drunk the pot dry. ⭐ It tastes of nearly nothing, which
+# is the whole of its job.
+name: Cooked Rice
+keywords: [cooked-rice, "cooked rice", rice]
+inputSlots:
+- slot: rice
+  category: rice
+  minGrade: poor
+  kind: item
+  massKg: 0.15
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.3
+toolCapabilities: [pot]
+outputTemplate: /goods/tableware/thing/bowl
+outputAppearance: plain loose white rice
+outputApplication: edible
+outputPortionL: 0.45
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 1200
+difficulty: easy
+discipline: cooking

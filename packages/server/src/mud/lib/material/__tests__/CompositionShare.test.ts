@@ -19,7 +19,7 @@ function milk(fat: number, protein: number): Material {
     m.setName(`share-milk-${seq}`);
     m.setNutrientAmounts({ fat, protein, sugar: 48000, water: 870000 });
     return m;
-  }, `/stuff/idea/material/_share/milk-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_share/milk-${seq}`) as unknown as Material;
 }
 
 describe('CompositionShare', () => {

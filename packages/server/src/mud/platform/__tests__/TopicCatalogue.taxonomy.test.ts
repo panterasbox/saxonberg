@@ -11,14 +11,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
-import { basename, dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { TOPIC_ROOTS } from '@saxonberg/types';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const SEEDS = join(HERE, '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'topics');
+import { shippedDocuments } from '../../../../scripts/pack-roots';
 
 interface SeedData {
   topic?: string;
@@ -35,15 +31,11 @@ interface SeedData {
 
 function loadCorpus(): Map<string, SeedData> {
   const out = new Map<string, SeedData>();
-  // ⭐ Recursive, keyed by the file's LEAF: a family folder groups the
-  // files and never changes the key (row-folders D2).
-  for (const rel of readdirSync(SEEDS, { recursive: true }) as string[]) {
-    if (!rel.endsWith('.yaml')) continue;
-    const parsed = YAML.parse(readFileSync(join(SEEDS, rel), 'utf8')) as {
-      data?: SeedData;
-    };
-    // A topic is a document: the file IS its data.
-    out.set(basename(rel, '.yaml'), (parsed as unknown as Record<string, unknown>) ?? {});
+  // ⭐ Keyed by the path's LEAF: a family folder groups the files and never
+  // changes the key (row-folders D2). A topic is a document: the file IS its data.
+  for (const { file, path } of shippedDocuments('topic')) {
+    if (!path.startsWith('/platform/topics/')) continue;
+    out.set(path.split('/').pop()!, (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as SeedData);
   }
   return out;
 }

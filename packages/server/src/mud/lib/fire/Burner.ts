@@ -128,7 +128,7 @@ const UNSTAMPED = -1;
 
 /** The material a raked heap's alkali is counted as when the setting is
  * unread (potash D1): potassium carbonate, the commons row. */
-const DEFAULT_ASH_ALKALI = '/stuff/idea/material/mineral/potash';
+const DEFAULT_ASH_ALKALI = '/nature/idea/material/mineral/potash';
 
 /**
  * Below a gram of fuel a fire is out. ⚠ Not tidiness: see the burnout

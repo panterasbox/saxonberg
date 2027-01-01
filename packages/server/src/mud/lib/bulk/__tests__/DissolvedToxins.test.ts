@@ -32,7 +32,7 @@ class Jar extends BulkableMixin(Good) {
   static _mixinName = 'DissolvedToxinsJar';
 }
 
-const SPIRIT = '/stuff/idea/material/_test/dissolved-spirit';
+const SPIRIT = '/nature/idea/material/_test/dissolved-spirit';
 
 function prime(v: Jar, amountL: number): Jar {
   (v as unknown as { interiorBulk: boolean }).interiorBulk = true;

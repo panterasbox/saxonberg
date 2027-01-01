@@ -37,7 +37,7 @@ import {
 
 declareFile({
   file: 'stream-arrival.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'nature'],
 });
 
 const PM = 'prime-minister';

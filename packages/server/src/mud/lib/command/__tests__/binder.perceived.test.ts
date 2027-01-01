@@ -34,7 +34,7 @@ import type { MqlOneResult } from '../../../api/mql';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 
-const PLAN = '/stuff/idea/species/BodyPlan/binder-biped';
+const PLAN = '/nature/idea/species/BodyPlan/binder-biped';
 class Knife extends WieldableMixin(SlottableMixin(Thing)) {}
 class Trap extends ConcealableMixin(Thing) {}
 
@@ -128,7 +128,7 @@ describe('the binder binds what the giver perceives (D23)', () => {
     stampTemplatePathForTest(plan, PLAN);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/binder-human');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/binder-human');
     ruth = makeStuff(() => new Creature());
     ruth.setSpecies(species);
     ruth.setShortDescription('Ruth');

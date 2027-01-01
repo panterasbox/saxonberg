@@ -62,7 +62,7 @@ function liquid(opts: {
     m.setSpecificHeat(Quantity.of(opts.specificHeat ?? 4186, 'J/(kg·K)'));
     if (opts.ruined) m.ruinedByFreezing = true;
     return m;
-  }, `/stuff/idea/material/_freeze/mat-${seq}`) as unknown as Water;
+  }, `/nature/idea/material/_freeze/mat-${seq}`) as unknown as Water;
 }
 
 function pan(mat: Water, liters: number, tempK: number): Pan {
@@ -215,7 +215,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
       expect(jug.getBulkPayload('interior')?.latentRemovedJ ?? 0).toBeCloseTo(banked, 6);
 
       // Read through the day, and the bank reaches m·L: the pool is gone. The cast
-      // (/stuff/thing/casting/ice-block) mints into the jug's container, which the
+      // (/nature/thing/ice-block) mints into the jug's container, which the
       // drive proves; here the slot emptying is the claim.
       for (let h = 2; h <= 24 && jug.getBulkAmount('interior').rawValue() > 0; h++) {
         now = 100 + h * 3600;

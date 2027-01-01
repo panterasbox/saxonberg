@@ -34,9 +34,9 @@ import {
   makeStuffAtPath,
 } from "../../../../lib/security/__tests__/test-setup";
 
-const GIN = "/stuff/idea/material/spirit/gin";
-const VERMOUTH = "/stuff/idea/material/spirit/vermouth";
-const MARTINI_MAT = "/stuff/idea/material/cocktail/martini";
+const GIN = "/nature/idea/material/spirit/gin";
+const VERMOUTH = "/nature/idea/material/spirit/vermouth";
+const MARTINI_MAT = "/nature/idea/material/cocktail/martini";
 const MIXED_MAT = "/platform/idea/material/blend";
 const DAVE = "/world/lounge/dave-buildmint";
 
@@ -86,8 +86,8 @@ beforeEach(async () => {
       // 2); the fixtures keep the legacy row shape and are wrapped here.
       if (col === "documents" && query.kind === "recipe") {
         return (store["recipes"] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: "/generic-objects",
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: "/goods/test",
           kind: "recipe",
           data: d,
         })) as never;

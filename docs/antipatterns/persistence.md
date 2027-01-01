@@ -798,7 +798,7 @@ had not been swept. Invisible to the suite for the usual reason: the
 stake fixtures author distinct owner paths per avatar.
 
 ⭐ **`pnpm -C packages/server lint:person-keys` now holds the written
-shape at zero** across the kernel and every pack `src/`
+shape at zero** across the kernel and every pack `source/`
 (`scripts/check-person-keys.ts`, a ratchet not a census — the one
 offender was fixed in the commit that added it). It matches one
 literal, deliberately: a gate that tried to decide in general whether a

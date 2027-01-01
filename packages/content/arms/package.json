@@ -1,0 +1,15 @@
+{
+  "name": "@saxonberg/content-arms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arms, armor and traps, and their recipes.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-nature": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-trade-carpentry": "workspace:*",
+    "@saxonberg/content-trade-tailoring": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

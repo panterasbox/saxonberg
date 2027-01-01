@@ -1,0 +1,17 @@
+# Silkworm eggs — "seed", the growers called them. A card or a twist of
+# paper of them weighs next to nothing. ⚠ Not perishable: an egg is a
+# dormant animal, not food going off, and it keeps through a winter.
+class: /platform/idea/material/StructuralTissue
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.3 }, mold: { perYear: 0.2 } }
+  name: silkworm egg
+  keywords: [eggs, seed, graine]
+  appearance: a scatter of tiny gray eggs like poppy seed
+  density: 1100
+  thermalConductivity: 0.3
+  specificHeat: 3000
+  tags: ["organic", "animal", "once-living"]
+  biologicalSource:
+    speciesPath: /nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
+    tissueType: egg

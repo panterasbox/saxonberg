@@ -128,15 +128,15 @@ function standUp(): { body: Wearer; loc: Place; plan: string } {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/kit-${n}`;
+  const planPath = `/nature/idea/species/BodyPlan/kit-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/kit-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/kit-${n}`);
 
   const body = makeStuff(() => new Wearer());
   body.setSpecies(species);

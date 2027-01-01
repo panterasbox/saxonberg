@@ -44,9 +44,9 @@ class TestMaker extends NamedMixin(ContainableMixin(Idea)) {
   static _mixinName = 'TestMakerGather';
 }
 
-const STEEL = '/stuff/idea/material/_test/gs-steel';
-const STONE = '/stuff/idea/material/_test/gs-stone';
-const OAK = '/stuff/idea/material/_test/gs-oak';
+const STEEL = '/nature/idea/material/_test/gs-steel';
+const STONE = '/nature/idea/material/_test/gs-stone';
+const OAK = '/nature/idea/material/_test/gs-oak';
 const BLEND = '/platform/idea/material/blend';
 const GLASS = '/x/thing/gather-pan';
 

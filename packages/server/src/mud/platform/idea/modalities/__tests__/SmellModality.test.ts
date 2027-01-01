@@ -212,7 +212,7 @@ describe('⭐ SmellModality — the air carries a smell (D18)', () => {
   });
 
   it('smell finds a gas in the air — nothing in the room gives it off — and the fold writes nothing', () => {
-    const gasPath = '/stuff/idea/material/gas/_smell-naphtha';
+    const gasPath = '/nature/idea/material/gas/_smell-naphtha';
     const gas = makeStuffAtPath(() => {
       const g = new Gas();
       g.setName('naphtha vapor');
@@ -242,7 +242,7 @@ describe('⭐ SmellModality — the air carries a smell (D18)', () => {
   });
 
   it('the restore door keeps what the air carries and asks no load for a live row', () => {
-    const gasPath = '/stuff/idea/material/gas/_smell-restore';
+    const gasPath = '/nature/idea/material/gas/_smell-restore';
     makeStuffAtPath(() => new Gas(), gasPath);
     const zone = makeStuff(() => new CartesianZone());
     const loc = makeStuff(() => new Location());

@@ -1,0 +1,19 @@
+# Flax seed — linseed: small, hard, glossy brown seeds, a third of them
+# oil. Ground on the stones they give up linseed oil (paint D19).
+# An oilseed on a class nobody eats: it is grown for the paint.
+extends: /nature/idea/material/kind/oilseed
+class: /platform/idea/material/Herb
+data:
+  smells: [{ aroma: /nature/aromas/works/oil, strength: 10 }]
+  name: flax seed
+  keywords: ["flax seed", linseed, seed]
+  appearance: small glossy brown seeds, slippery as if oiled
+  density: 650
+  # Small, slick and hard for its size; it cracks between the back teeth.
+  hardness: 12
+  # ⭐ In water it puts on a coat of jelly many times its own weight.
+  waterAbsorptionCapacity: 300
+  # Kept dry for sowing or the press, it does not rot.
+  spoilActivationEnergy: 0
+  tags: [seed, oilseed, organic, once-living, granular]
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: seed }

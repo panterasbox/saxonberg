@@ -1,7 +1,7 @@
 /**
  * CpController — the content-tree copy picks the backend's op and words
  * its answer (controller-liquidity W8). The W0 record caught
- * `cp /stuff/thing/rag ~/rag` as a thrown `controller-error`: the old
+ * `cp /platform/thing/issued/rag ~/rag` as a thrown `controller-error`: the old
  * controller asked a READ gate of the source's live representative, and
  * that question threw. The source is an open read now (W3) and the
  * destination's title is `writeTemplate`'s own, so the act is a worded
@@ -42,7 +42,7 @@ function quiet(): void {
     return b as never;
   });
   vi.spyOn(Template, 'findByPath').mockResolvedValue({
-    path: '/stuff/thing/rag',
+    path: '/platform/thing/issued/rag',
     own: { class: '/platform/thing/Thing', data: { name: 'rag' } },
     extends: undefined,
     isAbstract: () => false,
@@ -57,7 +57,7 @@ describe('cp (content tree)', () => {
       .mockResolvedValue({ ok: false, reason: 'access-denied', path: '/rag' });
     const c = ctx();
     await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new CpController()).execute(
-      { src: '/stuff/thing/rag', dst: '~/rag' } as never,
+      { src: '/platform/thing/issued/rag', dst: '~/rag' } as never,
       c,
     ));
     expect(write).toHaveBeenCalledWith('/rag', {
@@ -76,7 +76,7 @@ describe('cp (content tree)', () => {
     vi.spyOn(TemplateApi, 'writeTemplate').mockResolvedValue({ ok: true, paths: ['/home/a/rag'] });
     const c = ctx();
     await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new CpController()).execute(
-      { src: '/stuff/thing/rag', dst: '/home/a/rag' } as never,
+      { src: '/platform/thing/issued/rag', dst: '/home/a/rag' } as never,
       c,
     ));
     expect(c.note).not.toHaveBeenCalled();

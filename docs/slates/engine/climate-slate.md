@@ -111,7 +111,7 @@ Each has exactly what the other lacks.
 
 The whole biome-side climate is these, which is the good news:
 
-1. `packages/content/base-library/content/stuff/idea/biome/universe.yaml:10`
+1. `packages/content/nature/content/idea/biome/universe.yaml:10`
    — `_defaultTemperature: { value: 295, unit: K }`.
 2. `packages/server/src/mud/platform/idea/api/WeatherLogic.ts`
    `solarTemperatureDeviationK` — ±10 K annual, ±4 K diurnal, a 3-hour
@@ -208,7 +208,7 @@ ground is mild-for-its-latitude while the interior next door is brutal
 
 **The seam exists.** `_pressure` already derives from elevation inside
 the biome chain, firing **only when the walk fell through to the root
-universe biome** (`sourcePath === /stuff/idea/biome/universe`) — exactly
+universe biome** (`sourcePath === /nature/idea/biome/universe`) — exactly
 the case where the number in hand is the sea-level *reference* rather
 than anything an author said about this place. Temperature becomes the
 second field under that same rule, so Rejection's `upper-workings`

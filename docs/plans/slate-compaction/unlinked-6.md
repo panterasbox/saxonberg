@@ -132,8 +132,8 @@ vocabulary under `packages/server/src`, `packages/content`,
 `packages/client/src` or `packages/types/src`; no subsystem doc mentions
 an odometer. The only `odometer` in code is a term of art: the haulage
 trade's *"the same act done better — the odometer failure"*
-(`packages/content/transport/src/thing/HaulageRig.ts:63`,
-`trade-haulage/src/idea/cmd/perception/MeasurePassageController.ts:13`,
+(`packages/content/transport/source/thing/HaulageRig.ts:63`,
+`trade-haulage/source/idea/cmd/perception/MeasurePassageController.ts:13`,
 `teamstering.yaml:17`), which is this slate's *bright line* being honored
 by another build, not the odometer being built. ⚠ The batch brief called
 this *"a tail of the recent grain-chain build"*; nothing in the tree

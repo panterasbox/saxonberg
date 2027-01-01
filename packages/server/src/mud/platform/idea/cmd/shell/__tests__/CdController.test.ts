@@ -96,7 +96,7 @@ describe('cd — one home', () => {
     told();
     vi.spyOn(Template, 'findByPath').mockResolvedValue({ class: '/platform/thing/Thing' } as never);
     const alice = player('oTz4c1');
-    const c = await cd(alice, '/stuff/thing/rag');
+    const c = await cd(alice, '/platform/thing/issued/rag');
     expect(alice.getCwd('content')).toBe('/');
     expect(c.note).toHaveBeenCalledWith(expect.objectContaining({ reason: 'not-a-folder' }));
   });

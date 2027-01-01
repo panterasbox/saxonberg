@@ -8,42 +8,28 @@
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  effectiveRow,
-  inheritanceIndex,
-  walkYamlFiles,
-} from '../../../../../scripts/pack-roots';
-import { readFileSync, existsSync, readdirSync } from "fs";
-import { fileURLToPath } from "url";
+import { effectiveRow, inheritanceIndex, rowFile, templateRows } from "../../../../../scripts/pack-roots";
+import { readFileSync } from "fs";
 import YAML from "yaml";
 
-const LOUNGE_DIR = fileURLToPath(
-  new URL("../../../../../../content/panterasbox-lounge/content/world/lounge/", import.meta.url)
-);
 // A firm's marks live under the firm, at `/corpo/<firm>/brands/<mark>`
 // (paths W5): a sign's `brand:` names one by its word, the path's leaf.
-const CONTENT = fileURLToPath(new URL("../../../../../../content/", import.meta.url));
-const BRAND_DIRS = ["aevex", "goodkin", "hollis", "veshko", "vionne"].map(
-  (k) => `${CONTENT}corpo-${k}/content/corpo/${k}/brands/`,
-);
+const BRAND = /^\/corpo\/(aevex|goodkin|hollis|veshko|vionne)\/brands\/([^/]+)$/;
 
 interface Seed {
   class?: string;
   data?: Record<string, unknown>;
 }
 
-function loadLounge(file: string): Seed {
-  return YAML.parse(readFileSync(`${LOUNGE_DIR}${file}`, "utf8")) as Seed;
+function loadLounge(rel: string): Seed {
+  return YAML.parse(readFileSync(rowFile(`/world/lounge/${rel}`), "utf8")) as Seed;
 }
 
 function brandKeys(): Set<string> {
   return new Set(
-    BRAND_DIRS.flatMap((dir) =>
-      readdirSync(dir)
-        .filter((f) => f.endsWith(".yaml"))
-        .filter((f) => (YAML.parse(readFileSync(`${dir}${f}`, "utf8")) as Seed).class === "/platform/idea/corpo/Brand")
-        .map((f) => f.replace(/\.yaml$/, "")),
-    ),
+    [...templateRows().values()]
+      .filter((r) => BRAND.test(r.path) && r.raw.class === "/platform/idea/corpo/Brand")
+      .map((r) => BRAND.exec(r.path)![2]!),
   );
 }
 
@@ -63,7 +49,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
   it("⭐ the opening rail is STAGED on the back-bar of a kept room, short by exactly the house's opening orders (front-page D28–D31)", () => {
     const eff = effectiveRow('/world/lounge/place/bar', INHERIT.rows, INHERIT.rules);
     const props = (eff.data.props ?? []) as (string | { template: string; count?: number; on?: string })[];
-    const business = loadLounge("idea/business.yaml").data ?? {};
+    const business = loadLounge("idea/business").data ?? {};
     const lines = business.parLines as { category: string; exemplar?: string }[];
     const staged = (path: string): { count: number; on?: string } | null => {
       const e = props.find((p) => typeof p === "object" && p.template === path) as { count?: number; on?: string } | undefined;
@@ -85,7 +71,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
     expect(staged("/world/eternal-city/greengrocer/thing/produce-bag/limes")?.count).toBe(2); // + 8 loose = 28 of 48
     expect(staged("/goods/cuisine/thing/produce/lime")?.count).toBe(8);
     // The bar is a KEPT room: the rail is laid once, then kept by its record.
-    expect(loadLounge("place/bar.yaml").class).toBe("/world/lounge/place/Bar");
+    expect(loadLounge("place/bar").class).toBe("/world/lounge/place/Bar");
   });
 
   it("the bar bundle's stations are present: the glass rack (the pool), the basin + water tap (wash), the ice bin, the tap", () => {
@@ -100,18 +86,18 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
     // `on:` for a surface, `from:` for a hook, and a member a pack
     // ships tomorrow with no kernel change. It was `onto:`, which named
     // a PREPOSITION rather than a relation.
-    const entry = (loadLounge("place/bar.yaml").data?.props as { template?: string; on?: string }[]).find(
+    const entry = (loadLounge("place/bar").data?.props as { template?: string; on?: string }[]).find(
       (p) => typeof p === "object" && p.template === "/world/lounge/thing/house-tablet",
     );
     expect(entry?.on).toBe("/trade/hospitality/thing/back-bar");
-    const tablet = loadLounge("thing/house-tablet.yaml");
+    const tablet = loadLounge("thing/house-tablet");
     expect(tablet.class).toBe("/platform/thing/Screen");
     expect(tablet.data?.pairing).toBe("staff");
     expect(tablet.data?.principal).toBe("/world/lounge/idea/business");
   });
 
   it("the par manifest names the distributor on every bought line and glassware on the rest", () => {
-    const lines = loadLounge("idea/business.yaml").data?.parLines as
+    const lines = loadLounge("idea/business").data?.parLines as
       | { category: string; unit: string; level: number; supplier?: string }[]
       | undefined;
     expect(lines?.length).toBeGreaterThanOrEqual(35);
@@ -128,7 +114,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
   it("the head-bartender seat runs the restocks brain, and its config names only fixtures in the bar", () => {
     // ⭐ The inventory is the SEAT's work now (agent-taxonomy W5): Tolla does
     // it because she holds the seat, and Dave when he covers it.
-    const positions = loadLounge("idea/business.yaml").data?.positions as
+    const positions = loadLounge("idea/business").data?.positions as
       | { key: string; duties?: { brain: string; config?: Record<string, unknown> }[] }[]
       | undefined;
     const head = positions?.find((p) => p.key === "head-bartender");
@@ -150,7 +136,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
   });
 
   it("the menu offers every one of the 26 libation lines, brakk and the tasting flight, each priced — 3z a drink, 1z a coffee or soft drink (standing W11)", () => {
-    const menu = loadLounge("thing/bar-menu.yaml").data ?? {};
+    const menu = loadLounge("thing/bar-menu").data ?? {};
     // Offered by PATH; priced by the recipe's word (the path's leaf).
     const offered = (menu.offeredRecipes as string[]).map((p) => p.slice(p.lastIndexOf("/") + 1));
     const prices = menu.prices as Record<string, number>;
@@ -166,7 +152,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
 
 describe("Dave's Bar — runners, not staff", () => {
   it("⭐ Dave takes newcomers on as runners and hands the ticket; he appoints nobody (eternal-city W5; owner, 2026-11-28)", () => {
-    const behaviors = loadLounge("agent/dave.yaml").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; guard?: { fact: string; value: unknown }[]; effects?: { verb: string; command?: string; line?: string; gate?: string; agent?: string }[] }[] }> } }[];
+    const behaviors = loadLounge("agent/dave").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; guard?: { fact: string; value: unknown }[]; effects?: { verb: string; command?: string; line?: string; gate?: string; agent?: string }[] }[] }> } }[];
     const tree = behaviors.find((b) => b.brain === "/lib/behavior/tree-dialogue")!.config;
     const choices = Object.values(tree.nodes).flatMap((n) => n.choices ?? []);
     expect(choices.some((c) => c.effects?.some((e) => /house appoint/.test(e.command ?? "")))).toBe(false);
@@ -185,7 +171,7 @@ describe("Dave's Bar — runners, not staff", () => {
 
 describe("Dave's Bar — the office", () => {
   it("the bar declares a concealed, one-way north exit into the office", () => {
-    const exits = loadLounge("place/bar.yaml").data?.exits as
+    const exits = loadLounge("place/bar").data?.exits as
       | Record<string, Record<string, unknown>>
       | undefined;
     expect(exits?.north?.destination).toBe("/world/lounge/place/office");
@@ -200,8 +186,7 @@ describe("Dave's Bar — the office", () => {
   });
 
   it("the office exists and wires a plain south exit back to the bar", () => {
-    expect(existsSync(`${LOUNGE_DIR}place/office.yaml`)).toBe(true);
-    const exits = loadLounge("place/office.yaml").data?.exits as
+    const exits = loadLounge("place/office").data?.exits as
       | Record<string, Record<string, unknown>>
       | undefined;
     expect(exits?.south?.destination).toBe("/world/lounge/place/bar");
@@ -212,10 +197,10 @@ describe("Dave's Bar — the office", () => {
 
 describe("Dave's Bar — neon adornments", () => {
   // The branded, light-emitting wall fixtures the bar declares.
-  const SIGNS = ["thing/neon-sign/neon-veshko.yaml", "thing/neon-sign/neon-aevex.yaml"];
+  const SIGNS = ["thing/neon-sign/neon-veshko", "thing/neon-sign/neon-aevex"];
 
   it("the bar declares both neon signs as adornments", () => {
-    const adornments = loadLounge("place/bar.yaml").data?.adornments as
+    const adornments = loadLounge("place/bar").data?.adornments as
       | { template: string }[]
       | undefined;
     const templates = (adornments ?? []).map((a) => a.template);
@@ -224,8 +209,8 @@ describe("Dave's Bar — neon adornments", () => {
   });
 
   it("⭐ the Volk sign's mark lives under Veshko — `/corpo/veshko/brands/volk` (drive 21)", () => {
-    expect(loadLounge("thing/neon-sign/neon-veshko.yaml").data?.brand).toBe("volk");
-    expect(existsSync(`${CONTENT}corpo-veshko/content/corpo/veshko/brands/volk.yaml`)).toBe(true);
+    expect(loadLounge("thing/neon-sign/neon-veshko").data?.brand).toBe("volk");
+    expect(() => rowFile("/corpo/veshko/brands/volk")).not.toThrow();
   });
 
   it("every neon sign carries a real brand mark and emits light", () => {
@@ -248,13 +233,11 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
   // until the owner rules on it by name.
   it("only Dave's Bar's row names an `openingAdvance`, sized over a full restock's carriage", () => {
     const naming: string[] = [];
-    for (const file of walkYamlFiles(CONTENT)) {
-      if (!/\bopeningAdvance:/.test(readFileSync(file, "utf8"))) continue;
-      const row = YAML.parse(readFileSync(file, "utf8")) as Seed | null;
-      if (row?.data && "openingAdvance" in row.data) naming.push(file.slice(CONTENT.length));
+    for (const { path, raw } of templateRows().values()) {
+      if (raw.data && "openingAdvance" in (raw.data as Record<string, unknown>)) naming.push(path);
     }
-    expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
-    const bar = loadLounge("idea/business.yaml");
+    expect(naming).toEqual(["/world/lounge/idea/business"]);
+    const bar = loadLounge("idea/business");
     // The row's comment derives it: 48 lines × the duty's 3z carriage = 144
     // (sanitation W8's paper and soap made it 48), + 26 of weekday wages →
     // 170. ⚠ The goods a hauler

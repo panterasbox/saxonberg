@@ -44,12 +44,12 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'money-month.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'saxonberg', 'tpa', 'trade-hospitality', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'saxonberg', 'tpa', 'trade-hospitality', 'nature'],
   dirtyReason: DIRTY_REASON,
 });
 
 const BUTTONWOOD = '/world/saxonberg/buttonwood/place/buttonwood';
-const COIN = '/stuff/thing/Coin';
+const COIN = '/platform/thing/issued/Coin';
 const CARD = '/system/tpa/thing/travel-card';
 const DAYS = Number(process.env.MONEY_SOAK_DAYS ?? '30');
 const RESIDUAL_MAX = Number(process.env.MONEY_SOAK_RESIDUAL_MAX ?? '100');

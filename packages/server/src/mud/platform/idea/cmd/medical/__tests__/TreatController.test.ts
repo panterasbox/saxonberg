@@ -47,11 +47,11 @@ import { standMaterials, TEST_TISSUES } from '../../../../../lib/material/__test
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { setFlatParts } from '../../../../../lib/species/__tests__/flat-body';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { CommandApi } from '../../../../../api/command';
 import { Mml } from '../../../../../api/mml';
 import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
+import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 // A dressing-capable item that is NOT a Bandage — proves the gate is
 // `isDressing`, not `instanceof Bandage`.
@@ -107,7 +107,7 @@ function stubScene(): void {
 
 /** A shipped medicine reason row, worded as the game words it (one-clock W4). */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>, dir = 'medicine'): { line: Mml; topic: string } | null {
-  const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/${dir}/${code}.yaml`, import.meta.url));
+  const file = documentFile(`/platform/reasons/${dir}/${code}`);
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
   const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${dir}/${code}`);
   expect(row.mismatch(facts)).toBeNull();
@@ -532,13 +532,13 @@ describe('TreatController — the treatment matches the condition', () => {
         key: 'body.torso.liver',
         parent: 'body.torso',
         governs: ['clearance'],
-        tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+        tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
       },
     ]);
-    stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/treat-interior');
+    stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/treat-interior');
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/treat-interior');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/treat-interior');
 
     const bandage = makeStuff(() => new Bandage());
     const inside: Trauma = {

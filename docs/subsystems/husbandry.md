@@ -56,7 +56,7 @@ The mechanism is [taps.md](./taps.md).
 | Object | Class | What it is |
 |---|---|---|
 | **Pot** | `/platform/thing/PlantPot` | a `Slotted` fixture with one `plant` slot **and** a bulk interior holding soil. **Its soil volume is the root ceiling.** Two sizes ship. |
-| **Soil** | `/stuff/idea/material/bulk/potting-soil` | a bulk `Material`. A sack of it is an ordinary bulk holder; you `pour` it into the pot. |
+| **Soil** | `/nature/idea/material/bulk/potting-soil` | a bulk `Material`. A sack of it is an ordinary bulk holder; you `pour` it into the pot. |
 | **Seed** | `/platform/thing/Seed` | a discrete `Thing` composing `PlantableMixin`, which names the plant template it grows into. Bought, or set by a flowering plant. Consumed on planting. **The capability is the mixin** — a cutting or a tuber is plantable without inheriting `Seed`. |
 | **Plant** | `/platform/thing/Plant` | a `Slottable` `Organism` carrying `GrowingMixin` — **all the state, and the persistence host.** ⚠ The class is a *composition*, not a gate: `harvest` and `repot` narrow on `MixinApi.isGrowing`, never `instanceof Plant`, and the harvest + rooting surface (`harvestTemplatePath`, `nutrientDraw`, `isHarvestable`, `getBed`, `transplantDifficulty`) lives on the mixin for that reason. Forestry added two authorable fields beside them: **`harvestTool`** — the capability kind the cut needs (`cutting` for a coppice stool; `''` = by hand; `harvest.yaml` declares a `tool` arg on the `[capability.cutting]` atom and the controller refuses `needs-tool` only for a plant that names one) — and **`discipline`** — what `plant`/`harvest` credit (`horticulture` unless the row says `silviculture`). `Plant` itself gained `standardMaterialPath` (what a felled standard is made of when no stand answers for it). |
 
@@ -961,7 +961,7 @@ floor — never a guess upward). A pot plant is not banded. With a seed
 `moisture`/`nutrient` observed within `COMPETENCE_HALF_WIDTH[band]`
 (`lib/advancement/CompetenceBand`, the instrumentation bracket's table).
 
-**The campus hand** (`farms` brain, `trade-farming/src/behavior/farms.ts`).
+**The campus hand** (`farms` brain, `trade-farming/source/behavior/farms.ts`).
 Maud Hollis is the university farm's hired hand (`hand` seat, hours
 06–18, `station:` the home field — the roster tick only fetches an
 assignee to a live station). On shift, her beat reads each part of a

@@ -88,7 +88,7 @@ describe('describeFill — unapplied', () => {
   it('⭐ names a key nobody will apply', async () => {
     const d = await TemplateApi.describeFill({
       class: '/test/FillAll',
-      data: { keywords: ['x'], material: '/stuff/idea/material/wood' },
+      data: { keywords: ['x'], material: '/nature/idea/material/wood' },
     });
     expect(d.applies.map((f) => f.field)).toEqual(['keywords']);
     expect(d.unapplied).toEqual(['material']);

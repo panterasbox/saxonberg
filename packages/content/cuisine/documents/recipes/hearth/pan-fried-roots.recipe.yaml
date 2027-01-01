@@ -1,0 +1,34 @@
+# The third of the three-media root spine: the SAME roots, boiled at 373,
+# roasted at 430, and fried in fat at 440. Three methods, three dishes,
+# one ingredient, and nothing in the engine that knows the words "boil",
+# "roast" or "fry" — only what each medium can carry.
+name: Pan-Fried Roots
+keywords:
+- pan-fried-roots
+- fried-roots
+inputSlots:
+- slot: fat
+  category: fat
+  minGrade: fair
+  kind: bulk
+  measureL: 0.05
+- slot: roots
+  category: root-vegetable
+  minGrade: fair
+  kind: item
+  count: 2
+toolCapabilities:
+- pan
+outputTemplate: /goods/tableware/thing/plated-dish
+outputAppearance: roots fried crisp and glossy at the edges
+outputApplication: edible
+outputPortionL: 0.35
+requiresHeatK: 440
+# The fire may be fiercer than the working wants — and then the
+# outside burns while the middle is still coming. Not a decline: a
+# scorched dish is a dish you are holding.
+# ⭐ Tallow stops at its smoke point (478), so in tallow no kitchen fire burns them.
+maxHeatK: 480
+medium: fat
+difficulty: standard
+discipline: cooking

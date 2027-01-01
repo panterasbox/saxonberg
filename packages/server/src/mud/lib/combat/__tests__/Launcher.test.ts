@@ -25,7 +25,7 @@ function bow(): Launcher {
     const l = new Launcher();
     l.energySource = 'stored-elastic';
     l.muzzleSpeed = Quantity.of(55, 'm/s');
-    l.projectileTemplate = '/stuff/thing/arms/arrow';
+    l.projectileTemplate = '/goods/arms/thing/arrow';
     l.readySeconds = 3;
     return l;
   });
@@ -36,7 +36,7 @@ function musket(): Launcher {
     const l = new Launcher();
     l.energySource = 'chemical';
     l.muzzleSpeed = Quantity.of(316, 'm/s');
-    l.projectileTemplate = '/stuff/thing/arms/musket-ball';
+    l.projectileTemplate = '/goods/arms/thing/musket-ball';
     l.readySeconds = 12;
     return l;
   });

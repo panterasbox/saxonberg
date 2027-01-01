@@ -33,7 +33,7 @@ export function fuelMaterial(mjPerKg: number, name = 'test-fuel'): SolidFuel {
     m.setHeatOfCombustion(Quantity.of(mjPerKg, 'MJ/kg'));
     m.setAutoignitionTemperature(Quantity.of(570, 'K'));
     return m;
-  }, `/stuff/idea/material/_test/fuel-${name}-${seq}`) as unknown as SolidFuel;
+  }, `/nature/idea/material/_test/fuel-${name}-${seq}`) as unknown as SolidFuel;
 }
 
 /** Lay `kg` of a fuel at `mjPerKg` in `burner`'s bed. Returns the material. */
