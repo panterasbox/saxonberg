@@ -19,6 +19,8 @@ import { DocumentApi } from "../../../../api/document";
 import { WikiApi } from "../../../../api/wiki";
 import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { AccessApi } from "../../../../api/access";
+import { GroupApi } from "../../../../api/group";
+import { ParcelApi } from "../../../../api/parcel";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { WorldClockApi } from "../../../../api/worldclock";
 import { PersistenceManager } from "../../../../../backend/PersistenceManager";
@@ -221,6 +223,14 @@ describe("⭐ a new document is of the kind its writer names", () => {
     await write(TEXT, body({ title: "A Quiet Word" }), "text");
     expect(await runAs(() => CmsApi.read("document", TEXT))).toMatchObject({ documentKind: { name: "text", title: "Text" }, owner: "you" });
     expect(await runAs(() => CmsApi.stat("document", "/home/test/none"))).toMatchObject({ exists: false, owner: "you" });
+  });
+
+  it("where no readers' rule names a holder, the owner is the title's; a person's title is never named", async () => {
+    const owner = vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/world/shed/groups/keepers" } as never);
+    vi.spyOn(GroupApi, "nameOf").mockResolvedValue("the shed's keepers");
+    expect(await runAs(() => CmsApi.stat("document", "/world/shed/none"))).toMatchObject({ owner: "the shed's keepers" });
+    owner.mockResolvedValue({ kind: "player", templatePath: "/platform/agent/Avatar/wren" } as never);
+    expect(await runAs(() => CmsApi.stat("document", "/world/shed/none"))).not.toHaveProperty("owner");
   });
 
   it("⛔ nobody makes one where they may not write, however it reads", async () => {

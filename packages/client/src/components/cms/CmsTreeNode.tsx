@@ -127,6 +127,12 @@ function NewDocument({ folder, depth }: { folder: string; depth: number }): Reac
     setKindName("");
   };
 
+  // The form opens at the foot of a long tree: all of it is brought into view, its button too.
+  const form = React.useRef<HTMLFormElement>(null);
+  React.useEffect(() => {
+    if (open) form.current?.scrollIntoView?.({ block: "nearest" });
+  }, [open]);
+
   if (!open) {
     return (
       <Tip tip={hoverDoc(`Start a document in ${folder}`)}>
@@ -148,6 +154,7 @@ function NewDocument({ folder, depth }: { folder: string; depth: number }): Reac
   }
   return (
     <Form
+      ref={form}
       $depth={depth}
       aria-label="New document"
       onSubmit={(e) => {

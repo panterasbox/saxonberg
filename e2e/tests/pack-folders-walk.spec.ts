@@ -65,10 +65,18 @@ test.describe('three folders in every pack — walked', () => {
 
   test('a new document says its folder, its name and its kind, and only its body is written', async ({ browser }) => {
     const page = await person(browser, 'hester', '/world/testbed/place/plaza');
-    await runCommand(page, `cms ${TESTBED}`);
+    await runCommand(page, 'cms');
+    // Down the documents tree, as a person goes: each folder opens the next.
+    for (const path of ['/', '/world', TESTBED]) {
+      const folder = page.getByTestId(`cms-node-document:${path}`);
+      await expect(folder).toBeVisible({ timeout: 30_000 });
+      await folder.scrollIntoViewIfNeeded();
+      await folder.click();
+    }
     await page.getByTestId(`cms-new-document-${TESTBED}`).click({ timeout: 30_000 });
     const form = page.getByRole('form', { name: 'New document' });
     const make = form.getByRole('button', { name: 'New document' });
+    await expect(make).toBeInViewport();
     await expect(make).toBeDisabled();
     const name = `Hester's Notes ${Date.now().toString(36)}`;
     await form.getByLabel('Folder').fill(`${TESTBED}/winter`);
@@ -82,7 +90,8 @@ test.describe('three folders in every pack — walked', () => {
     const leaf = name.toLowerCase().replace("'", '').replace(/ /g, '-');
     const where = page.getByTestId('cms-editor-where');
     await expect(where).toContainText(`documents:${TESTBED}/winter/${leaf}`, { timeout: 20_000 });
-    await expect(page.getByTestId('cms-editor-facts')).toContainText('Text');
+    await expect(page.getByTestId('cms-editor-facts')).toContainText(/Kind\s*Text/);
+    await expect(page.getByTestId('cms-editor-facts')).toContainText(/Owner\s*\S/);
     await page.screenshot({ path: 'test-results/pack-folders-5-new.png' });
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(where, 'saved, in the folder asked for').toContainText(`${TESTBED}/winter/${leaf}`, { timeout: 20_000 });

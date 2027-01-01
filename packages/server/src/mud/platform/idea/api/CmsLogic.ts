@@ -245,33 +245,42 @@ async function validateBehaviorPaths(
 }
 
 /**
- * ⭐ Who holds title over `path`, as a content-write refusal names them —
- * ` — it is held by the Surveyor General (Dana)` — so the refused author
- * knows whose pen it is (paths W11; the W6 source-write refusal's shape).
- * A seat in its words, a group or an organization by name; `''` for a
- * person's title (a holder a line never names) and for no title at all.
+ * Who holds title over `path`, by name: a seat in its words, a group or an
+ * organization. Null for a person's title (a holder a line never names) and
+ * for no title at all.
  */
-async function heldByWords(path: string): Promise<string> {
+async function titleHolderNamed(path: string): Promise<string | null> {
   const holder = await ParcelApi.ownerOf(path);
-  if (holder === null) return '';
-  if (holder.kind === 'office') return ` — it is held by ${await CompactApi.seatWords(holder.office)}`;
-  if (holder.kind === 'group') return ` — it is held by ${await GroupApi.nameOf(holder.path)}`;
-  if (holder.kind === 'organization') {
+  if (holder?.kind === 'office') return CompactApi.seatWords(holder.office);
+  if (holder?.kind === 'group') return GroupApi.nameOf(holder.path);
+  if (holder?.kind === 'organization') {
     const org = await StuffApi.singleton(holder.templatePath).catch(() => null);
-    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? ` — it is held by ${org.getName()}` : '';
+    return org !== null && MixinApi.isOrganization(org) && org.getName() !== '' ? org.getName() : null;
   }
-  return '';
+  return null;
 }
 
 /**
- * Who holds title to `path`, as the reader is told it: themselves, a seat, a
- * group or an organization by name, and never a name for somebody else's home
- * (`AccessApi.readersOf` decides). Absent when nobody holds it.
+ * ⭐ The holder as a content-write refusal names them — ` — it is held by the
+ * Surveyor General (Dana)` — so the refused author knows whose pen it is
+ * (paths W11; the W6 source-write refusal's shape); `''` when nobody is named.
+ */
+async function heldByWords(path: string): Promise<string> {
+  const named = await titleHolderNamed(path);
+  return named === null ? '' : ` — it is held by ${named}`;
+}
+
+/**
+ * Who holds `path`, as the reader is told it: whoever its readers' rule names
+ * (themselves, a seat, a group, and never a name for somebody else's home —
+ * `AccessApi.readersOf` decides), else the holder of its title. Absent when
+ * nobody can be named.
  */
 async function ownerTold(path: string): Promise<{ owner?: string }> {
   const holder = (await AccessApi.readersOf(path)).told.holder;
-  if (holder === null) return {};
-  return { owner: holder.kind === 'you' ? 'you' : holder.name };
+  if (holder !== null) return { owner: holder.kind === 'you' ? 'you' : holder.name };
+  const named = await titleHolderNamed(path);
+  return named === null ? {} : { owner: named };
 }
 
 /** A document's kind by name and title. A kind nobody declares any more is called by its name. */
