@@ -2072,6 +2072,7 @@ function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
     kind: 'subject',
     collection: Collections.Documents,
     noun: 'subject',
+    filedAs: { tree: 'documents', kind: 'subject' },
     policy: 'three-way',
     onVanish: 'archive',
     recordKeyOf: (f) => f.key,

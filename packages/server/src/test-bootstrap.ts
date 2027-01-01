@@ -50,6 +50,7 @@ import { readdirSync, readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
+import { PackLayout, PackTrees } from "./mud/lib/pack/PackLayout";
 import { MaterialApi } from "./mud/api/material";
 import { ConditionApi } from "./mud/api/condition";
 import { BiomeApi } from "./mud/api/biome";
@@ -243,54 +244,70 @@ function installAddressIndexStandIn(): void {
 
 /**
  * ⭐ The kernel's own document vocabulary, resident as a running world has
- * it — the platform pack's `content/dirt/`, `content/formations/` and
- * `content/placements/` (documents path identity, D7: every Soilable host
+ * it — the platform pack's dirt, formations, placements and the rest
+ * (documents path identity, D7: every Soilable host
  * and every place loads its share in `onCreate`; a party its chosen one). A suite has no document
  * store behind it, so the installer's half is stood in for here, from the
  * shipped files: a disk read, no database.
+ *
+ * Where a file's document lives and what kind it is are `PackLayout`'s to say,
+ * as they are the installer's.
  */
 function rememberKernelDocuments(): void {
+  const packs = join(dirname(fileURLToPath(import.meta.url)), "../../content");
+  const read = (pack: string, rel: string): Record<string, unknown> =>
+    (YAML.parse(readFileSync(join(packs, pack, rel), "utf8")) ?? {}) as Record<
+      string,
+      unknown
+    >;
+  /** Every document file of a pack, from the pack's own folder. */
+  const filesOf = (pack: string): string[] =>
+    [PackTrees.documents, PackTrees.elsewhere].flatMap((tree) =>
+      existsSync(join(packs, pack, tree))
+        ? (
+            readdirSync(join(packs, pack, tree), { recursive: true }) as string[]
+          ).map((f) => `${tree}/${f.split("\\").join("/")}`)
+        : [],
+    );
+  const layoutOf = (pack: string): PackLayout =>
+    new PackLayout(String(read(pack, "pack.yaml").root));
+
   // ⭐ Every pack's kind declarations, resident as `DocumentApi`'s need
   // leaves them in a running world — so a suite's writes meet the same
   // "is this kind declared?" a world's do.
-  const packs = join(dirname(fileURLToPath(import.meta.url)), "../../content");
+  const kinds = new Set<string>([DocumentKind.BOOTSTRAP_NAME]);
+  let platform: string[] = [];
   for (const pack of readdirSync(packs)) {
-    const dir = join(packs, pack, "content", "kinds");
-    if (!existsSync(dir)) continue;
-    const pm = YAML.parse(readFileSync(join(packs, pack, "pack.yaml"), "utf8")) as { root?: string; id: string };
-    const root = pm.root ?? `/${pm.id}`;
-    // Recursive: a subsystem folder groups the declarations; the kind's
-    // name is its file's leaf (row-folders D2).
-    for (const f of readdirSync(dir, { recursive: true }) as string[]) {
-      if (!f.endsWith(".yaml")) continue;
-      const rel = f.split("\\").join("/").slice(0, -".yaml".length);
-      const name = rel.slice(rel.lastIndexOf("/") + 1);
-      DocumentApi.kinds().remember(
-        `${root}/kinds/${rel}`,
-        new DocumentKind(name, (YAML.parse(readFileSync(join(dir, f), "utf8")) ?? {}) as Record<string, unknown>),
+    const files = filesOf(pack);
+    if (pack === "platform") platform = files;
+    const declares = files.filter((f) =>
+      f.endsWith(`.${DocumentKind.BOOTSTRAP_NAME}.yaml`),
+    );
+    if (declares.length === 0) continue;
+    const layout = layoutOf(pack);
+    for (const rel of declares) {
+      const { address } = layout.read(rel, kinds)!;
+      const kind = new DocumentKind(
+        address.slice(address.lastIndexOf("/") + 1),
+        read(pack, rel),
       );
+      DocumentApi.kinds().remember(address, kind);
     }
   }
-  const root = join(
-    dirname(fileURLToPath(import.meta.url)),
-    "../../content/platform/content",
-  );
+  for (const k of DocumentApi.kinds().declared()) kinds.add(k.getName());
+
+  const ofKernel = layoutOf("platform");
+  /** Each of the platform pack's own documents of one kind. */
   const each = (
-    dir: string,
+    kind: string,
     keep: (path: string, data: Record<string, unknown>) => void,
   ): void => {
-    const at = join(root, dir);
-    if (!existsSync(at)) return;
-    for (const f of readdirSync(at, { recursive: true }) as string[]) {
-      if (!f.endsWith(".yaml")) continue;
-      const path = `/platform/${dir}/${f.split("\\").join("/").slice(0, -".yaml".length)}`;
-      keep(
-        path,
-        (YAML.parse(readFileSync(join(at, f), "utf8")) ?? {}) as Record<
-          string,
-          unknown
-        >,
-      );
+    const files = platform.filter((f) => f.endsWith(`.${kind}.yaml`));
+    if (files.length === 0) {
+      throw new Error(`test-bootstrap: the platform pack ships no ${kind}`);
+    }
+    for (const rel of files) {
+      keep(ofKernel.read(rel, kinds)!.address, read("platform", rel));
     }
   };
   each(
@@ -302,7 +319,7 @@ function rememberKernelDocuments(): void {
       ),
   );
   each(
-    "cleansers",
+    "cleanser",
     (path, data) =>
       void MaterialApi.cleansers().remember(
         path,
@@ -310,7 +327,7 @@ function rememberKernelDocuments(): void {
       ),
   );
   each(
-    "fabrics",
+    "fabric",
     (path, data) =>
       void MaterialApi.fabrics().remember(
         path,
@@ -318,7 +335,7 @@ function rememberKernelDocuments(): void {
       ),
   );
   each(
-    "formations",
+    "formation",
     (path, data) =>
       void PartyApi.formations().remember(
         path,
@@ -326,7 +343,7 @@ function rememberKernelDocuments(): void {
       ),
   );
   each(
-    "placements",
+    "placement",
     (path, data) =>
       void ContainmentApi.placements().remember(
         path,
@@ -334,7 +351,7 @@ function rememberKernelDocuments(): void {
       ),
   );
   each(
-    "shapes",
+    "shape",
     (path, data) =>
       void ContainmentApi.shapes().remember(
         path,
@@ -344,20 +361,13 @@ function rememberKernelDocuments(): void {
   // ⭐ The offices, as a world's installer leaves them (archive D50: offices
   // are rows that cite law) — the platform pack's own rows, so a suite can
   // never drift from content.
-  const officeDir = join(root, "compact", "offices");
-  if (existsSync(officeDir)) {
-    const offices = StuffApi.singletonSync("/platform/idea/catalogue/OfficeCatalogue", () => new OfficeCatalogue());
-    for (const f of readdirSync(officeDir).filter((n) => n.endsWith(".yaml"))) {
-      const path = `/compact/offices/${f.slice(0, -".yaml".length)}`;
-      const data = (YAML.parse(readFileSync(join(officeDir, f), "utf8")) ?? {}) as Record<string, unknown>;
-      offices.remember(path, offices.parse(data, path));
-    }
-  }
+  const offices = StuffApi.singletonSync("/platform/idea/catalogue/OfficeCatalogue", () => new OfficeCatalogue());
+  each("office", (path, data) => void offices.remember(path, offices.parse(data, path)));
   // The topic vocabulary, as the first scene's warm would leave it — so a
   // suite's scenes deliver synchronously, as every scene after a world's
   // first does.
   const topics: Array<{ path: string; data: Record<string, unknown> }> = [];
-  each("topics", (path, data) => void topics.push({ path, data }));
+  each("topic", (path, data) => void topics.push({ path, data }));
   MessageApi.topics().install(topics);
 }
 

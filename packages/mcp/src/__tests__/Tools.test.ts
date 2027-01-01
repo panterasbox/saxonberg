@@ -99,6 +99,17 @@ describe('the tree mapping', () => {
       form: 'yaml',
     });
   });
+
+  it('a new document says its kind; a write that names none sends none', async () => {
+    const calls: Call[] = [];
+    const rest = new Rest('http://game', 's', fakeFetch(() => ({ status: 200, body: {} }), calls));
+    await rest.write('documents', '/home/x/greet', 'ping', 'new', 'msh');
+    await rest.write('documents', '/home/x/greet', 'stir', '3fa9c2e1');
+    expect(calls.map((c) => JSON.parse(String(c.init.body)))).toEqual([
+      { backend: 'document', path: '/home/x/greet', body: 'ping', version: 'new', kind: 'msh' },
+      { backend: 'document', path: '/home/x/greet', body: 'stir', version: '3fa9c2e1' },
+    ]);
+  });
 });
 
 describe('where the bearer may go', () => {
@@ -124,6 +135,10 @@ describe('a CMS status → its line', () => {
     ['revoked', 401, { error: 'token', reason: 'token-revoked', message: 'the token "laptop" is revoked.' }, 'Refused: the token "laptop" is revoked.'],
     ['no scope', 403, { error: 'denied', reason: 'token-scope-content', message: 'this token cannot write content.' }, 'Not saved: this token cannot write content.'],
     ['invalid', 400, { error: 'invalid', message: 'bad YAML' }, 'Not saved: bad YAML.'],
+    ...[
+      'Nothing was saved: say what kind of document it is. You can make: msh, text.',
+      'Nothing was saved: this is a recipe, and the write says reason.',
+    ].map((line): [string, number, unknown, string] => [line, 400, { error: 'invalid', message: line }, line]),
   ];
   it.each(cases)('write: %s', async (_name, status, body, line) => {
     const sock = new FakeSocket();

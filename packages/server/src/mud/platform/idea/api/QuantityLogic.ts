@@ -35,7 +35,7 @@ let _defaultYamlPath: string | null = null;
 function defaultYamlPath(): string {
   if (_defaultYamlPath === null) {
     _defaultYamlPath = createRequire(import.meta.url).resolve(
-      '@saxonberg/content-base-library/content/quantity/quantity-tags.yaml'
+      '@saxonberg/content-base-library/quantity-tags.yaml'
     );
   }
   return _defaultYamlPath;

@@ -23,7 +23,7 @@ const TREE = new Map<string, string>([
   [`${MUD}/platform/idea/hooks/SaveHook.ts`, `export class SaveHook {}\n`],
   [`${MUD}/lib/lamp/Lit.ts`, `export function LitMixin<T>(B: T) { return B; }\n`],
   [`${MUD}/platform/thing/Lamp.ts`, `import { LitMixin } from '../../lib/lamp/Lit';\nexport class Lamp {}\n`],
-  [`${GLASS}/src/thing/Lantern.ts`, `import { LitMixin } from '@saxonberg/server/mud/lib/lamp/Lit';\nexport class Lantern {}\n`],
+  [`${GLASS}/source/thing/Lantern.ts`, `import { LitMixin } from '@saxonberg/server/mud/lib/lamp/Lit';\nexport class Lantern {}\n`],
   [`${MUD}/lib/wide/Base.ts`, `export class Base {}\n`],
   ...Array.from({ length: 41 }, (_, i): [string, string] => [
     `${MUD}/platform/thing/w/W${i}.ts`,
@@ -60,7 +60,15 @@ const S = 'packages/server/src/mud';
 describe('DeployNeed — the table, line by line', () => {
   const rows: [string, (string | ChangedFile)[], string, string | null, string | null][] = [
     // [what, files, need, cause, table kind]
-    ['a pack row', ['packages/content/trade-glass/content/trade/glass/thing/cup.yaml'], 'content', null, null],
+    ['a pack row', ['packages/content/trade-glass/content/thing/cup.yaml'], 'content', null, null],
+    ["the row at a pack's own ground", ['packages/content/sanitation/content.yaml'], 'content', null, null],
+    ['a pack document', ['packages/content/trade-glass/documents/forms/pane.form.yaml'], 'content', null, null],
+    ["the document at a pack's own ground", ['packages/content/trade-glass/documents.subject.yaml'], 'content', null, null],
+    ['a pack row on other ground', ['packages/content/trade-glass/elsewhere/stuff/content/thing/cup.yaml'], 'content', null, null],
+    ['a pack document on other ground', ['packages/content/trade-glass/elsewhere/compact/documents/law/glass.law.yaml'], 'content', null, null],
+    ['the quantity tags', ['packages/content/base-library/quantity-tags.yaml'], 'content', null, null],
+    ['a pack file in no tree', ['packages/content/trade-glass/src/thing/Lantern.ts'], 'restart', 'table', 'core'],
+    ['a loose file in a pack', ['packages/content/trade-glass/notes.yaml'], 'restart', 'table', 'core'],
     ["a pack's manifest", ['packages/content/trade-glass/pack.yaml'], 'restart', 'table', 'manifest'],
     ['a pack added', [{ path: 'packages/content/trade-new/pack.yaml', status: 'A' }], 'restart', 'table', 'pack'],
     ['a pack removed', [{ path: 'packages/content/trade-old/pack.yaml', status: 'D' }], 'restart', 'table', 'pack'],
@@ -133,7 +141,7 @@ describe('DeployNeed — the table, line by line', () => {
   }
 
   it('a raise lifts the need and says why; it never lowers it', () => {
-    const raised = need(['packages/content/trade-glass/content/trade/glass/thing/cup.yaml'], {
+    const raised = need(['packages/content/trade-glass/content/thing/cup.yaml'], {
       raises: [{ need: 'restart', why: "the reserve's counters move" }],
     });
     expect([raised.need, raised.cause, raised.why]).toEqual(['restart', 'raised', "the reserve's counters move"]);
@@ -150,7 +158,7 @@ describe('DeployNeed — the table, line by line', () => {
     expect(n.need).toBe('content');
     expect(n.packs).toEqual(['trade-glass']);
     expect([...n.reloadSet].sort()).toEqual(
-      [`${MUD}/platform/idea/cmd/system/LookController.ts`, `${MUD}/lib/lamp/Lit.ts`, `${MUD}/platform/thing/Lamp.ts`, `${GLASS}/src/thing/Lantern.ts`].sort(),
+      [`${MUD}/platform/idea/cmd/system/LookController.ts`, `${MUD}/lib/lamp/Lit.ts`, `${MUD}/platform/thing/Lamp.ts`, `${GLASS}/source/thing/Lantern.ts`].sort(),
     );
     const over = need([`${S}/lib/wide/Base.ts`, `${S}/platform/thing/Lamp.ts`]);
     expect([over.need, over.cause, over.reaches]).toEqual(['restart', 'size', 43]);
@@ -189,7 +197,7 @@ describe('DeployNeed — the requirements\' table', () => {
     ['a new pack', ['packages/content/trade-new/pack.yaml'], 'restart'],
     ['a dependency', ['packages/content/trade-glass/package.json'], 'restart'],
     ['a schema or index', ['packages/server/src/schema/users.yaml'], 'restart'],
-    ["a pack's rows", ['packages/content/trade-glass/content/trade/glass/thing/cup.yaml'], 'content'],
+    ["a pack's rows", ['packages/content/trade-glass/content/thing/cup.yaml'], 'content'],
     ["a pack's own code", ['packages/content/trade-glass/source/thing/Lantern.ts'], 'new things only'],
     ["a pack's manifest", ['packages/content/trade-glass/pack.yaml'], 'restart'],
     ['anything the table does not name', ['README'], 'restart'],

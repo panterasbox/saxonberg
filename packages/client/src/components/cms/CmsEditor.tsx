@@ -5,7 +5,9 @@
  * ` · read only` when the read says the reader may not write it (cms D4 —
  * a hint: the editor stays editable and a save is decided at the write),
  * **Open as card** when the read names the command that opens the leaf as
- * its own card (cms D4b), and the node kind. The Save button is
+ * its own card (cms D4b), and the node kind. A document has a line of its own
+ * under the header: its kind and its owner, which are read and never edited —
+ * the body is the only part a person writes here. The Save button is
  * disabled unless the draft is dirty and shows a spinner while saving;
  * on success it surfaces the go-live note (`reloadDetail`), on failure
  * the mapped `CmsErrorBody.message` inline — never a silent no-op
@@ -95,6 +97,33 @@ const Kind = styled.span`
   color: ${tokens.color.fgMuted};
   text-transform: uppercase;
   letter-spacing: 0.05em;
+`;
+
+/** What the record says beside its body: read, never edited here. */
+const Facts = styled.dl`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${tokens.space.xs} ${tokens.space.lg};
+  margin: 0;
+  padding: ${tokens.space.xs} ${tokens.space.md};
+  border-bottom: 1px solid ${tokens.color.borderMuted};
+  background: ${tokens.color.surface};
+  font-family: ${tokens.font.family};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fg};
+`;
+
+const Fact = styled.div`
+  display: flex;
+  gap: ${tokens.space.xs};
+
+  & > dt {
+    color: ${tokens.color.fgMuted};
+  }
+
+  & > dd {
+    margin: 0;
+  }
 `;
 
 const Actions = styled.div`
@@ -330,7 +359,7 @@ export const CmsEditor: React.FC = () => {
               Open as card
             </SaveButton>
           )}
-          <Kind>{open.kind}</Kind>
+          {open.documentKind === undefined && <Kind>{open.kind}</Kind>}
           <Tip tip={hoverDoc("Step through the wardrobe into your circle (sends: go wardrobe)")}><SaveButton
             type="button"
             onClick={testInHolodeck}
@@ -347,6 +376,20 @@ export const CmsEditor: React.FC = () => {
           </SaveButton>
         </Actions>
       </Header>
+      {open.documentKind !== undefined && (
+        <Facts data-testid="cms-editor-facts">
+          <Fact>
+            <dt>Kind</dt>
+            <dd>{open.documentKind.title}</dd>
+          </Fact>
+          {open.owner !== undefined && (
+            <Fact>
+              <dt>Owner</dt>
+              <dd>{open.owner}</dd>
+            </Fact>
+          )}
+        </Facts>
+      )}
       {error && (
         <ErrorBar role="alert">
           <span>{error}</span>

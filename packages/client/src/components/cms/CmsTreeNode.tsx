@@ -12,7 +12,7 @@ import React from "react";
 import styled from "styled-components";
 import type { CmsTreeEntry } from "@saxonberg/types";
 import { useStore } from "../../store/index";
-import { cmsNodeKey } from "../../store/cmsSlice";
+import { cmsLeafOf, cmsNodeKey } from "../../store/cmsSlice";
 import { tokens } from "../ui";
 import { Tip } from "../tooltip/Tip";
 import { hoverDoc } from "../doc/docs";
@@ -53,15 +53,25 @@ const Glyph = styled.span`
   color: ${tokens.color.fgMuted};
 `;
 
-const Naming = styled.form<{ $depth: number }>`
+const Form = styled.form<{ $depth: number }>`
   display: flex;
+  flex-direction: column;
   gap: ${tokens.space.xs};
   padding: ${tokens.space.xs} ${tokens.space.sm};
   padding-left: ${(p) => `calc(${tokens.space.sm} + ${p.$depth} * 0.85rem)`};
 `;
 
-const NameField = styled.input`
-  flex: 1;
+const Field = styled.label`
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  gap: ${tokens.space.xs};
+  color: ${tokens.color.fgMuted};
+  font-family: ${tokens.font.family};
+  font-size: ${tokens.font.small};
+`;
+
+const Input = styled.input`
   min-width: 0;
   padding: ${tokens.space.xs} ${tokens.space.sm};
   background: ${tokens.color.surface};
@@ -72,43 +82,108 @@ const NameField = styled.input`
   font-size: ${tokens.font.small};
 `;
 
-/** ⭐ In a folder the reader may save in: name a new text, and its head opens to be written. */
-function NewText({ folder, depth }: { folder: string; depth: number }): React.ReactElement | null {
-  const cmsNewText = useStore((s) => s.cmsNewText);
-  const [title, setTitle] = React.useState<string | null>(null);
-  // Inside a text there are its parts, not another text.
-  if (folder.split("/").slice(0, -1).includes("texts")) return null;
-  if (title === null) {
+const Make = styled.button`
+  align-self: flex-end;
+  padding: ${tokens.space.xs} ${tokens.space.lg};
+  background: ${tokens.color.primary};
+  border: none;
+  border-radius: ${tokens.radius.md};
+  color: ${tokens.color.fg};
+  font-family: ${tokens.font.family};
+  font-size: ${tokens.font.small};
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: ${tokens.color.primaryHover};
+  }
+
+  &:disabled {
+    background: ${tokens.color.actionBg};
+    color: ${tokens.color.fgMuted};
+    cursor: default;
+  }
+`;
+
+/**
+ * ⭐ In a folder the reader may save in: the form a new document is made from.
+ * It asks for everything that is not the body — the folder (this one, until
+ * they say another), the name and the kind — and opens nothing until all three
+ * are given.
+ */
+function NewDocument({ folder, depth }: { folder: string; depth: number }): React.ReactElement {
+  const kinds = useStore((s) => s.cms.kinds);
+  const cmsLoadKinds = useStore((s) => s.cmsLoadKinds);
+  const cmsNewDocument = useStore((s) => s.cmsNewDocument);
+  const [open, setOpen] = React.useState(false);
+  const [where, setWhere] = React.useState(folder);
+  const [name, setName] = React.useState("");
+  const [kindName, setKindName] = React.useState("");
+  const kind = kinds?.find((k) => k.name === kindName);
+  const filled = where.trim().startsWith("/") && cmsLeafOf(name) !== "" && kind !== undefined;
+  const close = (): void => {
+    setOpen(false);
+    setWhere(folder);
+    setName("");
+    setKindName("");
+  };
+
+  if (!open) {
     return (
-      <Tip tip={hoverDoc(`Start a text in ${folder}`)}>
-        <Row type="button" $active={false} $depth={depth} data-testid={`cms-new-text-${folder}`} onClick={() => setTitle("")}>
+      <Tip tip={hoverDoc(`Start a document in ${folder}`)}>
+        <Row
+          type="button"
+          $active={false}
+          $depth={depth}
+          data-testid={`cms-new-document-${folder}`}
+          onClick={() => {
+            setOpen(true);
+            void cmsLoadKinds();
+          }}
+        >
           <Glyph aria-hidden="true">+</Glyph>
-          <span>New text</span>
+          <span>New document</span>
         </Row>
       </Tip>
     );
   }
   return (
-    <Naming
+    <Form
       $depth={depth}
+      aria-label="New document"
       onSubmit={(e) => {
         e.preventDefault();
-        void cmsNewText(folder, title).then((opened) => {
-          if (opened) setTitle(null);
+        if (!filled) return;
+        void cmsNewDocument(where, name, kind).then((opened) => {
+          if (opened) close();
         });
       }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
     >
-      <NameField
-        autoFocus
-        aria-label="What is it called?"
-        placeholder="What is it called?"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setTitle(null);
-        }}
-      />
-    </Naming>
+      <Field>
+        Folder
+        <Input value={where} onChange={(e) => setWhere(e.target.value)} />
+      </Field>
+      <Field>
+        Name
+        <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field>
+        Kind
+        <Input as="select" value={kindName} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setKindName(e.target.value)}>
+          <option value="" />
+          {(kinds ?? []).map((k) => (
+            <option key={k.name} value={k.name}>
+              {k.title}
+            </option>
+          ))}
+        </Input>
+      </Field>
+      <Make type="submit" disabled={!filled}>
+        New document
+      </Make>
+    </Form>
   );
 }
 
@@ -159,7 +234,7 @@ export const CmsTreeNode: React.FC<CmsTreeNodeProps> = ({ entry, depth }) => {
         )}
         <span>{entry.name}</span>
       </Row></Tip>
-      {isFolder && expanded && writable && entry.backend === "document" && <NewText folder={entry.path} depth={depth + 1} />}
+      {isFolder && expanded && writable && entry.backend === "document" && <NewDocument folder={entry.path} depth={depth + 1} />}
       {isFolder &&
         expanded &&
         (children ?? []).map((child) => (

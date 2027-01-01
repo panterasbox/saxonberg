@@ -1,6 +1,6 @@
 /**
  * DocumentKindCatalogue — the singleton that serves the `kind` documents:
- * every document kind's declaration, any pack's `content/kinds/` or an
+ * every document kind's declaration, any pack's `*.kind.yaml` or an
  * author's runtime save at `<root>/kinds/<kind>`. Reached as
  * `DocumentApi.kinds()`. What a kind IS: `lib/document/DocumentKind.ts`.
  *
@@ -74,15 +74,9 @@ export default class DocumentKindCatalogue extends DocumentCatalogue<DocumentKin
     return out;
   }
 
-  /**
-   * ⭐ The kind of a NEW document a person saves at `path`, by the folder it is
-   * in — the installer's own rule — or null for a folder that makes none. The
-   * innermost folder that says so wins.
-   */
-  public madeAt(path: string): DocumentKind | null {
-    const made = this.resident().filter((k) => k.madeAt(path));
-    const inmost = (k: DocumentKind): number => path.split('/').slice(0, -1).lastIndexOf((k.shipped()!.dir ?? k.shipped()!.inTree)!);
-    return made.sort((a, b) => inmost(b) - inmost(a))[0] ?? null;
+  /** Every kind whose declaration says a person may make one. */
+  public authored(): DocumentKind[] {
+    return this.declared().filter((k) => k.isAuthored());
   }
 
   /** Forget edited declarations — the next read re-reads them. */

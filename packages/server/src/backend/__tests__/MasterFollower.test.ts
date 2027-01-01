@@ -7,6 +7,7 @@
 
 import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readdirSync } from 'node:fs';
 import { MasterFollower } from '../MasterFollower';
 import { PersistenceManager } from '../PersistenceManager';
 import { GitApi } from '../../mud/api/git';
@@ -20,6 +21,22 @@ import { SecurityError } from '../../mud/lib/security/errors';
 /** A fresh system root, as the boot sequence and the follower's tick plant it. */
 const asRoot = <T>(system: string, fn: () => T): T =>
   ExecutionContextApi.runRoot(null, `system:${system}`, fn, { acting: { system } });
+
+describe('MasterFollower.scanSources', () => {
+  it("⭐ holds the kernel's files and every pack's code, so the import graph reaches a pack", () => {
+    const { sources, layout, repoRoot } = MasterFollower.get().scanSources();
+    const pack = `${repoRoot}/packages/content/trade-glass`;
+    expect(sources.get(`${pack}/source/thing/Gather.ts`)).toMatch(/class Gather/);
+    expect(layout.packages.get('@saxonberg/content-trade-glass')).toBe(pack);
+    expect(sources.has(`${repoRoot}/packages/server/src/mud/lib/update/DeployNeed.ts`)).toBe(true);
+    // Every pack with code is in it (one whose `source/` is only tests has none), and no tests are.
+    const withCode = new Set([...sources.keys()].flatMap((f) => /\/packages\/content\/([^/]+)\/source\//.exec(f)?.[1] ?? []));
+    const coded = [...layout.packages.values()].filter((d) => readdirSync(`${d}/source`).some((n) => n !== '__tests__'));
+    expect(coded.length).toBeGreaterThan(40);
+    expect([...withCode].sort()).toEqual(coded.map((d) => d.slice(d.lastIndexOf('/') + 1)).sort());
+    expect([...sources.keys()].filter((f) => f.includes('/__tests__/'))).toEqual([]);
+  });
+});
 
 describe('MasterFollower.build', () => {
   let bootRows: Record<string, unknown>[];
