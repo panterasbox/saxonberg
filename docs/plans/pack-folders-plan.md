@@ -324,6 +324,21 @@ oracle sits beside its harness (`idea/api/__tests__/pack-addresses.oracle.test.t
 the "before" half of the read census runs at W3, in a worktree at this commit, beside the "after" half: `lint:family` is refused in this phase, and nothing is lost by
 taking both together. One conflict predates the build (`expression`, `/compact/committees/soul`), and the comparison holds it to staying the same one.
 
+✅ **W1 and W2 done (2026-12-31), the move first.** The tree moved as soon as `PackLayout` stood, so the reader, the gates and the tests were rewritten against the real
+new layout and not fixtures. 8,964 files renamed (one has `Ω` in its name, which git quotes: the first pass missed it), 217 texts wrapped. *What the lists say:* every row
+(4,907), wiki page (214), module (1,009) and document is the same but **two laws** (`constabulary-charter`, `moderators-guild-charter`), whose `deliberation:` cites files that
+moved; they are a reported update on an installed world. *Decided:*
+- **A document at the ground itself is `documents.<kind>.yaml`** beside its tree, as a row there is `content.yaml` (`/compact`, `/forum`).
+- **Data a class reads beside itself** (`source/…/dorm-themes.yaml`) has no address and is allowed in `source/`; a row there is refused.
+- **A record key's kind** is its file's, else what the install record says it was. Nothing reads a folder for it.
+- **A kind packs do not ship** (`map`) is refused in its own words: *says it is a 'map', and packs do not ship that kind.*
+- **Owner** is shown beside Kind in the editor; `stat` and `read` carry it from `AccessApi.readersOf`.
+- **The read census ran gate by gate** (each gate against itself in a worktree at the old commit: what it counts and which files it opens), not as two runs of the family.
+- `tools/pack-move.py` takes a list of moves by address, for the reorganization.
+
+*Found:* `embodied-tagging.test.ts` had read nothing since the verbs' views moved (#479, sixteen views named exactly); `Thermal.cold.gym` is red at the same number before the move;
+`DormThemes` read a broken file as no themes (fixed).
+
 **W1 — the reader and the script** *(about 4 h; three hands in parallel after `PackLayout` lands)*.
 1. `PackLayout` + its unit tests (every row of D3, every refusal, `fileOf(read(x)) == x`).
 2. In parallel: **(a)** `PackLogic` over it — `resolvePack`, `declaredKinds`, `readContent`, `readDocumentKind`, the wiki and settings
@@ -423,4 +438,10 @@ running world. **Drive paces** — all blocking, none span, no soak drive:
 
 ## Drive record
 
-*(appended at build time)*
+| # | result |
+|---|---|
+| 1 | ✅ the lists before and after: equal but the two laws |
+| 2 | ✅ a world of the old layout booted on an empty database, then the new code on that database: 73 packs, 0 inserted, 0 deleted, 2 updated (the laws), no conflict, no failure; 15,667 stored lines, 4 differ |
+| 3 | ✅ the new code on an empty database: the same 15,667 lines |
+| 7 | ✅ a running world of the old layout reads the merge as **restart** (`table:manifest`), holds it as waiting, and plays on; coming back on the new code is step 2 |
+
