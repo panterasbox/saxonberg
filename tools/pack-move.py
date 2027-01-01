@@ -522,7 +522,7 @@ def main():
     tree = Tree(o.root)
     if o.dangling:
         return dangling(tree, said)
-    plan = Plan(tree, said, os.path.relpath(os.path.abspath(o.moves), tree.root), o.again)
+    plan = Plan(tree, said, os.path.relpath(os.path.abspath(o.moves), os.path.abspath(os.path.join(HERE, ".."))), o.again)
     if o.map:
         with open(o.map, "w", encoding="utf-8") as h:
             h.write("# old address\tnew address\tfrom pack\tto pack\told file\tnew file\n")

@@ -10,8 +10,8 @@ import { describe, expect, it } from "vitest";
 import { PackTrees } from "../../src/mud/lib/pack/PackLayout";
 import { isPackSourcePath } from "../../src/services/loader/transform";
 import { importRefusal } from "../../src/services/loader/import-rule";
-import { elsewhereCounts, judgeCounts, parseCounts, sharedAddresses, sitesInModule, sitesInScript } from "../check-pack-layout";
-import { CONTENT, packFiles } from "../pack-roots";
+import { elsewhereCounts, judgeCounts, judgeGrounds, parseCounts, sharedAddresses, sitesInModule, sitesInScript } from "../check-pack-layout";
+import { CONTENT, packFiles, packManifests } from "../pack-roots";
 import { PackFixture } from "./pack-fixture";
 
 const REPO = resolve(CONTENT, "..", "..");
@@ -65,6 +65,28 @@ describe("arm 2 — the count", () => {
   it("a line that is not one is refused", () => {
     expect(() => parseCounts("a two\n")).toThrow(/is not '<pack> <n>'/);
     expect(() => parseCounts("a 1\na 2\n")).toThrow(/has two lines/);
+  });
+});
+
+describe("arm 4 — the grounds a manifest names", () => {
+  const wrong = (fill: (packs: PackFixture) => PackFixture): string[] => judgeGrounds(packManifests(fill(new PackFixture()).contentDir));
+  const keeper = (p: PackFixture): PackFixture => p.pack("platform", "/platform", { grounds: { wiki: "/wiki", compact: "/compact" }, manifest: "registers: [/wiki]\n" });
+
+  it("a register is anybody's, ground nobody else stands on is a pack's own, and a host's ground is its dependents' too", () => {
+    expect(wrong((p) => keeper(p).pack("a", "/trade/a", { grounds: { wiki: "/wiki", guild: "/guild/a" } }).pack("law", "/compact", { depends: ["platform"] }))).toEqual([]);
+  });
+  it("a neighbor's ground is refused, root or stated, from above or below", () => {
+    expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { b: "/trade/b/thing" } }).pack("b", "/trade/b"))).toEqual([
+      "a names /trade/b/thing as its ground (grounds: b), and /trade/b is b's.",
+    ]);
+    expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { trades: "/trade" } }).pack("b", "/trade/b"))[0]).toMatch(/and \/trade\/b is b's/);
+    expect(wrong((p) => p.pack("a", "/trade/a", { grounds: { home: "/home" } }).pack("b", "/trade/b", { grounds: { home: "/home" } }))).toHaveLength(2);
+  });
+  it("a register is opened only by the pack that stands on it", () => {
+    expect(wrong((p) => p.pack("a", "/trade/a", { manifest: "registers: [/nature]\n" }))).toEqual(["a opens /nature as a register, and it is not on its ground."]);
+  });
+  it("the packs we ship", () => {
+    expect(judgeGrounds(packManifests())).toEqual([]);
   });
 });
 
