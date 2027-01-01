@@ -98,6 +98,9 @@ function operatorStager(): BenchStager {
     async hour(venue, hour) {
       await ask([`\nThe way to ${venue.name} asks somebody who is on shift at ${hour}:00, game time. Go on once \`time\` says it is about then.`]);
     },
+    async coin() {
+      throw new Error('a newcomer\'s coin can only be handed out in a test world');
+    },
     async stock(venue) {
       const clones = (venue.stock ?? []).map(([path, n]) => `clone ${path} --here${n > 1 ? ` --count ${n}` : ''}`);
       await ask([

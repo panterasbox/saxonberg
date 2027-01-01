@@ -20,7 +20,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { Session, uniqueHandle, SERVER_URL, type CommandResult } from './session';
 import { APPROACH, EXITS, PLAZA } from './scaffold';
-import { advanceToHour } from './world';
+import { advanceToHour, arrive as arriveWithCoin } from './world';
 
 /**
  * The place a crowd gathers — the scaffold's plaza, where the greeter stands
@@ -517,6 +517,10 @@ export interface VenueRoute {
   place: string;
   way: WayStep[];
   acts: string[];
+  /** Acts typed in order every `everyS` seconds, between the others (a round of drinks). */
+  spaced?: { acts: string[]; everyS: number };
+  /** Each player holds a newcomer's coin (the Arrival Note's), as a real arrival does. */
+  coin?: boolean;
   stock?: Array<[string, number]>;
   fund?: boolean;
   /** The hour of the game day the way needs (the person it asks is on shift). */
@@ -567,6 +571,8 @@ export interface BenchStager {
   /** Bring the game day to `hour`, before anyone arrives. */
   hour(venue: VenueRoute, hour: number): Promise<void>;
   stock(venue: VenueRoute): Promise<void>;
+  /** Put a newcomer's coin in the player's hand. */
+  coin(s: Session): Promise<void>;
   fund(handles: string[], zorkmids: number): Promise<void>;
 }
 
@@ -574,6 +580,8 @@ export interface BenchStager {
 export interface ActCount {
   ok: number;
   refused: number;
+  /** Command → the first refusal it met, in the game's words. */
+  why?: Record<string, string>;
   /** Not answered within the bench's answer timeout: that player left. */
   unanswered?: number;
 }
@@ -818,6 +826,13 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     commands++;
     const ok = r.status === 'ok';
     count(p.venue.name, verb, ok, performance.now() - start);
+    if (!ok) {
+      const row = acts[p.venue.name]![verb]!;
+      if (row.why?.[text] === undefined) {
+        const said = (await r.said()).replace(/\s+/g, ' ').trim().slice(0, 200);
+        (row.why ??= {})[text] = `${why(r)} — "${said}"`;
+      }
+    }
     return ok;
   };
 
@@ -853,6 +868,11 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         const r = await s.cmd('look', answer);
         commands++;
         count(venue.name, 'look', r.status === 'ok', performance.now() - start);
+      }
+      if (venue.coin) {
+        await opts.stager.coin(s).catch((e: Error) => {
+          throw new BenchVenueError(`bench: a player for ${venue.name} was refused a newcomer's coin: ${e.message}`);
+        });
       }
       const typeWay = async (step: string): Promise<CommandResult> => {
         const start = performance.now();
@@ -950,9 +970,16 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     await Promise.all(
       players.map(async (p, i) => {
         const cycle = ['look', 'say', ...p.venue.acts];
+        const spaced = p.venue.spaced;
+        // The first round comes at a different moment for each player.
+        let due = spaced ? t2 + rand() * spaced.everyS * 1000 : Infinity;
+        const queue: string[] = [];
         while (performance.now() < until) {
-          const next = cycle[p.n % cycle.length]!;
-          p.n++;
+          if (spaced && performance.now() >= due) {
+            queue.push(...spaced.acts);
+            due += spaced.everyS * 1000;
+          }
+          const next = queue.shift() ?? cycle[p.n++ % cycle.length]!;
           const text = next === 'say' ? `say ${p.venue.name} line ${p.n} from bench ${i}` : next;
           if ((await type(p, text)) === null) {
             left++;
@@ -1072,6 +1099,9 @@ export function founderStager(): BenchStager {
   return {
     async hour(_venue, hour) {
       await advanceToHour(hour);
+    },
+    async coin(s) {
+      await arriveWithCoin(s);
     },
     async stock(venue) {
       const f = await Session.open('founder', { startLocation: venue.place });
@@ -1220,6 +1250,13 @@ export function formatBenchReport(rec: BenchRecord, tiers: TierTable, recorded: 
   if (unanswered.length) {
     const n = unanswered.reduce((x, [, c]) => x + (c.unanswered ?? 0), 0);
     lines.push(`  unanswered      ${n} past the answer timeout (${unanswered.map(([v, c]) => `${v} ${c.unanswered}`).join(' · ')}) — those players left`);
+  }
+  for (const [venue, row] of Object.entries(rec.acts)) {
+    for (const [verb, c] of Object.entries(row)) {
+      // An act refused more often than it is done is not the play it stands for.
+      if (!c.why || c.refused <= c.ok) continue;
+      for (const [text, said] of Object.entries(c.why)) lines.push(`  ⚠ mostly refused  ${venue}: ${verb} ${c.refused} of ${c.refused + c.ok} · \`${text}\` ${said}`);
+    }
   }
   lines.push(`  pool waits      ${fmt(rec.pool.waited)} (peak ${rec.pool.peakDemand} in demand at ${rec.pool.max})`);
   lines.push(`  server loop     max stall ${rec.loop.max} ms`);
