@@ -1000,12 +1000,13 @@ async function coffersOfImpl(path: string): Promise<CoffersView | null> {
  * them, else the ground their own path lies on. Null on ground nobody holds.
  */
 async function receivingAccountOfImpl(key: string, at?: string): Promise<string | null> {
+  const live = StuffApi.findByIdentityPath(key).find((s) => !s.isDestroyed());
+  // A house that names no bank pays from its ground, whatever it once had of its own.
+  if (live && MixinApi.isBusiness(live) && !live.getBanksAt()) return (await coffersOfImpl(key))?.accountId ?? null;
   const owned = await accountsOfImpl(key);
   const own = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
   if (own !== null || !key || PlayerApi.isAvatarIdentityPath(key)) return own;
-  const who =
-    StuffApi.findByIdentityPath(key).find((s) => !s.isDestroyed()) ??
-    (await StuffApi.singleton<Stuff>(key).catch(() => null)); // @quiet a key with no row is no one to ask
+  const who = live ?? (await StuffApi.singleton<Stuff>(key).catch(() => null)); // @quiet a key with no row is no one to ask
   if (who && MixinApi.isBusiness(who) && who.getBanksAt()) {
     const { EmploymentApi } = await import("../../../api/employment");
     return EmploymentApi.operatingAccountOf(who);
@@ -1020,11 +1021,10 @@ async function receivingAccountOfImpl(key: string, at?: string): Promise<string 
  * which would lend it its advance.
  */
 async function standingAccountOfImpl(key: string): Promise<string | null> {
-  const owned = await accountsOfImpl(key);
-  const own = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
   const house = StuffApi.findByIdentityPath(key).find((s) => !s.isDestroyed());
-  if (own !== null || (house && MixinApi.isBusiness(house) && house.getBanksAt())) return own;
-  return (await coffersOfImpl(key))?.accountId ?? null;
+  if (!house || !MixinApi.isBusiness(house) || !house.getBanksAt()) return (await coffersOfImpl(key))?.accountId ?? null;
+  const owned = await accountsOfImpl(key);
+  return (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
 }
 
 /** `key`, if money paid into `accountId` is money paid to them: a caller may not name whom it likes. */
