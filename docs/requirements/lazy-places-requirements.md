@@ -183,7 +183,8 @@ place loads. Building that is `unobserved-economy-slate`. An author whose story 
 
 ## Acceptance criteria
 
-- The start of the launch world makes the lounge's bar and what is in it, and no other place.
+- The start of the launch world makes what the lounge's row stages (the bar, and the office and kitchen its staff work in), and no
+  other place.
 - Straight after that start, with nobody signed in, the front page shows the bar's orders.
 - A restart with nothing changed is faster than before, both ways measured on one machine. The amount is reported, not promised:
   none of these savings has been measured.

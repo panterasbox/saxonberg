@@ -24,10 +24,17 @@ loading the room as if they passed through the exit but enforced by whatever the
 W-A1 had built a record of the far row (`FarSide`) and D3, D5, D13 and D14 leaned on it. It is gone; those decisions are rewritten below.
 Installing a way asks only whether its destination EXISTS.
 
-## Product gaps (P16): one open (W-A4)
+## Product gaps (P16): none open
 
-⚠⚠ **Where is a hand whose station nobody has stood?** Dave stands in his bar *in the office, going over the books*. The drive record, W-A4, has the
-evidence and three ways; the owner decides, W-B2 carries it out.
+W-A4 raised two. Both are answered by rulings the owner has given; W-B2 carries them out:
+- **Where is a hand whose station nobody has stood (Dave, in the bar *in the office, going over the books*)?** The zone's row says what its
+  story needs (*"if the content relies on a workplace … load it up … it depends on the story you're telling"*; *"there's not some universal
+  rule"*). Dave's Bar needs its office and its kitchen, where its hands are stationed, so `/world/lounge` stages
+  `props: [/world/lounge/place/bar, /world/lounge/place/office, /world/lounge/place/kitchen]`. The engine's fallback stays as shipped. ⚠ The
+  requirements' *the start makes the lounge's bar … and no other place* becomes *what the lounge's row stages, and no other place*.
+- **What a travel board calls a far stop.** A board is the network's public timetable, so the words are the network's to write on its own
+  rows: a route states its stop's label beside its `ref`, and the map's `publishedStops` reads that. Nothing reads the far console or its
+  row. A route with no label is an authoring error, told to its keeper.
 
 The planner raised two. Both are closed by rulings already taken, and the plan below follows them:
 - **A shore's depth line in `look`.** The water at your feet is part of what you are looking at (*"how would you not know … if you're
