@@ -295,6 +295,13 @@ export default class Stock extends StockBase {
     return out;
   }
 
+  /** See `ConsignmentShelf.shortLineFor`. */
+  public override shortLineFor(item: Stuff): { key: string; supplier: string } | null {
+    const key = this.lineKeyFor(item);
+    const line = this.shortSuppliedLines().find((l) => l.itemTemplatePath === key);
+    return line ? { key, supplier: line.supplier } : null;
+  }
+
   /**
    * ⭐ The shop's ask (economic bootstrap D14). A `stocking` line is the
    * market-maker's: `round(base × (1 + e × (1 − onHand/par)))` with `e`

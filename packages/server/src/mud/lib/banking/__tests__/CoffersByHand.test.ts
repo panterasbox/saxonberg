@@ -76,7 +76,7 @@ const said = (a: CoffersAct): object => (a.ok ? { ...a.facts, payee: undefined }
 
 /** Coin in `who`'s hand. */
 async function hands(who: Stuff, units: number): Promise<void> {
-  await BankingApi.issueCash(who as never, zm(units), 'harness');
+  await BankingApi.issueCash(who as never, zm(units));
   put += units * 100;
 }
 const inHand = (who: Stuff): number => asSystem(() => BankingApi.cashOnHand(who)).minor;

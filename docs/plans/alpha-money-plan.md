@@ -749,7 +749,7 @@ drink*, both because the transcript has them so. (6) **The seat's rule**: `Busin
 selling is worth to a house as stock; `worthAsStock`, at the seat's right, is the one place that asks it, and the
 `Charge` names the `good`.
 *Not driven until W9:* the treasury's ground and ground that cites another's by its row (no launch claim does yet). The
-drive reads the same line off a part of Terminus; the rest is unit tests.
+drive reads the same line off a part of Saxonberg; the rest is unit tests.
 *Product gaps, none filled with new words:* `coffers book` has no approved layout (when, who and why, how much, and the
 act's id); nobody tells a player that they were paid out of coffers; the Minister who types `coffers take` on the
 treasury's ground, somebody on ground nobody holds, and an organization's staff who do not head it all read *You are not a

@@ -129,6 +129,12 @@ export interface ConsignmentShelf extends HeldGoodsShelf, ForSale {
    * The keeper's order and the house's opening orders price through this.
    */
   pieceFor(line: ParLine): CounterPiece | null;
+  /**
+   * The line this counter keeps itself that `item` would fill, when it is
+   * short of it: its key, and who usually supplies it. Null for a counter that
+   * keeps no lines. @hook
+   */
+  shortLineFor(item: Stuff): { key: string; supplier: string } | null;
 }
 
 /** What {@link ConsignmentShelf.pieceFor} answers: a piece's price and what it holds of the line. */
@@ -335,6 +341,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     public listingFor(itemChattelId: string): ConsignmentListing | null {
       return this.holdingFor(itemChattelId) as ConsignmentListing | null;
+    }
+
+    public shortLineFor(_item: Stuff): { key: string; supplier: string } | null {
+      return null;
     }
 
     /** See {@link ConsignmentShelf.pieceFor}. */

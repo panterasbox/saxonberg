@@ -12,17 +12,17 @@
 
 import { afterAll, afterEach, beforeAll, describe as suite, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import { SERVER_URL, Session, declareFile, expectOk, uniqueHandle } from '../src/harness';
+import { SERVER_URL, Session, declareFile, expectOk, fundedAccount, uniqueHandle } from '../src/harness';
 
 declareFile({
   file: 'alpha-money.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'panterasbox-lounge'],
+  packs: ['platform', 'test-fixtures', 'panterasbox-lounge', 'saxonberg'],
   dirtyReason: 'makes money, and leaves some of it in the lounge’s coffers; seats two of its players among those who hold the lounge',
 });
 
 const LOUNGE = '/world/lounge/place/lounge';
-/** Ground of Terminus's, with a bank in it and no coffers of its own. */
-const HALL = '/world/terminus/city/counting-houses/banking-hall';
+/** A part of Saxonberg, with no coffers of its own. */
+const COURT = '/world/saxonberg/courthouse/place/courthouse';
 const GROUP = '/world/lounge/groups/lounge';
 
 let governor: Session;
@@ -65,15 +65,9 @@ async function rollOf(s: Session): Promise<string> {
 }
 
 beforeAll(async () => {
-  governor = await Session.open(uniqueHandle('gov'), { startLocation: HALL, offices: ['central-bank-governor'] });
-  ben = await at('ben', HALL);
-  mara = await at('mara', HALL);
-  for (const s of [mara, ben]) expect(await says(s, 'bank open')).toMatch(/account/i);
-  for (const [who, units] of [['mara', 1_500], ['ben', 50]] as const) {
-    expect(await says(governor, `reserve override ${units} to ${name[who]} "the drive"`)).toMatch(/mints/);
-  }
-  mara.close();
-  ben.close();
+  await fundedAccount(name.mara, 1_500, 'the drive');
+  await fundedAccount(name.ben, 50, 'the drive');
+  governor = await Session.open(uniqueHandle('gov'), { startLocation: COURT, offices: ['central-bank-governor'] });
   mara = await at('mara', LOUNGE, { committees: ['/world/lounge'] });
   ben = await at('ben', LOUNGE);
   cleo = await at('cleo', LOUNGE);
@@ -153,7 +147,7 @@ suite('coffers, by hand (requirements § The surface)', () => {
   it('⛔ and nothing, if they are somewhere else', async () => {
     expectOk(await mara.cmd(`contacts add ${name.cleo}`));
     cleo.close();
-    cleo = await at('cleo', HALL);
+    cleo = await at('cleo', COURT);
     expect(await says(mara, `coffers pay ${name.cleo} 15 "another"`)).toMatch(/has no bank account, and is not here to be handed it\./);
     expect(holds(await says(mara, 'coffers'))).toBe(790);
   });
@@ -173,7 +167,7 @@ suite('coffers, by hand (requirements § The surface)', () => {
   });
 
   it('⭐ ground with none of its own says whose it pays from', async () => {
-    expect(await says(cleo, 'coffers')).toMatch(/This ground pays from .+'s coffers\. You are not a member there\./);
+    expect(await says(cleo, 'coffers')).toContain("This ground pays from Saxonberg's coffers. You are not a member there.");
   });
 
   it('⛔ an agent takes nothing and pays nobody, and may put in', async () => {

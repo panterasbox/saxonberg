@@ -3529,7 +3529,7 @@ async function lacksRight(
     case "holder":
       if (treasury) return "the treasury is the Minister of Finance's to spend";
       if (!party.isPlayer || party.forced || party.agent || !party.played) return "its holder is a person, asking for themselves";
-      return HOLDER_LACKS[await holderLacks(party.person, partyOf(accountId).slice(Account.COFFERS_PREFIX.length)) ?? "nothing"];
+      return HOLDER_LACKS[await holderLacks(party, partyOf(accountId).slice(Account.COFFERS_PREFIX.length)) ?? "nothing"];
     case "minister":
       if (!treasury) return "the Minister of Finance spends the treasury, and no other ground's";
       return (await holdsSeat(party, MINISTER_OFFICE)) ? null : "only the Minister of Finance spends the treasury";
@@ -3575,13 +3575,13 @@ const HOLDER_LACKS = {
 } as const;
 
 /**
- * Why `person` may not take money out of `extent`'s coffers as its holder, or
+ * Why whoever is acting may not take money out of `extent`'s coffers as its holder, or
  * null (alpha-money D4): whoever the title names, whoever heads the
  * organization it names, or any member of the group it names. ⭐ Where more
  * than one could, another of them has to have said yes: that answer is kept by
  * the ask, which W6 builds, and until it does there is none to read.
  */
-async function holderLacks(person: Stuff | null, extent: string): Promise<"not-holder" | "another-yes" | null> {
+async function holderLacks({ person }: ActingParty, extent: string): Promise<"not-holder" | "another-yes" | null> {
   const owner = await ParcelApi.ownerOf(extent);
   const who = person?.getIdentityPath() ?? "";
   const no = "not-holder";
@@ -3729,11 +3729,12 @@ async function coffersPutImpl(path: string, asked: CoffersAsked): Promise<Coffer
  * the ledger's own check ({@link clearCoffers}), which still has the last word.
  */
 async function coffersOut(path: string, asked: CoffersAsked, payee: Stuff | null): Promise<CoffersAct> {
-  const { person } = actingParty();
+  const party = actingParty();
+  const { person } = party;
   const pot = await potAt(path);
   if (pot === null) return no("coffers-not-member");
   // The treasury is the Minister's to appropriate, and nobody takes from it as its holder.
-  const lacks = pot.extent === Account.TREASURY_OWNER ? "not-holder" : await holderLacks(person, pot.extent);
+  const lacks = pot.extent === Account.TREASURY_OWNER ? "not-holder" : await holderLacks(party, pot.extent);
   if (person === null || lacks === "not-holder") return notMember(pot);
   const sum = askedFor(asked);
   if (!sum.ok) return sum;

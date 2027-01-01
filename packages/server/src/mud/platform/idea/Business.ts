@@ -467,18 +467,15 @@ export function BusinessMixin<
       const { MixinApi } = await import('../../api/mixin');
       const { StuffApi } = await import('../../api/stuff');
       const { CategoryMeasure } = await import('../../lib/employment/CategoryMeasure');
-      const { default: Stock } = await import('../../lib/retail/Stock');
       const supplierOf = async (path: string): Promise<SupplyCounter['counter'] | null> => {
         const house = path === '' ? null : await StuffApi.singleton<Stuff>(path).catch(() => null); // @quiet a supplier that cannot stand sells nothing
         return house && MixinApi.isBusiness(house) ? ((await house.supplyCounter())?.counter ?? null) : null;
       };
       const places = this.operatingLocations.flatMap((p) => StuffApi.findByTemplatePath<Stuff>(p) ?? []);
       for (const counter of places) {
-        if (!(counter instanceof Stock)) continue;
-        const key = counter.lineKeyFor(item);
-        const line = counter.shortSuppliedLines().find((l) => l.itemTemplatePath === key);
+        const line = MixinApi.isConsignmentShelf(counter) ? counter.shortLineFor(item) : null;
         const sells = line ? await supplierOf(line.supplier) : null;
-        const ask = sells && MixinApi.isPricedOffer(sells) ? sells.priceFor(key) : null;
+        const ask = line && sells && MixinApi.isPricedOffer(sells) ? sells.priceFor(line.key) : null;
         if (ask !== null) return ask * (MixinApi.isStackable(item) ? item.getQuantity() : 1);
       }
       // ⭐ Counted over the house's own rooms, wherever the one buying stands.
