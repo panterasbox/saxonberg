@@ -148,15 +148,15 @@ describe('what stands in the jar', () => {
 
   it('a bottle left open stays flat', () => {
     expect(
-      stood('/trade/bottling/idea/material/flat-tonic', 'trade-bottling/content/maturation-profiles/carbonated/tonic.yaml', 10, true),
+      stood('/trade/bottling/idea/material/flat-tonic', 'trade-bottling/documents/maturation-profiles/carbonated/tonic.maturation-profile.yaml', 10, true),
     ).toMatchObject({ phase: 'active', path: '/trade/bottling/idea/material/flat-tonic' });
   });
 
   it('agave juice becomes a wash, and the wash has a run of its own', () => {
     expect(
-      stood('/trade/distilling/idea/material/agave-wort', 'trade-distilling/content/maturation-profiles/agave-wash.yaml', 8, false),
+      stood('/trade/distilling/idea/material/agave-wort', 'trade-distilling/documents/maturation-profiles/agave-wash.maturation-profile.yaml', 8, false),
     ).toEqual({ phase: 'finished', path: '/trade/distilling/idea/material/agave-wash' });
-    const run = doc('trade-distilling/content/fraction-schedules/agave-wash.yaml');
+    const run = doc('trade-distilling/documents/fraction-schedules/agave-wash.fraction-schedule.yaml');
     expect(rowAt('/trade/distilling/idea/material/agave-wash').tags).toContain(run.inputCategory);
     expect(run.productMaterial).toBe('/trade/distilling/idea/material/spirit/tequila');
   });

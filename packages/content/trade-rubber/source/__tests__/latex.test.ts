@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
-import SapStandard from '@saxonberg/content-trade-forestry/src/thing/SapStandard';
+import SapStandard from '@saxonberg/content-trade-forestry/source/thing/SapStandard';
 import Species from '@saxonberg/server/mud/lib/species/Species';
 import type { TapSpec } from '@saxonberg/server/mud/lib/species/Species';
 import Material from '@saxonberg/server/mud/lib/material/Material';
@@ -79,7 +79,7 @@ function stem(): SapStandard {
 }
 
 function latex(): Material {
-  const d = row('trade-rubber/../base-library/content/stuff/idea/material/organic/latex.yaml');
+  const d = row('trade-rubber/../base-library/elsewhere/stuff/content/idea/material/organic/latex.yaml');
   return makeStuffAtPath(() => {
     const m = new Polymer();
     m.setName('latex');

@@ -41,7 +41,7 @@ const TREE = new Map<string, string>([
   ],
   [
     '/repo/packages/content/mill/src/thing/Wheel.ts',
-    `import { Pump } from '@saxonberg/content-water/src/thing/Pump';\nexport class Wheel {}\nexport const is = (x: unknown) => x instanceof Pump;\n`,
+    `import { Pump } from '@saxonberg/content-water/source/thing/Pump';\nexport class Wheel {}\nexport const is = (x: unknown) => x instanceof Pump;\n`,
   ],
   // The Api → own-logic edge is left out; an Api importing another logic is not.
   [`${MUD}/api/foo-bar.ts`, `import { FooBarLogic } from '../platform/idea/api/FooBarLogic';\nimport { Other } from '../platform/idea/api/OtherLogic';\n`],

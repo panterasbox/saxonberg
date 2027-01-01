@@ -824,7 +824,7 @@ describe('⭐ a cut whole is as many as its portions', () => {
 });
 
 describe('⭐⭐ a count means that many', () => {
-  const COOK_VIEW = 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml';
+  const COOK_VIEW = 'trade-cooking/documents/cmd/crafting/cook.command-view.yaml';
   /** What the shipped view binds of the line, cooked. */
   const type = async (line: string): Promise<CraftOutcome> => {
     const got = await typed(line, COOK_VIEW, cook, room);

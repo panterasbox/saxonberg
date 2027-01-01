@@ -1,15 +1,14 @@
----
 title: Spirit
 tags:
 - material
 - kind
----
-# Spirit {#spirit}
+body: |
+  # Spirit {#spirit}
 
-A drink that burns.
+  A drink that burns.
 
-A kind of [[LiquidFood]]. It adds [[Burning]] to what its parent has.
+  A kind of [[LiquidFood]]. It adds [[Burning]] to what its parent has.
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="Spirit"/>
+  <materials kind="Spirit"/>

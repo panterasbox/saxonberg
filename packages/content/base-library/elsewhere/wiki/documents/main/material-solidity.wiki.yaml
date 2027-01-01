@@ -1,4 +1,3 @@
----
 title: Hardness and toughness
 subject:
   kind: mixin
@@ -6,21 +5,21 @@ subject:
 tags:
 - material
 - capability
----
-# Hardness and toughness {#hardness-and-toughness}
+body: |
+  # Hardness and toughness {#hardness-and-toughness}
 
-A solid answers being worked: how **hard** it is to scratch or dent, how
-**tough** it is to break, how much it springs back, how cleanly it
-splits along its grain, how much it grows as it warms, and what a broken
-piece of it becomes. A liquid has none of this.
+  A solid answers being worked: how **hard** it is to scratch or dent, how
+  **tough** it is to break, how much it springs back, how cleanly it
+  splits along its grain, how much it grows as it warms, and what a broken
+  piece of it becomes. A liquid has none of this.
 
-This is a property of a substance, named for its physics; a kind of
-material has it when every member does.
+  This is a property of a substance, named for its physics; a kind of
+  material has it when every member does.
 
-## Kinds that have it {#kinds}
+  ## Kinds that have it {#kinds}
 
-[[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[StructuralTissue]], [[SolidFood]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Soap]], [[Finish]]
+  [[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Wood]], [[Fiber]], [[Herb]], [[Flesh]], [[StructuralTissue]], [[SolidFood]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Soap]], [[Finish]]
 
-## Materials that have it {#materials}
+  ## Materials that have it {#materials}
 
-<materials capability="Solidity"/>
+  <materials capability="Solidity"/>

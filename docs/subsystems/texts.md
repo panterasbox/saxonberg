@@ -22,7 +22,7 @@ What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./pape
 | concern | home |
 |---|---|
 | what a text is; its layout into pages; the place grammar | `lib/document/Text.ts` — `Text` · `PartWords` · `TextLayout` · `TextStanding` |
-| the kind | `packages/content/platform/content/kinds/paper/text.yaml` |
+| the kind | `packages/content/platform/documents/kinds/paper/text.kind.yaml` |
 | every read of one | `platform/idea/catalogue/TextCatalogue.ts` |
 | the protocol a copy answers | `lib/description/Readable.ts` — `readFor(viewer, ask?)`, `ReadAsk`, `Reading` |
 | paper | `platform/thing/Book.ts` · `Sheet.ts` · `Bookshelf.ts` |

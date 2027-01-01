@@ -32,8 +32,8 @@ const MINTED = '/platform/place/Location';
 const SINGLETON = '/platform/place/Locale';
 
 /** The real roster entries the script ships, used as the "listed" cases. */
-const A_FURNISHED = 'generic-objects/content/stuff/place/room/bedroom.yaml';
-const A_MINTED = 'platform/content/platform/place/venue.yaml';
+const A_FURNISHED = 'generic-objects/elsewhere/stuff/content/place/room/bedroom.yaml';
+const A_MINTED = 'platform/content/place/venue.yaml';
 
 const r = (file: string, cls: string): Row => ({
   file,
@@ -51,10 +51,10 @@ describe('check-location-classes.classify (PersistentLocation)', () => {
   it('an unrostered row on PersistentLocation is unexpected', () => {
     const out = classify([
       r(A_FURNISHED, FURNISHABLE),
-      r('trade-distilling/content/trade/distilling/place/warehouse.yaml', FURNISHABLE),
+      r('trade-distilling/content/place/warehouse.yaml', FURNISHABLE),
     ]);
     expect(out.unexpected).toEqual([
-      'trade-distilling/content/trade/distilling/place/warehouse.yaml',
+      'trade-distilling/content/place/warehouse.yaml',
     ]);
   });
 

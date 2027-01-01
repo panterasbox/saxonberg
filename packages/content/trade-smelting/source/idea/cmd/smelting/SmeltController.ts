@@ -21,7 +21,7 @@ import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import IronCarbon from '@saxonberg/content-trade-smithing/src/lib/IronCarbon';
+import IronCarbon from '@saxonberg/content-trade-smithing/source/lib/IronCarbon';
 import SmeltingFurnace, { type SmeltDone, type SmeltRefusal } from '../../../thing/SmeltingFurnace';
 
 type Composed = ReturnType<typeof Mml.compose>;

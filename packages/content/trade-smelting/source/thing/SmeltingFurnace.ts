@@ -82,8 +82,8 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import Ore from '@saxonberg/content-trade-mining/src/thing/Ore';
-import IronCarbon from '@saxonberg/content-trade-smithing/src/lib/IronCarbon';
+import Ore from '@saxonberg/content-trade-mining/source/thing/Ore';
+import IronCarbon from '@saxonberg/content-trade-smithing/source/lib/IronCarbon';
 import Bloom from './Bloom';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 

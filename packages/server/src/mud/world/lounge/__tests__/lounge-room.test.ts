@@ -8,7 +8,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
-const LOUNGE = fileURLToPath(new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/', import.meta.url));
+const LOUNGE = fileURLToPath(new URL('../../../../../../content/panterasbox-lounge/content/', import.meta.url));
 const row = (rel: string): { class?: string; data: Record<string, unknown> } => YAML.parse(readFileSync(`${LOUNGE}${rel}`, 'utf8'));
 
 describe('the lounge room', () => {

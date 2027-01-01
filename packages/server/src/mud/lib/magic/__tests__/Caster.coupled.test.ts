@@ -34,7 +34,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
-import Wand from '../../../../../../content/arcana/src/thing/Wand';
+import Wand from '../../../../../../content/arcana/source/thing/Wand';
 import { Template } from '../../stuff/Template';
 import { Character } from '../../character/Character';
 import Species from '../../species/Species';

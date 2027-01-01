@@ -819,7 +819,7 @@ function rootBiome(): Biome {
       throw new Error(
         `BiomeApi.getRootBiome: root universe biome at ` +
           `'${ROOT_BIOME_PATH}' is not loaded — check ` +
-          `packages/content/base-library/content/stuff/idea/biome/universe.yaml`
+          `packages/content/base-library/elsewhere/stuff/content/idea/biome/universe.yaml`
       );
     }
     rootBiomeCache = b;

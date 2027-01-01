@@ -23,7 +23,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import Ore from '@saxonberg/content-trade-mining/src/thing/Ore';
+import Ore from '@saxonberg/content-trade-mining/source/thing/Ore';
 import OreMaterial from '@saxonberg/server/mud/platform/idea/material/Ore';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -212,15 +212,15 @@ describe('⭐ the metal faucets are closed', () => {
     // PLACEHOLDER the set overwrites: it is minted only by an ingot
     // mold's set, from a pool somebody smelted — the same producer.
     expect(ingots.map((i) => i.file).sort()).toEqual([
-      'trade-smelting/content/trade/smelting/thing/copper-ingot.yaml',
-      'trade-smelting/content/trade/smelting/thing/ingot.yaml',
+      'trade-smelting/content/thing/copper-ingot.yaml',
+      'trade-smelting/content/thing/ingot.yaml',
     ]);
   });
 
   it('⭐ bronze is copper AND TIN, and the fractions sum to one', () => {
     const bronze = YAML.parse(
       readFileSync(
-        `${CONTENT}base-library/content/stuff/idea/material/alloy/bronze.yaml`,
+        `${CONTENT}base-library/elsewhere/stuff/content/idea/material/alloy/bronze.yaml`,
         'utf8',
       ),
     ) as { data: { tags: string[]; composition: Array<{ materialPath: string; fraction: number }> } };

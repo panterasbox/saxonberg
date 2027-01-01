@@ -72,7 +72,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
   });
 
   it('⭐ cattle carry horns, and a horn comes off as one', () => {
-    const file = `${CONTENT}trade-ranching/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus.yaml`;
+    const file = `${CONTENT}trade-ranching/elsewhere/stuff/content/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus.yaml`;
     const added = yaml<{ data: { body: { add: { module: string }[] } } }>(file).data.body.add.map((m) => m.module);
     expect(rowsOf(PLAN('quadruped'), added).has('horn')).toBe(true);
   });

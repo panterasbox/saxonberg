@@ -139,12 +139,12 @@ function isCartesianClass(classPath: string): boolean {
  * hollow, a cookhouse — belongs on `Locale`.
  */
 const MINTED_ROWS = [
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/lots/road-segment.yaml",
-  "platform/content/platform/place/venue.yaml",
-  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/corridor.yaml",
+  "test-fixtures/content/hills/hinkley-hills/lots/road-segment.yaml",
+  "platform/content/place/venue.yaml",
+  "test-fixtures/content/city/mayfield-row/seznick-house/corridor.yaml",
   // A valley farmstead's yard (tracts build): a plain kind, one copy per
   // holding, keeping nothing.
-  "test-fixtures/content/world/terminus/country/hearts-delight/farmstead/place/yard.yaml",
+  "test-fixtures/content/country/hearts-delight/farmstead/place/yard.yaml",
 ];
 
 /**
@@ -159,23 +159,23 @@ const FURNISHED = [
   // builds that *"`DormRoom` IS a room archetype … and it has been
   // carrying the correct composition all along"*. The warren assigns
   // its position at runtime, which is exactly what this list is for.
-  "test-fixtures/content/world/terminus/eternal/duncan-hall/unit/room.yaml",
-  "generic-objects/content/stuff/place/room/bathroom.yaml",
-  "generic-objects/content/stuff/place/room/bedroom.yaml",
-  "generic-objects/content/stuff/place/room/living.yaml",
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/bathroom.yaml",
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/hall.yaml",
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/kitchen.yaml",
+  "test-fixtures/content/eternal/duncan-hall/unit/room.yaml",
+  "generic-objects/elsewhere/stuff/content/place/room/bathroom.yaml",
+  "generic-objects/elsewhere/stuff/content/place/room/bedroom.yaml",
+  "generic-objects/elsewhere/stuff/content/place/room/living.yaml",
+  "test-fixtures/content/hills/hinkley-hills/house/indoors/bathroom.yaml",
+  "test-fixtures/content/hills/hinkley-hills/house/indoors/hall.yaml",
+  "test-fixtures/content/hills/hinkley-hills/house/indoors/kitchen.yaml",
   // ⭐ The scullery (water-supply W4): a bought house's room like its
   // kitchen — the washing, the sink, and the pipe that freezes.
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/scullery.yaml",
-  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/yard.yaml",
+  "test-fixtures/content/hills/hinkley-hills/house/indoors/scullery.yaml",
+  "test-fixtures/content/hills/hinkley-hills/house/yard.yaml",
   // ⭐ The valley farmstead's barn (tracts build): the farm's store, where a
   // holder's goods are laid back down; its holding places every copy.
-  "test-fixtures/content/world/terminus/country/hearts-delight/farmstead/place/barn.yaml",
-  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/bedroom.yaml",
-  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/hall.yaml",
-  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/main.yaml",
+  "test-fixtures/content/country/hearts-delight/farmstead/place/barn.yaml",
+  "test-fixtures/content/city/mayfield-row/seznick-house/place/bedroom.yaml",
+  "test-fixtures/content/city/mayfield-row/seznick-house/place/hall.yaml",
+  "test-fixtures/content/city/mayfield-row/seznick-house/place/main.yaml",
   // ⚠ The KITCHEN archetype, and its pack is misleading: it ships in
   // trade-cooking but it is one of the four D6 furnishing
   // archetypes — a HOME kitchen, whose whole point is the errand
@@ -183,7 +183,7 @@ const FURNISHED = [
   // landlord's and the cook pot is the tenant's. It is not a trade
   // floor, and a sweep by pack name took it for one until
   // `room-archetypes.test.ts` said otherwise.
-  "trade-cooking/content/trade/cooking/place/kitchen.yaml",
+  "trade-cooking/content/place/kitchen.yaml",
 ];
 
 export interface Row {
@@ -489,16 +489,16 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  * rule 4 judges them; zone-instancing.)
  */
 export const WARREN_PLACED = [
-  "test-fixtures/content/world/terminus/hills/rejection/ferrow/face.yaml",
-  "test-fixtures/content/world/terminus/hills/rejection/ferrow/fall.yaml",
-  "test-fixtures/content/world/terminus/hills/rejection/ferrow/junction.yaml",
-  "test-fixtures/content/world/terminus/hills/rejection/ferrow/stope.yaml",
-  "trade-farming/content/trade/farming/place/tract.yaml",
-  "water/content/system/water/place/band/bed.yaml",
-  "water/content/system/water/place/band/dark.yaml",
-  "water/content/system/water/place/band/lit.yaml",
-  "test-fixtures/content/world/terminus/eternal/duncan-hall/place/corridor.yaml",
-  "panterasbox-lounge/content/world/lounge/place/lounge.yaml",
+  "test-fixtures/content/hills/rejection/ferrow/face.yaml",
+  "test-fixtures/content/hills/rejection/ferrow/fall.yaml",
+  "test-fixtures/content/hills/rejection/ferrow/junction.yaml",
+  "test-fixtures/content/hills/rejection/ferrow/stope.yaml",
+  "trade-farming/content/place/tract.yaml",
+  "water/content/place/band/bed.yaml",
+  "water/content/place/band/dark.yaml",
+  "water/content/place/band/lit.yaml",
+  "test-fixtures/content/eternal/duncan-hall/place/corridor.yaml",
+  "panterasbox-lounge/content/place/lounge.yaml",
 ];
 
 /**
@@ -509,14 +509,14 @@ export const WARREN_PLACED = [
  * one exit out. Nothing assigns a cell because there is no other cell.
  */
 export const OWN_FRAME = [
-  "platform/content/platform/place/sandbox/CircleFloor.yaml",
-  "platform/content/platform/place/tombstone.yaml",
+  "platform/content/place/sandbox/CircleFloor.yaml",
+  "platform/content/place/tombstone.yaml",
   // ⭐ The river build (D5, D38): a reach patch and a stop are each the one
   // place in a zone of their own, minted with them at a position on the
   // line — the origin of their own frame, as a circle's floor is.
-  "water/content/system/water/place/reach/patch/water.yaml",
-  "water/content/system/water/place/reach/stop/water.yaml",
-  "water/content/system/water/place/reach/bank/ground.yaml",
+  "water/content/place/reach/patch/water.yaml",
+  "water/content/place/reach/stop/water.yaml",
+  "water/content/place/reach/bank/ground.yaml",
 ];
 
 export function unplottedLocations(rows: readonly Row[]): string[] {

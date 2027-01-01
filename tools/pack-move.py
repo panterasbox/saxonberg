@@ -91,14 +91,14 @@ MERGED = {
 
 # Single edits a person has read. `new` is final text; a whole old path left in it is still rewritten.
 W = "packages/server/src/mud/world/__tests__/"
-FT = "packages/content/trade-farming/src/__tests__/"
-TF = "packages/content/test-fixtures/src/__tests__/"
+FT = "packages/content/trade-farming/source/__tests__/"
+TF = "packages/content/test-fixtures/source/__tests__/"
 HOME = '  { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },\n'
 CUISINE_HOME = HOME + '  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },\n'
 HV = "packages/server/src/mud/world/hearthworks/__tests__/hearthworks-venues.integration.test.ts"
-FB = "packages/content/trade-baking/src/__tests__/rows.test.ts"
-FR = "packages/content/trade-cooking/src/__tests__/roster.test.ts"
-FM = "packages/content/trade-hospitality/src/__tests__/menu.test.ts"
+FB = "packages/content/trade-baking/source/__tests__/rows.test.ts"
+FR = "packages/content/trade-cooking/source/__tests__/roster.test.ts"
+FM = "packages/content/trade-hospitality/source/__tests__/menu.test.ts"
 CUISINE_ROWS = f"""/** Every row the {NEW} pack ships, at the path it ships at. */
 function cuisineRows(): Row[] {{
   const at = join(CONTENT, '{NEW}', 'content', 'goods');
@@ -115,18 +115,18 @@ function cuisineRows(): Row[] {{
 BARLEY = "content/stuff/idea/material/food/cereal/barley-grain.yaml"
 FIXES = [
     # brewing's board names a culture's recipe
-    ("packages/content/trade-brewing/content/trade/brewing/thing/brewhouse-board.yaml", "    - /trade/brewing/recipes/brakk-mash\n", ""),
+    ("packages/content/trade-brewing/content/thing/brewhouse-board.yaml", "    - /trade/brewing/recipes/brakk-mash\n", ""),
     # prose that says spent grain ships twice
     ("packages/content/species-and-names/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus.yaml",
      "# `spent-grain` ships in BOTH trade-brewing and trade-distilling with\n# nowhere to go.", "# Brewing and distilling both leave `spent-grain`, and it had nowhere\n# to go."),
     ("docs/subsystems/ranching.md", "`spent-grain` ships in two packs with nowhere to go", "brewing and distilling both leave `spent-grain`, with nowhere to go"),
     # tests that build a path, or read a file from the old pack
-    ("packages/content/trade-quarrying/src/__tests__/salt.test.ts", "'../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml",
+    ("packages/content/trade-quarrying/source/__tests__/salt.test.ts", "'../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml",
      f"'../../../{NEW}/', import.meta.url))}}content{T}/larder/salt-sack.yaml"),
     (TF + "general-store-content.test.ts", HOME, CUISINE_HOME),
     (TF + "general-store-content.test.ts", "toMatch(/^\\/stuff\\/idea\\/material\\/food\\//)", "toMatch(/^\\/goods\\/cuisine\\/idea\\/material\\//)"),
     (TF + "general-store-standup.integration.test.ts", HOME, CUISINE_HOME),
-    ("packages/content/test-fixtures/src/hills/hinkley-hills/__tests__/HinkleyHills.test.ts", "/trade/farming/thing/crop/", f"{T}/crop/"),
+    ("packages/content/test-fixtures/source/hills/hinkley-hills/__tests__/HinkleyHills.test.ts", "/trade/farming/thing/crop/", f"{T}/crop/"),
     (FT + "larder.test.ts", "['trade-farming', 'base-library', 'trade-forestry']", f"['{NEW}', 'trade-farming', 'base-library', 'trade-forestry']"),
     (FT + "larder.test.ts", "join(PACKS, 'trade-farming', 'content', path)", f"join(PACKS, '{NEW}', 'content', path)"),
     (FT + "larder.test.ts", "/trade/farming/thing/plant/", f"{T}/plant/"),
@@ -134,7 +134,7 @@ FIXES = [
     (FT + "larder.test.ts", "['cocoa',", "['oilseed/cocoa',"),
     (FT + "curing.test.ts", "'spice/tea-leaf', 'coffee-cherry', 'coffee-bean']) shipped(`${FARM}/${row}`)", f"'spice/tea-leaf', 'fruit/coffee-cherry', 'coffee-bean']) shipped(`{M}/${{row}}`)"),
     (FT + "fiber-and-dye-rows.test.ts", 'data(join(FARMING, "thing", "plant", "carrot.yaml"))', f'data(join(here, "..", "..", "..", "{NEW}", "content", "goods", "cuisine", "thing", "plant", "carrot.yaml"))'),
-    ("packages/content/test-fixtures/src/__tests__/fishing-content.test.ts", "expect(tackle).toHaveLength(10);", "expect(tackle).toHaveLength(9);"),
+    ("packages/content/test-fixtures/source/__tests__/fishing-content.test.ts", "expect(tackle).toHaveLength(10);", "expect(tackle).toHaveLength(9);"),
     (FT + "produce-nutrition.test.ts", 'join(here, "..", "..", "content", "trade", "farming", "idea", "material")', f'join(here, "..", "..", "..", "{NEW}", "content", "goods", "cuisine", "idea", "material")'),
     (FT + "produce-nutrition.test.ts", '"/trade/farming/idea/material/"', f'"{M}/"'),
     (FT + "produce-nutrition.test.ts", '["orange", "lemon", "lime", "grapefruit"]', '["fruit/orange", "fruit/lemon", "fruit/lime", "fruit/grapefruit"]'),
@@ -146,30 +146,30 @@ FIXES = [
     (FT + "wheat.test.ts", 'join(FARMING, ', 'join(CUISINE, '),
     (FT + "wheat.test.ts", 'join(CONTENT, "stuff", "idea", "material", "food", "cereal")', 'join(CUISINE, "idea", "material", "cereal")'),
     (FT + "curing.test.ts", "new URL('../../content', import.meta.url)", f"new URL('../../../{NEW}/content', import.meta.url)"),
-    ("packages/content/trade-farming/src/lib/__tests__/rotation.test.ts", "import { readFileSync } from 'fs';", "import { existsSync, readFileSync } from 'fs';"),
-    ("packages/content/trade-farming/src/lib/__tests__/rotation.test.ts", "  const doc = parse(readFileSync(fileURLToPath(new URL(rel, CONTENT)), 'utf8')) as {",
+    ("packages/content/trade-farming/source/lib/__tests__/rotation.test.ts", "import { readFileSync } from 'fs';", "import { existsSync, readFileSync } from 'fs';"),
+    ("packages/content/trade-farming/source/lib/__tests__/rotation.test.ts", "  const doc = parse(readFileSync(fileURLToPath(new URL(rel, CONTENT)), 'utf8')) as {",
      f"  const own = fileURLToPath(new URL(rel, CONTENT));\n  const file = existsSync(own) ? own : fileURLToPath(new URL(`../../../../{NEW}/content/goods/cuisine/${{rel}}`, import.meta.url));\n"
      "  const doc = parse(readFileSync(file, 'utf8')) as {"),
-    ("packages/content/trade-sugar/src/__tests__/rows.test.ts", "const rowFile = (path: string): string => join(CONTENT, `${path}.yaml`);",
+    ("packages/content/trade-sugar/source/__tests__/rows.test.ts", "const rowFile = (path: string): string => join(CONTENT, `${path}.yaml`);",
      f"const rowFile = (path: string): string => join(path.startsWith('/goods/') ? join(HERE, '../../../{NEW}/content') : CONTENT, `${{path}}.yaml`);"),
-    ("packages/content/trade-milling/src/__tests__/grind.test.ts", "recipeIn('trade-baking', 'dog-loaf')", f"recipeIn('{NEW}', 'baking/dog-loaf')"),
+    ("packages/content/trade-milling/source/__tests__/grind.test.ts", "recipeIn('trade-baking', 'dog-loaf')", f"recipeIn('{NEW}', 'baking/dog-loaf')"),
     *[(FB, a, b) for a, b in (
         ("const RECIPES = join(PACK, 'content', 'recipes');\n", f"const RECIPES = join(PACK, 'content', 'recipes');\nconst CUISINE = join(PACK, '..', '{NEW}', 'content');\nconst FOOD = join(CUISINE, 'goods', 'cuisine', 'thing', 'food');\n"),
         ("  return YAML.parse(\n    readFileSync(join(RECIPES, `${name}.yaml`), 'utf-8'),\n",
          "  const own = join(RECIPES, `${name}.yaml`);\n  return YAML.parse(\n    readFileSync(existsSync(own) ? own : join(CUISINE, 'recipes', 'baking', `${name}.yaml`), 'utf-8'),\n"),
         *[(f"join(BAKING, 'thing', {x})", f"join(FOOD, {x})") for x in ("`${l}.yaml`", "`${name}.yaml`", "'white-loaf.yaml'", "'wholemeal-loaf.yaml'", "'lean-loaf.yaml'")])],
-    ("packages/content/trade-cooking/src/__tests__/nose-to-tail.test.ts",
+    ("packages/content/trade-cooking/source/__tests__/nose-to-tail.test.ts",
      "  const dir = fileURLToPath(new URL('../../content/recipes/', import.meta.url));\n  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));\n"
      "  if (!rel) throw new Error(`no recipe '${id}'`);\n  const file = `${dir}${rel}`;\n  return YAML.parse(readFileSync(file, 'utf8')) as RecipeRow;\n",
      f"  for (const at of ['../../content/recipes/', '../../../{NEW}/content/recipes/']) {{\n    const dir = fileURLToPath(new URL(at, import.meta.url));\n"
      "    const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));\n"
      "    if (rel) return YAML.parse(readFileSync(`${dir}${rel}`, 'utf8')) as RecipeRow;\n  }\n  throw new Error(`no recipe '${id}'`);\n"),
-    *[("packages/content/trade-distilling/src/__tests__/distilling.test.ts", a, b) for a, b in (
+    *[("packages/content/trade-distilling/source/__tests__/distilling.test.ts", a, b) for a, b in (
         ("function rows(dir: string): Row[] {", f"const CUISINE = fileURLToPath(new URL('../../../{NEW}/content{NEW_ROOT}/', import.meta.url));\nfunction rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {{"),
         ("readdirSync(join(CONTENT, dir), {", "readdirSync(join(from, dir), {"), ("readFileSync(join(CONTENT, dir, f), 'utf8')", "readFileSync(join(from, dir, f), 'utf8')"),
         ("path: `${ROOT}/${dir}/", "path: `${root}/${dir}/"),
         ("[...rows('thing'), ...yardRows('thing')]", f"[...rows('thing'), ...rows('thing/drink/spirit-bottle', CUISINE, '{NEW_ROOT}'), ...yardRows('thing')]"))],
-    ("packages/content/trade-dairying/src/__tests__/kitchen.test.ts", "expect(recipe('trade-cooking', id)", f"expect(recipe('{NEW}', `hearth/${{id}}`)"),
+    ("packages/content/trade-dairying/source/__tests__/kitchen.test.ts", "expect(recipe('trade-cooking', id)", f"expect(recipe('{NEW}', `hearth/${{id}}`)"),
     # the two suites that seed a store from the shipped rows: cuisine's rows and recipes with the rest
     *[(t, a, b) for t in (FR, FM) for a, b in (
         ("function contentRows(): Row[] {\n  const rows: Row[] = [\n", "function contentRows(): Row[] {\n  const rows: Row[] = [\n    ...cuisineRows(),\n"),)],
@@ -181,10 +181,10 @@ FIXES = [
     (FM, "{ 'panterasbox-lounge': '/world/lounge' }", "{ 'panterasbox-lounge': '/world/lounge', " + NEW + ": '" + NEW_ROOT + "' }"),
     (FM, "          ...docsOf('trade-hospitality', 'recipes'),\n", "          ...docsOf('" + NEW + "', 'recipes'),\n          ...docsOf('trade-hospitality', 'recipes'),\n"),
     (FT + "fiber-and-dye-rows.test.ts", 'here, "..", "..", "content", "stuff", "idea", "species",', 'here, "..", "..", "..", "species-and-names", "content", "stuff", "idea", "species",'),
-    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "/trade/distilling/thing/spirit-bottle/${p}", f"{T}/drink/spirit-bottle/${{p}}"),
-    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "'cranberry-juice', 'orange-juice', 'ice-bag']) {\n    await stock(`/trade/bottling/thing/${p}`);\n  }\n",
+    ("packages/content/trade-hospitality/source/__tests__/menu.test.ts", "/trade/distilling/thing/spirit-bottle/${p}", f"{T}/drink/spirit-bottle/${{p}}"),
+    ("packages/content/trade-hospitality/source/__tests__/menu.test.ts", "'cranberry-juice', 'orange-juice', 'ice-bag']) {\n    await stock(`/trade/bottling/thing/${p}`);\n  }\n",
      f"'cranberry-juice', 'orange-juice']) {{\n    await stock(`{T}/drink/mixer-bottle/${{p}}`);\n  }}\n  await stock('/trade/bottling/thing/ice-bag');\n"),
-    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "/trade/farming/thing/crate/crate-of-${p}", f"{T}/crate/crate-of-${{p}}"),
+    ("packages/content/trade-hospitality/source/__tests__/menu.test.ts", "/trade/farming/thing/crate/crate-of-${p}", f"{T}/crate/crate-of-${{p}}"),
     (W + "bar-makers.test.ts", "/trade/farming/idea/material/${leaf}", f"{M}/fruit/${{leaf}}"),
     (W + "farming-families.test.ts", "/trade/farming/thing/seed/${key}", f"{T}/seed/${{key}}"),
     (W + "libations-annexes.test.ts", "/trade/distilling/thing/spirit-bottle/${n}", f"{T}/drink/spirit-bottle/${{n}}"),

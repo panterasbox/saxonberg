@@ -54,9 +54,9 @@
  */
 
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
-import { StrataMixin, type Strata, type MixinCtor } from '@saxonberg/content-ground/src/lib/Strata';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import type { StratumBand } from '@saxonberg/content-ground/src/idea/Deposit';
+import { StrataMixin, type Strata, type MixinCtor } from '@saxonberg/content-ground/source/lib/Strata';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
+import type { StratumBand } from '@saxonberg/content-ground/source/idea/Deposit';
 import { AddressApi } from '@saxonberg/server/mud/api/address';
 import type { NestingConstructor, FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';

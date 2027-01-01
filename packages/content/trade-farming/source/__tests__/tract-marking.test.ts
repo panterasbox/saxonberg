@@ -27,7 +27,7 @@ import { AccessApi } from '@saxonberg/server/mud/api/access';
 import { AddressApi } from '@saxonberg/server/mud/api/address';
 import { SOIL_MOISTURE_RESERVE_KEY, SOIL_NITROGEN_RESERVE_KEY } from '@saxonberg/server/mud/lib/husbandry/Soil';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import GroundCharacter, { TEXTURE_MATERIALS } from '@saxonberg/content-ground/src/idea/GroundCharacter';
+import GroundCharacter, { TEXTURE_MATERIALS } from '@saxonberg/content-ground/source/idea/GroundCharacter';
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';

@@ -25,7 +25,7 @@ premise in the requirements or the task brief, it says so.
 
 ### The mechanism
 
-- `packages/content/trade-ranching/src/lib/Producing.ts` — `ProducingMixin`
+- `packages/content/trade-ranching/source/lib/Producing.ts` — `ProducingMixin`
   (`PRODUCING_MIXIN = 'ProducingMixin'`, `_mixinRefusal "{} does not give
   anything"`), `TapState {standing, lastTaken, driedOff}`, persistent
   `tapState` + `productionStamp`, `reconcileProduction()` (sync, stamp,
@@ -36,10 +36,10 @@ premise in the requirements or the task brief, it says so.
   windowDays`, ceiling `perGameDay × windowDays`; `accrue`: ceiling
   `perGameDay × windowDays`; `continuous`: unbounded. Its header carries
   the affordance finding addressed to this build.
-- Composers: `trade-ranching/src/agent/Livestock.ts:88`
+- Composers: `trade-ranching/source/agent/Livestock.ts:88`
   (`ProducingMixin(HandledMixin(HandlingMixin(ChattelMixin(BrandedMixin(Creature)))))`,
   affords `milk/shear/gather` from its own `peers`) and
-  `trade-apiculture/src/thing/Hive.ts:95` (`HandledMixin(HandlingMixin(ProducingMixin(ColonyMixin(OrganismMixin(…Vessel)))))`,
+  `trade-apiculture/source/thing/Hive.ts:95` (`HandledMixin(HandlingMixin(ProducingMixin(ColonyMixin(OrganismMixin(…Vessel)))))`,
   affords `rob` + `platform/cmd/ground/split.yaml` from `peers`).
 - ⚠ **Correction to the brief/requirements:** `trade-apiculture` does NOT
   depend on `trade-ranching` *for the mixin alone*. Three deep imports:
@@ -49,7 +49,7 @@ premise in the requirements or the task brief, it says so.
   carries the `handle` verb (ranching's) and its body (apiculture D12).
   **The package dependency stays**; what leaves is the `Producing` import
   and the `TapController` import.
-- `trade-ranching/src/idea/cmd/ranching/TapController.ts` — abstract base;
+- `trade-ranching/source/idea/cmd/ranching/TapController.ts` — abstract base;
   `execute` is instant (no engagement, no vessel), `discipline()` hook
   (STOCKMANSHIP from `HandleController.ts`), `mint()` clones `yieldRow`
   and `setMass(units)`, moves to the giver if Container. Difficulty =
@@ -60,7 +60,7 @@ premise in the requirements or the task brief, it says so.
   that sentence true). `RobController` overrides `discipline()` →
   `APICULTURE`, `mint()` → N one-kilo comb frames carrying the forage
   `composition`, and `execute()` only to remember the hive.
-- Tests: `trade-ranching/src/__tests__/taps.test.ts` (8 cases over the
+- Tests: `trade-ranching/source/__tests__/taps.test.ts` (8 cases over the
   three behaviors + 4 breeding-window cases); apiculture's
   `colony.test.ts` / `forage.test.ts` touch `takeFrom`/`standingIn`.
 - Rows: `trade-ranching/content/trade/ranching/thing/{milk,eggs,fleece}.yaml`
@@ -87,7 +87,7 @@ premise in the requirements or the task brief, it says so.
   (oak `quercus/robur.yaml` is the exemplar: `_bodyPlanPath …/sessile`,
   `_defaultMaterialPath …/tissue/plant-tissue`). **None carries
   `production:`.** No birch, no maple, no birch/maple wood material;
-  `trade-forestry/src/__tests__/wood-vocabulary.test.ts` pins the wood
+  `trade-forestry/source/__tests__/wood-vocabulary.test.ts` pins the wood
   words.
 
 ### The act protocol and the engagement
@@ -112,7 +112,7 @@ premise in the requirements or the task brief, it says so.
   the third. forestry.md names the third copy as the promotion trigger.
 - `Hive.ts:526` `planWork` / `:565` `completeWork` implement `Splittable`
   with `credit: {discipline: APICULTURE, difficulty: 'standard'}`.
-  `trade-forestry/src/idea/cmd/forestry/FellController.ts` does NOT use
+  `trade-forestry/source/idea/cmd/forestry/FellController.ts` does NOT use
   the protocol (extends `ManualBuildController`, `engageStep`, completions
   re-check actor/room/bole at completion).
 - `lib/activity/Engaged.ts:68` slots `body|hands|attention|voice`;
@@ -156,7 +156,7 @@ premise in the requirements or the task brief, it says so.
   (`platform/thing/GardenBed.ts:50`) composes `ContainerMixin` and no
   `Sealable` → a `Panel` is an open container → **a plant standing in a
   panel slot can afford its own `peers` verb to a player in the room.**
-  `trade-forestry/src/lib/Stand.ts` affords `fell` from `inventory` on
+  `trade-forestry/source/lib/Stand.ts` affords `fell` from `inventory` on
   the Wood; `Panel.ts` lists `plant/repot/harvest/feed/fell` in `peers`
   (⚠ a class static SHADOWS the composed mixin's list — copy, don't
   inherit).
@@ -164,7 +164,7 @@ premise in the requirements or the task brief, it says so.
 
 ### The forestry host
 
-- `trade-forestry/src/thing/Panel.ts` —
+- `trade-forestry/source/thing/Panel.ts` —
   `PersistableMixin(SingletonMixin(PostRegistrationMixin(GardenBed)))`,
   `occupy()` records a standard's planting + chronicle deed, ready-line
   `markupAugmenters`. `platform/thing/Plant.ts:52`
@@ -234,7 +234,7 @@ premise in the requirements or the task brief, it says so.
 
 ### The three defects
 
-- `spin`: `trade-textiles/content/trade/textiles/cmd/textiles/spin.yaml`
+- `spin`: `trade-textiles/documents/cmd/textiles/spin.command-view.yaml`
   `stock requires: StackableMixin`; `fleece.yaml` is a `Provision` (no
   `Stackable`). ⚠ **A third gate behind the binder:**
   `SpinController.ts:231 isSpinnable()` is a template-path suffix test
@@ -285,7 +285,7 @@ premise in the requirements or the task brief, it says so.
   authorable; `canEvict` **vetoes while `behaviors` is non-empty**;
   `fireBeat(brainPath)` is the author's/drive's seam; cadence =
   `ScheduleApi` real-time timers, presence-gated by default).
-  `trade-farming/src/behavior/farms.ts` is the producer-brain exemplar:
+  `trade-farming/source/behavior/farms.ts` is the producer-brain exemplar:
   `forceCommand` of literal verbs, bounded loops, `presenceGated = false`,
   `ambient = false`. `CommandGiver.forceCommand` at `CommandGiver.ts:315`.
 - ⚠ **`Avatar` does not compose `BehavedMixin`** — and ⚠⚠ **on
@@ -535,7 +535,7 @@ freeze the world. `SANDBOX_NAMES` gains `'WorldClockApi'`. Duration
 strings parse with the same parser `after()` uses. ⛔ No new verb, no new
 `isWizard` check.
 
-**D13 · The tappable tree is `trade-forestry/src/thing/SapStandard.ts`
+**D13 · The tappable tree is `trade-forestry/source/thing/SapStandard.ts`
 = `ProducingMixin(Plant)`, affording `tap` itself; the bush is a plain
 `Panel` row; the Wood affords `tap` to refuse it.** Fields: `spiles`
 (persistent). `maxSpiles()` derives from growth stage (seedling/young 0
@@ -577,7 +577,7 @@ honest order against 100:1 and 40:1, playable in a 40 L pan; `happyK
 brine-hearth row; keywords `[evaporator, arch, hearth]`;
 `burnTemperatureK` grain, calibrated by the W5 test so a full pan reaches
 `finished` before `damage` on a tended fire and scorches on an untended
-one). The pail is the commons': `generic-objects/content/stuff/thing/vessel/pail.yaml`
+one). The pail is the commons': `generic-objects/elsewhere/stuff/content/thing/vessel/pail.yaml`
 (`/platform/thing/Vessel`, `category: pail`, `interiorCapacity 10`,
 `closure: none`, `open: true`) — milk uses it too, so `milk.yaml` (the
 pail-of-milk `Provision`) is **deleted** and milk becomes bulk in the
@@ -619,7 +619,7 @@ about a bar. `lint:verb-collisions` is unaffected (verb-vs-verb only).
 | `keeps` brain | `lib/behavior/keeps.ts` | kernel commons: the relief is `#27`'s third relief, not a trade's. |
 | `instruct` verb + `standing: true` view key | `platform/cmd/system/instruct.yaml`, `Avatar.commandContributions.self`; the key on `CommandDefinition` | a view opts in to being kept on standing instruction; nothing else changes about dispatch. |
 | `WorldClockApi.advance` + sandbox name | `api/worldclock.ts` → `WorldClockLogic` → `WorldClockRegistry`; `EvalScript.SANDBOX_NAMES` | the sandbox already rides the code-trust axis; no new gate. |
-| `SapStandard` | `trade-forestry/src/thing/` = `ProducingMixin(Plant)` | a tree you tap is a `Plant` in every other respect (grows, fells, persists); only sap-bearing species rows name it. Oak stays `/platform/thing/Plant`. |
+| `SapStandard` | `trade-forestry/source/thing/` = `ProducingMixin(Plant)` | a tree you tap is a `Plant` in every other respect (grows, fells, persists); only sap-bearing species rows name it. Oak stays `/platform/thing/Plant`. |
 | `spiles` | `SapStandard` | per-instance; a felled or repotted tree carries its wounds. |
 | `tap.yaml` affordance | `SapStandard.peers` (the tree) + `StandMixin.inventory` (the wood, to refuse) | the wood refusing is an answer the wood owns, not a guard: *fell* lives there for the same reason. ⛔ Not on `Panel.peers` (the hazel panel would offer it). |
 | sugarbush | a `Panel` **row** in Rejection; six tree rows `extends:` the trade's two standards | a second sugarbush anywhere is rows: one panel, N trees, two vessels. |
@@ -749,7 +749,7 @@ Implements D1, D12.
   (reanchor, bump, drain loop; `@CallSecurity(WorldClockApiCallers)`).
   `EvalScript.ts` `SANDBOX_NAMES += 'WorldClockApi'` + the binding in
   `buildSandbox`.
-- `git mv packages/content/trade-ranching/src/lib/Producing.ts
+- `git mv packages/content/trade-ranching/source/lib/Producing.ts
   packages/server/src/mud/lib/husbandry/Producing.ts`; relative kernel
   imports; `_mixinName: string`; the two duck casts → `MixinApi.isOrganism`
   / `MixinApi.isReserved`; `PRODUCING_MIXIN` export retired in favor of
@@ -1046,7 +1046,7 @@ Implements D6–D10 (the content half), the look line.
   shape; the stockman line stays where it is).
 - Textiles: `SpinController.isSpinnable` → material `fiber`; confirm the
   charge against a fleece's quantity.
-- Baking: `trade-baking/content/recipes/enriched-dough.yaml` (`flour`
+- Baking: `trade-baking/documents/recipes/enriched-dough.recipe.yaml` (`flour`
   1 L, `water` 0.4 L, `egg` `kind: item, count: 2, category: egg`, salt
   item; output the dough trough with an *enriched* appearance). Confirm
   the egg material carries the tag `egg` (add it if not — a material
@@ -1085,7 +1085,7 @@ generic-objects 28/28, farming 81/81, `tsc` clean, lint roster green.
 >   classification tag and there was nothing to match.
 >
 > **The sinks**
-> - `trade-baking/content/recipes/enriched-dough.yaml` —
+> - `trade-baking/documents/recipes/enriched-dough.recipe.yaml` —
 >   `category: egg`, `kind: item`, `count: 2`. ⭐ A real distinction and
 >   not a reskin: fat and egg are what make a festival bread.
 > - `spin fleece` binds and runs. ⚠ See W2 for the **fourth** gate.
@@ -1628,9 +1628,9 @@ Nothing unmapped.
 Read first, in this order:
 
 1. `docs/requirements/taps-requirements.md`
-2. `packages/content/trade-ranching/src/lib/Producing.ts` ·
+2. `packages/content/trade-ranching/source/lib/Producing.ts` ·
    `…/src/idea/cmd/ranching/TapController.ts` · `…/src/agent/Livestock.ts`
-3. `packages/content/trade-apiculture/src/thing/Hive.ts` (`:95` the
+3. `packages/content/trade-apiculture/source/thing/Hive.ts` (`:95` the
    chain, `:118` the affordance, `:526-612` the Workable pair) ·
    `…/src/idea/cmd/apiculture/RobController.ts`
 4. `packages/server/src/mud/platform/idea/species/Species.ts:300-360, 1035-1060`
@@ -1639,14 +1639,14 @@ Read first, in this order:
 6. `packages/server/src/mud/lib/husbandry/Growing.ts:735-870, 1160-1200`
    (`_worstLimiting`, `_vigor`)
 7. `packages/server/src/mud/lib/behavior/{brain,Behaved}.ts` ·
-   `packages/content/trade-farming/src/behavior/farms.ts` ·
+   `packages/content/trade-farming/source/behavior/farms.ts` ·
    `packages/server/src/mud/platform/agent/Avatar.ts:150-210` ·
    `packages/server/src/mud/lib/npc/NPC.ts`
 8. `packages/server/src/mud/platform/idea/WorldClockRegistry.ts:200-230, 410-460, 700-760`
    · `api/worldclock.ts` · `platform/idea/EvalScript.ts`
 9. `packages/server/src/mud/platform/idea/api/CommandLogic.ts:3234-3435`
    (the peers walk) · `api/mixin.ts:957` (`isOpenContainer`)
-10. `packages/content/trade-forestry/src/thing/Panel.ts` ·
+10. `packages/content/trade-forestry/source/thing/Panel.ts` ·
     `src/lib/Stand.ts` · `src/idea/cmd/forestry/FellController.ts` ·
     `content/trade/forestry/thing/plant/oak-standard.yaml` ·
     `content/trade/forestry/cmd/forestry/fell.yaml`
@@ -1654,7 +1654,7 @@ Read first, in this order:
     · `…/thing/store-counter.yaml` · `…/place/provisioning.yaml`
 12. `packages/content/trade-quarrying/content/trade/quarrying/{idea/maturation/brine,thing/salt-pan,thing/brine-hearth}.yaml`
     · `packages/server/src/mud/lib/maturation/Maturing.ts:920-975`
-13. `packages/content/trade-textiles/src/idea/cmd/textiles/SpinController.ts:80-100, 231`
+13. `packages/content/trade-textiles/source/idea/cmd/textiles/SpinController.ts:80-100, 231`
     · `content/trade/textiles/cmd/textiles/spin.yaml` ·
     `src/thing/TextileStock.ts`
 14. `packages/wire/tests/apiculture.dirty.wire.test.ts` (the harness

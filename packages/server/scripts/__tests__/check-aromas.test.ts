@@ -73,7 +73,7 @@ describe('lint:aromas', () => {
 
   it('⭐ a sensation a row or a flavor change names must be a document too', () => {
     pack('trade-x', ['base-library']);
-    write('base-library/content/sensations/heat.yaml', 'threshold: 1\n');
+    write('base-library/documents/sensations/heat.sensation.yaml', 'threshold: 1\n');
     const HEAT = '/base-library/sensations/heat';
     const row = (path: string, cls = '/platform/idea/material/LiquidFood') =>
       material(`  sensations: [{ type: ${path}, amount: 1 }]`, cls);
@@ -133,7 +133,7 @@ describe('lint:aromas', () => {
   });
 
   it('⭐ a grouping folder directly under aromas/ holds roots and is no aroma (row-folders D3)', () => {
-    write('base-library/content/aromas/works/smoke.yaml', 'threshold: 2\n');
+    write('base-library/documents/aromas/works/smoke.aroma.yaml', 'threshold: 2\n');
     write('base-library/content/aromas/works/smoke/pine-smoke.yaml', '{}\n');
     expect(checkAromas(root)).toEqual([]);
   });

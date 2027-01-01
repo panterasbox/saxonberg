@@ -19,7 +19,7 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type BuildingWarren from '@saxonberg/content-residence/src/idea/BuildingWarren';
+import type BuildingWarren from '@saxonberg/content-residence/source/idea/BuildingWarren';
 import { BUILDING_PATH } from './LeaseController';
 
 const TOPIC = 'act.deed';

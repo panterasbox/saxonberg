@@ -74,7 +74,7 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     // The whole folded tree, not one folder: no source file under
     // test-fixtures' `src/` sits in a Rejection folder or names a
     // Rejection row — the venue cannot have hidden code anywhere.
-    //   grep -rl hills/rejection packages/content/test-fixtures/src  →  tests only
+    //   grep -rl hills/rejection packages/content/test-fixtures/source  →  tests only
     const code = files(join(REJECTION, 'src'), (f) => f.endsWith('.ts')).filter(
       (rel) => !rel.includes('__tests__'),
     );

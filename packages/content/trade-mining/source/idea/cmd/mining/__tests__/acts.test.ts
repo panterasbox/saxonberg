@@ -30,7 +30,7 @@ import DriftController from '../DriftController';
 import SinkController from '../SinkController';
 import RaiseController from '../RaiseController';
 import MineWarren from '../../../MineWarren';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
 import Ore from '../../../../thing/Ore';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
@@ -477,7 +477,7 @@ describe('the mine’s four labor acts', () => {
   it('⭐ the collision is GONE, not deferred: one claimant each', () => {
     const movement = fileURLToPath(
       new URL(
-        '../../../../../../platform/content/platform/cmd/movement/drive.yaml',
+        '../../../../../../platform/documents/cmd/movement/drive.command-view.yaml',
         import.meta.url,
       ),
     );

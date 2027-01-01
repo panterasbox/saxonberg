@@ -88,15 +88,15 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   "packages/server/src/mud/lib/vitals/Vitals.ts": 2,
   // The always-on standby draw: real watts over real seconds.
   "packages/server/src/mud/lib/magic/Charged.ts": 1,
-  "packages/content/arcana/src/lib/ManaPowered.ts": 1,
+  "packages/content/arcana/source/lib/ManaPowered.ts": 1,
   // A line's tug signals, and the tender counting a diver's silence on it.
   "packages/server/src/mud/lib/spatial/Line.ts": 1,
-  "packages/content/trade-diving/src/behavior/tends.ts": 1,
+  "packages/content/trade-diving/source/behavior/tends.ts": 1,
   // A crossing poled or stroked in game seconds, handed back as the real wait.
-  "packages/content/transport/src/idea/FerryExit.ts": 1,
-  "packages/content/water/src/idea/ReachWarren.ts": 1,
+  "packages/content/transport/source/idea/FerryExit.ts": 1,
+  "packages/content/water/source/idea/ReachWarren.ts": 1,
   // `journey` prints the road left "by the clock on the wall".
-  "packages/content/transport/src/idea/cmd/movement/JourneyStatusController.ts": 1,
+  "packages/content/transport/source/idea/cmd/movement/JourneyStatusController.ts": 1,
   // The phone's clock app (bare `calendar`, one-clock W6) speaks real time:
   // the sun's next change and the house's next opening change, and how
   // long until a game entry.

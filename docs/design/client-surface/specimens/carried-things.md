@@ -92,7 +92,7 @@ peers bucket (trade-cooking ButcherBlock.ts 52) → `actor`-sourced.
 |---|---|---|
 | `content/generic-objects/content/stuff/thing/items/blue-vial.yaml` (`unreachable: awaiting:magic-items-slate`) | `/platform/thing/IdentifiableThing` = `IdentifiableMixin(Good)` (S/platform/thing/IdentifiableThing.ts) | Containable, Tangible, Perceptible†, **Detailed**\*†, **Visible**\*†, **Wet**\*, Concealable, **Chattel**\*, Identifiable |
 | `content/trade-medicine/.../thing/gray-draught-vial.yaml` | `/platform/thing/Receptacle` = `Assembled(Durable(Thermal(Bulkable(Good))))` | Thing+Good set, **Bulkable**\*†, Thermal, **Durable**\*, **Assembled**\* |
-| `content/arcane-library/.../thing/magic/potion-of-mana.yaml` (also `unreachable`) | `/system/arcana/thing/Potion` extends Receptacle (content/arcana/src/thing/Potion.ts: glass, interior 0.25 L, keywords reset to `[flask, vial, potion, draught]`, primary `potion`) | same as Receptacle; **its interior material** `mana-draught` is `PotionMaterial = Potable(Identifiable(Arcane(ConsumableMaterial)))` |
+| `content/arcane-library/.../thing/magic/potion-of-mana.yaml` (also `unreachable`) | `/system/arcana/thing/Potion` extends Receptacle (content/arcana/source/thing/Potion.ts: glass, interior 0.25 L, keywords reset to `[flask, vial, potion, draught]`, primary `potion`) | same as Receptacle; **its interior material** `mana-draught` is `PotionMaterial = Potable(Identifiable(Arcane(ConsumableMaterial)))` |
 
 (\* = has `markupAugmenters`; † = declares `subscribableFields`; Containable/Tangible/Stuff also declare subscribable fields.)
 Census helper agreed with all three sets.
@@ -108,7 +108,7 @@ Census helper agreed with all three sets.
   interior 0.25 L of `/trade/medicine/idea/material/gray-draught` (material `appearance: a cloudy gray infusion`, toxicity anesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
-  Bank `content/arcana/content/descriptor-banks/potion.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
+  Bank `content/arcana/documents/descriptor-banks/potion.descriptor-bank.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
   `unidentifiedLong` + `unidentifiedDetails.surface`.
 
 ### 1c. `look`
@@ -192,10 +192,10 @@ Client: title + 2-line prose; no Measured rows; no ActionRow for an unidentified
 
 ---
 
-## 2. White loaf — `content/cuisine/content/goods/cuisine/thing/food/white-loaf.yaml`
+## 2. White loaf — `content/cuisine/content/thing/food/white-loaf.yaml`
 
 ### 2a. Chain & mixins
-`class: /trade/baking/thing/Loaf` → `content/trade-baking/src/thing/Loaf.ts`: `Loaf extends NutritionLabelMixin(Provision)`,
+`class: /trade/baking/thing/Loaf` → `content/trade-baking/source/thing/Loaf.ts`: `Loaf extends NutritionLabelMixin(Provision)`,
 own `markupAugmenters = [crumbAugmenter]`. `Provision = Sampled(Crafted(Composed(Contaminable(WaterActivity(ThermalDose(Kinetic(Freshness(Thermal(Good)))))))))`
 (S/platform/thing/Provision.ts); Crafted extends `GradedMixin` (Crafted.ts 113).
 
@@ -275,7 +275,7 @@ Raw-mg nutrition dump with no basis; touch-sensed staling unreachable; taste bli
 
 ---
 
-## 3. Plain linen shirt — `content/trade-tailoring/content/trade/tailoring/thing/shirt.yaml`
+## 3. Plain linen shirt — `content/trade-tailoring/content/thing/shirt.yaml`
 
 ### 3a. Chain & mixins
 `/platform/thing/equipment/Garment` = `Labeled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))))`
@@ -337,7 +337,7 @@ Protection pip line on a shirt; "It is one piece." on every garment; "It is worn
 
 ---
 
-## 4. Belt knife — `content/generic-objects/content/stuff/thing/arms/belt-knife.yaml`
+## 4. Belt knife — `content/generic-objects/elsewhere/stuff/content/thing/arms/belt-knife.yaml`
 
 ### 4a. Chain & mixins
 `/platform/thing/equipment/Weapon` = `Wieldable(Slottable(Keen(Assembled(Named(Crafted(Durable(Constructed(Good))))))))` + own `markupAugmenters = [playstylePipsAugmenter]` (Weapon.ts 250).
@@ -389,7 +389,7 @@ Two glyph-pip lines in prose; keen invisible to senses; maker/material/grade inv
 
 ---
 
-## 5. Corpse — `content/generic-objects/content/stuff/thing/Corpse.yaml`
+## 5. Corpse — `content/generic-objects/elsewhere/stuff/content/thing/Corpse.yaml`
 
 ### 5a. Chain & mixins
 `/platform/thing/Corpse` = `Postmortem(Concealable(Contaminable(Container(Thermal(Vitals(Reserved(Attired(BodyPlanSlots(Slotted(Organism(Propertied(Thing))))))))))))` (S/platform/thing/Corpse.ts). **Not a Good: no Chattel.**

@@ -26,9 +26,9 @@ import Place from "@saxonberg/server/mud/lib/stuff/Place";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { makeStuffAtPath } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
-import { FastTravelMixin } from "@saxonberg/content-tpa/src/lib/FastTravel";
-import { AgencyGrant } from "@saxonberg/content-tpa/src/lib/AgencyGrant";
-import { TpaPaths } from "@saxonberg/content-tpa/src/lib/paths";
+import { FastTravelMixin } from "@saxonberg/content-tpa/source/lib/FastTravel";
+import { AgencyGrant } from "@saxonberg/content-tpa/source/lib/AgencyGrant";
+import { TpaPaths } from "@saxonberg/content-tpa/source/lib/paths";
 
 const contentRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const yamlAt = (rel: string): Record<string, unknown> =>
@@ -102,7 +102,7 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
 
 describe("the agencies, as shipped", () => {
   it("the guild's member seat names the Authority in issuedBy", () => {
-    const row = yamlAt("saxonberg/content/guild/moderators.yaml");
+    const row = yamlAt("saxonberg/elsewhere/guild/content/moderators.yaml");
     const [member] = ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
     expect(member!.key).toBe("member");
     expect(member!.issuedBy).toEqual([TpaPaths.authority]);

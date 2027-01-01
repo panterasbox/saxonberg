@@ -19,7 +19,7 @@ Four packs:
 > **Reads go to the space. Mutation goes to the warren.**
 
 Every read a mine needs lives on **`WorkingMixin`**
-(`trade-mining/src/place/Working.ts`) and derives from the room and
+(`trade-mining/source/place/Working.ts`) and derives from the room and
 its zone:
 
 | Read | Derived from |
@@ -645,7 +645,7 @@ read at dispatch) rather than overriding a hook.
 ⭐ **Supply must not be a function of concurrency.** A smelter whose
 input dries up on a quiet night is a demo that only works while somebody
 is watching, so the mine ships an NPC crew: the `delves` brain
-(`trade-mining/src/behavior/delves.ts`) works a face, carries the take to
+(`trade-mining/source/behavior/delves.ts`) works a face, carries the take to
 the assay shed and consigns it — shore if the ground says so, hew the
 best reachable face, `wallet use house`, `shelf consign` each lot bounded by
 the shelf's headroom. ⭐⭐ **Nothing the brain does is unavailable to a

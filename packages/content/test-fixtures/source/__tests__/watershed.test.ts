@@ -39,10 +39,10 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import WatercourseCatalogue, {
   WATERCOURSE_CATALOGUE_PATH,
-} from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
-import Conduit from '@saxonberg/content-water/src/thing/Conduit';
-import HydroStation from '@saxonberg/content-water/src/thing/HydroStation';
-import StorageNode from '@saxonberg/content-water/src/thing/StorageNode';
+} from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
+import Conduit from '@saxonberg/content-water/source/thing/Conduit';
+import HydroStation from '@saxonberg/content-water/source/thing/HydroStation';
+import StorageNode from '@saxonberg/content-water/source/thing/StorageNode';
 
 const YEAR = 365 * 86_400;
 

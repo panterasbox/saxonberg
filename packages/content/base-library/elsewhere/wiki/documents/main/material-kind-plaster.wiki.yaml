@@ -1,15 +1,14 @@
----
 title: Plaster
 tags:
 - material
 - kind
----
-# Plaster {#plaster}
+body: |
+  # Plaster {#plaster}
 
-A mixture that sets: gypsum plaster, lime, concrete (cast, not fired).
+  A mixture that sets: gypsum plaster, lime, concrete (cast, not fired).
 
-A kind of [[Stone]]. It adds [[Mixtures]] and the weather's damage to what its parent has.
+  A kind of [[Stone]]. It adds [[Mixtures]] and the weather's damage to what its parent has.
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="Plaster"/>
+  <materials kind="Plaster"/>

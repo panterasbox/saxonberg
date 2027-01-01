@@ -24,7 +24,7 @@ the polity needs in order to *understand* the proposal lives here.
   it down. *"At some point you just have to pass something."*
 
 The text being explained: the law pack's constitution,
-`packages/content/compact-law/content/law/constitution.yaml`. The drafting
+`packages/content/compact-law/documents/law/constitution.law.yaml`. The drafting
 record, with every decision's reasoning:
 [governance/draft-constitution.md](../governance/draft-constitution.md).
 

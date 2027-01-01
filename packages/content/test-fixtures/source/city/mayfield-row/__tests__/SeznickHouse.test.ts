@@ -18,7 +18,7 @@ import Walter from '../agent/Walter';
 import UnleaseController from '../idea/cmd/UnleaseController';
 const AGENCY_PATH = '/world/terminus/city/mayfield-row/idea/agency';
 import OrganizationEntity from '@saxonberg/server/mud/platform/idea/Organization';
-import type BuildingWarren from '@saxonberg/content-residence/src/idea/BuildingWarren';
+import type BuildingWarren from '@saxonberg/content-residence/source/idea/BuildingWarren';
 import ParcelRegistry from '@saxonberg/server/mud/platform/idea/registry/ParcelRegistry';
 import GroupRegistry from '@saxonberg/server/mud/platform/idea/registry/GroupRegistry';
 import ChattelRegistry from '@saxonberg/server/mud/platform/idea/registry/ChattelRegistry';

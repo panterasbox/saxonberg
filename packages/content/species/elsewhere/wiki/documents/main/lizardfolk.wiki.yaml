@@ -1,4 +1,3 @@
----
 title: Lizardfolk
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - people
----
-# Lizardfolk {#lizardfolk}
+body: |
+  # Lizardfolk {#lizardfolk}
 
-One of the realm's peoples, scaled and long-tailed, on the lizards' rung ([[sauridae]]).
+  One of the realm's peoples, scaled and long-tailed, on the lizards' rung ([[sauridae]]).
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus"/>

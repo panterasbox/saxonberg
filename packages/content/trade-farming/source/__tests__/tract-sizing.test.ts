@@ -6,11 +6,11 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import Tract from '../place/Tract';
-import HoldingWarren from '@saxonberg/content-residence/src/idea/HoldingWarren';
+import HoldingWarren from '@saxonberg/content-residence/source/idea/HoldingWarren';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { AddressApi } from '@saxonberg/server/mud/api/address';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import GroundCharacter from '@saxonberg/content-ground/src/idea/GroundCharacter';
+import GroundCharacter from '@saxonberg/content-ground/source/idea/GroundCharacter';
 import { SOIL_MOISTURE_RESERVE_KEY } from '@saxonberg/server/mud/lib/husbandry/Soil';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 

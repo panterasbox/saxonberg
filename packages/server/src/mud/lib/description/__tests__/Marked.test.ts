@@ -45,7 +45,7 @@ function rememberScripts(): void {
   const languages = CultureApi.languages();
   const shipped = join(
     dirname(fileURLToPath(import.meta.url)),
-    '../../../../../../content/cultures/content/ninefold-hold/languages/hold-tongue.yaml',
+    '../../../../../../content/cultures/documents/ninefold-hold/languages/hold-tongue.language.yaml',
   );
   languages.remember(HOLD, languages.parse(parseYaml(readFileSync(shipped, 'utf8')) as Record<string, unknown>, HOLD));
 }

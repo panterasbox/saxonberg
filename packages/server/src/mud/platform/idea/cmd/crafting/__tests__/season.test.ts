@@ -341,7 +341,7 @@ describe('⭐ every refusal, and nothing is spent on one', () => {
 });
 
 describe('⭐⭐ how much, and of what: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/crafting/season.yaml';
+  const VIEW = 'platform/documents/cmd/crafting/season.command-view.yaml';
   let bowl: Receptacle;
   let salt: Receptacle;
   let vinegar: Receptacle;

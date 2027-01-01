@@ -12,7 +12,7 @@
  */
 
 import ExitableVessel from '@saxonberg/server/mud/lib/boundary/ExitableVessel';
-import { AirPocketMixin } from '@saxonberg/content-water/src/lib/AirPocket';
+import { AirPocketMixin } from '@saxonberg/content-water/source/lib/AirPocket';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
 export default class DivingBell extends AirPocketMixin(ExitableVessel) {

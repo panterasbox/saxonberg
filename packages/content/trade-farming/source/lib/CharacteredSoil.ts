@@ -43,7 +43,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import GroundCharacter, {
   type GroundSample,
-} from '@saxonberg/content-ground/src/idea/GroundCharacter';
+} from '@saxonberg/content-ground/source/idea/GroundCharacter';
 
 /**
  * Liters of plant-available water one square meter of LOAM holds in its

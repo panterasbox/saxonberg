@@ -436,7 +436,7 @@ The composition-only classes the lounge used to carry (`Menu`,
 mirroring its template namespace. The generic Warren substrate stays in
 `/lib/`.
 
-Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}.yaml`
+Content rows: `panterasbox-lounge/content/{idea/warren,place/lounge,place/side-room,place/bar}.yaml`
 (templates at `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`,
 leaves under the `/world/lounge` FolderZone the same pack ships), plus
 the venue's stock the `Bar` self-stocks via `props:` (the four
@@ -566,7 +566,7 @@ The startLocation path is the only place the Warren semantics live.
 (`container:` was an authored field with its own singleton-only rule
 until 2026-10-15; it is runtime-only now — [spatial.md](./spatial.md).)
 
-The avatar row (`platform/content/platform/agent/PrimaryAvatar.yaml`) declares
+The avatar row (`platform/content/agent/PrimaryAvatar.yaml`) declares
 `startLocation: /world/lounge/idea/warren`. **`DEFAULT_STARTING_LOCATION_PATH`
 is unchanged** — it is the container-typed *evacuation* fallback in
 `Container.cleanupOnDestruct` (a Warren is not a Container); spawn and

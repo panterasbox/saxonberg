@@ -24,7 +24,7 @@ import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/C
 import {
   GroundQueryMixin,
   type GroundQuery,
-} from '@saxonberg/content-ground/src/lib/GroundQuery';
+} from '@saxonberg/content-ground/source/lib/GroundQuery';
 
 /** The Discipline a structural read is banded by, and credits. */
 export const GEOLOGY = 'geology';

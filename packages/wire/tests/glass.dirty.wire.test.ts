@@ -171,7 +171,7 @@ suite('⭐⭐ glass — the batch is MIXED in a pot, then FIRED (ceramics W0)', 
   // ⚠ The kiln holds 1200 K without the bellows and the batch wants the
   // liquidus (1400 K), so a live firing at the clock's scale may leave the
   // charge still batch — the conversion arithmetic is pinned in
-  // `trade-glass/src/__tests__/batch.test.ts`. What this proves is the
+  // `trade-glass/source/__tests__/batch.test.ts`. What this proves is the
   // five links: the pot is propped and afforded, `stir` reaches the
   // mixing arm and a charge of batch EXISTS after it, and it goes into the
   // kiln and `fire` holds it.

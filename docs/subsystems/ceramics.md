@@ -389,7 +389,7 @@ can salt anything they fire. The fume as a HARM stays deferred (below).
   `pots`, the shopkeeping trade's `consigns` (ware shelf → the Terminus
   stall) and `relines` (the kiln's lining, firebrick off the brick stack).
 
-The brains (`trade-ceramics/src/behavior/`) are the `reels` shape: ONE act
+The brains (`trade-ceramics/source/behavior/`) are the `reels` shape: ONE act
 per beat, furthest along first, each stage only when its input is there,
 every step a LITERAL verb through `forceCommand`, every walk an AUTHORED
 way, and ⚠ **never a player's goods** (a good stamped to a player stops

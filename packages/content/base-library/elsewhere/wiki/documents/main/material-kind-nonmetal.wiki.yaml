@@ -1,15 +1,14 @@
----
 title: NonMetal
 tags:
 - material
 - kind
----
-# NonMetal {#nonmetal}
+body: |
+  # NonMetal {#nonmetal}
 
-A solid element that is not a metal; it burns (carbon, sulfur).
+  A solid element that is not a metal; it burns (carbon, sulfur).
 
-A kind of [[Mineral]]. It adds [[Elements]], [[Hardness and toughness]], [[Melting]], [[Burning]], [[Smell]] to what its parent has.
+  A kind of [[Mineral]]. It adds [[Elements]], [[Hardness and toughness]], [[Melting]], [[Burning]], [[Smell]] to what its parent has.
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="NonMetal"/>
+  <materials kind="NonMetal"/>

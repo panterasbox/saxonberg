@@ -561,45 +561,45 @@ export const RAW_READERS: readonly RawReader[] = [
   },
   {
     // ⚠ Not `name`: an empty name is kept as '' where an absent one is the key.
-    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    reader: "packages/content/transport/source/idea/LaneCatalogue.ts",
     classes: ["/system/transport/idea/Lane"],
     reads: "all",
     applies: ["key", "mode", "edges", "stops", "seeds", "operator"],
   },
   {
     // An empty or absent stop list both mean "stops everywhere it passes".
-    reader: "packages/content/transport/src/idea/LaneCatalogue.ts",
+    reader: "packages/content/transport/source/idea/LaneCatalogue.ts",
     classes: ["/system/transport/idea/ServiceRoute"],
     reads: "all",
     applies: ["key", "laneKey", "nodes", "stops"],
   },
   {
     // ⚠ Not `nodes` (absent = not a feeder at all) nor `name`.
-    reader: "packages/content/energy/src/idea/GridCatalogue.ts",
+    reader: "packages/content/energy/source/idea/GridCatalogue.ts",
     classes: ["/system/energy/idea/Feeder"],
     reads: "all",
     applies: ["key", "sources", "branchesFrom"],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/system/water/idea/Watercourse"],
     reads: "all",
     applies: [],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/platform/idea/Locality"],
     reads: ["_reach", "_catchmentKm2"],
     applies: ["_reach", "_catchmentKm2"],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["/system/water/thing/Conduit", "/system/water/thing/Gate"],
     reads: ["at", "capacityM3S", "controlKind", "cut", "direction", "dischargeKind", "dischargeLoadPerSecond", "headM", "on", "open", "opening", "passFraction", "reachRef"],
     applies: [],
   },
   {
-    reader: "packages/content/water/src/idea/WatercourseCatalogue.ts",
+    reader: "packages/content/water/source/idea/WatercourseCatalogue.ts",
     classes: ["*"],
     reads: ["ends", "frameSite", "river"],
     applies: [],

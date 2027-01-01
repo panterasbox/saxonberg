@@ -27,7 +27,7 @@ import type { StoredDocument } from "../../lib/document/StoredDocument";
 import type Locality from "../idea/Locality";
 
 const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
-const TREASURY_ACT = `${CONTENT}compact-law/content/law/treasury-credit-act.yaml`;
+const TREASURY_ACT = `${CONTENT}compact-law/documents/law/treasury-credit-act.law.yaml`;
 
 /** A stored document as the readers see it. */
 function doc(path: string, data: Record<string, unknown>, kind = "law"): StoredDocument {

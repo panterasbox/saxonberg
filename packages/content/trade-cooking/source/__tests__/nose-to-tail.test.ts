@@ -76,7 +76,7 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   });
 
   it('⚠ a casing is still NOT CLEAN — it carries the gut\'s own clock', () => {
-    const gutMat = row('../../../base-library/content/stuff/idea/material/food/meat/gut.yaml');
+    const gutMat = row('../../../base-library/elsewhere/stuff/content/idea/material/food/meat/gut.yaml');
     const casing = row('../../content/trade/cooking/idea/material/casing.yaml');
     // Scraping makes gut USABLE, never safe. Both spoil far faster than
     // flesh (80000), and the casing is no better than the gut by much.
@@ -98,8 +98,8 @@ describe('⭐ blood → pudding, if you came prepared', () => {
   });
 
   it('⚠ what a ward keeps in its fridge is not what a pudding asks for', () => {
-    const unit = row('../../../base-library/content/stuff/idea/material/tissue/blood.yaml');
-    const caught = row('../../../base-library/content/stuff/idea/material/food/meat/blood.yaml');
+    const unit = row('../../../base-library/elsewhere/stuff/content/idea/material/tissue/blood.yaml');
+    const caught = row('../../../base-library/elsewhere/stuff/content/idea/material/food/meat/blood.yaml');
     expect(unit.data.tags).not.toContain('blood');
     expect(caught.data.tags).toContain('blood');
   });
@@ -124,7 +124,7 @@ describe('⭐ blood → pudding, if you came prepared', () => {
 describe('⚠ lard is not suet, and the chandler can tell', () => {
   it('leaf fat is a COOKING fat and is NOT tagged tallow', () => {
     const leaf = row(
-      '../../../trade-ranching/content/stuff/idea/material/organic/leaf-fat.yaml',
+      '../../../trade-ranching/elsewhere/stuff/content/idea/material/organic/leaf-fat.yaml',
     );
     const tags = leaf.data.tags as string[];
     expect(tags).toContain('cooking-fat');
@@ -137,7 +137,7 @@ describe('⚠ lard is not suet, and the chandler can tell', () => {
 describe('⭐⭐ a joint costs more than trim', () => {
   it('the general store prices a loin well above stew meat', () => {
     const counter = row(
-      '../../../test-fixtures/content/world/terminus/city/general-store/counter.yaml',
+      '../../../test-fixtures/content/city/general-store/counter.yaml',
     );
     const prices = counter.data.prices as Record<string, number>;
     const joint = prices['/trade/cooking/thing/cut/cut-loin'];
@@ -155,7 +155,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
 
   it('⭐ and it sells the tools the depth needs', () => {
     const prices = (
-      row('../../../test-fixtures/content/world/terminus/city/general-store/counter.yaml')
+      row('../../../test-fixtures/content/city/general-store/counter.yaml')
         .data.prices as Record<string, number>
     );
     expect(prices['/trade/cooking/thing/meat-saw']).toBeGreaterThan(0);

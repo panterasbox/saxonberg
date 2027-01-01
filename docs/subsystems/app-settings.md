@@ -50,7 +50,7 @@ export const AppSettingKeys = {
 ```
 
 ```yaml
-# packages/content/platform/content/settings/platform/core.yaml — the single source of the values
+# packages/content/platform/documents/settings/platform/core.settings.yaml — the single source of the values
 settings:
   - key: defaultStartLocation
     value: /world/lounge/idea/warren

@@ -253,30 +253,30 @@ function seedDomain(): void {
   // `registerPackSource` below does.
   addSeed(
     '/system/arcana/thing/mana-lamp',
-    `${CONTENT}arcana/content/system/arcana/thing/mana-lamp.yaml`,
+    `${CONTENT}arcana/content/thing/mana-lamp.yaml`,
   );
   // The dorm's phone charger (aether-devices D12) — the energy pack's row
   // and class, seated by `props:` beside the lamp.
   addSeed(
     '/system/energy/thing/charger',
-    `${CONTENT}energy/content/system/energy/thing/charger.yaml`,
+    `${CONTENT}energy/content/thing/charger.yaml`,
   );
   addSeed(
     '/stuff/idea/material/bulk/water',
-    `${CONTENT}base-library/content/stuff/idea/material/bulk/water.yaml`,
+    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/bulk/water.yaml`,
   );
 
   addSeed(
     '/stuff/idea/material/bulk/potting-soil',
-    `${CONTENT}base-library/content/stuff/idea/material/bulk/potting-soil.yaml`,
+    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/bulk/potting-soil.yaml`,
   );
   addSeed(
     '/stuff/idea/material/ceramic/ceramic',
-    `${CONTENT}base-library/content/stuff/idea/material/ceramic/ceramic.yaml`,
+    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/ceramic/ceramic.yaml`,
   );
   addSeed(
     '/stuff/idea/material/alloy/steel',
-    `${CONTENT}base-library/content/stuff/idea/material/alloy/steel.yaml`,
+    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/alloy/steel.yaml`,
   );
   // The aromas those materials name, which load with them.
   const earth = PerceptionApi.aromas().remember('/base-library/aromas/living/earth', {}, null);
@@ -284,21 +284,21 @@ function seedDomain(): void {
   PerceptionApi.aromas().remember('/base-library/aromas/living/cut-leaves', {}, null);
   addSeed(
     '/stuff/idea/material/tissue/plant-tissue',
-    `${CONTENT}base-library/content/stuff/idea/material/tissue/plant-tissue.yaml`,
+    `${CONTENT}base-library/elsewhere/stuff/content/idea/material/tissue/plant-tissue.yaml`,
   );
   addSeed('/stuff/idea/species/BodyPlan/sessile', `${SPECIES}stuff/idea/species/BodyPlan/sessile.yaml`);
   addSeed(
     '/stuff/idea/species/plantae',
-    `${CONTENT}species/content/stuff/idea/species/plantae.yaml`,
+    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae.yaml`,
   );
   addSeed(
     LILY_SPECIES,
-    `${CONTENT}species/content/stuff/idea/species/plantae/tracheophyta/` +
+    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae/tracheophyta/` +
       `liliopsida/alismatales/araceae/spathiphyllum/wallisii.yaml`,
   );
   addSeed(
     SNAKE_SPECIES,
-    `${CONTENT}species/content/stuff/idea/species/plantae/tracheophyta/` +
+    `${CONTENT}species/elsewhere/stuff/content/idea/species/plantae/tracheophyta/` +
       `liliopsida/asparagales/asparagaceae/dracaena/trifasciata.yaml`,
   );
 }

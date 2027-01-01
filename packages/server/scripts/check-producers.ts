@@ -332,21 +332,21 @@ const MATERIAL_TURNS: Readonly<Record<string, Shape | "same">> = {
 const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; makes: readonly string[]; shape: Shape }[] = [
   {
     by: "the tanpit",
-    source: "trade-tanning/src/lib/Tanning.ts",
+    source: "trade-tanning/source/lib/Tanning.ts",
     needs: [{ tag: "rawhide", shape: "item" }],
     makes: ["/stuff/idea/material/organic/leather"],
     shape: "item",
   },
   {
     by: "the first cut of a carcass",
-    source: "species/content/stuff/idea/species/kind/animal.yaml",
+    source: "species/elsewhere/stuff/content/idea/species/kind/animal.yaml",
     needs: [],
     makes: ["/stuff/idea/material/food/meat/blood"],
     shape: "bulk",
   },
   {
     by: "the smelting furnace",
-    source: "trade-smelting/src/thing/SmeltingFurnace.ts",
+    source: "trade-smelting/source/thing/SmeltingFurnace.ts",
     needs: [{ tag: "ore", shape: "item" }, { tag: "fuel", shape: "item" }],
     makes: [
       "/stuff/idea/material/alloy/bloom-iron",
@@ -358,7 +358,7 @@ const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; 
   },
   {
     by: "the charcoal clamp",
-    source: "trade-fuel/src/thing/CharcoalPit.ts",
+    source: "trade-fuel/source/thing/CharcoalPit.ts",
     needs: [{ tag: "wood", shape: "item" }],
     makes: ["/stuff/idea/material/organic/charcoal"],
     shape: "item",

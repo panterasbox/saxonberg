@@ -42,7 +42,7 @@ describe('the Treasury pays Saxonberg\'s electricity', () => {
   });
 
   it('⭐ the Compact Utility bills its own pen, so the executive\'s premises are billed too', () => {
-    const row = yamlAt('saxonberg/content/world/saxonberg/idea/grid/saxonberg-power.yaml');
+    const row = yamlAt('saxonberg/content/idea/grid/saxonberg-power.yaml');
     expect((row.data as { billsOwn?: boolean }).billsOwn).toBe(true);
   });
 

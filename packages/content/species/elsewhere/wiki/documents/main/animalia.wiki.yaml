@@ -1,4 +1,3 @@
----
 title: Animalia
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - rung
----
-# Animalia {#animalia}
+body: |
+  # Animalia {#animalia}
 
-The animal kingdom. Anyone who can make out a living thing but nothing of its kind reads it at the floor: *an animal*, sized by its body — *some small animal*, *some large animal*.
+  The animal kingdom. Anyone who can make out a living thing but nothing of its kind reads it at the floor: *an animal*, sized by its body — *some small animal*, *some large animal*.
 
-<composition kind="template" of="/stuff/idea/species/animalia"/>
+  <composition kind="template" of="/stuff/idea/species/animalia"/>

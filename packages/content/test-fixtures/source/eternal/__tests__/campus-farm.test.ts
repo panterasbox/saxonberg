@@ -98,7 +98,7 @@ describe('the campus farm', () => {
     // and the archetype would be equally satisfied either way.
     const farm = parse(
       readFileSync(
-        `${PACK}../trade-farming/content/archetypes/farm.yaml`,
+        `${PACK}../trade-farming/documents/archetypes/farm.archetype.yaml`,
         'utf8',
       ),
     ) as { capabilities: Array<Record<string, unknown>> };

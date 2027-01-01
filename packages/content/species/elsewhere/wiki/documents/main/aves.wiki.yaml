@@ -1,4 +1,3 @@
----
 title: Aves
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - rung
----
-# Aves {#aves}
+body: |
+  # Aves {#aves}
 
-The birds. Anyone who sees feathers but cannot place the kind reads *a bird*.
+  The birds. Anyone who sees feathers but cannot place the kind reads *a bird*.
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/aves"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/aves"/>

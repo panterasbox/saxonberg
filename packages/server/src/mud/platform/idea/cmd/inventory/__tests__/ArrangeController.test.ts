@@ -295,7 +295,7 @@ describe('⭐ a shop window and an altar are rows', () => {
 });
 
 describe('⭐⭐ which pieces first: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/inventory/arrange.yaml';
+  const VIEW = 'platform/documents/cmd/inventory/arrange.command-view.yaml';
   async function say(line: string): Promise<string> {
     self = [];
     const got = await typed(line, VIEW, me as unknown as Stuff, room);

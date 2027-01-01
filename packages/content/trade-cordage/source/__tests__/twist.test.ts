@@ -14,7 +14,7 @@ import TwistController from '../idea/cmd/cordage/TwistController';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
-import TextileStock from '@saxonberg/content-trade-textiles/src/thing/TextileStock';
+import TextileStock from '@saxonberg/content-trade-textiles/source/thing/TextileStock';
 import Rope from '@saxonberg/server/mud/platform/thing/Rope';
 import Location from '@saxonberg/server/mud/platform/place/Location';
 import Muscle from '@saxonberg/server/mud/platform/idea/material/Muscle';

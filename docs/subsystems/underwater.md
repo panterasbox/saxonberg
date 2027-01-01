@@ -22,7 +22,7 @@ This doc is the source of truth for:
   `platform/idea/cmd/movement/LocomotionControllerBase.ts`,
   `AscendController` + `DescendController` (over `SwimVerticalControllerBase`), the water branches of `SwimController` and
   `LieController`, `lib/spatial/{Pullable,Tossable}.ts`, `BuoyMixin`;
-- the water pack — `packages/content/water/src/place/Band.ts`,
+- the water pack — `packages/content/water/source/place/Band.ts`,
   `idea/ColumnWarren.ts`, `idea/exits/ColumnExit.ts`, `lib/AirPocket.ts`,
   `lib/Tide.ts`, the tide halves of `WaterExpanse` and
   `WatercourseCatalogue`, and the band rows under

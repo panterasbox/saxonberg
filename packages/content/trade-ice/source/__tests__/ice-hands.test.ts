@@ -22,7 +22,7 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import IceSheet from '@saxonberg/content-water/src/thing/IceSheet';
+import IceSheet from '@saxonberg/content-water/source/thing/IceSheet';
 import { brain as Bosses } from '../behavior/bosses';
 import { brain as Harvests } from '../behavior/harvests';
 

@@ -45,7 +45,7 @@ import {
   installV1QuantityTagTables,
 } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
-import GroundCharacter, { TEXTURE_MATERIALS } from '@saxonberg/content-ground/src/idea/GroundCharacter';
+import GroundCharacter, { TEXTURE_MATERIALS } from '@saxonberg/content-ground/source/idea/GroundCharacter';
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import type { GrowthProfileData } from '@saxonberg/server/mud/lib/husbandry/Growing';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';

@@ -585,7 +585,7 @@ disjoint:
 | `Lock` on three Exit subclasses | a **keyway** — `{keyway, technology}` + `opensFor` | a bolt, so the door was *permanently* locked |
 
 The bolt-bearing `Door` Things carried no keyway, and the
-keyway-bearing exits (`residence/src/idea/KeyedDoorExit.ts`,
+keyway-bearing exits (`residence/source/idea/KeyedDoorExit.ts`,
 `FrontDoorExit.ts`, `eternal-university/.../DormDoor.ts`) carry no
 `Door` at all. ⚠ So `lock`/`unlock` shipped **afforded by nothing** and
 the reachability sweep held them that way on purpose: conferring either

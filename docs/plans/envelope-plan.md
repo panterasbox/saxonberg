@@ -67,7 +67,7 @@ approximate (±10).
   composer puts `BurnerMixin` **outside** `LightSourceMixin`.
 - Bands: `LIGHT_BANDS = pitch-black · very-dim · dim · lit · bright ·
   blinding`, thresholds in
-  `packages/content/base-library/content/quantity/quantity-tags.yaml:44`
+  `packages/content/base-library/quantity-tags.yaml:44`
   (`0 · 1 · 5 · 20 · 60 · 200` lux). `REQUIRED_BAND_FOR_DETAIL`: shape
   `very-dim`, figure `dim`, detail `lit`, fine `bright`. `canSee` is what
   makes an object read *"something"* in the dark.
@@ -153,7 +153,7 @@ approximate (±10).
   containment outward to the first Atmospheric ancestor with a biome and
   answers `MixinApi.isSkyExposed(biome)`. `restampThermalContentsOf(room)`
   (line 489) is sync.
-- `packages/content/base-library/content/stuff/idea/biome/indoor/baseline.yaml:9`
+- `packages/content/base-library/elsewhere/stuff/content/idea/biome/indoor/baseline.yaml:9`
   authors `_defaultTemperature: { value: 294, unit: K }` — the decree.
   `outdoor/baseline.yaml` authors no temperature. `universe.yaml:11`
   authors 295 K. Other authored temperatures in content: brewing

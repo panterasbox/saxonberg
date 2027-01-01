@@ -2553,7 +2553,7 @@ correct class path. `PackApi.install` writes the Template doc into
 `content` at boot; `StuffApi.clone` picks it up on dispatch.
 
 ```yaml
-# packages/content/platform/content/platform/idea/cmd/perception/FocusController.yaml
+# packages/content/platform/content/idea/cmd/perception/FocusController.yaml
 class: /platform/idea/cmd/perception/FocusController
 data: {}
 ```

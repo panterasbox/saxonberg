@@ -18,7 +18,7 @@ import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/C
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { FormingMixin, type FormableClass } from '@saxonberg/server/mud/lib/craft/Forming';
-import Clay, { type PieceYield } from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay, { type PieceYield } from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 
 /** Bricks an hour, by band — the grain `ceramics.brickTable.rate.<band>` tunes. */
 const RATE: Readonly<Record<CompetenceBandName, number>> = {

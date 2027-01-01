@@ -19,7 +19,7 @@ import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import type { FastTravel } from "@saxonberg/content-tpa/src/lib/FastTravel";
+import type { FastTravel } from "@saxonberg/content-tpa/source/lib/FastTravel";
 import {
   installStore,
   type Doc,
@@ -32,7 +32,7 @@ const KIND_ROOT = fileURLToPath(
   new URL("../../../generic-objects/content/stuff/place", import.meta.url),
 );
 const SEED_ROOT = fileURLToPath(
-  new URL("../../../test-fixtures/content/world/terminus", import.meta.url),
+  new URL("../../../test-fixtures/content", import.meta.url),
 );
 
 /** Recursively load the terminus seed YAMLs → template docs. */

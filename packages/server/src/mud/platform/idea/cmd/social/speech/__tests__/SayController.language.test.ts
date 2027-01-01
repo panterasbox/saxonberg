@@ -62,8 +62,8 @@ let languages: Language[];
 beforeEach(() => {
   StuffApi.clearAll();
   const catalogue = CultureApi.languages();
-  const hold = catalogue.remember(HOLD, catalogue.parse(yaml('cultures/content/ninefold-hold/languages/hold-tongue.yaml'), HOLD));
-  const trade = catalogue.remember(TRADE, catalogue.parse(yaml('platform/content/languages/trade.yaml'), TRADE));
+  const hold = catalogue.remember(HOLD, catalogue.parse(yaml('cultures/documents/ninefold-hold/languages/hold-tongue.language.yaml'), HOLD));
+  const trade = catalogue.remember(TRADE, catalogue.parse(yaml('platform/documents/languages/trade.language.yaml'), TRADE));
   languages = [hold, trade];
   // The store's `language` documents, in the store's (path) order.
   vi.spyOn(LanguageCatalogue.prototype, 'all').mockImplementation(async () => [...languages]);

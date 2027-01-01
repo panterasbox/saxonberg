@@ -40,8 +40,8 @@ import ReasonCatalogue from '../../catalogue/ReasonCatalogue';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 
-const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/bodies/assembly.yaml', import.meta.url));
-const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/content/bodies/legislature.yaml', import.meta.url));
+const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
+const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/elsewhere/compact/documents/legislature.body.yaml', import.meta.url));
 const WREN = '/platform/agent/Avatar/wren-1';
 
 const parser = (): BodyCatalogue => makeStuff(() => new BodyCatalogue());

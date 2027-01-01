@@ -17,7 +17,7 @@ import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/Competence
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import Clay from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 
 /** The clay a reading can read — `Clay`'s surface, probed. */
 interface ReadableClay {

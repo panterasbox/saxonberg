@@ -23,8 +23,8 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type BuildingWarren from '@saxonberg/content-residence/src/idea/BuildingWarren';
-import type { LetAnswer } from '@saxonberg/content-residence/src/lib/LettingWarren';
+import type BuildingWarren from '@saxonberg/content-residence/source/idea/BuildingWarren';
+import type { LetAnswer } from '@saxonberg/content-residence/source/lib/LettingWarren';
 
 const TOPIC = 'act.deed';
 

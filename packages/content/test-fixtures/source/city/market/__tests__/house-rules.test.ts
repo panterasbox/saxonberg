@@ -27,7 +27,7 @@ describe('the shipped house rules (D143)', () => {
   const cat = (): LawCatalogue => makeStuff(() => new LawCatalogue());
 
   it("⭐ the lounge's house rules parse with four norms, the Sump's with one", () => {
-    const lounge = cat().parse(shipped('panterasbox-lounge/content/law/house-rules.yaml'), '/world/lounge/law/house-rules');
+    const lounge = cat().parse(shipped('panterasbox-lounge/documents/law/house-rules.law.yaml'), '/world/lounge/law/house-rules');
     expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getStated('upkeep'), n.getStated('staffWash'), n.getStated('setting')])).toEqual([
       ['house-rules/1.4', '/world/lounge/place/lounge', undefined, undefined, 'shared'],
       ['house-rules/1.5', '/world/lounge/place/side-room', undefined, undefined, 'shared'],
@@ -36,7 +36,7 @@ describe('the shipped house rules (D143)', () => {
     ]);
     expect(lounge.getNorms()[2]?.getRef().text).toBe('Staff wash their hands before they serve.');
     expect(lounge.getNorms()[3]?.getRef().text).toBe('Leave the restroom as clean as you found it.');
-    const sump = cat().parse(shipped('test-fixtures/content/law/sump-house-rules.yaml'), '/world/terminus/law/sump-house-rules');
+    const sump = cat().parse(shipped('test-fixtures/documents/law/sump-house-rules.law.yaml'), '/world/terminus/law/sump-house-rules');
     expect(sump.getTitle()).toBe('House Rules of the Sump');
     expect(sump.getNorms().map((n) => [n.getAt(), n.getStated('upkeep')])).toEqual([['/world/terminus/city/market/dive-bar', 'soiled']]);
     expect(sump.getNorms()[0]?.getRef().text).toBe('Nobody here minds the state of the restroom.');
@@ -44,7 +44,7 @@ describe('the shipped house rules (D143)', () => {
 
   it('⭐ the towpath cottage asks for shoes off, and of nowhere else', () => {
     const [rule, ...rest] = cat()
-      .parse(shipped('test-fixtures/content/law/towpath-cottage-house-rules.yaml'), '/world/terminus/law/towpath-cottage-house-rules')
+      .parse(shipped('test-fixtures/documents/law/towpath-cottage-house-rules.law.yaml'), '/world/terminus/law/towpath-cottage-house-rules')
       .getNorms();
     expect(rest).toEqual([]);
     expect([rule?.getSubjects(), rule?.getStated('footwear'), rule?.getAt()]).toEqual([['footwear'], 'off', '/world/terminus/city/wharfside/cottage']);
@@ -53,8 +53,8 @@ describe('the shipped house rules (D143)', () => {
   it('⭐ the lounge lays its tables shared (articles 1.4 and 1.5), and the bar next to it says nothing of tables', async () => {
     const settings = CraftingApi.placeSettings();
     const path = '/base-library/place-settings/shared';
-    settings.remember(path, settings.parse(shipped('base-library/content/place-settings/shared.yaml'), path));
-    const law = { getPath: () => '/world/lounge/law/house-rules', getKind: () => 'law', getData: () => shipped('panterasbox-lounge/content/law/house-rules.yaml') };
+    settings.remember(path, settings.parse(shipped('base-library/documents/place-settings/shared.place-setting.yaml'), path));
+    const law = { getPath: () => '/world/lounge/law/house-rules', getKind: () => 'law', getData: () => shipped('panterasbox-lounge/documents/law/house-rules.law.yaml') };
     vi.spyOn(DocumentApi, 'list').mockResolvedValue([law] as never);
     vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue({ getExtent: () => '/world/lounge', getParentParcel: () => null } as never);
     const rules = cat();
@@ -65,7 +65,7 @@ describe('the shipped house rules (D143)', () => {
   });
 
   it('P29: a norm sets no setting, pays nothing, schedules nothing', () => {
-    const law = cat().parse(shipped('panterasbox-lounge/content/law/house-rules.yaml'), '/world/lounge/law/house-rules');
+    const law = cat().parse(shipped('panterasbox-lounge/documents/law/house-rules.law.yaml'), '/world/lounge/law/house-rules');
     expect([law.getParameters(), law.getAwards(), law.getSchedule()]).toEqual([[], [], []]);
   });
 });

@@ -47,7 +47,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import Hide from '@saxonberg/content-trade-tanning/src/thing/Hide';
+import Hide from '@saxonberg/content-trade-tanning/source/thing/Hide';
 
 /** ⭐ The kernel `cut` (storage-and-ice D16) — afforded by the instrument. */
 const CUTTING = ['platform/cmd/crafting/cut.yaml'];

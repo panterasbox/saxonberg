@@ -428,7 +428,7 @@ The chain, every link verified:
 |---|---|
 | `CmsLogic` go-live | `StuffApi.findAllByTemplatePath(path)` → `restoreFromTemplate(instance)` **for every live clone**. `PackLogic` does the same on a pack reconcile. |
 | `restoreFromTemplate` | runs the full `hydrate(stuff, tpl.data)` — no per-field opt-out. |
-| the Coin row | `generic-objects/content/stuff/thing/Coin.yaml` declares **`data.quantity: 1`**. |
+| the Coin row | `generic-objects/elsewhere/stuff/content/thing/Coin.yaml` declares **`data.quantity: 1`**. |
 | the gate | `TemplateApplier` is an **allowed caller** of the gated `Coin.setQuantity` — deliberately. ⚠⚠ Its other arm was DECORATIVE until 2026-10-01: `FromTemplate('/platform/idea/persistence/*Hydrator')` was a glob, and `lint:gates` resolved no plain `FromTemplate` at all, so one of the two arms on the method that guards money was unchecked for as long as it existed. Both now name the one row exactly and the gate resolves them. The gate's own comment: *"A `Hydrator` applies a template's … `quantity` through the two-phase `set<Field>` dispatch."* |
 
 > ⛔ **A CMS save or a pack reconcile on the Coin row re-hydrates every

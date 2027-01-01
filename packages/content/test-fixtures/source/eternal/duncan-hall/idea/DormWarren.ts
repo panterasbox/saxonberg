@@ -17,7 +17,7 @@
  * `docs/subsystems/residence.md`.
  */
 
-import { LettingWarren, type LetAnswer } from '@saxonberg/content-residence/src/lib/LettingWarren';
+import { LettingWarren, type LetAnswer } from '@saxonberg/content-residence/source/lib/LettingWarren';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 import type { Attachment } from '@saxonberg/server/mud/lib/place/Warren';
@@ -29,7 +29,7 @@ import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import { ParcelRecord } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import type { LockType } from '@saxonberg/server/mud/lib/lock/Lock';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
-import CirculationExit from '@saxonberg/content-residence/src/idea/CirculationExit';
+import CirculationExit from '@saxonberg/content-residence/source/idea/CirculationExit';
 import FloorStairExit from './FloorStairExit';
 import DormDoor from './DormDoor';
 import DormRoom from '../place/DormRoom';

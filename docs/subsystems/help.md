@@ -451,7 +451,7 @@ the thing it documents, where the wiki is the community's.
 | Read chokepoint + capability filter | `mud/api/help.ts` |
 | REST surface | `backend/HelpRoutes.ts` (mounted in `services/Server.ts`) |
 | Verb | `content/platform/cmd/system/help.yaml` + `mud/platform/idea/cmd/system/Help*Controller.ts` |
-| Warm wiring | `HelpApi.needs`, stood by `AppBootstrap` (no pack `boot:` entry since the scan sweep), `mud/lib/paths.ts`, `platform/content/platform/idea/catalogue/HelpCatalogue.yaml` |
+| Warm wiring | `HelpApi.needs`, stood by `AppBootstrap` (no pack `boot:` entry since the scan sweep), `mud/lib/paths.ts`, `platform/content/idea/catalogue/HelpCatalogue.yaml` |
 
 ## ⭐ The help card exists now — and it is the wiki card
 

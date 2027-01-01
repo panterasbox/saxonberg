@@ -19,7 +19,7 @@ import IceSheet, {
   type GrooveRefusal,
   type ScrapeDone,
   type ScrapeRefusal,
-} from '@saxonberg/content-water/src/thing/IceSheet';
+} from '@saxonberg/content-water/source/thing/IceSheet';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';

@@ -1,4 +1,3 @@
----
 title: Lambret
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - animal
----
-# Lambret {#lambret}
+body: |
+  # Lambret {#lambret}
 
-A small ring-tailed carnivore of cellars and warehouses, kept for the rats it clears. It shares the [[ringtail]]'s rung — [[procyonidae|something like a cat]] — and the two are told apart by one mark: the lambret's tail rings glow.
+  A small ring-tailed carnivore of cellars and warehouses, kept for the rats it clears. It shares the [[ringtail]]'s rung — [[procyonidae|something like a cat]] — and the two are told apart by one mark: the lambret's tail rings glow.
 
-<composition kind="template" of="/stuff/idea/species/lambret"/>
+  <composition kind="template" of="/stuff/idea/species/lambret"/>

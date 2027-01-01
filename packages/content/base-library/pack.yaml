@@ -1,4 +1,5 @@
 id: base-library
+root: /base-library
 version: 0.3.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 description: Foundational substrate — materials, biomes, units.
 

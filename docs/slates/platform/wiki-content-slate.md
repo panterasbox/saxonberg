@@ -365,7 +365,7 @@ a wiki that is not the real one, and every reset still rewrites the corpus.
 
 ## ⚠ Finding — the platform pack cannot ship a wiki page (decomposition, 2026-11-28)
 
-A page under `platform/content/wiki/` reconciles before the platform pack's
+A page under `platform/elsewhere/wiki/content/` reconciles before the platform pack's
 own `/platform/idea/registry/WikiRegistry` row, so the pack fails at reconcile and
 every pack installed after it cascades (`PackLogic.test.ts`'s real-pack
 install went red). The decomposition build's `guide/decay` page ships from

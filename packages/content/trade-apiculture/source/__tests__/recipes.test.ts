@@ -55,7 +55,7 @@ function recipe(pack: string, name: string): RecipeRow {
 /** Every material row in the repo that declares the given tag. */
 function rowTags(path: string): string[] {
   // `/trade/apiculture/idea/material/honey` →
-  // packages/content/trade-apiculture/content/trade/apiculture/idea/material/honey.yaml
+  // packages/content/trade-apiculture/content/idea/material/honey.yaml
   const candidates = [
     join(PACK, 'content', path.replace(/^\//, '') + '.yaml'),
     join(REPO, 'packages/content/trade-winemaking/content', path.replace(/^\//, '') + '.yaml'),

@@ -42,7 +42,7 @@ import { BillLedger, type BillRecord } from '../../../../lib/governance/BillLedg
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 
-const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/bodies/assembly.yaml', import.meta.url));
+const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
 const ASSEMBLY = '/world/testbed/assembly';
 const RULES = `${ASSEMBLY}/rules`;
 const AVATAR = '/platform/agent/Avatar/';

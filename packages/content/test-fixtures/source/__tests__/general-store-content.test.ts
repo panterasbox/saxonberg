@@ -16,7 +16,7 @@ import YAML from "yaml";
 import { effectiveRow, inheritanceIndex, type InheritanceIndex } from "@saxonberg/server/pack-roots";
 
 const STORE_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/world/terminus/city/general-store/", import.meta.url),
+  new URL("../../../test-fixtures/content/city/general-store/", import.meta.url),
 );
 // The object clusters are the generic-objects pack's rows (content-packs wave 3).
 const OBJ_DIR = fileURLToPath(
@@ -25,24 +25,24 @@ const OBJ_DIR = fileURLToPath(
 // The homebrew kit lines (fermentation D15) live with the trades they
 // miniaturize; the carboy + culture jar ride OBJ_DIR (the commons).
 const WINE_DIR = fileURLToPath(
-  new URL("../../../trade-winemaking/content/trade/winemaking/", import.meta.url),
+  new URL("../../../trade-winemaking/content/", import.meta.url),
 );
 const BREW_DIR = fileURLToPath(
-  new URL("../../../trade-brewing/content/trade/brewing/", import.meta.url),
+  new URL("../../../trade-brewing/content/", import.meta.url),
 );
 const DIST_DIR = fileURLToPath(
-  new URL("../../../trade-distilling/content/trade/distilling/", import.meta.url),
+  new URL("../../../trade-distilling/content/", import.meta.url),
 );
 // The growing cluster (pots, seeds, plants) is the produce trade's (libations drain).
 const PRODUCE_DIR = fileURLToPath(
-  new URL("../../../trade-farming/content/trade/farming/", import.meta.url),
+  new URL("../../../trade-farming/content/", import.meta.url),
 );
 // The supplied lines (economic bootstrap D14): the coffee sack is the
 // cooking trade's row, bought at the cash-and-carry on terms and shelved
 // by the keeper — stocked cross-pack like everything else that is not the
 // store's own.
 const COOKING_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/trade/cooking/", import.meta.url),
+  new URL("../../../trade-cooking/content/", import.meta.url),
 );
 // The upkeep kit is the residence pack's (residences D18) — the store
 // stocks it cross-pack, the same way it stocks the farming pots.
@@ -100,16 +100,16 @@ const SERICULTURE_DIR = fileURLToPath(new URL("../../../trade-sericulture/conten
 // already a dependency of this pack; what was missing was a shelf line,
 // so these roots had never needed naming here.
 const COOKING_TOOLS_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/trade/cooking/", import.meta.url),
+  new URL("../../../trade-cooking/content/", import.meta.url),
 );
 const HAULAGE_DIR = fileURLToPath(
   new URL("../../../trade-haulage/content/trade/haulage/", import.meta.url),
 );
 const TEXTILES_DIR = fileURLToPath(
-  new URL("../../../trade-textiles/content/trade/textiles/", import.meta.url),
+  new URL("../../../trade-textiles/content/", import.meta.url),
 );
 const DYEING_DIR = fileURLToPath(
-  new URL("../../../trade-dyeing/content/trade/dyeing/", import.meta.url),
+  new URL("../../../trade-dyeing/content/", import.meta.url),
 );
 
 // ⭐ The wear-part line (assembly W6) reaches four more trades: the
@@ -125,7 +125,7 @@ const TANNING_DIR = fileURLToPath(
   new URL("../../../trade-tanning/content/trade/tanning/", import.meta.url),
 );
 const TAILORING_DIR = fileURLToPath(
-  new URL("../../../trade-tailoring/content/trade/tailoring/", import.meta.url),
+  new URL("../../../trade-tailoring/content/", import.meta.url),
 );
 const RUBBER_DIR = fileURLToPath(
   new URL("../../../trade-rubber/content/trade/rubber/", import.meta.url),
@@ -176,7 +176,7 @@ const GOOD_HOMES: { prefix: string; dir: () => string }[] = [
 ];
 
 const CH_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/world/terminus/city/counting-houses/", import.meta.url),
+  new URL("../../../test-fixtures/content/city/counting-houses/", import.meta.url),
 );
 // The title claims are this pack's (residences D18).
 const MANIFEST = fileURLToPath(

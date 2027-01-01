@@ -24,8 +24,8 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import Rag from '@saxonberg/server/mud/platform/thing/Rag';
-import ControlStructure from '@saxonberg/content-water/src/thing/ControlStructure';
-import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
+import ControlStructure from '@saxonberg/content-water/source/thing/ControlStructure';
+import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
 import type PulpVat from './PulpVat';
 
 /** Kilograms of rag a kilowatt-hour on the shaft beats to pulp. */

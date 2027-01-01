@@ -56,7 +56,7 @@ function addressesUnder(dir: string): string[] {
 
 describe('Address roster — the locality tree under /address', () => {
   it('the /address root is a FolderZone the platform ships', () => {
-    const seed = YAML.parse(readFileSync(join(CONTENT, 'platform/content/address.yaml'), 'utf-8')) as AddressSeed;
+    const seed = YAML.parse(readFileSync(join(CONTENT, 'platform/elsewhere/address/content.yaml'), 'utf-8')) as AddressSeed;
     expect(seed.class).toBe('/platform/idea/zone/FolderZone');
   });
 

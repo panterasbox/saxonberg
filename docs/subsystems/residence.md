@@ -530,7 +530,7 @@ House) were four near-twin controllers in two packs, each carrying the whole
 let sequence and its own copy of who may let (`HallController`,
 `LettingController`). The dorm's end-let had lost the storage eviction on the
 way — a student's goods were destructed with the room (defect C4). The
-sequence moved onto `LettingWarren` (`residence/src/lib/`): mint the unit
+sequence moved onto `LettingWarren` (`residence/source/lib/`): mint the unit
 parcel at the lowest free slot, grant it, key it fresh, hand over the key;
 at the end, the tenant's goods to STORAGE (intact, titled, recoverable —
 since 2026-11-24, into the house's storeroom `Locker`), the shell reverted,

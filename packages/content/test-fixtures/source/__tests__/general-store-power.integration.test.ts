@@ -46,9 +46,9 @@ import { installStore, type Doc } from '@saxonberg/server/mud/lib/persistence/__
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import { standAddressIndex } from '@saxonberg/server/mud/lib/address/__tests__/address-index';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import PowerLedger, { LIGHTS_LINE, POWER_LEDGER_PATH } from '@saxonberg/content-energy/src/idea/PowerLedger';
-import type Charger from '@saxonberg/content-energy/src/thing/Charger';
-import type ColdRoom from '@saxonberg/content-energy/src/place/ColdRoom';
+import PowerLedger, { LIGHTS_LINE, POWER_LEDGER_PATH } from '@saxonberg/content-energy/source/idea/PowerLedger';
+import type Charger from '@saxonberg/content-energy/source/thing/Charger';
+import type ColdRoom from '@saxonberg/content-energy/source/place/ColdRoom';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
 /**
  * ⭐ The ledger's book-keeping methods admit only the grid and the ledger

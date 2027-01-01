@@ -11,7 +11,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
-const CITY = '../../../../../../content/eternal-city/content/world/eternal-city/';
+const CITY = '../../../../../../content/eternal-city/content/';
 const KIND = '/world/eternal-city/thing/kind/trade-counter';
 /** A shop's own things — each shop is a venue folder (alpha-places, at the !861 merge). */
 const root = (shop: string): string => `/world/eternal-city/${shop}/thing/`;

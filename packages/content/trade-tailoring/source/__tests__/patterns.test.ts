@@ -19,7 +19,7 @@ import Garment from "@saxonberg/server/mud/platform/thing/equipment/Garment";
 import MendingTool from "@saxonberg/server/mud/platform/thing/MendingTool";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
-import Hide from "@saxonberg/content-trade-tanning/src/thing/Hide";
+import Hide from "@saxonberg/content-trade-tanning/source/thing/Hide";
 import { makeStuff, makeStuffAtPath } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { makeBody } from "@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";

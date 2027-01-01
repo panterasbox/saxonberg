@@ -59,7 +59,7 @@ import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import {
   BATTERY_SLOT,
   ManaPoweredMixin,
-} from "@saxonberg/content-arcana/src/lib/ManaPowered";
+} from "@saxonberg/content-arcana/source/lib/ManaPowered";
 
 // ⭐ Read BOTTOM-UP, and every layer is forced by something:
 //

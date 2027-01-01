@@ -14,7 +14,7 @@ import type { ActDone } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { FormingMixin, type FormableClass } from '@saxonberg/server/mud/lib/craft/Forming';
 import type { FormClass } from '@saxonberg/server/mud/lib/craft/FormSpec';
-import Clay, { type PieceYield } from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay, { type PieceYield } from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 
 /** Throwing one pot, game-minutes. */
 const THROW_MS = 5 * 60_000;

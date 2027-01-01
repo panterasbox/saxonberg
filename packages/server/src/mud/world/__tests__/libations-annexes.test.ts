@@ -376,7 +376,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
     );
     expect(inTrades).toEqual([]);
     const poured = recipesUnder(join(PACKS, GOODS, 'content', 'recipes', 'poured'));
-    const brakk = join(PACKS, 'cultures/content/ninefold-hold/recipes/brakk.yaml');
+    const brakk = join(PACKS, 'cultures/documents/ninefold-hold/recipes/brakk.recipe.yaml');
     const files = [...poured, brakk].filter(isServe);
     // Three glasses of wine, a soft drink and a pint; the Hold's brakk is its own.
     expect(files.length).toBe(5 + 1);
@@ -388,14 +388,14 @@ describe('libations annexes — the serving recipes and the zone', () => {
       expect(r.outputApplication, f).toBe('bulk');
       expect(r.outputTemplate.startsWith('/trade/hospitality/thing/'), f).toBe(true);
     }
-    const syrup = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/content/recipes/hearth/simple-syrup.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/hearth/simple-syrup');
+    const syrup = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/documents/recipes/hearth/simple-syrup.recipe.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/hearth/simple-syrup');
     expect(syrup.requiresHeatK).toBe(340);
     expect(syrup.outputPortionL).toBe(0.5);
     // ⚠ Sugar is a BULK good in a sack — the slot asked for `kind: item`
     // and there has never been a discrete sugar item, so the shipped
     // recipe could not resolve at all until the cooking build cooked it.
     expect(syrup.inputSlots[0]).toMatchObject({ category: 'sugar', measureL: 0.25 });
-    const mixer = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/content/recipes/poured/soft-drink.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/poured/soft-drink');
+    const mixer = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/documents/recipes/poured/soft-drink.recipe.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/poured/soft-drink');
     expect(mixer.ice).toBe('cubes');
   });
 

@@ -213,7 +213,7 @@ a verb with **several forks, only some of which the pack services**.
 ### BAD
 
 ```
-packages/content/tpa/src/idea/cmd/movement/TeleportController.ts
+packages/content/tpa/source/idea/cmd/movement/TeleportController.ts
 packages/content/tpa/content/system/tpa/cmd/movement/teleport.yaml
 ```
 
@@ -273,7 +273,7 @@ the author had written nothing. The reflex is to ship a subclass.
 ### BAD
 
 ```ts
-// trade-mining/src/idea/MineZone.ts — a CartesianZone that carries `deposit`
+// trade-mining/source/idea/MineZone.ts — a CartesianZone that carries `deposit`
 export default class MineZone extends CartesianZone { /* one field */ }
 ```
 

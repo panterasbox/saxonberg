@@ -40,7 +40,7 @@ function seededDefaultCustodian(): string {
     const doc = YAML.parse(
       readFileSync(
         fileURLToPath(
-          new URL("../../../../../../content/platform/content/settings/economy/banking.yaml", import.meta.url),
+          new URL("../../../../../../content/platform/documents/settings/economy/banking.settings.yaml", import.meta.url),
         ),
         "utf8",
       ),

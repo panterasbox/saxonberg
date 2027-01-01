@@ -51,7 +51,7 @@ import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
-import TextileStock from '@saxonberg/content-trade-textiles/src/thing/TextileStock';
+import TextileStock from '@saxonberg/content-trade-textiles/source/thing/TextileStock';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { ExerciseSource } from '@saxonberg/server/mud/lib/advancement/Exercise';
 

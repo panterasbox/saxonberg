@@ -25,7 +25,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGiver';
 import type { BrainContext } from '@saxonberg/server/mud/lib/behavior/brain';
-import IceSheet from '@saxonberg/content-water/src/thing/IceSheet';
+import IceSheet from '@saxonberg/content-water/source/thing/IceSheet';
 
 export default abstract class IceHand {
   /**

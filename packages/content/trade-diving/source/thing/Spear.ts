@@ -18,8 +18,8 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import Waters, { WATERS_PATH } from '@saxonberg/content-trade-fishing/src/idea/Waters';
-import { TakesFishMixin, type FishCast, type TakeFishOutcome } from '@saxonberg/content-trade-fishing/src/lib/TakesFish';
+import Waters, { WATERS_PATH } from '@saxonberg/content-trade-fishing/source/idea/Waters';
+import { TakesFishMixin, type FishCast, type TakeFishOutcome } from '@saxonberg/content-trade-fishing/source/lib/TakesFish';
 
 /** Below this share of what the reach can hold, nothing comes close enough. */
 const SPEARABLE_LEVEL = 0.15;

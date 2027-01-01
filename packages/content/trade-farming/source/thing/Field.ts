@@ -62,7 +62,7 @@ import GroundCharacter, {
   TEXTURE_MATERIALS,
   type GroundLean,
   type GroundSample,
-} from '@saxonberg/content-ground/src/idea/GroundCharacter';
+} from '@saxonberg/content-ground/source/idea/GroundCharacter';
 import {
   CharacteredSoilMixin,
   CROP_TRANSPIRATION_L_PER_M2_DAY,

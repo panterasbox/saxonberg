@@ -18,9 +18,9 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import TpaTerminal from "../thing/TpaTerminal";
-import ManaCell from "@saxonberg/content-arcana/src/thing/ManaCell";
-import ManaMain from "@saxonberg/content-arcana/src/thing/ManaMain";
-import { BATTERY_SLOT } from "@saxonberg/content-arcana/src/lib/ManaPowered";
+import ManaCell from "@saxonberg/content-arcana/source/thing/ManaCell";
+import ManaMain from "@saxonberg/content-arcana/source/thing/ManaMain";
+import { BATTERY_SLOT } from "@saxonberg/content-arcana/source/lib/ManaPowered";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
 import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";

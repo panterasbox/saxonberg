@@ -37,8 +37,8 @@ import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import type Boat from '../thing/Boat';
-import type ReachWarren from '@saxonberg/content-water/src/idea/ReachWarren';
-import type { ReachWay } from '@saxonberg/content-water/src/idea/exits/ReachExit';
+import type ReachWarren from '@saxonberg/content-water/source/idea/ReachWarren';
+import type { ReachWay } from '@saxonberg/content-water/source/idea/exits/ReachExit';
 
 export const PROPEL_TYPE = 'propel';
 

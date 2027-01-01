@@ -741,7 +741,7 @@ describe("the reference's site pages and its runs (cms W3, D11, D15)", () => {
     kind: 1,
     children: [
       {
-        name: "arcana/src/lib/ManaPowered",
+        name: "arcana/source/lib/ManaPowered",
         kind: Kind.Module,
         children: [
           {
@@ -788,7 +788,7 @@ describe("the reference's site pages and its runs (cms W3, D11, D15)", () => {
       { name: "Bulkable", summary: "Holds matter." },
       { name: "ManaPowered", summary: "Runs on mana from the wall." },
     ]);
-    expect(merged.consumer.map((c) => c.qualified)).toContain("arcana/src/lib/ManaPowered#ManaPowered.drawMana");
+    expect(merged.consumer.map((c) => c.qualified)).toContain("arcana/source/lib/ManaPowered#ManaPowered.drawMana");
     expect(merged.sitePages["mixin.ManaPowered"]).toBe("packs/01/functions/arcana_src_lib_ManaPowered.ManaPoweredMixin.html");
     expect(merged.sitePages["api.FooApi.doThing"]).toBe("classes/mud_api_foo.FooApi.html#doThing");
     expect(merged.site).toEqual(site);

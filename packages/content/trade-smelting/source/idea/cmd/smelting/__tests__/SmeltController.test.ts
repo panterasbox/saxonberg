@@ -20,7 +20,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import SmeltController from '../SmeltController';
 import SmeltingFurnace from '../../../../thing/SmeltingFurnace';
 import Bloom from '../../../../thing/Bloom';
-import Ore from '@saxonberg/content-trade-mining/src/thing/Ore';
+import Ore from '@saxonberg/content-trade-mining/source/thing/Ore';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import OreMaterial from '@saxonberg/server/mud/platform/idea/material/Ore';
 import Alloy from '@saxonberg/server/mud/platform/idea/material/Alloy';

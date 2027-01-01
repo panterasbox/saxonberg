@@ -662,7 +662,7 @@ suite.skipIf(!isOwnedTestWorld())(
     //
     //  - the spile cap, both phases of the verb, the girth refusal, the
     //    season refusal's words, the `look` line →
-    //    `trade-forestry/src/__tests__/SapStandard.test.ts` (14 cases)
+    //    `trade-forestry/source/__tests__/SapStandard.test.ts` (14 cases)
     //  - the boil, the scorch calibration, the syrup tags, the Lounge
     //    accepting it → `…/sugaring.test.ts` (20 cases)
     //  - the act itself — plan, engage, land, walk-away, the vessel by

@@ -28,7 +28,7 @@ import YAML from 'yaml';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}test-fixtures/content/world/terminus/hills/rejection/`;
+const REJECTION = `${CONTENT}test-fixtures/content/hills/rejection/`;
 const QUARRYING = `${CONTENT}trade-quarrying/content/trade/quarrying/`;
 const BASE = `${CONTENT}base-library/content/`;
 
@@ -54,7 +54,7 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     const water = data(`${BASE}stuff/idea/material/bulk/salt-water.yaml`);
     const tags = (water.tags ?? []) as string[];
 
-    const profile = data(`${CONTENT}trade-quarrying/content/maturation-profiles/brine.yaml`);
+    const profile = data(`${CONTENT}trade-quarrying/documents/maturation-profiles/brine.maturation-profile.yaml`);
     expect(tags).toContain(profile.inputCategory);
     expect(profile.mechanism).toBe('evaporative');
     // ⭐ (ceramics W8) The profile takes the WATER; the salt sets itself

@@ -3,7 +3,7 @@ import { callSecPlugin } from "@saxonberg/server/services/loader/vite-plugin";
 
 /**
  * The pack's own suite — its tests travel with its code
- * (`src/**\/__tests__/`) and run under the same call-security stamp
+ * (`source/**\/__tests__/`) and run under the same call-security stamp
  * plugin as the kernel's, so a pack class is stamped here exactly as it
  * is in the server (content-packs, the capability rung). `pnpm -r test`
  * picks this up; `pnpm test:near` routes a changed pack file here.

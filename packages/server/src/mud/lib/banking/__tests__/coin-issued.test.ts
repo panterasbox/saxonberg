@@ -53,7 +53,7 @@ const BANKING_LOGIC = "/platform/idea/api/BankingLogic#BankingLogic";
 function birthRowSays(): string {
   const file = fileURLToPath(
     new URL(
-      "../../../../../../content/platform/content/reasons/banking/coin-not-issued.yaml",
+      "../../../../../../content/platform/documents/reasons/banking/coin-not-issued.reason.yaml",
       import.meta.url,
     ),
   );

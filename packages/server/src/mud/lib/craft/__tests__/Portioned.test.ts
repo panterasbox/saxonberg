@@ -411,7 +411,7 @@ describe('a whole food in portions', () => {
 });
 
 describe('⭐⭐ into how many: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/crafting/cut.yaml';
+  const VIEW = 'platform/documents/cmd/crafting/cut.command-view.yaml';
   let me: Body;
   let lines: string[];
   beforeEach(() => {

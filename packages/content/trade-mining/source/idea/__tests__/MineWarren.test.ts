@@ -18,7 +18,7 @@ import { withSaveMany } from '@saxonberg/server/mud/lib/persistence/__tests__/pm
 import { KERNEL_CONTENT_ROWS } from '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import MineWarren from '../MineWarren';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import MineRoom from '../../place/MineRoom';
 import type { Working } from '../../lib/Working';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';

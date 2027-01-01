@@ -1,4 +1,3 @@
----
 title: Actinopterygii
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - rung
----
-# Actinopterygii {#actinopterygii}
+body: |
+  # Actinopterygii {#actinopterygii}
 
-The ray-finned fish. Anyone who sees a fish but cannot place the kind reads *a fish*.
+  The ray-finned fish. Anyone who sees a fish but cannot place the kind reads *a fish*.
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/actinopterygii"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/actinopterygii"/>

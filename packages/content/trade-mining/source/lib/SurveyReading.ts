@@ -53,8 +53,8 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AddressApi } from '@saxonberg/server/mud/api/address';
 import { DISCOVERY } from '@saxonberg/server/mud/lib/belief/BeliefStore';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import type { GroundSample } from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
+import type { GroundSample } from '@saxonberg/content-ground/source/idea/Deposit';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 

@@ -34,7 +34,7 @@ import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}test-fixtures/content/world/terminus/hills/rejection/`;
+const REJECTION = `${CONTENT}test-fixtures/content/hills/rejection/`;
 const PLATFORM = `${CONTENT}platform/content/platform/`;
 
 function row(abs: string): Record<string, unknown> {
@@ -195,7 +195,7 @@ describe('⭐ the gas country is a ROW', () => {
 
   it('⭐⭐ the hearth will take a vessel on it, which is the one key Stage B needed', () => {
     const hearth = data(
-      `${CONTENT}trade-quarrying/content/trade/quarrying/thing/brine-hearth.yaml`,
+      `${CONTENT}trade-quarrying/content/thing/brine-hearth.yaml`,
     );
     expect((hearth.placements ?? []) as string[]).toContain(Placements.ON);
   });

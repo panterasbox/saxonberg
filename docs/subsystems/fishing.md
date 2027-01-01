@@ -4,7 +4,7 @@ The fishery as a **derived record on a reach**, the shore (a waterside
 PLACE that names its water — maritime revision 3), and the `trade-fishing` capability pack: the tackle, the wait and the
 bite and the landing contest, the traps, bait, a fish you can keep in a
 bowl, six aquatic species, the fisher and the fishmonger. This doc is the
-source of truth for `packages/content/water/src/idea/FisheryRegistry.ts`,
+source of truth for `packages/content/water/source/idea/FisheryRegistry.ts`,
 the water pack's half of the shore seam (`WatercourseCatalogue.readWater`
 / `waterLinesFor`, `FisheryRegistry.readForViewer`), `WatercourseCatalogue.
 waterStateAt`, the species' `Habitat` capability (`habitat` / `fitIn`), and everything under
@@ -52,7 +52,7 @@ zero cost. Reads verify prefix and kind (the herdbook's rule).
 import; two trades (fishing now, hunting later) will read it with no
 common ancestor below `water`; and *a system is true whether or not
 anyone participates*. The trade reads it **by path, duck-typed**
-(`trade-fishing/src/lib/FisheryRead.ts` is the shape it meets it over);
+(`trade-fishing/source/lib/FisheryRead.ts` is the shape it meets it over);
 the water pack imports nothing of the trade. The one word of a trade the
 water pack speaks is a **setting**: `water.fishery.readDiscipline` names
 the Discipline whose band gates the species read at a shore.

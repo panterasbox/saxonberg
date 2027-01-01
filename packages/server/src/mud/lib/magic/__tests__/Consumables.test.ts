@@ -30,7 +30,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/catalogue/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
-import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
+import Scroll from '../../../../../../content/arcana/source/thing/Scroll';
 import { LightSourceMixin } from '../../perception/LightSource';
 import Good from '../../stuff/Good';
 import { Template } from '../../stuff/Template';

@@ -119,7 +119,7 @@ export class ModuleApi {
    * (forward-slashed, trailing slash) → the namespace root it backs
    * (`/arcana`). Consulted BEFORE `SOURCE_ROOT_HINTS` by the URL
    * normalizer, longest directory first, so a pack file
-   * `…/packages/content/arcana/src/thing/Wand.ts` normalizes to
+   * `…/packages/content/arcana/source/thing/Wand.ts` normalizes to
    * `/system/arcana/thing/Wand` — the same string as its template path, which
    * is what keeps `FromModule` gates on pack controllers readable.
    * Populated by pack discovery (`PackApi.registerSources`); a pack

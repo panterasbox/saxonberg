@@ -55,7 +55,7 @@
  * from the other side: state the world remembered belongs on a source.
  */
 
-import Stock from '@saxonberg/content-trade-shopkeeping/src/thing/Stock';
+import Stock from '@saxonberg/content-trade-shopkeeping/source/thing/Stock';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { PersistableApi } from '@saxonberg/server/mud/api/persistable';

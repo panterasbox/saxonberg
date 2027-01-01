@@ -35,7 +35,7 @@ import { SOIL_NITROGEN_RESERVE_KEY } from '@saxonberg/server/mud/lib/husbandry/C
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { CardApi } from '@saxonberg/server/mud/api/card';
-import { TEXTURE_CLASSES, type TextureClass } from '@saxonberg/content-ground/src/idea/GroundCharacter';
+import { TEXTURE_CLASSES, type TextureClass } from '@saxonberg/content-ground/source/idea/GroundCharacter';
 
 export default class SoilSurveyReading extends SoilReading {
   protected override async analyze(

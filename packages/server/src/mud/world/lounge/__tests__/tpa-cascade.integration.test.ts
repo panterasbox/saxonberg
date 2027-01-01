@@ -68,7 +68,7 @@ const PH = TemplateApplier.templatePath;
  * the pack, so the class arrives by path and nothing is imported.
  */
 const TPA_SRC = fileURLToPath(
-  new URL("../../../../../../content/tpa/src", import.meta.url),
+  new URL("../../../../../../content/tpa/source", import.meta.url),
 );
 // Repointed: the lounge routes to the Terminus arrival gate (the standalone
 // University Avenue terminal is retired — Phase 6).

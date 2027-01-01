@@ -1,4 +1,3 @@
----
 title: Burning
 subject:
   kind: mixin
@@ -6,22 +5,22 @@ subject:
 tags:
 - material
 - capability
----
-# Burning {#burning}
+body: |
+  # Burning {#burning}
 
-A substance that **burns** gives heat when it does — so much per
-kilogram — and lights at a temperature of its own. A fire reads both:
-whether a fuel will catch, and how much warmth it gives. Burning leaves
-ash, gives the room its smoke and the air its smell, and puts some of
-itself into whatever is worked over the fire (peat into malt).
+  A substance that **burns** gives heat when it does — so much per
+  kilogram — and lights at a temperature of its own. A fire reads both:
+  whether a fuel will catch, and how much warmth it gives. Burning leaves
+  ash, gives the room its smoke and the air its smell, and puts some of
+  itself into whatever is worked over the fire (peat into malt).
 
-This is a property of a substance, named for its physics; a kind of
-material has it when every member does.
+  This is a property of a substance, named for its physics; a kind of
+  material has it when every member does.
 
-## Kinds that have it {#kinds}
+  ## Kinds that have it {#kinds}
 
-[[NonMetal]], [[FuelGas]], [[Wood]], [[Fiber]], [[Spirit]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Finish]], [[Resin]]
+  [[NonMetal]], [[FuelGas]], [[Wood]], [[Fiber]], [[Spirit]], [[Lipid]], [[Polymer]], [[SolidFuel]], [[Hydrocarbon]], [[Finish]], [[Resin]]
 
-## Materials that have it {#materials}
+  ## Materials that have it {#materials}
 
-<materials capability="Combustion"/>
+  <materials capability="Combustion"/>

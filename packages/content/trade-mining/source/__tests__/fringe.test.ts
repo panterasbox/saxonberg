@@ -27,8 +27,8 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Ore from '@saxonberg/server/mud/platform/idea/material/Ore';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import type { Point } from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
+import type { Point } from '@saxonberg/content-ground/source/idea/Deposit';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REJECTION = join(HERE, '..', '..', '..', 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection');

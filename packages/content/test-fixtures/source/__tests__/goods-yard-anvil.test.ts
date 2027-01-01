@@ -17,7 +17,7 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import YAML from "yaml";
-import Anvil from "@saxonberg/content-trade-smithing/src/thing/Anvil";
+import Anvil from "@saxonberg/content-trade-smithing/source/thing/Anvil";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";

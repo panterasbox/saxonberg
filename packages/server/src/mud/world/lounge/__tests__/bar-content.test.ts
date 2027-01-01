@@ -18,7 +18,7 @@ import { fileURLToPath } from "url";
 import YAML from "yaml";
 
 const LOUNGE_DIR = fileURLToPath(
-  new URL("../../../../../../content/panterasbox-lounge/content/world/lounge/", import.meta.url)
+  new URL("../../../../../../content/panterasbox-lounge/content/", import.meta.url)
 );
 // A firm's marks live under the firm, at `/corpo/<firm>/brands/<mark>`
 // (paths W5): a sign's `brand:` names one by its word, the path's leaf.
@@ -225,7 +225,7 @@ describe("Dave's Bar — neon adornments", () => {
 
   it("⭐ the Volk sign's mark lives under Veshko — `/corpo/veshko/brands/volk` (drive 21)", () => {
     expect(loadLounge("thing/neon-sign/neon-veshko.yaml").data?.brand).toBe("volk");
-    expect(existsSync(`${CONTENT}corpo-veshko/content/corpo/veshko/brands/volk.yaml`)).toBe(true);
+    expect(existsSync(`${CONTENT}corpo-veshko/content/brands/volk.yaml`)).toBe(true);
   });
 
   it("every neon sign carries a real brand mark and emits light", () => {
@@ -253,7 +253,7 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
       const row = YAML.parse(readFileSync(file, "utf8")) as Seed | null;
       if (row?.data && "openingAdvance" in row.data) naming.push(file.slice(CONTENT.length));
     }
-    expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
+    expect(naming).toEqual(["panterasbox-lounge/content/idea/business.yaml"]);
     const bar = loadLounge("idea/business.yaml");
     // The row's comment derives it: 48 lines × the duty's 3z carriage = 144
     // (sanitation W8's paper and soap made it 48), + 26 of weekday wages →

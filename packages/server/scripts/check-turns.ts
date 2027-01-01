@@ -84,13 +84,13 @@ export const TURNS: Readonly<Record<string, string>> = {
   "packages/server/src/mud/platform/idea/api/DiagnosticLogic.ts#typecheckQueue": "one type check at a time: each is a process of some 300 MB",
   "packages/server/src/mud/lib/livestream/Broadcast.ts#streamAlertChain": "the alerts' wording, so they leave for the overlay in the order released",
   "packages/server/src/mud/lib/livestream/BroadcastRecord.ts#recordWrites": "the stream log written through from the one live object that keeps it, in order",
-  "packages/content/transport/src/thing/HarborBook.ts#filing": "the berth book written through from the one live object that keeps it, in order",
+  "packages/content/transport/source/thing/HarborBook.ts#filing": "the berth book written through from the one live object that keeps it, in order",
   "packages/server/src/mud/lib/storage/Store.ts#_settling": "a store settling its own shelves after goods arrive",
   "packages/server/src/mud/lib/place/Warren.ts#_memberCreateChain": "rooms of one warren being made",
-  "packages/content/trade-mining/src/idea/MineWarren.ts#_carveChain": "cuts of one mine being made",
-  "packages/content/water/src/idea/ColumnWarren.ts#_budChain": "bands of one column of water being made",
-  "packages/content/water/src/idea/ReachWarren.ts#_mintChain": "patches of one reach being made",
-  "packages/content/water/src/idea/SeaWarren.ts#_mintChain": "patches of one sea being made",
+  "packages/content/trade-mining/source/idea/MineWarren.ts#_carveChain": "cuts of one mine being made",
+  "packages/content/water/source/idea/ColumnWarren.ts#_budChain": "bands of one column of water being made",
+  "packages/content/water/source/idea/ReachWarren.ts#_mintChain": "patches of one reach being made",
+  "packages/content/water/source/idea/SeaWarren.ts#_mintChain": "patches of one sea being made",
 };
 
 const WAITS = new Set(["then", "catch", "finally"]);

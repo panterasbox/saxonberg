@@ -1,4 +1,3 @@
----
 title: Mammalia
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - rung
----
-# Mammalia {#mammalia}
+body: |
+  # Mammalia {#mammalia}
 
-The mammals. Anyone who sees a coat of fur but cannot place the kind reads *a mammal*.
+  The mammals. Anyone who sees a coat of fur but cannot place the kind reads *a mammal*.
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia"/>

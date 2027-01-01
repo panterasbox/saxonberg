@@ -33,7 +33,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import BarStock from '../thing/BarStock';
-import Bloom from '@saxonberg/content-trade-smelting/src/thing/Bloom';
+import Bloom from '@saxonberg/content-trade-smelting/source/thing/Bloom';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VIEWS = join(HERE, '..', '..', 'content', 'trade', 'smithing', 'cmd', 'crafting');

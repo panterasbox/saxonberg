@@ -415,7 +415,7 @@ lift it. Nothing lifts this one, so nothing should promise it can.
 
 ### The mechanism is shipped, including the error knob
 
-`packages/content/ground/src/idea/Deposit.ts` already carries the model
+`packages/content/ground/source/idea/Deposit.ts` already carries the model
 half, and its **second read is the one this build wants**:
 
 ```ts

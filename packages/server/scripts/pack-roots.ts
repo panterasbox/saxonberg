@@ -373,7 +373,7 @@ function importedClassPath(
       return classPathOfFile(resolve(dirname(file), spec) + ".ts", sources);
     }
     // ⭐ A pack extending ANOTHER pack's class imports it by package
-    // specifier (`@saxonberg/content-trade-textiles/src/thing/TextileStock`
+    // specifier (`@saxonberg/content-trade-textiles/source/thing/TextileStock`
     // — silk's `RawSilk`). Unfollowed, the base read as fieldless and every
     // key a row inherited from it counted as an orphan: a finding invented
     // by the reader, not the row.

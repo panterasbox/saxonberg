@@ -13,7 +13,7 @@
  * (`raw silk`) carries on down the chain.
  */
 
-import TextileStock from '@saxonberg/content-trade-textiles/src/thing/TextileStock';
+import TextileStock from '@saxonberg/content-trade-textiles/source/thing/TextileStock';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';

@@ -14,7 +14,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import Clay from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 import TemperPit from '../thing/TemperPit';
 import ClayVessel from '../thing/ClayVessel';
 import Grog from '../thing/Grog';

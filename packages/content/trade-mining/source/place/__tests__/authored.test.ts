@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import AuthoredWorking from '../AuthoredWorking';
 import MineRoom from '../MineRoom';
 import { WORKING_MIXIN } from '../../lib/Working';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';

@@ -17,7 +17,7 @@ enactment:
   deliberation:
     - docs/slates/society/separation-of-powers-slate.md § 7r (the High Constable — keeping the peace, never content)
     - docs/slates/society/moderation-slate.md § 25g (the Constabulary at launch)
-    - packages/content/platform/content/compact/executive/organization/constabulary.yaml
+    - packages/content/platform/elsewhere/compact/content/executive/organization/constabulary.yaml
 articles:
   - id: '0'
     title: Powers

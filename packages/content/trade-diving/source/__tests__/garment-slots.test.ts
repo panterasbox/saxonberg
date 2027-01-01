@@ -19,10 +19,10 @@ interface Row {
 
 const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
 const ROWS: Record<string, string> = {
-  '/trade/diving/thing/boots': `${PACKS}trade-diving/content/trade/diving/thing/boots.yaml`,
-  '/trade/diving/thing/weight-belt': `${PACKS}trade-diving/content/trade/diving/thing/weight-belt.yaml`,
-  '/stuff/thing/clothes/kind/footwear': `${PACKS}generic-objects/content/stuff/thing/clothes/kind/footwear.yaml`,
-  '/stuff/thing/clothes/kind/belt': `${PACKS}generic-objects/content/stuff/thing/clothes/kind/belt.yaml`,
+  '/trade/diving/thing/boots': `${PACKS}trade-diving/content/thing/boots.yaml`,
+  '/trade/diving/thing/weight-belt': `${PACKS}trade-diving/content/thing/weight-belt.yaml`,
+  '/stuff/thing/clothes/kind/footwear': `${PACKS}generic-objects/elsewhere/stuff/content/thing/clothes/kind/footwear.yaml`,
+  '/stuff/thing/clothes/kind/belt': `${PACKS}generic-objects/elsewhere/stuff/content/thing/clothes/kind/belt.yaml`,
 };
 
 /** A row's effective data: its parent's, then its own on top (one level is all these have). */

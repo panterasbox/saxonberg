@@ -67,7 +67,7 @@ cuts; the status block was re-read against the body and stands.
 - `## Breeding ornamentals — where novelty itself is the value` (no
   `Genome` anywhere — `Seed.ts:7` names it as explicitly out of scope;
   ranching's parentage-seeding exists at
-  `trade-ranching/src/idea/cmd/ranching/BreedController.ts`, for animals)
+  `trade-ranching/source/idea/cmd/ranching/BreedController.ts`, for animals)
 - `## ⭐ Lawns — a flower at field scale` + `### It has real politics,
   because zoning ships` (see Uncertain)
 - `## ⚠⚠ Tulip mania — build the preconditions, NEVER the event` incl.
@@ -209,7 +209,7 @@ says: `Postmortem.interIn` (`lib/mortality/Postmortem.ts:82`, `interred`
 at `:93-97`), `SERVICE_KINDS = repair · treatment · burial`
 (`platform/thing/Tariff.ts:69`), the `forensics` Discipline
 (`platform/…/idea/Discipline/forensics.yaml`), `analyze postmortem`
-(`trade-medicine/src/idea/cmd/perception/AnalyzePostmortemController.ts`
+(`trade-medicine/source/idea/cmd/perception/AnalyzePostmortemController.ts`
 + the stanza on `platform/cmd/perception/analyze.yaml`), the necropolis
 stub (125 lines today, inside Terminus), the monument mason as a GAP
 (`vocations.md:281`). `mortality-slate.md:12` confirms custody / remains

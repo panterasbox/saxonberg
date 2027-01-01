@@ -625,7 +625,7 @@ async function dieImpl(
     // ⚠ **Re-check after every await.** A body can be destructed while
     // it sits in the dying window by something that is not this
     // transition — the fox eats the hen it has just mauled
-    // (`trade-ranching/src/behavior/raids.ts`) — and the window's expiry
+    // (`trade-ranching/source/behavior/raids.ts`) — and the window's expiry
     // then runs `die` on a corpse-shaped hole. A destroyed Stuff is
     // INERT rather than throwing (`api/security.ts`), so without these
     // the mint would clone a body out of `undefined` reads and lay it in

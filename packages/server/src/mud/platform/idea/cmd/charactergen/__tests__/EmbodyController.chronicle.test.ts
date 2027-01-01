@@ -60,7 +60,7 @@ import { parse as parseYaml } from 'yaml';
 
 const TERMINUS_ROW = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../../../../../content/cultures/content/terminus/cultures/terminus.yaml',
+  '../../../../../../../../content/cultures/documents/terminus/cultures/terminus.culture.yaml',
 );
 
 const SAPIENS =

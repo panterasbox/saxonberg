@@ -41,8 +41,8 @@ import type {
   TapSpec,
 } from '@saxonberg/server/mud/lib/species/Species';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
-import { HandledMixin } from '@saxonberg/content-trade-ranching/src/lib/Handled';
-import type { HandleReport } from '@saxonberg/content-trade-ranching/src/lib/Handled';
+import { HandledMixin } from '@saxonberg/content-trade-ranching/source/lib/Handled';
+import type { HandleReport } from '@saxonberg/content-trade-ranching/source/lib/Handled';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -67,7 +67,7 @@ import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable'
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import type { CompositionEntry } from '@saxonberg/server/mud/lib/material/Material';
-import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
+import Tract from '@saxonberg/content-trade-farming/source/place/Tract';
 import { ColonyMixin, APICULTURE } from '../lib/Colony';
 import type { Colonial } from '../lib/Colony';
 import HiveBox from './HiveBox';

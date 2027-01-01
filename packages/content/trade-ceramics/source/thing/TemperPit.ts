@@ -35,7 +35,7 @@ import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import Clay from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 import Grog from './Grog';
 
 function dial(key: string, fallback: number): number {

@@ -68,8 +68,8 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import Species from '@saxonberg/server/mud/lib/species/Species';
 import { FEEDER_KINDS } from '@saxonberg/server/mud/lib/species/Tractability';
-import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
-import Field from '@saxonberg/content-trade-farming/src/thing/Field';
+import Tract from '@saxonberg/content-trade-farming/source/place/Tract';
+import Field from '@saxonberg/content-trade-farming/source/thing/Field';
 // ⚠ A cycle (the book imports the register), safe because the book is
 // only read inside a method, never while either module evaluates.
 import Herdbook from '../thing/Herdbook';

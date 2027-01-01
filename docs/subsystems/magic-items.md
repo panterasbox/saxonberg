@@ -1281,7 +1281,7 @@ independent:
 Braille is what proves they are two: touch-only *and* its own system,
 where raised common letters are the same physical make in the ordinary
 system. Under one field those are indistinguishable. `platform/thing/Signboard` +
-`generic-objects/content/stuff/thing/items/dotted-slate.yaml` are the worked A/B against the
+`generic-objects/elsewhere/stuff/content/thing/items/dotted-slate.yaml` are the worked A/B against the
 equally-embossed `scroll-of-remove-curse`.
 
 The symmetry worth keeping: **braille and cipher are the same field
@@ -1340,17 +1340,17 @@ The demand itself is the shared targeting floor
 
 **Item classes** — kernel: `lib/magic/Charged.ts` (+ the wear wiring) ·
 `Consumable.ts` · `Potable.ts` · `Charge.ts` · `Dose.ts` · `Conduit.ts`;
-the **arcana** pack: `packages/content/arcana/src/thing/{Wand,Scroll,
+the **arcana** pack: `packages/content/arcana/source/thing/{Wand,Scroll,
 Spellbook,Conduit,Ring,Amulet,Potion}.ts` · `src/idea/material/PotionMaterial.ts`;
-the **arcane library**: `packages/content/arcane-library/src/thing/{GlowlightMote,SparkLocus}.ts`
+the **arcane library**: `packages/content/arcane-library/source/thing/{GlowlightMote,SparkLocus}.ts`
 
 **BUC** — `lib/magic/Blessing.ts` (`draw`/`hasOdds`) · `Blessable.ts`
 (`applyMintOdds`) · `platform/idea/api/ResidencyLogic.ts` (the mint-site roll) ·
 `lib/vitals/Vitals.ts` (`canAfflict`) · arcana's `Wand.ts` / `Scroll.ts` / `Ring.ts` / `Amulet.ts`
 (the only composers) · `platform/idea/api/MagicLogic.ts` (`BUC_POTENCY`,
-`execAdjustBlessing`) · `arcane-library/content/stuff/idea/magic/Spell/remove-curse.yaml` ·
-`arcane-library/content/stuff/thing/magic/scroll-of-remove-curse.yaml` ·
-`arcane-library/content/stuff/thing/magic/wand-of-firebolt-cursed.yaml` ·
+`execAdjustBlessing`) · `arcane-library/elsewhere/stuff/content/idea/magic/Spell/remove-curse.yaml` ·
+`arcane-library/elsewhere/stuff/content/thing/magic/scroll-of-remove-curse.yaml` ·
+`arcane-library/elsewhere/stuff/content/thing/magic/wand-of-firebolt-cursed.yaml` ·
 `ring-of-veil.yaml` · `amulet-of-glowlight.yaml` (the worn exemplars)
 
 **Identification** — `lib/identification/Appearance.ts` ·

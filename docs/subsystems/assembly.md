@@ -609,7 +609,7 @@ half is the slate's.
 
 ### The sawmill
 
-`trade-carpentry/src/thing/Sawmill.ts` = `ToolMixin(Good)`, **one class,
+`trade-carpentry/source/thing/Sawmill.ts` = `ToolMixin(Good)`, **one class,
 two rungs, both rows**: `pit-saw` (30 kg/h, holds your hands for the cut)
 and `sawmill` (20 kg/h per kW off the race, ≤ 300; holds nothing of yours
 — the boards are on the floor when you come back). The power read is the

@@ -26,8 +26,8 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 const KINDS = '../../../../../../content/';
-const MEAT = 'base-library/content/stuff/idea/material/kind/soft-tissue';
-const ALLIUM = 'cuisine/content/goods/cuisine/idea/material/kind/allium';
+const MEAT = 'base-library/elsewhere/stuff/content/idea/material/kind/soft-tissue';
+const ALLIUM = 'cuisine/content/idea/material/kind/allium';
 const shipped = (row: string): KineticSpec[] =>
   (YAML.parse(readFileSync(fileURLToPath(new URL(`${KINDS}${row}.yaml`, import.meta.url)), 'utf8')) as {
     data: { kinetics: KineticSpec[] };

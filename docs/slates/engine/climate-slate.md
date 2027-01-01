@@ -111,7 +111,7 @@ Each has exactly what the other lacks.
 
 The whole biome-side climate is these, which is the good news:
 
-1. `packages/content/base-library/content/stuff/idea/biome/universe.yaml:10`
+1. `packages/content/base-library/elsewhere/stuff/content/idea/biome/universe.yaml:10`
    — `_defaultTemperature: { value: 295, unit: K }`.
 2. `packages/server/src/mud/platform/idea/api/WeatherLogic.ts`
    `solarTemperatureDeviationK` — ±10 K annual, ±4 K diurnal, a 3-hour

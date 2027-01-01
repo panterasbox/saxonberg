@@ -1,4 +1,3 @@
----
 title: Oak
 subject:
   kind: template
@@ -6,26 +5,26 @@ subject:
 tags:
 - material
 - wood
----
-# Oak {#oak}
+body: |
+  # Oak {#oak}
 
-A dense hardwood. Slow to grow, hard to work, and worth both.
+  A dense hardwood. Slow to grow, hard to work, and worth both.
 
-## What it is made of {#architecture}
+  ## What it is made of {#architecture}
 
-The panel below is not written down anywhere — it is read out of
-the running world every time somebody opens this page, so it
-cannot drift from the truth.
+  The panel below is not written down anywhere — it is read out of
+  the running world every time somebody opens this page, so it
+  cannot drift from the truth.
 
-<composition kind="template" of="/stuff/idea/material/wood/oak"/>
+  <composition kind="template" of="/stuff/idea/material/wood/oak"/>
 
-## Uses {#uses}
+  ## Uses {#uses}
 
-Furniture, tool handles, and anything that has to take a beating.
-Its density is what makes it good for all three and tiring for
-all three.
+  Furniture, tool handles, and anything that has to take a beating.
+  Its density is what makes it good for all three and tiring for
+  all three.
 
-## Working it {#working}
+  ## Working it {#working}
 
-Hard on tools and slow under them. Budget more time than the
-volume suggests.
+  Hard on tools and slow under them. Budget more time than the
+  volume suggests.

@@ -19,7 +19,7 @@ import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGive
 
 const CONTENT = join(__dirname, '../../../../../../');
 const COOK = CommandDefinition.fromYaml(
-  readFileSync(join(CONTENT, 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml'), 'utf8'),
+  readFileSync(join(CONTENT, 'trade-cooking/documents/cmd/crafting/cook.command-view.yaml'), 'utf8'),
   'cook.yaml',
 );
 const bind = (line: string): unknown => {

@@ -83,13 +83,13 @@ import Ore from '../thing/Ore';
 import Deposit, {
   type Point,
   type GroundSample,
-} from '@saxonberg/content-ground/src/idea/Deposit';
+} from '@saxonberg/content-ground/source/idea/Deposit';
 import {
   StrataMixin,
   type Strata,
   type Cell,
   type MixinCtor,
-} from '@saxonberg/content-ground/src/lib/Strata';
+} from '@saxonberg/content-ground/source/lib/Strata';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
 
 /**

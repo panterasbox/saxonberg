@@ -69,16 +69,16 @@ const SIGNATURES: readonly Signature[] = [
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bstampBatchMark\s*\(/g },
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bapplyBatchGrade\s*\(/g },
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bbatchInputBand\b/g },
-  { file: join(PACKS, 'trade-sugar/src/thing/SugarCopper.ts'), pattern: /\bregrade\s*\(/g },
+  { file: join(PACKS, 'trade-sugar/source/thing/SugarCopper.ts'), pattern: /\bregrade\s*\(/g },
   { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\binto\.setGrade\s*\(/g },
   { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bbandsBelowFine\s*\(/g },
   { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bcast\.setGrade\(mold\.getGrade\(\)\)/g },
-  { file: join(PACKS, 'trade-fuel/src/thing/Ash.ts'), pattern: /\binto\.setGrade\s*\(/g },
+  { file: join(PACKS, 'trade-fuel/source/thing/Ash.ts'), pattern: /\binto\.setGrade\s*\(/g },
   { file: join(MUD, 'lib/craft/Comminuting.ts'), pattern: /\bsack\.(setGradeBand|setMaker)\s*\(/g },
   { file: join(MUD, 'lib/fractionation/Fractionating.ts'), pattern: /\bself\.setGrade\(capped\)/g },
   { file: join(MUD, 'lib/fractionation/Fractionating.ts'), pattern: /\bself\.(getGradeBand|getMaker)\(\)/g },
   { file: join(MUD, 'lib/thermal/Thermal.ts'), pattern: /\bisGraded\(v\)\s*\?\s*v\.getGrade\(\)/g },
-  { file: join(PACKS, 'trade-potash/src/thing/IronPot.ts'), pattern: /\bisGraded\(self\)\s*\?\s*self\.getGrade\(\)/g },
+  { file: join(PACKS, 'trade-potash/source/thing/IronPot.ts'), pattern: /\bisGraded\(self\)\s*\?\s*self\.getGrade\(\)/g },
 ];
 
 /** Source text with comments removed — a site named in prose is not a site. */

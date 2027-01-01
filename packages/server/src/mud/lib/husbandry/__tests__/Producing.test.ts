@@ -2,7 +2,7 @@
  * The taps — **three renewable products, three genuine neglect failures,
  * and no invented punishments.**
  *
- * ⭐ Moved here from `trade-ranching/src/__tests__/taps.test.ts` by the
+ * ⭐ Moved here from `trade-ranching/source/__tests__/taps.test.ts` by the
  * taps build (W0) when `ProducingMixin` was promoted to the kernel: its
  * composers — a cow, a hive and a sap-bearing tree — have no common pack
  * ancestor. The breeding cases stayed in ranching with the species dial

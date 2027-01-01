@@ -48,7 +48,7 @@ import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/t
 import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 import type { ElectionRecord } from '../../../../lib/governance/ElectionLedger';
 
-const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/bodies/assembly.yaml', import.meta.url));
+const FIXTURE_FILE = fileURLToPath(new URL('../../../../../../../content/test-fixtures/elsewhere/world/documents/testbed/assembly.body.yaml', import.meta.url));
 const ORG = '/world/testbed/idea/assembly';
 const AVATAR = '/platform/agent/Avatar/';
 const WREN = `${AVATAR}wren-1`;

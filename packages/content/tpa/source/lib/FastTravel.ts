@@ -78,7 +78,7 @@ import type { Charged } from "@saxonberg/server/mud/lib/magic/Charged";
 import {
   MANA_POWERED_MIXIN,
   type ManaPowered,
-} from "@saxonberg/content-arcana/src/lib/ManaPowered";
+} from "@saxonberg/content-arcana/source/lib/ManaPowered";
 import type { ActOutcome, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
 import type { BusinessStuff } from "@saxonberg/server/mud/api/employment";
 import { DocumentApi } from "@saxonberg/server/mud/api/document";

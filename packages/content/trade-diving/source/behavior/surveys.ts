@@ -27,7 +27,7 @@ import type { TaskKind } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { EngagementSlot } from '@saxonberg/server/mud/lib/activity/Engaged';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
-import type ColumnWarren from '@saxonberg/content-water/src/idea/ColumnWarren';
+import type ColumnWarren from '@saxonberg/content-water/source/idea/ColumnWarren';
 
 interface SurveyConfig {
   board?: string;

@@ -7,7 +7,7 @@ numbers below are the ORIGINAL file's. Originals saved under the scratch
 dir `magic-items/orig/` for diffing. Code was verified in
 `packages/server/src/mud/lib/{magic,identification,residency,vitals,species}`,
 `packages/server/src/mud/platform/idea/api/MagicLogic.ts`,
-`packages/content/arcana/src/**`, `packages/content/arcane-library/**`
+`packages/content/arcana/source/**`, `packages/content/arcane-library/**`
 (18 spell rows, 19 item rows, 3 potion materials), `lib/config/AppSettings.ts`
 (the `magic.charge.*` dials), and the docs of record `magic-items.md` ·
 `magic.md` · `belief.md` · `harm.md` · `residency.md` · `concealment.md` ·
@@ -107,7 +107,7 @@ under it.
 
 ### Superseded — cut
 - `## Two axes, kept apart` body (79–93, 15) — by the code: BUC's *known* state is a per-instance `BlessingBucket` on the item (`Blessable.ts` l.11–17, `getBlessingBucket`, `revealBlessing`), world-known once revealed — NOT *"the same belief machinery"* per viewer; identity stays the belief store → `magic-items.md § Blessed means EFFICIENT` (*the two hidden axes … stay independent*), `§ BUC and merge behavior`. Pointer left; the identity axis is `identification-slate`'s
-- `## Rings & amulets` → *The wearable-augment coupling is already wired* (442–448, 7) — by the code: `arcana/src/thing/Ring.ts:38-44` is `Wearable + Slottable + Blessable + Identifiable + Labeled + Charged + Reserved + Arcane` — no `AugmentMixin`, nothing `confers()`; the effect is a `sustained` Condition discharged from the charge at the `Slotted.occupy` chokepoint (D8: *confer their mixin only while charged* needs a metered draw an augment has no notion of) → `§ Wearing sustains; releasing releases`. Note left
+- `## Rings & amulets` → *The wearable-augment coupling is already wired* (442–448, 7) — by the code: `arcana/source/thing/Ring.ts:38-44` is `Wearable + Slottable + Blessable + Identifiable + Labeled + Charged + Reserved + Arcane` — no `AugmentMixin`, nothing `confers()`; the effect is a `sustained` Condition discharged from the charge at the `Slotted.occupy` chokepoint (D8: *confer their mixin only while charged* needs a metered draw an augment has no notion of) → `§ Wearing sustains; releasing releases`. Note left
 - `### The question the thesis leaves open: who is the endpoint?` body (489–508, 20) — by `arcane-science.md § The second quantity` (2026-08-11): *"it holds that energy by ordinary means … storage obeys ordinary energy density"* is the τ = kJ reading the revision replaced — a shell holds **mana** by *mana density*. The classes table shipped (`Focus` cut): `magic-items.md § The three item classes`. Same call as the fasttravel batch's Part 0. Note left
 - `### The numbers` body (532–542, 11) — by the same revision (100 g of *energetic solid at 3 MJ/kg* is the energy-density footing); the decay clock shipped as `magic.charge.decayPerGameSec` (*calibrate at launch*), *the ruins are full of dead wands* as `§ ChargedMixin's second consumer`'s *magic perishes, matter doesn't — perfect blades and faded rings*. Note left
 - `### Foci perish too — pattern rot` body (621–639, 19) — by the `Focus` cut before merge: `magic-items.md § The mana potion is metabolic` (the ⚠ box: *a second instance of an existing decision*; *no verb to fire it*), `§ ChargedMixin's second consumer` (*D9's pattern-rot clock was the Focus half and went with the class*); the *mages should have gear* intuition is `implements-slate.md`. Note left

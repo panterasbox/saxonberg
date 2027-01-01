@@ -25,7 +25,7 @@ import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 
 const FISH = new URL('../../content/stuff/idea/species/', import.meta.url);
 const FROG = new URL(
-  '../../../species/content/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus.yaml',
+  '../../../species/elsewhere/stuff/content/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus.yaml',
   import.meta.url,
 );
 

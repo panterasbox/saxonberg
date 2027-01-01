@@ -73,7 +73,7 @@
 
 import Location from '@saxonberg/server/mud/platform/place/Location';
 import { PersistableMixin } from '@saxonberg/server/mud/lib/persistence/Persistable';
-import HoldingWarren from '@saxonberg/content-residence/src/idea/HoldingWarren';
+import HoldingWarren from '@saxonberg/content-residence/source/idea/HoldingWarren';
 import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
@@ -120,7 +120,7 @@ import GroundCharacter, {
   type GroundLean,
   type GroundSample,
   type Spot,
-} from '@saxonberg/content-ground/src/idea/GroundCharacter';
+} from '@saxonberg/content-ground/source/idea/GroundCharacter';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';

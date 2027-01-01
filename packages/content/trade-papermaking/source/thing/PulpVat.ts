@@ -23,7 +23,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Sheet from '@saxonberg/server/mud/platform/thing/Sheet';
-import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
+import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
 import PaperMold from './PaperMold';
 import Stamper from './Stamper';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';

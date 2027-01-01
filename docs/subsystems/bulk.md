@@ -702,7 +702,7 @@ spilled, over-poured, or drained-through liquid pools as the floor's
 discrete containment is untouched — an apple dropped in the room is
 still `container = room`, a sibling of the desk, not *placed on* the
 floor. A puddle is the floor's attribute, not a Stuff. The default-floor
-seed (`generic-objects/content/stuff/thing/surface/default-floor.yaml`) carries an uncapped
+seed (`generic-objects/elsewhere/stuff/content/thing/surface/default-floor.yaml`) carries an uncapped
 surface slot, so any room with a floor can pool.
 
 ## Verbs (`content/platform/cmd/bulk/`, `platform/idea/cmd/bulk/`)

@@ -75,7 +75,7 @@ function fillLikeAClone(bottle: { setBulkMaterial: (a: string, m: never) => void
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { ExitableMixin } from '@saxonberg/server/mud/lib/boundary/Exitable';
-import { brain as consigns } from '@saxonberg/content-trade-shopkeeping/src/behavior/consigns';
+import { brain as consigns } from '@saxonberg/content-trade-shopkeeping/source/behavior/consigns';
 import Extra from '@saxonberg/server/mud/platform/agent/Extra';
 import type { BrainContext } from '@saxonberg/server/mud/lib/behavior/brain';
 import { BrainMoves } from '@saxonberg/server/mud/lib/behavior/BrainMoves';
@@ -202,7 +202,7 @@ function rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {
  * file; nothing here imports it.
  */
 const PREMISES = '/world/terminus/city/goods-yards';
-const TERMINUS = fileURLToPath(new URL('../../../test-fixtures/content/world/terminus/city/goods-yards/', import.meta.url));
+const TERMINUS = fileURLToPath(new URL('../../../test-fixtures/content/city/goods-yards/', import.meta.url));
 const YARDS = ['crowsfoot', 'hollis', 'veshko'];
 function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
   const out: Row[] = [];
@@ -588,7 +588,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
       if (verb === 'get') {
         // `get 1 <kw>` — the quantity form the beat uses so a lift takes
         // ONE of a keyword rather than every match on the floor (see
-        // `trade-shopkeeping/src/behavior/consigns.ts`). The real verb takes a leading
+        // `trade-shopkeeping/source/behavior/consigns.ts`). The real verb takes a leading
         // count; the stub has to as well, or the lift silently matches
         // nothing and the beat stops at the first good.
         const rst = /^\d+$/.test(rest[0] ?? '') ? rest.slice(1) : rest;

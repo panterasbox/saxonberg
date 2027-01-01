@@ -20,11 +20,11 @@ const EXPORTS = {
   './pack-roots': './scripts/pack-roots.ts',
 };
 const CTX: PackImportContext = {
-  pack: { id: 'arcana', srcDir: '/proj/packages/content/arcana/src' },
+  pack: { id: 'arcana', srcDir: '/proj/packages/content/arcana/source' },
   dependsOn: ['platform'],
   serverExports: EXPORTS,
 };
-const FILE = '/proj/packages/content/arcana/src/thing/Wand.ts';
+const FILE = '/proj/packages/content/arcana/source/thing/Wand.ts';
 
 describe('exportServes', () => {
   it('longest key wins; a null target blocks', () => {
@@ -67,8 +67,8 @@ describe('check-mud-imports.packImportRefusal', () => {
   });
 
   it('a pack-to-pack import needs the dependency line', () => {
-    expect(packImportRefusal(FILE, '@saxonberg/content-platform/src/thing/X', CTX)).toBeNull();
-    expect(packImportRefusal(FILE, '@saxonberg/content-arcane-library/src/thing/GlowlightMote', CTX)).toMatch(
+    expect(packImportRefusal(FILE, '@saxonberg/content-platform/source/thing/X', CTX)).toBeNull();
+    expect(packImportRefusal(FILE, '@saxonberg/content-arcane-library/source/thing/GlowlightMote', CTX)).toMatch(
       /not in arcana's package.json dependencies/,
     );
   });

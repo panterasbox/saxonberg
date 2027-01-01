@@ -25,10 +25,10 @@ import { parse } from "yaml";
 // bundle lives with the trade whose instruments it collects).
 const CONTENT = fileURLToPath(new URL("../../../../../content/", import.meta.url));
 const ROW: Record<string, string> = {
-  bedroom: "generic-objects/content/stuff/place/room/bedroom.yaml",
-  kitchen: "trade-cooking/content/trade/cooking/place/kitchen.yaml",
-  bathroom: "generic-objects/content/stuff/place/room/bathroom.yaml",
-  living: "generic-objects/content/stuff/place/room/living.yaml",
+  bedroom: "generic-objects/elsewhere/stuff/content/place/room/bedroom.yaml",
+  kitchen: "trade-cooking/content/place/kitchen.yaml",
+  bathroom: "generic-objects/elsewhere/stuff/content/place/room/bathroom.yaml",
+  living: "generic-objects/elsewhere/stuff/content/place/room/living.yaml",
 };
 
 interface Seed {

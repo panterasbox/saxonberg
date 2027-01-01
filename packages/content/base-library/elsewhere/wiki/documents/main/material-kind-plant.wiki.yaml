@@ -1,17 +1,16 @@
----
 title: Plant
 tags:
 - material
 - kind
----
-# Plant {#plant}
+body: |
+  # Plant {#plant}
 
-Organic matter from a plant; it carries the species and tissue it came
-from.
+  Organic matter from a plant; it carries the species and tissue it came
+  from.
 
-A kind of [[Organic]]. It adds [[Living source]] to what its parent has.
-Its kinds: [[Wood]], [[Fiber]], [[Herb]].
+  A kind of [[Organic]]. It adds [[Living source]] to what its parent has.
+  Its kinds: [[Wood]], [[Fiber]], [[Herb]].
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="Plant"/>
+  <materials kind="Plant"/>

@@ -68,7 +68,7 @@ of `Metabolic` — no second clock: it rides the metabolic slices.
 
 ## `relieve`
 
-View `platform/content/platform/cmd/bulk/relieve.yaml` (`category: bulk`,
+View `platform/documents/cmd/bulk/relieve.command-view.yaml` (`category: bulk`,
 beside `vomit` — where matter leaves a body); controller
 `platform/idea/cmd/bulk/RelieveController.ts`, pure IO:
 `excretionPlanFor()` → `this.refuse(context, answer)` or the act, worded by
@@ -97,7 +97,7 @@ null`, `takeWaste(load)` — `WaterSupply` reversed. `WasteLoad` carries
 `lib/cleanliness/CarriedLoads.ts`: organism → load, whose it was, the act).
 Three implementers:
 
-- **`Conduit`** (the water pack's, `content/water/src/thing/Conduit.ts`), a
+- **`Conduit`** (the water pack's, `content/water/source/thing/Conduit.ts`), a
   disposal main: a flush joins a stock in transit released as a first-order
   decay over the sewer's mean transit (an hour), so `dischargeLoad()` rises
   with each flush and is back at the row's standing discharge within hours.
@@ -107,7 +107,7 @@ Three implementers:
   diluted by the flow). Every Terminus district and Hinkley Hills drain to
   the Wharfside city outfall.
 - **`Midden`** (`platform/thing/Midden.ts`) makes compost.
-- **`Reclaimer`** (arcana, `content/arcana/src/thing/Reclaimer.ts`) — the
+- **`Reclaimer`** (arcana, `content/arcana/source/thing/Reclaimer.ts`) — the
   lounge's: `ManaPowered` on the lounge's mana main, it returns the water
   (flush, urine, the bowel's) to the cistern and unmakes the solids at a
   price derived from rows — dry mass × the `waste` material's specific heat
@@ -148,7 +148,7 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
   refuses a second agent; a shut booth is the room's for light and smell,
   never for sound (the flush is overheard, *uses the toilet* is not).
   `go stall` takes a free one. `TpaBooth` is `Singleton(Booth)`.
-- **`Stall`** (generic-objects, `content/generic-objects/src/thing/Stall.ts`)
+- **`Stall`** (generic-objects, `content/generic-objects/source/thing/Stall.ts`)
   = `Props(Lockable(Booth))`: an inside latch; `out` from a latched stall
   unlatches. There is no `wash` inside (no water).
 - **A dropped body stays put.** A dropped connection is nothing special in a

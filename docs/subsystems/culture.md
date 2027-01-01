@@ -19,7 +19,7 @@ Seeding slates: `docs/slates/world/culture-slate.md` (rulings 1–31) and
 
 ## A culture is a row of keyed claims
 
-`culture` is a **document kind** (`packages/content/platform/content/kinds/people/culture.yaml`:
+`culture` is a **document kind** (`packages/content/platform/documents/kinds/people/culture.kind.yaml`:
 `shipped: { dir: cultures }`, `catalogued` by `CultureCatalogue`
 `load: per-path`, `titled: { field: name }`). It has no state, nothing acts
 on it and no query links through it, so it is a document, not an `Idea`

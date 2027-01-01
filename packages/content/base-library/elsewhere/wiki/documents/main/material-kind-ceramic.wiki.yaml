@@ -1,15 +1,14 @@
----
 title: Ceramic
 tags:
 - material
 - kind
----
-# Ceramic {#ceramic}
+body: |
+  # Ceramic {#ceramic}
 
-A fired body (brick, stoneware, porcelain).
+  A fired body (brick, stoneware, porcelain).
 
-A kind of [[Stone]]. It adds nothing of its own.
+  A kind of [[Stone]]. It adds nothing of its own.
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="Ceramic"/>
+  <materials kind="Ceramic"/>

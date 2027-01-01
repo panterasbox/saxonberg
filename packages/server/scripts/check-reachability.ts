@@ -129,7 +129,7 @@
  * nothing — which is the point: prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
- * `test-fixtures/src/city/market/thing/MarketStalls.ts` builds its list by
+ * `test-fixtures/source/city/market/thing/MarketStalls.ts` builds its list by
  * spreading `Stock.commandContributions.peers`, whose entries are
  * literals in `lib/retail/Stock.ts` — a scan confined to the initializer
  * would read that as unconferred. The cost is that a view path appearing

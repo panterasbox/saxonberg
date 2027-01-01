@@ -45,7 +45,7 @@ describe('respiration seeds — new content shapes hydrate', () => {
 
   it('air-tank seed hydrates into a worn air-bulk tank', async () => {
     const data = seedData(
-      '../../../../../../content/generic-objects/content/stuff/thing/gear/air-tank.yaml',
+      '../../../../../../content/generic-objects/elsewhere/stuff/content/thing/gear/air-tank.yaml',
     );
     const tank = makeStuff(() => new AirTank());
     await hydrator().apply(tank, data, { mode: 'mint' });
@@ -61,7 +61,7 @@ describe('respiration seeds — new content shapes hydrate', () => {
 
   it('asphyxiation condition seed hydrates', async () => {
     const data = seedData(
-      '../../../../../../content/platform/content/platform/idea/Condition/respiration/asphyxiation.yaml',
+      '../../../../../../content/platform/content/idea/Condition/respiration/asphyxiation.yaml',
     );
     const cond = makeStuff(() => new Condition());
     await hydrator().apply(cond, data, { mode: 'mint' });

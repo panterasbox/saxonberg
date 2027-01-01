@@ -151,7 +151,7 @@ Two consequences:
 2. The sap tree is **one new species row**.
 
 The only livestock-bound piece is **`ProducingMixin`**, at
-`packages/content/trade-ranching/src/lib/Producing.ts` — a pack `lib/`. A
+`packages/content/trade-ranching/source/lib/Producing.ts` — a pack `lib/`. A
 maple cannot compose it without `trade-forestry` depending on the cattle
 pack, which is absurd, and that is precisely the promotion trigger
 CLAUDE.md states: *substrate goes to the KERNEL when its composers have no

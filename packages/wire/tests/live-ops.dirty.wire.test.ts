@@ -558,13 +558,13 @@ const REPO = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, 
 /** A controller whose one line a drive can read: `testharness clock`. */
 const CLOCK = 'packages/server/src/mud/platform/idea/cmd/system/testharness/TestHarnessClockController.ts';
 /** A test-fixtures class nothing imports: a set of one file. */
-const TINKER = 'packages/content/test-fixtures/src/city/wharfside/agent/Tinker.ts';
+const TINKER = 'packages/content/test-fixtures/source/city/wharfside/agent/Tinker.ts';
 /** A file the drive lands, then edits live. */
 const NOTE = 'packages/wire/fixtures/follow-drive.txt';
 const APP_API = 'packages/server/src/mud/api/app.ts';
 const CONTAINABLE = 'packages/server/src/mud/lib/spatial/Containable.ts';
 const RAISE = 'deploy/needs/drive-counters.yaml';
-const ROW = 'packages/content/platform/content/reasons/update/update-version.yaml';
+const ROW = 'packages/content/platform/documents/reasons/update/update-version.reason.yaml';
 /** How long a look may take to land (a look every 3 s, a reload, a re-read). */
 const LOOK_MS = 90_000;
 

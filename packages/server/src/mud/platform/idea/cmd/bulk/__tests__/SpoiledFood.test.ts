@@ -69,7 +69,7 @@ function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
 
 /**
  * ⚠ The `ptomaine` behavior fixture MIRRORS the shipped seed
- * (`platform/content/platform/idea/Condition/metabolism/ptomaine.yaml`).
+ * (`platform/content/idea/Condition/metabolism/ptomaine.yaml`).
  * A kernel test never names shipped content, so the numbers are restated
  * here; `ConditionCatalogue.test.ts` is what pins the real roster.
  */

@@ -22,7 +22,7 @@ import { Construction } from "@saxonberg/server/mud/lib/material/Construction";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
 import TemplateApplier from "@saxonberg/server/mud/platform/idea/TemplateApplier";
-import Stock from "@saxonberg/content-trade-shopkeeping/src/thing/Stock";
+import Stock from "@saxonberg/content-trade-shopkeeping/source/thing/Stock";
 import PlantPot from "@saxonberg/server/mud/platform/thing/PlantPot";
 import Seed from "@saxonberg/server/mud/platform/thing/Seed";
 import type { Bulkable } from "@saxonberg/server/mud/lib/bulk/Bulkable";
@@ -37,16 +37,16 @@ import { standAddressIndex } from "@saxonberg/server/mud/lib/address/__tests__/a
 // class first imported by two clones at once can be read mid-evaluation
 // by the test module runner ("available exports: ") — a harness quirk, not
 // the world's (a running world loads it once, at first use).
-import "../../../trade-apiculture/src/thing/Hive";
+import "../../../trade-apiculture/source/thing/Hive";
 import { standMaterials } from "@saxonberg/server/mud/lib/material/__tests__/materials";
 
 const PH = TemplateApplier.templatePath;
 const STORE_DIR = fileURLToPath(
-  new URL("../../../test-fixtures/content/world/terminus/city/general-store/", import.meta.url),
+  new URL("../../../test-fixtures/content/city/general-store/", import.meta.url),
 );
 const OBJ_DIR = fileURLToPath(new URL("../../../generic-objects/content/stuff/", import.meta.url));
 // The growing cluster (pots, seeds, plants) is the produce trade's (libations drain).
-const PRODUCE_DIR = fileURLToPath(new URL("../../../trade-farming/content/trade/farming/", import.meta.url));
+const PRODUCE_DIR = fileURLToPath(new URL("../../../trade-farming/content/", import.meta.url));
 // The upkeep kit — the residence pack's, stocked cross-pack.
 const RESIDENCE_DIR = fileURLToPath(new URL("../../../residence/content/system/residence/", import.meta.url));
 const ARCANA_DIR = fileURLToPath(new URL("../../../arcana/content/system/arcana/", import.meta.url));
@@ -61,9 +61,9 @@ const ENERGY_SRC = fileURLToPath(new URL("../../../energy/src", import.meta.url)
 // The apps a phone or a headset installs from its row (aether-devices D2).
 const APP_DIR = fileURLToPath(new URL("../../../platform/content/platform/idea/app/", import.meta.url));
 // The homebrew kit's trade rows (fermentation D15).
-const WINE_DIR = fileURLToPath(new URL("../../../trade-winemaking/content/trade/winemaking/", import.meta.url));
-const BREW_DIR = fileURLToPath(new URL("../../../trade-brewing/content/trade/brewing/", import.meta.url));
-const DIST_DIR = fileURLToPath(new URL("../../../trade-distilling/content/trade/distilling/", import.meta.url));
+const WINE_DIR = fileURLToPath(new URL("../../../trade-winemaking/content/", import.meta.url));
+const BREW_DIR = fileURLToPath(new URL("../../../trade-brewing/content/", import.meta.url));
+const DIST_DIR = fileURLToPath(new URL("../../../trade-distilling/content/", import.meta.url));
 // The small still's CLASS ships in the distilling pack's src/ — the
 // menu.test precedent: register the pack source so the clone resolves.
 const DIST_SRC = fileURLToPath(new URL("../../../trade-distilling/src", import.meta.url));
@@ -81,7 +81,7 @@ const GLASS_DIR = fileURLToPath(new URL("../../../trade-glass/content/trade/glas
 const GLASS_SRC = fileURLToPath(new URL("../../../trade-glass/src", import.meta.url));
 const SMITHING_DIR = fileURLToPath(new URL("../../../trade-smithing/content/trade/smithing/", import.meta.url));
 const TANNING_DIR = fileURLToPath(new URL("../../../trade-tanning/content/trade/tanning/", import.meta.url));
-const TAILORING_DIR = fileURLToPath(new URL("../../../trade-tailoring/content/trade/tailoring/", import.meta.url));
+const TAILORING_DIR = fileURLToPath(new URL("../../../trade-tailoring/content/", import.meta.url));
 // ⭐ The cleansers' shelf (cleanliness W3): soap and the soap-maker's
 // kit, washing soda and naphtha, fuller's earth and chalk.
 const CHANDLERY_DIR = fileURLToPath(new URL("../../../trade-chandlery/content/trade/chandlery/", import.meta.url));
@@ -269,16 +269,16 @@ const ARMS_LINES = [
 // already a dependency of this pack; what was missing was a shelf line,
 // so these roots had never needed naming here.
 const COOKING_TOOLS_DIR = fileURLToPath(
-  new URL("../../../trade-cooking/content/trade/cooking/", import.meta.url),
+  new URL("../../../trade-cooking/content/", import.meta.url),
 );
 const HAULAGE_DIR = fileURLToPath(
   new URL("../../../trade-haulage/content/trade/haulage/", import.meta.url),
 );
 const TEXTILES_DIR = fileURLToPath(
-  new URL("../../../trade-textiles/content/trade/textiles/", import.meta.url),
+  new URL("../../../trade-textiles/content/", import.meta.url),
 );
 const DYEING_DIR = fileURLToPath(
-  new URL("../../../trade-dyeing/content/trade/dyeing/", import.meta.url),
+  new URL("../../../trade-dyeing/content/", import.meta.url),
 );
 
 const ROW_HOMES: { prefix: string; dir: () => string }[] = [

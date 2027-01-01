@@ -38,7 +38,7 @@ import { asModule, makeStuff, makeStuffAtPath, seedKernelContentStore } from '..
 const view = CommandDefinition.fromYaml(
   readFileSync(
     fileURLToPath(
-      new URL('../../../../../../../../content/platform/content/platform/cmd/civics/title.yaml', import.meta.url),
+      new URL('../../../../../../../../content/platform/documents/cmd/civics/title.command-view.yaml', import.meta.url),
     ),
     'utf8',
   ),

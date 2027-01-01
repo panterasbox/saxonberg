@@ -19,7 +19,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import HeatController from '@saxonberg/server/mud/platform/idea/cmd/crafting/HeatController';
 import HammerController from '../HammerController';
 import QuenchController from '../QuenchController';
-import Bloom from '@saxonberg/content-trade-smelting/src/thing/Bloom';
+import Bloom from '@saxonberg/content-trade-smelting/source/thing/Bloom';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';

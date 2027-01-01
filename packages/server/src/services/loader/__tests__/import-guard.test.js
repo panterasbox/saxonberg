@@ -50,8 +50,8 @@ const TREE = {
   'srv/src/mud/lib/z.ts': `export const z = 1;\n`,
   'srv/src/backend/Thing.ts': `export const y = 2;\n`,
   'packages/content/fx/pack.yaml': `id: fx\nroot: /trade/fx\n`,
-  'packages/content/fx/src/idea/bad.ts': `import { exec } from 'node:child_process';\nexport const x = typeof exec;\n`,
-  'packages/content/fx/src/idea/good.ts':
+  'packages/content/fx/source/idea/bad.ts': `import { exec } from 'node:child_process';\nexport const x = typeof exec;\n`,
+  'packages/content/fx/source/idea/good.ts':
     `import { SerialQueue } from '@saxonberg/server/mud/lib/SerialQueue';\nimport * as types from '@saxonberg/types';\n` +
     `export const x = [typeof SerialQueue, typeof types];\n`,
 };

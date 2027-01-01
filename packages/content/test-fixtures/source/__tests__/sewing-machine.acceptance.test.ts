@@ -44,7 +44,7 @@ import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persiste
 
 const SEED = fileURLToPath(
   new URL(
-    "../../../test-fixtures/content/world/terminus/city/general-store/thing/sewing-machine.yaml",
+    "../../../test-fixtures/content/city/general-store/thing/sewing-machine.yaml",
     import.meta.url,
   ),
 );

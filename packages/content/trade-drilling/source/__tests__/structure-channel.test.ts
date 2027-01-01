@@ -32,14 +32,14 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
-import type { FluidBody } from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
+import type { FluidBody } from '@saxonberg/content-ground/source/idea/Deposit';
 import StructureReading from '../idea/reading/StructureReading';
 import { DEPTH_FRACTION, SURVEYING } from '../lib/GroundChannel';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const REJECTION = fileURLToPath(
-  new URL('../../../test-fixtures/content/world/terminus/hills/rejection/', import.meta.url),
+  new URL('../../../test-fixtures/content/hills/rejection/', import.meta.url),
 );
 const MINING = fileURLToPath(
   new URL('../../../trade-mining/content/trade/mining/', import.meta.url),

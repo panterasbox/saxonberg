@@ -37,7 +37,7 @@ import {
 } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
 import SurveyInstrument from '../../../../thing/instrument/SurveyInstrument';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
@@ -395,7 +395,7 @@ describe('surveying', () => {
 
   it('the analyze view declares the survey card at VERB level — recorded, not a leak', () => {
     const PLATFORM = fileURLToPath(
-      new URL('../../../../../../platform/content/platform/cmd/perception/analyze.yaml', import.meta.url),
+      new URL('../../../../../../platform/documents/cmd/perception/analyze.command-view.yaml', import.meta.url),
     );
     const raw = YAML.parse(readFileSync(PLATFORM, 'utf8')) as { opens_card?: string };
     // ⚠ `opens_card` is verb-level in the schema, so this licenses every

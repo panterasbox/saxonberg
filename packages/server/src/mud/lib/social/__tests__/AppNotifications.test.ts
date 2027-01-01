@@ -54,8 +54,8 @@ describe('an app’s declared notifications', () => {
   });
 
   it.each([
-    ['../content/platform/content/platform/idea/app/messages.yaml', '/platform/idea/app/messages', ['message']],
-    ['../content/platform/content/platform/idea/app/calendar.yaml', '/platform/idea/app/calendar', ['missed']],
+    ['../content/platform/content/idea/app/messages.yaml', '/platform/idea/app/messages', ['message']],
+    ['../content/platform/content/idea/app/calendar.yaml', '/platform/idea/app/calendar', ['missed']],
   ])('the shipped row %s declares what its class sends', (file, path, keys) => {
     const row = parseYaml(readFileSync(join(process.cwd(), file), 'utf8')) as { data: { notifications: Record<string, unknown> } };
     const n = new AppNotifications(path, row.data.notifications);

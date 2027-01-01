@@ -57,7 +57,7 @@ import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import Species from '@saxonberg/server/mud/lib/species/Species';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
+import Tract from '@saxonberg/content-trade-farming/source/place/Tract';
 import HerdRegistry, {
   DEFAULT_FEMALE_FRACTION,
   DEFAULT_FOUNDING_MEAN_AGE_DAYS,

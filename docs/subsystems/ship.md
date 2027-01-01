@@ -581,7 +581,7 @@ stamp back and integrates over the hull's line extrapolated backward.
 
 ## Settings (grain)
 
-`packages/content/platform/content/settings/world/ship.yaml`:
+`packages/content/platform/documents/settings/world/ship.settings.yaml`:
 
 | key | value | meaning |
 |---|---|---|
@@ -621,7 +621,7 @@ file's header.
   words).
 - Content: the smack kind (`packages/content/terminus/content/stuff/idea/Ship/smack.yaml`,
   `…/ShipWarren/smack.yaml`, `…/stuff/place/ship/smack{,/deck,/cabin,/hold}.yaml`);
-  `packages/content/platform/content/platform/idea/ShipWarren/authored.yaml`;
+  `packages/content/platform/content/idea/ShipWarren/authored.yaml`;
   the register (`…/platform/idea/ShipRegister/terminus-city.yaml`,
   `content/ships/terminus-city/*.yaml`, `Government/terminus-city.yaml`
   `shipRegister:`); the yard's hull book

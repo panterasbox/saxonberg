@@ -21,7 +21,7 @@ import YAML from "yaml";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { AppSettings } from "@saxonberg/server/mud/lib/config/AppSettings";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import type { FastTravel } from "@saxonberg/content-tpa/src/lib/FastTravel";
+import type { FastTravel } from "@saxonberg/content-tpa/source/lib/FastTravel";
 import {
   installStore,
   type Doc,

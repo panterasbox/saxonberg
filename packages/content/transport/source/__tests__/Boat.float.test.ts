@@ -15,9 +15,9 @@ import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { GeoPosition } from '@saxonberg/server/mud/lib/expanse/GeoPosition';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import WaterExpanse from '@saxonberg/content-water/src/idea/WaterExpanse';
-import WaterBand from '@saxonberg/content-water/src/idea/WaterBand';
-import SeaPatch from '@saxonberg/content-water/src/place/SeaPatch';
+import WaterExpanse from '@saxonberg/content-water/source/idea/WaterExpanse';
+import WaterBand from '@saxonberg/content-water/source/idea/WaterBand';
+import SeaPatch from '@saxonberg/content-water/source/place/SeaPatch';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import Boat from '../thing/Boat';
 

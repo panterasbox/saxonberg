@@ -17,7 +17,7 @@ Conflicts between the requirements and the code, and product gaps (P16). The pla
 2. **A row at the pack's own root has no name under `content/`.** 14 packs ship one (`/trade/hospitality` itself), and platform ships four at
    the top of the tree (`/home` `/wiki` `/studio` `/address`). Proposed: `content.yaml` beside `content/` (the repo's own folder-row shape,
    `lounge.yaml` beside `lounge/`), and `elsewhere/home/content.yaml`.
-3. **One file is in none of the three trees:** `base-library/content/quantity/quantity-tags.yaml` (the tag tables; no address, read by path).
+3. **One file is in none of the three trees:** `base-library/quantity-tags.yaml` (the tag tables; no address, read by path).
    Proposed: `quantity-tags.yaml` beside `pack.yaml`.
 4. **Who is credited for a document.** The authorship projection reads only `.yaml` under `content/`, keyed by the content-relative path. That
    key is right for rows and for in-tree documents (command views, texts, offices…) and is nobody's path for every other document, so

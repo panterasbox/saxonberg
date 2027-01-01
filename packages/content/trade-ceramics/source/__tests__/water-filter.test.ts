@@ -24,7 +24,7 @@ const FILTER = '/trade/ceramics/thing/clay-vessel/water-filter';
 describe('the water filter', () => {
   const filter = data(join(pack, 'content/trade/ceramics/thing/clay-vessel/water-filter.yaml'));
   const body = data(join(pack, 'content/trade/ceramics/idea/material/filter-stoneware.yaml'));
-  const faces = parse(readFileSync(join(content, 'platform/content/settings/economy/faces.yaml'), 'utf8')) as {
+  const faces = parse(readFileSync(join(content, 'platform/documents/settings/economy/faces.settings.yaml'), 'utf8')) as {
     settings: Array<{ key: string; value: string }>;
   };
   const holdsBelow = Number(faces.settings.find((s) => s.key === 'faces.holdsWaterBelow')!.value);
@@ -45,7 +45,7 @@ describe('the water filter', () => {
   });
 
   it('the Terminus potter\'s stall sells one, and prices it', () => {
-    const stall = data(join(content, 'test-fixtures/content/world/terminus/city/market/thing/potters-stall.yaml'));
+    const stall = data(join(content, 'test-fixtures/content/city/market/thing/potters-stall.yaml'));
     const lines = (stall.stockLines as Array<{ itemTemplatePath: string }>).map((l) => l.itemTemplatePath);
     expect(lines).toContain(FILTER);
     expect((stall.prices as Record<string, number>)[FILTER]).toBeGreaterThan(0);

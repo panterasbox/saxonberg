@@ -1373,7 +1373,7 @@ help. The controller's cast-iron sentence was unreachable by any route.
 Fixed 2026-09-16 (the gate is `AlloyedMixin`; the cast-iron check also
 now sits ahead of the heat check, because *"heat it first"* is advice
 that cannot work on a pig). Pinned by
-`trade-smithing/src/__tests__/verb-gates.test.ts`, which checks the YAML
+`trade-smithing/source/__tests__/verb-gates.test.ts`, which checks the YAML
 against the classes — see [antipatterns.md § A view's `requires:` naming
 a mixin the verb's targets don't compose](../antipatterns.md).
 

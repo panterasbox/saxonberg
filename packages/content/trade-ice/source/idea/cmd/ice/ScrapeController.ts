@@ -7,8 +7,8 @@
 import { IceActController } from '../../../lib/IceActController';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { ActPlan } from '@saxonberg/server/mud/lib/craft/ActPlan';
-import type IceSheet from '@saxonberg/content-water/src/thing/IceSheet';
-import type { ScrapeDone, ScrapeRefusal } from '@saxonberg/content-water/src/thing/IceSheet';
+import type IceSheet from '@saxonberg/content-water/source/thing/IceSheet';
+import type { ScrapeDone, ScrapeRefusal } from '@saxonberg/content-water/source/thing/IceSheet';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 
 export default class ScrapeController extends IceActController<'scrape'> {

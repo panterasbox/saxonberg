@@ -1,4 +1,3 @@
----
 title: Somebody's Shame
 tags:
 - tropes
@@ -6,21 +5,21 @@ tags:
 - harm-or-spare
 related:
 - main:tropes
----
-# Somebody's Shame {#somebodys-shame}
+body: |
+  # Somebody's Shame {#somebodys-shame}
 
-<trope of="somebodys-shame">
+  <trope of="somebodys-shame">
 
-Two of Noah's sons walked in backward with a blanket. King Midas's barber whispered it into a hole in the ground, and the reeds grew up and told everybody.
+  Two of Noah's sons walked in backward with a blanket. King Midas's barber whispered it into a hole in the ground, and the reeds grew up and told everybody.
 
-</trope>
+  </trope>
 
-<spoiler level="1" label="writing with it">
+  <spoiler level="1" label="writing with it">
 
-### Writing with it {#writing}
+  ### Writing with it {#writing}
 
-Something harmless and mortifying, and exactly one witness. An accident in a public place is the version the game knows, when somebody helps clean it up. Keep it harmless. If the secret is dangerous, it is a different story.
+  Something harmless and mortifying, and exactly one witness. An accident in a public place is the version the game knows, when somebody helps clean it up. Keep it harmless. If the secret is dangerous, it is a different story.
 
-<trope file="somebodys-shame"/>
+  <trope file="somebodys-shame"/>
 
-</spoiler>
+  </spoiler>

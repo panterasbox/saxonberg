@@ -54,16 +54,16 @@ function wage(rel: string, key: string): number {
 }
 
 const HOUR = 3_600_000;
-const tx = dials('trade-textiles/content/settings/textiles-trade.yaml');
-const sx = dials('trade-sericulture/content/settings/sericulture.yaml');
-const YARN_KG = Number(data('trade-textiles/content/trade/textiles/thing/yarn.yaml').mass);
-const SPINDLE = rate('trade-textiles/content/trade/textiles/thing/drop-spindle.yaml', 'spinning');
-const WHEEL = rate('trade-textiles/content/trade/textiles/thing/spinning-wheel.yaml', 'spinning');
-const LOOM = rate('trade-textiles/content/trade/textiles/thing/hand-loom.yaml', 'weaving');
-const BASIN = rate('trade-sericulture/content/trade/sericulture/thing/reeling-basin.yaml', 'reeling');
-const STRAIN_MG = Number(data('trade-sericulture/content/trade/sericulture/idea/strain/valley-gold.yaml').meanShellMg);
+const tx = dials('trade-textiles/documents/settings/textiles-trade.settings.yaml');
+const sx = dials('trade-sericulture/documents/settings/sericulture.settings.yaml');
+const YARN_KG = Number(data('trade-textiles/content/thing/yarn.yaml').mass);
+const SPINDLE = rate('trade-textiles/content/thing/drop-spindle.yaml', 'spinning');
+const WHEEL = rate('trade-textiles/content/thing/spinning-wheel.yaml', 'spinning');
+const LOOM = rate('trade-textiles/content/thing/hand-loom.yaml', 'weaving');
+const BASIN = rate('trade-sericulture/content/thing/reeling-basin.yaml', 'reeling');
+const STRAIN_MG = Number(data('trade-sericulture/content/idea/strain/valley-gold.yaml').meanShellMg);
 const HOUSE = 'test-fixtures/content/world/terminus/country/hearts-delight/silk-house/';
-const MILL = 'test-fixtures/content/world/terminus/city/wharfside/mill/';
+const MILL = 'test-fixtures/content/city/wharfside/mill/';
 
 /** One web = one plain `weave`: its charge of yarn. */
 const YARN_PER_WEB = tx['textiles.weave.chargeUnits']!;

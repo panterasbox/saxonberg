@@ -30,7 +30,7 @@ import { CompositionMixin } from '@saxonberg/server/mud/lib/material/Composition
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { LyeStrength } from '@saxonberg/server/mud/lib/cleanliness/LyeStrength';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import Ash from '@saxonberg/content-trade-fuel/src/thing/Ash';
+import Ash from '@saxonberg/content-trade-fuel/source/thing/Ash';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { EventApi } from '@saxonberg/server/mud/api/event';
@@ -203,7 +203,7 @@ describe('the rows say what', () => {
 
   it('lye eats protein and tissue — never `organic` or `textile` (rubber stays out of it)', () => {
     const lye = YAML.parse(
-      readFileSync(join(ROOT, '../../../../trade-fuel/content/trade/fuel/idea/material/lye.yaml'), 'utf8'),
+      readFileSync(join(ROOT, '../../../../trade-fuel/content/idea/material/lye.yaml'), 'utf8'),
     ).data as Record<string, unknown>;
     expect(lye.corrosiveTo).toEqual(['protein', 'tissue']);
   });

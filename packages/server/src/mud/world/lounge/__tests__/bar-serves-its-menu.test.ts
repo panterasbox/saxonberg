@@ -47,7 +47,7 @@ import { makeStuff, makeStuffAtPath, withRootContext } from '../../../lib/securi
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
 const PACKS = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-const LOUNGE = join(PACKS, 'panterasbox-lounge/content/world/lounge');
+const LOUNGE = join(PACKS, 'panterasbox-lounge/content');
 const row = (rel: string): Record<string, unknown> => parse(readFileSync(join(LOUNGE, rel), 'utf8')).data;
 
 /** The shipped recipe at a menu's path: `/trade/<x>/recipes/<leaf>` is that pack's own. */

@@ -60,7 +60,7 @@ const CLASSES: Record<string, () => Species> = {
 const FIXTURE_DOORS = ['body', 'variants', 'phenology'] as const;
 /** The realm's list, as species ships it. */
 const REALM_LIST = new URL(
-  '../../../../../../../content/species/content/known-by-sight/realm.yaml',
+  '../../../../../../../content/species/documents/known-by-sight/realm.known-by-sight.yaml',
   import.meta.url,
 );
 

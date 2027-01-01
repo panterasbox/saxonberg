@@ -7,8 +7,8 @@ import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import FerryService from '@saxonberg/content-transport/src/idea/FerryService';
-import FerryExit from '@saxonberg/content-transport/src/idea/FerryExit';
+import FerryService from '@saxonberg/content-transport/source/idea/FerryService';
+import FerryExit from '@saxonberg/content-transport/source/idea/FerryExit';
 import { brain } from '../ferries';
 
 const A = '/landing/a';

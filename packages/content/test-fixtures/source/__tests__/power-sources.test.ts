@@ -34,8 +34,8 @@ import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable'
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { driveAnalyze } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
-import PowerReading from '@saxonberg/content-water/src/idea/reading/PowerReading';
-import Intertie from '@saxonberg/content-energy/src/thing/Intertie';
+import PowerReading from '@saxonberg/content-water/source/idea/reading/PowerReading';
+import Intertie from '@saxonberg/content-energy/source/thing/Intertie';
 
 const content = (pack: string, rel: string): string =>
   fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url));

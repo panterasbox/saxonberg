@@ -1,4 +1,3 @@
----
 title: Orc
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - people
----
-# Orc {#orc}
+body: |
+  # Orc {#orc}
 
-One of the realm's peoples, broad and keen of nose. Like every people of the hominid rung, [[mammalia|a mammal]].
+  One of the realm's peoples, broad and keen of nose. Like every people of the hominid rung, [[mammalia|a mammal]].
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus"/>

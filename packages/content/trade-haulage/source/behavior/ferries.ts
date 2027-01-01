@@ -32,8 +32,8 @@ import { Urgency } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { TaskKind } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { EngagementSlot } from '@saxonberg/server/mud/lib/activity/Engaged';
 import type { BrainContext, BrainStatics } from '@saxonberg/server/mud/lib/behavior/brain';
-import FerryService from '@saxonberg/content-transport/src/idea/FerryService';
-import FerryExit from '@saxonberg/content-transport/src/idea/FerryExit';
+import FerryService from '@saxonberg/content-transport/source/idea/FerryService';
+import FerryExit from '@saxonberg/content-transport/source/idea/FerryExit';
 
 export const brain = class {
   static label = 'ferries';

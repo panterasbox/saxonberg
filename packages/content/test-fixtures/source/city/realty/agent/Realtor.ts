@@ -46,7 +46,7 @@ import { Currency } from "@saxonberg/server/mud/lib/banking/Currency";
 import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
-import type PlatBook from "@saxonberg/content-residence/src/idea/PlatBook";
+import type PlatBook from "@saxonberg/content-residence/source/idea/PlatBook";
 import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import { Refusal } from "@saxonberg/server/mud/lib/errors";
 

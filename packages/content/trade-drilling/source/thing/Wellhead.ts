@@ -78,7 +78,7 @@ import {
 import { PumpSourceMixin, type PumpSource } from '@saxonberg/server/mud/lib/pump/PumpSource';
 import type { Pumping } from '@saxonberg/server/mud/lib/pump/Pumping';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
-import { GroundPointMixin } from '@saxonberg/content-ground/src/lib/GroundPoint';
+import { GroundPointMixin } from '@saxonberg/content-ground/source/lib/GroundPoint';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
@@ -88,11 +88,11 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { BulkAffordance } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
-import type { FluidBody } from '@saxonberg/content-ground/src/idea/Deposit';
+import type { FluidBody } from '@saxonberg/content-ground/source/idea/Deposit';
 import BodyRegister, {
   BODY_REGISTER_PATH,
   type BodyRef,
-} from '@saxonberg/content-ground/src/idea/BodyRegister';
+} from '@saxonberg/content-ground/source/idea/BodyRegister';
 import { BoreRegistry, BORE_REGISTRY_PATH } from '../idea/BoreRegistry';
 import type { DrillingOutfit } from '../idea/DrillingOutfit';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';

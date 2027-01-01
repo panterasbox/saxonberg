@@ -16,7 +16,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { DefaultCalendar } from '@saxonberg/server/mud/lib/time/DefaultCalendar';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import type WaterExpanse from '@saxonberg/content-water/src/idea/WaterExpanse';
+import type WaterExpanse from '@saxonberg/content-water/source/idea/WaterExpanse';
 
 /** How many turns of the tide a page prints (three days). */
 const TURNS = 12;

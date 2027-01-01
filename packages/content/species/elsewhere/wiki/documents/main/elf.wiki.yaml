@@ -1,4 +1,3 @@
----
 title: Elf
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - people
----
-# Elf {#elf}
+body: |
+  # Elf {#elf}
 
-One of the realm's peoples, long-lived and keen of hearing. Like every people of the hominid rung, [[mammalia|a mammal]].
+  One of the realm's peoples, long-lived and keen of hearing. Like every people of the hominid rung, [[mammalia|a mammal]].
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus"/>

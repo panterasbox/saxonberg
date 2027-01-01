@@ -19,8 +19,8 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import IceSheet from '@saxonberg/content-water/src/thing/IceSheet';
-import type { IceRecord } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
+import IceSheet from '@saxonberg/content-water/source/thing/IceSheet';
+import type { IceRecord } from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
 
 /**
  * What the sheet would bear, in words — the same rule of thumb the help

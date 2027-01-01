@@ -42,8 +42,8 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 import type { TraversalGuard, TraverseOptions } from '@saxonberg/server/mud/lib/boundary/Exit';
 
-import type WatercourseCatalogue from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
-import type { IceRecord } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
+import type WatercourseCatalogue from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
+import type { IceRecord } from '@saxonberg/content-water/source/idea/WatercourseCatalogue';
 
 /** Where the water pack's compiled drainage lives. */
 const WATERCOURSE_CATALOGUE = '/system/water/idea/WatercourseCatalogue';

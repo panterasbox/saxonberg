@@ -138,13 +138,13 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ a finish with no heat is not fuel; linseed oil, a Finish now, still is", async () => {
     const gesso = await row(
-      "trade-painting/content/trade/painting/idea/material/gesso.yaml",
+      "trade-painting/content/idea/material/gesso.yaml",
       M + "Finish",
     );
     expect(MixinApi.hasCombustion(gesso)).toBe(true);
     expect(isFuel(gesso)).toBe(false);
     const linseed = await row(
-      "trade-painting/content/trade/painting/idea/material/linseed-oil.yaml",
+      "trade-painting/content/idea/material/linseed-oil.yaml",
       M + "Finish",
     );
     expect(isFuel(linseed)).toBe(true);
@@ -162,7 +162,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ lead leaches into acid by its figure; copper, on the same class, authors none", async () => {
     const lead = await row(
-      "base-library/content/stuff/idea/material/element/lead.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/element/lead.yaml",
       M + "ElementalMetal",
     );
     expect(MixinApi.hasExtraction(lead)).toBe(true);
@@ -170,12 +170,12 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       "lead",
     );
     const copper = await row(
-      "base-library/content/stuff/idea/material/element/copper.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/element/copper.yaml",
       M + "ElementalMetal",
     );
     expect(MixinApi.hasExtraction(copper) && copper.getLeaches()).toEqual([]);
     const pewter = await row(
-      "base-library/content/stuff/idea/material/alloy/pewter.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/alloy/pewter.yaml",
       M + "Alloy",
     );
     expect(
@@ -188,7 +188,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ butter is a Fat: it melts at its own point (F2: milk fat's final melt, 305 K), burns and can go rancid", async () => {
     const butter = await row(
-      "trade-dairying/content/trade/dairying/idea/material/butter.yaml",
+      "trade-dairying/content/idea/material/butter.yaml",
       M + "Fat",
     );
     expect(MixinApi.hasFusion(butter)).toBe(true);
@@ -217,14 +217,14 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ salt is not perishable (and neither is halite)", async () => {
     const salt = await row(
-      "base-library/content/stuff/idea/material/mineral/salt.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/mineral/salt.yaml",
       M + "EdibleSalt",
     );
     expect(MixinApi.hasPerishability(salt)).toBe(false);
     expect(MaterialApi.isPerishable(salt)).toBe(false);
     expect(MixinApi.hasEdibility(salt)).toBe(true);
     const halite = await row(
-      "base-library/content/stuff/idea/material/mineral/halite.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/mineral/halite.yaml",
       M + "EdibleSalt",
     );
     expect(MaterialApi.isPerishable(halite)).toBe(false);
@@ -232,7 +232,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ concrete is a Plaster and still suffers frost", async () => {
     const concrete = await row(
-      "base-library/content/stuff/idea/material/rock/concrete.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/rock/concrete.yaml",
       M + "Plaster",
     );
     expect(MixinApi.hasDegradation(concrete)).toBe(true);
@@ -259,15 +259,15 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ varnish, oil paint and printing ink burn by their oil's share (F7); glaze slip and gesso do not", async () => {
     for (const rel of [
-      "trade-painting/content/trade/painting/idea/material/varnish.yaml",
-      "trade-painting/content/trade/painting/idea/material/paint.yaml",
-      "trade-printing/content/trade/printing/idea/material/printing-ink.yaml",
+      "trade-painting/content/idea/material/varnish.yaml",
+      "trade-painting/content/idea/material/paint.yaml",
+      "trade-printing/content/idea/material/printing-ink.yaml",
     ]) {
       expect(isFuel(await row(rel, M + "Finish"))).toBe(true);
     }
     for (const rel of [
-      "base-library/content/stuff/idea/material/glaze/lead.yaml",
-      "trade-painting/content/trade/painting/idea/material/gesso.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/glaze/lead.yaml",
+      "trade-painting/content/idea/material/gesso.yaml",
     ]) {
       expect(isFuel(await row(rel, M + "Finish"))).toBe(false);
     }
@@ -275,8 +275,8 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ raw skin is a Hide and spoils by rawhide's figures (F8); leather cannot", async () => {
     for (const rel of [
-      "trade-fishing/content/trade/fishing/idea/material/fish-skin.yaml",
-      "trade-tanning/content/trade/tanning/idea/material/hide-scraps.yaml",
+      "trade-fishing/content/idea/material/fish-skin.yaml",
+      "trade-tanning/content/idea/material/hide-scraps.yaml",
     ]) {
       expect(MixinApi.hasPerishability(await row(rel, M + "Hide"))).toBe(true);
       // `MaterialApi.isPerishable` = the capability and an activation energy above 0.
@@ -284,7 +284,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       expect(parseRow(rel).data.waterActivity).toBe(0.98);
     }
     const leather = await row(
-      "base-library/content/stuff/idea/material/organic/leather.yaml",
+      "base-library/elsewhere/stuff/content/idea/material/organic/leather.yaml",
       M + "StructuralTissue",
     );
     expect(MixinApi.hasPerishability(leather)).toBe(false);
@@ -293,12 +293,12 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("whale oil is a Lipid (no toxin, as before); paraffin wax a Hydrocarbon that can be hard", async () => {
     const whale = await row(
-      "trade-fishing/content/trade/fishing/idea/material/whale-oil.yaml",
+      "trade-fishing/content/idea/material/whale-oil.yaml",
       M + "Lipid",
     );
     expect(MixinApi.hasToxicity(whale)).toBe(false);
     const wax = await row(
-      "trade-fuel/content/stuff/idea/material/bulk/paraffin-wax.yaml",
+      "trade-fuel/elsewhere/stuff/content/idea/material/bulk/paraffin-wax.yaml",
       M + "Hydrocarbon",
     );
     expect(MixinApi.hasSolidity(wax)).toBe(true);

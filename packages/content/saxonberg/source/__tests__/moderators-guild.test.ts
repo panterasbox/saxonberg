@@ -25,14 +25,14 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
 
   it("⭐ the constable seat: five seats, hires members, requires the Moderators' Guild", () => {
-    const constable = positionsOf(yamlAt('platform/content/compact/executive/organization/constabulary.yaml')).find((p) => p.key === 'constable')!;
+    const constable = positionsOf(yamlAt('platform/elsewhere/compact/content/executive/organization/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
     expect(constable.requires).toEqual({ member: '/guild/moderators' });
   });
 
   it("the guild: a private guild headed by its body's elected seat (the Clerk's office caretaker) with one unpaid membership seat, hired from by the constable, the Post and the Sergeant at Arms", () => {
-    const row = yamlAt('saxonberg/content/guild/moderators.yaml');
+    const row = yamlAt('saxonberg/elsewhere/guild/content/moderators.yaml');
     const data = row.data as Record<string, unknown>;
     // ⭐ Floor bodies D150 / G-B3: the Guild Master its body elects; while
     // the seat is vacant, the Clerk of the Courts' office as caretaker.
@@ -58,7 +58,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
   });
 
   it("⭐ Pantera's Box Studios (alpha-places D23; standing D42): the show's company, headed by its committee, operating the set and the green room — and holding NO seats: the stream is the constables'", () => {
-    const row = yamlAt('saxonberg/content/world/saxonberg/studio/idea/panteras-box-studios.yaml');
+    const row = yamlAt('saxonberg/content/studio/idea/panteras-box-studios.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
     expect(data.name).toBe("Pantera's Box Studios");
@@ -75,7 +75,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
   });
 
   it("⭐ the Post's moderator (standing D41): two seats, members only, delete · mute · eject at the character level; the Post holds its channels, Help among them", () => {
-    const seat = positionsOf(yamlAt('saxonberg/content/world/saxonberg/post/idea/saxonberg-post.yaml')).find((p) => p.key === 'moderator')!;
+    const seat = positionsOf(yamlAt('saxonberg/content/post/idea/saxonberg-post.yaml')).find((p) => p.key === 'moderator')!;
     expect(seat).toMatchObject({ headcount: 2, hiring: 'members', wageRate: 0 });
     expect(seat.requires).toEqual({ member: '/guild/moderators' });
     expect(seat.moderates).toEqual({ acts: ['delete', 'mute', 'eject'], levels: ['character'] });
@@ -84,16 +84,16 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
       extent: '/world/saxonberg/post/channels',
       holder: { organization: '/world/saxonberg/post/idea/saxonberg-post' },
     });
-    const help = yamlAt('saxonberg/content/subjects/help.yaml');
+    const help = yamlAt('saxonberg/documents/post/channels/help.subject.yaml');
     expect(help.path).toBe('/world/saxonberg/post/channels/help');
     expect(help.channel).toBe(true);
   });
 
   it("⭐ the Sergeant at Arms (standing D42, R-G1): seated by the Speakers; three floor-deputy seats from the guild, delete · mute · eject at the character level; the legislature holds the floor's channels through it", () => {
-    const office = yamlAt('platform/content/compact/offices/sergeant-at-arms.yaml');
+    const office = yamlAt('platform/elsewhere/compact/documents/offices/sergeant-at-arms.office.yaml');
     expect(office).toMatchObject({ branch: 'legislative', createdBy: 'offices-act/S.10' });
     expect(office.appointedBy).toEqual(['speaker-capital-house', 'speaker-labor-house', 'speaker-consumer-house']);
-    const row = yamlAt('platform/content/compact/legislature/organization/sergeant-at-arms.yaml');
+    const row = yamlAt('platform/elsewhere/compact/content/legislature/organization/sergeant-at-arms.yaml');
     expect((row.data as Record<string, unknown>).appointingAuthority).toEqual({ kind: 'office', office: 'sergeant-at-arms' });
     const [deputy, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
@@ -108,7 +108,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
   });
 
   it("its ad: § 25c's questions in order — 6, plus 1 optional; read from anywhere", () => {
-    const ad = new Ad('/world/saxonberg/ads/moderators-guild', yamlAt('saxonberg/content/ads/moderators-guild.yaml'));
+    const ad = new Ad('/world/saxonberg/ads/moderators-guild', yamlAt('saxonberg/documents/ads/moderators-guild.ad.yaml'));
     expect(ad.title).toBe("Moderators' Guild");
     expect(ad.readFromAnywhere()).toBe(true);
     expect(ad.questions.map((q) => q.promptLine())).toEqual([
@@ -123,7 +123,7 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
   });
 
   it("⭐ its government (floor bodies D146): one house of its members by heads, the Guild Master its seat, the Clerk attesting, no executive, its own rule numbers", () => {
-    const body = yamlAt('saxonberg/content/bodies/moderators.yaml');
+    const body = yamlAt('saxonberg/elsewhere/guild/documents/moderators.body.yaml');
     expect(body.path).toBe('/guild/moderators');
     expect(body.name).toBe("Moderators' Guild");
     expect(body.passes).toBe(1);

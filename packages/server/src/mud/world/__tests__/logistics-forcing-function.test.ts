@@ -41,7 +41,7 @@ import { parse } from 'yaml';
 // shop. The forcing function is unchanged; only the path moved.
 const CONSIGNS = fileURLToPath(
   new URL(
-    '../../../../../content/trade-shopkeeping/src/behavior/consigns.ts',
+    '../../../../../content/trade-shopkeeping/source/behavior/consigns.ts',
     import.meta.url,
   ),
 );
@@ -151,12 +151,12 @@ describe('the content the switchover needed', () => {
     // the hand teleports". The hands still never travel; the doors are
     // for the people who come to collect.
     const floors = [
-      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      'test-fixtures/content/city/goods-yards/bottling/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/pantry/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/crowsfoot/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/hollis/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/veshko/place/distillery.yaml',
+      'test-fixtures/content/city/goods-yards/farm/place/yard.yaml',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;
@@ -183,12 +183,12 @@ describe('the content the switchover needed', () => {
      * coordination lesson.
      */
     const floors = [
-      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      'test-fixtures/content/city/goods-yards/bottling/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/pantry/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/crowsfoot/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/hollis/place/floor.yaml',
+      'test-fixtures/content/city/goods-yards/veshko/place/distillery.yaml',
+      'test-fixtures/content/city/goods-yards/farm/place/yard.yaml',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;
@@ -201,7 +201,7 @@ describe('the content the switchover needed', () => {
     // the Authority's network — D2's own limit case, a lane with no
     // intermediate stops and no duration — which is not a loophole but
     // that mechanism doing exactly the work D2 says it does.
-    const bar = yamlAt('panterasbox-lounge/content/world/lounge/place/bar.yaml');
+    const bar = yamlAt('panterasbox-lounge/content/place/bar.yaml');
     const data = (bar.data ?? {}) as Record<string, unknown>;
     expect(data.exits ?? {}).not.toHaveProperty('goods-yards');
     expect(data.props).toContain('/world/lounge/thing/works-board');
@@ -223,7 +223,7 @@ describe('the content the switchover needed', () => {
     // mechanically: an order can only be posted while a unit of the line
     // is still on the shelf, so a par that runs to zero between beats
     // could never be re-ordered.
-    const biz = yamlAt('panterasbox-lounge/content/world/lounge/idea/business.yaml');
+    const biz = yamlAt('panterasbox-lounge/content/idea/business.yaml');
     const data = (biz.data ?? {}) as {
       parLines?: Array<{ category: string; level: number; supplier?: string }>;
     };
@@ -240,7 +240,7 @@ describe('the content the switchover needed', () => {
 
   it('⭐⭐ the carter is the RESERVE SUPPLY, and his rate is authored data', () => {
     // ⭐ Hauling is the carter SEAT's work (agent-taxonomy W5).
-    const house = yamlAt('eternal-city/content/world/eternal-city/trade-court/idea/carrier.yaml');
+    const house = yamlAt('eternal-city/content/trade-court/idea/carrier.yaml');
     const seat = ((house.data as { positions?: Array<{ key: string; duties?: Array<{ brain: string; config?: Record<string, unknown> }> }> }).positions ?? [])
       .find((p) => p.key === 'carter');
     const hauls = (seat?.duties ?? []).find(
@@ -254,7 +254,7 @@ describe('the content the switchover needed', () => {
     // ⭐⭐ The rate is a DIAL with its reasoning beside it, never a
     // constant somebody picked: the NPC is the reserve supply, so a
     // player cannot charge more than he costs and need not accept less.
-    const settings = yamlAt('trade-haulage/content/settings/haulage.yaml') as {
+    const settings = yamlAt('trade-haulage/documents/settings/haulage.settings.yaml') as {
       settings?: Array<{ key: string; value: string }>;
     };
     const keys = (settings.settings ?? []).map((s) => s.key);

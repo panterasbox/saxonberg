@@ -23,7 +23,7 @@ import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import DriftController from '../DriftController';
 import TimberSet from '../../../../thing/TimberSet';
 import MineWarren from '../../../MineWarren';
-import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
+import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 import MineRoom from '../../../../place/MineRoom';
 import Ore from '../../../../thing/Ore';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';

@@ -162,7 +162,7 @@ paving never wears an unshod hoof short.
 - A `difficulty` that the worst issued pair clears at a walk in the dark is a street's. Over 1 it puts a sober walker
   down by day.
 
-⭐ **The launch world lists no hazard**, pinned beside the content (`test-fixtures/src/launch/__tests__/footing.test.ts`):
+⭐ **The launch world lists no hazard**, pinned beside the content (`test-fixtures/source/launch/__tests__/footing.test.ts`):
 not the lounge or Dave's Bar, not Market Street, not Saxonberg. Glass on a floor there is glass somebody dropped, and it
 is on their record; any issued shoe turns it. The testbed's cobbled yard is where the footing rows are used.
 

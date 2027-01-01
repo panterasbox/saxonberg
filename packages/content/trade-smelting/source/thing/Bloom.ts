@@ -43,9 +43,9 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
-import { HammerableMixin, type HammerDone } from '@saxonberg/content-trade-smithing/src/lib/Hammerable';
-import { QuenchableMixin } from '@saxonberg/content-trade-smithing/src/lib/Quenchable';
-import IronCarbon from '@saxonberg/content-trade-smithing/src/lib/IronCarbon';
+import { HammerableMixin, type HammerDone } from '@saxonberg/content-trade-smithing/source/lib/Hammerable';
+import { QuenchableMixin } from '@saxonberg/content-trade-smithing/source/lib/Quenchable';
+import IronCarbon from '@saxonberg/content-trade-smithing/source/lib/IronCarbon';
 
 // ⭐ It answers the smith's two verbs itself (controller-liquidity W9): a
 // bloom's first blow consolidates it ({@link Bloom.firstBlow}); a quench

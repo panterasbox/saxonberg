@@ -67,8 +67,8 @@ describe('lint:goods-packs', () => {
       }),
     );
     expect(found).toHaveLength(5);
-    expect(found).toContain('trade-baking/src/thing/Oven.ts:1: names /goods/larder/thing/loaf');
-    expect(found).toContain('trade-baking/src/thing/Oven.ts:2: names @saxonberg/content-larder');
+    expect(found).toContain('trade-baking/source/thing/Oven.ts:1: names /goods/larder/thing/loaf');
+    expect(found).toContain('trade-baking/source/thing/Oven.ts:2: names @saxonberg/content-larder');
   });
 
   it('fires on a recipe word only the goods ship, and not on one a trade ships too', () => {
@@ -81,7 +81,7 @@ describe('lint:goods-packs', () => {
 
   it('fires on a goods pack’s folder in shipped code, and lets a manifest say where the food went', () => {
     expect(details(baking({ files: { 'src/thing/Oven.ts': "const at = join(CONTENT, 'larder', 'content');\n" } }))).toEqual([
-      'trade-baking/src/thing/Oven.ts:1: names larder',
+      'trade-baking/source/thing/Oven.ts:1: names larder',
     ]);
     expect(details(baking({ files: { 'pack.yaml': 'id: trade-baking\nroot: /trade/baking\ndescription: the loaves are the `larder` pack’s\n' } }))).toEqual([]);
   });

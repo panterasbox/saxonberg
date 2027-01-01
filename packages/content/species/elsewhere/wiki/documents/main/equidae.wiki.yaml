@@ -1,4 +1,3 @@
----
 title: Equidae
 subject:
   kind: template
@@ -6,9 +5,9 @@ subject:
 tags:
 - species
 - rung
----
-# Equidae {#equidae}
+body: |
+  # Equidae {#equidae}
 
-The horse family, and the [[centaur]]'s rung. Someone who can tell a creature is one but not which reads *something like a horse*. A [[mammalia|mammal]].
+  The horse family, and the [[centaur]]'s rung. Someone who can tell a creature is one but not which reads *something like a horse*. A [[mammalia|mammal]].
 
-<composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae"/>
+  <composition kind="template" of="/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae"/>

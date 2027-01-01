@@ -961,7 +961,7 @@ floor — never a guess upward). A pot plant is not banded. With a seed
 `moisture`/`nutrient` observed within `COMPETENCE_HALF_WIDTH[band]`
 (`lib/advancement/CompetenceBand`, the instrumentation bracket's table).
 
-**The campus hand** (`farms` brain, `trade-farming/src/behavior/farms.ts`).
+**The campus hand** (`farms` brain, `trade-farming/source/behavior/farms.ts`).
 Maud Hollis is the university farm's hired hand (`hand` seat, hours
 06–18, `station:` the home field — the roster tick only fetches an
 assignee to a live station). On shift, her beat reads each part of a

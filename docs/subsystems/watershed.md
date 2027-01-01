@@ -1325,7 +1325,7 @@ length, recovery by half-life, `standingAt` / `readFor(band)` / `draw` /
 | | |
 |---|---|
 | **kernel — the physics** | zone elevation (`lib/zone/Zone.ts` + `ZoneApi.elevationFor`) · the precipitation integral and the segment walk (`api/weather.ts` + `platform/idea/api/WeatherLogic.ts`) · the pressure fallback (`platform/idea/api/BiomeLogic.ts`) · the rain→soil edge (`lib/husbandry/Cultivable.ts`) · the supply vocabulary (`lib/supply/SupplyState.ts`) · the `water-right` kind (`lib/document/DocumentKinds.ts`) · `ParcelRecord.reach` · `Material.purifiedByBoiling` (fired by the thermal phase engine) · `analyze water` |
-| **`water` pack — the works** | `Watercourse`, `WatercourseCatalogue`, `Conduit`, `ControlStructure`, `StorageNode`, `WaterRightRegistry` at **`/system/water/<branch>/`** — `packages/content/water/src/` |
+| **`water` pack — the works** | `Watercourse`, `WatercourseCatalogue`, `Conduit`, `ControlStructure`, `StorageNode`, `WaterRightRegistry` at **`/system/water/<branch>/`** — `packages/content/water/source/` |
 | **content** | the basins and Terminus's works — `world-seed` (the watercourses + the localities' declarations), `terminus` (Wharfside, the valley road, the aqueduct), `hinkley-hills` (the District tank) |
 
 The split follows arcana's membership test: **a capability pack holds
@@ -1337,7 +1337,7 @@ residences build established.
 ## Dials
 
 Everything tunable lives in **one** authored file,
-`packages/content/water/content/settings/water.yaml`, because the
+`packages/content/water/documents/settings/water.settings.yaml`, because the
 numbers only make sense read against each other: how hard it rains
 decides how much a bed gets, which decides how much a reach carries,
 which decides whether a right binds.
@@ -1452,7 +1452,7 @@ container nor a body: it is a LEDGER. `WaterLedger`
 (`/system/water/idea/WaterLedger`, row `/system/water/idea/ledger`, a
 `Registrar` singleton the water pack owns) files one `water-ledger`
 document per subject (the document kind is a row,
-`packages/content/water/content/kinds/water-ledger.yaml`), at the
+`packages/content/water/documents/kinds/water-ledger.kind.yaml`), at the
 register's prefix plus the subject's durable handle. Two acts: `read`
 (once, as the subject stands up — its hydration source) and `file` (after
 every act that changes its history); writes are single-flight per subject,

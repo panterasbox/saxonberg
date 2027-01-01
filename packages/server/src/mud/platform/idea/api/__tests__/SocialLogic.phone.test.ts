@@ -59,7 +59,7 @@ const NUDGE = '/test/pack/idea/app/nudge';
 const CONTENT = join(process.cwd(), '../content');
 const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(join(CONTENT, at), 'utf8')) as Record<string, unknown>;
 const APPS: Record<string, Record<string, unknown>> = {
-  [MESSAGES]: yaml('platform/content/platform/idea/app/messages.yaml').data as Record<string, unknown>,
+  [MESSAGES]: yaml('platform/content/idea/app/messages.yaml').data as Record<string, unknown>,
   // An author's app: rows alone, asking to pop up.
   [NUDGE]: {
     appName: 'Nudge',
@@ -69,8 +69,8 @@ const APPS: Record<string, Record<string, unknown>> = {
 };
 const REASONS: Record<string, Record<string, unknown>> = {
   hired: { topic: 'system', says: "You've been appointed." },
-  'message-said': yaml('platform/content/reasons/notify/message-said.yaml'),
-  'notify-waited': yaml('platform/content/reasons/notify/notify-waited.yaml'),
+  'message-said': yaml('platform/documents/reasons/notify/message-said.reason.yaml'),
+  'notify-waited': yaml('platform/documents/reasons/notify/notify-waited.reason.yaml'),
   '/test/pack/reasons/nudged': { topic: 'session.notice', says: 'You looked yourself over.' },
 };
 

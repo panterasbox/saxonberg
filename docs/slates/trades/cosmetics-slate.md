@@ -221,7 +221,7 @@ the one appearance axis that could be *acted on*. It must still never be
 # Open questions
 
 1. *Resolved — `dyeing` got its own Discipline
-   (`trade-dyeing/content/trade/dyeing/idea/Discipline/dyeing.yaml`);
+   (`trade-dyeing/content/idea/Discipline/dyeing.yaml`);
    there is no `apothecary` Discipline.*
 2. *Resolved for cloth — two mordant dyes × four mordants plus woad as
    the vat-dye exception → textiles.md § Dye, wash and fade. Hair rides

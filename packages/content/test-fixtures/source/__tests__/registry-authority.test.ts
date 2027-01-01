@@ -32,7 +32,7 @@ function seededRegistry(): BusinessEntity {
     readFileSync(
       fileURLToPath(
         new URL(
-          '../../../test-fixtures/content/world/terminus/city/registry/business.yaml',
+          '../../../test-fixtures/content/city/registry/business.yaml',
           import.meta.url,
         ),
       ),

@@ -44,7 +44,7 @@ import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
 import type { ActDone, ActPlan, ActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
-import Bole, { type SawRefusal } from '@saxonberg/content-trade-forestry/src/thing/Bole';
+import Bole, { type SawRefusal } from '@saxonberg/content-trade-forestry/source/thing/Bole';
 
 /** The through-sawn board row. */
 export const BOARD_PATH = '/trade/carpentry/thing/timber/board';

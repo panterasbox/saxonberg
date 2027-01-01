@@ -1,16 +1,15 @@
----
 title: Mineral
 tags:
 - material
 - kind
----
-# Mineral {#mineral}
+body: |
+  # Mineral {#mineral}
 
-What was never alive: metal, stone, salt, alkali, water, gas.
+  What was never alive: metal, stone, salt, alkali, water, gas.
 
-A kind of [[Materials]]. It adds nothing of its own.
-Its kinds: [[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Acid]], [[Alkali]], [[Water]], [[Gas]].
+  A kind of [[Materials]]. It adds nothing of its own.
+  Its kinds: [[Metal]], [[NonMetal]], [[Stone]], [[Salt]], [[Acid]], [[Alkali]], [[Water]], [[Gas]].
 
-## Its materials {#materials}
+  ## Its materials {#materials}
 
-<materials kind="Mineral"/>
+  <materials kind="Mineral"/>

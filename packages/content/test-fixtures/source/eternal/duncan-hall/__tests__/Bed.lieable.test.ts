@@ -113,7 +113,7 @@ describe("the dorm fixtures earn their classes", () => {
       readFileSync(
         fileURLToPath(
           new URL(
-            "../../../../../test-fixtures/content/world/terminus/eternal/duncan-hall/thing/tap.yaml",
+            "../../../../../test-fixtures/content/eternal/duncan-hall/thing/tap.yaml",
             import.meta.url,
           ),
         ),

@@ -194,7 +194,7 @@ general store at the labor bench's ask).
 
 ## The labor bench — a luxury is hours
 
-`trade-sericulture/src/__tests__/labor.bench.test.ts` reads the shipped
+`trade-sericulture/source/__tests__/labor.bench.test.ts` reads the shipped
 dials and rows and prints attended hours per web and per kg of fiber —
 linen ~2.6 h/kg, wool ~2.2, **silk ~170** — with a rearing priced as
 ATTENDANCE (two 15-minute visits a day for the four feeding weeks), and

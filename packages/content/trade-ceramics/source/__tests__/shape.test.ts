@@ -20,7 +20,7 @@ import { TestActor } from '@saxonberg/server/mud/platform/idea/cmd/crafting/__te
 import { rememberDisciplines } from '@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures';
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import type { ShapePlan, ShapeRefusal } from '@saxonberg/server/mud/lib/craft/Shapeable';
-import Clay from '@saxonberg/content-trade-quarrying/src/thing/Clay';
+import Clay from '@saxonberg/content-trade-quarrying/source/thing/Clay';
 import Wheel from '../thing/Wheel';
 import BrickTable from '../thing/BrickTable';
 import ClayVessel from '../thing/ClayVessel';

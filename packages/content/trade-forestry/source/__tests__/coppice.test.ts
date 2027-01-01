@@ -20,19 +20,19 @@ const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
 function row(rel: string): Record<string, unknown> {
   const own = YAML.parse(readFileSync(`${CONTENT}${rel}`, 'utf8')) as Record<string, unknown>;
   if (own.extends !== '/stuff/idea/material/kind/wood') return own;
-  const kind = row('base-library/content/stuff/idea/material/kind/wood.yaml');
+  const kind = row('base-library/elsewhere/stuff/content/idea/material/kind/wood.yaml');
   return { ...own, data: { ...(kind.data as object), ...(own.data as object) } };
 }
 
-const STOOL = 'trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml';
-const HAZEL_KIND = 'trade-forestry/content/trade/forestry/thing/plant/kind/hazel.yaml';
-const YARD_PANEL = 'test-fixtures/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml';
+const STOOL = 'trade-forestry/content/thing/plant/hazel-stool.yaml';
+const HAZEL_KIND = 'trade-forestry/content/thing/plant/kind/hazel.yaml';
+const YARD_PANEL = 'test-fixtures/content/hills/rejection/thing/fuel-yard-panel.yaml';
 
 describe('the coppice', () => {
   it('⭐ ONE supply, TWO consumers — the collier chars it and the mine shores with it', () => {
     const stool = row(STOOL).data as Record<string, string>;
     expect(stool.harvestTemplatePath).toBe('/trade/forestry/thing/cordwood');
-    const cordwood = row('trade-forestry/content/trade/forestry/thing/cordwood.yaml') as {
+    const cordwood = row('trade-forestry/content/thing/cordwood.yaml') as {
       extends: string;
       data: { _materialPath: string };
     };
@@ -43,13 +43,13 @@ describe('the coppice', () => {
     // The timber-set recipe takes `wood` and the charcoal recipe takes
     // `wood`, off the same stand. That contest is why the fuel yard is a
     // business rather than a prop.
-    const timber = row('trade-mining/content/recipes/timber-set.yaml') as unknown as {
+    const timber = row('trade-mining/documents/recipes/timber-set.recipe.yaml') as unknown as {
       inputSlots: Array<{ category: string }>;
     };
     expect(timber.inputSlots[0]!.category).toBe('wood');
     // ⭐ The collier's side is the WOOD's own heat transition now
     // (ceramics ruling A): hazel chars where a flame cannot burn.
-    const hazel = row('base-library/content/stuff/idea/material/wood/hazel.yaml').data as {
+    const hazel = row('base-library/elsewhere/stuff/content/idea/material/wood/hazel.yaml').data as {
       tags: string[];
       kinetics: Array<{ key: string; requiresStarvedAir: boolean }>;
     };
@@ -76,11 +76,11 @@ describe('the coppice', () => {
     expect(profile.daysToStage.mature).toBe(360);
     // …and the billhook offers what the stool asks for — an edge tool,
     // whose kind states the capability and the epoch (thing-rows W6).
-    const billhook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml') as {
+    const billhook = row('trade-forestry/content/thing/billhook.yaml') as {
       extends: string;
     };
     expect(billhook.extends).toBe('/stuff/thing/kind/edge-tool');
-    const hook = row('generic-objects/content/stuff/thing/kind/edge-tool.yaml').data as {
+    const hook = row('generic-objects/elsewhere/stuff/content/thing/kind/edge-tool.yaml').data as {
       capabilities: string[];
       epoch: string;
     };
@@ -108,8 +108,8 @@ describe('the coppice', () => {
     // a length chars to a quarter of itself (the wood's `char`
     // transition, `massRetained`), so a panel's year is
     // 48 × 3.2 kg × 0.25 ≈ 38 kg of charcoal — every length, no baskets.
-    const cordwood = row('trade-forestry/content/trade/forestry/thing/cordwood.yaml').data as { mass: number };
-    const hazel = row('base-library/content/stuff/idea/material/wood/hazel.yaml').data as {
+    const cordwood = row('trade-forestry/content/thing/cordwood.yaml').data as { mass: number };
+    const hazel = row('base-library/elsewhere/stuff/content/idea/material/wood/hazel.yaml').data as {
       kinetics: Array<{ key: string; massRetained: number }>;
     };
     const retained = hazel.kinetics.find((t) => t.key === 'char')!.massRetained;

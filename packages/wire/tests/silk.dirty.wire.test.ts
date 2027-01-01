@@ -22,7 +22,7 @@
  * pinned where the arithmetic lives, over real `ThermalMixin`
  * trajectories:
  *
- *  - `trade-sericulture/src/__tests__/rearing-clock.test.ts` (steps 3–5,
+ *  - `trade-sericulture/source/__tests__/rearing-clock.test.ts` (steps 3–5,
  *    14: warm vs cold, fed vs starved, the molt, specks and collapse,
  *    three heft stacks and frass);
  *  - `…/stifling.test.ts` (steps 6–7, 15: a 500 K range stifles before it

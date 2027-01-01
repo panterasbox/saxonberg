@@ -23,13 +23,13 @@ const CONTENT = new URL('../../../../../content/', import.meta.url);
 
 /** Every shipped pen row: its file, and the path it lands at. */
 const SHIPPED: Array<[file: string, path: string]> = [
-  ['platform/content/platform/pens/plain.yaml', '/platform/pens/plain'],
-  ['panterasbox-lounge/content/world/lounge/pens/engraving.yaml', '/world/lounge/pens/engraving'],
-  ['panterasbox-lounge/content/world/lounge/pens/poster.yaml', '/world/lounge/pens/poster'],
-  ['saxonberg/content/world/saxonberg/pens/beaux-arts.yaml', '/world/saxonberg/pens/beaux-arts'],
-  ['species/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
-  ['species/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],
-  ['generic-objects/content/generic-objects/pens/encyclopedie.yaml', '/generic-objects/pens/encyclopedie'],
+  ['platform/documents/pens/plain.illustration-pen.yaml', '/platform/pens/plain'],
+  ['panterasbox-lounge/documents/pens/engraving.illustration-pen.yaml', '/world/lounge/pens/engraving'],
+  ['panterasbox-lounge/documents/pens/poster.illustration-pen.yaml', '/world/lounge/pens/poster'],
+  ['saxonberg/documents/pens/beaux-arts.illustration-pen.yaml', '/world/saxonberg/pens/beaux-arts'],
+  ['species/elsewhere/stuff/documents/pens/audubon.illustration-pen.yaml', '/stuff/pens/audubon'],
+  ['species/elsewhere/stuff/documents/pens/portrait.illustration-pen.yaml', '/stuff/pens/portrait'],
+  ['generic-objects/documents/pens/encyclopedie.illustration-pen.yaml', '/generic-objects/pens/encyclopedie'],
 ];
 
 const catalogue = (): PenCatalogue =>

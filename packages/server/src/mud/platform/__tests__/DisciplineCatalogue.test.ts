@@ -160,7 +160,7 @@ describe("DisciplineCatalogue", () => {
     const dictionary = makeStuffAtPath(() => new DisciplineCatalogue(), TemplatePaths.disciplineCatalogue);
     await dictionary.onCreate();
     const recipe = YAML.parse(
-      readFileSync(join(content, "trade-forestry/content/recipes/felling-axe.yaml"), "utf8"),
+      readFileSync(join(content, "trade-forestry/documents/recipes/felling-axe.recipe.yaml"), "utf8"),
     ) as { discipline: string; difficulty: string };
     const exercise = Exercise.from("/trade/forestry/recipes/felling-axe", recipe);
     expect(exercise?.lines[0]?.discipline).toBe("carpentry");

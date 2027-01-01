@@ -73,7 +73,7 @@ function shippedPathogen(key: string): PathogenBehavior {
 function shippedWolfYield(): { cut: string; units: number }[] {
   const file = join(
     CONTENT,
-    'species/content/stuff/idea/species/wolf.yaml',
+    'species/elsewhere/stuff/content/idea/species/wolf.yaml',
   );
   const row = YAML.parse(readFileSync(file, 'utf8')) as {
     data: { butcheryYield?: { cut: string; units: number }[] };
@@ -134,7 +134,7 @@ describe('butchery — the act, over the shipped rows', () => {
     // Sus domesticus now (the commons'), and its plan is the swine's: a third
     // fat, twice a sheep's belly — whose dress-out the organism-biology
     // golden pins.
-    const carcass = YAML.parse(readFileSync(join(CONTENT, 'trade-cooking/content/trade/cooking/thing/hanging-carcass.yaml'), 'utf8')) as { data: { _speciesPath: string } };
+    const carcass = YAML.parse(readFileSync(join(CONTENT, 'trade-cooking/content/thing/hanging-carcass.yaml'), 'utf8')) as { data: { _speciesPath: string } };
     const SUS = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
     expect(carcass.data._speciesPath).toBe(SUS);
     const pig = YAML.parse(readFileSync(join(CONTENT, 'species/content' + SUS + '.yaml'), 'utf8')) as { data: { _bodyPlanPath: string } };

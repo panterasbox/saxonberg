@@ -393,7 +393,7 @@ describe('⭐ eating a MEAL out of the dish it came in', () => {
 });
 
 describe('⭐⭐ how much, off what, and with what: the player says', () => {
-  const VIEW = 'platform/content/platform/cmd/bulk/eat.yaml';
+  const VIEW = 'platform/documents/cmd/bulk/eat.command-view.yaml';
   let me: TestEater;
   let room: Stuff;
   let pizza: PortionedFood;

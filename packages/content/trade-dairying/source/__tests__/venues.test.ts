@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
-import HerdRegistry from '@saxonberg/content-trade-ranching/src/idea/HerdRegistry';
+import HerdRegistry from '@saxonberg/content-trade-ranching/source/idea/HerdRegistry';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 /** The register keeps the seeded head (sweep-2 D14). */

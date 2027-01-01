@@ -183,13 +183,13 @@ describe("LawCatalogue.parse", () => {
       .find((x) => x.getKey() === "legislature.floorDeputySeats")!;
     expect(seats.getCitation()).toBe("offices-act/S.10");
     const row = YAML.parse(
-      readFileSync(`${CONTENT}platform/content/compact/legislature/organization/sergeant-at-arms.yaml`, "utf8"),
+      readFileSync(`${CONTENT}platform/elsewhere/compact/content/legislature/organization/sergeant-at-arms.yaml`, "utf8"),
     ) as { data: { positions: Array<{ key: string; headcount: number }> } };
     expect(String(row.data.positions.find((p) => p.key === "floor-deputy")!.headcount)).toBe(seats.getSetting());
   });
 
   it("the Compact's root is the legislature body's laws root", () => {
-    const body = YAML.parse(readFileSync(`${CONTENT}platform/content/bodies/legislature.yaml`, "utf8")) as { laws: string };
+    const body = YAML.parse(readFileSync(`${CONTENT}platform/elsewhere/compact/documents/legislature.body.yaml`, "utf8")) as { laws: string };
     expect(cat().getCompactRoot()).toBe(body.laws);
   });
 });

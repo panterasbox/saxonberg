@@ -166,11 +166,11 @@ contributions anywhere in these chains (full scan of `static commandContribution
 
 ---
 
-## 1 · Dave (Cast) — `packages/content/panterasbox-lounge/content/world/lounge/agent/dave.yaml`
+## 1 · Dave (Cast) — `packages/content/panterasbox-lounge/content/agent/dave.yaml`
 
 ### a. Row → class → mixins
 `class: /platform/agent/Cast`, `extends: /stuff/agent/person`
-(`packages/content/generic-objects/content/stuff/agent/person.yaml`, the
+(`packages/content/generic-objects/elsewhere/stuff/content/agent/person.yaml`, the
 abstract person kind, whose own class is `Extra` — Dave's `class` wins,
 `replace` rule; the student row it replaced was retired 2026-11-28).
 Effective: Agent(Tangible, Wet) + all Creature + Actor + Character + NPC (Behaved,
@@ -282,7 +282,7 @@ Recognition: a stranger record only; all hewers share one identity path (not sin
 
 ---
 
-## 3 · Creature — draft horse (`packages/content/transport/content/system/transport/agent/draft-horse.yaml`), cat (`packages/content/generic-objects/content/stuff/agent/cat.yaml`)
+## 3 · Creature — draft horse (`packages/content/transport/content/agent/draft-horse.yaml`), cat (`packages/content/generic-objects/elsewhere/stuff/content/agent/cat.yaml`)
 
 ### a. Chains
 Horse: `DraftAnimal` = Mountable(Hauler(Beast(Behaved(Actor)))). **Not Character** → no Persona (no recognition), no Status, no Named, no body line.
@@ -328,7 +328,7 @@ Bond-line punctuation/capitalization bug; hitch/rider invisible on the animal; `
 
 ---
 
-## 4 · Another player (`PrimaryAvatar`, seed `packages/content/platform/content/platform/agent/PrimaryAvatar.yaml`)
+## 4 · Another player (`PrimaryAvatar`, seed `packages/content/platform/content/agent/PrimaryAvatar.yaml`)
 
 ### a. Chain
 Character + ShelledCharacter + Avatar mixins (0.1). Augmenters = the person set (no Avatar mixin adds one). Avatar adds subscribable `playStanding`, `makeStanding`, `renown`… (`lib/character/Avatar.ts:466+`) — **not** in DETAIL_FIELDS.

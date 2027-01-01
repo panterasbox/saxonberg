@@ -561,7 +561,7 @@ for a new verb in this chain is a new decision, never a new motion.
 the harvest stamped off the plant's worst stretch rides `Crafted`
 through line → yarn → bolt by the shipped weakest-link rule, and that
 band *is* the staple length — a second number saying the same thing
-would drift from the first (`trade-textiles/src/thing/TextileStock.ts`).
+would drift from the first (`trade-textiles/source/thing/TextileStock.ts`).
 `scutch` trades purity against it, and no amount of skill lengthens a
 staple. `yarnCount` is the one number only yarn carries, because the
 count is `spin`'s whole decision.
@@ -842,7 +842,7 @@ contradicting Kell, not extending it.
   and the bolt take the fiber, answer to its name, and derive their short
   description from it (*skein of wool yarn*, *bolt of raw silk*); line,
   tow and a reeled skein (`yarnCount` 0) keep their authored words.
-- ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
+- ⭐ **`FinishingMixin`** (`trade-textiles/source/lib/Finishing.ts`) on
   `ClothBolt` (which is now `Thermal` too): a bolt is finished by a
   `MaturationProfile` matched on its material tag, integrated over its own
   temperature — raw silk degums in a **copper** (`thing/ScouringCopper.ts`, 12 L,

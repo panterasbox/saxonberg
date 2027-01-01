@@ -1,4 +1,3 @@
----
 title: Standing a Round
 tags:
 - tropes
@@ -6,21 +5,21 @@ tags:
 - welcome-or-scorn
 related:
 - main:tropes
----
-# Standing a Round {#standing-a-round}
+body: |
+  # Standing a Round {#standing-a-round}
 
-<trope of="standing-a-round">
+  <trope of="standing-a-round">
 
-You have been in this one. It costs a little more than drinking alone, and most people agree that it is cheap.
+  You have been in this one. It costs a little more than drinking alone, and most people agree that it is cheap.
 
-</trope>
+  </trope>
 
-<spoiler level="1" label="writing with it">
+  <spoiler level="1" label="writing with it">
 
-### Writing with it {#writing}
+  ### Writing with it {#writing}
 
-A room with a counter in it, a dozen people who do not know each other, and a reason they cannot leave. Weather is good. Make sure one of them has no money, and that they have had eleven drinks before anyone finds out.
+  A room with a counter in it, a dozen people who do not know each other, and a reason they cannot leave. Weather is good. Make sure one of them has no money, and that they have had eleven drinks before anyone finds out.
 
-<trope file="standing-a-round"/>
+  <trope file="standing-a-round"/>
 
-</spoiler>
+  </spoiler>

@@ -60,7 +60,7 @@ sealable, every sugarbush affordance dies silently.**
 
 ## The Wood — a place that is ground
 
-`/trade/forestry/place/Wood` (`trade-forestry/src/place/Wood.ts`):
+`/trade/forestry/place/Wood` (`trade-forestry/source/place/Wood.ts`):
 
 ```
 PersistableMixin(StandMixin(SoilMixin(ReservedMixin(Locale))))
@@ -111,7 +111,7 @@ from the class file's `extends` chain through the import specifier
 
 ## The stand — `StandMixin`
 
-`trade-forestry/src/lib/Stand.ts` — the standing timber as a cover over a
+`trade-forestry/source/lib/Stand.ts` — the standing timber as a cover over a
 place, on the sward's shape (`trade-farming`'s `SwardMixin` is the first
 instance; this is the second; a kernel `lib/husbandry/Cover` is the seam
 when a third appears — two instances is where a pattern is NAMED, not
@@ -528,7 +528,7 @@ when they write a farm where the wood used to be, not a verb.
 
 | file | what |
 |---|---|
-| `packages/content/trade-forestry/src/lib/Stand.ts` | `StandMixin` — the cover; `STAND_MIXIN` |
+| `packages/content/trade-forestry/source/lib/Stand.ts` | `StandMixin` — the cover; `STAND_MIXIN` |
 | `…/src/place/Wood.ts` | the place that is ground |
 | `…/src/thing/Panel.ts` | the kernel `KeptGardenBed` + the ready line, `fell` and the deed hook |
 | `…/src/thing/Bole.ts` | the felled trunk; `lengthsLeft`, `takeLength()`; affords its cut |
@@ -558,7 +558,7 @@ ash. See [potash.md](potash.md).
 
 `fell` decided between a standard, a planted tree and a bole in its
 controller. It is one act on two hosts now — `FellableMixin`
-(`trade-forestry/src/lib/`, W11 `fa6bf074d`) on the stand and on a planted
+(`trade-forestry/source/lib/`, W11 `fa6bf074d`) on the stand and on a planted
 tree — and a bole is crosscut with `cut` (`Cuttable`; `fell bole` retired,
 D14). The sawmill asks a `Bole` by class (`Bole.sawPlanFor`; the one-host
 `SawableMixin` folded in W17), and `rive` is the kernel `RivableMixin`.

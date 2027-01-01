@@ -17,7 +17,7 @@
  *     tests are not read: one may open a good's row by file to prove the
  *     trade's own work on it (the bar's menu, the kitchen's pots), which is no
  *     dependency. A test whose every row is a good's lives with the reference
- *     world's (`test-fixtures/src/__tests__/cuisine`);
+ *     world's (`test-fixtures/source/__tests__/cuisine`);
  *  3. **recipe words**: a `recipe:` that names, by its word, a recipe only a
  *     goods pack ships.
  *

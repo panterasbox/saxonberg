@@ -173,8 +173,8 @@ describe('a card is born on the server, or not at all', () => {
      */
     expect(sites.sort()).toEqual(
       [
-        'content/trade-farming/src/idea/reading/SoilSurveyReading.ts:open',
-        'content/trade-mining/src/idea/reading/GroundReading.ts:open',
+        'content/trade-farming/source/idea/reading/SoilSurveyReading.ts:open',
+        'content/trade-mining/source/idea/reading/GroundReading.ts:open',
         'mud/lib/connection/SaxonbergClient.ts:applyCardArrangement',
         'mud/lib/display/Display.ts:pushCard',
         'mud/platform/idea/api/PromptLogic.ts:pushCard',

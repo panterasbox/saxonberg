@@ -813,7 +813,7 @@ belongs to the pack, the verb belongs to the pack too — that is the
 ordinary case, and `content/<root>/cmd/` is where it goes.
 `packages/content/<pkg>/src/<rel>.ts` backs `<root>/<rel>` for every
 namespace root the pack holds — source mirrors path, inside a pack as in
-the kernel — so `packages/content/arcana/src/thing/Wand.ts` IS
+the kernel — so `packages/content/arcana/source/thing/Wand.ts` IS
 `/system/arcana/thing/Wand`, and a pack controller's `FromModule` gate reads the
 same string as its template path.
 

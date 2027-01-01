@@ -625,7 +625,7 @@ function liningWords(read: string): string {
 /**
  * The `relines` brain's threshold: a keeper relines only below
  * `ceramics.lining.relineBelow` (0.4 —
- * packages/content/trade-ceramics/src/behavior/relines.ts `wornThin`).
+ * packages/content/trade-ceramics/source/behavior/relines.ts `wornThin`).
  */
 const RELINE_BELOW = 0.4;
 

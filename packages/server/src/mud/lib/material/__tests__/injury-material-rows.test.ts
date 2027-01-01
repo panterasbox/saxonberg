@@ -61,9 +61,9 @@ const CONTENT = fileURLToPath(new URL('../../../../../../content', import.meta.u
  * new material row added by a later wave belongs on this list.
  */
 const INJURY_MATERIAL_ROWS = [
-  'base-library/content/stuff/idea/material/bulk/vitriol.yaml',
-  'base-library/content/stuff/idea/material/caustic/quicklime.yaml',
-  'base-library/content/stuff/idea/material/element/lead.yaml',
+  'base-library/elsewhere/stuff/content/idea/material/bulk/vitriol.yaml',
+  'base-library/elsewhere/stuff/content/idea/material/caustic/quicklime.yaml',
+  'base-library/elsewhere/stuff/content/idea/material/element/lead.yaml',
 ];
 
 /** A row hydrates into its OWN `class:` kind — the kind is the capabilities. */
@@ -115,7 +115,7 @@ describe("the injury MR's material rows hydrate cleanly", () => {
     // sentinel every reader skipped; the material decomposition retired it.
     // What lead gives a body is what its face gives the contents it holds.
     const lead = await hydrate<ElementalMetal>(
-      'base-library/content/stuff/idea/material/element/lead.yaml',
+      'base-library/elsewhere/stuff/content/idea/material/element/lead.yaml',
     );
     expect(lead.getLeaches()[0]).toMatchObject({
       toxin: 'lead',
@@ -125,7 +125,7 @@ describe("the injury MR's material rows hydrate cleanly", () => {
 
   it('⭐ vitriol carries its corrosive chemistry — the acid eats metal', async () => {
     const vitriol = await hydrate<Acid>(
-      'base-library/content/stuff/idea/material/bulk/vitriol.yaml',
+      'base-library/elsewhere/stuff/content/idea/material/bulk/vitriol.yaml',
     );
     expect(vitriol.getCorrosiveTo()).toContain('metal');
   });
