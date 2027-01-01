@@ -234,6 +234,8 @@ Both Tollas were driven through the same scenes in one world.
 | a stranger walks in | gives her name, greets | the same |
 | idle business, chatter | the same pool | not compared line by line: my run was still holding her in a talk |
 | `talk to tolla`: the drink, her hand, *"I don't comp"* | word for word as her row has it | checked by an older drive (culture-language) |
+| a regular | *"Dakk brund."* in the hold tongue, 1.3 seconds after they walk in; *"Your usual?"*; the longer answer about her hand | the same, at once |
+| *"Looking for work?"* | mornings, *"Dave's gone home. He's in from noon."*; after noon she calls and he comes out | the morning line the same |
 | her night | arrives, finds a stool, sits, is served a mug, gone after hours | the same, and seen to drink it |
 | First Cut | lamp, count, *"Gromm tarn."*, once | not re-run: an older drive holds those lines |
 | **the end of her shift** | ⚠ **her line is not seen** | *puts out the lamp and takes it down* |
@@ -243,7 +245,6 @@ Both Tollas were driven through the same scenes in one world.
   her bed (*declined: You are asleep*). It was seen while the test clock was jumping an hour at a time, which is the busiest
   the game gets; not tried at ordinary speed. **The cure is likely a fourteenth door: speaking and gesturing directly**, with
   the same checks. It would also bring back the instant greeting.
-- **Not driven:** a regular's greeting in the hold tongue, a regular's *"Your usual?"*, and Dave being called out.
 
 ## Shortcuts in this demo
 
@@ -263,7 +264,7 @@ Both Tollas were driven through the same scenes in one world.
 
 ```bash
 cd /home/bobalu/play/saxonberg/build-4          # on spike/tolla-in-a-box
-SAXONBERG_TEST_WORLD=1 pnpm dev                 # four or five minutes; then http://localhost:5173
+SAXONBERG_TEST_WORLD=1 pnpm dev                 # five minutes, twelve on a busy machine; then http://localhost:5173
 ```
 
 The setting turns on `testharness`, which moves the clock. A fresh world starts at midnight on a Monday.
