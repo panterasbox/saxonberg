@@ -45,7 +45,10 @@ The rest of `generic-objects` is odds and ends that belong to somebody already: 
 
 ## Open
 
-1. ⭐ **Where nature lives.** Species, materials and smells are there before anybody made anything, so they are not goods. `/nature` was said and not ruled. One root or three?
+> **2026-12-31, on !961's branch:** the reorganization is being done now, by build-1, so that no pack keeps files on ground that is not its own. **`/nature` is right [the
+> owner]**: one pack for what exists before anybody makes anything (species, materials, biomes, smells). A material a trade makes stays with the trade.
+
+1. ~~**Where nature lives.**~~ *(ruled, above)* Species, materials and smells are there before anybody made anything, so they are not goods. `/nature` was said and not ruled. One root or three?
 2. **Who owns a substance no trade makes**: water, air, granite, oak. Mining and forestry win some of them; does the material follow the trade that wins it, or stay with nature? (Rule 2 read strictly sends oak to forestry.)
 3. **Buildings.** The kinds of room and wall: goods, a pack of their own, or construction's?
 4. **What stays in the platform.** The person, the corpse, the coin, the key: things the engine itself hands out.
