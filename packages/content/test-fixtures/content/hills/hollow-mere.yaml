@@ -18,3 +18,5 @@ data:
   # ⭐ The crew works the ice and the house hand keeps the stack with nobody there.
   props:
     - /world/terminus/hills/hollow-mere/icehouse/place/house
+    - /world/terminus/hills/hollow-mere/icehouse/place/platform
+    - /world/terminus/hills/hollow-mere/shed/place/shed
