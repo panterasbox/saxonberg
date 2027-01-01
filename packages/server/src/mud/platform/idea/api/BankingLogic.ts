@@ -48,6 +48,7 @@ import type {
   SettleQuote,
 } from "../../../lib/banking/Charge";
 import { Refusal } from "../../../lib/errors";
+import { SpatialZone } from "../../../lib/zone/SpatialZone";
 import { Zone } from "../../../lib/zone/Zone";
 import { SecurityError } from "../../../lib/security/errors";
 import { AppApi } from "../../../api/app";
@@ -3644,9 +3645,11 @@ async function groundName(extent: string): Promise<string> {
   const leaf = (extent.split("/").pop() ?? extent).replace(/-/g, " ");
   const at = await StuffApi.singleton<Stuff>(extent).catch(() => null); // @quiet ground with no row of its own goes by its path
   if (at === null) return leaf;
-  const { locality, address } = await AddressApi.resolveFor(at);
-  // Only a place that IS this ground: a lot is not called by its town's name.
-  if (locality !== null && locality.getAddress() === address) return GrammarApi.midSentence(locality.getName());
+  // Only the place that IS this ground, at its zone's own address: a lot is not
+  // called by its town's name. Asked awaited first: the register of places stands on use.
+  await AddressApi.resolveFor(at);
+  const place = at instanceof SpatialZone ? AddressApi.findByAddress(at.getAddress() ?? "") : null;
+  if (place !== null) return GrammarApi.midSentence(place.getName());
   const own = at instanceof Zone ? at.getName() : at.getPresentation();
   return own === "" ? leaf : GrammarApi.midSentence(own);
 }
@@ -3815,7 +3818,7 @@ async function partyWords(party: string): Promise<string> {
   if (isCoffersOwner(party)) return groundName(party.replace(Account.COFFERS_PREFIX, ""));
   if (!party.startsWith("/")) return "";
   const leaf = party.slice(party.lastIndexOf("/") + 1);
-  if (PlayerApi.isAvatarIdentityPath(party)) return (await PlayerApi.nameInFullOf(leaf)) ?? leaf;
+  if (PlayerApi.isAvatarIdentityPath(party)) return (await PlayerApi.nameInFullOf(leaf)) ?? "";
   const at = StuffApi.findByIdentityPath(party)[0] ?? (await StuffApi.singleton<Stuff>(party).catch(() => null)); // @quiet somebody who is gone goes by their path
   if (at === null) return leaf.replace(/-/g, " ");
   if (MixinApi.isOrganization(at)) return at.label();

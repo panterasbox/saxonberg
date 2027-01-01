@@ -41,7 +41,7 @@ export abstract class CoffersControllerBase extends CommandController<CoffersMod
     const { ground, back } = book;
     return this.sayRows(context, [
       ...(book.elsewhere ? [{ reason: "coffers-elsewhere", facts: { ground, member: "yes" } }] : []),
-      { reason: "coffers-holding", facts: { ground, holds: book.holds.render() } },
+      { reason: "coffers-holding", facts: { ground, holds: book.holds.renderInFull() } },
       ...lines,
       ...(back.amount === "" ? [] : [{ reason: "coffers-straight-back", facts: { amount: back.amount, for: back.for.join(", ") } }]),
     ]);

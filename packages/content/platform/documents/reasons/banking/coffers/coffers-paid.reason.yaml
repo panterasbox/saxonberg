@@ -4,5 +4,5 @@ facts:
   why: text
   ground: text
   holds: text
-says: "{{ payee }} has {{ amount }}, for {{ why }}. {{ ground | cap }} holds {{ holds }}."
+says: "{{ payee | item | cap }} has {{ amount }}, for {{ why }}. {{ ground | cap }} holds {{ holds }}."
 topic: act.deed

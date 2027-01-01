@@ -130,6 +130,12 @@ export class Money {
     return (this.minor / per).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
+  /** The number and its unit, as a sentence says a large one — `"1,000 zorkmids"`. */
+  public renderInFull(): string {
+    const { minorPerUnit, unit, plural } = Currency.of(this.currency);
+    return `${this.renderFigure()} ${this.minor === minorPerUnit ? unit : plural}`;
+  }
+
   /** By the sign, always to the hundredth — `"⊙18.00"`: a purse's line. */
   public renderSignFixed(): string {
     return Currency.renderSign(this.minor, this.currency, true);
