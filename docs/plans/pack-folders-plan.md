@@ -26,10 +26,10 @@ Conflicts between the requirements and the code, and product gaps (P16). The pla
    from git is a standing change and its own decision.
 5. **Lines for the owner to read** (§ below): the refusals' words, and what *stops the install* means. Today every read failure fails **that
    pack**, named, and the boot goes on without it; `pack sync` throws. The plan keeps that.
-6. **The gates' list files.** Five `*-baseline.txt` / `*-allowlist.txt` files hold 87 lines that name `packages/content/<pack>/src/…`. Each
-   keeps its number at a new path. `ceiling-rises` wants that in a commit of its own with the owner's words (precedent `d35f3f724b`). The
-   build needs the sentence now.
-7. **A new `lib/` folder**, `lib/pack/` (one value class, § New substrate). CLAUDE.md asks for sign-off on a new subsystem folder.
+6. ✅ **The gates' list files: approved.** Five `*-baseline.txt` / `*-allowlist.txt` files hold 87 lines that name `packages/content/<pack>/src/…`. Each keeps its
+   number at a new path, in a commit of its own. `Owner: "yeah approve both, then /build"` (2026-12-31; the two asked: the new `lib/pack/` folder, and updating the
+   87 moved file paths in the five check lists with their counts unchanged).
+7. ✅ **A new `lib/` folder, `lib/pack/`: approved** (the same words). One value class, § New substrate.
 8. **The MR merges as a merge commit, never squashed** (D9: blame keeps authors only across two commits).
 
 *The requirements' sizes, re-counted (no scope change):* 73 packs · **4,907 rows** (788 are controller rows) · **3,046 documents** of 65
