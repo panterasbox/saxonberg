@@ -909,7 +909,12 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
             }
           }
           if (!whom) throw new BenchVenueError(`bench: the way to ${venue.name} found nobody behind the bar to ask`);
-          const r = await typeWay(`talk ${whom}`);
+          let r = await typeWay(`talk ${whom}`);
+          // Somebody else has their ear: wait for them to be done.
+          for (let n = 0; n < 12 && r.status !== 'ok'; n++) {
+            await new Promise((go) => setTimeout(go, 10_000));
+            r = await typeWay(`talk ${whom}`);
+          }
           if (r.status !== 'ok') {
             throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`talk ${whom}\`: ${why(r)} — "${(await flat(r)).slice(0, 300)}"`);
           }
@@ -949,8 +954,10 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     // next arrival in an overflow room with no way to the bar (#411).
     const order = Array.from({ length: opts.players }, (_, i) => venues[i % venues.length]!)
       .sort((a, b) => Number(b.way.length > 0) - Number(a.way.length > 0));
+    const strikes: Record<string, number> = {};
     const seat = async (i: number): Promise<void> => {
-      // ⭐ A refused way closes its venue, and this place goes to the next one.
+      // ⭐ One player turned away leaves and another tries the same way; the
+      // third closes the venue, and this place goes to the next one.
       for (;;) {
         const still = venues.filter(isOpen);
         const meant = order[i % order.length]!;
@@ -958,6 +965,13 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         try {
           return await arrive(i, venue);
         } catch (e) {
+          if (e instanceof BenchVenueError && (strikes[venue.name] = (strikes[venue.name] ?? 0) + 1) < 3) {
+            console.error(`${e.message} (that player left; another tries)`);
+            const gone = players.filter((p) => p.venue === venue).pop();
+            gone?.s.close();
+            players = players.filter((p) => p !== gone);
+            continue;
+          }
           close(venue, e);
         }
       }
