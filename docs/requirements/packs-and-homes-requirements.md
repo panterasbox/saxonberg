@@ -193,6 +193,8 @@ Then, with nobody watching but the script:
 
 A place published, updated weekly and left alone for a season of game time: still whole, still hers, and nothing piling up.
 
+Waiver: this build has not started. It writes the soak drive as a file, and takes this line out when it does.
+
 ## Acceptance
 
 1. The test at the top, with Ben's screen as the evidence: from 8 to 15 he sees the door and nothing else.
@@ -313,7 +315,9 @@ publish is the summary with the changes under it, as it is in the inbox.
 - **`git`** today is for the engine's own code, and goes on doing that when you stand there; in a home it is the home's.
 - **The 75 packs we ship** have no license line, and each needs one (#466).
 - **The lounge** is where people are seen out to. Shutting it is shutting the game, and says so.
-- **The move to `content/ documents/ source/`** lands before this and is not part of it.
+- **The move to `content/ documents/ source/`** lands before this and is not part of it. What it settled holds here (content-packs.md § *The shape of a pack*): a
+  folder is part of the address, for documents too; the last part of a document's file name is its kind; the file holds only the data; the editor asks for the
+  folder, the name and the kind.
 - **The money build** gives each ground a purse. Until it lands, a new place has none and pays nobody.
 
 ## Lens pass
