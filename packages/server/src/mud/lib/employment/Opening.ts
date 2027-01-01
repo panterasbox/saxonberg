@@ -46,7 +46,12 @@ export class Opening {
      * = hires on the spot.
      */
     public readonly via: OpeningVia | null = null,
+    /** Can the house pay an hour of it? One that cannot says so, and offers nobody the job. */
+    public readonly paid: boolean = true,
   ) {}
+
+  /** What the sign, `job ads` and a refused applicant read of a seat there is no money for. */
+  public static readonly NOT_HIRING = 'Not hiring: the coffers are empty.';
 
   /** Is the seat applied for through an ad that lists it (a reviewed seat with an ad)? */
   public isThroughAd(): boolean {
@@ -94,6 +99,7 @@ export class Opening {
 
   /** The sign's line: *HELP WANTED — a hand, four zorkmids a game-hour; two completed gigs asked.* */
   public describe(): string {
+    if (!this.paid) return Opening.NOT_HIRING;
     const what = this.position.noun ?? this.position.key;
     const terms = this.position.payPhrase();
     const pay = terms ? `, ${terms}` : '';

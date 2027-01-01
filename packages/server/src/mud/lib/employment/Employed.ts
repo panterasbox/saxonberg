@@ -346,6 +346,12 @@ export interface Employed {
    * `null` when there was none, or when another ask is settling it.
    */
   leaveShift(organizationPath: string, there?: boolean): Promise<WagePayment | null>;
+  /**
+   * ⭐ Somebody is back in a body that was saved on shift: the world stopped
+   * under it (alpha-money D9). A shift whose hours are still set aside goes on,
+   * and one whose are not ends, paid what was. Answers what to tell them.
+   */
+  resumeShifts(): Promise<string[]>;
   buysFor(): Promise<BusinessStuff[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
   shiftState(): 'on-shift' | 'off-shift';
@@ -983,6 +989,15 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       const houses = new Set([...this.leaving.keys(), ...open.map((e) => e.organizationPath)]);
       // A wage that did not settle was logged where it failed; the body goes.
       await Promise.all([...houses].map((path) => this.leaveShift(path).catch(() => null)));
+    }
+
+    public async resumeShifts(): Promise<string[]> {
+      const said: string[] = [];
+      for (const open of this.getEmployments().filter((e) => e.isOnShift())) {
+        const line = await employedLogic().resumeShift(this as unknown as Stuff, open.organizationPath);
+        if (line !== null) said.push(line);
+      }
+      return said;
     }
 
     /**

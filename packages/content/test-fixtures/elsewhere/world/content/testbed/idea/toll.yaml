@@ -1,0 +1,35 @@
+# The testbed toll — a house with no `banksAt`, so it pays from the coffers of
+# the ground it stands on, the testbed's (alpha-money D2). Two seats: one the
+# toll keeper holds around the clock, and one two players may take. Dave's Bar
+# will be one of these (W9), and a drive can work a shift at this one until it
+# is. Its authority is the testbed committee. ⚠ TEST-ONLY.
+class: /platform/idea/Business
+data:
+  name: "the testbed toll"
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  call: rota
+  positions:
+    - key: keeper
+      hiring: on-the-spot
+      noun: toll keeper
+      label: keeping the toll
+      wageRate: 3
+      headcount: 1
+      onShiftStatus: at the counter
+    - key: hand
+      hiring: on-the-spot
+      noun: toll hand
+      label: taking the fares
+      wageRate: 4
+      headcount: 2
+      onShiftStatus: taking the fares
+  rosterSlots:
+    - positionKey: keeper
+      assignee: /world/testbed/agent/toll-keeper
+      station: /world/testbed/place/toll-hut
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
+  operatingLocations:
+    - /world/testbed/place/toll-hut

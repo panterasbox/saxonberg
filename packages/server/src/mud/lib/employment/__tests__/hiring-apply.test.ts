@@ -177,6 +177,7 @@ function standUp(): void {
   market = makeStuffAtPath(() => new Room(), MARKET);
   shop = makeStuffAtPath(() => new BusinessEntity(), SHOP);
   shop.setName('the testbed chandlery');
+  shop.banksAt = 'goodkin';
   shop.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
   shop.positions = [
     seat({ key: 'hand', noun: 'hand', ads: [SHOP_HANDS] }),

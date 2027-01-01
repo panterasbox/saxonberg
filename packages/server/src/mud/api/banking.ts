@@ -51,6 +51,10 @@ import type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
+  HeldWage,
+  HeldWagePaid,
+  WageAside,
+  WageSetAside,
 } from "../lib/banking/LedgerEntry";
 import type { Container } from "../lib/spatial/Container";
 import type { LedgerLeg } from "../lib/banking/Transaction";
@@ -95,6 +99,10 @@ export type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
+  HeldWage,
+  HeldWagePaid,
+  WageAside,
+  WageSetAside,
   LedgerLeg,
   Charge,
   SettlementMethod,
@@ -113,6 +121,8 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 /* ── The reserve's door gates (money-sweep D7) ── */
 const FromContractLogic = SecurityPolicies.FromModule("/platform/idea/api/ContractLogic#ContractLogic");
 const FromPowerLedger = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
+/** A shift is the employment engine's to set aside for and to pay. */
+const ShiftWageCallers = SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic");
 const OverrideCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveOverrideController");
 const SupplyCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveSupplyController");
 const RetireCallers = SecurityPolicies.AnyOf(
@@ -997,6 +1007,34 @@ export class BankingApi {
    */
   public static escrowBalanceOf(contractId: string): Money {
     return logic().escrowBalanceOf(contractId);
+  }
+
+  /**
+   * ⭐ Set the next hour of a player's shift aside out of the coffers they are
+   * paid from, before they work it (alpha-money D9). Asked again each hour, it
+   * brings what is held up to what the shift will have earned an hour from now,
+   * so an hour is set aside once however many times this is asked. `covered:
+   * false` when there is not enough, and the shift cannot go on.
+   */
+  @CallSecurity(ShiftWageCallers)
+  public static async setWageAside(req: WageAside): Promise<WageSetAside> {
+    return logic().setWageAside(req);
+  }
+
+  /**
+   * ⭐ End a shift's set-aside: what was not worked goes back where it came from,
+   * and what was earned to the worker, into their account or their hands. With
+   * neither, it stays held for them. Asked again, it finds nothing and pays nothing.
+   */
+  @CallSecurity(ShiftWageCallers)
+  public static async payHeldWage(req: HeldWage): Promise<HeldWagePaid> {
+    return logic().payHeldWage(req);
+  }
+
+  /** What is held for `worker` at `house`, now: a running shift's, or a wage they have still to collect. */
+  @CallSecurity(ShiftWageCallers)
+  public static wageHeld(house: string, worker: string): Money {
+    return logic().wageHeld(house, worker);
   }
 
   /**

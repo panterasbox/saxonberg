@@ -1,0 +1,9 @@
+# The toll keeper — somebody who is not a player, on the toll hut's roster every
+# day around the clock: a drive empties the coffers and she works on. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/at-post
+data:
+  keywords: [keeper, toll-keeper]
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  shortDescription: toll keeper
+  longDescription: |
+    A broad woman in a tarred cap, with a fare slate on a string round her neck.

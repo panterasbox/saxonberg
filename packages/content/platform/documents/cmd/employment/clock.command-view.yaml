@@ -20,6 +20,11 @@ help: |
   at `clock off`, out of the house's own account, and a house that cannot
   meet it says so rather than paying into the red.
 
+  A house paid from its ground's coffers sets your wage aside an hour at a
+  time, before you work it. If the coffers cannot cover the first hour there
+  is no work, and if they cannot cover the next one your shift ends and you
+  are paid for what you worked.
+
   An NPC on a rota is governed by the rota, not by this.
 validators:
   - /lib/command/validators/requiresAnimate

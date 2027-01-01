@@ -29,6 +29,8 @@ import { NarrativeApi } from "../../api/narrative";
 import { StuffApi } from "../../api/stuff";
 import { Template } from "../stuff/Template";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
+import type { Stuff } from "../stuff/Stuff";
+import type { Container } from "../spatial/Container";
 
 /**
  * The transaction kind — the closed ledger vocabulary, runtime-validated
@@ -282,6 +284,49 @@ export interface BootAuditReport {
 export type EscrowHoldResult =
   | { ok: true; txId: string }
   | { ok: false; reason: "insufficient-funds" };
+
+/** A shift's wage, to be set aside out of coffers before it is worked (alpha-money D9). Sums are for the shift so far, not for the hour. */
+export interface WageAside {
+  /** The house the shift is at, and whose shift: one hold each. */
+  house: string;
+  worker: string;
+  /** The coffers it comes out of. */
+  fromAccountId: string;
+  /** When the shift began (game seconds). */
+  since: number;
+  /** What the shift has earned up to now. */
+  earnedMinor: number;
+  /** …and will have earned an hour from now. */
+  throughMinor: number;
+  /** Does the shift still stand? Asked where the money moves: one that has ended holds nothing more. */
+  stands: () => boolean;
+}
+
+/** `covered`: the next hour is set aside. Where it is not, what was already worked is, as far as there is money for it. */
+export interface WageSetAside {
+  covered: boolean;
+  heldMinor: number;
+}
+
+/** A shift that has ended, to be paid out of what was set aside for it. */
+export interface HeldWage {
+  house: string;
+  worker: string;
+  /** The coffers what was not worked goes back into. */
+  restToAccountId: string;
+  since: number;
+  /** What was earned: never more is paid than is held. */
+  earnedMinor: number;
+  /** The worker's own hands, if they are here and keep no account. */
+  coinTo: (Stuff & Container) | null;
+}
+
+/** `keptMinor` is earned and still held: the worker has no account and was not there to be handed it. */
+export interface HeldWagePaid {
+  paidMinor: number;
+  inCoin: boolean;
+  keptMinor: number;
+}
 
 export interface LedgerEntryFields {
   kind: LedgerKind;

@@ -188,6 +188,8 @@ function buildWorld(): void {
   }, YARD);
   biz = makeStuffAtPath(() => new BusinessEntity(), BIZ);
   biz.setName("Tolley's yard");
+  // A company: what coffers set aside for a shift is ShiftWage.test's.
+  biz.banksAt = 'goodkin';
   biz.positions = [seat()] as never;
   biz.operatingLocations = [SHOP];
   alice = makeStuffAtPath(() => {
@@ -213,6 +215,14 @@ describe('⭐ apply — the player moves first', () => {
     expect(said).toMatch(/taken on as hand at Tolley's yard/);
     expect(biz.holdersOf('hand')).toContain(ALICE);
     expect(biz.openingsFor('hand')).toBe(0);
+  });
+
+  it('⭐ a seat the coffers cannot pay is offered to nobody (alpha-money D9)', async () => {
+    biz.banksAt = '';
+    const c = await apply();
+    expect(reasons(c)).toEqual(['no-opening']);
+    expect(said).toBe('Not hiring: the coffers are empty.\n');
+    expect(biz.holdersOf('hand')).toEqual([]);
   });
 
   it('refuses where nothing is going, and says so plainly', async () => {
@@ -365,7 +375,7 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
   });
 
   it('⭐ the wage settles for the game-hours actually stood — refused, not silent, into the red', async () => {
-    // The house authors no bank, so `clock off` cannot pay. ⭐ What it
+    // No bank stands in this world, so `clock off` cannot pay. ⭐ What it
     // must NOT do is swallow the shift: the hours stood are real, so the
     // failure has to surface rather than the clock quietly eating it.
     // (The paid path is the wage engine's own suite — the settle here is
@@ -376,7 +386,7 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({
       rawValue: () => t0 + 2 * 3600,
     } as never);
-    await expect(clock('off')).rejects.toThrow(/authors no banksAt/);
+    await expect(clock('off')).rejects.toThrow(/no persistence/);
     expect(alice.isOnShift()).toBe(true); // the shift is NOT lost
   });
 
@@ -390,8 +400,8 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
       if (path === BIZ && alice.isOnShift()) biz.endShift(alice as never);
       return got;
     }) as never);
-    // ⭐ No second settlement: this house authors no bank, so a clock off
-    // that reached the wage would throw /authors no banksAt/ instead.
+    // ⭐ No second settlement: no bank stands in this world, so a clock off
+    // that reached the wage would throw /no persistence/ instead.
     await expect(clock('off')).rejects.toMatchObject({ reason: 'shift-already-settled' });
     expect(alice.isOnShift()).toBe(false);
   });
@@ -452,6 +462,7 @@ describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)
   function premisesless(path: string, name: string): BusinessEntity {
     const b = makeStuffAtPath(() => new BusinessEntity(), path);
     b.setName(name);
+    b.banksAt = 'goodkin';
     b.positions = [seat({ key: 'crier', noun: 'crier', headcount: 3 })] as never;
     b.operatingLocations = [];
     return b;

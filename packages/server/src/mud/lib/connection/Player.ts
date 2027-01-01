@@ -348,6 +348,13 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       const startingLocation = this.assertStartingLocation();
       this.armSession();
       RecordApi.sessionStarts(this.getPlayerId() ?? '');
+      // ⭐ Saved on shift, by a world that stopped: first, so that no pass takes the
+      // hours they were away for hours they worked.
+      const offShift = await this.resumeShifts().catch((err: unknown) => {
+        console.error(`Avatar.enter: a shift of ${this.getIdentityPath() ?? '?'} could not be taken up again`, err);
+        return [];
+      });
+      if (hasLeft(this, interactive)) return;
       // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
       // the first snapshot already says watch and no other mode is painted.
       // `watching` absent = a reconnect: leave this visit's mode alone.
@@ -411,6 +418,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (hasLeft(this, interactive)) return;
       await this.sayArrivalFault();
       if (hasLeft(this, interactive)) return;
+      for (const line of offShift) MessageApi.scene(this).topic('act.deed').toSelf(Mml.text(line)).send();
       this.openArrangementGuarded(interactive);
       if (arrival) await this.sayArrival(arrival);
       if (hasLeft(this, interactive)) return;

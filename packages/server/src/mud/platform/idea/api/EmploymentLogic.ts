@@ -2574,9 +2574,16 @@ async function payClaimedWage(
   } else {
     await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo, business.getAccountPath());
   }
+  const discharged = await wageLanded(workerKey, due);
+  return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: coinTo !== null };
+}
+
+/** ⭐ A wage has landed on a worker, on whichever path: their Arrival Note, if one is open, discharges. */
+async function wageLanded(workerKey: string, due: number): Promise<string[]> {
   // ⭐ A wage in coin is a wage that landed (Treasury Credit Act 3.1:
   // "forgiven when the character's first wage lands") — the Note discharges
   // on either path (money-sweep W9; W5 had skipped it for coin).
+  const currency = BankingApi.compactCurrency();
   const discharged = await ContractApi.onWageLanded(workerKey);
   if (discharged.length > 0) {
     const worker = StuffApi.findByTemplatePath(workerKey);
@@ -2589,7 +2596,7 @@ async function payClaimedWage(
         .send();
     }
   }
-  return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: coinTo !== null };
+  return discharged;
 }
 
 /** What a line calls a worker, in the world or not. */
@@ -2643,6 +2650,95 @@ async function refuseWage(
   }
 }
 
+/** What `gameHours` of a time seat's work is worth, in minor units: exact to the hundredth (D14). */
+function wageFor(position: Position, gameHours: number): number {
+  return Math.round(BankingApi.money(position.wageRate).minor * gameHours);
+}
+
+/**
+ * ⭐⭐ Is this shift's wage set aside before it is worked (alpha-money D9)? A
+ * player's is, by the hour, at a house paid from its ground's coffers. Not
+ * anybody else's: what they are paid comes straight back. Nor a company's, which
+ * owes what it cannot pay and may borrow for it, as ever.
+ */
+function setsWageAside(business: BusinessStuff, position: Position | undefined, workerKey: string): position is Position {
+  return (
+    position !== undefined &&
+    !business.getBanksAt() &&
+    PlayerApi.isAvatarIdentityPath(workerKey) &&
+    workerKey !== business.getProprietor() &&
+    position.basis() === 'time' &&
+    position.wageRate > 0
+  );
+}
+
+/** What one shift is, to what is set aside for it. */
+interface ShiftWorked {
+  business: BusinessStuff;
+  workerKey: string;
+  position: Position;
+  /** When it began, game seconds. */
+  since: number;
+}
+
+/**
+ * The ground's coffers set the shift's next hour aside, if they can, and if
+ * `stands` says it is still worked. `ahead: 0` asks for what is worked already.
+ */
+async function setNextHourAside(
+  { business, workerKey, position, since }: ShiftWorked,
+  nowRaw: number,
+  stands: () => boolean,
+  ahead: 0 | 1 = 1,
+): Promise<boolean> {
+  const coffers = await BankingApi.coffersOf(business.getAccountPath());
+  // Ground nobody holds has none, and gives nobody work.
+  if (coffers === null) return false;
+  const hours = Math.max(0, nowRaw - since) / ONE_GAME_HOUR_S;
+  const aside = await BankingApi.setWageAside({
+    house: business.getOrganizationPath(),
+    worker: workerKey,
+    fromAccountId: coffers.accountId,
+    since,
+    earnedMinor: wageFor(position, hours),
+    throughMinor: wageFor(position, hours + ahead),
+    stands,
+  });
+  return aside.covered;
+}
+
+/**
+ * Pay a shift out of what was set aside for it, and send the rest back.
+ * @nothing none was: the shift was settled already, or earned nothing.
+ */
+async function settleHeldWage(shift: Omit<ShiftWorked, 'position'>, earnedMinor: number, coinTo: (Stuff & Container) | null): Promise<WagePayment | null> {
+  const { business, workerKey, since } = shift;
+  const house = business.getOrganizationPath();
+  if (BankingApi.wageHeld(house, workerKey).minor <= 0) return null;
+  const paid = await BankingApi.payHeldWage({
+    house,
+    worker: workerKey,
+    restToAccountId: await operatingAccountOfImpl(business),
+    since,
+    earnedMinor,
+    coinTo,
+  });
+  if (paid.keptMinor > 0) {
+    console.info(`EmploymentLogic: ${workerKey} has no account and was not there to be paid in coin — the wage is held for them, and paid as they next clock on at ${house}`);
+    return { ok: false, reason: 'no-account', detail: workerKey };
+  }
+  if (paid.paidMinor <= 0) return null;
+  const discharged = await wageLanded(workerKey, paid.paidMinor);
+  return { ok: true, paidMinor: paid.paidMinor, drewMinor: 0, discharged, inCoin: paid.inCoin };
+}
+
+/** Can this house pay a player an hour in this seat? Only coffers are asked: a company pays as it always has. */
+async function canPayAnHour(business: BusinessStuff, position: Position): Promise<boolean> {
+  if (business.getBanksAt() || position.basis() !== 'time' || position.wageRate <= 0) return true;
+  const coffers = await BankingApi.coffersOf(business.getAccountPath());
+  return coffers !== null && BankingApi.balanceOf(coffers.accountId).minor >= wageFor(position, 1);
+}
+
 /**
  * Settle the wage for a completed shift — the shift-end (on→off transition)
  * is the pay milestone: a **lump of `rate × shift-hours`, once, at the
@@ -2677,10 +2773,14 @@ async function settleShiftWageImpl(
   if (position.basis() !== 'time') return null;
 
   const gameHours = (offTimeRaw - onSince) / ONE_GAME_HOUR_S;
+  if (setsWageAside(business, position, employeeKey)) {
+    const shift = { business, workerKey: employeeKey, since: onSince };
+    return settleHeldWage(shift, Math.max(0, wageFor(position, gameHours)), opts.coinTo ?? null);
+  }
   if (gameHours <= 0) return null;
   // The authored wage is whole zorkmids an hour; the accrual is exact to the
   // hundredth (money's unit, D14).
-  const amount = Math.round(BankingApi.money(position.wageRate).minor * gameHours);
+  const amount = wageFor(position, gameHours);
   if (amount <= 0) return null;
 
   // A worker who is not a player (the terminal clerk, the bar cast) is paid
@@ -3036,6 +3136,7 @@ export class EmploymentLogic extends ApiLogic {
     for (const business of businessesUnder('')) {
       this.tickBusiness(business, date, nowRaw);
       this.standUpHouse(business);
+      this.setHoursAside(business, nowRaw);
       // The closed sign — an async read of the snapshot clocks, written
       // back onto the house for the sync reads (counters, the book).
       void closedSignImpl(business).catch((err) =>
@@ -3087,6 +3188,59 @@ export class EmploymentLogic extends ApiLogic {
     void operatingAccountOfImpl(business).catch((err) =>
       console.error(`EmploymentLogic: ${path} could not open its account at its stand-up`, err),
     );
+  }
+
+  /**
+   * ⭐⭐ The next hour of every player on shift here is set aside before they work
+   * it (alpha-money D9), and a shift whose next hour the coffers cannot cover ends.
+   * On the hour and not in {@link tickBusiness}, which an order or a look also runs.
+   */
+  private setHoursAside(business: BusinessStuff, nowRaw: number): void {
+    if (business.getBanksAt()) return;
+    const house = business.getOrganizationPath();
+    for (const worker of employeesOfImpl(house)) {
+      // A body nobody is in is not working: whoever comes back to it, or puts it
+      // away, ends the shift it was left on.
+      if (!PlayerApi.isAvatarStuff(worker) || !worker.hasLiveSession()) continue;
+      const employment = worker.getEmployment(house);
+      const workerKey = worker.getIdentityPath() ?? '';
+      const position = employment && business.getPosition(employment.positionKey);
+      if (!employment?.isOnShift() || employment.onShiftSince === null || !setsWageAside(business, position, workerKey)) continue;
+      const since = employment.onShiftSince;
+      const stands = (): boolean => !worker.isDestroyed() && worker.getEmployment(house)?.onShiftSince === since;
+      void (async () => {
+        if ((await setNextHourAside({ business, workerKey, position, since }, nowRaw, stands)) || !stands()) return;
+        await this.endShiftPaid(worker, business, employment, nowRaw);
+        const said = await CommandApi.wordReason('shift-ended-unfunded', {});
+        if (said !== null) MessageApi.scene(worker).topic('act.deed').toSelf(said.line).send();
+      })().catch((err: unknown) => CommandApi.reportFailure(err));
+    }
+  }
+
+  /**
+   * ⭐⭐ End `worker`'s shift and pay it. CLAIMED before the wage moves
+   * (money-sweep D3): ended with no await since the caller found it standing,
+   * then settled off the captured record, which still carries `onShiftSince`.
+   * One shift, one wage. Judged at its end (sanitation D21).
+   */
+  private async endShiftPaid(worker: EmployedActor, business: BusinessStuff, employment: Employment, nowRaw: number): Promise<WagePayment | null> {
+    business.endShift(worker);
+    let wage: WagePayment | null;
+    try {
+      // ⭐ The worker's own hands, for a wage in coin (Q2, PG6).
+      const coinTo = MixinApi.isContainer(worker) ? worker : null;
+      wage = await settleShiftWageImpl(business, worker.getIdentityPath() ?? '', employment, nowRaw, { coinTo });
+    } catch (err) {
+      // The wage did not move: the shift stands as it was (the hours
+      // stood are real — a defect must not swallow them).
+      business.beginShift(worker, employment.onShiftSince ?? nowRaw);
+      throw err;
+    }
+    // One beat, read off the places its seat keeps. A failed reading never undoes a shift.
+    await worker
+      .judgeShift(employment.organizationPath, employment.positionKey)
+      .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err));
+    return wage;
   }
 
   /** Rounds whose hand is being fetched to a stop — one load at a time. */
@@ -3673,7 +3827,32 @@ export class EmploymentLogic extends ApiLogic {
     let wage: WagePayment | null = null;
     if (direction === 'on') {
       if (onShift) return { ok: false, reason: 'already-on-shift' };
+      const position = business.getPosition(employment.positionKey);
+      const held = setsWageAside(business, position, key);
+      if (held) {
+        const shift = { business, workerKey: key, position, since: nowRaw };
+        // A wage they were not there for is theirs before another is held beside it.
+        wage = await settleHeldWage(shift, BankingApi.wageHeld(employment.organizationPath, key).minor, coinTo);
+        const idle = (): boolean => {
+          const now = actor.isDestroyed() ? undefined : actor.getEmployment(employment.organizationPath);
+          return now !== undefined && now.positionKey === employment.positionKey && !now.isOnShift() && !TERMINAL.includes(now.status);
+        };
+        const covered = await setNextHourAside(shift, nowRaw, idle);
+        if (!idle()) {
+          // Another `clock on` has the hour; whoever lost the job meanwhile gives it back.
+          const on = !actor.isDestroyed() && actor.getEmployment(employment.organizationPath)?.isOnShift() === true;
+          if (!on) await settleHeldWage(shift, 0, null);
+          return { ok: false, reason: on ? 'already-on-shift' : 'not-employed-here' };
+        }
+        if (!covered) {
+          if (wage?.ok) MessageApi.scene(actor).topic('act.deed').toSelf(Mml.text(wageLineImpl(settledAs(wage)))).send();
+          throw new Refusal('shift-unfunded');
+        }
+      }
       business.beginShift(actor as EmployedActor, nowRaw);
+      // ⭐ Kept at once, as the money is: a world that stops before the next save
+      // would forget the shift and go on holding its wage.
+      if (held && PlayerApi.isAvatarStuff(actor)) await actor.save().catch((err: unknown) => CommandApi.reportFailure(err));
       // ⭐ The shift's tally (sanitation D17): a seat that keeps places.
       await (actor as EmployedActor).openShiftTally(employment.organizationPath);
       // ⭐ An unbanked worker owed a wage they were not there for is paid
@@ -3684,28 +3863,22 @@ export class EmploymentLogic extends ApiLogic {
       }
     } else {
       if (!onShift) return { ok: false, reason: 'not-on-shift' };
-      // ⭐⭐ The shift is CLAIMED before the wage moves (money-sweep D3): the
-      // record was read before the awaits above, so the roster tick may have
-      // ended — and paid — this shift since. Checked and ended with no await
-      // between, then settled off the captured record (it still carries
-      // `onShiftSince`): one shift, one wage.
+      // ⭐ An hour the clock jumped over was worked, and is set aside now if the
+      // hourly pass has not got to it: they are here to say so.
+      const position = business.getPosition(employment.positionKey);
+      const since = employment.onShiftSince;
+      if (since !== null && setsWageAside(business, position, key)) {
+        const worked = wageFor(position, (nowRaw - since) / ONE_GAME_HOUR_S);
+        const held = BankingApi.wageHeld(employment.organizationPath, key).minor;
+        const stands = (): boolean => !actor.isDestroyed() && actor.getEmployment(employment.organizationPath)?.onShiftSince === since;
+        if (held > 0 && held < worked) await setNextHourAside({ business, workerKey: key, position, since }, nowRaw, stands, 0);
+      }
+      // The record was read before the awaits above, so the roster tick may
+      // have ended — and paid — this shift since.
       if (!(actor as EmployedActor).isOnShiftFor(employment.organizationPath)) {
         throw new Refusal('shift-already-settled');
       }
-      business.endShift(actor as EmployedActor);
-      try {
-        wage = await settleShiftWageImpl(business, key, employment, nowRaw, { coinTo });
-      } catch (err) {
-        // The wage did not move: the shift stands as it was (the hours
-        // stood are real — a defect must not swallow them).
-        business.beginShift(actor as EmployedActor, employment.onShiftSince ?? nowRaw);
-        throw err;
-      }
-      // ⭐ The shift is judged at its end (sanitation D21): one beat, read
-      // off the places its seat keeps. A failed reading never undoes a shift.
-      await (actor as EmployedActor)
-        .judgeShift(employment.organizationPath, employment.positionKey)
-        .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err));
+      wage = await this.endShiftPaid(actor as EmployedActor, business, employment, nowRaw);
     }
     return {
       ok: true,
@@ -3765,6 +3938,27 @@ export class EmploymentLogic extends ApiLogic {
       console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
       throw err;
     }
+  }
+
+  /**
+   * See {@link Employed.resumeShifts}. A shift still covered by what was set aside
+   * goes on. One that is not ended when that ran out, and is paid it: nobody worked
+   * the hours they were away, and nothing was set aside for them.
+   */
+  @CallSecurity(EmployedCallers)
+  public async resumeShift(actor: Stuff, organizationPath: string): Promise<string | null> {
+    if (!MixinApi.isEmployed(actor)) return null;
+    const business = await StuffApi.singleton(organizationPath).catch(() => null);
+    const employment = actor.getEmployment(organizationPath);
+    if (!business || !MixinApi.isBusiness(business) || !employment?.isOnShift() || employment.onShiftSince === null) return null;
+    const workerKey = actor.getIdentityPath() ?? '';
+    const position = business.getPosition(employment.positionKey);
+    if (!setsWageAside(business, position, workerKey)) return null;
+    const nowRaw = WorldClockApi.getNow().rawValue();
+    const held = BankingApi.wageHeld(organizationPath, workerKey).minor;
+    if (held > 0 && held >= wageFor(position, (nowRaw - employment.onShiftSince) / ONE_GAME_HOUR_S)) return null;
+    const wage = await this.endShiftPaid(actor as EmployedActor, business, employment, nowRaw);
+    return `You clock off at ${business.label()}. ${wageLineImpl(settledAs(wage))}`.trim();
   }
 
   /** See {@link EmploymentApi.buysFor}. */
@@ -3841,10 +4035,11 @@ export class EmploymentLogic extends ApiLogic {
         // ⭐ A seat that is not hired on the spot says how it is applied
         // for (W2) — its ad, or its guild. An on-the-spot card is unchanged.
         const via = await viaOf(business, opening.position, business.hiringModeOf(opening.position.key));
+        const paid = await canPayAnHour(business, opening.position);
         out.push(
-          via === null
+          via === null && paid
             ? opening
-            : new Opening(opening.organizationPath, opening.position, opening.open, opening.houseLabel, via),
+            : new Opening(opening.organizationPath, opening.position, opening.open, opening.houseLabel, via, paid),
         );
       }
     }
@@ -3970,7 +4165,14 @@ export class EmploymentLogic extends ApiLogic {
         if (open <= 0) continue;
         seen.add(key);
         openings.push(
-          new Opening(ref.organization, seat, open, employer.label(), { kind: 'guild', guild: guildName }),
+          new Opening(
+            ref.organization,
+            seat,
+            open,
+            employer.label(),
+            { kind: 'guild', guild: guildName },
+            !MixinApi.isBusiness(employer) || (await canPayAnHour(employer, seat)),
+          ),
         );
       }
     }
@@ -4879,7 +5081,8 @@ export class EmploymentLogic extends ApiLogic {
       if (house.isClosed()) continue;
       for (const opening of house.openings()) {
         const seat = opening.position;
-        if (!seat.isPaid()) continue;
+        // A seat the coffers cannot pay is not offered (alpha-money D9).
+        if (!seat.isPaid() || !(await canPayAnHour(house, seat))) continue;
         const via = await viaOf(house, seat, house.hiringModeOf(seat.key));
         if (via?.kind === 'guild' || (via?.kind === 'ads' && via.ads.length === 0)) continue;
         const basis = seat.basis();

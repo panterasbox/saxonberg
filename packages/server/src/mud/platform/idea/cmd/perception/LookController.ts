@@ -355,7 +355,8 @@ export default class LookController extends CommandController<LookModel> {
     // the bulk build. It is NOT fixed here — the general answer is a card
     // that renders the prose it was handed, which is the card surface's
     // question, recorded on `docs/slates/client/carded-prose-slate.md`.
-    const notices = await EmploymentApi.noticesAt(location);
+    // One line each, and one between the seats it is the same line for.
+    const notices = [...new Set((await EmploymentApi.noticesAt(location)).map((opening) => opening.describe()))];
     // ⭐ Hold the light steady while the room is DESCRIBED (the potash
     // drive's stall, controller-liquidity /finalize): every thing listed
     // and every name rendered asks `canSee`, and without a hold each one
@@ -502,10 +503,10 @@ export default class LookController extends CommandController<LookModel> {
           ? [{ shape: 'notice' as const, sources: [LookController.lookSource('Light')], text: this.render(tintLine, actor) }]
           : []),
         ...segments,
-        ...notices.map((opening) => ({
+        ...notices.map((notice) => ({
           shape: 'notice' as const,
           sources: [LookController.lookSource('Notices')],
-          text: this.render(Mml.compose`A notice here: ${opening.describe()}`, actor),
+          text: this.render(Mml.compose`A notice here: ${notice}`, actor),
         })),
       ];
 
@@ -567,10 +568,10 @@ export default class LookController extends CommandController<LookModel> {
       // keeps them. A card on a wall is a thing you NOTICE, not part of the
       // room's own description — which is why this reads correctly rather
       // than as a workaround.
-      for (const opening of notices) {
+      for (const notice of notices) {
         MessageApi.scene(actor)
           .topic('sense.survey')
-          .toSelf(Mml.compose`A notice here: ${opening.describe()}`)
+          .toSelf(Mml.compose`A notice here: ${notice}`)
           .send();
       }
 

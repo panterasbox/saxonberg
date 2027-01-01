@@ -1,0 +1,18 @@
+# The toll hut — where a house works that has no bank of its own (alpha-money
+# W7): it pays out of the testbed's coffers, and is paid into them. A drive
+# signs in here; nobody walks in. ⚠ TEST-ONLY.
+extends: /world/testbed/place/timber-hut
+data:
+  shortDescription: testbed toll hut
+  keywords: [hut, toll, testbed]
+  register: definite
+  longDescription: |
+    A narrow hut with a counter under a lamp, a slate of fares, and a stool worn hollow. The way out is north, to the yard.
+  coords: { x: -3, y: -3, z: 0 }
+  exits:
+    north:
+      destination: /world/testbed/place/setts
+  props:
+    - /world/testbed/thing/lamp
+  cast:
+    - /world/testbed/agent/toll-keeper

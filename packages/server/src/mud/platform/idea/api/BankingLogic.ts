@@ -14,6 +14,10 @@ import type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
+  HeldWage,
+  HeldWagePaid,
+  WageAside,
+  WageSetAside,
   MoneyPlaces,
 } from "../../../lib/banking/LedgerEntry";
 import AccountBalance, { type AccountEntry } from "../../../lib/banking/AccountBalance";
@@ -2426,39 +2430,42 @@ async function escrowHoldWithin(
   if (balanceMinor(fromAccountId) < amount.minor) {
     return { ok: false, reason: "insufficient-funds" };
   }
-  const escrowId = Account.escrowAccountFor(contractId);
-  const existing = await accountByIdImpl(escrowId);
-  if (!existing) {
-    // Custody follows the issuer: the escrow account lives at the bank
-    // custodying the FUNDING account — *your* bank holds *your* stake (and
-    // is pre-positioned as a party for the future escrow-as-a-bank-product
-    // seam on Terms). The default is the last resort for a legacy funding
-    // row with no recorded custodian, and for a stake out of ground's
-    // coffers: the Land Bank keeps those and no escrow.
-    const funding = await accountByIdImpl(fromAccountId);
-    const custodian =
-      funding?.bank && funding.bank !== Account.LAND_BANK_INSTITUTION && isRealCustodian(funding.bank)
-        ? funding.bank
-        : defaultCustodianBankImpl();
-    if (!custodian) {
-      throw new Error(
-        "BankingLogic.escrowHold: no custodian resolvable for the escrow " +
-          "account (the funding account names no bank and no default is " +
-          "seeded)",
-      );
-    }
-    const row = new AccountBalance();
-    row.accountId = escrowId;
-    row.owner = `contract:${contractId}`;
-    row.bank = custodian;
-    row.corpoKey = "";
-    row.isPrimary = false;
-    row.isActive = true;
-    row.balance = 0;
-    row.currency = amount.currency;
-    await saveAccount(row);
-  }
+  await openEscrowWithin(fromAccountId, contractId, amount.currency);
   return { ok: true, txId: await postWithin(cleared) };
+}
+
+/** The escrow account `contractId` is held in, standing: opened at the first hold. Inside {@link postings}. */
+async function openEscrowWithin(fromAccountId: string, contractId: string, currency: string): Promise<void> {
+  const escrowId = Account.escrowAccountFor(contractId);
+  if (await accountByIdImpl(escrowId)) return;
+  // Custody follows the issuer: the escrow account lives at the bank
+  // custodying the FUNDING account — *your* bank holds *your* stake (and
+  // is pre-positioned as a party for the future escrow-as-a-bank-product
+  // seam on Terms). The default is the last resort for a legacy funding
+  // row with no recorded custodian, and for a stake out of ground's
+  // coffers: the Land Bank keeps those and no escrow.
+  const funding = await accountByIdImpl(fromAccountId);
+  const custodian =
+    funding?.bank && funding.bank !== Account.LAND_BANK_INSTITUTION && isRealCustodian(funding.bank)
+      ? funding.bank
+      : defaultCustodianBankImpl();
+  if (!custodian) {
+    throw new Error(
+      "BankingLogic: no custodian resolvable for the escrow " +
+        "account (the funding account names no bank and no default is " +
+        "seeded)",
+    );
+  }
+  const row = new AccountBalance();
+  row.accountId = escrowId;
+  row.owner = `contract:${contractId}`;
+  row.bank = custodian;
+  row.corpoKey = "";
+  row.isPrimary = false;
+  row.isActive = true;
+  row.balance = 0;
+  row.currency = currency;
+  await saveAccount(row);
 }
 
 /**
@@ -2508,6 +2515,78 @@ async function escrowCloseImpl(contractId: string): Promise<void> {
   }
   await row.delete();
   dropAccount(escrowId);
+}
+
+/* ─────────── a shift's wage, held (alpha-money D9) ─────────── */
+
+/** What a worker's shift at a house is held under: one at a time, as they work one at a time there. */
+const SHIFT_HOLD = "shift:";
+const shiftHoldId = (house: string, worker: string): string => `${SHIFT_HOLD}${house}|${worker}`;
+
+/** Who the owner of an escrow account is held for, when it is a shift's; null for anybody else's account. */
+function workerHeldFor(owner: string): string | null {
+  return owner.startsWith(`contract:${SHIFT_HOLD}`) ? owner.slice(owner.lastIndexOf("|") + 1) : null;
+}
+
+/** What every row of one shift's hold is marked with, so that a reader can tell it from the next one's. */
+const shiftMemo = (since: number): string => `a shift from ${since}`;
+
+/** See {@link BankingApi.setWageAside}. */
+async function setWageAsideImpl(req: WageAside): Promise<WageSetAside> {
+  if (!active()) throw new Error("BankingLogic.setWageAside: no persistence connection");
+  const currency = BankingApi.compactCurrency();
+  const id = shiftHoldId(req.house, req.worker);
+  const escrowId = Account.escrowAccountFor(id);
+  // ⚠ What is held, what there is to hold, and whether the shift still stands
+  // are read where nothing can post between: an end that is settling has the
+  // next place in this line, and a shift that has ended holds nothing more.
+  return postings.run(currency, async () => {
+    await accountsStanding();
+    const held = balanceMinor(escrowId);
+    if (!req.stands()) return { covered: false, heldMinor: held };
+    const most = held + balanceMinor(req.fromAccountId);
+    const covered = most >= req.throughMinor;
+    const upTo = covered ? req.throughMinor : Math.min(req.earnedMinor, most);
+    if (upTo <= held) return { covered, heldMinor: held };
+    await openEscrowWithin(req.fromAccountId, id, currency);
+    const legs = [legBetween(req.fromAccountId, escrowId, Money.of(upTo - held, currency), "wages", shiftMemo(req.since))];
+    await postWithin(await clearCoffers("escrow-hold", legs, { by: "engine", cause: "wage" }));
+    return { covered, heldMinor: upTo };
+  });
+}
+
+/** See {@link BankingApi.payHeldWage}. */
+async function payHeldWageImpl(req: HeldWage): Promise<HeldWagePaid> {
+  const currency = BankingApi.compactCurrency();
+  const escrowId = Account.escrowAccountFor(shiftHoldId(req.house, req.worker));
+  if (!active()) return { paidMinor: 0, inCoin: false, keptMinor: 0 };
+  // What was not worked goes back first, so that what is left is the worker's,
+  // whoever comes for it and whenever: a stop between the two loses nothing.
+  await postings.run(currency, async () => {
+    await accountsStanding();
+    const rest = balanceMinor(escrowId) - req.earnedMinor;
+    if (rest <= 0) return;
+    const leg = legBetween(escrowId, req.restToAccountId, Money.of(rest, currency), "wages", shiftMemo(req.since));
+    await postWithin(new Cleared("escrow-revert", [leg], null));
+  });
+  const earned = Money.of(balanceMinor(escrowId), currency);
+  let inCoin = false;
+  if (earned.minor > 0) {
+    const account = await receivingAccountOfImpl(req.worker);
+    if (account !== null) {
+      await postTransaction("wage", [legBetween(escrowId, account, earned, "wages", "wage")], null);
+      touchEstateOfAccount(account);
+    } else if (req.coinTo !== null) {
+      await payOutCoin(req.coinTo, earned, "withdraw", [legBetween(escrowId, Account.CASH_BRIDGE, earned, "wages", "wage")], null);
+      inCoin = true;
+    } else {
+      return { paidMinor: 0, inCoin: false, keptMinor: earned.minor };
+    }
+  }
+  await postings.run(currency, async () => {
+    if (balanceMinor(escrowId) === 0) await escrowCloseImpl(shiftHoldId(req.house, req.worker));
+  });
+  return { paidMinor: earned.minor, inCoin, keptMinor: 0 };
 }
 
 /**
@@ -3795,15 +3874,28 @@ async function coffersBookImpl(path: string, span: "today" | "all"): Promise<Cof
   const back = rows.filter((r) => r.cameStraightBack());
   const figure = (minor: number): string => Money.of(minor, BankingApi.compactCurrency()).renderFigure();
   const lines: CoffersLine[] = [];
+  // ⭐ A shift is one line on the day's page, whatever hours it was set aside by:
+  // what it has taken so far. The book has each of them.
+  const shifts = new Map<string, { line: CoffersLine; minor: number }>();
   for (const r of span === "today" ? rows.filter((row) => !row.cameStraightBack()) : rows) {
     const delta = r.deltaFor(pot.accountId);
-    lines.push({
+    const far = delta > 0 ? r.fromParty : r.toParty;
+    const line: CoffersLine = {
       at: r.at,
-      who: await partyWords((delta > 0 ? r.fromParty : r.toParty) || (r.actor === "system" ? "" : r.actor)),
+      who: await partyWords(far || (r.actor === "system" ? "" : r.actor)),
       why: r.category === "wages" ? "a shift" : (await r.memoFor(pot.accountId, "book")) || r.category,
       amount: r.cameStraightBack() ? figure(r.amount) : `${delta > 0 ? "+" : ""}${figure(delta)}`,
       act: r.actId,
-    });
+    };
+    const shift = span === "today" && workerHeldFor(far) !== null ? `${far} ${r.memo}` : null;
+    const begun = shift === null ? undefined : shifts.get(shift);
+    if (begun) {
+      begun.minor += delta;
+      begun.line.amount = figure(begun.minor);
+      continue;
+    }
+    if (shift !== null) shifts.set(shift, { line, minor: delta });
+    lines.push(line);
   }
   return {
     ok: true,
@@ -3821,6 +3913,8 @@ async function coffersBookImpl(path: string, span: "today" | "all"): Promise<Cof
 /** Whoever was at the other end of a line, by name; `''` when nobody was. */
 async function partyWords(party: string): Promise<string> {
   if (party === "") return "";
+  const worker = workerHeldFor(party);
+  if (worker !== null) return partyWords(worker);
   if (isCoffersOwner(party)) return groundName(party.replace(Account.COFFERS_PREFIX, ""));
   if (!party.startsWith("/")) return "";
   const leaf = party.slice(party.lastIndexOf("/") + 1);
@@ -5094,6 +5188,24 @@ export class BankingLogic extends ApiLogic {
       balanceMinor(Account.escrowAccountFor(contractId)),
       BankingApi.compactCurrency()
     );
+  }
+
+  /** See {@link BankingApi.setWageAside}. */
+  @CallSecurity(BankingApiCallers)
+  public async setWageAside(req: WageAside): Promise<WageSetAside> {
+    return setWageAsideImpl(req);
+  }
+
+  /** See {@link BankingApi.payHeldWage}. */
+  @CallSecurity(BankingApiCallers)
+  public async payHeldWage(req: HeldWage): Promise<HeldWagePaid> {
+    return payHeldWageImpl(req);
+  }
+
+  /** See {@link BankingApi.wageHeld}. Sync, off the index. */
+  @CallSecurity(BankingApiCallers)
+  public wageHeld(house: string, worker: string): Money {
+    return Money.of(balanceMinor(Account.escrowAccountFor(shiftHoldId(house, worker))), BankingApi.compactCurrency());
   }
 
   /** See {@link BankingApi.escrowClose}. Assert zero, delete the row. */

@@ -14,7 +14,7 @@ import type { Stuff } from "../stuff/Stuff";
 
 /** What the engine itself may pay out of coffers, and nobody's say-so. */
 export type EngineCause =
-  /** A shift's end, a piece rate, and what a house owes a worker on its book. */
+  /** A shift's wage, set aside by the hour; a piece rate, and what a house owes a worker on its book. */
   | "wage"
   /** A counter paying for what it sold or bought: its supplier, or the seller at it. */
   | "supplier"
@@ -56,7 +56,7 @@ const CONTRACTS = "/platform/idea/api/ContractLogic#ContractLogic";
 const EMPLOYMENT = "/platform/idea/api/EmploymentLogic#EmploymentLogic";
 
 export const ENGINE_RULES: Readonly<Record<EngineCause, EngineRule>> = {
-  wage: { kinds: ["wage", "withdraw"], categories: ["wages", "piecework"], within: [EMPLOYMENT] },
+  wage: { kinds: ["wage", "withdraw", "escrow-hold"], categories: ["wages", "piecework"], within: [EMPLOYMENT] },
   supplier: { kinds: ["payment"], categories: ["terms"], within: [] },
   utility: { kinds: ["payment", "drain"], categories: ["utility"], within: [] },
   till: { kinds: ["transfer"], categories: ["float"], within: [] },

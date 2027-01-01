@@ -14,6 +14,7 @@ import { JobControllerBase } from './JobControllerBase';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { EmploymentApi } from '../../../../api/employment';
+import { Opening } from '../../../../lib/employment/Opening';
 
 export default class JobAdsController extends JobControllerBase<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
@@ -42,7 +43,8 @@ export default class JobAdsController extends JobControllerBase<CommandModel> {
       for (const opening of openings) {
         const noun = opening.position.noun ?? opening.position.key;
         const pay = opening.position.payPhrase();
-        lines.push(`  ${noun} — ${opening.houseLabel}: ${opening.howFilled()}${pay ? ` · ${pay}` : ''}`);
+        const how = opening.paid ? `${opening.howFilled()}${pay ? ` · ${pay}` : ''}` : Opening.NOT_HIRING;
+        lines.push(`  ${noun} — ${opening.houseLabel}: ${how}`);
       }
     }
     MessageApi.scene(context.commandGiver)

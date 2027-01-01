@@ -32,7 +32,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { EmploymentApi } from '../../../../api/employment';
 import { Refusal } from '../../../../lib/errors';
 import { Question } from '../../../../lib/employment/Question';
-import type { Opening } from '../../../../lib/employment/Opening';
+import { Opening } from '../../../../lib/employment/Opening';
 import type { ApplicationVerdict } from '../../../../lib/employment/Organization';
 
 interface ApplyModel extends CommandModel {
@@ -194,6 +194,9 @@ export default class JobApplyController extends JobControllerBase<ApplyModel> {
           : `No such opening here. Going: ${here.map((o) => o.position.key).join(', ')}.`;
       return this.fail(context, line, 'no-opening');
     }
+    // ⭐ A seat there is no money for is offered to nobody (alpha-money D9).
+    openings = openings.filter((o) => o.paid);
+    if (openings.length === 0) return this.fail(context, Opening.NOT_HIRING, 'no-opening');
     if (openings.length > 1) {
       return this.fail(
         context,

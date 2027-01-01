@@ -490,6 +490,11 @@ const CENSUS: readonly string[] = [
   'settleLegs: null',
   // A seat buying stock, with what it is buying.
   'settleLegs: right',
+  // A shift's next hour out of them; then, out of what was held, the rest back and the wage.
+  `setWageAsideImpl: ${engine('wage')}`,
+  'payHeldWageImpl: null',
+  'payHeldWageImpl: null',
+  'payHeldWageImpl: null',
   'transfer: null',
   'windowAdvanceImpl: null',
   'windowRepayImpl: null',
