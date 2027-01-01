@@ -10,9 +10,6 @@ import type { CommandContext, CommandModel } from "../../../../../api/command";
 import type { MqlOneResult } from "../../../../../api/mql";
 import type { CoffersAct, CoffersAsked, CoffersBook, CoffersLine } from "../../../../../api/banking";
 
-/** How wide the first column stands; the row puts the gap after it. */
-const ENTRY_WIDTH = 28;
-
 export interface CoffersModel extends CommandModel {
   amount?: string;
   why?: string;
@@ -47,8 +44,8 @@ export abstract class CoffersControllerBase extends CommandController<CoffersMod
     ]);
   }
 
-  /** Each line's `who, what for` and its amount, in two columns. */
+  /** Each line's `who, what for` and its amount, in two columns; the row puts the gap between. */
   protected static columns(lines: readonly CoffersLine[]): { entry: string; amount: string }[] {
-    return lines.map((l) => ({ entry: [l.who, l.why].filter((w) => w !== "").join(", ").padEnd(ENTRY_WIDTH), amount: l.amount }));
+    return lines.map((l) => ({ entry: [l.who, l.why].filter((w) => w !== "").join(", ").padEnd(28), amount: l.amount }));
   }
 }

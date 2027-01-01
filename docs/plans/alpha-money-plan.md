@@ -738,7 +738,7 @@ line says *They agree*.
 
 **W5 — `coffers`, `book`, `put`, `take`, `pay`.** `BankingLogic` / `api/banking.ts`, five controllers, the view, the
 reasons with the approved words, help. One-member ground end to end. *Commit:* `feat(coffers): put, take, pay and the book`.
-⏳ **Written, not yet typechecked, tested whole or driven** (2027-01-01). Re-planned in six places. (1) One read and not two: `coffersBook(path, 'today' | 'all')` serves `coffers` and
+✅ **Done**, driven on a fresh database (2027-01-01). Re-planned in six places. (1) One read and not two: `coffersBook(path, 'today' | 'all')` serves `coffers` and
 `coffers book`, and `coffersOf` stays the public *whose*. (2) **What the coffers are called** had no home. The house where
 you stand that is paid from them names them (*Dave's Bar*), else the ground does (*the lounge*), which is how the
 transcript has both. ⚠ Until W9 the bar is a company, so it reads *The lounge holds …* there. (3) `coffers` is on
@@ -756,7 +756,9 @@ treasury's ground, somebody on ground nobody holds, and an organization's staff 
 member here.*, or *there*; a person who is not a player cannot be paid, and it says nobody is by that name; the approved
 line for `put` tells anybody who puts in what the place holds.
 ⚠ **`lint:subcommand-words` is red by two** (`coffers put`, `coffers pay`, beside the flat `put` and `pay`), and W6's `move`
-makes it three. They are words on the agreed sheet, and its ceiling is the owner's to raise from 80.
+makes it three. They are words on the agreed sheet, and its ceiling is the owner's to raise from 80. ⚠ **`lint:wire-content`
+is red by one**: this drive stands in the lounge, which is what it is about. Earlier builds' drives of a launch place each
+took one; this one is the owner's too (from 147).
 
 **W6 — `yes`, `no`, `move`.** D14. The `coffers-ask` kind row, `coffersAnswer`, `coffersMove`, three controllers, the
 inbox notices. ⛔ Needs the owner's P1 answer on the kind; N2, N5, N6 for words and the clock.
@@ -893,8 +895,7 @@ layout after it is merged in.
 ash round, which pays out of the coffers of the ground its hand works on. ⚠ `payTerms` admitted somebody who is not a
 player only to an account of their own, and there are none: it admits them to where money sent to them lands. No other
 pack gives one of its people an account, a card or a balance. Green: `transport`, `energy`, `exchange`, `trade-shopkeeping`,
-`trade-potash`. To rerun on a quieter box: `tpa` and `test-fixtures` (timeouts at a load of 37, no wrong answer), `water`
-(its count was not read).
+`trade-potash`, `tpa`, `water`, `test-fixtures`.
 
 ## Deferred seams
 
@@ -923,7 +924,10 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 
 ## Drive record
 
-*(appended at build time)*
+- **W5, 2027-01-01**, `alpha-money.dirty.wire.test.ts`, a fresh database: 15 of 15 steps, `reserve supply` after each, *They
+  agree.* every time. Three runs: the first found a payee printed as a program would print one (`[Avatar …]`), *1606* with no
+  comma, and ground called by its zone's name. Of the requirements' fourteen it drives 6, and 7 as far as the no.
+  Not driven: the drink's name on the ledger line, which wants the bar on coffers (W9, step 3).
 
 ## Master, each time it was merged
 

@@ -3649,9 +3649,15 @@ async function groundName(extent: string): Promise<string> {
   // called by its town's name. Asked awaited first: the register of places stands on use.
   await AddressApi.resolveFor(at);
   const place = at instanceof SpatialZone ? AddressApi.findByAddress(at.getAddress() ?? "") : null;
-  if (place !== null) return GrammarApi.midSentence(place.getName());
+  if (place !== null) return calledAs(place.getName());
   const own = at instanceof Zone ? at.getName() : at.getPresentation();
-  return own === "" ? leaf : GrammarApi.midSentence(own);
+  return own === "" ? leaf : calledAs(own);
+}
+
+/** A place's name mid-sentence: *The Lounge* describes it, and is *the lounge*; *Market Street* is a name. */
+function calledAs(name: string): string {
+  const bare = GrammarApi.withoutArticle(name);
+  return bare === name.trim() ? bare : GrammarApi.phrase(bare.toLowerCase(), "definite").render();
 }
 
 /** May `person` read the coffers of `extent`: is it theirs, or are they one of those who hold it? */
