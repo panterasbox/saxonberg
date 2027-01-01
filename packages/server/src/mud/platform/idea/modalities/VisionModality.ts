@@ -169,9 +169,14 @@ export class VisionModality extends Modality {
    * (`PerceptionApi.observe`).
    */
   public hasOwnLight(loc: Stuff & Container): boolean {
+    return this.heldStill(() => ownFlux(loc, CelestialApi.skyFactorNow(latitudeOf(loc)))).flux > 0;
+  }
+
+  /** ⭐ The light walk holds the world still (crowded-rooms D9). */
+  private heldStill(walk: () => FluxAccumulator): FluxAccumulator {
     const release = ExecutionContextApi.holdWorldStill('light walk');
     try {
-      return ownFlux(loc, CelestialApi.skyFactorNow(latitudeOf(loc))).flux > 0;
+      return walk();
     } finally {
       release();
     }
@@ -179,14 +184,7 @@ export class VisionModality extends Modality {
 
   /** The shared body of {@link signalAt} / {@link meanSignalAt}. */
   private walkLight(loc: Stuff & Container, skyFactor: number): Light {
-    // ⭐ The light walk holds the world still (crowded-rooms D9).
-    const release = ExecutionContextApi.holdWorldStill('light walk');
-    let acc: ReturnType<typeof walkFluxAt>;
-    try {
-      acc = walkFluxAt(loc, 0, new Set<string>(), skyFactor);
-    } finally {
-      release();
-    }
+    const acc = this.heldStill(() => walkFluxAt(loc, 0, new Set<string>(), skyFactor));
     if (acc.flux === 0 && acc.sources.length === 0) return Light.ZERO;
     const scale = readSizeScale(loc);
     const lux = scale > 0 ? acc.flux / scale : acc.flux;
