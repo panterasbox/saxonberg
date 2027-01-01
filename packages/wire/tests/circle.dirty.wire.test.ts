@@ -32,12 +32,12 @@ export const DIRTY_REASON = 'opens a bank account with money in it, takes the ti
 
 declareFile({
   file: 'circle.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law', 'cuisine'],
+  packs: ['platform', 'test-fixtures', 'furniture', 'nature', 'compact-law', 'cuisine'],
   dirtyReason: DIRTY_REASON,
 });
 
 /** A bedroom, stood up alone; its row places a wardrobe nobody owns. */
-const BEDROOM = '/stuff/place/room/bedroom';
+const BEDROOM = '/goods/furniture/place/room/bedroom';
 /** Whose rows P holds, so that P may stand one up: an ordinary player has nothing in a circle to handle. */
 const CLOTHES = '/stuff/thing/clothes';
 const COAT = `${CLOTHES}/greatcoat`;

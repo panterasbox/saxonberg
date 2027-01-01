@@ -55,7 +55,7 @@ data:
   mass: 0.6
   herdId: delight-flock
   herdName: the Delight flock
-  speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries
   tally: 12
   # ⭐ Two-year-olds in full fleece — a working flock rather than a flock
   # of lambs. Ages DERIVE from this plus the game time since founding, so

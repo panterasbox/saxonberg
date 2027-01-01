@@ -23,7 +23,7 @@ inputSlots:
   massKg: 0.04
   upTo: 2
 toolCapabilities: [pan]
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: a soft folded yellow omelette
 outputApplication: edible
 outputPortionL: 0.19

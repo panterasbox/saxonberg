@@ -50,12 +50,12 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const ICE = '/stuff/idea/material/bulk/ice';
-const DUST = '/stuff/idea/material/wood/sawdust';
-const BLOCK = '/stuff/thing/casting/ice-block';
-const LUMP = '/stuff/thing/casting/ice-lump';
+const ICE = '/nature/idea/material/bulk/ice';
+const DUST = '/nature/idea/material/wood/sawdust';
+const BLOCK = '/nature/thing/ice-block';
+const LUMP = '/nature/thing/ice-lump';
 const PACK = '/stuff/thing/_test/packing';
-const INDOOR = '/stuff/idea/biome/_store/indoor';
+const INDOOR = '/nature/idea/biome/_store/indoor';
 
 /** The test's packing: a sawdust-shaped heap, a kilogram a unit. */
 class Packing extends PoolableMixin(StackableMixin(Good)) {

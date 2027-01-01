@@ -80,7 +80,7 @@ declareFile({
     'trade-shopkeeping',
     'trade-haulage',
     'trade-hospitality',
-    'generic-objects',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

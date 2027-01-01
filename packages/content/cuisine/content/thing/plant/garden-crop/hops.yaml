@@ -6,7 +6,7 @@ data:
   keywords: [hop, hops, bine, vine, "hop bine", plant]
   longDescription: |
     Rough stems winding up and up one another, always the same way round, with leaves like a grapevine's. It catches at your sleeve.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/hops
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/hops
   profile:

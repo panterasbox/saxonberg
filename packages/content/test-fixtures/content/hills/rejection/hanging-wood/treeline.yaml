@@ -8,7 +8,7 @@ data:
   shortDescription: treeline above the yard
   keywords: [treeline, edge, scrub, trees, wood, "hanging wood"]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # Lit — the edge of the canopy, half sky.
   ambientIntensity: 5000
   longDescription: |

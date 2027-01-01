@@ -15,7 +15,7 @@
 # which is the edge of it.
 class: /platform/place/Locale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: burnt ground
   keywords: [burnt, "burnt ground", patch, dead, gas]
   register: definite

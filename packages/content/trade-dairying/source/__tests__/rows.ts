@@ -73,9 +73,9 @@ export function pathsIn(folder: string): string[] {
 
 const M = '/trade/dairying/idea/material/';
 export const MAT = {
-  milk: '/stuff/idea/material/food/milk',
-  eweMilk: '/stuff/idea/material/food/ewe-milk',
-  goatMilk: '/stuff/idea/material/food/goat-milk',
+  milk: '/trade/ranching/idea/material/food/milk',
+  eweMilk: '/trade/ranching/idea/material/food/ewe-milk',
+  goatMilk: '/trade/ranching/idea/material/food/goat-milk',
   skim: `${M}skim-milk`,
   cream: `${M}cream`,
   churned: `${M}churned-cream`,

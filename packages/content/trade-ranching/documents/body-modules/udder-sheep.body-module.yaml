@@ -4,10 +4,10 @@
 parts:
 - key: ''
   tissues:
-  - {tissue: /stuff/idea/material/tissue/udder, weight: 0.02}
+  - {tissue: /nature/idea/material/tissue/udder, weight: 0.02}
   produces:
   - key: milk
-    yieldRow: /stuff/idea/material/food/ewe-milk
+    yieldRow: /trade/ranching/idea/material/food/ewe-milk
     perGameDay: 1.2
     behavior: expire
     windowDays: 0.6
@@ -17,4 +17,4 @@ parts:
     # carries the condition, and the tap runs only while it does.
     activeIn: /platform/idea/Condition/reproduction/lactating
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/udder, cut: /stuff/thing/items/offal}
+- {tissue: /nature/idea/material/tissue/udder, cut: /nature/thing/offal}

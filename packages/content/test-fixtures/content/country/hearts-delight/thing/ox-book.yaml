@@ -69,7 +69,7 @@ data:
   mass: 0.3
   herdId: delight-oxen
   herdName: the Delight team
-  speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
   tally: 2
   # ⭐ Eight years old: a pair most of the way through a working life,
   # which is what makes the "another season or the block" question live

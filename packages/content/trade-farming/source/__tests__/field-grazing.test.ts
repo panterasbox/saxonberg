@@ -37,7 +37,7 @@ function hayMaterial(): Material {
     const m = new EdibleHerb();
     m.setName('hay');
     return m;
-  }, `/stuff/idea/material/_test/hay-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/hay-${seq}`) as unknown as Material;
 }
 
 function bale(kg: number): Provision {

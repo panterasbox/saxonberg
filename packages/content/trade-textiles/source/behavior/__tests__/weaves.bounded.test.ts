@@ -146,8 +146,8 @@ describe('the mill has an input, and it is at the RAW end', () => {
   it('⭐ the bale holds the retting PRODUCT — what `scutch` gates on', () => {
     // `scutch` wants a `fiber` material; flax-straw is what goes into a
     // pit, and the refusal for it is one of the trade's better lines.
-    expect(BALE.data.interiorMaterial).toBe('/stuff/idea/material/textile/linen');
-    expect(BALE.data._materialPath).toBe('/stuff/idea/material/textile/linen');
+    expect(BALE.data.interiorMaterial).toBe('/nature/idea/material/textile/linen');
+    expect(BALE.data._materialPath).toBe('/nature/idea/material/textile/linen');
     expect(Number(BALE.data.interiorAmount)).toBeGreaterThan(0);
   });
 

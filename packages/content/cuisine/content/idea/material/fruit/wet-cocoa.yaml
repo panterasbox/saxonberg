@@ -1,13 +1,13 @@
 # Cocoa as it comes out of the pod: beans in a sharp white pulp that tastes
 # like fruit, and inside each one a purple seed that tastes like medicine. ⭐
 # Nobody would guess.
-extends: /stuff/idea/material/kind/fruit
+extends: /nature/idea/material/kind/fruit
 data:
   name: wet cocoa beans
   keywords: [cocoa, cacao, beans, "wet cocoa beans"]
   appearance: "fat beans in slippery white pulp"
   density: 950
-  smells: [{ aroma: /base-library/aromas/food/fruit, strength: 8 }]
+  smells: [{ aroma: /nature/aromas/food/fruit, strength: 8 }]
   tastes: [{ type: sweet, amount: 25 }, { type: sour, amount: 8 }, { type: bitter, amount: 1.5 }]
   nutrients: [fat, sugar, caffeine]
   waterActivity: 0.98
@@ -28,5 +28,5 @@ data:
         - [0.2, 'The pulp has gone cloudy and thin, and it smells of beer.']
         - [0.6, 'The pulp has run off and the beans are browning. They smell of vinegar.']
   nutrientAmounts: { water: 550000, fat: 200000, sugar: 70000, fiber: 60000, protein: 45000, carb: 45000, caffeine: 900 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, tissueType: seed }
   tags: [food, wet-cocoa, raw]

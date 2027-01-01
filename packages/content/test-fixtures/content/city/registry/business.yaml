@@ -30,7 +30,7 @@ data:
       wageRate: 4
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/blazer
+        - /goods/clothing/thing/blazer
     - key: magistrate
       hiring: on-the-spot
       noun: magistrate

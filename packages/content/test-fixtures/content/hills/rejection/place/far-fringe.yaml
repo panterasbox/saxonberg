@@ -21,7 +21,7 @@
 # nobody had taken.
 class: /trade/mining/place/AuthoredWorking
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: open ground at the far fringe
   keywords: [ground, "far fringe", fringe, open, outcrop, unstaked]
   register: definite

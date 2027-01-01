@@ -64,7 +64,7 @@ const TERMINUS_ROW = join(
 );
 
 const SAPIENS =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
 
 describe('EmbodyController.commit → chronicle seeding', () => {
   let login: Login;

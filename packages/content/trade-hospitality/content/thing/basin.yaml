@@ -8,5 +8,5 @@ data:
   keywords: [basin, sink, wash-basin, water, wash]
   longDescription: A deep steel basin with a glass-washing brush on a spring, the water never quite still.
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   mass: 30

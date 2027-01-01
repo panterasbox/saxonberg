@@ -3,12 +3,12 @@
 # carries a unit from the collection cold case to the ward fridge through
 # the honest door dance (west to the ward, open, put, close, back east).
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Pell Ortane
   keywords: [runner, pell, ortane, goodkin]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [pell, ortane]
   shortDescription: quick Goodkin runner
   longDescription: |

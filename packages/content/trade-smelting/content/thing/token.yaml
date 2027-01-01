@@ -6,5 +6,5 @@ data:
   keywords: [token, "struck token", coin]
   longDescription: >-
     A small flat disc of metal with a device standing up crisp on its face.
-  _materialPath: /stuff/idea/material/alloy/pewter
+  _materialPath: /nature/idea/material/alloy/pewter
   mass: 0.02

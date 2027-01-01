@@ -30,7 +30,7 @@ import GrozeController from "../idea/cmd/glass/GrozeController";
 import GlazeController from "../idea/cmd/glass/GlazeController";
 import { TestHarnessApi } from "@saxonberg/server/mud/api/test-harness";
 
-const IRON = "/stuff/idea/material/element/iron";
+const IRON = "/nature/idea/material/element/iron";
 const PANE_ROW = "/trade/glass/thing/pane";
 
 let actor: TestActor;

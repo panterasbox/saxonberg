@@ -6,7 +6,7 @@
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 abstract: true
-extends: /stuff/idea/material/kind/cereal
+extends: /nature/idea/material/kind/cereal
 data:
   # Dry starch and protein with an eighth water, packed loose.
   specificHeat: 1900

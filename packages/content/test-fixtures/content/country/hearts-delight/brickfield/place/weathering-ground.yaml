@@ -13,7 +13,7 @@ data:
   keywords: [ground, weathering, heaps, field, brickfield, yard]
   register: definite
   _address: terminus/hearts-delight/brickfield
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   # ⭐ The ground IS the clay, trodden and never dressed — it soils you.
   floor:

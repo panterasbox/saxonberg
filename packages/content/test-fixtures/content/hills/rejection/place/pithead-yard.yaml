@@ -12,7 +12,7 @@
 # stain running out from under the spoil.
 class: /platform/place/Locale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: pithead yard
   keywords: [yard, pithead]
   register: definite
@@ -63,7 +63,7 @@ data:
     - /world/terminus/hills/rejection/thing/village-well
     # …and a pail beside it, because a well is where a pail is left. ⚠ The
     # store stocks pails and cannot sell one (its till cannot take money).
-    - /stuff/thing/vessel/pail
+    - /trade/coopering/thing/pail
   details:
     outcrop:
       keywords: [outcrop, stain, green, band, rock, malachite]

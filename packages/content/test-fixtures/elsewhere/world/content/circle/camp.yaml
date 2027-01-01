@@ -9,7 +9,7 @@ data:
   register: definite
   longDescription: |
     A summer camp on a bare upland at the edge of the southern ice: a stone hut, a lean-to, a shallow pan left out with brine in it to make salt in a sun that is going. North, the mere; east, the way up to the pass; west, the bare shore; and south, days off across the ice, the pole.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   coords:
     x: 0
     y: 0

@@ -21,7 +21,7 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 
-const IRON = "/stuff/idea/material/element/iron";
+const IRON = "/nature/idea/material/element/iron";
 const GLASSWORK = "glasswork";
 
 /** What an untrained eye reads off the iron load, and what it can make. */

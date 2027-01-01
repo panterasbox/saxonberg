@@ -4,7 +4,7 @@
 #
 # ⚠ Keyworded away from `shaft`: an arrow answers to that, and a bill's
 # part is matched by keyword as well as by row.
-extends: /stuff/thing/kind/riven-timber
+extends: /platform/thing/kind/riven-timber
 data:
   keywords: [spear-shaft, "spear shaft", pole, staff]
   shortDescription: spear shaft
@@ -16,4 +16,4 @@ data:
   # has had its year; one carved from a green billet carries the billet's
   # fraction instead, and warps where it is fitted.
   seasonedFraction: 1
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash

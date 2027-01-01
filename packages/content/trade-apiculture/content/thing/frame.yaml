@@ -10,7 +10,7 @@ data:
   longDescription: >-
     A rectangle of thin pine strung across with wire, with a starter strip
     of wax along the top bar.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 0.5
   # ⭐ What a frame is MADE OF (assembly D3) — the smallest honest
   # assembly: a top bar, two side bars and a bottom bar, GLUED square by
@@ -20,8 +20,8 @@ data:
   # burn it.
   bill:
     parts:
-      - { part: top-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 1, role: structural, material: /stuff/idea/material/wood/pine }
-      - { part: side-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 2, role: structural, material: /stuff/idea/material/wood/pine }
-      - { part: bottom-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 1, role: structural, material: /stuff/idea/material/wood/pine }
+      - { part: top-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 1, role: structural, material: /nature/idea/material/wood/pine }
+      - { part: side-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 2, role: structural, material: /nature/idea/material/wood/pine }
+      - { part: bottom-bar, template: /trade/carpentry/thing/timber/frame-bar, count: 1, role: structural, material: /nature/idea/material/wood/pine }
     joints:
       - { key: squaring, method: /platform/joints/glued, members: [top-bar, side-bar, bottom-bar] }

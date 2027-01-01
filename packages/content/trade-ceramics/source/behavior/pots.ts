@@ -57,7 +57,7 @@ type Kiln = Stuff & Burner & Container;
 
 const CLAY = '/trade/quarrying/thing/clay';
 /** Salt's vapor row: in the kiln's air, the load is salted. */
-const SALT_VAPOR = '/stuff/idea/material/gas/salt-vapor';
+const SALT_VAPOR = '/nature/idea/material/gas/salt-vapor';
 const DEFAULT_FIRE = '10 hours';
 const DEFAULT_BATCH = 4;
 const DEFAULT_BOARDS = 6;

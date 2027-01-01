@@ -49,7 +49,7 @@ describe('⭐⭐ the coach states an interior, which is what gives it air', () =
   it('⚠ and a material, or the cause sentence names the universe default', () => {
     // "the stone still holds the day" — in a carriage. A coach body is
     // timber, and the envelope's conduction reads it.
-    expect(data()._materialPath).toBe('/stuff/idea/material/wood/oak');
+    expect(data()._materialPath).toBe('/nature/idea/material/wood/oak');
   });
 
   it('⚠ interiorVolume is not interiorCapacity — a cabin is not a tank', () => {

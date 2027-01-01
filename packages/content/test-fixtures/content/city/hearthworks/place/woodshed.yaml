@@ -18,7 +18,7 @@ data:
   # granite's loss, so it warms fast off a small fire and goes cold fast
   # too — which is the honest trade a timber building makes.
   enclosure:
-    material: /stuff/idea/material/wood/oak
+    material: /nature/idea/material/wood/oak
     thicknessM: 0.05
   shortDescription: timber woodshed
   keywords: [woodshed, timber]
@@ -47,9 +47,9 @@ data:
     y: 0
     z: 0
   props:
-    - /stuff/thing/items/dry-log
-    - /stuff/thing/items/dry-log
-    - /stuff/thing/items/wet-log
+    - /goods/tools/thing/dry-log
+    - /goods/tools/thing/dry-log
+    - /goods/tools/thing/wet-log
   details:
     gaps:
       keywords: [gaps, glass, light]

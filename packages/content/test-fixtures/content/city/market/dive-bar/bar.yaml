@@ -18,7 +18,7 @@ data:
     # (east, in the zone — a named way must cross zones). `go restroom`
     # takes it by the kind's words.
     east:
-      kind: /stuff/idea/exits/restroom-door
+      kind: /goods/furniture/idea/exits/restroom-door
       destination: /world/terminus/city/market/dive-bar/restroom
   details:
     bar:

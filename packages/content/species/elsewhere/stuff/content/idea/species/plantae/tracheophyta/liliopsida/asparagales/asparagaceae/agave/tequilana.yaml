@@ -1,7 +1,0 @@
-# The blue agave. It flowers once, thirty feet up, and that is the end of it.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave
-  binomial: Agave tequilana
-  commonNames: [agave, blue agave]
-  lifespanMax: 12

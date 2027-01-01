@@ -8,5 +8,5 @@ data:
     A flat black pan as broad as two hands, its handle cast in one piece with it. The inside shines with old fat, baked on until it is nearly glass.
   category: skillet
   interiorCapacity: 2
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 2.2

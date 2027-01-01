@@ -26,7 +26,7 @@ function mat(conductivity: number): Material {
   m.setElectricalConductivity(Quantity.of(conductivity, 'S/m'));
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/pip-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/pip-${seq++}`);
   return m;
 }
 

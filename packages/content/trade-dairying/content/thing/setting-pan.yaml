@@ -16,8 +16,8 @@ data:
   # pointed it at bare terracotta, and a porous pan wept the milk set in it
   # (the ceramics finalize). The brown glaze of a milk pan was a lead one —
   # and it gives lead to milk gone sour, which nothing about it says.
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 3
   coats:
     inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
+      - { material: /nature/idea/material/glaze/lead, thicknessM: 0.0003, state: set }

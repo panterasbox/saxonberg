@@ -127,7 +127,7 @@ interface Finding {
 function collectMaterialWords(): Map<string, string> {
   const reserved = new Map<string, string>();
   for (const { file, path, raw } of templateRows().values()) {
-    if (!path.startsWith('/stuff/idea/material/')) continue;
+    if (!path.startsWith('/nature/idea/material/')) continue;
     const data = raw.data as Record<string, unknown> | undefined;
     if (!data) continue;
     const label = basename(file);

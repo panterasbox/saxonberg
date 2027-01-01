@@ -11,6 +11,6 @@ data:
   # at 40 kg a strip and stalled the world (B38).
   portionKg: 500
   tissues:
-    - /stuff/idea/material/tissue/muscle
+    - /nature/idea/material/tissue/muscle
   difficulty: easy
   mass: 20

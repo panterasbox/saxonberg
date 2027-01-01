@@ -11,7 +11,7 @@
 # the tag and a cask of grain spirit would mature into malt whiskey.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 800 }]
   name: grain spirit
   keywords: ["grain spirit", "grain new-make", grain, spirit]
   appearance: "a thin, water-clear spirit with little smell to it"
@@ -28,4 +28,4 @@ data:
   heatOfCombustion: 27
   # 63 parts in 100: under half of it, by weight, is water.
   nutrientAmounts: { water: 446000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

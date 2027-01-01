@@ -13,8 +13,8 @@ data:
   longDescription: |
     A rubber tree taller than a man, smooth-barked and glossy-leaved, the
     scars of old tapping cuts slanting down its trunk in neat parallel lines.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis
+  _materialPath: /nature/idea/material/tissue/plant-tissue
   # ⭐ A tree in a tub under glass is a grown tree: the works' stems are
   # mature (two cuts each), and as heavy as a tree.
   mass: 290
@@ -23,7 +23,7 @@ data:
   discipline: silviculture
   # ⚠ No rubberwood row exists; a felled Hevea saws like beech, the
   # nearest pale close-grained hardwood the commons carries.
-  standardMaterialPath: /stuff/idea/material/wood/beech
+  standardMaterialPath: /nature/idea/material/wood/beech
   # ⭐ A grown tree under the knife: two cuts already open (the slanting
   # scars in its prose), so `tap` draws the milk into a vessel.
   spiles: 2

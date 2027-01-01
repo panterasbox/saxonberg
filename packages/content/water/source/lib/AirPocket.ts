@@ -40,7 +40,7 @@ const CO2_L_PER_S = 0.2 / 60;
 const LAMP_CO2_L_PER_S = 1 / 60;
 
 /** The CO₂ material the pocket accumulates. */
-const CO2_PATH = '/stuff/idea/material/gas/carbon-dioxide';
+const CO2_PATH = '/nature/idea/material/gas/carbon-dioxide';
 
 /** The pocket's clock while anybody breathes in it, real ms. */
 const POCKET_TICK_MS = 30_000;

@@ -8,7 +8,7 @@ data:
   register: definite
   longDescription: |
     A board nailed to the lean-to post with the glassblower's prices chalked on it — what he will pay for pearl ash, and for black salts — and a tally scratched underneath.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 8
   serverPositionKeys: [glassblower]
   businessPath: /world/terminus/hills/rejection/idea/glasshouse-business

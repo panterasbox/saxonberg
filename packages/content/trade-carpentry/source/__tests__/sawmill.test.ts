@@ -212,7 +212,7 @@ describe('⭐ sawdust by kerf (storage-and-ice D18)', () => {
     const d = row('sawdust');
     expect(d.class).toBe('/trade/carpentry/thing/Sawdust');
     expect(d.data!.mass).toBe(1);
-    expect(d.data!._materialPath).toBe('/stuff/idea/material/wood/sawdust');
+    expect(d.data!._materialPath).toBe('/nature/idea/material/wood/sawdust');
     const a = makeStuff(() => new Sawdust());
     const b = makeStuff(() => new Sawdust());
     const c = makeStuff(() => new Sawdust());
@@ -229,7 +229,7 @@ describe('the rows the verbs lean on', () => {
   it('⭐ the riven blank affords `carve` — and still offers the kernel `fit`', () => {
     expect(row('riven-blank').class).toBe('/trade/carpentry/thing/Blank');
     // riven by the `riven-timber` kind it extends (thing-rows W9)
-    expect((row('riven-blank') as { extends?: string }).extends).toBe('/stuff/thing/kind/riven-timber');
+    expect((row('riven-blank') as { extends?: string }).extends).toBe('/platform/thing/kind/riven-timber');
     const peers = Blank.commandContributions.peers ?? [];
     // ⭐ To whoever HOLDS it (`environment`), not `self` — a carried blank
     // afforded nothing until the review pass.
@@ -265,7 +265,7 @@ describe('the rows the verbs lean on', () => {
     const haft = recipes().find((r) => r.recipeId === 'pick-haft')!;
     expect(haft.discipline).toBe('carpentry');
     expect(haft.toolCapabilities).toEqual(['cutting']);
-    expect(row('pick-haft').data!._materialPath).toBe('/stuff/idea/material/wood/ash');
+    expect(row('pick-haft').data!._materialPath).toBe('/nature/idea/material/wood/ash');
   });
 
   it('⭐ the carvings are one piece of wood and an edge — no heat, no second piece', () => {
@@ -323,7 +323,7 @@ describe('⭐ the one sawing engine — the saw is claimed on both rungs (contro
       m.setName('oak');
       m.setTags(['wood']);
       return m;
-    }, `/stuff/idea/material/wood/_oak-${++oakSeq}`);
+    }, `/nature/idea/material/wood/_oak-${++oakSeq}`);
     const g = makeStuff(() => new Timber());
     g.setMaterial(wood as never);
     g.setMass(Quantity.of(kg, 'kg'));

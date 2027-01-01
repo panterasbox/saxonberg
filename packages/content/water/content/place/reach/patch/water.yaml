@@ -4,7 +4,7 @@
 # never persisted, gone when empty. Its words are the river's at its
 # position (the class reads the line), so this row says only what is true
 # of all of them.
-extends: /stuff/place/open-ground
+extends: /platform/place/open-ground
 class: /system/water/place/ReachPatch
 data:
   shortDescription: in the river
@@ -12,4 +12,4 @@ data:
   register: proper
   longDescription: >-
     You are in the river, and the river is going somewhere.
-  _biomePath: /stuff/idea/biome/water/open
+  _biomePath: /nature/idea/biome/water/open

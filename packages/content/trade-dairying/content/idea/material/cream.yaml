@@ -1,8 +1,8 @@
 # Cream — the fat that rose (dairy D4): the residue a setting pan leaves
 # once the skim is drawn. The `cream` tag is what a churn works.
-extends: /stuff/idea/material/kind/dairy
+extends: /nature/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/food/milk/cream, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/milk/cream, strength: 100 }]
   name: "cream"
   keywords: [cream]
   appearance: thick, rich and pale yellow

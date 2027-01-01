@@ -55,7 +55,7 @@ function thirstyFuel(): Material {
     m.setWaterAbsorptionCapacity(Quantity.of(30, '%'));
     m.setSpecificHeat(Quantity.of(1000, 'J/(kg·K)'));
     return m;
-  }, `/stuff/idea/material/_test/dryness-fuel-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/dryness-fuel-${seq}`) as unknown as Material;
 }
 
 function coldForge(): Firebox {

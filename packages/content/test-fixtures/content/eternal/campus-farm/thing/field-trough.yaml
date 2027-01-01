@@ -4,7 +4,7 @@
 #
 # ⭐ Nothing supplies it: on the teaching farm the student forks the hay
 # in from the barn.
-extends: /stuff/thing/vessel/trough
+extends: /goods/tableware/thing/vessel/trough
 data:
   shortDescription: hay trough
   keywords: [trough, "hay trough", manger]

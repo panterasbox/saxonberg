@@ -9,7 +9,7 @@ data:
   keywords: [channel, tide, water, "deep water"]
   register: definite
   _address: terminus/city/wharfside/channel
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   details:
     channel:
       keywords: [channel, tide, water, "deep water"]

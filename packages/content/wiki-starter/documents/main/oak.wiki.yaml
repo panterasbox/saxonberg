@@ -1,7 +1,7 @@
 title: Oak
 subject:
   kind: template
-  ref: /stuff/idea/material/wood/oak
+  ref: /nature/idea/material/wood/oak
 tags:
 - material
 - wood
@@ -16,7 +16,7 @@ body: |
   the running world every time somebody opens this page, so it
   cannot drift from the truth.
 
-  <composition kind="template" of="/stuff/idea/material/wood/oak"/>
+  <composition kind="template" of="/nature/idea/material/wood/oak"/>
 
   ## Uses {#uses}
 

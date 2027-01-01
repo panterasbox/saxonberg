@@ -1,0 +1,25 @@
+id: jeruelism
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /religion/jeruelism
+grounds: { wiki: /wiki }
+description: >-
+  Jeruelism — the first faith: the Jeruelites, who keep the Book of Jeruel, and
+  the book. The lounge has a copy on its shelf, like a Bible in a motel.
+# The lounge team carries the faith until somebody is on its committee.
+maintainers: /world/lounge/groups/lounge
+requires:
+  groups:
+    # ⭐ The committee that heads Jeruelism, empty as shipped, and empty it
+    # admits nobody. The lounge team, which carries the faith, holds its roll, because
+    # somebody has to be able to add the first member. ⭐ Once somebody is on it, `holder:`
+    # becomes the committee itself, `{ group: /religion/jeruelism/groups/committee }`, and
+    # its members alone say who is on it. ⛔ Never before: nobody could join it then.
+    - path: /religion/jeruelism/groups/committee
+      title: "the Jeruelites' committee"
+      purpose: heads the Jeruelites, and appoints their scribe
+      holder: { group: /world/lounge/groups/lounge }
+  title:
+    # ⭐ The faith is in its own keeping: its committee holds the ground, and its
+    # organization the scripture, so a scribe writes the book and not who heads the faith.
+    - { extent: /religion/jeruelism, holder: { group: /religion/jeruelism/groups/committee } }
+    - { extent: /religion/jeruelism/texts, parentParcel: /religion/jeruelism, holder: { organization: /religion/jeruelism } }

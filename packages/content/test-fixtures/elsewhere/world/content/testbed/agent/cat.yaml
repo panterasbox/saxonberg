@@ -1,10 +1,10 @@
 # A stray cat in the plaza (persistence-model W0) — the testbed's kept animal
 # to be: unbonded it keeps nothing; once it has followed somebody it keeps
-# itself. Modeled on the shipped stray (`/stuff/agent/cat`). ⚠ TEST-ONLY.
+# itself. Modeled on the shipped stray (`/nature/agent/cat`). ⚠ TEST-ONLY.
 class: /platform/agent/KeptAnimal
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/cat
+  _speciesPath: /nature/idea/species/cat
   shortDescription: thin cat
   primaryKeyword: cat
   keywords: [cat, thin, stray]

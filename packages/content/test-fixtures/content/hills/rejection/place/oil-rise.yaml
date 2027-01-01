@@ -5,7 +5,7 @@
 # ⭐ Nothing here says so. The prose is a hill.
 class: /platform/place/Locale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: whaleback
   keywords: [whaleback, rise, hill, back, crest]
   register: definite

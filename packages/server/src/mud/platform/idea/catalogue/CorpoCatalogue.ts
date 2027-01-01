@@ -5,8 +5,8 @@
  * Lives at `/platform/idea/catalogue/CorpoCatalogue`, per the singleton-in-`obj/` convention
  * (the `DisciplineCatalogue` / `SoulCatalogue` recipe). The caches are
  * transient instance state; the source of truth is the per-`Corpo` leaf
- * templates under `/stuff/idea/corpo/Corpo/` and the `Brand` rows WHEREVER
- * THEY LIE (paths W5: a firm's at `/corpo/<firm>/brands/<mark>`, an
+ * templates and the `Brand` rows WHEREVER THEY LIE (a firm's own at
+ * `/corpo/<firm>/idea/Corpo/<key>`, its marks at `/corpo/<firm>/brands/<mark>`, an
  * independent's beside its business) in the `content` collection — found by
  * their class, as the material roster is. Both are pure data (`key` / edges /
  * `owner`), so the catalogue loads descriptors directly from the template
@@ -172,16 +172,13 @@ export default class CorpoCatalogue extends CorpoCatalogueBase {
   }
 
   /**
-   * Read every Corpo template under its folder and every Brand row by its
-   * class, wherever it lies, directly from the `content` collection;
+   * Read every Corpo and Brand row by its class, wherever it lies, directly from the `content` collection;
    * populate both caches (corpos by `key`, marks by path), then build the
    * portfolio index from the brand cache. Skips the runtime Stuff layer
    * entirely.
    */
   private async loadCacheFromTemplates(): Promise<void> {
-    const corpoTemplates = await Template.findDescendants(
-      Corpo.TEMPLATE_PATH_PREFIX
-    );
+    const corpoTemplates = await Template.findByClass(Corpo.CLASS_PATH);
     const corpos = new Map<string, CorpoDescriptor>();
     for (const tpl of corpoTemplates) {
       if (tpl.abstract === true) continue; // a kind (idea-rows D2.1)

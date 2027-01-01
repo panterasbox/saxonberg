@@ -12,7 +12,7 @@
 # ⚠⚠ It is still CELLULOSE, so bleaching buys a white ground and buys
 # nothing whatever against the mordant problem. A bleached linen still
 # needs its tannin.
-extends: /stuff/idea/material/kind/bast-fiber
+extends: /nature/idea/material/kind/bast-fiber
 data:
   name: bleached linen
   keywords: [linen, bleached, white, "bleached linen"]
@@ -25,4 +25,4 @@ data:
   tags: ["textile", "fiber", "organic", "plant", "cellulose", "bleached", "once-living"]
   formula: C6H10O5
   molarMass: 162.14
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }

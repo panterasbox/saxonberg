@@ -332,7 +332,7 @@ Everything else is a row, a tag or a deletion.
 | `milk` · `shear` · `gather` | **`trade-ranching`**, unchanged ownership | its verbs stay its verbs; the act beneath them moves |
 | `rob` and the hive | **`trade-apiculture`**, untouched | ⚠ it is the exemplar; the contract must not fork |
 | `tap`, the sugarbush, the sugarhouse | **`trade-forestry`** | no new pack. Extraction proved a trade can ship with no verbs at all; forestry already owns the wood |
-| the sap tree species rows | **the commons**, `/stuff/idea/species/…` | sap is a fact about trees, not about a trade — the same reasoning that put milk in the commons (*"a cow gives it whether or not anybody is ranching"*). Forestry's eight already live there |
+| the sap tree species rows | **the commons**, `/nature/idea/species/…` | sap is a fact about trees, not about a trade — the same reasoning that put milk in the commons (*"a cow gives it whether or not anybody is ranching"*). Forestry's eight already live there |
 | sap as a material | **the commons** | same |
 | syrup as a material, the pan and the evaporator rows | **`trade-forestry`** | syrup is a thing you *make*; the saltern's precedent is that the vessels are rows |
 | the sweetener vocabulary | **the commons** | it spans three trades and belongs to none. ⭐ Taking it from `rgo-unification-slate` §3, which claims it today and loses the item |

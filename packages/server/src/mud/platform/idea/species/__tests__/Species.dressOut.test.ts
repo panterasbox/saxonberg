@@ -21,21 +21,21 @@ import { StuffApi } from '../../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
-const LOIN = '/stuff/idea/material/tissue/muscles/loin';
-const SHANK = '/stuff/idea/material/tissue/muscles/shank';
-const BONE = '/stuff/idea/material/tissue/bone';
+const LOIN = '/nature/idea/material/tissue/muscles/loin';
+const SHANK = '/nature/idea/material/tissue/muscles/shank';
+const BONE = '/nature/idea/material/tissue/bone';
 
 afterEach(() => StuffApi.clearAll());
 
 function species(): Species {
-  const plan = makeStuffAtPath(() => new BodyPlan(), '/stuff/idea/species/BodyPlan/_test-dress');
+  const plan = makeStuffAtPath(() => new BodyPlan(), '/nature/idea/species/BodyPlan/_test-dress');
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: LOIN, share: 0.4 }, { tissuePath: BONE, share: 0.2 }] },
     { key: 'body.leg.left', parent: 'body.torso', tissues: [{ tissuePath: SHANK, share: 0.2 }] },
     { key: 'body.leg.right', parent: 'body.torso', tissues: [{ tissuePath: SHANK, share: 0.2 }] },
   ]);
   const s = makeStuff(() => new Species());
-  s._bodyPlanPath = '/stuff/idea/species/BodyPlan/_test-dress';
+  s._bodyPlanPath = '/nature/idea/species/BodyPlan/_test-dress';
   return s;
 }
 

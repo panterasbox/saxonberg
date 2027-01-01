@@ -7,7 +7,7 @@ data:
   keywords: [tables, "dive tables", card]
   register: definite
   longDescription: A stiff card printed both sides, in columns, the corners soft with handling.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 0.05
   markForm: embossed
   markText: |

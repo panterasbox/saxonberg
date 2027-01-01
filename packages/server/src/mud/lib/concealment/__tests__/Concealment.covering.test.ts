@@ -56,20 +56,20 @@ function wearer(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.888889 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.888889 }],
     },
     {
       key: 'body.head',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.111111 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.111111 }],
     },
   ]);
-  planPath = `/stuff/idea/species/BodyPlan/conceal-${n}`;
+  planPath = `/nature/idea/species/BodyPlan/conceal-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/conceal-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/conceal-${n}`);
 
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
@@ -86,7 +86,7 @@ function covering(
   if (opts.dye !== undefined) {
     g.setDyeStack([
       {
-        dyestuff: '/stuff/idea/material/dyestuff/madder',
+        dyestuff: '/nature/idea/material/dyestuff/madder',
         mordant: 'alum',
         strength: opts.dye,
         // ⚠ The transmittance triple is what a dye act copies off the

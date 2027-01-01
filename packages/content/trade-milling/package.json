@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The milling trade — grind, then bolt; the quern and the water mill.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/server": "workspace:*",
     "@saxonberg/types": "workspace:*"

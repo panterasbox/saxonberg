@@ -19,7 +19,7 @@ data:
   register: definite
   alternateNames: [wall, bench, floor]
   _address: terminus/rejection/quarry
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # Lux is lumens over the cell's area, and this zone's cells are 10 m:
   # 8000 lm is 80 lux over 100 m² — open hillside under the sun.
   ambientIntensity: 8000

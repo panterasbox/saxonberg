@@ -6,7 +6,7 @@ data:
   shortDescription: iron ladder up the light
   keywords: [ladder, rungs, tower, iron]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     Iron rungs bolted up the outside of the tower, the white paint flaking off them, the landing and its ring a long step below. The wind leans on you here; the birds do not care.
   coords:

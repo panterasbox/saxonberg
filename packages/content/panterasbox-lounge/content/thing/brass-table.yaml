@@ -5,6 +5,6 @@ data:
   shortDescription: low brass table
   keywords: [table, brass, "brass table", "low brass table"]
   longDescription: Brass, knee-high and wide enough for a pizza.
-  _materialPath: /stuff/idea/material/alloy/brass
+  _materialPath: /nature/idea/material/alloy/brass
   dimensions: { width: 1.1, depth: 1.1, height: 0.45 }
   mass: 38

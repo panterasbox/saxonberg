@@ -7,7 +7,7 @@ data:
   shortDescription: "works floor"
   keywords: [floor, works, "works floor", oven]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientOpening: windows
   details:
     windows:
@@ -40,7 +40,7 @@ data:
     - /trade/rubber/thing/sheet-mold
     - /trade/rubber/thing/ring-mold
     - /trade/rubber/thing/tube-mold
-    - /stuff/thing/firebox/stove
+    - /platform/thing/firebox/stove
     # Fuel in reach of the fires (the fire build's rule): a starting
     # condition, not a supply.
     - { template: /trade/quarrying/thing/coal, count: 12 }

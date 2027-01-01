@@ -7,7 +7,7 @@ keywords: ["flush valve", valve]
 inputSlots:
   - { slot: hide, category: leather, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
-outputTemplate: /stuff/thing/flush-valve
+outputTemplate: /trade/plumbing/thing/flush-valve
 outputMaterial: ''
 outputApplication: tangible
 difficulty: standard

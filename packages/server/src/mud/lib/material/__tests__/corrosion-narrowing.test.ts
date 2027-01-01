@@ -26,13 +26,13 @@ function rows(): Map<string, { tags: string[]; corrosiveTo?: string[] }> {
 }
 
 const ELASTOMERS = new Set([
-  '/stuff/idea/material/organic/rubber',
-  '/stuff/idea/material/organic/raw-rubber',
-  '/stuff/idea/material/organic/ebonite',
-  '/stuff/idea/material/organic/rubber-scorched',
+  '/nature/idea/material/organic/rubber',
+  '/nature/idea/material/organic/raw-rubber',
+  '/nature/idea/material/organic/ebonite',
+  '/nature/idea/material/organic/rubber-scorched',
   // ⭐ (ceramics W0) raw rubber milled with sulfur, before its cure — an
   // elastomer like its neighbors, which lime does not eat.
-  '/stuff/idea/material/organic/compounded-rubber',
+  '/nature/idea/material/organic/compounded-rubber',
 ]);
 
 /**
@@ -41,12 +41,12 @@ const ELASTOMERS = new Set([
  * wears them. Urine (sanitation) is what a body passes, and lime on a privy
  * is the oldest sanitation there is.
  */
-const NON_FOOD_GAINS = new Set(['/stuff/idea/material/bulk/urine']);
+const NON_FOOD_GAINS = new Set(['/nature/idea/material/bulk/urine']);
 
 /** The two lists as they shipped before the rubber build. */
 const BEFORE: Record<string, string[]> = {
-  '/stuff/idea/material/bulk/vitriol': ['metal', 'organic', 'tissue', 'leather', 'textile'],
-  '/stuff/idea/material/caustic/quicklime': ['organic', 'tissue', 'leather', 'textile'],
+  '/nature/idea/material/bulk/vitriol': ['metal', 'organic', 'tissue', 'leather', 'textile'],
+  '/nature/idea/material/caustic/quicklime': ['organic', 'tissue', 'leather', 'textile'],
 };
 
 describe('the caustics name what they attack', () => {

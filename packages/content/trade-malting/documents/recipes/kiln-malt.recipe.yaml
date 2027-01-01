@@ -61,4 +61,4 @@ requiresHeatK: 330
 maxHeatK: 360
 outputApplication: bulk
 outputTemplate: /trade/malting/thing/malt-sack
-outputMaterial: /stuff/idea/material/food/malt
+outputMaterial: /nature/idea/material/food/malt

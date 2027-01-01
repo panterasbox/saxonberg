@@ -4,14 +4,14 @@
 # carries the Decree in her dialogue. Crusty: she has written the slate
 # many times and does not much like being asked whose window this is.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/white-coat
+    - /goods/clothing/thing/white-coat
   name: Miren Cassady
   keywords: [registrar, miren, cassady, crusty]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [miren, cassady, clerk]
   shortDescription: brisk, close-mouthed registrar
   longDescription: |

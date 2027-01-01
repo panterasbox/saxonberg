@@ -10,6 +10,6 @@ data:
   keywords: [shive, boon, chaff, woody, heap]
   longDescription: |
     Splintered woody chaff, ankle-deep where the board stands. It burns fast and hot and dirty, and it makes a warm dry bedding for anything with four legs.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 0.2
   gradeBand: poor

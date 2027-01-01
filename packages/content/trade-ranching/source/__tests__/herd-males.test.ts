@@ -25,7 +25,7 @@ async function refusalWith(herd: { tally: number; femaleFraction?: number; neute
     const k = new Species();
     k.setSexDeterminationSystem('xy');
     return k;
-  }, `/stuff/idea/species/_test/herd-males-${seq++}`);
+  }, `/nature/idea/species/_test/herd-males-${seq++}`);
   const cow = makeStuff(() => new Livestock());
   cow.setSpecies(kind);
   cow.setSex('female');

@@ -14,5 +14,5 @@ data:
   interiorCapacity: 0.8
   castTemplate: /trade/plumbing/thing/lead-pipe
   discipline: plumbing
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 30

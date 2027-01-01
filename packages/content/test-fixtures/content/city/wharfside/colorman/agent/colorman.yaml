@@ -1,10 +1,10 @@
 # Ira Pell, the colorman (paint D20).
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Ira Pell
   keywords: [ira, pell, colorman, "color man", "paint seller"]
   shortDescription: colorman

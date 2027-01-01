@@ -1,9 +1,0 @@
-# Equidae — the horse family, the rung a person names *something like a
-# horse* (species W5, owner ruling 2026-12-16).
-extends: /stuff/idea/species/kind/family
-data:
-  name: Equidae
-  parent: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla
-  folkName: something like a horse
-  marks:
-    - { key: mane-and-hooves, words: "a long face, a mane and single hooves", detail: detail }

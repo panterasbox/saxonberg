@@ -10,7 +10,7 @@ data:
   keywords: [mushrooms, mushroom, bed, crop, spawn]
   longDescription: |
     Dark, damp compost under a skin of loose soil, with a web of white threads running all through it. It is a little warmer than the air, and it smells of the woods.
-  _speciesPath: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus
+  _speciesPath: /nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/mushroom
   harvestTemplatePath: /goods/cuisine/thing/produce/mushroom
   profile:

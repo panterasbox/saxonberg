@@ -6,7 +6,7 @@ data:
   shortDescription: "curing house"
   keywords: [house, "curing house", curing]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # ⭐ Lit by the sky through a named opening (found by the live walk:
   # brick and slate with no opening, it was pitch dark at noon).
   ambientSource: sky

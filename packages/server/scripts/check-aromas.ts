@@ -2,7 +2,7 @@
  * check-aromas — ⭐ **an aroma a row names must be a document at that path.**
  *
  * Aromas are open: any pack can ship one, under `aromas/` at its own root
- * (`/base-library/aromas/works/smoke`), which means nothing in the kernel can list
+ * (`/nature/aromas/works/smoke`), which means nothing in the kernel can list
  * them. So a misspelled path has no list to fail against, and the failure it
  * would otherwise have is the worst this codebase knows: a smell silently
  * dropped, because the runtime reads a path with no document and has nothing to
@@ -57,12 +57,12 @@ const LEAF_SHAPE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const BASIC_TASTES = new Set(['sweet', 'sour', 'salty', 'bitter', 'umami']);
 /** The kernel names these itself (rot, decay and a corpse's stale blood). */
 const KERNEL_AROMAS = [
-  '/base-library/aromas/living/rot',
-  '/base-library/aromas/living/rot/decay',
-  '/base-library/aromas/living/blood',
+  '/nature/aromas/living/rot',
+  '/nature/aromas/living/rot/decay',
+  '/nature/aromas/living/blood',
 ];
 /** The sensations the kernel puts in a mouthful itself (`KernelSensations`). */
-const KERNEL_SENSATIONS = ['burn', 'rich', 'scalding', 'stone-cold'].map((w) => `/base-library/sensations/${w}`);
+const KERNEL_SENSATIONS = ['burn', 'rich', 'scalding', 'stone-cold'].map((w) => `/nature/sensations/${w}`);
 /** Where a row's aromas live, and which key carries the path. */
 const AROMA_FIELDS: Readonly<Record<string, string>> = {
   smells: 'aroma',
@@ -82,7 +82,7 @@ function reachOf(pack: string, depends: ReadonlyMap<string, readonly string[]>):
     for (const d of depends.get(p) ?? []) walk(d);
   };
   walk(pack);
-  if (pack === 'platform') seen.add('base-library');
+  if (pack === 'platform') seen.add('nature');
   return seen;
 }
 

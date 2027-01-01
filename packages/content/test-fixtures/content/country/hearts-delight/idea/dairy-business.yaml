@@ -29,7 +29,7 @@ data:
             trough: trough
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/field-jacket
+        - /trade/tailoring/thing/field-jacket
       # ⭐ Where the seat's weather clothes hang (cast-in-winter D14): taken
       # down when it is cold in the yard, hung back when it is not.
       pegs: /world/terminus/country/hearts-delight/dairy/thing/coat-pegs

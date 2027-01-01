@@ -1,11 +1,11 @@
 # A wristwatch — the lever movement on a strap. ⚠ TEST-ONLY.
-extends: /stuff/thing/timepiece/kind/lever
+extends: /platform/thing/timepiece/kind/lever
 class: /platform/thing/Wristwatch
 data:
   shortDescription: wristwatch
   keywords: [watch, wristwatch, steel]
   longDescription: A steel wristwatch on a leather strap.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["wrist:left"]
-  _materialPath: /stuff/idea/material/alloy/steel
+    "/nature/idea/species/BodyPlan/biped": ["wrist:left"]
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 0.06

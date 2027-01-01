@@ -11,7 +11,7 @@
 # The guild's title: a city grant at no rent (§ 8f item 1), written as
 # title because shell leasing is not a mechanic. The guild row is
 # `/guild/moderators`, in this venue.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: 3, z: 0 }

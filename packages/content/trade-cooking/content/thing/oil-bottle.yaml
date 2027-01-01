@@ -9,5 +9,5 @@ data:
   category: oil-bottle
   interiorBulk: true
   interiorCapacity: 0.5
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 0.5

@@ -60,4 +60,4 @@ data:
   # cause sentence `feel` prints — *"the stone still holds the day"*, in a
   # carriage. A coach body is timber; the wall thickness is
   # `ExitableVessel`'s centimeter, not a building's third of a meter.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

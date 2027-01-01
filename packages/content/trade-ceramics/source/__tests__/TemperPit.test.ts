@@ -33,7 +33,7 @@ function material(name: string, tags: string[], composition: { materialPath: str
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     m.setComposition(composition);
     return m;
-  }, `/stuff/idea/material/_temper/${name}-${seq}`) as unknown as Alloy;
+  }, `/nature/idea/material/_temper/${name}-${seq}`) as unknown as Alloy;
 }
 
 let clayMat: Alloy;

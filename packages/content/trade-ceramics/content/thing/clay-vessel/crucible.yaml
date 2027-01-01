@@ -8,5 +8,5 @@ data:
     A thick-walled clay crucible, squat and heavy, made to stand in a furnace.
   interiorBulk: true
   interiorCapacity: 1
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 1.6

@@ -40,7 +40,7 @@ function hotGather(): Gather {
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     m.setMeltingPoint(Quantity.of(1300, "K"));
     return m;
-  }, `/stuff/idea/material/_test/bp-glass-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/bp-glass-${seq}`) as unknown as Material;
   const g = makeStuff(() => new Gather());
   g.setMaterial(glass);
   g.setMass(Quantity.of(0.4, "kg"));

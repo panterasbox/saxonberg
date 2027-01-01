@@ -1281,7 +1281,7 @@ against it at the mint; reset by `clearBuild`).
   mint — `mintFromBuild` with `workpiece`: a matched tangible recipe
   clones its output and the workpiece's Material + mass flow onto it,
   the workpiece consumed; an off-spec build mints a **generic worked
-  lump** — a re-meltable `/stuff/thing/casting/Casting`, `recipeId ''`, no mark).
+  lump** — a re-meltable `/platform/thing/casting/Casting`, `recipeId ''`, no mark).
 - **Cooking** — the pot is the vessel (`CookPot` — `ManualBuild` +
   `Tool(pot)` + `Crafted`, itself a smithing recipe output): the
   existing `pour` verb grew a **discrete-ingredient branch** (a
@@ -1447,7 +1447,7 @@ tv, remote) and `agent/` (dave and the five bartenders). **The `Bar` populates N
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).
 Every libation `Material` lives with the trade whose PROCESS makes it
 (`/trade/{distilling,brewing,winemaking,bottling,hospitality}/idea/material/`; coffee, tea and the syrup are `cuisine`'s);
-base-library keeps water, air, salt-water. `trade-hospitality/content/
+nature keeps water, air, salt-water. `trade-hospitality/content/
 archetypes/hospitality.yaml` is the venue archetype its own `menu.test.ts`
 materializes a bar from (`archetype.materialize()`) to order every
 line. Crafted drinks are transient runtime matter (persisted nowhere;
@@ -1635,14 +1635,14 @@ every fault, whether this hand can mend it here, and what it would draw.
 **`salvage <item>`** (`CraftingApi.salvage` — the one generic lossy
 melt-down, the entropy sink): flatten the item's Material composition;
 each constituent above the dust floor yields in its natural raw form —
-`metal` → a re-meltable `/stuff/thing/casting/metal-casting` (`AlloyedMixin`:
+`metal` → a re-meltable `/platform/thing/casting/metal-casting` (`AlloyedMixin`:
 composition AND temper) at `crafting.salvageRate`; a **meltable
 non-metal** (a material with a melting point and no `metal` tag — glass,
-wax) → a re-meltable `/stuff/thing/casting/Casting` (`CompositionMixin` only —
+wax) → a re-meltable `/platform/thing/casting/Casting` (`CompositionMixin` only —
 see [glass.md](./glass.md) § Composition vs temper) **whole** (rate
 1.0), carrying the piece's instance alloying, because breaking is not melting and glass pays its
 entropy in color rather than mass (the one-way-toward-green arrow, not
-a mass sink — glass build D7); anything else → an `/stuff/thing/Scrap`
+a mass sink — glass build D7); anything else → an `/platform/thing/issued/Scrap`
 stack (a `StackableMixin(Good)`, material-stamped, **quantity by mass**
 at 0.1 kg units). Conservation asserted **per branch** (Σ output ≤ Σ
 branch ceilings, throw on breach); provenance, grade, and the chattel id die with the form

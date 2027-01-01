@@ -28,7 +28,7 @@ data:
       wageRate: 5
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/blazer
+        - /goods/clothing/thing/blazer
     - key: officer
       hiring: on-the-spot
       noun: officer
@@ -36,7 +36,7 @@ data:
       wageRate: 6
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/blazer
+        - /goods/clothing/thing/blazer
     # ⭐ The man on the arch (cleanliness D29) — he judges only on shift.
     - key: doorman
       hiring: on-the-spot
@@ -59,7 +59,7 @@ data:
                 - { bare: [torso], say: "Not like that. Put something on." }
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/greatcoat
+        - /goods/clothing/thing/greatcoat
   rosterSlots:
     - positionKey: teller
       assignee: /world/terminus/city/counting-houses/agent/teller

@@ -2,9 +2,9 @@
 # `banks` brain as the day registrar but QUIET (blood build D14): she
 # never shouts a shortage at 3 a.m. (no room `say`), though the floor
 # still gets served and the ticker still gets the notice.
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: night registrar
   keywords: [registrar, night, night-registrar]
   longDescription: |

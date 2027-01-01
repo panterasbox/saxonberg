@@ -17,4 +17,4 @@ data:
     card is water-stained along one edge.
   mass: 0.6
   capabilities: ["soil-testing"]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

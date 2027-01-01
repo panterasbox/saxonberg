@@ -13,5 +13,5 @@ data:
     Toss the chip in, let the line run, and count the knots that go out
     before the glass empties: that is how fast the water is going.
   capabilities: [current-log]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 0.6

@@ -22,7 +22,7 @@ data:
   shortDescription: glazier's hut
   keywords: [hut, glazier, "glazier's hut", bench, shop]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   coords: { x: 1, y: 2, z: 0 }
   longDescription: |
     A low timber hut with a workbench down one side, a doorway onto the fuel yard and a window in the west wall looking up the hillside. A scribing wheel and a pair of grozing pliers lie on the bench, and offcuts of glass catch the light in the corners.

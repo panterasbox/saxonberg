@@ -53,14 +53,14 @@ data:
     # pot in the game — nothing sells one. Move the lesson to where gardeners
     # buy pots when a trade sells them (farming slate).
     - /trade/farming/thing/pot/cachepot
-    - /stuff/thing/vessel/watering-can
+    - /goods/tableware/thing/vessel/watering-can
     - /world/terminus/city/infirmary/thing/dressing-cabinet
     # ⭐ Cold storage (cold-storage build): a powered blood fridge on the
     # avenue feeder keeps the ward's blood bags cold for weeks, with a colder
     # freezer compartment that makes ice; a carried cooler walks a unit to a
     # hunt off the grid.
     - /world/terminus/city/infirmary/thing/blood-fridge
-    - /stuff/thing/vessel/cooler
+    - /goods/tableware/thing/vessel/cooler
     # ⭐ The trade's instruments (recovery build) — the splint backs `set`,
     # the surgeon's kit backs `operate`, and a vial of antivenin backs
     # `dose`. Kept here so the ward can actually treat every wound, not
@@ -72,7 +72,7 @@ data:
     # ⭐ The basin is REAL water now (recovery build) — it affords `wash --hard`
     # (clean hands between patients), `rinse` and `cool`. The prose already
     # names a basin; this makes it a working water source.
-    - /stuff/thing/fixture/water-fixture/basin
+    - /goods/furniture/thing/fixture/water-fixture/basin
     # ⭐ The brazier and its pot (cleanliness D14) — the boiled linen the
     # room smells of. A nurse who knows her work boils a bandage before it
     # goes on a wound; the surgeon holds the kit in the coals.
@@ -80,7 +80,7 @@ data:
     - /trade/cooking/thing/cook-pot
     # The clinic's dressing supply — real bandages the nurse's brain dresses
     # wounds with, and that RUN OUT (each is spent by one dressing).
-    - { template: /stuff/thing/bandage, count: 3 }
+    - { template: /goods/tools/thing/bandage, count: 3 }
     # ⭐ The clinical-medicine kit (blood + operations + drugs): the
     # syringe backs bleed/transfuse/test, the suture kit backs suture, the
     # pad backs prescribe, the bags hold blood + saline, and a vial of

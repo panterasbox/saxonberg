@@ -22,4 +22,4 @@ data:
   # tagged for the brewhouse. The purpose tag stays: it is still true, and
   # something may yet want to ask for it.
   tags: ["food", "grain", "cereal", "barley", "brewing", "feed"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

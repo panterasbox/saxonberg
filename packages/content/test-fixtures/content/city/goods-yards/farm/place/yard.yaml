@@ -20,7 +20,7 @@
 # database.
 class: /platform/place/Locale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # ⚠ `coords:` is the MEMBERSHIP operation — `setCoords` is the only way
   # an authored row joins a zone, so without it this floor was in no grid
   # and inherited nothing from one. See the zone row beside it.

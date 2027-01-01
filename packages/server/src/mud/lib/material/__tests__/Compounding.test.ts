@@ -65,11 +65,11 @@ function tub(productTemplate: string, productMaterial: string): CompoundingVesse
 beforeEach(() => {
   installV1QuantityMarshallers();
   seq += 1;
-  RAW = `/stuff/idea/material/_mixing/raw-${seq}`;
-  SULFUR = `/stuff/idea/material/_mixing/sulfur-${seq}`;
-  COMPOUND = `/stuff/idea/material/_mixing/compound-${seq}`;
-  WATER = `/stuff/idea/material/_mixing/water-${seq}`;
-  SLIP = `/stuff/idea/material/_mixing/slip-${seq}`;
+  RAW = `/nature/idea/material/_mixing/raw-${seq}`;
+  SULFUR = `/nature/idea/material/_mixing/sulfur-${seq}`;
+  COMPOUND = `/nature/idea/material/_mixing/compound-${seq}`;
+  WATER = `/nature/idea/material/_mixing/water-${seq}`;
+  SLIP = `/nature/idea/material/_mixing/slip-${seq}`;
   material(RAW, () => new Polymer(), 920);
   material(SULFUR, () => new NonMetal(), 2070);
   material(COMPOUND, () => new Polymer(), 960);

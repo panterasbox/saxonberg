@@ -3,12 +3,12 @@
 # House consigns it there), mash it to a rum wash, ferment it in a vat,
 # run the still with a banded cut, bottle and consign the rum.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Tobias Marr
   keywords: [distiller, tobias, marr, beard, still]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [tobias, marr]
   shortDescription: bearded distiller smelling of burnt sugar
   longDescription: |

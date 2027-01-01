@@ -93,18 +93,18 @@ describe('Kinetics — the curve on the row', () => {
 const RUBBER: KineticSpec = {
   key: 'cure',
   rate: { referenceK: 418, zK: 12, fullDoseS: 1800 },
-  agent: { material: '/stuff/idea/material/element/sulfur', optimum: 0.03, over: 0.2 },
+  agent: { material: '/nature/idea/material/element/sulfur', optimum: 0.03, over: 0.2 },
   scorchAboveK: 455,
-  ladder: [{ atDegree: 0.6, becomes: '/stuff/idea/material/organic/rubber' }],
-  over: '/stuff/idea/material/organic/ebonite',
-  scorched: '/stuff/idea/material/organic/rubber-scorched',
+  ladder: [{ atDegree: 0.6, becomes: '/nature/idea/material/organic/rubber' }],
+  over: '/nature/idea/material/organic/ebonite',
+  scorched: '/nature/idea/material/organic/rubber-scorched',
 };
 
 const LIME: KineticSpec = {
   key: 'calcine',
   rate: { referenceK: 1170, zK: 60, fullDoseS: 3600 },
   massRetained: 0.56,
-  ladder: [{ atDegree: 1, becomes: '/stuff/idea/material/caustic/quicklime' }],
+  ladder: [{ atDegree: 1, becomes: '/nature/idea/material/caustic/quicklime' }],
 };
 
 const CLAY: KineticSpec = {

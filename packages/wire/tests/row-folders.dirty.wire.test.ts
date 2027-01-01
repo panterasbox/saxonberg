@@ -50,9 +50,7 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'generic-objects',
-    'base-library',
-    'species',
+    'nature',
     'expression',
     'trade-smithing',
     'trade-cooking',
@@ -434,11 +432,11 @@ suite('6 — things from moved folders', () => {
 suite('7 — materials', () => {
   it('⭐ a cheese, a muscle cut and a petroleum oil each assay with their figures', async () => {
     const s = await pAt(HALL);
-    const pail = '/stuff/thing/vessel/pail';
+    const pail = '/trade/coopering/thing/pail';
     const subjects: [string, string][] = [
       ['hard cheese', `#${await hand(s, pail, { interiorMaterial: '/trade/dairying/idea/material/hard-cheese', interiorAmount: 0.5 })}`],
       ['a cut', `#${await hand(s, firstRowUnder('trade-cooking', '/trade/cooking/thing/cut'))}`],
-      ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 0.5 })}`],
+      ['lamp oil', `#${await hand(s, pail, { interiorMaterial: '/trade/fuel/idea/material/bulk/lamp-oil', interiorAmount: 0.5 })}`],
     ];
     for (const [what, ref] of subjects) {
       const { r, said } = await act(s, `analyze chemistry ${ref}`);

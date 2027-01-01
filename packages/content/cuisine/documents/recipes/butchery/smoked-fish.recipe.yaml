@@ -20,7 +20,7 @@ requiresHeatK: 345
 maxHeatK: 400
 holdS: 3600
 imparts:
-- { type: /base-library/aromas/works/smoke/wood-smoke, amount: 35 }
+- { type: /nature/aromas/works/smoke/wood-smoke, amount: 35 }
 cure:
   moisture: 0.7
   solute: 0.2

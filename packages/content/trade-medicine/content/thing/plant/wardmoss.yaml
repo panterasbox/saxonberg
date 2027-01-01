@@ -7,7 +7,7 @@ data:
   keywords: [wardmoss,moss, plant, physic]
   longDescription: |
     A dark cushion of moss spread over a cold north-facing stone.
-  _speciesPath: /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis
+  _speciesPath: /nature/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis
   mass: 1.5
   harvestTemplatePath: /trade/medicine/thing/wardmoss
   nutrientDraw: 2

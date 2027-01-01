@@ -31,7 +31,7 @@ export type QuenchResponse =
 
 export default class IronCarbon {
   /** The carbon a piece's makeup is read for. */
-  static readonly CARBON = '/stuff/idea/material/element/carbon';
+  static readonly CARBON = '/nature/idea/material/element/carbon';
   /** Pure iron's melting point, K — the top of the liquidus line. */
   static readonly T_FE = 1811;
   /** The eutectic floor, K — carbon cannot lower the melting point past it. */

@@ -14,7 +14,7 @@ inputSlots:
   count: 1
 toolCapabilities:
 - spit
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: a plain brown hearth roast
 outputApplication: edible
 outputPortionL: 0.4

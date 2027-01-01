@@ -8,7 +8,7 @@
 #
 # Southeast off the square, which was a free way. No ambient of its own: lit
 # by spill from the square's open doorway, like the bakery.
-extends: /stuff/place/thick-brick-and-slate
+extends: /platform/place/thick-brick-and-slate
 class: /platform/place/Hall
 data:
   shortDescription: café
@@ -28,17 +28,17 @@ data:
       edgeMinutes: 1
     # ⭐ The drop-in (sanitation D13): a kind, and no destination.
     restroom:
-      kind: /stuff/idea/exits/restroom-door
+      kind: /goods/furniture/idea/exits/restroom-door
   # ⭐ Somewhere to sit down to a meal: a table, a chair and something to eat off.
   props:
     - { template: /world/terminus/city/market/thing/cafe-table, count: 3 }
     - { template: /world/terminus/city/market/thing/cafe-chair, count: 6 }
     - /world/terminus/city/market/thing/cafe-counter
-    - { template: /stuff/thing/items/bowl, count: 3 }
-    - { template: /stuff/thing/items/plated-dish, count: 3 }
-    - { template: /stuff/thing/cutlery/horn-spoon, count: 3 }
-    - { template: /stuff/thing/cutlery/table-knife, count: 2 }
-    - { template: /stuff/thing/cutlery/table-fork, count: 2 }
+    - { template: /goods/tableware/thing/bowl, count: 3 }
+    - { template: /goods/tableware/thing/plated-dish, count: 3 }
+    - { template: /goods/tableware/thing/cutlery/horn-spoon, count: 3 }
+    - { template: /goods/tableware/thing/cutlery/table-knife, count: 2 }
+    - { template: /goods/tableware/thing/cutlery/table-fork, count: 2 }
     - { template: /trade/hospitality/thing/serving-vessel/mug, count: 3 }
   details:
     urn:

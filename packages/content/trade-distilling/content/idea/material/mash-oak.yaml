@@ -1,6 +1,6 @@
 # Oak staves that have held mash and spirit for years. It has gone into the wood,
 # so a tun or a vat smells of its work whether or not it is charged.
-extends: /stuff/idea/material/wood/oak
+extends: /nature/idea/material/wood/oak
 data:
   name: mash-soaked oak
-  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 60 }, { aroma: /base-library/aromas/food/alcohol/spirit, strength: 20 }]
+  smells: [{ aroma: /nature/aromas/food/grain/mash, strength: 60 }, { aroma: /nature/aromas/food/alcohol/spirit, strength: 20 }]

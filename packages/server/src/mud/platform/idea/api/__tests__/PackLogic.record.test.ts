@@ -70,9 +70,9 @@ describe('the install record', () => {
     expect(rec.sideEffects.kinds).toEqual(['quantity']);
     expect(Object.keys(rec.rows).sort()).toEqual([
       '/name-banks/common',
-      '/stuff/idea/material/spirit/gin',
+      '/nature/idea/material/spirit/gin',
     ]);
-    const gin = rec.rows['/stuff/idea/material/spirit/gin']!;
+    const gin = rec.rows['/nature/idea/material/spirit/gin']!;
     expect(gin.kind).toBe('domain');
     expect(gin.hash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(JSON.parse(gin.body)).toEqual({
@@ -106,7 +106,7 @@ describe('the install record', () => {
   it('failure isolation: a requires-kernel failure records status failed; siblings apply', async () => {
     const bad = writePack('bad', [
       { rel: GIN },
-      { rel: 'stuff/idea/material/x.yaml', class: '/stuff/idea/material/DoesNotExist' },
+      { rel: 'stuff/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
     const good = writePack('good', [{ rel: 'stuff/idea/material/element/iron.yaml' }]);
     const results = await PackApi.install([bad, good]);
@@ -114,7 +114,7 @@ describe('the install record', () => {
     const rg = results.find((r) => r.packId === 'good')!;
     expect(rb.failure?.step).toBe('requires-kernel');
     expect(rg.failure).toBeNull();
-    expect(rg.inserted).toEqual(['/stuff/idea/material/element/iron']);
+    expect(rg.inserted).toEqual(['/nature/idea/material/element/iron']);
     expect(contentRows().map((r) => r.sourcePack)).toEqual(['good']); // zero writes for bad
     expect(recordOf('bad')!.status).toBe('failed');
     expect(recordOf('bad')!.failure!.step).toBe('requires-kernel');
@@ -123,12 +123,12 @@ describe('the install record', () => {
 
   it('a failed pack that is later fixed re-applies and clears the failure', async () => {
     const root = writePack('p', [
-      { rel: 'stuff/idea/material/x.yaml', class: '/stuff/idea/material/DoesNotExist' },
+      { rel: 'stuff/idea/material/x.yaml', class: '/nature/idea/material/DoesNotExist' },
     ]);
     await PackApi.install([root]);
     expect(recordOf('p')!.status).toBe('failed');
     writeFileSync(
-      packFile(root, '/stuff/idea/material/x'),
+      packFile(root, '/nature/idea/material/x'),
       `class: ${MATERIAL}\ndata: { name: x }\n`,
     );
     const [r] = await PackApi.install([root]);
@@ -140,7 +140,7 @@ describe('the install record', () => {
   it('hash canonicalization: key order is irrelevant; content changes the hash', async () => {
     const root = writePack('p', [{ rel: GIN, data: { a: 1, b: { c: 2, d: 3 } } }]);
     await PackApi.install([root]);
-    const h1 = recordOf('p')!.rows['/stuff/idea/material/spirit/gin']!.hash;
+    const h1 = recordOf('p')!.rows['/nature/idea/material/spirit/gin']!.hash;
 
     const file = packFile(root, `/${GIN.replace(/\.yaml$/, '')}`);
     mkdirSync(dirname(file), { recursive: true });
@@ -150,15 +150,15 @@ describe('the install record', () => {
     );
     const [r2] = await PackApi.install([root]);
     expect(r2!.updated).toEqual([]);
-    expect(recordOf('p')!.rows['/stuff/idea/material/spirit/gin']!.hash).toBe(h1);
+    expect(recordOf('p')!.rows['/nature/idea/material/spirit/gin']!.hash).toBe(h1);
 
     writeFileSync(
       file,
       `class: ${MATERIAL}\ndata: { a: 1, b: { c: 2, d: 4 } }\n`,
     );
     const [r3] = await PackApi.install([root]);
-    expect(r3!.updated).toEqual(['/stuff/idea/material/spirit/gin']);
-    expect(recordOf('p')!.rows['/stuff/idea/material/spirit/gin']!.hash).not.toBe(h1);
+    expect(r3!.updated).toEqual(['/nature/idea/material/spirit/gin']);
+    expect(recordOf('p')!.rows['/nature/idea/material/spirit/gin']!.hash).not.toBe(h1);
     expect(rowsIn('pack_installs')).toHaveLength(1);
   });
 });

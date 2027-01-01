@@ -19,7 +19,7 @@ data:
   longDescription: |
     A chalk board nailed to a post at the end of the stacks, with the prices in a square hand: boards by the piece, quartered dearer, blanks and billets by the heap. A tin box with a slot in it hangs underneath.
   # A post and a board — what it is made of, so it weighs something.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   serverPositionKeys: [sawyer]
   businessPath: /world/terminus/country/hearts-delight/idea/sawmill-business
   stockLines:

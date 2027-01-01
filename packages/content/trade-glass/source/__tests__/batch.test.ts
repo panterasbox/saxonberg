@@ -46,8 +46,8 @@ function row(address: string): { class: string; data: Record<string, unknown> } 
   return parse(readFileSync(rowFile(address), "utf8"));
 }
 
-const IRON = "/stuff/idea/material/element/iron";
-const CARBON = "/stuff/idea/material/element/carbon";
+const IRON = "/nature/idea/material/element/iron";
+const CARBON = "/nature/idea/material/element/carbon";
 
 let seq = 0;
 function mat<K extends Material = Material>(
@@ -64,7 +64,7 @@ function mat<K extends Material = Material>(
     m.setDensity(Quantity.of(2000, "kg/m³"));
     setup(m);
     return m;
-  }, `/stuff/idea/material/_test/batch-${name}-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/batch-${name}-${seq}`) as unknown as Material;
 }
 
 class Lump extends Good {}
@@ -85,7 +85,7 @@ describe("the shipped rows", () => {
     expect(t.getMassRetained()).toBeCloseTo(0.72, 6);
     expect(t.getReferenceK()).toBe(1400);
     expect(t.getDiscipline()).toBe("glasswork");
-    expect(t.getLadder().at(-1)?.becomes).toBe("/stuff/idea/material/glass/glass");
+    expect(t.getLadder().at(-1)?.becomes).toBe("/nature/idea/material/glass/glass");
     // ⚠ A batch does not melt as a batch — it becomes glass, and glass melts.
     expect(r.data["meltingPoint"]).toBeUndefined();
   });

@@ -22,7 +22,7 @@ inputSlots:
   kind: item
   count: 1
 toolCapabilities: ["pot"]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a gray warmed-through cut
 outputApplication: edible
 outputPortionL: 0.4

@@ -14,7 +14,7 @@ data:
   shortDescription: ashery
   keywords: [ashery, potashery, clearing]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # An open clearing, the canopy cut well back off the smoke.
   ambientIntensity: 4500
   longDescription: |
@@ -34,10 +34,10 @@ data:
     - /trade/potash/thing/ash-pit
     # ⭐ Its own kiln for the calcining (potash D16), so the ashery and the
     # glasshouse never wait on each other.
-    - /stuff/thing/firebox/Kiln
+    - /platform/thing/firebox/Kiln
     # The broom keeps the yard's floor (`sweep`); the pit's ash is RAKED
     # out (`rake pit` — controller-liquidity W18 split raking from sweeping).
-    - /stuff/thing/gear/broom
+    - /goods/tools/thing/gear/broom
   cast:
     - /world/terminus/hills/rejection/agent/ash-burner
   details:

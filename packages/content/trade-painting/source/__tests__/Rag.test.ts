@@ -19,7 +19,7 @@ import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const OIL = '/trade/painting/idea/material/linseed-oil';
-const LINEN = '/stuff/idea/material/textile/linen';
+const LINEN = '/nature/idea/material/textile/linen';
 const DAY = 86_400;
 let now = 0;
 

@@ -355,7 +355,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 > seedBornWith`). A bare `clone` never calls it — and cannot, having no unit
 > key to decide with.
 >
-> Verified in a live world: cloning `/stuff/place/room/bathroom` and walking in
+> Verified in a live world: cloning `/goods/furniture/place/room/bathroom` and walking in
 > gives the room's **prose** and **no fixtures at all**. That is correct
 > spine behavior, not a defect — but the consequence is sharper than
 > "Wave 6 is deferred": **the four archetypes are content that nothing in

@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { rowFile, packFiles } from "../../../../../scripts/pack-roots";
 
-const HOMO = "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/";
+const HOMO = "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/";
 
 interface Fist {
   key?: string;

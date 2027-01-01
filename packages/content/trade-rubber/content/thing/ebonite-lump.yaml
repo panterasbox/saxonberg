@@ -7,7 +7,7 @@ data:
   longDescription: |
     A hard, glossy black lump that does not give at all. Tap it and it
     rings like horn.
-  _materialPath: /stuff/idea/material/organic/ebonite
+  _materialPath: /nature/idea/material/organic/ebonite
   mass: 0.5
   # A cast that has cooled: it is handled at the room's temperature
   # (a Casting otherwise starts at its pour heat and scalds the hand).

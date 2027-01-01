@@ -51,8 +51,9 @@ declareFile({
   file: 'load-on-use.dirty.wire.test.ts',
   packs: [
     'cuisine',
-    'base-library',
-    'generic-objects',
+    'nature',
+    'tableware',
+    'tools',
     'expression',
     'test-fixtures',
     'water',
@@ -81,8 +82,8 @@ const TAILOR = '/world/terminus/city/mayfield-row/tailor/place/shop';
 const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse/place/floor';
 
 const T = {
-  bowl: '/stuff/thing/items/bowl',
-  brine: '/stuff/idea/material/bulk/salt-water',
+  bowl: '/goods/tableware/thing/bowl',
+  brine: '/nature/idea/material/bulk/salt-water',
   jug: '/trade/ceramics/thing/clay-vessel/jug',
   whiskey: '/goods/cuisine/thing/drink/spirit-bottle/whiskey',
   washBucket: '/trade/distilling/thing/wash-bucket',
@@ -92,7 +93,7 @@ const T = {
   apron: '/trade/tailoring/thing/apron',
   shirt: '/trade/tailoring/thing/shirt',
   soap: '/trade/chandlery/thing/soap-bar',
-  brush: '/stuff/thing/gear/scrub-brush',
+  brush: '/goods/tools/thing/gear/scrub-brush',
   pot: '/trade/dyeing/thing/household-vat',
   madder: '/trade/farming/idea/material/madder',
   bolt: '/trade/textiles/thing/bolt',

@@ -171,7 +171,7 @@ function seedDomain(): void {
     props: [{ template: BOXROOM, as: 'storeroom' }],
   });
   add(BOXROOM, '/platform/thing/Locker', { shortDescription: 'boxroom' });
-  add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
+  add('/platform/thing/issued/Key', '/platform/thing/Key', { shortDescription: 'a key' });
   add('/world/test/lamp', '/platform/thing/Good', {
     shortDescription: 'a tin lamp',
   });

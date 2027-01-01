@@ -63,8 +63,8 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 import { setFlatCarcass } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
 const REGISTRY_PATH = '/trade/ranching/idea/HerdRegistry';
-const SHEEP_PATH = '/stuff/idea/species/_test/sheep';
-const DOG_PATH = '/stuff/idea/species/_test/collie';
+const SHEEP_PATH = '/nature/idea/species/_test/sheep';
+const DOG_PATH = '/nature/idea/species/_test/collie';
 
 class TestYard extends ContainerMixin(Idea) {
   static _mixinName = 'TestYardSlaughter';
@@ -149,7 +149,7 @@ function sheepSpecies(): Species {
   const s = makeStuffAtPath(() => new Domesticate(), SHEEP_PATH) as Species;
   s.setCommonNames(['sheep', 'ewe', 'ram']);
   setFlatCarcass(s, [
-    { cut: '/stuff/thing/items/stew-meat', share: 0.4 },
+    { cut: '/nature/thing/stew-meat', share: 0.4 },
     { cut: '/trade/ranching/thing/hide', share: 0.08, unconditioned: true },
   ]);
   return s;
@@ -441,11 +441,11 @@ describe('the three refusals do not read alike', () => {
   it('⚠ a PERSON\'s species is refused before anything else is read', async () => {
     const person = makeStuffAtPath(
       () => new Person(),
-      '/stuff/idea/species/_test/person',
+      '/nature/idea/species/_test/person',
     ) as Species;
     // ⭐ Authors a yield, so the refusal cannot be the empty-yield one.
-    setFlatCarcass(person, [{ cut: '/stuff/thing/items/stew-meat', share: 0.4 }]);
-    const somebody = await head('/stuff/idea/species/_test/person');
+    setFlatCarcass(person, [{ cut: '/nature/thing/stew-meat', share: 0.4 }]);
+    const somebody = await head('/nature/idea/species/_test/person');
     ContainmentApi.move(somebody, yard);
 
     const ctrl = makeStuff(() => new SlaughterController());

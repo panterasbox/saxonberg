@@ -39,7 +39,7 @@ data:
               - { kind: free, value: "checks the bellows out of habit." }
       # ⭐ The job's kit: the house's jacket, worn while the seat is held.
       kit:
-        - /stuff/thing/clothes/field-jacket
+        - /trade/tailoring/thing/field-jacket
   rosterSlots:
     - positionKey: smith
       assignee: /world/testbed/agent/smith

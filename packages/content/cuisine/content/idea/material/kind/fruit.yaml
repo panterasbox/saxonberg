@@ -4,6 +4,6 @@
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 # It states what its 8 members share; a member that differs states its own.
 abstract: true
-extends: /stuff/idea/material/kind/fruit
+extends: /nature/idea/material/kind/fruit
 data:
   nutrients: ["water", "sugar", "vitamin-c"]

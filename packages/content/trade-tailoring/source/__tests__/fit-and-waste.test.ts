@@ -68,14 +68,14 @@ describe("⭐⭐ the measurement book", () => {
     book.record({
       subject: "s1",
       name: "Alice",
-      bodyPlan: "/stuff/idea/species/BodyPlan/biped",
+      bodyPlan: "/nature/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.32,
     });
     book.record({
       subject: "s1",
       name: "Alice",
-      bodyPlan: "/stuff/idea/species/BodyPlan/biped",
+      bodyPlan: "/nature/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.6,
     });
@@ -92,7 +92,7 @@ describe("⭐⭐ the measurement book", () => {
     book.record({
       subject: "s1",
       name: "Alice",
-      bodyPlan: "/stuff/idea/species/BodyPlan/biped",
+      bodyPlan: "/nature/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.0,
     });
@@ -179,9 +179,9 @@ describe("⭐ cut is optimization under waste", () => {
     // fact about the CLOTH rather than about the finished coat, which
     // is what lets a tailor cut today and sew tomorrow.
     const pieces = makeStuff(() => new CutPieces());
-    pieces.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.75, 6.32, 0.27);
+    pieces.setCutTo("/nature/idea/species/BodyPlan/biped", 1.75, 6.32, 0.27);
     expect(pieces.getCutTo()).toEqual({
-      bodyPlanPath: "/stuff/idea/species/BodyPlan/biped",
+      bodyPlanPath: "/nature/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.32,
       footM: 0.27,
@@ -206,7 +206,7 @@ describe("the shipped garments", () => {
     expect(apron.constructionForm).toBe("/trade/textiles/fabrics/sackcloth");
     const claims = apron.slotClaims as Record<string, string[]>;
     // Wide: it covers more than the shirt underneath it.
-    expect(claims["/stuff/idea/species/BodyPlan/biped"]!.length).toBeGreaterThan(1);
+    expect(claims["/nature/idea/species/BodyPlan/biped"]!.length).toBeGreaterThan(1);
     // ⚠ And nothing anywhere says "apron" to the engine.
     expect(JSON.stringify(apron)).not.toMatch(/isApron|apronness|role:/i);
   });
@@ -216,7 +216,7 @@ describe("the shipped garments", () => {
     // not invent a hide faucet — closing the gap with a spawn is the
     // quiet dishonesty the conservation rule exists to prevent.
     const recipe = YAML.parse(
-      readFileSync(documentFile("/trade/tailoring/recipes/leather-jerkin"), "utf-8"),
+      readFileSync(documentFile("/goods/arms/recipes/leather-jerkin"), "utf-8"),
     ) as { discipline: string; inputSlots: Array<{ category: string }> };
     expect(recipe.discipline).toBe("tailoring");
     expect(recipe.inputSlots[0]!.category).toBe("hide");

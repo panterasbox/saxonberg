@@ -6,7 +6,7 @@
  *
  * `frequents` asks it for a round, and a hungry `NPC` for a meal (`fends`). ⚠ They pay
  * as anybody does, with their own card or coin. A card is theirs by their row: a
- * `/stuff/thing/PaymentCard` in `props:`. One who is paid and has neither is refused,
+ * `/platform/thing/issued/PaymentCard` in `props:`. One who is paid and has neither is refused,
  * and the author is told (`errors`); no code deals them one.
  * Nobody is told why it was that one they had.
  */
@@ -242,7 +242,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       if (BankingApi.cashOnHand(this as unknown as Stuff).minor < price) {
         await DiagnosticApi.record(
           this.forTheAuthor(
-            'has wages in the bank, and no payment card of their own and no coin to spend: list /stuff/thing/PaymentCard in their props',
+            'has wages in the bank, and no payment card of their own and no coin to spend: list /platform/thing/issued/PaymentCard in their props',
           ),
         );
       }

@@ -29,9 +29,9 @@ function tagsOf(path: string): string[] {
 }
 
 const MILKS = [
-  '/stuff/idea/material/food/milk',
-  '/stuff/idea/material/food/ewe-milk',
-  '/stuff/idea/material/food/goat-milk',
+  '/trade/ranching/idea/material/food/milk',
+  '/trade/ranching/idea/material/food/ewe-milk',
+  '/trade/ranching/idea/material/food/goat-milk',
 ];
 const BUTTER = '/trade/dairying/idea/material/butter';
 const CHEESES = [

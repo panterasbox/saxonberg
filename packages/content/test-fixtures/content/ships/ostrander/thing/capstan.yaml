@@ -7,4 +7,4 @@ data:
   register: definite
   longDescription: |
     An iron drum on a spindle bolted through the foredeck, with sockets round its head for the bars that are racked beside it.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

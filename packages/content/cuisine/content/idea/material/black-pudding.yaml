@@ -1,7 +1,7 @@
 # Black pudding — set blood, grain and fat.
 extends: /goods/cuisine/idea/material/sausage
 data:
-  smells: [{ aroma: /base-library/aromas/food/flesh/cooked-meat, strength: 200 }, { aroma: /base-library/aromas/living/blood, strength: 10 }]
+  smells: [{ aroma: /nature/aromas/food/flesh/cooked-meat, strength: 200 }, { aroma: /nature/aromas/living/blood, strength: 10 }]
   name: black pudding
   keywords: ["black pudding", pudding, blood]
   density: 1060

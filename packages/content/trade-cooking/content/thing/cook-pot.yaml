@@ -15,5 +15,5 @@ data:
   # what stops it ever being claimed as a drink glass.
   category: pot
   interiorCapacity: 4
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 2.5

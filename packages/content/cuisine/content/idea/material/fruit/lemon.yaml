@@ -1,7 +1,7 @@
 # Lemon — produce's food material; tag `lemon` is the recipe category (a garnish slot, a press's item slot, the par sheet).
 extends: /goods/cuisine/idea/material/kind/fruit
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus/lemon, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus/lemon, strength: 100 }]
   name: lemon
   keywords: [lemon]
   appearance: "a bright yellow lemon"
@@ -15,4 +15,4 @@ data:
   # Lemons, 2.0 to 2.6 (the FDA table).
   ph: 2.3
   tags: ["solid", "food", "produce", "lemon", "fruit", "citrus"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, tissueType: fruit }

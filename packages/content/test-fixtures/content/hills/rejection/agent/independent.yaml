@@ -17,18 +17,18 @@
 # cut of it, so he can undercut the co-op and still eat. A player who
 # stakes the ground next to his is walking into a market that already has
 # a price in it.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`). Until the envelope build no
+  # (`/platform/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   keywords: [hewer, independent, prospector, fringe]
   shortDescription: hewer on the fringe
   longDescription: >-

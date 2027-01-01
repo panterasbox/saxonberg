@@ -28,8 +28,8 @@ import { installV1QuantityTagTables } from '../../../lib/persistence/__tests__/q
 import { buildAllModalities } from '../../../lib/perception/modalities/__tests__/test-helpers';
 import type { MessageFrame } from '@saxonberg/types';
 
-const BRONZE = '/stuff/idea/material/_bell/bronze';
-const PEWTER = '/stuff/idea/material/_bell/pewter';
+const BRONZE = '/nature/idea/material/_bell/bronze';
+const PEWTER = '/nature/idea/material/_bell/pewter';
 
 function metal(path: string, density: number, hardness: number): Metal {
   const found = StuffApi.findByTemplatePath<Metal>(path);

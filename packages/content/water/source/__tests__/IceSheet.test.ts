@@ -115,7 +115,7 @@ beforeEach(() => {
   WeatherApi._forceTypeForTesting('clear');
   cat = makeStuffAtPath(() => new WatercourseCatalogue(), WATERCOURSE_CATALOGUE_PATH) as WatercourseCatalogue;
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-    if (path === '/stuff/thing/casting/ice-block') {
+    if (path === '/nature/thing/ice-block') {
       const b = makeStuff(() => {
         const g = new Good() as Good & { iceQuality?: string; setIceQuality?(q: string): void };
         g.setIceQuality = (q: string) => {
@@ -308,13 +308,13 @@ describe('the acts — scrape, mark, cut', () => {
       name: 'circlemere',
       frozen: true,
       draw: null,
-      underIce: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 274 },
+      underIce: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 274 },
     });
     expect(pool.drawAt('mere', pool as unknown as Stuff)).toMatchObject({ refusal: 'frozen' });
     await sheet.cutHole(w as unknown as Stuff);
     expect(sheet.getLog().find((p) => p.kind === 'hole')?.areaM2).toBeCloseTo(0.1, 9);
     expect(pool.drawAt('mere', pool as unknown as Stuff)).toEqual({
-      draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 274 },
+      draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 274 },
     });
   });
 });

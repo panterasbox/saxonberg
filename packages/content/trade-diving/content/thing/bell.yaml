@@ -11,7 +11,7 @@ data:
     A squat iron bell as tall as a man, open at the bottom, with a ring of
     thick glass ports round its crown and a bench round the inside. The
     air in it smells of iron and breath.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 900
   fixedInPlace: true
   interiorVolume: 1.5

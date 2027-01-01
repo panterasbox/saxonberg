@@ -7,9 +7,9 @@ data:
   longDescription: >
     A plain canvas bag with a buttoned flap, on a single strap, the kind a
     soldier keeps the day's bread in.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 0.5
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/nature/idea/species/BodyPlan/biped": [torso]
   placements: [/platform/placements/from]
   dimensions: { width: 0.3, depth: 0.12, height: 0.3 }

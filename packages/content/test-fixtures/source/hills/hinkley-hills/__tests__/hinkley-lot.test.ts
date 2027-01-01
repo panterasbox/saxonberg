@@ -46,7 +46,7 @@ describe("the yard ships the kit that makes it workable", () => {
     // ToolCapability at `placement: carried`, so a yard with a bed and a
     // standpipe and no can is ground you cannot actually work — the verb
     // is simply not there. This shipped broken once.
-    expect(populates).toContain("/stuff/thing/vessel/watering-can");
+    expect(populates).toContain("/goods/tableware/thing/vessel/watering-can");
   });
 
   it("ships the bed and the water source", () => {
@@ -146,9 +146,9 @@ describe("⭐ a Hinkley house has hot water (cleanliness)", () => {
     expect(row.class).toBe("/platform/place/PersistentRoom");
     expect(row.data?.props).toEqual(
       expect.arrayContaining([
-        "/stuff/thing/fixture/furniture/tub",
-        "/stuff/thing/fixture/water-fixture/bath-tap",
-        "/stuff/thing/fixture/water-fixture/copper",
+        "/goods/furniture/thing/fixture/furniture/tub",
+        "/goods/furniture/thing/fixture/water-fixture/bath-tap",
+        "/goods/furniture/thing/fixture/water-fixture/copper",
       ]),
     );
   });

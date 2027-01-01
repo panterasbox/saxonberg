@@ -6,5 +6,5 @@ data:
   keywords: [dish, plate]
   longDescription: >-
     A flat clay dish with a low rim.
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 0.5

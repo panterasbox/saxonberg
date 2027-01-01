@@ -16,7 +16,7 @@ data:
   longDescription: >-
     A wide, deep kettle of riveted copper, black outside from the fire and
     bright inside where the ladles scrape it.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   interiorCapacity: 200
   open: true
   mass: 80

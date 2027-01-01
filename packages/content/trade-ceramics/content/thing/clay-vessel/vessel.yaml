@@ -8,5 +8,5 @@ data:
     An open clay vessel, its wall drawn up from a lump on the wheel.
   interiorBulk: true
   interiorCapacity: 1
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 0.6

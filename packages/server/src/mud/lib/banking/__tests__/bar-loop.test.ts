@@ -82,7 +82,7 @@ describe("The bar money loop (end to end)", () => {
       return b;
     }, BANK);
     const patron = avatar(PATRON);
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(card, patron as never);
     const worker = avatar("/platform/agent/Avatar/wenna");
 

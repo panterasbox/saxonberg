@@ -21,7 +21,7 @@ data:
   mass: 0.75
   capabilities: ["surveying"]
   # ⚠ COPPER for brass — the realm has no zinc (see the housing's row).
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   # ⭐⭐ What a surveyor's compass is MADE OF (assembly D3, D14) — the
   # instrument exemplar: a housing, a rose GLUED into it, a needle and a
   # crystal SEATED in it. ⭐ Nothing else is needed for the derived
@@ -32,10 +32,10 @@ data:
   # of the glasshouse's glass, `role: facing`.
   bill:
     parts:
-      - { part: housing, template: /trade/mining/thing/compass-housing, count: 1, role: structural, material: /stuff/idea/material/element/copper }
-      - { part: rose, template: /trade/mining/thing/compass-rose, count: 1, role: structural, material: /stuff/idea/material/textile/linen }
-      - { part: compass-needle, template: /trade/mining/thing/compass-needle, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: crystal, template: /trade/glass/thing/pane, count: 1, role: facing, material: /stuff/idea/material/glass/glass }
+      - { part: housing, template: /trade/mining/thing/compass-housing, count: 1, role: structural, material: /nature/idea/material/element/copper }
+      - { part: rose, template: /trade/mining/thing/compass-rose, count: 1, role: structural, material: /nature/idea/material/textile/linen }
+      - { part: compass-needle, template: /trade/mining/thing/compass-needle, count: 1, role: structural, material: /nature/idea/material/alloy/steel }
+      - { part: crystal, template: /trade/glass/thing/pane, count: 1, role: facing, material: /nature/idea/material/glass/glass }
     joints:
       - { key: mounting, method: /platform/joints/glued, members: [rose, housing] }
       - { key: pivot, method: /platform/joints/seated, members: [compass-needle, housing] }

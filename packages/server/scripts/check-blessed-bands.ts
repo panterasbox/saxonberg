@@ -123,7 +123,7 @@ function spellsWithBands(): Map<string, boolean> {
         ([k, v]) => k === 'bands' || (Array.isArray(v) && v.length >= 2),
       );
     });
-    out.set(`/stuff/idea/magic/Spell/${spellId}`, varies);
+    out.set(`/system/arcana/idea/magic/Spell/${spellId}`, varies);
   }
   return out;
 }

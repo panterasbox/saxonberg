@@ -114,8 +114,8 @@ describe('the candle, which is no longer this pack\'s', () => {
     // The pack's job is to produce something a chandler can use, and
     // this is the whole of the claim now: the material carries the tag
     // the dip matches.
-    expect(rowTags('/stuff/idea/material/organic/beeswax')).toContain('wax');
-    expect(rowTags('/stuff/idea/material/organic/beeswax')).toContain(
+    expect(rowTags('/nature/idea/material/organic/beeswax')).toContain('wax');
+    expect(rowTags('/nature/idea/material/organic/beeswax')).toContain(
       'candle-stock',
     );
   });

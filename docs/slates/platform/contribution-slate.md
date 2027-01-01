@@ -289,7 +289,7 @@ domain, and we did not build it for this.
 ### ⭐⭐⭐ And it has the one thing no external agent can have
 
 > **Live reference resolution.** An external agent *guesses* whether
-> `/stuff/idea/material/oak` exists, whether that `class:` is
+> `/nature/idea/material/oak` exists, whether that `class:` is
 > instanceable, what is in the neighboring room, what the locality's
 > voice sounds like. **An in-CMS agent can ask.**
 

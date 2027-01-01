@@ -10,11 +10,11 @@ data:
   longDescription: |
     A slate board chalked with the smith's standing offers, prices in a firm hand.
   offeredRecipes:
-    - /trade/smithing/recipes/fire-poker
+    - /goods/arms/recipes/fire-poker
     - /trade/smithing/recipes/cook-pot
     - /trade/smithing/recipes/smiths-hammer
-    - /trade/smithing/recipes/belt-knife
-    - /trade/tailoring/recipes/leather-jerkin
+    - /goods/arms/recipes/belt-knife
+    - /goods/arms/recipes/leather-jerkin
     - /trade/smithing/recipes/barbell
   prices:
     fire-poker: 4

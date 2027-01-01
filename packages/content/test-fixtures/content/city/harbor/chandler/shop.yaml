@@ -9,14 +9,14 @@ data:
   keywords: [chandler, "ship chandler", chandlery, "chandler's", shop, "hobb's"]
   register: definite
   _address: terminus/city/harbor/chandler/shop
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   longDescription: |
     A low shop that smells of tar and hemp, its ceiling hung with coils of line and its floor crowded with casks. Bundles of oakum are stacked along one wall like brown fleeces, and a rack by the door holds caulking irons, mallets and ladles. A counter runs across the back with a scale on it.
 
     The Town Quay is out the door, northeast.
   coords: { x: -1, y: -1, z: 0 }
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.04 }
-  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.04 }
+  roof: { material: /nature/idea/material/wood/pine, thicknessM: 0.03 }
   props:
     - /world/terminus/city/harbor/chandler/thing/counter
   cast:

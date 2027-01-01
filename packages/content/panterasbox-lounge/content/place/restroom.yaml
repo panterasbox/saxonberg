@@ -27,8 +27,8 @@ data:
   register: definite
   longDescription: The restroom. Three stalls along one wall, two basins under a long mirror, and at the end a squat brass reclaimer humming to itself.
   props:
-    - { template: /stuff/thing/fixture/stall, count: 3 }
-    - { template: /stuff/thing/fixture/water-fixture/basin, count: 2 }
+    - { template: /goods/furniture/thing/fixture/stall, count: 3 }
+    - { template: /goods/furniture/thing/fixture/water-fixture/basin, count: 2 }
     - { template: /world/lounge/thing/soap-dish, count: 2 }
     - /world/lounge/thing/reclaimer
   # Its light, always on: the lounge keeps its lamps lit.

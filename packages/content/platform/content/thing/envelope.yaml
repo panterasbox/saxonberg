@@ -7,6 +7,6 @@ data:
   shortDescription: envelope
   keywords: [envelope, sleeve]
   longDescription: A paper envelope with a gummed flap.
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper
   mass: 0.004
   open: true

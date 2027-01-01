@@ -8,8 +8,8 @@ abstract: true
 extends: /world/testbed/agent/unseated
 data:
   costume:
-    - /stuff/thing/clothes/work-shirt
-    - /stuff/thing/clothes/student-trousers
-    - /stuff/thing/clothes/wool-socks
-    # (the jumper is every person's — `/stuff/agent/person`)
-    - /stuff/thing/clothes/greatcoat
+    - /goods/clothing/thing/work-shirt
+    - /goods/clothing/thing/student-trousers
+    - /goods/clothing/thing/wool-socks
+    # (the jumper is every person's — `/platform/agent/person`)
+    - /goods/clothing/thing/greatcoat

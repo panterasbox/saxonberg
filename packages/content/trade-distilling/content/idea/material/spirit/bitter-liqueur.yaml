@@ -17,4 +17,4 @@ data:
   heatOfCombustion: 14
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, bitter-liqueur, amaro]
   nutrientAmounts: { water: 715000, sugar: 94000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }

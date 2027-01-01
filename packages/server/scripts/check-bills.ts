@@ -116,7 +116,7 @@ export const UNDECLARED_ASSEMBLIES: ReadonlyMap<string, string> = new Map([
  * honest only because this list names it. ⚠ It may shrink, never grow.
  */
 export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
-  ["/stuff/thing/arms/nock", "the bow's nock — no fletcher's recipe yet"],
+  ["/goods/arms/thing/nock", "the bow's nock — no fletcher's recipe yet"],
   ["/trade/apiculture/thing/bellows", "the smoker's bellows — no maker"],
   ["/trade/carpentry/thing/timber/board", "a board is SAWN by the saw verb, not a recipe"],
   // ⭐ (ceramics W5) A fired-clay part is SHAPED (`shape` at the brick table,
@@ -126,8 +126,8 @@ export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   // (sanitation D137) The toilet's porcelain bowl is SHAPED and FIRED like a
   // firebrick — no recipe, by design; it never wears (the valve is the wear
   // part, D103), so the mend never needs it made.
-  ["/stuff/thing/toilet-bowl", "a porcelain bowl is shaped and fired — no recipe, by design; the valve is the wear part"],
-  ["/stuff/thing/firebrick", "a firebrick is molded by `shape` at the brick table and fired — no recipe, by design"],
+  ["/goods/furniture/thing/toilet-bowl", "a porcelain bowl is shaped and fired — no recipe, by design; the valve is the wear part"],
+  ["/platform/thing/kind/firebrick", "a firebrick is molded by `shape` at the brick table and fired — no recipe, by design"],
   ["/trade/ceramics/thing/handle", "a handle is pulled by `shape` and joined green with slip — no recipe, by design"],
   ["/trade/chandlery/thing/wick", "the lantern's wick — no maker"],
   ["/trade/glass/thing/pane", "a pane is made at the glass bench, not by a recipe"],

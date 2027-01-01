@@ -1,0 +1,35 @@
+# ⭐⭐ A flintlock musket — the far end of the tech curve, and the row
+# that makes armor answer pressure instead of effort.
+#
+# Everything about it is a trade against the bow, and every number is the
+# trade made legible:
+#   - **1.5 kJ** against a bow's ~50 J. The energy stopped being a fact
+#     about the wielder — it comes out of the charge — which is the whole
+#     of what `energySource: chemical` means.
+#   - **twelve seconds** to be ready again, against the bow's three. In a
+#     fight that is an eternity, and it is the honest reason anybody kept
+#     carrying a bow.
+#   - a **16 mm** ball, so penetration ≈ 3.7 and plate's `resist` falls
+#     toward `fail`. The same plate turns a sword thrust all day.
+extends: /goods/arms/thing/kind/firearm
+data:
+  shortDescription: flintlock musket
+  keywords: [musket, flintlock, gun, firearm]
+  longDescription: >
+    A long-barreled piece with a walnut stock and a brass-furnished
+    lock, the frizzen scarred bright where the flint has bitten it. Heavy
+    across the shoulders, and slow to bring back to the ready.
+  _materialPath: /nature/idea/material/wood/oak
+  # ⚠ `hafted` for the same reason as the bow — a musket-butt is a club,
+  # which is both true and historically what they were used as.
+  mass: 4.5
+  muzzleSpeed: 316
+  readySeconds: 12
+  # Two hands BY USE (W6 arms audit, D10): one at the stock, one at the lock.
+  slotClaims:
+    "/nature/idea/species/BodyPlan/biped": ["hand:left", "hand:right"]
+  # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box
+  # its blade/shaft, so the length rule (`Carrying.wieldPlanFor` — longer than
+  # 0.6 of the holder's stature takes two hands) reads it.
+  shape: rod
+  dimensions: { width: 0.08, depth: 0.05, height: 1.5 }

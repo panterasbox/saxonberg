@@ -6,7 +6,7 @@
 # sleepers state only who they are on top of it. ⚠ TEST-ONLY.
 abstract: true
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   presence: { offShift: here }

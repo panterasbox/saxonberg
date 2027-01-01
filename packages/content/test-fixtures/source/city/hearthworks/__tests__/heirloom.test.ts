@@ -14,13 +14,13 @@ const rowAt = (path: string): Row => parse(readFileSync(rowFile(path), 'utf8')) 
 
 describe('the heirloom over the hearth', () => {
   const heirloom = rowAt('/world/terminus/city/hearthworks/thing/heirloom');
-  const sword = rowAt('/stuff/thing/arms/sword');
+  const sword = rowAt('/goods/arms/thing/sword');
 
   it('⭐⭐ the name is the BLADE\'s — and nowhere else', () => {
     const parts = heirloom.data.bill!.parts;
     expect(parts.find((p) => p.part === 'blade')!.name).toBe('Hollin');
     expect(parts.filter((p) => p.name)).toHaveLength(1);
-    expect(heirloom.extends).toBe('/stuff/thing/arms/sword');
+    expect(heirloom.extends).toBe('/goods/arms/thing/sword');
   });
 
   it('⭐ AC 12: a sword is blade, guard, grip and pommel — and its parts weigh what it does', () => {

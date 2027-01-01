@@ -7,5 +7,5 @@ data:
   keywords: [water-tap, faucet, water, tap]
   longDescription: A gooseneck tap over the well, running cold all day.
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   mass: 4

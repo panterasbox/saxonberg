@@ -7,5 +7,5 @@ data:
   longDescription: >-
     A small flat disc of dull metal with a rolled edge and nothing on it
     yet.
-  _materialPath: /stuff/idea/material/alloy/pewter
+  _materialPath: /nature/idea/material/alloy/pewter
   mass: 0.02

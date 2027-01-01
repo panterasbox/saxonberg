@@ -254,7 +254,7 @@ provenance `derived from elevation (<zone>)`.
 
 **An authored value still wins.** The derivation fires only when the
 chain walk fell all the way through to the **root universe biome** —
-`sourcePath === /stuff/idea/biome/universe`, reached as `biome`,
+`sourcePath === /nature/idea/biome/universe`, reached as `biome`,
 `biome-ancestor` or the terminal `universe` step. That is exactly the
 case where the 101 325 Pa in hand is the sea-level *reference* rather
 than anything an author said about this place. A detail, room, biome,

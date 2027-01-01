@@ -19,7 +19,7 @@ data:
   shortDescription: B Street
   keywords: [b, street, "b street"]
   register: proper
-  floor: { material: /stuff/idea/material/ceramic/brick, worked: true }
+  floor: { material: /nature/idea/material/ceramic/brick, worked: true }
   longDescription: |
     The one street in the capital that looks as though it expects to make money. Buff brick fronts stand shoulder to shoulder under cast-iron shopfronts painted cream and picked out in gold, each with a fanlight over its door and a name-board above its window. Two of the boards carry names. On the north side the Moderators' Guild has its name in plain green letters across the glass; at the street's east end, Pantera's Box Studios shows it a front of smoked glass and a red lamp in a wire cage over the door. The other fronts have only the city's card propped in the window, white against the dark of the glass. A horse trough of gray granite stands at the corner where the street meets the Mall.
 

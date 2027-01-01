@@ -48,7 +48,7 @@ import type { Cell } from '../../lib/Working';
 const ZONE = '/world/fx-mine/mine';
 const SURFACE = '/world/fx-mine/pithead';
 const DEPOSIT = '/world/fx-mine/idea/deposit/fx';
-const SLATE = '/stuff/idea/material/rock/slate';
+const SLATE = '/nature/idea/material/rock/slate';
 
 let zone: CartesianZone;
 let surface: CartesianZone;
@@ -101,7 +101,7 @@ describe('the canary', () => {
     }) as unknown as PersistenceManager);
     // The root universe biome — the chain a room with GOOD air falls
     // back through. Its absence is what a room with foul air never asks.
-    const universe = makeStuffAtPath(() => new Biome(), '/stuff/idea/biome/universe');
+    const universe = makeStuffAtPath(() => new Biome(), '/nature/idea/biome/universe');
     universe.setDefaultAtmosphere('air');
     const m = makeStuffAtPath(() => new Stone(), SLATE);
     (m as unknown as { hardness: Quantity<'MPa'> }).hardness = Quantity.of(90, 'MPa');

@@ -20,7 +20,7 @@ inputSlots:
 toolCapabilities:
 - pot
 - strainer
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a clear amber broth with a slick of fat on top
 outputApplication: edible
 outputPortionL: 0.4

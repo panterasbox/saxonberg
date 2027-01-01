@@ -10,6 +10,6 @@ data:
   longDescription: >
     A deep leather pouch with a buckled flap, stamped on the front with a
     healer's plain cross and lined with linen that can be boiled.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.2
   dimensions: { width: 0.2, depth: 0.08, height: 0.15 }

@@ -321,7 +321,7 @@ sterile batch is a PITCH (the jar's `batchStrain`, or a material's
 
 A microbe is a MATERIAL (D13): the living thing is the lees
 (`biologicalSource` → the fungi species rows — S. cerevisiae,
-S. pastorianus in base-library). **The lees split at the rack** (P12):
+S. pastorianus in nature). **The lees split at the rack** (P12):
 a finished batch holds `leesFraction` back as a rack floor
 (`getBulkAvailable` shadow); racked down to it, the residual swaps to
 `leesMaterial` and re-keys AT ONCE as a culture batch — strain from
@@ -375,7 +375,7 @@ The winemaking/brewing floor-product faucets are RETIRED — the vessel
 faucets (`wine-bottle`, `keg`, `spirit-bottle` empties at target)
 supply the glass, and every drop on the distribution counter is a
 batch a beat made. Bottling and farming faucets are untouched; malt
-is the honestly-labeled imported-input faucet (base-library material,
+is the honestly-labeled imported-input faucet (nature material,
 the sack + par at the distribution counter). The homebrew kit rides
 the general store (carboy + culture jar in the commons, small
 press/tun/still with their trades, all stipend-priced): verbs ride the

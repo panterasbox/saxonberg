@@ -21,6 +21,6 @@ data:
   register: definite
   longDescription: |
     A long low loft over the saw floor, louvered at both gable ends, its boards laid in stick on bearers with a hand's gap between each so the air can move. It is warm up here off the frame below and smells of sawdust and resin.
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   _humidity: 40
   _wind: 1.5

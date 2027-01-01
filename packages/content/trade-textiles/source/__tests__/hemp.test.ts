@@ -55,6 +55,6 @@ describe("hemp line (cordage D14)", () => {
     const flax = row("/trade/textiles/maturation-profiles/retting");
     const hempProfile = row("/trade/textiles/maturation-profiles/retting-hemp");
     expect(flax.inputCategory).not.toBe(hempProfile.inputCategory);
-    expect(hempProfile.productMaterial).toBe("/stuff/idea/material/textile/hemp");
+    expect(hempProfile.productMaterial).toBe("/nature/idea/material/textile/hemp");
   });
 });

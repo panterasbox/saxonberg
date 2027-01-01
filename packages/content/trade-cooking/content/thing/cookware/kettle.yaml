@@ -8,5 +8,5 @@ data:
   capabilities: [pot]
   category: kettle
   interiorCapacity: 2.5
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 1.3

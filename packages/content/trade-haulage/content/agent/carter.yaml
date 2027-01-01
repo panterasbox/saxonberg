@@ -9,16 +9,16 @@
 # second implementation, so a background haul is visibly a job a player
 # could have taken and didn't.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`). Until the envelope build no
+  # (`/platform/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   keywords: [carter, driver, teamster]
   shortDescription: carter
   register: definite

@@ -15,7 +15,7 @@
 # clo) stands or sits in without shivering: at 295 K, the universe row's
 # own number, every fresh body in the bar and the restroom still shivered
 # 22–27 W (the W10b probe). A coat in here is warm, as a coat indoors is.
-extends: /stuff/idea/biome/universe
+extends: /nature/idea/biome/universe
 data:
   name: lounge-pocket
   _defaultTemperature: { value: 299, unit: K }

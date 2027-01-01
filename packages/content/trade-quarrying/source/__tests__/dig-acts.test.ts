@@ -52,9 +52,9 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
 const ZONE = '/world/fx-dig/quarry';
 const DEPOSIT = '/world/fx-dig/idea/deposit/fx';
-const DRIFT = '/stuff/idea/material/bulk/drift';
-const CLAY = '/stuff/idea/material/earth/clay';
-const GRANITE = '/stuff/idea/material/rock/granite';
+const DRIFT = '/nature/idea/material/bulk/drift';
+const CLAY = '/nature/idea/material/earth/clay';
+const GRANITE = '/nature/idea/material/rock/granite';
 const SPOIL_ROW = '/trade/quarrying/thing/spoil';
 const BLOCK_ROW = '/trade/quarrying/thing/block';
 const PIECE_ROW = '/trade/quarrying/thing/piece';

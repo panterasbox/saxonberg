@@ -39,5 +39,5 @@ data:
   # The step-dart (cloned fresh at standup) + the concealed cache (a bonus,
   # with the obvious reward waiting in the vault).
   props:
-    - /stuff/thing/traps/step-dart
+    - /goods/arms/thing/traps/step-dart
     - /world/newbie-wilds/delve/hidden-cache

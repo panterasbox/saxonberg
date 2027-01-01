@@ -43,7 +43,7 @@ import type { Persistable } from '@saxonberg/server/mud/lib/persistence/Persista
 const WAY_OUT_KIND = '/system/residence/idea/exits/way-out';
 /** The door the warren hangs in each dorm room's way (boundary build, D6). */
 const DORM_DOOR_ROW = '/world/terminus/eternal/duncan-hall/thing/dorm-door';
-const STAIR_KIND = '/stuff/idea/exits/stair';
+const STAIR_KIND = '/platform/idea/exits/stair';
 const FLOOR_STAIR_KIND =
   '/world/terminus/eternal/duncan-hall/idea/exits/floor-stair';
 const DORM_DOOR_KIND =

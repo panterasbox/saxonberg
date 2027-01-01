@@ -5,7 +5,7 @@
 # the milk's fat and protein.
 extends: /trade/dairying/idea/material/kind/cheese
 data:
-  smells: [{ aroma: /base-library/aromas/food/souring/whey, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/souring/whey, strength: 60 }]
   tastes: [{ type: sour, amount: 3 }]
   name: "soft curd"
   keywords: [curd, "soft curd"]

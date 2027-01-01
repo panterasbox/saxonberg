@@ -42,7 +42,7 @@ data:
   # with the water it is dissolved in, or the strength is a ratio over
   # zero.
   barkKg: 100
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   interiorAmount: 2000
   _materialPath: /trade/tanning/idea/material/pit-oak
   mass: 400

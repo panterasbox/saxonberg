@@ -7,7 +7,7 @@ data:
   keywords: [willow,physic, plant, physic]
   longDescription: |
     A pollarded white willow, its bark stripped in patches for the tea it makes.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba
   mass: 1.5
   harvestTemplatePath: /trade/medicine/thing/willow-bark
   nutrientDraw: 2

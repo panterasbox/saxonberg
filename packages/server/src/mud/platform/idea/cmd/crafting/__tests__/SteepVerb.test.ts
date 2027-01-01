@@ -65,9 +65,9 @@ class TestActor extends CommandGiverMixin(
 /** A solute you can steep — a herb, a leaf. Containable so it can be held. */
 class TestSolute extends SteepableMixin(ContainableMixin(Good)) {}
 
-const WATER = '/stuff/idea/material/_steeptest/water';
-const OIL = '/stuff/idea/material/_steeptest/oil';
-const EXTRACT = '/stuff/idea/material/_steeptest/extract';
+const WATER = '/nature/idea/material/_steeptest/water';
+const OIL = '/nature/idea/material/_steeptest/oil';
+const EXTRACT = '/nature/idea/material/_steeptest/extract';
 
 const stubCommand = CommandDefinition.fromYaml(
   'verbs: [steep]\ncontroller: x\ndescription: d\n',

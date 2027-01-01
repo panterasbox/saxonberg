@@ -9,7 +9,7 @@ data:
   longDescription: >-
     A half-barrel crusted gray to the rim with dried slip, a paddle across
     the top.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 18
   fixedInPlace: true
   interiorCapacity: 20

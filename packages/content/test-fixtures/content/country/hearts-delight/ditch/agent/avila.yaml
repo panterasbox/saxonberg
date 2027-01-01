@@ -2,9 +2,9 @@
 # right is the youngest on the ditch, so her turns are at night and hers is
 # the turnout the rider padlocks first in a dry year.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Rosa Avila
   keywords: [rosa, avila, irrigator, farmer]
   pronouns: she

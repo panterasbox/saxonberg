@@ -13,5 +13,5 @@ data:
   longDescription: >-
     A pair of stout oak posts through the deck, joined by a crosspiece and
     worn smooth where her lines have run round them.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 80

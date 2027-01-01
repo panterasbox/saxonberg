@@ -11,7 +11,7 @@ data:
   shortDescription: put-in
   keywords: [put-in, landing, gravel, shingle]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     The road gives up a hundred yards short of the river and a path of boot-polished stones goes the rest of the way, down to a shelf of gray shingle where the Kestrel runs fast and clear and cold, straight off the snow. Canoes lie upturned along the top of the shingle like a row of sleeping animals. A shed with its doors open sells what you need to go down the river, and the woman in it will tell you, unasked, what the river does to people who go without.
   coords: { x: 0, y: 0, z: 0 }

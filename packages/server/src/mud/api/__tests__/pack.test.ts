@@ -2,7 +2,7 @@
  * PackApi — the runtime surface over PackLogic. Covers:
  *  - sync re-hydrates the affected live singletons (the no-restart loop),
  *  - the FromModule gate rejects a non-PackApi caller of PackLogic,
- *  - discoverPacks reads the real shipped base-library manifest.
+ *  - discoverPacks reads the real shipped nature manifest.
  *
  * Mongo is faked through PersistApi; the re-hydrate seam (StuffApi +
  * TemplateApi) is spied, mirroring CmsLogic's go-live test.
@@ -131,7 +131,7 @@ describe('PackApi.sync', () => {
       .mockResolvedValue(undefined);
 
     const result = await PackApi.sync('p', root);
-    expect(result.updated).toEqual(['/stuff/idea/material/spirit/gin']);
+    expect(result.updated).toEqual(['/nature/idea/material/spirit/gin']);
     expect(restore).toHaveBeenCalledWith(liveGin);
     expect(result.reapplied).toBe(1);
   });
@@ -147,9 +147,9 @@ describe('PackLogic gating', () => {
 });
 
 describe('PackApi.discoverPacks', () => {
-  it('discovers the shipped base-library manifest', async () => {
+  it('discovers the shipped nature manifest', async () => {
     const manifests = await PackApi.discoverPacks();
-    const base = manifests.find((m) => m.id === 'base-library');
+    const base = manifests.find((m) => m.id === 'nature');
     expect(base).toBeDefined();
     expect(base!.version).toBe('0.3.0');
     expect(base!.dependsOn).toEqual(['platform']); // coverage rides the platform's /obj claim (wave 3)

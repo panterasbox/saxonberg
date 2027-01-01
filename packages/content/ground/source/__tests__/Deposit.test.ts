@@ -28,11 +28,11 @@ import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import Deposit from '../idea/Deposit';
 import type { Point } from '../idea/Deposit';
 
-const SLATE = '/stuff/idea/material/rock/slate';
-const GRANITE = '/stuff/idea/material/rock/granite';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const CHALCOPYRITE = '/stuff/idea/material/mineral/chalcopyrite';
-const QUARTZ = '/stuff/idea/material/mineral/quartz';
+const SLATE = '/nature/idea/material/rock/slate';
+const GRANITE = '/nature/idea/material/rock/granite';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const CHALCOPYRITE = '/nature/idea/material/mineral/chalcopyrite';
+const QUARTZ = '/nature/idea/material/mineral/quartz';
 
 /**
  * A synthetic deposit — NEVER a shipped row. `lint:test-content` wants
@@ -213,7 +213,7 @@ describe('Deposit — the geology field', () => {
 
   it('an unresolvable host falls back to a middling hardness, never to free digging', () => {
     const d = fixture();
-    d.setStratigraphy([{ toZ: -400, host: '/stuff/idea/material/rock/nonesuch' }]);
+    d.setStratigraphy([{ toZ: -400, host: '/nature/idea/material/rock/nonesuch' }]);
     expect(d.sampleAt([0, 0, -10], SEED).hardnessMPa).toBeGreaterThan(0);
   });
 
@@ -277,7 +277,7 @@ describe('Deposit — the geology field', () => {
    * cases above did not move.
    */
   describe('the lateral term', () => {
-    const GOETHITE = '/stuff/idea/material/mineral/goethite';
+    const GOETHITE = '/nature/idea/material/mineral/goethite';
 
     /** A cell in the lode at `along` meters along strike from `through`. */
     function cellAlong(d: Deposit, along: number, z: number): Point {

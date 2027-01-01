@@ -6,5 +6,5 @@
 abstract: true
 class: /platform/place/Hall
 data:
-  enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
+  enclosure: { material: /nature/idea/material/wood/oak, thicknessM: 0.05 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.02 }

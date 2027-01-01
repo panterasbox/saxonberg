@@ -1,12 +1,12 @@
 # Nell, the bath attendant (cleanliness D28) — kind, quick, and no
 # laundress: she boils whatever you give her to wash.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Nell
   keywords: [nell, attendant, bath-attendant]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.6
   shortDescription: Nell the attendant
   register: proper

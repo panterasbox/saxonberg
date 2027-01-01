@@ -86,7 +86,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
     // A kind that does not sleep composes no `Sleep` (species W1): the base.
     const species = makeStuff(() => (opts.sleeps === false ? new Species() : new Fauna()));
     species.setCircadianBand(opts.band ?? 'diurnal');
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-p-${seq++}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/sleep-p-${seq++}`);
     const c = makeStuff(() => new Sleeper());
     c.setSpecies(species);
     c.setLifecycleState('alive');

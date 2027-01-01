@@ -1,6 +1,6 @@
 # The laundry — the laundress's back room (cleanliness D27): the copper,
 # the soap on its shelf, the lye in its flask. Shut and warm and steaming.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/PersistentHall
 data:
   coords: { x: -1, y: 0, z: 0 }
@@ -21,7 +21,7 @@ data:
   adornments:
     - { template: /world/terminus/city/wharfside/lavoir/thing/laundry-lamp, slot: lamp:laundry }
   props:
-    - /stuff/thing/fixture/water-fixture/copper
+    - /goods/furniture/thing/fixture/water-fixture/copper
     - /trade/chandlery/thing/soap-bar
     - /trade/chandlery/thing/lye-flask
   details:

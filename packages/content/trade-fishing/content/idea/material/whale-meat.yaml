@@ -1,7 +1,7 @@
 # Whale meat — red meat, whatever it swam in: as dark as liver and as lean as
 # venison, because an animal that holds its breath for an hour keeps the oxygen in
 # its muscle. ⭐ A cook uses it as beef, and it carries `meat` for that.
-extends: /stuff/idea/material/kind/muscle-cut
+extends: /nature/idea/material/kind/muscle-cut
 data:
   name: whale meat
   keywords: [whale, meat, "whale meat"]
@@ -10,7 +10,7 @@ data:
   work: 0.5
   # The iron in it, which is what makes it savory; and the oil it lies under.
   tastes: [{ type: umami, amount: 3 }, { type: bitter, amount: 0.02 }]
-  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 90 }, { aroma: /base-library/aromas/food/flesh/fish, strength: 20 }]
+  smells: [{ aroma: /nature/aromas/food/flesh/raw-meat, strength: 90 }, { aroma: /nature/aromas/food/flesh/fish, strength: 20 }]
   nutrientAmounts: { water: 740000, protein: 235000, fat: 10000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/sperm-whale, tissueType: muscle }
+  biologicalSource: { speciesPath: /nature/idea/species/sperm-whale, tissueType: muscle }
   tags: [tissue, animal, muscle, organic, edible, food, meat, whale, raw]

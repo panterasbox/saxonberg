@@ -9,6 +9,6 @@ data:
   keywords: [tow, wad, short, fiber]
   longDescription: |
     A tangled wad of short flax, all ends and no length. It will spin, after a fashion, and what it spins into will look like what it came from.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 0.3
   gradeBand: poor

@@ -11,7 +11,7 @@ data:
   longDescription: >-
     A gray, split old bench on the bank, its wooden mold worn smooth inside
     and noticeably bigger than the ones in the shed.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 80
   fixedInPlace: true
   capabilities: [brick-table]

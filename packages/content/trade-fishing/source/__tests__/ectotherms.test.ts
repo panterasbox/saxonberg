@@ -24,14 +24,14 @@ import { standShippedConditions } from '@saxonberg/server/mud/lib/vitals/__tests
 import { setFlatParts } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 
-const FROG = rowFile('/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus');
+const FROG = rowFile('/nature/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus');
 
 interface Row { vitalProfile: Record<string, unknown>; habitat?: { tolerances?: { temperatureK?: { min: number; max: number } } } }
 
 function rows(): Array<{ name: string; data: Row; water: [number, number] }> {
   const out: Array<{ name: string; data: Row; water: [number, number] }> = [];
   for (const f of ['brown-trout', 'carp', 'eel', 'gray-mullet', 'sturgeon', 'shore-crab']) {
-    const { data } = parse(readFileSync(rowFile(`/stuff/idea/species/${f}`), 'utf8')) as { data: Row };
+    const { data } = parse(readFileSync(rowFile(`/nature/idea/species/${f}`), 'utf8')) as { data: Row };
     const t = data.habitat?.tolerances?.temperatureK;
     if (!t) throw new Error(`${f}: no habitat temperature`);
     out.push({ name: f, data, water: [t.min, t.max] });
@@ -47,15 +47,15 @@ let seq = 0;
 let clockS = 0;
 function ectotherm(row: Row): Creature {
   const id = seq++;
-  const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-ecto-${id}`);
-  setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1 }] }]);
+  const plan = makeStuffAtPath(() => new BodyPlan(), `/nature/idea/species/BodyPlan/_test-ecto-${id}`);
+  setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1 }] }]);
   const species = makeStuffAtPath(() => {
     const s = new AquaticAnimal();
     s.setBodyPlan(plan);
     s.setThermalStrategy('ectotherm');
     s.setVitalProfile(row.vitalProfile as never);
     return s;
-  }, `/stuff/idea/species/_test/ecto-${id}`);
+  }, `/nature/idea/species/_test/ecto-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   c.setLifecycleState('alive');

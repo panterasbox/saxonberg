@@ -17,7 +17,7 @@ data:
   register: definite
   longDescription: |
     A fat ledger with a strap round it, kept on the counter and never off it. Names down the left, two numbers against each, and a great many of the names have been written twice.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 2
   # ⭐ What the book can DO, so `measure figure` narrows on the act and
   # not on the class. Any ledger a shop keeps can carry this.

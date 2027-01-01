@@ -58,16 +58,16 @@ function body<T extends Creature>(make: () => T): T {
       key: 'body.head.brain',
       parent: 'body.head',
       governs: ['consciousness'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
     { key: 'body.torso.liver', parent: 'body.torso', governs: ['clearance'], tissues: [] },
     { key: 'body.leg.left', parent: 'body.torso', tissues: [] },
     { key: 'body.leg.left.foot', parent: 'body.leg.left', tissues: [] },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/cue-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/cue-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cue-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cue-${id}`);
   const c = makeStuff(make);
   c.setSpecies(species);
   return c;

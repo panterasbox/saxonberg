@@ -7,7 +7,7 @@ data:
   keywords: [tidepool, pool, rocks, "rock pool"]
   register: definite
   _address: terminus/city/wharfside/tidepool
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   details:
     tidepool:
       keywords: [tidepool, pool, "rock pool", weed]

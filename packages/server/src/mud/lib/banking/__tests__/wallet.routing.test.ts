@@ -64,7 +64,7 @@ describe("Wallet routing", () => {
 
   it("links all accounts, pays from active, switches, and honors --from", async () => {
     const alice = avatar("/platform/agent/Avatar/alice");
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(card, alice as never);
 
     const acctA = await asOwner(alice, () =>

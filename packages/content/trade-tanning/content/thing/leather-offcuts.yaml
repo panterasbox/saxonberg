@@ -12,4 +12,4 @@ data:
     strips cut off uppers, sorted roughly by thickness.
   mass: 0.1
   quantity: 20
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather

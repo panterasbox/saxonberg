@@ -3,10 +3,10 @@
 # recipe declaring `medium: fat` matches its fat slot against this tag,
 # and the `smokePoint` below is the ceiling that recipe's heat is capped
 # at. That is the whole of "you can fry hotter than you can boil".
-extends: /stuff/idea/material/kind/animal-fat
+extends: /nature/idea/material/kind/animal-fat
 data:
-  smells: [{ aroma: /base-library/aromas/food/fat/tallow, strength: 60 }]
-  burning: [{ aroma: /base-library/aromas/works/smoke/tallow-smoke, strength: 400 }]
+  smells: [{ aroma: /nature/aromas/food/fat/tallow, strength: 60 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/tallow-smoke, strength: 400 }]
   name: tallow
   keywords: [suet, tallow, fat, dripping]
   appearance: pale, waxy rendered tallow

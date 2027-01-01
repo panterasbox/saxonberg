@@ -239,7 +239,7 @@ describe('the tide reaches the place (D11, D25)', () => {
       m.setName('tide-test-pine');
       m.setDensity(Quantity.of(500, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_test/tide-test-pine') as unknown as Metal;
+    }, '/nature/idea/material/_test/tide-test-pine') as unknown as Metal;
     return makeStuff(() => {
       const g = new Good();
       g.setMass(Quantity.of(4, 'kg'));

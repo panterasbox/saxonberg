@@ -11,4 +11,4 @@ data:
     gallons and inches, its foot shod in brass.
   mass: 0.5
   capabilities: ["gauging"]
-  _materialPath: /stuff/idea/material/wood/maple
+  _materialPath: /nature/idea/material/wood/maple

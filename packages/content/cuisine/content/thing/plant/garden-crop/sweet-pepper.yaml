@@ -7,7 +7,7 @@ data:
   keywords: [pepper, peppers, "pepper plant", "sweet pepper", crop, plant]
   longDescription: |
     A neat, brittle little bush with glossy pointed leaves, forking in two at every joint. A stick stands beside it against the day the fruit is too heavy for it.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/sweet-pepper
   harvestTemplatePath: /goods/cuisine/thing/produce/sweet-pepper
   # Off each picking; it bears again.

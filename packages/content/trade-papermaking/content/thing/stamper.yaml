@@ -9,6 +9,6 @@ data:
   register: definite
   longDescription: |
     Three great wooden stocks stand in a row over an oak trough, their feet shod with iron, each with a peg the cam on the turning shaft catches, lifts and lets fall.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 400
   fixedInPlace: true

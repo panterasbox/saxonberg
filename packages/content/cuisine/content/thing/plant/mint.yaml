@@ -9,7 +9,7 @@ data:
   keywords: [mint, clump, spearmint, herb, plant]
   longDescription: |
     A dense clump of spearmint, spreading exactly as far as it is allowed to and then somewhat further.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata
   seedTemplatePath: /goods/cuisine/thing/seed/mint
   harvestTemplatePath: /goods/cuisine/thing/produce/mint
   nutrientDraw: 5

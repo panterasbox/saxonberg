@@ -10,5 +10,5 @@ data:
     holding a broken bone straight while it knits.
   capabilities:
     - { kind: splint }
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 0.4

@@ -7,7 +7,7 @@ data:
   keywords: ["lemon tree", lemon, tree, citrus, plant]
   longDescription: |
     A lemon tree with pale, sharp-scented leaves and thorns you find the hard way.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon
   seedTemplatePath: /goods/cuisine/thing/seed/lemon
   harvestTemplatePath: /goods/cuisine/thing/produce/lemon
   nutrientDraw: 10

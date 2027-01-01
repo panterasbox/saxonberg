@@ -15,7 +15,7 @@ class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.05 }, mold: { perYear: 0.05 } }
-  smells: [{ aroma: /base-library/aromas/living/animal/silkworm, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/living/animal/silkworm, strength: 30 }]
   name: spun silk
   keywords: [cocoon, cocoons]
   appearance: a smooth, papery cocoon
@@ -26,5 +26,5 @@ data:
   toughness: 3
   tags: ["textile", "fiber", "protein", "sericin", "gummed", "organic", "once-living"]
   biologicalSource:
-    speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
+    speciesPath: /nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
     tissueType: cocoon

@@ -312,7 +312,7 @@ real objection rather than the plausible one.
 - **The abstract costume parent** (E16, `costume/student.yaml`) — an
   abstract-ROW concept for the templates/Idea pass, not a class.
   ✅ **Built by the agents pass (2026-11-28):** `abstract: true` on a row,
-  and `/stuff/agent/person` replaced the student row.
+  and `/platform/agent/person` replaced the student row.
 - **The Extra taxonomy** — 53 characters in the realm, **49 `Cast` and 4
   `Extra`**, and 18 of the Cast hold a roster seat with no work brain:
   atmosphere extras cast as personalities because no vocabulary existed

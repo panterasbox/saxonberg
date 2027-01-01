@@ -34,10 +34,10 @@ data:
   # The VESSEL KIND — the tie between this row and every product that is this
   # vessel filled.
   category: pan
-  _materialPath: /stuff/idea/material/element/lead
+  _materialPath: /nature/idea/material/element/lead
   interiorBulk: true
   interiorCapacity: 40
   # ⭐ The shape the salt sets in: the crop is kept in the pan until it is
   # raked out (`get crystals from pan`), and the pan is used again.
-  castTemplate: /stuff/thing/salt-crystals
+  castTemplate: /nature/thing/salt-crystals
   mass: 90

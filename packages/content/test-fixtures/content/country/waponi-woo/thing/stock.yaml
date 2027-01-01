@@ -7,7 +7,7 @@ data:
   keywords: [counter, ledger, "estate counter", scale]
   register: definite
   longDescription: A heavy wooden counter with a ledger open on it and a cane scale by the door.
-  _materialPath: /stuff/idea/material/wood/mahogany
+  _materialPath: /nature/idea/material/wood/mahogany
   mass: 80
   businessPath: /world/terminus/country/waponi-woo/idea/estate
   stockLines:

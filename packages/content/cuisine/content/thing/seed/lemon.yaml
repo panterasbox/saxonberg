@@ -8,4 +8,4 @@ data:
   longDescription: |
     A paper packet of lemon pips.
   growsIntoPath: /goods/cuisine/thing/plant/lemon
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon

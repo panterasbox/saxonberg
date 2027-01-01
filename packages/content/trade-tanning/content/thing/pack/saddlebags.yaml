@@ -9,6 +9,6 @@ data:
   longDescription: >
     Two leather bags joined by a broad strap that lies across a saddle's
     cantle, each with a buckled flap.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 1.5
   dimensions: { width: 0.35, depth: 0.15, height: 0.3 }

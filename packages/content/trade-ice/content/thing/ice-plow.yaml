@@ -14,4 +14,4 @@ data:
   capabilities: ["marking"]
   gridM: 0.56
   draft: horse
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

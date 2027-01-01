@@ -12,7 +12,7 @@ data:
   register: definite
   alternateNames: [road, plain, alluvium]
   _address: terminus/delight-valley/flats
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   ambientIntensity: 660
   longDescription: |
     Alluvium, flat as a table, the best ground in the valley and not a building on it. The road runs across it dead straight because there was never any reason for it to do anything else. Somebody has plowed a strip a long way off to the west and left the rest.

@@ -3,11 +3,11 @@
 # `painter` — that is what the word means to anyone (the owner); the boat's
 # bow line answers to "bow line".
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Tam Rook
   keywords: [tam, rook, painter, "house painter", housepainter, decorator]
   shortDescription: house painter

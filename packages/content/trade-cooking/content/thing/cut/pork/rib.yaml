@@ -5,6 +5,6 @@ data:
   keywords: [ribs, rib, rack, "pork ribs", cut]
   longDescription: >-
     A long flat rack, the bones close together like the slats of a blind, with a skin of fat over the back of them.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/rib
+  _materialPath: /nature/idea/material/tissue/muscles/pork/rib
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/rib
+    - /nature/idea/material/tissue/muscles/pork/rib

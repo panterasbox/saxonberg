@@ -7,7 +7,7 @@ data:
   keywords: [garlic, crop, plant]
   longDescription: |
     One stiff stalk with flat gray-green leaves folded up it, two and two. Rub a leaf and your hand smells of it until tomorrow.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/garlic
   harvestTemplatePath: /goods/cuisine/thing/crop/garlic
   # One head, off a plant with hardly any leaf.

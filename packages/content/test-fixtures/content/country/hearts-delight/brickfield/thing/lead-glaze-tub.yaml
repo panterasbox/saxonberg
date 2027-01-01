@@ -9,8 +9,8 @@ data:
   keywords: [tub, "lead tub", "lead-glaze tub", "glaze tub"]
   longDescription: >-
     A lidded oak tub with a skin of pale, heavy slurry dried on the paddle.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 15
   fixedInPlace: true
   interiorCapacity: 40
-  productMaterial: /stuff/idea/material/glaze/lead
+  productMaterial: /nature/idea/material/glaze/lead

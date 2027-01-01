@@ -178,7 +178,7 @@ describe('CombatLogic — a hand act in a fight is a guarded beat (D-W10-5)', ()
     me.seatInSlot(holster as never, 'waist');
     const pistol = tool('pistol', 1, [0.03, 0.06, 0.2]);
     ContainmentApi.move(pistol, holster);
-    holster.setShapedTo('/stuff/thing/arms/flintlock-pistol');
+    holster.setShapedTo('/goods/arms/thing/flintlock-pistol');
     const pouch = wornBag(me, plan, 'pouch', 'torso');
     const key = tool('key', 0.02, [0.06, 0.025, 0.003]);
     ContainmentApi.move(key, pouch);

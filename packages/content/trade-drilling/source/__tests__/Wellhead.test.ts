@@ -46,9 +46,9 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { BORE_KIND, BORE_REGISTRY_PATH, BoreRegistry } from '../idea/BoreRegistry';
 
 const DEPOSIT_PATH = '/test/idea/deposit/fixture';
-const SLATE = '/stuff/idea/material/rock/slate';
-const GRANITE = '/stuff/idea/material/rock/granite';
-const BRINE = '/stuff/idea/material/bulk/salt-water';
+const SLATE = '/nature/idea/material/rock/slate';
+const GRANITE = '/nature/idea/material/rock/granite';
+const BRINE = '/nature/idea/material/bulk/salt-water';
 
 /** A trap directly under the origin, with forty meters of closure. */
 const SALT: FluidBody = {

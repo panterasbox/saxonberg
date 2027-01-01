@@ -27,7 +27,7 @@ describe('the shipped images', () => {
       images().remember(path, images().parse(parse(readFileSync(file, 'utf8')) as Record<string, unknown>, path));
     }
     expect(IllustrationApi.hungKey('/world/lounge/place/bar')).toBe('location/bar.png');
-    expect(IllustrationApi.hungKey('/stuff/idea/species/lambret')).toBe('species/lambret.png');
+    expect(IllustrationApi.hungKey('/nature/idea/species/lambret')).toBe('species/lambret.png');
     expect(IllustrationApi.lineOf('species/sapiens.png')?.line).toBe('school of Art Deco · gpt-image-2.6, 2026');
   });
 });

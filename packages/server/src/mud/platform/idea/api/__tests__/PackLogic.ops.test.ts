@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 const GIN_REL = 'stuff/idea/material/spirit/gin.yaml';
-const GIN = '/stuff/idea/material/spirit/gin';
+const GIN = '/nature/idea/material/spirit/gin';
 const RUM_REL = 'stuff/idea/material/spirit/rum.yaml';
 
 /** Install, then create a both-changed conflict at gin. Returns the root. */
@@ -60,9 +60,9 @@ describe('dry-run', () => {
     await PackApi.install([root]);
     // file edit (update), DB edit on rum (keep), new file (insert), pin.
     writeDomainFile(root, { rel: GIN_REL, data: { v: 1 } });
-    contentRows().find((r) => r.path === '/stuff/idea/material/spirit/rum')!.data = { edited: true };
+    contentRows().find((r) => r.path === '/nature/idea/material/spirit/rum')!.data = { edited: true };
     writeDomainFile(root, { rel: 'stuff/idea/material/spirit/vodka.yaml' });
-    recordOf('p')!.pins.push('/stuff/idea/material/spirit/rum');
+    recordOf('p')!.pins.push('/nature/idea/material/spirit/rum');
 
     const before = structuredClone(store.rows);
     const plan = await PackApi.dryRun('p', root);
@@ -71,9 +71,9 @@ describe('dry-run', () => {
     expect(
       plan.actions.map((a) => `${a.op} ${a.key}`).sort(),
     ).toEqual([
-      'insert /stuff/idea/material/spirit/vodka',
-      'pinned-skip /stuff/idea/material/spirit/rum',
-      'update /stuff/idea/material/spirit/gin',
+      'insert /nature/idea/material/spirit/vodka',
+      'pinned-skip /nature/idea/material/spirit/rum',
+      'update /nature/idea/material/spirit/gin',
     ]);
     expect(plan.pinnedSkipped).toBe(1);
     expect(plan.conflicts).toEqual([]);
@@ -93,7 +93,7 @@ describe('dry-run', () => {
 describe('status', () => {
   it('joins manifests with records: conflicts, pins, failure', async () => {
     const root = await conflicted();
-    await PackApi.pin('p', '/stuff/idea/material/spirit/other');
+    await PackApi.pin('p', '/nature/idea/material/spirit/other');
     // `status` discovers from server deps (real packs) + records; our
     // fixture pack is recorded-but-undiscovered.
     const [s] = await PackApi.status('p');
@@ -104,14 +104,14 @@ describe('status', () => {
     });
     expect(s!.record!.status).toBe('applied');
     expect(s!.record!.principal).toBe('bootstrap');
-    expect(s!.record!.pins).toEqual(['/stuff/idea/material/spirit/other']);
+    expect(s!.record!.pins).toEqual(['/nature/idea/material/spirit/other']);
     expect(s!.record!.conflicts.map((c) => c.path)).toEqual([GIN]);
     expect(existsSync(root)).toBe(true);
   });
 
   it('lists the shipped packs as discovered-but-unrecorded on a fresh store', async () => {
     const all = await PackApi.status();
-    const base = all.find((s) => s.packId === 'base-library')!;
+    const base = all.find((s) => s.packId === 'nature')!;
     expect(base.discovered).toBe(true);
     expect(base.manifestVersion).toBeTruthy();
     expect(base.record).toBeNull();

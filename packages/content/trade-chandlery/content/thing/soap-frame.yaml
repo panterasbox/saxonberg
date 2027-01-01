@@ -15,5 +15,5 @@ data:
   interiorCapacity: 4
   castTemplate: /trade/chandlery/thing/soap-bar
   discipline: chemistry
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 3

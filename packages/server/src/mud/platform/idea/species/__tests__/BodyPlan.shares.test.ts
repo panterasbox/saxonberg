@@ -23,8 +23,8 @@ import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 
 afterEach(() => StuffApi.clearAll());
 
-const MUSCLE = '/stuff/idea/material/tissue/muscle';
-const BONE = '/stuff/idea/material/tissue/bone';
+const MUSCLE = '/nature/idea/material/tissue/muscle';
+const BONE = '/nature/idea/material/tissue/bone';
 
 function plan(): BodyPlan {
   const p = makeStuff(() => new BodyPlan());

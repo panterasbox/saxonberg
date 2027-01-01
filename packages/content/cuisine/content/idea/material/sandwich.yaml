@@ -1,6 +1,6 @@
 # What a sandwich is as matter: bread with something in it. ⭐ Not `bread`, or the next
 # sandwich would be made out of this one.
-extends: /stuff/idea/material/food/bread
+extends: /trade/baking/idea/material/food/bread
 data:
   name: sandwich
   keywords: [sandwich]

@@ -6,6 +6,6 @@ data:
   shortDescription: rope
   keywords: [rope, line]
   longDescription: A length of laid rope.
-  _materialPath: /stuff/idea/material/textile/hemp
+  _materialPath: /nature/idea/material/textile/hemp
   lengthM: 10
   diameterMm: 12

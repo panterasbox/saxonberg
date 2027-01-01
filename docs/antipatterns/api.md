@@ -213,7 +213,7 @@ A catalogue is the good shape. Naming **one row** of a roster in a
 `boot:` manifest and calling it done is the bad one, and it is the same
 *reference-Ideas-inert-at-boot* failure wearing a fix.
 
-`base-library/pack.yaml` boots `/stuff/idea/biome/universe` alone, with
+`base-library/pack.yaml` boots `/nature/idea/biome/universe` alone, with
 the note that it *"was never cloned by anything … so `analyze power
 <thing>` threw 'root universe biome is not loaded' in every fresh
 world."* That fixed the ROOT biome and left **every other biome cold** —

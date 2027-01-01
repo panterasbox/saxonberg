@@ -2,7 +2,7 @@
 # clay it opens the body: it dries without cracking and stands a sudden
 # heat, which is why a cooking pot is grogged. The wasters of the last
 # firing are the temper of the next.
-extends: /stuff/idea/material/kind/fired-ceramic
+extends: /nature/idea/material/kind/fired-ceramic
 data:
   name: grog
   keywords: [grog, grit, chamotte]

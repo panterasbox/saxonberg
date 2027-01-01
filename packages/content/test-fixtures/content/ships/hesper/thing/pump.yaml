@@ -13,7 +13,7 @@ data:
   register: definite
   longDescription: |
     A boarded well beside the mainmast going down to her bottom timbers, with an elm pump barrel stepped into it and a long iron brake across the top. The sea comes in a little all the time; this is how it goes out again.
-  _materialPath: /stuff/idea/material/wood/elm
+  _materialPath: /nature/idea/material/wood/elm
   mass: 80
   props:
     - /stuff/thing/bilge-pump

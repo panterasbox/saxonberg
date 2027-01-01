@@ -1,9 +1,9 @@
 # Scalded milk — milk taken to near the boil in a pot (dairy D7, the
 # `scald-milk` recipe), which is what a yogurt maker does first. The
 # `yogurt` profile keys on it.
-extends: /stuff/idea/material/kind/dairy
+extends: /nature/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/food/milk, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/milk, strength: 60 }]
   tastes: [{ type: sweet, amount: 45 }]
   name: "scalded milk"
   keywords: [milk, "scalded milk"]

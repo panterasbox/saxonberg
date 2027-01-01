@@ -39,6 +39,6 @@ data:
   # The sentry keeps the ground; the trap kit waits in the bracken. Both
   # cloned fresh at standup.
   props:
-    - /stuff/thing/traps/trap-kit
+    - /goods/arms/thing/traps/trap-kit
   cast:
     - /world/newbie-wilds/agent/sentry

@@ -5,7 +5,7 @@
 class: /world/terminus/city/hearthworks/place/SealedCellar
 data:
   # What its walls are made of when no `enclosure:` says (load-on-use W8).
-  wallMaterial: /stuff/idea/material/rock/granite
+  wallMaterial: /nature/idea/material/rock/granite
   shortDescription: sealed cellar
   keywords: [cellar, sealed]
   longDescription: |
@@ -50,5 +50,5 @@ data:
     #
     # ⚠ It ships COLD and EMPTY, which is the point: a player stokes it,
     # lights it, and the room does the rest.
-    - /stuff/thing/firebox/brazier
-    - { template: /stuff/thing/items/dry-log, count: 3 }
+    - /platform/thing/firebox/brazier
+    - { template: /goods/tools/thing/dry-log, count: 3 }

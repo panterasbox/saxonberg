@@ -20,7 +20,7 @@ import { MixinApi } from '../../../api/mixin';
 const KEYS: readonly string[] = ['order', 'occasion', 'perPlace', 'shared'];
 const PIECE_KEYS: readonly string[] = ['piece', 'kinds', 'where'];
 /** What a table is laid to where its place does not say. */
-const PLAIN = '/base-library/place-settings/plain';
+const PLAIN = '/goods/tableware/place-settings/plain';
 
 export type SettingAnswer =
   | { ok: true; setting: PlaceSetting }

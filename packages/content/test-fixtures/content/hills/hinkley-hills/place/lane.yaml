@@ -25,14 +25,14 @@ data:
   register: proper
   alternateNames: [road, street]
   _address: terminus/hinkley-hills/lane
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 600
   # ⭐ *"A made road"* — graded dirt, not stone. Loam that somebody worked
   # flat reads as `beaten-floor`, which is exactly what an unmetalled
   # surveyed lane is, and it is a different answer from the city's paving
   # without anybody having chosen either one.
   floor:
-    material: /stuff/idea/material/earth/loam
+    material: /nature/idea/material/earth/loam
     worked: true
     # On grade, said out loud for the same reason the market square says it.
     onGrade: true
@@ -57,7 +57,7 @@ data:
   # wrong — a plain room's `applyCast` mints at every load, and a named
   # cat is no longer the lane's stray but somebody's cat who stands there.
   cast:
-    - /stuff/agent/cat
+    - /nature/agent/cat
   details:
     lots:
       keywords: [lots, lot, stakes, string, survey, grass]

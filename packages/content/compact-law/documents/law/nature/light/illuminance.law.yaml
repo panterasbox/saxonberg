@@ -82,4 +82,4 @@ articles:
           from 1, dim from 5, lit from 20, bright from 60 and blinding from
           200.
         enforcement: wall
-        deliberation: ["Light.bandFor; base-library quantity/quantity-tags.yaml lux table"]
+        deliberation: ["Light.bandFor; nature quantity/quantity-tags.yaml lux table"]

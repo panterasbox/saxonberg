@@ -65,17 +65,17 @@ data:
   # a dorm lobby is where a student borrows one, not where the trade buys
   # one. The tool trade is somebody else's build.
   props:
-    - /stuff/thing/instrument/thermometer
-    - /stuff/thing/instrument/barometer
-    - /stuff/thing/instrument/hygrometer
-    - /stuff/thing/instrument/altimeter
-    - /stuff/thing/instrument/balance
-    - /stuff/thing/instrument/photometer
-    - /stuff/thing/instrument/hydrometer
-    - /stuff/thing/instrument/gravity-meter
-    - /stuff/thing/instrument/gas-analyzer
-    - /stuff/thing/instrument/sundial
-    - /stuff/thing/instrument/sextant
+    - /goods/tools/thing/instrument/thermometer
+    - /goods/tools/thing/instrument/barometer
+    - /goods/tools/thing/instrument/hygrometer
+    - /goods/tools/thing/instrument/altimeter
+    - /goods/tools/thing/instrument/balance
+    - /goods/tools/thing/instrument/photometer
+    - /goods/tools/thing/instrument/hydrometer
+    - /goods/tools/thing/instrument/gravity-meter
+    - /goods/tools/thing/instrument/gas-analyzer
+    - /goods/tools/thing/instrument/sundial
+    - /goods/tools/thing/instrument/sextant
     # ⭐ The storeroom a former tenant's things are boxed into at the end of a
     # let (persistence-model D11) — kept, though the lobby restages.
     - { template: /world/terminus/eternal/duncan-hall/thing/storeroom, as: storeroom }

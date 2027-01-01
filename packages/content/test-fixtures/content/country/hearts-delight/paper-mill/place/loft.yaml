@@ -8,11 +8,11 @@ data:
   keywords: [loft, "drying loft", lines]
   register: definite
   _address: terminus/hearts-delight/millsite/paper-mill/loft
-  _biomePath: /stuff/idea/biome/indoor/baseline
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
+  _biomePath: /nature/idea/biome/indoor/baseline
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.01 }
   ambientSource: sky
   ambientOpening: windows
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.02 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.02 }
   longDescription: |
     A long low loft under the slates, its walls all louvers, the air moving through it whatever the weather. Lines of cord run across it from end to end, a few sheets pegged on them like washing.
   extent: 6
@@ -23,7 +23,7 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - { template: /stuff/thing/fixture/fitting/clothes-line, count: 2 }
+    - { template: /goods/furniture/thing/fixture/fitting/clothes-line, count: 2 }
   details:
     windows:
       keywords: [louvers, windows, slats, light]

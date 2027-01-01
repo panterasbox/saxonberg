@@ -6,7 +6,7 @@
 class: /system/energy/thing/ColdStore
 data:
   # What its walls are made of when no `enclosure:` says (load-on-use W8).
-  wallMaterial: /stuff/idea/material/wood/pine
+  wallMaterial: /nature/idea/material/wood/pine
   shortDescription: blood fridge
   keywords: [fridge, refrigerator, blood-fridge, bloodfridge]
   longDescription: |
@@ -15,7 +15,7 @@ data:
     freezer compartment sits inside it, colder still.
   # ⭐ F4: a cold store authors its own insulation — the enclosure IS the
   # envelope's leak (U·A). Cork-lined panels (pine, 0.1 m) hold the cold.
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.1 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.1 }
   interiorVolumeM3: 0.4
   setpointK: 277
   coolingCapacityW: 400

@@ -169,8 +169,8 @@ contributions anywhere in these chains (full scan of `static commandContribution
 ## 1 · Dave (Cast) — `packages/content/panterasbox-lounge/content/agent/dave.yaml`
 
 ### a. Row → class → mixins
-`class: /platform/agent/Cast`, `extends: /stuff/agent/person`
-(`packages/content/generic-objects/elsewhere/stuff/content/agent/person.yaml`, the
+`class: /platform/agent/Cast`, `extends: /platform/agent/person`
+(`packages/content/platform/content/agent/person.yaml`, the
 abstract person kind, whose own class is `Extra` — Dave's `class` wins,
 `replace` rule; the student row it replaced was retired 2026-11-28).
 Effective: Agent(Tangible, Wet) + all Creature + Actor + Character + NPC (Behaved,
@@ -247,7 +247,7 @@ Identical long description (no `<sense>` authoring) — `listen dave` "hears" th
 
 ### b. Authored data
 `shortDescription: hewer on tutwork`, `register: indefinite`, `keywords: [hewer, miner, tutwork]`, species `homo/sensitivus` (commonNames `sensitive, attuned-born`; illustration `species/sapiens.png`), no pronouns field (Gendered default — cannot determine the default value statically without reading Gendered; the row says "He" in prose). Long: "Wiry, gray with rock dust to the eyebrows, working a face with the unhurried economy of somebody who intends to still be doing it at the end of the shift. He nods and goes back to it."
-Costume: parent's three + `- /stuff/thing/clothes/field-jacket` (bare string → key = path → **appended**, `docs/subsystems/templates.md` by-entry rule); jacket and shirt both claim torso (both band 0, not a layer violation). Props: `pick`, `timber-set`, `glowcap-jar` — staged by `ContainmentApi.move(inst, host)` (`lib/stuff/Staged.ts:319-321`) → **carried, not held**.
+Costume: parent's three + `- /trade/tailoring/thing/field-jacket` (bare string → key = path → **appended**, `docs/subsystems/templates.md` by-entry rule); jacket and shirt both claim torso (both band 0, not a layer violation). Props: `pick`, `timber-set`, `glowcap-jar` — staged by `ContainmentApi.move(inst, host)` (`lib/stuff/Staged.ts:319-321`) → **carried, not held**.
 
 ### c. `look hewer`
 ```
@@ -282,7 +282,7 @@ Recognition: a stranger record only; all hewers share one identity path (not sin
 
 ---
 
-## 3 · Creature — draft horse (`packages/content/transport/content/agent/draft-horse.yaml`), cat (`packages/content/generic-objects/elsewhere/stuff/content/agent/cat.yaml`)
+## 3 · Creature — draft horse (`packages/content/transport/content/agent/draft-horse.yaml`), cat (`packages/content/nature/content/agent/cat.yaml`)
 
 ### a. Chains
 Horse: `DraftAnimal` = Mountable(Hauler(Beast(Behaved(Actor)))). **Not Character** → no Persona (no recognition), no Status, no Named, no body line.

@@ -23,7 +23,7 @@ declareFile({
     'panterasbox-lounge',
     'test-fixtures',
     'transport',
-    'generic-objects',
+    'nature',
     'ground',
   ],
   dirtyReason: DIRTY_REASON,

@@ -39,7 +39,7 @@ describe("the fiber and dye crops", () => {
     expect(typeof plant.harvestTemplatePath).toBe("string");
     // The species row the seed and the plant BOTH name — one taxon.
     expect(plant._speciesPath).toBe(seed._speciesPath);
-    expect(plant._speciesPath).toMatch(/^\/stuff\/idea\/species\/plantae\/tracheophyta\/magnoliopsida\//);
+    expect(plant._speciesPath).toMatch(/^\/nature\/idea\/species\/plantae\/tracheophyta\/magnoliopsida\//);
     expect(() => rowFile(String(plant._speciesPath))).not.toThrow();
   });
 

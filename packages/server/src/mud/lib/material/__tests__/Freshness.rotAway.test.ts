@@ -37,7 +37,7 @@ function meat(): Provision {
     m.setSpoilActivationEnergy(Quantity.of(80_000, 'J/mol'));
     m.setWaterActivity(0.98);
     return m;
-  }, `/stuff/idea/material/_test/rot-meat-${seq}`) as unknown as Food;
+  }, `/nature/idea/material/_test/rot-meat-${seq}`) as unknown as Food;
   return makeStuff(() => {
     const p = new Provision();
     p.setMass(Quantity.of(1, 'kg'));
@@ -86,7 +86,7 @@ describe('⭐ rotten food rots away, and a midden takes it', () => {
 
   it('a midden takes rotten food as refuse', async () => {
     // The compost the act loads (load-on-use W8) — live, as the row would be.
-    makeStuffAtPath(() => new Material(), '/stuff/idea/material/bulk/compost');
+    makeStuffAtPath(() => new Material(), '/nature/idea/material/bulk/compost');
     const midden = makeStuff(() => new Midden());
     (midden as unknown as { interiorBulk: boolean }).interiorBulk = true;
     midden.setInteriorCapacity(Quantity.of(100, 'L'));

@@ -33,8 +33,16 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paint.soak.dirty.wire.test.ts',
   packs: [
-    'test-fixtures', 'residence', 'trade-painting', 'trade-chandlery', 'trade-milling', 'trade-farming',
-    'trade-quarrying', 'trade-shopkeeping', 'water', 'generic-objects', 'base-library',
+    'test-fixtures',
+    'residence',
+    'trade-painting',
+    'trade-chandlery',
+    'trade-milling',
+    'trade-farming',
+    'trade-quarrying',
+    'trade-shopkeeping',
+    'water',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

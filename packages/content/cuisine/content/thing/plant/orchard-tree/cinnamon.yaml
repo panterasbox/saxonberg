@@ -6,7 +6,7 @@ data:
   keywords: [cinnamon, tree, "cinnamon tree", plant]
   longDescription: |
     Straight, soft-barked shoots with leathery three-ribbed leaves. The new ones come out bright red, hang limp for a week, and turn green when nobody is looking.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum
   seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/cinnamon
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/cinnamon
   nutrientDraw: 7

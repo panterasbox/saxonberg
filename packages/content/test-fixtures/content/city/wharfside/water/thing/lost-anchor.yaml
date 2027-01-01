@@ -18,7 +18,7 @@ data:
   longDescription: >-
     A big iron anchor with a fathom of broken chain still shackled to its
     ring. It has been down here a long time.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 300
   decay:
     whole: { corrosion: pitted }

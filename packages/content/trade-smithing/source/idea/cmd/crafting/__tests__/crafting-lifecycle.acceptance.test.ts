@@ -77,8 +77,8 @@ beforeEach(async () => {
       w.setLength(Quantity.of(0.2, 'm'));
       return w as never;
     }
-    if (path === '/stuff/thing/casting/metal-casting') return makeStuff(() => new Casting()) as never;
-    if (path === '/stuff/thing/Scrap') return makeStuff(() => new Scrap()) as never;
+    if (path === '/platform/thing/casting/metal-casting') return makeStuff(() => new Casting()) as never;
+    if (path === '/platform/thing/issued/Scrap') return makeStuff(() => new Scrap()) as never;
     throw new Error(`unexpected clone ${path}`);
   });
   room = makeStuff(() => new TestActor());

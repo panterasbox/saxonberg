@@ -5,7 +5,7 @@
 #
 # `species[].path` must point at a real Species template — these live in
 # the `@saxonberg/content-species` content pack
-# (`content/stuff/idea/species/**`).
+# (`/nature/idea/species/**`).
 #
 # `species[].image` (OPTIONAL) — a resolvable
 # illustration URL surfaced in the char-gen detail card (3:4 portrait).
@@ -19,16 +19,16 @@
 # is the lineage slate's, not char-gen's. ⭐ It has pockets (the trousers'
 # two) — the phone in `startingKit` goes into one.
 startingOutfit:
-  - /stuff/thing/clothes/student-shirt
-  - /stuff/thing/clothes/student-trousers
-  - /stuff/thing/clothes/canvas-shoes
+  - /goods/clothing/thing/student-shirt
+  - /goods/clothing/thing/student-trousers
+  - /goods/clothing/thing/canvas-shoes
 
 # ⭐ `startingKit` — what EVERY new character is handed after dressing
 # (aether-devices D11): today a Hollis Pal phone, its title BOUND to the
 # new person (worthless to anyone else, unsellable), put away in a pocket.
 # The same for everyone until lineage chooses the brand.
 startingKit:
-  - { item: /stuff/thing/gear/hollis-pal, bound: true, into: pocket }
+  - { item: /goods/tools/thing/gear/hollis-pal, bound: true, into: pocket }
 
 # ⭐ `upbringing` — where EVERY new player is raised (culture-language
 # ruling 31; no choice at alpha): the culture names the bank the name is
@@ -40,35 +40,35 @@ upbringing:
 
 species:
   - key: human
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
     label: Human
     description: Adaptable and ambitious; the striving majority of the campus.
   - key: elf
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus
     label: Elf
     description: Keen-eyed and long-lived, with a measured, watchful grace.
   - key: dwarf
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
     label: Dwarf
     description: Stone-sturdy and stout, at home in the dark and the deep.
   - key: halfling
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
     label: Halfling
     description: Small, quick, and comfortable; fond of a good meal and a warm hole.
   - key: gnome
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
     label: Gnome
     description: Small, wiry, and tirelessly curious; a tinker-folk of the deep places.
   - key: orc
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus
     label: Orc
     description: Broad and fierce, keen-nosed and short-lived; intense from first breath to last.
   - key: tiefling
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis
     label: Tiefling
     description: Horned and ember-eyed, carrying an old, infernal heat.
   - key: troll
-    path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius
+    path: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius
     label: Troll
     description: Big, broad and slow to anger; a doorway-filling body that means to stay.
 

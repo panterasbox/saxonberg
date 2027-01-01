@@ -39,7 +39,7 @@ async function measureBrick(kg: number, gauger = false): Promise<string> {
     m.setName('earthenware');
     m.setDensity(Quantity.of(2000, 'kg/m³'));
     return m;
-  }, `/stuff/idea/material/_size/earthenware-${(seq += 1)}`) as unknown as Metal;
+  }, `/nature/idea/material/_size/earthenware-${(seq += 1)}`) as unknown as Metal;
   const yard = makeStuff(() => new Yard());
   const who = makeStuff(() => new Person());
   ContainmentApi.move(who, yard);

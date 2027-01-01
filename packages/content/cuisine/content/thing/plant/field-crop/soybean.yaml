@@ -8,7 +8,7 @@ data:
   specimenNoun: soybean plant
   longDescription: |
     Stiff, upright stems furred all over with fine brown hair, stalks, leaves and pods alike. Pull one and the roots come up beaded with small pink-hearted lumps.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/soybean
   harvestTemplatePath: /goods/cuisine/thing/crop/soybean
   profile:

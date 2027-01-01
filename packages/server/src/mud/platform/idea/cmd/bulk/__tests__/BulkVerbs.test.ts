@@ -219,7 +219,7 @@ describe('Bulk verbs — fill / sip / drink', () => {
     actor = makeStuff(() => new TestActor()) as never;
     (actor as unknown as { setName(n: string): void }).setName('bob');
     ContainmentApi.move(actor as never, loc as never);
-    coffee = material('/stuff/idea/material/bulk/coffee', 'coffee');
+    coffee = material('/nature/idea/material/bulk/coffee', 'coffee');
     urn = vessel('a coffee urn', { material: coffee, unbounded: true });
     ContainmentApi.move(urn as never, loc as never);
     thermos = vessel('a steel thermos', { capacityL: 0.5 });
@@ -315,8 +315,8 @@ describe('Bulk verbs — pour clamp / mismatch / drain; spill', () => {
     actor = makeStuff(() => new TestActor()) as unknown as Stuff;
     (actor as unknown as { setName(n: string): void }).setName('bob');
     ContainmentApi.move(actor as never, loc as never);
-    water = material('/stuff/idea/material/bulk/water', 'water');
-    coffee = material('/stuff/idea/material/bulk/coffee', 'coffee');
+    water = material('/nature/idea/material/bulk/water', 'water');
+    coffee = material('/nature/idea/material/bulk/coffee', 'coffee');
     waterSrc = vessel('a water tap', { material: water, unbounded: true });
     ContainmentApi.move(waterSrc as never, loc as never);
     mug = vessel('a ceramic mug', { capacityL: 0.35 });
@@ -493,7 +493,7 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
       void m.setDescriptorClass(POTION_BANK);
       m.setIdentifiedName('a veiling draught');
       return m;
-    }, '/stuff/idea/material/potion/drink-test') as unknown as Material;
+    }, '/nature/idea/material/potion/drink-test') as unknown as Material;
   }
 
   async function drink(holder: Stuff): Promise<string[]> {
@@ -503,7 +503,7 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
   }
 
   it('⭐ a drink whose words bring an article is said once with "the"', async () => {
-    const coffee = material('/stuff/idea/material/bulk/coffee2', 'coffee');
+    const coffee = material('/nature/idea/material/bulk/coffee2', 'coffee');
     const mug = vessel('a mug', { material: coffee, amountL: 0.3, capacityL: 0.5 });
     ContainmentApi.move(mug as never, actor as never);
     // Words with no article of their own keep the verb's.
@@ -540,7 +540,7 @@ describe('Bulk verbs — look composes Material.appearance', () => {
     actor = makeStuff(() => new TestActor()) as unknown as Stuff;
     (actor as unknown as { setName(n: string): void }).setName('bob');
     ContainmentApi.move(actor as never, loc as never);
-    water = material('/stuff/idea/material/bulk/water', 'water');
+    water = material('/nature/idea/material/bulk/water', 'water');
   });
 
   const markupLong = (s: Stuff): string =>

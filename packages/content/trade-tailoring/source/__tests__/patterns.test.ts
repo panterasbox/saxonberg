@@ -27,10 +27,10 @@ import CutPieces from "../thing/CutPieces";
 import CuttingTool from "../thing/CuttingTool";
 import SewingTool, { CLOTH_PATTERNS } from "../thing/SewingTool";
 
-const COBBLER = ["/trade/tailoring/recipes/leather-shoes", "/trade/tailoring/recipes/leather-boots"];
+const COBBLER = ["/trade/tailoring/recipes/leather-shoes", "/goods/arms/recipes/leather-boots"];
 
 function stuffOf(...tags: string[]): Material {
-  const path = `/stuff/idea/material/_test/${tags.join("-")}`;
+  const path = `/nature/idea/material/_test/${tags.join("-")}`;
   const there = StuffApi.findByTemplatePath<Material>(path);
   if (there) return there;
   return makeStuffAtPath(() => {
@@ -122,7 +122,7 @@ describe("the patterns in a kit", () => {
   it("⭐ what the pieces were cut to is what is sewn: the foot goes through", async () => {
     const { me } = makeBody();
     const p = pieces("leather", "hide");
-    p.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.7, 6.2, 0.281);
+    p.setCutTo("/nature/idea/species/BodyPlan/biped", 1.7, 6.2, 0.281);
     p.setSeamAllowance(1);
     const plan = p.sewPlan(me, "shoes", [kit(() => new SewingTool(), 1, COBBLER)]);
     if (!plan.ok) throw new Error(plan.reason);
@@ -130,7 +130,7 @@ describe("the patterns in a kit", () => {
     if (!done.ok || done.facts.kind !== "garment") throw new Error("not sewn");
     const pair = done.facts.garment as Garment;
     expect(cloned).toEqual(["/trade/tailoring/thing/leather-shoes"]);
-    expect(pair.getCutTo()).toEqual({ bodyPlanPath: "/stuff/idea/species/BodyPlan/biped", statureM: 1.7, girthIndex: 6.2, footM: 0.281 });
+    expect(pair.getCutTo()).toEqual({ bodyPlanPath: "/nature/idea/species/BodyPlan/biped", statureM: 1.7, girthIndex: 6.2, footM: 0.281 });
     expect(pair.getRecipe()).toBe("leather-shoes");
     expect(p.isDestroyed()).toBe(true);
   });

@@ -70,8 +70,8 @@ function tagsAcrossChain(): Set<string> {
     '/goods/cuisine/idea/material/cereal/barley-grain',
     '/trade/malting/idea/material/steeped-barley',
     '/trade/malting/idea/material/green-malt',
-    '/stuff/idea/material/food/malt',
-    '/stuff/idea/material/food/cereal/grist',
+    '/nature/idea/material/food/malt',
+    '/trade/milling/idea/material/food/cereal/grist',
   ];
   const out = new Set<string>();
   for (const path of rows) for (const tag of (row(path).tags as string[]) ?? []) out.add(tag);
@@ -141,7 +141,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // ⭐ And the kilning's output is the material the SHIPPED mash recipes
     // already wanted — which is what makes this an arrow between two
     // things that existed rather than a new chain.
-    expect(kiln.getOutputMaterial()).toBe('/stuff/idea/material/food/malt');
+    expect(kiln.getOutputMaterial()).toBe('/nature/idea/material/food/malt');
   });
 
   it('⭐ and the steep\'s product is the floor profile\'s input', () => {
@@ -159,7 +159,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     const made = '/trade/malting/idea/material/roasted-malt';
     expect(roast.getOutputMaterial()).toBe(made);
     // Its own words and its own bitterness: topping up the sack it came out of renamed the pale corn in it.
-    const [black, brown] = [row(made), row('/stuff/idea/material/food/malt')];
+    const [black, brown] = [row(made), row('/nature/idea/material/food/malt')];
     const taste = (m: Record<string, unknown>, type: string): number =>
       (m.tastes as { type: string; amount: number }[]).find((t) => t.type === type)?.amount ?? 0;
     expect([taste(black, 'bitter') > taste(brown, 'bitter'), taste(black, 'sweet') < taste(brown, 'sweet')]).toEqual([true, true]);
@@ -175,7 +175,7 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // and shipped; what matters here is that the malt we make is the malt
     // it grinds.
     const mash = recipeOf('/trade/distilling/recipes/wash-mash');
-    const malt = row('/stuff/idea/material/food/malt');
+    const malt = row('/nature/idea/material/food/malt');
     expect(malt.tags as string[]).toContain('malt');
     // The mash wants GRIST, not malt — the grain chain's D16, unchanged.
     expect(mash.getInputSlots().map((s) => s.category)).toContain('grist');
@@ -326,7 +326,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
  */
 describe('⭐⭐ the peated kiln — one choice, and the whole product changes', () => {
   it('⚠ peat carries its own NAME as a tag — still true, and still for the slot', () => {
-    const peat = row('/stuff/idea/material/organic/peat');
+    const peat = row('/nature/idea/material/organic/peat');
     expect(peat.tags as string[]).toContain('peat');
   });
 
@@ -346,7 +346,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     expect(clean.getInputSlots().find((s) => s.slot === 'fuel')).toBeUndefined();
     expect(clean.getImparts()).toEqual([]);
 
-    const peat = row('/stuff/idea/material/organic/peat');
+    const peat = row('/nature/idea/material/organic/peat');
     const imparts = peat.combustionImparts as {
       type: string;
       amount: number;
@@ -356,12 +356,12 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
       expect(DissolvedAromatics.isAromaPath(tag.type), tag.type).toBe(true);
       expect(tag.amount).toBeGreaterThan(0);
     }
-    expect(imparts.find((t) => t.type === '/base-library/aromas/works/smoke')).toBeDefined();
+    expect(imparts.find((t) => t.type === '/nature/aromas/works/smoke')).toBeDefined();
 
     // ⚠ And the turf THING resolves to that material, or there is
     // nothing in the world to stoke the kiln WITH.
     const turf = row('/trade/quarrying/thing/turf');
-    expect(turf._materialPath).toBe('/stuff/idea/material/organic/peat');
+    expect(turf._materialPath).toBe('/nature/idea/material/organic/peat');
   });
 
   it('⭐ 25 of the 26 fuels author nothing — only peat is smoky', () => {
@@ -369,9 +369,9 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // world where every fuel imparted something would mean the choice
     // of fuel was noise rather than a decision.
     for (const path of [
-      '/stuff/idea/material/wood/oak',
-      '/stuff/idea/material/wood/pine',
-      '/stuff/idea/material/organic/coal',
+      '/nature/idea/material/wood/oak',
+      '/nature/idea/material/wood/pine',
+      '/nature/idea/material/organic/coal',
     ]) {
       expect(row(path).combustionImparts, path).toBeUndefined();
     }

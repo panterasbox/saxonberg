@@ -56,7 +56,7 @@ beforeEach(async () => {
     m.setTags(['earth', 'plastic', 'clay']);
     m.setDensity(Quantity.of(1800, 'kg/m³'));
     return m;
-  }, `/stuff/idea/material/_shape/clay-${seq}`) as unknown as Metal;
+  }, `/nature/idea/material/_shape/clay-${seq}`) as unknown as Metal;
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (row: string) => {
     if (row.endsWith('/brick')) {
       const b = makeStuff(() => new Brick());

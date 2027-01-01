@@ -18,7 +18,7 @@ data:
   # genuinely last the day. The row says what the sentence always said.
   damper: 0.05
   fuelBed:
-    /stuff/idea/material/organic/charcoal: 12
+    /nature/idea/material/organic/charcoal: 12
   maxBurnPowerW: 3000
   fuelCapacityKg: 20
   # ⭐⭐ The darkness sweep (fire build). `emittedIntensity` is a CEILING

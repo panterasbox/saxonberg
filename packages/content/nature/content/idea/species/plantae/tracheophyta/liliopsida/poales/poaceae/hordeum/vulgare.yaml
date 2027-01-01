@@ -1,0 +1,16 @@
+# Barley — ⭐ and it closes THREE faucets at once.
+#
+# Nothing in this game grew grain: fruit, mint, one carrot. And
+# `malt.yaml` ships in nature with **no crop behind it**, so
+# brewing and distilling have both been drawing malt from nowhere.
+# Barley closes brewing, closes distilling, feeds pigs and hens, and is
+# the classic arable partner to a grass ley — which gives the rotation's
+# arable half something to be.
+extends: /nature/idea/species/kind/plant
+data:
+  binomial: Hordeum vulgare
+  commonNames: ["barley", "bere", "corn"]
+  lifespanMax: 1
+  longDescription: >-
+    Barley in the ear, whiskered with long awns that catch the light and
+    go over all at once when the wind crosses the field.

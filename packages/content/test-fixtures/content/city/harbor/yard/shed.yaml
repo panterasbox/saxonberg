@@ -3,14 +3,14 @@
 # once — `buy smack`, name her as she is entered in the city's register,
 # and she is brought round to the yard's quay with her gangway locked and
 # the key in your hand.
-extends: /stuff/place/timber-shed
+extends: /platform/place/timber-shed
 class: /platform/place/Hall
 data:
   shortDescription: boat shed
   keywords: [shed, "boat shed", yard, "pell's yard"]
   register: definite
   _address: terminus/city/harbor/yard/shed
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   longDescription: |
     A long open-fronted shed of tarred boards with two smacks' hulls on the stocks inside it, side by side, half planked, their ribs showing pale where the planking stops. Steam drifts from a box along one wall where a plank is being softened to bend, and the floor is deep in shavings.
 

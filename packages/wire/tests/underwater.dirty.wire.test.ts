@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'underwater.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'water', 'trade-diving', 'trade-fishing', 'arcane-library', ],
+  packs: ['test-fixtures', 'water', 'trade-diving', 'trade-fishing', 'arcana'],
   dirtyReason: DIRTY_REASON,
 });
 

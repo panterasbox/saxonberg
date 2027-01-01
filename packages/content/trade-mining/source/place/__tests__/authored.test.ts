@@ -35,9 +35,9 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
 const ZONE = '/world/fx/mine';
 const DEPOSIT = '/world/fx/idea/deposit/fx';
-const SLATE = '/stuff/idea/material/rock/slate';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const QUARTZ = '/stuff/idea/material/mineral/quartz';
+const SLATE = '/nature/idea/material/rock/slate';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const QUARTZ = '/nature/idea/material/mineral/quartz';
 
 /** The five acts, and the view file each lives in. */
 const ACTS = [

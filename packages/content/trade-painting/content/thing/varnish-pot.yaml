@@ -5,7 +5,7 @@ data:
   shortDescription: varnish pot
   keywords: [pot, "varnish pot"]
   longDescription: A lidded copper pot, its rim crusted amber with old varnish.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 1.5
   interiorBulk: true
   interiorCapacity: 4

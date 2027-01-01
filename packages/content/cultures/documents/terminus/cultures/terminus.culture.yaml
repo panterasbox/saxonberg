@@ -23,7 +23,7 @@ foodways:
   - { food: /goods/cuisine/recipes/butchery/sausage, expresses: conditions.abundant.transport }
   - { food: /trade/dairying/idea/material/soft-cheese, expresses: conditions.abundant.transport }
   - { food: /goods/cuisine/recipes/baking/apple-pie, expresses: conditions.abundant.transport }
-  - { food: /stuff/idea/material/food/milk, expresses: conditions.abundant.transport }
+  - { food: /trade/ranching/idea/material/food/milk, expresses: conditions.abundant.transport }
   - { food: /goods/cuisine/idea/material/tea, expresses: conditions.abundant.transport }
 language: /platform/languages/trade
 naming:

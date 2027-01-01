@@ -4,14 +4,14 @@
 # colder than the empty shed of the same build down the road.
 # The roof is the same layer as the walls: what the envelope assumed for
 # all five faces before rubber split the top out (rubber's `roof:`).
-extends: /stuff/place/sawdust-packed
+extends: /platform/place/sawdust-packed
 class: /platform/place/Hall
 data:
   shortDescription: icehouse
   keywords: [house, icehouse, inside]
   register: definite
   _address: terminus/hollow-mere/icehouse/house
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   longDescription: |
     Inside the icehouse the air is cold and wet and smells of sawdust. A lantern hangs from a beam. The stack takes up nearly all of it — tier on tier of blocks to the rafters, each bedded in sawdust, the whole buried in it at the walls.
   coords: { x: 1, y: 1, z: 0 }

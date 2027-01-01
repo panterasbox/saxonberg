@@ -164,11 +164,11 @@ describe('create', () => {
       subcommand: 'create',
       page: 'oak',
       body: '',
-      subject: 'template:/stuff/idea/material/oak',
+      subject: 'template:/nature/idea/material/oak',
     });
     expect(db.all(Collections.Wiki)[0]!.subject).toEqual({
       kind: 'template',
-      ref: '/stuff/idea/material/oak',
+      ref: '/nature/idea/material/oak',
     });
   });
 
@@ -475,12 +475,12 @@ describe('list', () => {
       subcommand: 'create',
       page: 'oak',
       body: '',
-      subject: 'template:/stuff/idea/material/oak',
+      subject: 'template:/nature/idea/material/oak',
     });
     await run({ subcommand: 'create', page: 'lore:ordinance', body: '' });
     const { body } = await run({ subcommand: 'list' });
     expect(body).toContain('main:oak');
-    expect(body).toContain('[template: /stuff/idea/material/oak]');
+    expect(body).toContain('[template: /nature/idea/material/oak]');
     expect(body).toContain('lore:ordinance');
   });
 

@@ -27,6 +27,6 @@ maxHeatK: 350
 # ⭐ What the hanging puts in it, whatever the wood: the phenols that keep it
 # and that you taste. A smokier fuel (peat, straw) adds its own on top.
 imparts:
-- { type: /base-library/aromas/works/smoke/wood-smoke, amount: 8 }
+- { type: /nature/aromas/works/smoke/wood-smoke, amount: 8 }
 cure:
   moisture: 0.55

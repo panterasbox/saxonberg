@@ -7,7 +7,7 @@ data:
   keywords: [quay, "fish quay", staging, berth]
   register: definite
   _address: terminus/city/harbor/fish-quay
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     Timber staging on piles, black with tar and silver with old scales, running twenty-five paces along the river above the stone of the Town Quay. Two bollards are bolted through the planking. Gulls stand on the pile heads facing the wind and wait.
 

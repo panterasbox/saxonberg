@@ -19,5 +19,5 @@ data:
   airExposure: 0.85
   placements: [/platform/placements/on]
   # The cover and its poles: the bricks on it are the goods, not the hack.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 20

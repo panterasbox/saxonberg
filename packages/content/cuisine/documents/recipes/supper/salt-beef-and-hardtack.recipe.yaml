@@ -22,7 +22,7 @@ inputSlots:
   minGrade: poor
   measureL: 0.25
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: gray strings of salt beef and biscuit swollen in the same gray water
 outputApplication: edible
 outputPortionL: 0.5

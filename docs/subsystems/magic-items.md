@@ -176,8 +176,8 @@ fallback) and refuses a locus of the wrong shape (not a light source /
 not energized) as an authoring error. A row without one fails
 `MagicEffects.validate` and the catalogue drops it. The glowlight mote
 and the spark locus are the **arcane library's** classes
-(`/arcane-library/thing/GlowlightMote`, `SparkLocus`; rows at
-`/stuff/thing/magic/glowlight-mote`, `spark-locus`) — only its spell
+(`/system/arcana/thing/GlowlightMote`, `SparkLocus`; rows at
+`/system/arcana/thing/magic/glowlight-mote`, `spark-locus`) — only its spell
 rows name them — so a pack ships a new emitter kind with no kernel edit,
 and `MagicLogic` imports nothing from and hardcodes no path into any
 pack.
@@ -1281,7 +1281,7 @@ independent:
 Braille is what proves they are two: touch-only *and* its own system,
 where raised common letters are the same physical make in the ordinary
 system. Under one field those are indistinguishable. `platform/thing/Signboard` +
-`generic-objects/elsewhere/stuff/content/thing/items/dotted-slate.yaml` are the worked A/B against the
+`tools/content/thing/dotted-slate.yaml` are the worked A/B against the
 equally-embossed `scroll-of-remove-curse`.
 
 The symmetry worth keeping: **braille and cipher are the same field
@@ -1348,9 +1348,9 @@ the **arcane library**: `packages/content/arcane-library/source/thing/{Glowlight
 (`applyMintOdds`) · `platform/idea/api/ResidencyLogic.ts` (the mint-site roll) ·
 `lib/vitals/Vitals.ts` (`canAfflict`) · arcana's `Wand.ts` / `Scroll.ts` / `Ring.ts` / `Amulet.ts`
 (the only composers) · `platform/idea/api/MagicLogic.ts` (`BUC_POTENCY`,
-`execAdjustBlessing`) · `arcane-library/elsewhere/stuff/content/idea/magic/Spell/remove-curse.yaml` ·
-`arcane-library/elsewhere/stuff/content/thing/magic/scroll-of-remove-curse.yaml` ·
-`arcane-library/elsewhere/stuff/content/thing/magic/wand-of-firebolt-cursed.yaml` ·
+`execAdjustBlessing`) · `arcana/content/idea/magic/Spell/remove-curse.yaml` ·
+`arcana/content/thing/magic/scroll-of-remove-curse.yaml` ·
+`arcana/content/thing/magic/wand-of-firebolt-cursed.yaml` ·
 `ring-of-veil.yaml` · `amulet-of-glowlight.yaml` (the worn exemplars)
 
 **Identification** — `lib/identification/Appearance.ts` ·

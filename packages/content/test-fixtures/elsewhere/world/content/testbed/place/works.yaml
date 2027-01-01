@@ -7,8 +7,8 @@ data:
   shortDescription: testbed works
   keywords: [works, forge, testbed]
   register: definite
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.02 }
   longDescription: |
     A stone workroom with a forge against one wall, a basin on the other and a cistern in the corner. A lamp hangs from a beam. A low door leads north to the approach.
   coords: { x: 0, y: -2, z: 0 }

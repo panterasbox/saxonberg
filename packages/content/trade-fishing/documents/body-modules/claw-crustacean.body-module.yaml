@@ -6,13 +6,13 @@ parts:
 - key: ''
   severable: true
   tissues:
-  - {tissue: /stuff/idea/material/tissue/chitin, weight: 0.0485}
-  - {tissue: /stuff/idea/material/tissue/muscle, weight: 0.0485}
+  - {tissue: /nature/idea/material/tissue/chitin, weight: 0.0485}
+  - {tissue: /nature/idea/material/tissue/muscle, weight: 0.0485}
   regrows: molt
 integument:
-  skin: {material: /stuff/idea/material/tissue/chitin, form: plate}
+  skin: {material: /nature/idea/material/tissue/chitin, form: plate}
 comesOffAs:
 # ⭐ What a claw is for, if you are not the crab.
-- {tissue: /stuff/idea/material/tissue/muscle, cut: /trade/fishing/thing/crab-meat}
-- {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}
-- {tissue: /stuff/idea/material/tissue/chitin, cut: /trade/fishing/thing/carapace}
+- {tissue: /nature/idea/material/tissue/muscle, cut: /trade/fishing/thing/crab-meat}
+- {tissue: /nature/idea/material/tissue/flesh, cut: /nature/thing/offal}
+- {tissue: /nature/idea/material/tissue/chitin, cut: /trade/fishing/thing/carapace}

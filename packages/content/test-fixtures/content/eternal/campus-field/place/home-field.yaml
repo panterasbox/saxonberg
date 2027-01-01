@@ -31,7 +31,7 @@ data:
   # being SkyExposed is doing real work rather than set dressing: the
   # soil's own sky edge (rain, daylight, the season) is gated on it, and
   # so is being able to see the field at all.
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   # ⚠⚠ **And the room has to author its own ambient light.** A biome makes
   # a place SkyExposed — which is what the soil's sky edge and the weather
   # read — but it does NOT hand it any lux. A room that authors no ambient

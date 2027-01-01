@@ -2,7 +2,7 @@
 # 11). Open to the sky where the roof has gone.
 # Stone walls still standing; the roof is gone, so the sky looks in
 # (construction.md: the place says what it is made of).
-extends: /stuff/place/stone-steading
+extends: /platform/place/stone-steading
 class: /platform/place/Locale
 data:
   shortDescription: hayloft
@@ -10,7 +10,7 @@ data:
   register: definite
   _address: last-counted-mile/steading-loft
   coords: { x: 0, y: -1, z: 1 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A floor of wide boards under rafters with the sky between them. Some of the boards are sound and some are not, and the old hay has gone gray and flat.
 
@@ -18,5 +18,5 @@ data:
   exits:
     down:
       destination: /world/newbie-wilds/steading/barn
-      kind: /stuff/idea/exits/stair
+      kind: /platform/idea/exits/stair
       turn: 1.6

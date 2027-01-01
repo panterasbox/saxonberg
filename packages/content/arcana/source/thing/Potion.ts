@@ -13,7 +13,7 @@
  * `PotionMaterial`, where the `potion` descriptor class is authored),
  * so this class carries no descriptor of its own: the flask reads the
  * same to everybody; what is in it does not. The class is what makes
- * `/stuff/thing/magic/potion-of-mana` a thing a player clones and
+ * `/system/arcana/thing/magic/potion-of-mana` a thing a player clones and
  * recognizes as a potion.
  *
  * Ships in the arcana pack (`/system/arcana/thing/Potion`).

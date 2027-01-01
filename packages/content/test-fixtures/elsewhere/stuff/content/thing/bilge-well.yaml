@@ -13,7 +13,7 @@ data:
   longDescription: >-
     A square shaft of boards going down beside the mast to her bottom
     timbers, where whatever she lets in gathers. A pump stands in it.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 80
   props:
     - /stuff/thing/bilge-pump

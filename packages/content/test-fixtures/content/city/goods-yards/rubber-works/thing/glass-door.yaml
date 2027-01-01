@@ -7,5 +7,5 @@ data:
   keywords: [door, "glass door"]
   longDescription: >
     A door of small panes in a painted frame, fogged on the stove-house side.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 20

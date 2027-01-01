@@ -8,7 +8,7 @@ data:
   longDescription: |
     A birch-bark canoe on a frame of cedar ribs, long and light and narrow, that two people can lift and one can carry.
   mass: 30
-  _materialPath: /stuff/idea/material/wood/birch
+  _materialPath: /nature/idea/material/wood/birch
   hull: { form: round, draftM: 0.15, beamM: 0.9, lengthM: 5, freeboardM: 0.3, capacityKg: 350 }
   # ⭐ Tarred (matter-model-overlaps D7): under the pitch her seams are her
   # fabric, tight while it holds; a bare boat's seams open at the house's

@@ -34,14 +34,14 @@ const MAIN = '/world/test/thing/mana-main';
 const CISTERN = '/world/test/thing/cistern';
 
 function standWaste(): void {
-  if (StuffApi.findByTemplatePath('/stuff/idea/material/organic/waste')) return;
+  if (StuffApi.findByTemplatePath('/nature/idea/material/organic/waste')) return;
   makeStuffAtPath(() => {
     const m = new Material();
     m.setName('waste');
     m.setDensity(Quantity.of(1050, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(3550, 'J/(kg·K)'));
     return m;
-  }, '/stuff/idea/material/organic/waste');
+  }, '/nature/idea/material/organic/waste');
 }
 
 function world(opts: { closed?: boolean } = {}): { main: ManaMain; cistern: Receptacle; reclaimer: Reclaimer } {
@@ -97,7 +97,7 @@ describe('the reclaimer (sanitation W8)', () => {
     await asModule(TOILET, () => reclaimer.takeWaste(load));
     // The flush, the urine and the bowel's three-quarters water: 9 + 0.4 + 0.12.
     expect(cistern.getBulkAmount('interior').rawValue()).toBeCloseTo(9.52, 6);
-    expect(cistern.getBulkMaterialPath('interior')).toBe('/stuff/idea/material/bulk/water');
+    expect(cistern.getBulkMaterialPath('interior')).toBe('/nature/idea/material/bulk/water');
     // The 40 g of solids were unmade: nothing waits.
     expect(reclaimer.backlogKg()).toBe(0);
   });

@@ -1,9 +1,9 @@
 # The vatman (paper W2) — dips and lifts at the vat all day, and buys the
 # rags that come to the door. Knows paper by the light through it.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Abel Ferrin
   keywords: [abel, ferrin, vatman, papermaker]
   alternateNames: ["abel", "ferrin"]

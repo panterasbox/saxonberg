@@ -55,7 +55,7 @@ services: { boots: commission }
 serviceWords: { boots: Boots, made to your foot }   # how the slate lists it
 commissions:
   boots:
-    makes: /trade/tailoring/recipes/leather-boots
+    makes: /goods/arms/recipes/leather-boots
     taken: 'takes {whose} foot on a sheet of paper. "Boots to {whose} foot. Come back tomorrow."'
 ordersKeptOn: /…/thing/rack                          # a held-goods fixture in the room
 ```

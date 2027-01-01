@@ -71,7 +71,7 @@ async function run(controller: CommandController, target: Stuff): Promise<string
 }
 
 /** The dish a cup of it is. */
-const SODA = 'dish:/stuff/idea/material/_test/soda';
+const SODA = 'dish:/nature/idea/material/_test/soda';
 
 beforeEach(async () => {
   seedKernelContentStore();
@@ -82,11 +82,11 @@ beforeEach(async () => {
   makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   now = 5000;
   vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
-  const bread = makeStuffAtPath(() => new SolidFood(), '/stuff/idea/material/_test/bread');
+  const bread = makeStuffAtPath(() => new SolidFood(), '/nature/idea/material/_test/bread');
   bread.setName('bread');
   bread.setDensity(Quantity.of(1000, 'kg/m³'));
   bread.setTastes([{ type: 'sweet', amount: 60 }]);
-  const soda = makeStuffAtPath(() => new LiquidFood(), '/stuff/idea/material/_test/soda');
+  const soda = makeStuffAtPath(() => new LiquidFood(), '/nature/idea/material/_test/soda');
   soda.setName('soda');
   soda.setDensity(Quantity.of(1000, 'kg/m³'));
   soda.setTastes([{ type: 'sweet', amount: 60 }]);

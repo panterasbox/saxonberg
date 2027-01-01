@@ -8,5 +8,5 @@ data:
   register: definite
   longDescription: |
     An open shelf by the door where goods left to be sold on wait for a buyer. Whatever sits here still belongs to whoever brought it, until the day it sells.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 20

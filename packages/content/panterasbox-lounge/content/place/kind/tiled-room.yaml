@@ -7,4 +7,4 @@ abstract: true
 extends: /world/lounge/place/kind/pocket-room
 class: /platform/place/PersistentHall
 data:
-  floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }
+  floor: { material: /nature/idea/material/ceramic/terracotta, worked: true }

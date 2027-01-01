@@ -34,7 +34,7 @@ data:
   fixedInPlace: true
   mass: 180
   capabilities: [assay-scale]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   # Half an hour to bring the muffle up, ten minutes a sample after
   # that — so eight samples cost 110 minutes and one costs 40. The trip
   # is what you are paying for.

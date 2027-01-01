@@ -19,7 +19,7 @@ data:
   # composes no Freshness, which `lint:perishable` catches and is right to
   # — a colony of bees does not go off. The species' own default material
   # answers, exactly as it does for every head of stock.
-  _speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera
+  _speciesPath: /nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera
   mass: 2
   lifecycleState: alive
   strength: 0.4

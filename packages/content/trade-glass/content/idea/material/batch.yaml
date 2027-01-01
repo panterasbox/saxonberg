@@ -27,4 +27,4 @@ data:
       massRetained: 0.72
       discipline: glasswork
       ladder:
-        - { atDegree: 1, becomes: /stuff/idea/material/glass/glass }
+        - { atDegree: 1, becomes: /nature/idea/material/glass/glass }

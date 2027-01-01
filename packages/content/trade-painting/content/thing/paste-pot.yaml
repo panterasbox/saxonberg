@@ -5,7 +5,7 @@ data:
   shortDescription: paste pot
   keywords: [pot, "paste pot"]
   longDescription: A small earthenware pot with a stirring stick.
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 1
   interiorBulk: true
   interiorCapacity: 3

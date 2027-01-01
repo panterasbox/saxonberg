@@ -11,5 +11,5 @@ data:
   longDescription: >-
     A squat box of riveted iron painted black, with a brass mouth in its lid
     and a small brass plate on its front: TIPS — FOR THE MODERATORS.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 30

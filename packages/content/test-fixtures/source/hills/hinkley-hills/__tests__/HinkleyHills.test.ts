@@ -302,7 +302,7 @@ function walkTissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, fresh('/stuff/idea/material/_test/walk-tissue')) as unknown as Material;
+  }, fresh('/nature/idea/material/_test/walk-tissue')) as unknown as Material;
 }
 
 function walkWater(): Material {
@@ -314,7 +314,7 @@ function walkWater(): Material {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, fresh('/stuff/idea/material/_test/walk-water')) as unknown as Material;
+  }, fresh('/nature/idea/material/_test/walk-water')) as unknown as Material;
 }
 
 function walkCompost(): Material {
@@ -326,7 +326,7 @@ function walkCompost(): Material {
     m.setSpecificHeat(Quantity.of(1400, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.2, 'W/(m·K)'));
     return m;
-  }, fresh('/stuff/idea/material/_test/walk-compost')) as unknown as Material;
+  }, fresh('/nature/idea/material/_test/walk-compost')) as unknown as Material;
 }
 
 function makeWalkCan(liters: number): WateringCan {
@@ -510,7 +510,7 @@ describe('Hinkley Hills — the land-use gate', () => {
 
   it('⭐ …but a COVERED branch with no declared use still refuses', async () => {
     // The other half, and why `wild` stays fail-closed. `/studio` and
-    // `/stuff/idea/lounge` are titles over the TEMPLATE TREE rather than ground.
+    // `/studio` are titles over the TEMPLATE TREE rather than ground.
     // They HAVE parcel rows, declare no use, and so answer `wild` — which
     // admits nothing. Covered-and-unzoned is policed; uncovered is not.
     seedParcel('/studio', null);

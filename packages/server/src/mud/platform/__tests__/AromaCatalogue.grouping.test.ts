@@ -17,7 +17,7 @@ import { StoredDocument } from '../../lib/document/StoredDocument';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { shippedDocuments } from '../../../../scripts/pack-roots';
 
-const ROOT = '/base-library/aromas';
+const ROOT = '/nature/aromas';
 
 /** Every shipped aroma document, by its path. */
 function shipped(): Map<string, Record<string, unknown>> {

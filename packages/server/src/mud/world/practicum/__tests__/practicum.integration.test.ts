@@ -55,11 +55,11 @@ import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/ma
 import { setFlatParts } from '../../../lib/species/__tests__/flat-body';
 import Person from '../../../platform/idea/species/Person';
 import { packFiles } from "../../../../../scripts/pack-roots";
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-/** An energized locus standing in for the arcane library's SparkLocus, the same way. */
+/** An energized locus standing in for arcana's SparkLocus, the same way. */
 class SparkLocus extends EnergizedMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 class MagicTester extends HasInteractiveMixin(Character) {
@@ -79,7 +79,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === "content" && f.address.startsWith("/stuff/idea/magic/Spell/"))
+    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/magic/Spell/"))
     .map(
       (f) =>
         (
@@ -117,7 +117,7 @@ function oak(): Wood {
     m.setAutoignitionTemperature(Quantity.of(570, "K"));
     m.setHeatOfCombustion(Quantity.of(16, "MJ/kg"));
     return m;
-  }, `/stuff/idea/material/_test/practicum-oak-${seq}`) as unknown as Wood;
+  }, `/nature/idea/material/_test/practicum-oak-${seq}`) as unknown as Wood;
 }
 
 function saltWater(): Water {
@@ -125,7 +125,7 @@ function saltWater(): Water {
   const m = makeStuff(() => new Water());
   m.setName("salt-water");
   m.setElectricalConductivity(Quantity.of(5, "S/m"));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/practicum-salt-${seq}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/practicum-salt-${seq}`);
   return m;
 }
 
@@ -176,15 +176,15 @@ function casterIn(room: Location): MagicTester {
     {
       key: "body.leg.left.foot",
       parent: "body.leg.left",
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 1.0 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/practicum-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/practicum-${id}`);
   const species = makeStuff(() => new Person());
   species.setBodyPlan(plan);
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/practicum-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/practicum-${id}`);
   const c = makeStuff(() => new MagicTester());
   c.setSpecies(species);
   stampTemplatePathForTest(c, `/obj/test/practicum-caster-${id}`);

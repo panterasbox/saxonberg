@@ -8,7 +8,7 @@ data:
   keywords: [cranberry, shrub, bush, plant]
   longDescription: |
     A low, wiry cranberry shrub, runners spreading flat over the soil.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon
   seedTemplatePath: /goods/cuisine/thing/seed/cranberry
   harvestTemplatePath: /goods/cuisine/thing/produce/cranberry
   nutrientDraw: 8

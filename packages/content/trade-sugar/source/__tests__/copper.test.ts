@@ -70,7 +70,7 @@ describe('the sugar copper', () => {
   beforeEach(() => {
     StuffApi.clearAll();
     installV1QuantityMarshallers();
-    water = material(() => new Water(), '/stuff/idea/material/bulk/water', () => undefined);
+    water = material(() => new Water(), '/nature/idea/material/bulk/water', () => undefined);
     rawSugar = material(() => new SolidFood(), '/trade/sugar/idea/material/raw-sugar', (m) => m.setTags(['solid', 'raw-sugar']));
     material(() => new Syrup(), '/trade/sugar/idea/material/raw-liquor', (m) => {
       m.setSolidsKgPerL(0.6);
@@ -83,7 +83,7 @@ describe('the sugar copper', () => {
       });
     });
     material(() => new Syrup(), '/trade/sugar/idea/material/skimmings', () => undefined);
-    quicklime = material(() => new Alkali(), '/stuff/idea/material/caustic/quicklime', () => undefined);
+    quicklime = material(() => new Alkali(), '/nature/idea/material/caustic/quicklime', () => undefined);
   });
 
   it('⭐ a block dissolves into the water: raw liquor, of the strength you made it', async () => {

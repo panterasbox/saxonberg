@@ -9,7 +9,7 @@ data:
   keywords: [quay, "yard quay", "fitting-out berth", berth, yard]
   register: definite
   _address: terminus/city/harbor/yard
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A short timber quay at the upstream end of the harbor, its planks sticky with pitch and littered with shavings, where the yard brings a new boat alongside to fit her out. Two bollards stand at its edge and a sheer-legs leans over the water, rigged and idle.
 

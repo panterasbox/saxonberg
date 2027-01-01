@@ -13,7 +13,7 @@ data:
   longDescription: >-
     A crumbly nodule of bright yellow crystals, glittering where it broke.
     It smells faintly of struck matches.
-  _materialPath: /stuff/idea/material/mineral/sulfur
+  _materialPath: /nature/idea/material/mineral/sulfur
   mass: 0.05
   # ⭐ Bone dry: a mineral holds no water of its own. `Fuel` carries a water
   # state (thing-rows D12), and with no seed it would read as-cut.

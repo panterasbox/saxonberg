@@ -96,7 +96,7 @@ describe('check-instanceable-placement over a capability pack', () => {
 });
 
 describe('check-instanceable-placement invariant 19 — coin is issued, never authored (money-sweep D6)', () => {
-  const coin = { file: 'Coin.yaml', path: '/stuff/thing/Coin', data: { keywords: ['coin'] } };
+  const coin = { file: 'Coin.yaml', path: '/platform/thing/issued/Coin', data: { keywords: ['coin'] } };
 
   it('one blank coin row passes', () => {
     expect(cashRowFindings([coin])).toEqual([]);

@@ -43,4 +43,4 @@ data:
   # used to be a timer). Enough for two burns; after that the collier
   # stokes dry wood down the chimney before the next.
   fuelBed:
-    /stuff/idea/material/wood/hazel: 40
+    /nature/idea/material/wood/hazel: 40

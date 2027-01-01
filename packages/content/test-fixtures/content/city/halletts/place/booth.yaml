@@ -9,7 +9,7 @@
 # light walk carries daylight one hop), and the booth lamp, so it reads at
 # night. The sign is a third while it is lit.
 # Brick under slate, like its neighbors.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 0, y: 0, z: 0 }

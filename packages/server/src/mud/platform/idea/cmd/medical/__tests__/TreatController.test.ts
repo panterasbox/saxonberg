@@ -532,13 +532,13 @@ describe('TreatController — the treatment matches the condition', () => {
         key: 'body.torso.liver',
         parent: 'body.torso',
         governs: ['clearance'],
-        tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+        tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
       },
     ]);
-    stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/treat-interior');
+    stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/treat-interior');
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/treat-interior');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/treat-interior');
 
     const bandage = makeStuff(() => new Bandage());
     const inside: Trauma = {

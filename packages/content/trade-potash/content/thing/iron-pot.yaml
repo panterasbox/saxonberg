@@ -18,5 +18,5 @@ data:
   # (`closure` is the engine default, so the row no longer states it.)
   castTemplate: /trade/potash/thing/black-salts
   discipline: ashery
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 40

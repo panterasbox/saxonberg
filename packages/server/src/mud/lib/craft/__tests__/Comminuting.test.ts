@@ -27,8 +27,8 @@ import {
   stampTemplatePathForTest,
 } from "../../security/__tests__/test-setup";
 
-const FLOUR = "/stuff/idea/material/food/test-flour";
-const BRAN = "/stuff/idea/material/food/test-bran";
+const FLOUR = "/nature/idea/material/food/test-flour";
+const BRAN = "/nature/idea/material/food/test-bran";
 
 class TestMill extends ComminutingMixin(ToolMixin(Good)) {
   static _mixinName = "TestMillComminuting";
@@ -288,7 +288,7 @@ describe("throughput — the power seam is a hole the kernel does not fill", () 
       m.setPendingGrind({
         dueAtS: now + 60,
         kg: 10,
-        materialPath: "/stuff/idea/material/food/test-wheat",
+        materialPath: "/nature/idea/material/food/test-wheat",
         gradeBand: "fair",
         extraction: 0.75,
         makerPath: "/platform/agent/Avatar/x",
@@ -320,9 +320,9 @@ describe("throughput — the power seam is a hole the kernel does not fill", () 
  * The table is the fix: a mill makes what it is FED, smaller.
  */
 describe("the products table — a mill makes what it is fed", () => {
-  const GRIST = "/stuff/idea/material/food/test-grist";
-  const MALT = "/stuff/idea/material/food/test-malt";
-  const WHEAT = "/stuff/idea/material/food/test-wheat";
+  const GRIST = "/nature/idea/material/food/test-grist";
+  const MALT = "/nature/idea/material/food/test-malt";
+  const WHEAT = "/nature/idea/material/food/test-wheat";
 
   function tagged(path: string, name: string, tags: string[]): void {
     makeStuffAtPath(() => {
@@ -409,7 +409,7 @@ describe("the products table — a mill makes what it is fed", () => {
     // ⚠ Falls back rather than refusing: a refusal here would fail
     // closed and silent at the charge, which is the failure class the
     // table exists to remove.
-    const BARLEY = "/stuff/idea/material/food/test-barley";
+    const BARLEY = "/nature/idea/material/food/test-barley";
     tagged(BARLEY, "barley", ["food", "grain", "cereal", "barley"]);
     const p = tabled().planComminution(
       { kg: 10, materialPath: BARLEY, gradeBand: "" },
@@ -446,7 +446,7 @@ describe("the products table — a mill makes what it is fed", () => {
 });
 
 describe("⭐ #144 — a long hand grind is the body's share, not a refusal", () => {
-  const GRAIN = "/stuff/idea/material/food/test-grain";
+  const GRAIN = "/nature/idea/material/food/test-grain";
 
   function grainLump(kg: number): Good {
     const grain = makeStuffAtPath(() => {

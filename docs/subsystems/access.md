@@ -790,7 +790,7 @@ against the template tree most-specific-first:
 - `lib/security/SecurityPolicies.ts` → walks up → no FolderZone
   match → returns `null` (the caller's title check then fails closed).
 
-The lounge holds **two** titles — `/stuff/idea/lounge` (the template
+The lounge holds **two** titles — `/studio` (the template
 namespace; `/lib/lounge` before the taxonomy refactor) and
 `/world/lounge` (the content). Only the `domain/` one has a matching
 *source* directory, so only that one is reachable by this walk. The

@@ -1,11 +1,11 @@
 # The Sugar House's hand — minds the counter and carries.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Hester Wynn
   keywords: [hand, hester, wynn, sacking, counter]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [hester, wynn]
   shortDescription: broad-armed hand with sacking over one shoulder
   longDescription: |

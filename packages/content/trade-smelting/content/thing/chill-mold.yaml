@@ -11,7 +11,7 @@ data:
   longDescription: >-
     A thick block of cast iron with an oblong trough in its top, blued and
     scaled from the heat of old pours.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 25
   interiorBulk: true
   interiorCapacity: 0.6

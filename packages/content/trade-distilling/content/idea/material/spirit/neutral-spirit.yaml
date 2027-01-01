@@ -6,7 +6,7 @@
 # respects.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 800 }]
   name: neutral spirit
   keywords: [spirit, "neutral spirit", neutral]
   appearance: "a water-clear spirit with a hot, empty nose"
@@ -25,4 +25,4 @@ data:
   heatOfCombustion: 27
   # 95 parts in 100 leaves 76 grams of water in a kilo.
   nutrientAmounts: { water: 76000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

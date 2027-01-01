@@ -9,13 +9,13 @@
  * Each shipped template earns its place by demonstrating a
  * substrate property:
  *
- *   /stuff/idea/biome/                        FolderZone     ← admin root
- *   /stuff/idea/biome/universe                Biome          ← inheritance root
- *   /stuff/idea/biome/outdoor/                FolderZone     ← admin sub-tree
- *   /stuff/idea/biome/outdoor/baseline        SkyExposedBiome
- *   /stuff/idea/biome/outdoor/meadow          SkyExposedBiome ← 3-deep chain
- *   /stuff/idea/biome/indoor/                 FolderZone
- *   /stuff/idea/biome/indoor/baseline         Biome
+ *   /nature/idea/biome/                        FolderZone     ← admin root
+ *   /nature/idea/biome/universe                Biome          ← inheritance root
+ *   /nature/idea/biome/outdoor/                FolderZone     ← admin sub-tree
+ *   /nature/idea/biome/outdoor/baseline        SkyExposedBiome
+ *   /nature/idea/biome/outdoor/meadow          SkyExposedBiome ← 3-deep chain
+ *   /nature/idea/biome/indoor/                 FolderZone
+ *   /nature/idea/biome/indoor/baseline         Biome
  *
  * (The two cafeteria rows were deleted by the rubber build: no place named
  * them, and a glass roof is now a place's own `roof:`, never a biome.)
@@ -26,7 +26,7 @@ import { readFileSync } from 'fs';
 import YAML from 'yaml';
 import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
-const ROOT = '/stuff/idea/biome';
+const ROOT = '/nature/idea/biome';
 
 interface BiomeSeed {
   class: string;
@@ -40,7 +40,7 @@ function loadSeed(at: string): BiomeSeed {
 }
 
 describe('Biome roster — slim demonstrative inventory', () => {
-  it('the /stuff/idea/biome folder template is a FolderZone', () => {
+  it('the /nature/idea/biome folder template is a FolderZone', () => {
     const seed = YAML.parse(
       readFileSync(rowFile(ROOT), 'utf-8'),
     ) as BiomeSeed;
@@ -68,14 +68,14 @@ describe('Biome roster — slim demonstrative inventory', () => {
   it('outdoor/baseline is SkyExposed and extends universe', () => {
     const seed = loadSeed('outdoor/baseline');
     expect(seed.class).toBe('/platform/idea/SkyExposedBiome');
-    expect(seed.extends).toBe('/stuff/idea/biome/universe');
+    expect(seed.extends).toBe('/nature/idea/biome/universe');
   });
 
   it('outdoor/meadow is SkyExposed and extends outdoor/baseline (3-deep chain)', () => {
     const seed = loadSeed('outdoor/meadow');
     // Its class is outdoor/baseline's, inherited — not restated (agent-rows W1).
     expect(seed.class).toBeUndefined();
-    expect(seed.extends).toBe('/stuff/idea/biome/outdoor/baseline');
+    expect(seed.extends).toBe('/nature/idea/biome/outdoor/baseline');
   });
 
   it('indoor/baseline is plain Biome and extends universe', () => {
@@ -83,7 +83,7 @@ describe('Biome roster — slim demonstrative inventory', () => {
     // Plain Biome is the universe's class, inherited — not restated (agent-rows W1).
     expect(seed.class).toBeUndefined();
     expect(loadSeed('universe').class).toBe('/platform/idea/Biome');
-    expect(seed.extends).toBe('/stuff/idea/biome/universe');
+    expect(seed.extends).toBe('/nature/idea/biome/universe');
   });
 
   it('no other biome seeds have crept in (slim roster discipline)', () => {
@@ -101,7 +101,7 @@ describe('Biome roster — slim demonstrative inventory', () => {
     ]);
     const actual = new Set(
       packFiles()
-        .filter((f) => f.tree === 'content' && f.pack === 'base-library' && f.address.startsWith(`${ROOT}/`))
+        .filter((f) => f.tree === 'content' && f.pack === 'nature' && f.address.startsWith(`${ROOT}/`))
         .map((f) => f.address.slice(ROOT.length + 1)),
     );
     expect(actual).toEqual(expected);

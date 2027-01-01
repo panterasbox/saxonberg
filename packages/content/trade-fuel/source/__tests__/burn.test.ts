@@ -41,7 +41,7 @@ function row(address: string): Record<string, unknown> {
   return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
 }
 /**
- * A base-library row, EFFECTIVE: a wood states its own figures and
+ * A nature row, EFFECTIVE: a wood states its own figures and
  * `extends:` the wood kind for its family's heat and ignition (idea-rows
  * W8), so the kind's data sits under the row's.
  */
@@ -57,9 +57,9 @@ function baseRow(address: string): Record<string, unknown> {
   };
 }
 
-const HAZEL = '/stuff/idea/material/wood/hazel';
-const CHARCOAL = '/stuff/idea/material/organic/charcoal';
-const BRANDS = '/stuff/idea/material/organic/half-burnt-wood';
+const HAZEL = '/nature/idea/material/wood/hazel';
+const CHARCOAL = '/nature/idea/material/organic/charcoal';
+const BRANDS = '/nature/idea/material/organic/half-burnt-wood';
 
 /** A material at its REAL path, from its REAL row's numbers. */
 function material(path: string): Wood {
@@ -226,8 +226,8 @@ describe('charcoal, read off the MATERIAL', () => {
     // A flame's temperature is derived from heatOfCombustion
     // (≈ 300 + 65 × MJ/kg). Copper melts at 1358 K.
     const flame = (mjPerKg: number): number => 300 + 65 * mjPerKg;
-    const charcoal = baseRow('/stuff/idea/material/organic/charcoal').data as Record<string, number>;
-    const oak = baseRow('/stuff/idea/material/wood/oak').data as Record<string, number>;
+    const charcoal = baseRow('/nature/idea/material/organic/charcoal').data as Record<string, number>;
+    const oak = baseRow('/nature/idea/material/wood/oak').data as Record<string, number>;
     expect(flame(charcoal.heatOfCombustion!)).toBeGreaterThan(1358);
     expect(flame(oak.heatOfCombustion!)).toBeLessThan(1358);
   });
@@ -237,7 +237,7 @@ describe('charcoal, read off the MATERIAL', () => {
     expect(product._materialPath).toBe(CHARCOAL);
     expect(product).not.toHaveProperty('autoignitionPoint');
     expect(product).not.toHaveProperty('fuelValue');
-    const material = baseRow('/stuff/idea/material/organic/charcoal').data as Record<string, unknown>;
+    const material = baseRow('/nature/idea/material/organic/charcoal').data as Record<string, unknown>;
     expect(material.autoignitionTemperature).toBe(620);
     expect(material).not.toHaveProperty('autoignitionPoint');
     expect(material.heatOfCombustion).toBe(30);
@@ -246,7 +246,7 @@ describe('charcoal, read off the MATERIAL', () => {
 
   it('⭐ every wood chars to the same two commons rows (ruling A, R4)', () => {
     for (const w of ['ash', 'beech', 'birch', 'elm', 'hazel', 'maple', 'oak', 'pine', 'willow', 'yew']) {
-      const data = baseRow(`/stuff/idea/material/wood/${w}`).data as {
+      const data = baseRow(`/nature/idea/material/wood/${w}`).data as {
         kinetics: KineticSpec[];
       };
       const char = data.kinetics.find((t) => t.key === 'char')!;

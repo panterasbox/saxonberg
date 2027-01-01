@@ -2,7 +2,7 @@
 # square and sees no day; hung as an adornment so it lights the room
 # fixture-side. A wall light that is never off, as the market's public
 # convenience has, with a dirtier shade.
-extends: /stuff/thing/fixture/wall-light
+extends: /goods/furniture/thing/fixture/wall-light
 data:
   shortDescription: smoky sconce
   keywords: [sconce, lamp, light]

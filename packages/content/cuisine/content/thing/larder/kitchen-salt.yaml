@@ -11,13 +11,13 @@
 # a `censusKey` and is part of the outfit's par. This is a working sack on
 # a shelf, and it is the trade's own content rather than the retail
 # outfit's stock.
-extends: /stuff/thing/kind/sack
+extends: /platform/thing/kind/sack
 data:
   shortDescription: "working sack of salt"
   keywords: [salt, sack, working]
   longDescription: "A half-empty sack of coarse salt, folded over at the neck, standing where a cook can get a hand into it without looking."
   interiorCapacity: 20
-  interiorMaterial: /stuff/idea/material/mineral/salt
+  interiorMaterial: /nature/idea/material/mineral/salt
   interiorAmount: 4
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   materialTags: ["food", "salt"]

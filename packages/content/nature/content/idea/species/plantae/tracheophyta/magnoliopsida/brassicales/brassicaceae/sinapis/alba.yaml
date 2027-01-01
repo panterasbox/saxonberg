@@ -1,0 +1,7 @@
+# White mustard, a cabbage that puts its temper into its seed.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis
+  binomial: Sinapis alba
+  commonNames: [mustard, white mustard]
+  lifespanMax: 1

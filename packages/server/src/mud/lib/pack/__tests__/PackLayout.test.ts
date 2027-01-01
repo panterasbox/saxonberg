@@ -8,7 +8,7 @@ describe('PackLayout: a file to its address, and back', () => {
   const cases: Array<[string, PackTree, string, string?]> = [
     ['content/thing/back-bar.yaml', 'content', '/trade/hospitality/thing/back-bar'],
     ['content.yaml', 'content', '/trade/hospitality'],
-    ['elsewhere/stuff/content/idea/species/carp.yaml', 'content', '/stuff/idea/species/carp'],
+    ['elsewhere/stuff/content/idea/species/carp.yaml', 'content', '/nature/idea/species/carp'],
     ['elsewhere/home/content.yaml', 'content', '/home'],
     ['elsewhere/trade/content.yaml', 'content', '/trade'],
     ['elsewhere/trade/content/glass/thing/cup.yaml', 'content', '/trade/glass/thing/cup'],

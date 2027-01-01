@@ -13,7 +13,7 @@ inputSlots:
   category: salt
   minGrade: poor
   measureL: 0.012
-outputTemplate: /stuff/thing/vessel/pail
+outputTemplate: /trade/coopering/thing/pail
 outputMaterial: /trade/cooking/idea/material/salted-cabbage
 outputApplication: bulk
 massYield: 1

@@ -265,7 +265,7 @@ describe('⚠⚠ the affordance links that failed closed and silent', () => {
   it("the dog's species authors both dials — or it can be asked nothing", () => {
     const sp = parse(
       readFileSync(
-        rowFile('/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris'),
+        rowFile('/nature/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris'),
         'utf8',
       ),
     ) as { data: Record<string, unknown> };

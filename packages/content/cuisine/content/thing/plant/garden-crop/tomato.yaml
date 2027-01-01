@@ -7,7 +7,7 @@ data:
   keywords: [tomato, tomatoes, vine, crop, plant]
   longDescription: |
     A hairy vine tied to its stake with rag, putting out a shoot at every joint. It leaves a yellow-green stain and a sharp smell on anyone who brushes past.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/tomato
   harvestTemplatePath: /goods/cuisine/thing/produce/tomato
   # Off each picking; it bears again.

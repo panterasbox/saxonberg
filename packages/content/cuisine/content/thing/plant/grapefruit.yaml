@@ -7,7 +7,7 @@ data:
   keywords: ["grapefruit tree", grapefruit, tree, citrus, plant]
   longDescription: |
     A grapefruit tree, broad-leaved, its fruit hanging in heavy pairs.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi
   seedTemplatePath: /goods/cuisine/thing/seed/grapefruit
   harvestTemplatePath: /goods/cuisine/thing/produce/grapefruit
   nutrientDraw: 10

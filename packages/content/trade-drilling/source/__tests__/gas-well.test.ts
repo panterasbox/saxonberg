@@ -148,7 +148,7 @@ describe('⭐ the gas country is a ROW', () => {
   it('a second body on the same column, with DRIVE behind it', () => {
     const cap = fluids.find((f) => f.key === 'gas-cap')!;
     expect(cap).toBeDefined();
-    expect(cap.fluid).toBe('/stuff/idea/material/gas/firedamp');
+    expect(cap.fluid).toBe('/nature/idea/material/gas/firedamp');
     // ⭐ The whole difference between Stage A and Stage B in one field.
     expect(Number(cap.headAtm0)).toBeGreaterThan(0);
     const salt = fluids.find((f) => f.key === 'salt-leg')!;

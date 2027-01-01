@@ -34,7 +34,7 @@ class Sack extends GradedMixin(BulkableMixin(Good)) {
   public override interiorBulk = true;
 }
 
-const F = '/stuff/idea/material/_trough';
+const F = '/nature/idea/material/_trough';
 let room: TestActor;
 
 function holding(vessel: Butt | Sack, material: string): Stuff {

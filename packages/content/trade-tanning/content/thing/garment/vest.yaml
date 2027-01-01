@@ -1,13 +1,13 @@
 # A load-bearing vest (size and carrying D27): a sleeveless leather vest
 # with rings to hang things from and two flapped pockets.
-extends: /stuff/thing/clothes/kind/vest
+extends: /platform/thing/clothes/kind/vest
 data:
   shortDescription: load-bearing vest
   keywords: [vest, waistcoat, leather, load-bearing, "load-bearing vest"]
   longDescription: >
     A sleeveless vest of heavy leather, laced at the sides, with iron
     rings riveted across the chest and two flapped pockets at the waist.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 1.1
   placements:
     - /platform/placements/from

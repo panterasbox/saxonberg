@@ -55,7 +55,7 @@ class OrganismActor extends OrganismMixin(Good) {
 function makeViewerWithSensorium(channels: SenseChannel[]): Stuff {
   const bodyPlan = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/test-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/BodyPlan/test-${channels.join('-') || 'sessile'}`,
   );
   setFlatSenses(bodyPlan, 
     channels.map((ch) => ({
@@ -66,7 +66,7 @@ function makeViewerWithSensorium(channels: SenseChannel[]): Stuff {
   );
   const species = withTemplatePath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/test/${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/test/${channels.join('-') || 'sessile'}`,
   );
   species.setBodyPlan(bodyPlan);
   const actor = makeStuff(() => new OrganismActor());

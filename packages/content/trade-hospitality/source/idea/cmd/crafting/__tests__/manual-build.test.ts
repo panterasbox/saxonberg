@@ -50,11 +50,11 @@ import {
 } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { TestHarnessApi } from "@saxonberg/server/mud/api/test-harness";
 
-const GIN = "/stuff/idea/material/spirit/gin";
-const VERMOUTH = "/stuff/idea/material/spirit/vermouth";
-const MARTINI_MAT = "/stuff/idea/material/cocktail/martini";
+const GIN = "/nature/idea/material/spirit/gin";
+const VERMOUTH = "/nature/idea/material/spirit/vermouth";
+const MARTINI_MAT = "/nature/idea/material/cocktail/martini";
 const MIXED_MAT = "/platform/idea/material/blend";
-const BITTERS = "/stuff/idea/material/bitters";
+const BITTERS = "/nature/idea/material/bitters";
 
 class TestActor extends CommandGiverMixin(
   SensorMixin(EngagedMixin(ContainerMixin(ContainableMixin(Idea)))),

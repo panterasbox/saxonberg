@@ -26,11 +26,11 @@ data:
     trough set against it and a stout post over the hole, bolted for a
     pump. The mud around the trough never quite dries.
   mass: 2000
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   depthM: 6
   # ⭐ It draws on the shallow till under the yard (water-supply D13, R9).
   aquifer: /stuff/idea/Aquifer/rejection-till
   interiorBulk: true
   interiorCapacity: 20
   props:
-    - /stuff/thing/gear/hand-pump
+    - /goods/tools/thing/gear/hand-pump

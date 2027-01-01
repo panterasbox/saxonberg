@@ -1,7 +1,7 @@
-# Ale — brewing's, by the generic drain rule (the ferment makes it). The base-library row retires in phase 5. Category tags `beer`, `ale`.
+# Ale — brewing's, by the generic drain rule (the ferment makes it). The nature row retires in phase 5. Category tags `beer`, `ale`.
 extends: /trade/brewing/idea/material/kind/beer
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/beer, strength: 300 }]
   tastes: [{ type: sweet, amount: 10 }, { type: sour, amount: 0.8 }, { type: bitter, amount: 0.1 }]
   name: ale
   keywords: [ale, beer, brew]
@@ -24,4 +24,4 @@ data:
     # the sparkle (P9).
     sugar: 7900
     water: 920000
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   name: Emeka Okafor
   keywords: [smallholder, emeka, okafor]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: smallholder leaning on a hoe
   longDescription: |
     A lean man leaning on a hoe at the end of his row, watching the estate's cane across the wall.

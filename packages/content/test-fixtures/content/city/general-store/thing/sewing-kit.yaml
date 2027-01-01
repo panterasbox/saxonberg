@@ -11,5 +11,5 @@ data:
     A canvas roll of needles, waxed thread, an awl, and patience. Everything soft that tears, this mends.
   capabilities:
     - { kind: mending }
-  _materialPath: /stuff/idea/material/textile/wool
+  _materialPath: /nature/idea/material/textile/wool
   mass: 0.4

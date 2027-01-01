@@ -12,7 +12,7 @@ data:
     Gray slate shot through with green, heavier than it looks and
     breaking with a dull edge. How much of it is copper is a question for
     the scale.
-  _materialPath: /stuff/idea/material/mineral/malachite
-  gangueMaterialPath: /stuff/idea/material/mineral/quartz
+  _materialPath: /nature/idea/material/mineral/malachite
+  gangueMaterialPath: /nature/idea/material/mineral/quartz
   quantity: 1
   mass: 1.4

@@ -17,6 +17,6 @@ data:
   keywords: [pot, "dyeing pot", dyeing-pot, "household vat", household, dyeing]
   longDescription: |
     A blackened iron pot that has plainly cooked as many dinners as it has dyed shirts, and which will now do neither without reminding you of the other.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   interiorCapacity: 20
   mass: 6

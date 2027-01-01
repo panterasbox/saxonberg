@@ -17,7 +17,7 @@ inputSlots:
 toolCapabilities:
 - striking
 - anvil
-outputTemplate: /stuff/thing/gear/smiths-hammer
+outputTemplate: /trade/smithing/thing/smiths-hammer
 outputMaterial: ''
 outputApplication: tangible
 requiresHeatK: 800

@@ -6,5 +6,5 @@ data:
   longDescription: |
     A square grate of iron bars on four short legs, made to stand over coals. The bars are black and a little sprung in the middle.
   capabilities: [grill]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 3

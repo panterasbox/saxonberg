@@ -13,7 +13,7 @@ data:
   keywords: [creamery, dairy, co-op, coop]
   register: definite
   _address: terminus/hearts-delight/creamery
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # Held warm (lint:envelope's authored list says why).
   _temperature: 293
   ambientSource: sky
@@ -50,15 +50,15 @@ data:
     - /trade/dairying/thing/jug
     - /trade/dairying/thing/milk-can
     - /world/terminus/country/hearts-delight/creamery/thing/hearth
-    - /stuff/thing/instrument/thermometer
-    - /stuff/thing/gear/press-stone
+    - /goods/tools/thing/instrument/thermometer
+    - /goods/tools/thing/gear/press-stone
     # ⭐ (ceramics W7) The screw press beside the stone — a hoop on its bed
     # presses harder than the stone ever can (`turn press`).
     - /world/terminus/country/hearts-delight/creamery/thing/cheese-press
     - /goods/cuisine/thing/larder/salt-sack
     - /trade/cooking/thing/salting-trough
-    - /stuff/thing/fixture/water-butt
-    - /stuff/thing/fixture/fitting/table
+    - /goods/furniture/thing/fixture/water-butt
+    - /goods/furniture/thing/fixture/fitting/table
     - /world/terminus/country/hearts-delight/creamery/thing/shelf
   cast:
     - /world/terminus/country/hearts-delight/agent/creamery-keeper

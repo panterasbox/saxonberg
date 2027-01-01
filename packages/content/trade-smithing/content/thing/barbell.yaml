@@ -16,7 +16,7 @@ data:
     A long iron bar with a knurled grip and a stack of cast plates that slide on at either end. The whole thing is exactly as heavy as you make it.
   capabilities:
     - { kind: load }
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 20
   loadMinKg: 20
   loadMaxKg: 160

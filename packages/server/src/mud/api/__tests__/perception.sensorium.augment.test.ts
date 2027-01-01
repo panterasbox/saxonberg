@@ -46,7 +46,7 @@ function withTemplatePath<T extends Stuff>(obj: T, path: string): T {
 function makeAvatarLike(): Stuff {
   const biped = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    '/stuff/idea/species/BodyPlan/biped-test',
+    '/nature/idea/species/BodyPlan/biped-test',
   );
   setFlatSenses(biped, [
     { modality: 'vision', count: 2, position: 'frontal' },
@@ -55,7 +55,7 @@ function makeAvatarLike(): Stuff {
   biped.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const sapiens = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/animalia/homo-sapiens-test',
+    '/nature/idea/species/animalia/homo-sapiens-test',
   );
   sapiens.setBodyPlan(biped);
   const actor = makeStuff(() => new AvatarLike()) as AvatarLike & {

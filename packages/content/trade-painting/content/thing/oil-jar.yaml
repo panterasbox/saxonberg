@@ -5,6 +5,6 @@ data:
   keywords: [jar, "oil jar"]
   longDescription: A brown stoneware jar with a narrow lip, oily to the touch.
   category: jar
-  _materialPath: /stuff/idea/material/ceramic/stoneware
+  _materialPath: /nature/idea/material/ceramic/stoneware
   interiorCapacity: 2
   open: true

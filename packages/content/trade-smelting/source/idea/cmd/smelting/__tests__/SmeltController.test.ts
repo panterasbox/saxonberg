@@ -55,19 +55,19 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const GOETHITE = '/stuff/idea/material/mineral/goethite';
-const COPPER = '/stuff/idea/material/element/copper';
-const IRON = '/stuff/idea/material/element/iron';
-const CARBON = '/stuff/idea/material/element/carbon';
-const STEEL = '/stuff/idea/material/alloy/steel';
-const CAST_IRON = '/stuff/idea/material/alloy/cast-iron';
-const BLOOM_IRON = '/stuff/idea/material/alloy/bloom-iron';
-const CHARCOAL_M = '/stuff/idea/material/organic/charcoal';
-const COKE_M = '/stuff/idea/material/organic/coke';
-const LIMESTONE_M = '/stuff/idea/material/rock/limestone';
-const COAL_M = '/stuff/idea/material/organic/coal';
-const SOUR_IRON = '/stuff/idea/material/alloy/sulfurous-iron';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const GOETHITE = '/nature/idea/material/mineral/goethite';
+const COPPER = '/nature/idea/material/element/copper';
+const IRON = '/nature/idea/material/element/iron';
+const CARBON = '/nature/idea/material/element/carbon';
+const STEEL = '/nature/idea/material/alloy/steel';
+const CAST_IRON = '/nature/idea/material/alloy/cast-iron';
+const BLOOM_IRON = '/nature/idea/material/alloy/bloom-iron';
+const CHARCOAL_M = '/nature/idea/material/organic/charcoal';
+const COKE_M = '/nature/idea/material/organic/coke';
+const LIMESTONE_M = '/nature/idea/material/rock/limestone';
+const COAL_M = '/nature/idea/material/organic/coal';
+const SOUR_IRON = '/nature/idea/material/alloy/sulfurous-iron';
 const SOUR_ROW = '/trade/smelting/thing/hot-short-bloom';
 const INGOT_ROW = '/trade/smelting/thing/copper-ingot';
 const BLOOM_ROW = '/trade/smelting/thing/iron-bloom';
@@ -75,7 +75,7 @@ const STEEL_ROW = '/trade/smelting/thing/steel-ingot';
 const PIG_ROW = '/trade/smelting/thing/cast-iron-pig';
 const SLAG_ROW = '/trade/smelting/thing/slag';
 // ⭐ A metal pool sets as a MetalCasting (storage-and-ice D17).
-const LUMP_ROW = '/stuff/thing/casting/metal-casting';
+const LUMP_ROW = '/platform/thing/casting/metal-casting';
 const MOLD_INGOT_ROW = '/trade/smelting/thing/ingot';
 
 /**

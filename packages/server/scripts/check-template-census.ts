@@ -208,7 +208,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // found live by its row path every time the hoist is worked.
     'bell',
     // ⭐ `castTemplate` (the cold-storage build) — what a frozen pool of a
-    // Material becomes (water → `/stuff/thing/casting/ice-block`). Resolved live at
+    // Material becomes (water → `/nature/thing/ice-block`). Resolved live at
     // the solidify edge of `reconcileBulkPhase`, and a rowless one is a
     // freeze that empties the pool and mints nothing. Read here rather than
     // ignored, because the ref IS the behavior.
@@ -980,7 +980,7 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // `burning`, an impart's `type`. `lint:aromas` resolves every one against
   // the aroma documents the packs ship, with the dependency reach checked.
   'smells',
-  // …and a SENSATION's, its sibling (`sensations: [{ type: /base-library/sensations/heat }]`).
+  // …and a SENSATION's, its sibling (`sensations: [{ type: /nature/sensations/heat }]`).
   'sensations',
   'burning',
   'imparts',
@@ -1186,7 +1186,7 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a
   // kernel form (`plate`) is a word, so only path-shaped values are checked.
   constructionForm: 'fabric',
-  // ⭐ A body plan's modules (`/species/body-modules/torso/torso-quadruped`,
+  // ⭐ A body plan's modules (`/nature/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-module',
   // …and the sizes its stock clothes and shoes come in.

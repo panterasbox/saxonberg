@@ -14,5 +14,5 @@ data:
   interiorCapacity: 40
   castTemplate: /trade/sugar/thing/raw-sugar-block
   discipline: sugar-refining
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 25

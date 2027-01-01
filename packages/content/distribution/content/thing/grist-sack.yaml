@@ -6,5 +6,5 @@ data:
   keywords: [grist, sack, malt, "grist sack", "sack of grist"]
   longDescription: |
     A stitched jute sack stenciled GRIST, husk and meal together, smelling faintly of the kiln.
-  interiorMaterial: /stuff/idea/material/food/cereal/grist
+  interiorMaterial: /trade/milling/idea/material/food/cereal/grist
   primaryKeyword: grist

@@ -20,7 +20,7 @@ data:
     black water, guided by a lattice of girders gone orange with rust. It
     rides up and down on what is in it, and the whole yard can see where
     it stands.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 18000
   fixedInPlace: true
   interiorBulk: true

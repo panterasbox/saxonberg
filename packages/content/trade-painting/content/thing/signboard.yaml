@@ -6,6 +6,6 @@ data:
   shortDescription: sign board
   keywords: [board, sign, "sign board", signboard]
   longDescription: A long planed board with two iron eyes for hanging.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 4
   writingRoom: 40

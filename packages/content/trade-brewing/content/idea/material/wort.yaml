@@ -1,7 +1,7 @@
 # Wort — mashed malt sugars in water, the ale ferment's must. Boiled
 # and therefore STERILE (D14): a brewer pitches a culture or leaves the
 # vat open for wild flora and takes the lag. 90 g of sugar in a liter.
-extends: /stuff/idea/material/kind/wort
+extends: /nature/idea/material/kind/wort
 data:
   name: wort
   keywords: [wort]
@@ -11,4 +11,4 @@ data:
     sugar: 86500
     water: 905000
   tags: ["liquid", "wort"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

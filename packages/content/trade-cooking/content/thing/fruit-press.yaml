@@ -9,5 +9,5 @@ data:
   keywords: [press, fruit-press, juicer, fruit]
   longDescription: A screw press over a slatted oak basket, the spout below it worn smooth and permanently damp.
   capabilities: [juicer]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 12

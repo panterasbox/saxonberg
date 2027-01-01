@@ -3,10 +3,10 @@
 # harm, so the rostered NPCs are never killed (test-world-lifecycle D2, D3).
 # ⚠ TEST-ONLY.
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   keywords: [stand-in, extra, person]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   # ⭐ It answers to the venue (lint:identity — a sentient Extra must answer
   # to someone, and an unrostered one names its institution outright).
   institution: /world/testbed/idea/venue

@@ -132,7 +132,7 @@ describe('a nap — `sleep --for` (one-clock W5)', () => {
     s.setSleepNeed(8);
     s.setSleepBout(8);
     s.setSleepDepth('deep');
-    stampTemplatePathForTest(s, `/stuff/idea/species/test/nap-${seq++}`);
+    stampTemplatePathForTest(s, `/nature/idea/species/test/nap-${seq++}`);
     return s;
   }
 

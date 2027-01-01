@@ -34,7 +34,7 @@ inputSlots:
   massKg: 0.002
   optional: true
 toolCapabilities: [grill]
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: four black-striped skewers of meat and peppers
 outputApplication: edible
 outputPortionL: 0.45
@@ -43,7 +43,7 @@ maxHeatK: 540
 holdS: 360
 # What drips on the coals comes back up as smoke.
 imparts:
-- { type: /base-library/aromas/works/smoke/wood-smoke, amount: 12 }
+- { type: /nature/aromas/works/smoke/wood-smoke, amount: 12 }
 difficulty: standard
 discipline: cooking
 soils:

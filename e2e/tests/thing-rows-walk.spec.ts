@@ -35,9 +35,9 @@ const QUAY = `${T}/city/wharfside/bank`;
 const TERMINAL = `${T}/city/terminal/place/hall`;
 
 const MUG = '/trade/hospitality/thing/serving-vessel/mug';
-const PAIL = '/stuff/thing/vessel/pail';
+const PAIL = '/trade/coopering/thing/pail';
 const FLOUR_SACK = '/trade/milling/thing/flour-sack';
-const LAMP_OIL = '/stuff/idea/material/bulk/lamp-oil';
+const LAMP_OIL = '/trade/fuel/idea/material/bulk/lamp-oil';
 
 /** `analyze light`'s words for a place too dark to work in. */
 const DARK = /pitch dark|barely enough to move by/;

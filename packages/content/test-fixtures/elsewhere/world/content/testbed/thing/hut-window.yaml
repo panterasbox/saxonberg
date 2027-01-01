@@ -8,7 +8,7 @@ data:
   register: definite
   longDescription: >-
     A plain glazed window between the hut and the plaza.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 3
   baseTransmissivity: 0.9
   open: true

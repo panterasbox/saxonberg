@@ -35,7 +35,7 @@ inputSlots:
 holdS: 7200
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a thick brown stew of roots and meat
 outputApplication: edible
 outputPortionL: 0.4

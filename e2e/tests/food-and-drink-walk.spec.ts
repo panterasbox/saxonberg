@@ -45,7 +45,7 @@ const CAFE = '/world/terminus/city/market/cafe';
 const COMMITTEES = ['/world/lounge', '/world/terminus', '/world/testbed'];
 
 const ITEMS = '/stuff/thing/items/';
-const MATTER = '/stuff/idea/material/';
+const MATTER = '/nature/idea/material/';
 /** A pizza as a hand made one: its parts, so that it has a taste. */
 const PIE = {
   recipe: 'pizza',
@@ -336,7 +336,7 @@ test.describe('food and drink — walked', () => {
     const wren = await person(browser, 'Corin', CAFE);
     const iffy = await person(browser, 'Tamsin', CAFE);
     for (let i = 0; i < 2; i++) {
-      for (const piece of [`${ITEMS}plated-dish`, '/stuff/thing/cutlery/table-fork', '/stuff/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) await put(wren, piece);
+      for (const piece of [`${ITEMS}plated-dish`, '/goods/tableware/thing/cutlery/table-fork', '/goods/tableware/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) await put(wren, piece);
     }
     const from = await mark(iffy);
     await type(wren.page, 'arrange table for 2', 'You lay two places.');

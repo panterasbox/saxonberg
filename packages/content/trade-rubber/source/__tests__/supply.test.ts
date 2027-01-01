@@ -22,16 +22,16 @@ describe('sulfur is caprock', () => {
   it('a dig past the coal and before the salt wins a nodule of sulfur', () => {
     const at = (z: number) => bands.find((b) => z >= b.toZ)!;
     expect(at(-9.5).wins).toBe('/trade/quarrying/thing/coal');
-    expect(at(-10.5).host).toBe('/stuff/idea/material/mineral/sulfur');
+    expect(at(-10.5).host).toBe('/nature/idea/material/mineral/sulfur');
     expect(at(-10.5).wins).toBe('/trade/quarrying/thing/sulfur');
-    expect(at(-11.5).host).toBe('/stuff/idea/material/mineral/halite');
+    expect(at(-11.5).host).toBe('/nature/idea/material/mineral/halite');
   });
 
   it('the won nodule is sulfur, and light enough to weigh a cure by count', () => {
     const nodule = data('/trade/quarrying/thing/sulfur');
-    expect(nodule._materialPath).toBe('/stuff/idea/material/mineral/sulfur');
+    expect(nodule._materialPath).toBe('/nature/idea/material/mineral/sulfur');
     expect(Number(nodule.mass)).toBeLessThan(0.1);
-    const sulfur = data('/stuff/idea/material/mineral/sulfur');
+    const sulfur = data('/nature/idea/material/mineral/sulfur');
     expect(sulfur.tags).toContain('sulfur');
   });
 });
@@ -57,8 +57,8 @@ describe('rubber from a field', () => {
     expect(recipe.difficulty).toBeUndefined();
     expect(recipe.discipline).toBeUndefined();
     // ⭐ It runs off as the Hevea's latex, so it SETS in the same pan.
-    expect(recipe.outputMaterial).toBe('/stuff/idea/material/organic/latex');
-    const latex = data('/stuff/idea/material/organic/latex');
+    expect(recipe.outputMaterial).toBe('/nature/idea/material/organic/latex');
+    const latex = data('/nature/idea/material/organic/latex');
     expect(latex.drainSetting).toBeTruthy();
   });
 

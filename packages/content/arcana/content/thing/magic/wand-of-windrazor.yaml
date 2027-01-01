@@ -1,0 +1,12 @@
+# A wand of windrazor — a shearing edge of air, wielded by a non-caster. Carries the SHIPPED
+# `windrazor` working; `zap` spends the maker's stored labor, not competence.
+extends: /system/arcana/thing/kind/wand
+data:
+  shortDescription: pale glass-edged rod
+  keywords: [wand, rod, windrazor]
+  longDescription: >
+    A pale rod edged along one side with a thin ribbon of glass, cold to
+    the touch and faintly singing when it cuts the air.
+  carriedSpellPath: /system/arcana/idea/magic/Spell/windrazor
+  materialTags: [glass, wood]
+  identifiedName: a wand of windrazor

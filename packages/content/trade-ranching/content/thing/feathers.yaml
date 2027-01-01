@@ -6,5 +6,5 @@ data:
   keywords: [feathers, feather, plumage, handful]
   longDescription: >-
     A loose handful of contour feathers, plucked. Good for fletching, for quills, for stuffing a pillow if there is enough of it.
-  _materialPath: /stuff/idea/material/tissue/feather
+  _materialPath: /nature/idea/material/tissue/feather
   mass: 0.05

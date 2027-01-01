@@ -78,7 +78,7 @@ function steel(): Material {
   m.setName('steel');
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, '/stuff/idea/material/alloy/steel');
+  stampTemplatePathForTest(m, '/nature/idea/material/alloy/steel');
   return m;
 }
 

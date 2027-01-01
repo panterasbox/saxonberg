@@ -10,5 +10,5 @@ data:
   longDescription: >-
     A curled strap of clay, smooth where the fingers drew it out, waiting to
     go on a pot.
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 0.15

@@ -12,9 +12,9 @@ data:
     A deep timber tank lined with sheet lead, with a lid, a ball-cock and a
     lead outlet at its foot — the kind that sits in a roof space and feeds
     the taps below.
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   interiorCapacity: 600
   initialLevelL: 0
   standsM: 6
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 140

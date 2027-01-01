@@ -10,7 +10,7 @@ data:
     Still brown water over a clay bottom, cold a hand's depth down, with
     reeds at one end.
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   hardnessDgh: 4
   mass: 50000
   # ⭐ This IS a source (water-supply D2): it runs on its own water, never

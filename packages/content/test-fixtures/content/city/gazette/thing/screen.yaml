@@ -7,7 +7,7 @@ data:
   keywords: [screen, "reading screen", board, display]
   register: definite
   longDescription: A broad pale screen set into the wall by the window.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 8
   fixedInPlace: true
   shows: [document, prose]

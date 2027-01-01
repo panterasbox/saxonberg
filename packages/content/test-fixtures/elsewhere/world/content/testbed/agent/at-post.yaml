@@ -10,7 +10,7 @@
 # roster pass can keep her on stage past 18:00, where without it she took
 # the hall's bed in the night (sleep drive step 13). ⚠ TEST-ONLY.
 abstract: true
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   watch:
     - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }

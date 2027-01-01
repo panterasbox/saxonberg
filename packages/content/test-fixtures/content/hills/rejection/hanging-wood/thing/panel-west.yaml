@@ -19,7 +19,7 @@ data:
   keywords: [panel, coppice, hazel, stools, cant]
   longDescription: |
     A block of hazel stools set out in rough rows, all cut to the same knuckle in the same year and all standing at the same height because of it. The ground between them is a litter of old chips and last season's tops.
-  _materialPath: /stuff/idea/material/wood/hazel
+  _materialPath: /nature/idea/material/wood/hazel
   mass: 2400
   fixedGround: true
   landRequirementM2: 120
@@ -29,7 +29,7 @@ data:
   # shipped coppice panel authored the capacity and no amount, so `plant`
   # answered *"has no soil in it. Pour some in first."* — found by
   # planting an acorn in a browser. A panel is ground: it ships full.
-  interiorMaterial: /stuff/idea/material/bulk/potting-soil
+  interiorMaterial: /nature/idea/material/bulk/potting-soil
   interiorAmount: 180
   reserves:
     moisture:

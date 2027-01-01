@@ -9,8 +9,8 @@ data:
     A one-piece suit of rubberized twill, stiff and smelling of rubber,
     with vulcanized cuffs and a copper corselet ring at the neck.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
-  _materialPath: /stuff/idea/material/textile/rubberized-cloth
+    "/nature/idea/species/BodyPlan/biped": [torso, arms, legs]
+  _materialPath: /nature/idea/material/textile/rubberized-cloth
   constructionForm: /platform/fabrics/woven
   gradeBand: fine
   mass: 8

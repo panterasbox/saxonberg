@@ -7,9 +7,9 @@ data:
   shortDescription: "dive shop"
   keywords: [shop, "dive shop", shed, morrow]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.05 }
-  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.05 }
+  _biomePath: /nature/idea/biome/outdoor/baseline
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.05 }
+  roof: { material: /nature/idea/material/wood/pine, thicknessM: 0.05 }
   longDescription: |
     A tarred shed hard against the quay wall, smelling of rubber, rope and the river. Copper helmets stand on a shelf like a row of heads, a diving dress hangs from a hook with its arms out, and coils of line and hose lie everywhere under a storm lantern on a hook. A chalked board behind the counter lists the tides.
   exits:

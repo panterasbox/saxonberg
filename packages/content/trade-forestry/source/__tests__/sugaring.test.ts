@@ -31,7 +31,7 @@ function data(address: string): Record<string, never> {
 }
 
 const F = '/trade/forestry';
-const SAP = (t: string): string => `/stuff/idea/material/food/${t}-sap`;
+const SAP = (t: string): string => `/nature/idea/material/food/${t}-sap`;
 const SYRUP = (t: string): string => `${F}/idea/material/${t}-syrup`;
 const PAN = `${F}/thing/sap-pan`;
 const ARCH = `${F}/thing/evaporator`;
@@ -48,7 +48,7 @@ describe('the sap chain — the rows agree', () => {
       const arrows = sap.concentratesTo as unknown as Array<{ fromW: number; becomes: string }>;
       expect(arrows[0]?.becomes).toBe(`/trade/forestry/idea/material/${t}-syrup`);
       expect(data(SYRUP(t)).name).toBe(`${t} syrup`);
-      expect(row(SYRUP(t)).extends).toBe(`/stuff/idea/material/food/${t}-sap`);
+      expect(row(SYRUP(t)).extends).toBe(`/nature/idea/material/food/${t}-sap`);
     });
 
     it(`⭐⭐ ${t} syrup is tagged \`syrup\` — and ⛔ NOT \`sugar\``, () => {
@@ -156,7 +156,7 @@ function glandTaps(sp: Record<string, never>): Array<Record<string, unknown>> {
 
 describe('the sap trees — the rows the mechanism reads', () => {
   const SPECIES = (rel: string): Record<string, never> =>
-    data(`/stuff/idea/species/plantae/tracheophyta/magnoliopsida/${rel}`);
+    data(`/nature/idea/species/plantae/tracheophyta/magnoliopsida/${rel}`);
 
   const birch = (): Record<string, never> =>
     SPECIES('fagales/betulaceae/betula/pendula');
@@ -211,7 +211,7 @@ describe('the sap trees — the rows the mechanism reads', () => {
         data: { _speciesPath: string; standardMaterialPath: string; spiles: number };
       };
       expect(std.class).toBe('/trade/forestry/thing/SapStandard');
-      expect(std.data.standardMaterialPath).toBe(`/stuff/idea/material/wood/${t}`);
+      expect(std.data.standardMaterialPath).toBe(`/nature/idea/material/wood/${t}`);
       expect(std.data.spiles ?? 0).toBe(0); // the engine default
       // ⭐ And the species row it names is the one carrying the tap —
       // the link that makes the whole thing work, and the one that

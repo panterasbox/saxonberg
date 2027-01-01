@@ -36,7 +36,7 @@ function mat(hardness: number, toughness: number): Metal {
   const m = makeStuff(() => new Metal());
   m.setHardness(Quantity.of(hardness, 'MPa'));
   m.setToughness(Quantity.of(toughness, 'MJ/m³'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/m-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/m-${seq++}`);
   return m;
 }
 
@@ -47,7 +47,7 @@ const wool = () => mat(3, 4);
 function thermalMat(conductivityWmK: number): Metal {
   const m = makeStuff(() => new Metal());
   m.setThermalConductivity(Quantity.of(conductivityWmK, 'W/(m·K)'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/tm-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/tm-${seq++}`);
   return m;
 }
 
@@ -81,24 +81,24 @@ function bodied(): Creature {
       key: 'body.torso',
       parent: null,
       tissues: [
-        { tissuePath: '/stuff/idea/material/tissue/bone', share: 0.280702 },
-        { tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.701754 },
+        { tissuePath: '/nature/idea/material/tissue/bone', share: 0.280702 },
+        { tissuePath: '/nature/idea/material/tissue/flesh', share: 0.701754 },
       ],
     },
     { key: 'body.leg.left', parent: 'body.torso', tissues: [] },
     {
       key: 'body.leg.left.foot',
       parent: 'body.leg.left',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.017544 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.017544 }],
     },
     { key: 'body.leg.right', parent: 'body.torso', tissues: [] },
     { key: 'body.leg.right.foot', parent: 'body.leg.right', tissues: [] },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-response-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-response-${id}`);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/response-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/response-${id}`);
 
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);

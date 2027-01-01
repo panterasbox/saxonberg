@@ -50,41 +50,41 @@ data:
   # brewer's grind and a baker's grind are different acts on one machine.
   # Pale malt before malt: it is both.
   - inputTag: pale-malt
-    product: /stuff/idea/material/food/cereal/pale-grist
+    product: /trade/milling/idea/material/food/cereal/pale-grist
     residueFraction: 0
     vessel: /trade/milling/thing/grist-sack
   - inputTag: malt
-    product: /stuff/idea/material/food/cereal/grist
+    product: /trade/milling/idea/material/food/cereal/grist
     residueFraction: 0
     vessel: /trade/milling/thing/grist-sack
   - inputTag: wheat
-    product: /stuff/idea/material/food/cereal/wheat-flour
-    residue: /stuff/idea/material/food/cereal/bran
+    product: /trade/milling/idea/material/food/cereal/wheat-flour
+    residue: /trade/milling/idea/material/food/cereal/bran
     vessel: /trade/milling/thing/flour-sack
     residueVessel: /trade/milling/thing/bran-sack
   - inputTag: barley
-    product: /stuff/idea/material/food/cereal/barley-flour
-    residue: /stuff/idea/material/food/cereal/bran
+    product: /trade/milling/idea/material/food/cereal/barley-flour
+    residue: /trade/milling/idea/material/food/cereal/bran
     vessel: /trade/milling/thing/flour-sack
     residueVessel: /trade/milling/thing/bran-sack
   # ⭐ Maize, oats and rice go through whole: there is nothing to bolt out.
   - inputTag: maize
-    product: /stuff/idea/material/food/cereal/cornmeal
+    product: /trade/milling/idea/material/food/cereal/cornmeal
     residueFraction: 0
     vessel: /trade/milling/thing/flour-sack
   - inputTag: oats
-    product: /stuff/idea/material/food/cereal/oatmeal
+    product: /trade/milling/idea/material/food/cereal/oatmeal
     residueFraction: 0
     vessel: /trade/milling/thing/flour-sack
   - inputTag: rice
-    product: /stuff/idea/material/food/cereal/rice-flour
+    product: /trade/milling/idea/material/food/cereal/rice-flour
     residueFraction: 0
     vessel: /trade/milling/thing/flour-sack
-  productMaterial: /stuff/idea/material/food/cereal/wheat-flour
-  residueMaterial: /stuff/idea/material/food/cereal/bran
+  productMaterial: /trade/milling/idea/material/food/cereal/wheat-flour
+  residueMaterial: /trade/milling/idea/material/food/cereal/bran
   productVessel: /trade/milling/thing/flour-sack
   residueVessel: /trade/milling/thing/bran-sack
   tollFraction: 0.1
   tollBinPath: /trade/milling/thing/toll-bin
   # ⭐ The dust a grind throws into a shut room (cleanliness D22).
-  dustMaterial: /stuff/idea/material/gas/flour-dust
+  dustMaterial: /nature/idea/material/gas/flour-dust

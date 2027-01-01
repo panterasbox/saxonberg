@@ -14,4 +14,4 @@ data:
   # that is the point of the wing.
   mass: 0.0002
   growsIntoPath: /trade/forestry/thing/plant/birch-standard
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula

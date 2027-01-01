@@ -6,7 +6,7 @@ data:
   keywords: [thyme, herb, bush, crop, plant]
   longDescription: |
     A low mat of wiry stems and leaves you could lose under a fingernail. Brush past it and the whole bed knows.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/thyme
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/thyme
   nutrientDraw: 3

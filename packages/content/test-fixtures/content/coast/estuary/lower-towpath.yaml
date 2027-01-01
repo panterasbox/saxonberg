@@ -7,7 +7,7 @@ data:
   register: definite
   alternateNames: [path, wharf, quay, bank]
   _address: terminus/city/wharfside/lower-towpath
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     Below the confluence the Kestrel goes wide and slow and the city finally does something useful with it. A stone quay runs along the bank, low enough to work a barge over and high enough to stay out of the spring, with rings set into it at intervals and a crane frame at the near end with no rope on it.
 
@@ -64,7 +64,7 @@ data:
     # reachability sweep, which left that claim being made about a row
     # nobody could warm their hands at. (Propped, not sold — see the
     # brazier's note in the goods yard.)
-    - /stuff/thing/firebox/stove
+    - /platform/thing/firebox/stove
     # The ferry lies at the city side between crossings, and the bell that
     # calls her back from the far one hangs at the head of the steps.
     - /system/transport/thing/ferry

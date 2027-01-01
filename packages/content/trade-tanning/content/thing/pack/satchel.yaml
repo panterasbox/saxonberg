@@ -9,9 +9,9 @@ data:
   longDescription: >
     A flat leather bag with a deep flap and a brass catch, on a strap long
     enough to wear across the body.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.8
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/nature/idea/species/BodyPlan/biped": [torso]
   placements: [/platform/placements/from]
   dimensions: { width: 0.35, depth: 0.1, height: 0.28 }

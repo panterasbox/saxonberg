@@ -20,14 +20,14 @@
 # is recorded for the watershed too.
 class: /trade/quarrying/place/Turbary
 data:
-  floor: { material: /stuff/idea/material/organic/peat }
+  floor: { material: /nature/idea/material/organic/peat }
   shortDescription: turf bank
   keywords: [bank, "turf bank", turbary, peat, moss, face]
   register: definite
   alternateNames: [face, wall, floor]
   # Under the Weeping Moor Locality's `moor` prefix, like the heath.
   _address: moor/turf-bank
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # ⚠ The moor's cells are 3 m, so the lux figure is far lower than the
   # quarry's for the same brightness: lumens over the cell's AREA.
   ambientIntensity: 700

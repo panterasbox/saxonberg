@@ -6,4 +6,4 @@ data:
   longDescription: |
     Brown teardrop pips. What they will grow into is an apple tree, and beyond that nobody can tell you anything.
   growsIntoPath: /goods/cuisine/thing/plant/orchard-tree/apple
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica

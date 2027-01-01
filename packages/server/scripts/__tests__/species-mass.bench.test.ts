@@ -47,7 +47,7 @@ import { StuffApi } from "../../src/mud/api/stuff";
 import { rowFile } from "../pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const HOMO = "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo";
+const HOMO = "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo";
 const CHARGEN = join(here, "..", "..", "src", "mud", "config", "char-gen.yaml");
 
 /** Metabolism's reference mass — basal scales linearly off it. */
@@ -82,7 +82,7 @@ function playable(): Authored[] {
   });
 }
 
-const PLAN = readData(rowFile("/stuff/idea/species/BodyPlan/biped"));
+const PLAN = readData(rowFile("/nature/idea/species/BodyPlan/biped"));
 
 /** A real biped plan carrying the SHIPPED reference numbers. */
 function bipedPlan(suffix: string): BodyPlan {
@@ -90,7 +90,7 @@ function bipedPlan(suffix: string): BodyPlan {
   plan.setName(`biped${suffix}`);
   plan.setBaseMass(Number(PLAN.baseMass ?? 0));
   plan.setBaseStature(Number(PLAN.baseStature ?? 0));
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/bench${suffix}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/bench${suffix}`);
   return plan;
 }
 
@@ -99,7 +99,7 @@ function speciesOf(row: Authored, suffix: string): Species {
   s.setBodyPlan(bipedPlan(suffix));
   if (row.baseMass > 0) s.setAdultMass(row.baseMass);
   if (row.stature > 0) s.setStature(row.stature);
-  stampTemplatePathForTest(s, `/stuff/idea/species/bench/${row.key}${suffix}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/bench/${row.key}${suffix}`);
   return s;
 }
 
@@ -228,7 +228,7 @@ describe("shipped species — the size table through the real readers", () => {
   it("a species authoring nothing still inherits the plan", () => {
     const bare = makeStuff(() => new Species());
     bare.setBodyPlan(bipedPlan("-bare"));
-    stampTemplatePathForTest(bare, "/stuff/idea/species/bench/bare");
+    stampTemplatePathForTest(bare, "/nature/idea/species/bench/bare");
     expect(bare.getBaseMass()).toBe(Number(PLAN.baseMass));
     expect(bare.getStature()).toBe(Number(PLAN.baseStature));
   });

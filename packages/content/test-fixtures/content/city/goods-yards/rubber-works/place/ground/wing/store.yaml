@@ -6,7 +6,7 @@ data:
   shortDescription: "works store"
   keywords: [store, "works store", stores]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   details:
     window:
       keywords: [window, glass]

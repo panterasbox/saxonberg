@@ -86,12 +86,12 @@ function mare(): DraftAnimal {
 }
 const EQUINE = '/test/draft/species/equine';
 const speciesRow = (rel: string): Record<string, unknown> =>
-  (YAML.parse(readFileSync(rowFile(`/stuff/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
+  (YAML.parse(readFileSync(rowFile(`/nature/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
 function standEquine(): void {
   standShippedModules();
-  const keratin = makeStuffAtPath(() => new StructuralTissue(), '/stuff/idea/material/tissue/keratin');
+  const keratin = makeStuffAtPath(() => new StructuralTissue(), '/nature/idea/material/tissue/keratin');
   keratin.setHardness(Quantity.of(55, 'MPa'));
-  const at = '/stuff/idea/species/BodyPlan/quadruped';
+  const at = '/nature/idea/species/BodyPlan/quadruped';
   const quadruped = makeStuffAtPath(() => new BodyPlan(), at);
   quadruped.setSlots(speciesRow('BodyPlan/quadruped').slots as never);
   quadruped.applyModules(speciesRow('BodyPlan/quadruped').modules as never);

@@ -106,17 +106,17 @@ export const TemplatePaths = {
   // Class refs / defaults.
   idea: "/lib/stuff/Idea",
   folderZone: "/platform/idea/zone/FolderZone",
-  rootBiome: "/stuff/idea/biome/universe",
-  aetherImplant: "/stuff/thing/AetherImplant",
+  rootBiome: "/nature/idea/biome/universe",
+  aetherImplant: "/platform/thing/issued/AetherImplant",
   // The two bases a mixture with no substance of its own is made under: a
   // drink and a plate. What it really is rides its payload (`BlendLabel`).
   genericBlend: "/platform/idea/material/blend",
   genericCooked: "/platform/idea/material/cooked",
   tasteModality: "/platform/idea/modalities/taste",
   // What a cure is packed in, and what a cured piece brings to a dish.
-  salt: "/stuff/idea/material/mineral/salt",
+  salt: "/nature/idea/material/mineral/salt",
   // The one species every shade is (aether-devices): tuned by nature.
-  shadeSpecies: "/stuff/idea/species/shade",
+  shadeSpecies: "/nature/idea/species/shade",
 
   // Apps (aether hosting relation) — incorporeal Ideas a host installs by
   // row path (`installApp`); the key is the last segment.
@@ -130,24 +130,24 @@ export const TemplatePaths = {
 
   // Payment card template — cloned per issue (a bearer instrument, 1:1
   // with one account); the reissue path after a report-lost freeze.
-  paymentCard: "/stuff/thing/PaymentCard",
+  paymentCard: "/platform/thing/issued/PaymentCard",
 
   // Physical key template — cloned per issue (a bearer instrument holding a
   // keychain credential); the durable form of dorm/lock access.
-  key: "/stuff/thing/Key",
+  key: "/platform/thing/issued/Key",
 
   // ⭐ A cast of a FACE (ceramics M9): a likeness, never a disguise — the
   // kind a mold casts when the impression was taken of a living body.
-  likeness: "/stuff/thing/likeness",
+  likeness: "/platform/thing/issued/likeness",
 
   // ⭐ The floor every Location gets when it authors none — cloned once per
   // room by `Location.ensureFloor` at `onCreate`. Named here because
   // the kernel mints it: before the ground build nothing attached this row
   // at all, and `lint:census` resolves template-path fields but not a
   // constant, so `Location.floor.test.ts` asserts it resolves.
-  defaultFloor: "/stuff/thing/surface/default-floor",
+  defaultFloor: "/platform/thing/surface/default-floor",
   /** ⭐ A pool's floor: the water's surface (storage-and-ice D12). */
-  waterSurface: "/stuff/thing/surface/water-surface",
+  waterSurface: "/platform/thing/surface/water-surface",
   /**
    * ⭐ The water column under every deep water (underwater D5) — the water
    * pack's singleton, found by path and narrowed by `isWaterColumn`, so the
@@ -175,7 +175,7 @@ export const TemplatePaths = {
    */
   metabolismScurvy: "/platform/idea/Condition/metabolism/scurvy",
   /** The body a player's death leaves behind (mortality.md). */
-  mortalityCorpse: "/stuff/thing/Corpse",
+  mortalityCorpse: "/platform/thing/issued/Corpse",
   /** ⭐ Sleep (sleep D1) — the wakeable state of consciousness. */
   dormancyAsleep: "/platform/idea/Condition/dormancy/asleep",
   /** What coming back the cheap way costs you (mortality.md). */
@@ -230,12 +230,8 @@ export const TemplatePathPrefixes = {
   // which is how a guest identity is told from a player's, and why it has
   // no home (`ParcelApi.homePathFor` answers null for it — owner, paths review).
   guestAvatar: "/platform/agent/Avatar/guest-",
-  species: "/stuff/idea/species/",
+  species: "/nature/idea/species/",
   topic: "/platform/idea/Topic/",
-  // Corpos — the megacorps' reference-identity leaf roster the
-  // CorpoCatalogue scans at boot. (Their marks have no prefix: a mark lives
-  // under its owner and is found by its class — paths W5.)
-  corpo: "/stuff/idea/corpo/Corpo/",
   // Civics — the diegetic Government leaf roster the GovernmentCatalogue
   // scans at boot (governments are plural authored content — never the
   // Compact's face).

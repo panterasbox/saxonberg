@@ -6,7 +6,7 @@ data:
   keywords: [oregano, marjoram, herb, crop, plant]
   longDescription: |
     A sprawl of square stems with a soft down on them, rooting wherever it touches the ground and thinking of touching more.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/oregano
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/oregano
   nutrientDraw: 4

@@ -12,13 +12,13 @@ data:
   keywords: [bed, "orchard bed", ground, rows]
   longDescription: |
     Bare trodden ground between the trees, swept, with the leaf litter raked under them.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 2400
   fixedGround: true
   landRequirementM2: 80
   interiorBulk: true
   interiorCapacity: 160
-  interiorMaterial: /stuff/idea/material/bulk/potting-soil
+  interiorMaterial: /nature/idea/material/bulk/potting-soil
   interiorAmount: 160
   reserves:
     moisture:

@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A heavy iron pot in a water jacket, half full of brown hide glue that
     smells of the tannery.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 3
   interiorBulk: true
   interiorCapacity: 4

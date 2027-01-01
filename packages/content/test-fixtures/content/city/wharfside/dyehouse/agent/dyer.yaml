@@ -5,17 +5,17 @@
 # competence is: not a brighter color, but the same color twice and a
 # vat that is still alive next spring.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`). Until the envelope build no
+  # (`/platform/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   name: Ilva Marrow
   keywords: [dyer, ilva, marrow, hands, blue, wrist, will, come, clean]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["ilva", "marrow"]
   shortDescription: "dyer whose hands are blue to the wrist and will not come clean"
   longDescription: |

@@ -17,7 +17,7 @@ data:
     top at knee height and a long iron brake pivoted across it. A lead spout
     runs from it to a scupper in the rail.
   mass: 30
-  _materialPath: /stuff/idea/material/wood/elm
+  _materialPath: /nature/idea/material/wood/elm
   mechanism: /platform/pump-mechanisms/suction
   liftM: 4
   throughputLps: 0.6

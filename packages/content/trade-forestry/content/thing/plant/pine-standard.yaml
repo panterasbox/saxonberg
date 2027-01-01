@@ -8,9 +8,9 @@ data:
   keywords: [pine, tree, standard, "scots pine"]
   longDescription: |
     A Scots pine, red-barked and straight, smelling of resin in the sun.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
   mass: 2
-  standardMaterialPath: /stuff/idea/material/wood/pine
+  standardMaterialPath: /nature/idea/material/wood/pine
   profile:
     moistureHappyAt: 0.2
     moistureWiltAt: 0.04

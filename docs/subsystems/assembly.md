@@ -562,7 +562,7 @@ are untouched.
   re-fires a cask whose inside has nothing left (`wallGiveLeft('inside') ===
   0`): a fire at `crafting.refireHeatK`, a shaving tool and the joint's band,
   then `Faced.refireFace('inside', bill.refire)` — the commons cask's bill
-  names `refire: /stuff/idea/material/wood/charred-oak`, so re-firing a
+  names `refire: /nature/idea/material/wood/charred-oak`, so re-firing a
   plain cask MAKES a charred one. Oak is `absorbent`: a cask remembers what
   it held, and `wash <cask>` (a `Vat` is `Soilable`) spends that memory.
   The brewing cask is pitched inside — the pitch coat seals, and its ale

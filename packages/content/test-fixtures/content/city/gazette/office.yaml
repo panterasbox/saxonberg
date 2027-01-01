@@ -3,7 +3,7 @@
 # the ledger of everything it has published. The editor posts; the press
 # runs it off; a printed copy says what the release said that day.
 # A brick shopfront under slate, like its neighbors on the Row.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   shortDescription: Gazette print shop

@@ -54,9 +54,9 @@ class TestTile extends MoistureMixin(Good) {
   static _mixinName = 'TestPressTile';
 }
 
-const CURD = '/stuff/idea/material/_press/curd';
-const CHEESE = '/stuff/idea/material/_press/cheese';
-const CLAY = '/stuff/idea/material/_press/clay';
+const CURD = '/nature/idea/material/_press/curd';
+const CHEESE = '/nature/idea/material/_press/cheese';
+const CLAY = '/nature/idea/material/_press/clay';
 const WHEEL = '/stuff/thing/_press/wheel';
 const TILE = '/stuff/thing/_press/tile';
 

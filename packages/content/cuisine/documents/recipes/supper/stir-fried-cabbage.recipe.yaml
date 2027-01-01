@@ -33,7 +33,7 @@ inputSlots:
   massKg: 0.002
   optional: true
 toolCapabilities: [wok]
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: bright seared ribbons of cabbage
 outputApplication: edible
 outputPortionL: 0.4

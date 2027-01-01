@@ -7,7 +7,7 @@ data:
   register: definite
   longDescription: |
     A ring of stones and a windbreak of piled blocks at the foot of a long white slope. Up the slope, north, the pass. South, the way back down to the station.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   coords:
     x: 0
     y: 0

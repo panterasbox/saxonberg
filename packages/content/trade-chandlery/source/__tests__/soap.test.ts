@@ -68,7 +68,7 @@ const profileDoc = (name: string): Record<string, unknown> =>
   YAML.parse(readFileSync(documentFile(`/trade/chandlery/maturation-profiles/${name}`), 'utf8'));
 
 let seq = 0;
-function material(tags: string[], path = `/stuff/idea/material/_soap/${seq++}`): Material {
+function material(tags: string[], path = `/nature/idea/material/_soap/${seq++}`): Material {
   return makeStuffAtPath(() => {
     const m = new Material();
     m.setName(path);
@@ -126,7 +126,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
     installV1QuantityMarshallers();
     clock();
     const ashRow = YAML.parse(
-      readFileSync(rowFile('/stuff/idea/material/mineral/ash'), 'utf8'),
+      readFileSync(rowFile('/nature/idea/material/mineral/ash'), 'utf8'),
     ) as { class: string; data: { tags: string[] } };
     expect(ashRow.class).toBe('/platform/idea/material/Alkali');
     const h = makeStuff(() => new Hopper());
@@ -138,7 +138,7 @@ describe('⭐ idea-rows W3: the shipped wood ash is an Alkali, and the hopper st
         m.setName('ash');
         m.setTags(ashRow.data.tags);
         return m;
-      }, '/stuff/idea/material/mineral/ash'),
+      }, '/nature/idea/material/mineral/ash'),
     );
     heap.setMass(Quantity.of(2, 'kg'));
     ContainmentApi.move(heap, h);
@@ -217,7 +217,7 @@ describe('the bar cures', () => {
 
 /** A heap of ash that says its own strength and percolates: trade-fuel's `Ash`. */
 const TestAsh = Ash;
-const POTASH = '/stuff/idea/material/mineral/potash';
+const POTASH = '/nature/idea/material/mineral/potash';
 
 describe('⭐⭐ the leach is DERIVED: ash, passes, hardness (potash D6)', () => {
   // The shipped order: the ash goes in (`heap`), THEN the liquor (`fill`).

@@ -60,7 +60,7 @@ function anchor(): Good {
     m.setName('gear-test-iron');
     m.setDensity(Quantity.of(7870, 'kg/m³'));
     return m;
-  }, '/stuff/idea/material/_test/gear-test-iron') as unknown as Gas;
+  }, '/nature/idea/material/_test/gear-test-iron') as unknown as Gas;
   return makeStuff(() => {
     const g = new Good();
     g.setMass(Quantity.of(300, 'kg'));
@@ -70,12 +70,12 @@ function anchor(): Good {
 }
 
 function air(): Gas {
-  return (StuffApi.findByTemplatePath<Gas>('/stuff/idea/material/gas/air') ??
+  return (StuffApi.findByTemplatePath<Gas>('/nature/idea/material/gas/air') ??
     makeStuffAtPath(() => {
       const m = new Gas();
       m.setName('air');
       return m;
-    }, '/stuff/idea/material/gas/air')) as unknown as Gas;
+    }, '/nature/idea/material/gas/air')) as unknown as Gas;
 }
 
 function bag(): AirBag {

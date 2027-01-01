@@ -15,7 +15,7 @@ data:
   stockLines:
     - { itemTemplatePath: /platform/thing/book, par: 3 }
     - { itemTemplatePath: /platform/thing/rope, par: 2 }
-    - { itemTemplatePath: /stuff/thing/armor/leather-boots, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/armor/leather-boots, par: 2 }
     - { itemTemplatePath: /trade/rubber/thing/rubber-boots, par: 2 }
     - { itemTemplatePath: /world/testbed/thing/timepiece/pocket-watch, par: 2 }
     - { itemTemplatePath: /world/testbed/thing/timepiece/wristwatch, par: 1 }
@@ -26,7 +26,7 @@ data:
   prices:
     /platform/thing/book: 2
     /platform/thing/rope: 3
-    /stuff/thing/armor/leather-boots: 8
+    /goods/arms/thing/armor/leather-boots: 8
     /trade/rubber/thing/rubber-boots: 11
     /world/testbed/thing/timepiece/pocket-watch: 18
     /world/testbed/thing/timepiece/wristwatch: 30
@@ -34,5 +34,5 @@ data:
     /world/testbed/thing/timepiece/stopwatch: 16
     /world/testbed/thing/timepiece/hourglass: 5
     /world/testbed/thing/timepiece/smartwatch: 60
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 120

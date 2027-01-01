@@ -10,7 +10,7 @@ data:
     A split ring of springy iron wire, wide enough for a thumb, made to
     be pried open with a fingernail and to close on whatever is hung
     from it.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.02
   fixedInPlace: false
   placements: [/platform/placements/from]

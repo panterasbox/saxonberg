@@ -42,7 +42,7 @@ import type { StoredDocument } from '../../../../lib/document/StoredDocument';
 import { documentFile } from '../../../../../../scripts/pack-roots';
 
 const FIXTURE_FILE = documentFile('/world/testbed/assembly');
-const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/elsewhere/compact/documents/legislature.body.yaml', import.meta.url));
+const COMPACT_FILE = fileURLToPath(new URL('../../../../../../../content/platform/documents/compact/legislature.body.yaml', import.meta.url));
 const WREN = '/platform/agent/Avatar/wren-1';
 
 const parser = (): BodyCatalogue => makeStuff(() => new BodyCatalogue());

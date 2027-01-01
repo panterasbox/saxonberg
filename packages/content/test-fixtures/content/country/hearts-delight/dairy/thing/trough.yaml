@@ -1,5 +1,5 @@
 # The pasture trough — kept from the rick (cover build D11).
-extends: /stuff/thing/vessel/trough
+extends: /goods/tableware/thing/vessel/trough
 data:
   keywords: [trough, manger]
   fixedInPlace: true

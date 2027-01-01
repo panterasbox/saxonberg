@@ -13,5 +13,5 @@ data:
     A smithy anvil on a scarred oak stump, its face bright where ten thousand blows have polished it.
   capabilities:
     - { kind: anvil }
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 60

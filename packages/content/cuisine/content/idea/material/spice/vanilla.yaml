@@ -6,7 +6,7 @@ data:
   keywords: [vanilla, "vanilla pod"]
   appearance: "supple and nearly black, wrinkled lengthwise, with a faint white bloom"
   density: 700
-  smells: [{ aroma: /base-library/aromas/food/vanilla, strength: 800 }]
+  smells: [{ aroma: /nature/aromas/food/vanilla, strength: 800 }]
   tastes: [{ type: sweet, amount: 15 }, { type: bitter, amount: 0.05 }]
   # Leather, not wood.
   hardness: 1
@@ -14,5 +14,5 @@ data:
   # A quarter water, and most of that held by its sugar.
   waterActivity: 0.59
   nutrientAmounts: { water: 250000, fiber: 250000, carb: 60000, sugar: 220000, protein: 45000, fat: 100000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, tissueType: fruit }
   tags: [food, spice, vanilla]

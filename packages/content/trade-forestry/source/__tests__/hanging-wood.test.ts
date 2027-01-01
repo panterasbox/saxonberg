@@ -241,7 +241,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     // and the pan's syrup kept across a restart — still not a `Wood`.
     const bush = row(BUSH);
     expect(bush.class).toBe('/platform/place/PersistentLocale');
-    expect(bush.data._biomePath).toBe('/stuff/idea/biome/outdoor/woodland');
+    expect(bush.data._biomePath).toBe('/nature/idea/biome/outdoor/woodland');
   });
 
   it('⭐ it hangs off the ride, both ways, and takes its own cell', () => {
@@ -328,7 +328,7 @@ describe('the sugarbush — the taps build\u2019s first consumer', () => {
     const kit = [
       '/trade/forestry/thing/auger',
       '/trade/forestry/thing/spile',
-      '/stuff/thing/vessel/pail',
+      '/trade/coopering/thing/pail',
     ];
     for (const path of kit) {
       expect(

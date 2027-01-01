@@ -156,9 +156,9 @@ const FURNISHED = [
   // carrying the correct composition all along"*. The warren assigns
   // its position at runtime, which is exactly what this list is for.
   "/world/terminus/eternal/duncan-hall/unit/room",
-  "/stuff/place/room/bathroom",
-  "/stuff/place/room/bedroom",
-  "/stuff/place/room/living",
+  "/goods/furniture/place/room/bathroom",
+  "/goods/furniture/place/room/bedroom",
+  "/goods/furniture/place/room/living",
   "/world/terminus/hills/hinkley-hills/house/indoors/bathroom",
   "/world/terminus/hills/hinkley-hills/house/indoors/hall",
   "/world/terminus/hills/hinkley-hills/house/indoors/kitchen",
@@ -179,7 +179,7 @@ const FURNISHED = [
   // landlord's and the cook pot is the tenant's. It is not a trade
   // floor, and a sweep by pack name took it for one until
   // `room-archetypes.test.ts` said otherwise.
-  "/trade/cooking/place/kitchen",
+  "/goods/furniture/place/room/kitchen",
 ];
 
 export interface Row {

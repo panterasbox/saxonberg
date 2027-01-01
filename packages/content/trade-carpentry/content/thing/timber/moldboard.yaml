@@ -7,7 +7,7 @@ data:
   keywords: [moldboard, "mold board", breastboard]
   longDescription: |
     A broad curved board of hewn oak, twisted along its length like a strip of peel, the concave face meant to run against the soil.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 9
   constructionForm: hewn
   seasonedFraction: 1

@@ -17,7 +17,7 @@ data:
     A narrow ledger in an oilskin wrapper, hung from a hook by the chart
     locker: the Hesper's charter book, its pages ruled for a charterer's
     name, the day she was taken and the day she came in.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 1
   ratePerDay: 2
   payTo: /world/terminus/city/harbor/line-desk

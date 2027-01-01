@@ -22,7 +22,7 @@ data:
   # here, with every object in the yard rendering as "something" and
   # `get spade` answering *"you don't see any 'spade' here"* at midday.
   # A teaching farm nobody can see.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # ⚠⚠ **And the room has to author its own ambient light.** A biome makes
   # a place SkyExposed — which is what the soil's sky edge and the weather
   # read — but it does NOT hand it any lux. A room that authors no ambient

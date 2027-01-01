@@ -172,7 +172,7 @@ const REPO = join(SERVER, "..", "..");
  */
 export const UNBACKED_GROUND_CLAIMS: readonly string[] = [
   // ── the commons ──
-  '/stuff/place/room/bathroom',                    // "a small TILED room"
+  '/goods/furniture/place/room/bathroom',                    // "a small TILED room"
   '/trade/distilling/place/warehouse',             // "the CONCRETE stained in rings"
 
   // ── the newbie wilds: the delve is four rooms of named stone ──

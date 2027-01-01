@@ -4,7 +4,7 @@
 # it, against milk's nothing. Bread and prunes fill a bowel; milk does not.
 class: /platform/idea/material/SolidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/fruit, strength: 100 }]
   name: prune
   keywords: [prune, prunes]
   appearance: wrinkled, sticky and nearly black

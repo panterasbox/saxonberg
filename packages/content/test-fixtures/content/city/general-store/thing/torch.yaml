@@ -34,4 +34,4 @@ data:
   maxBurnPowerW: 1200
   fuelCapacityKg: 1
   fuelBed:
-    /stuff/idea/material/wood/pine: 0.5
+    /nature/idea/material/wood/pine: 0.5

@@ -5,6 +5,6 @@ data:
   keywords: [neck, "pork neck", cut]
   longDescription: >-
     Dark for pork, and streaked with fat from one end to the other.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/neck
+  _materialPath: /nature/idea/material/tissue/muscles/pork/neck
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/neck
+    - /nature/idea/material/tissue/muscles/pork/neck

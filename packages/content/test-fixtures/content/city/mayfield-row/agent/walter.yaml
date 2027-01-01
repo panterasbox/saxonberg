@@ -6,12 +6,12 @@
 # him in the condition wave.
 class: /world/terminus/city/mayfield-row/agent/Walter
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   name: Walter
   keywords: [walter, house, manager, pencil, behind, ear]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: house manager, pencil behind his ear
   register: definite
   longDescription: |

@@ -46,8 +46,8 @@ const COLLIERY = 'colliery';
  * losing track of it is the failure the craft is about.
  */
 const BURN_MS = 3 * 24 * 60 * 60 * 1000;
-const CHARCOAL = '/stuff/idea/material/organic/charcoal';
-const BRANDS = '/stuff/idea/material/organic/half-burnt-wood';
+const CHARCOAL = '/nature/idea/material/organic/charcoal';
+const BRANDS = '/nature/idea/material/organic/half-burnt-wood';
 
 /** ⭐ Every reason a burn will not start. */
 export type CharRefusal =

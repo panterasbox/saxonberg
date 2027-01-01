@@ -71,10 +71,9 @@ declareFile({
     'trade-apiculture',
     'trade-ranching',
     'trade-farming',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

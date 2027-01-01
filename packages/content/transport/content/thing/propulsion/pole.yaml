@@ -6,7 +6,7 @@ data:
   shortDescription: setting pole
   keywords: [pole, "setting pole", quant]
   longDescription: Twelve feet of ash with an iron shoe on the foot, for pushing a boat off the river bed.
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   mass: 4
   propulsionKind: pole
   needs: bottom

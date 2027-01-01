@@ -13,7 +13,7 @@ function row(path: string, raw: Record<string, unknown>): [string, TemplateRow] 
 }
 
 const SOUND: [string, TemplateRow][] = [
-  row('/stuff/idea/material/wood/ash', { class: '/platform/idea/material/Residue', data: {} }),
+  row('/nature/idea/material/wood/ash', { class: '/platform/idea/material/Residue', data: {} }),
   row('/x/idea/Discipline/mining', { class: '/platform/idea/Discipline', data: { key: 'mining' } }),
   row('/platform/joints/wedged', {
     data: { portability: 'hand', competence: null },
@@ -27,7 +27,7 @@ const SOUND: [string, TemplateRow][] = [
       bill: {
         parts: [
           { part: 'head', template: '/x/thing/head', count: 1, role: 'structural' },
-          { part: 'haft', template: '/x/thing/haft', count: 1, role: 'structural', material: '/stuff/idea/material/wood/ash' },
+          { part: 'haft', template: '/x/thing/haft', count: 1, role: 'structural', material: '/nature/idea/material/wood/ash' },
         ],
         joints: [{ key: 'hafting', method: '/platform/joints/wedged', members: ['head', 'haft'] }],
       },

@@ -7,7 +7,7 @@ data:
   specimenNoun: stem of oats
   longDescription: |
     Oats, blue-green and loose-headed where wheat stands to attention, so that the whole field shivers when the one beside it is standing still.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/oats
   harvestTemplatePath: /goods/cuisine/thing/crop/oats
   # Easier on the ground than wheat or barley.

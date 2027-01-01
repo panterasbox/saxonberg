@@ -14,4 +14,4 @@ data:
   drawPerHour: 0.4
   takesRoles: [bait, forage]
   capacity: 2
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

@@ -454,10 +454,10 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
    * already refuse a brittle metal.
    */
   protected ferrousMaterialFor(carbon: number, liquid: boolean, inheritedCarbon: number | null, sour: boolean): string {
-    if (sour) return '/stuff/idea/material/alloy/sulfurous-iron';
-    if (liquid) return '/stuff/idea/material/alloy/cast-iron';
-    if (inheritedCarbon === null) return '/stuff/idea/material/alloy/bloom-iron';
-    return carbon >= IronCarbon.C_STEEL_FLOOR ? '/stuff/idea/material/alloy/steel' : '/stuff/idea/material/element/iron';
+    if (sour) return '/nature/idea/material/alloy/sulfurous-iron';
+    if (liquid) return '/nature/idea/material/alloy/cast-iron';
+    if (inheritedCarbon === null) return '/nature/idea/material/alloy/bloom-iron';
+    return carbon >= IronCarbon.C_STEEL_FLOOR ? '/nature/idea/material/alloy/steel' : '/nature/idea/material/element/iron';
   }
 
   /** A material's melting point, K, off the material's own row. */
@@ -560,8 +560,8 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
     const castTemplate = MixinApi.hasFusion(metal)
       ? metal.getCastTemplate()
       : metal.hasTag('metal')
-        ? '/stuff/thing/casting/metal-casting'
-        : '/stuff/thing/casting/Casting';
+        ? '/platform/thing/casting/metal-casting'
+        : '/platform/thing/casting/Casting';
     await this.pour(castTemplate, kg, madeFrom, (lump) => {
       if (!MixinApi.isTangible(lump) || lump.getMaterial()) return;
       lump.setMaterial(metal);

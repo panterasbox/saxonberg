@@ -7,5 +7,5 @@ data:
   keywords: [brazier, fire, coals]
   longDescription: >
     An iron brazier on a stone footing, its coals banked to burn all day — the one warm thing for a long way.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 30

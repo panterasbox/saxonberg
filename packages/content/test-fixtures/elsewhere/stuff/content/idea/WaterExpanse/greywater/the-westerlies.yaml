@@ -18,6 +18,6 @@ data:
   lean: { directionDeg: 250, strengthMps: 3 }
   traffic: 0.35
   stock:
-    /stuff/idea/species/gray-mullet: 0.6
+    /nature/idea/species/gray-mullet: 0.6
   gearHardness: 0.2
   fetchKm: 300

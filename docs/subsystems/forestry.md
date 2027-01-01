@@ -365,7 +365,7 @@ woods with no decay resistance worth the name. That is the first time a
 tree earned its way into the vocabulary for something other than what it
 is made of.
 
-Eight woods in the commons (`base-library/…/material/wood/`), eight tree
+Eight woods in the commons (`nature/…/material/wood/`), eight tree
 species in the pack, each naming the other (`biologicalSource.speciesPath`
 ↔ the species' `commonNames`); the species' `_defaultMaterialPath` is the
 LIVING organism's (plant tissue) — the wood is what is left when it is
@@ -389,7 +389,7 @@ the fire driver's. Cordwood is firewood — a `Fuel` of hazel (what
 `harvest` takes off a stool, carrying the cycle's grade; it was a `Crop`
 until thing-rows W5, and before that a `Provision`, which hung a freshness
 clock on a stick) — and so is brash and a log: every one extends the
-commons `/stuff/thing/kind/firewood` kind and burns. Timber is a `Thing` of the
+commons `/platform/thing/kind/firewood` kind and burns. Timber is a `Thing` of the
 bole's wood. The `timber-set` recipe
 (`category: wood, minGrade: poor`) matches any of them through the
 material's `wood` tag. It is a `carve` recipe by shape (one wood slot,
@@ -538,7 +538,7 @@ when they write a farm where the wood used to be, not a verb.
 | `…/content/idea/Discipline/silviculture.yaml` | 0821 |
 | `…/elsewhere/stuff/content/idea/species/plantae/…` | the eight trees |
 | `…/elsewhere/stuff/content/idea/biome/outdoor/woodland.yaml` | the woodland biome (at the commons path; the base library's biome directory is a pinned demonstrative set) |
-| `/stuff/idea/material/wood/*` (base-library) | the eight woods |
+| `/nature/idea/material/wood/*` (nature) | the eight woods |
 | `/world/terminus/hills/rejection/hanging-wood` and below | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
 | `packages/server/src/mud/lib/husbandry/Growing.ts` | `harvestTool`, `discipline` |
 | `packages/server/src/mud/platform/thing/Plant.ts` | `standardMaterialPath` |

@@ -9,5 +9,5 @@ data:
   longDescription: >-
     A small cast bell with a flared lip and a turned handle, its waist
     still showing the file marks where the casting fins came off.
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze
   mass: 1

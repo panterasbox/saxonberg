@@ -13,5 +13,5 @@ data:
   category: cheese-vat
   interiorCapacity: 25
   open: true
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 8

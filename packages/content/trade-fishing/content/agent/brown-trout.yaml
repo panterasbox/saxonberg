@@ -4,7 +4,7 @@
 # it came from or what it carries.
 extends: /trade/fishing/agent/fish
 data:
-  _speciesPath: /stuff/idea/species/brown-trout
+  _speciesPath: /nature/idea/species/brown-trout
   shortDescription: brown trout
   primaryKeyword: trout
   keywords: [trout, brown, fish]

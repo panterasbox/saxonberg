@@ -15,4 +15,4 @@ data:
   markForm: embossed
   markScript: /culture/ninefold-hold/scripts/tally
   mass: 6
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate

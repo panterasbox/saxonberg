@@ -11,7 +11,7 @@ data:
   keywords: [travois, drag, poles, frame]
   longDescription: |
     Two long ash poles lashed together at one end, spreading to drag along the ground at the other, with a stiff hide laced across the gap between them to carry the load.
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   mass: 15
   draftFactor: 0.25
   handedness: 2

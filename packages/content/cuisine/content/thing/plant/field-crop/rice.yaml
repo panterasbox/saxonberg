@@ -10,7 +10,7 @@ data:
   specimenNoun: stem of rice
   longDescription: |
     Rice standing close and even, narrow-leaved, hissing when the wind gets into it. Where water lies between the stems it holds the sky.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/rice
   harvestTemplatePath: /goods/cuisine/thing/crop/rice
   # Standing water brings it a little nitrogen, so it takes less than wheat.

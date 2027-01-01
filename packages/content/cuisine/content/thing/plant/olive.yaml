@@ -8,7 +8,7 @@ data:
   keywords: ["olive tree", olive, tree, plant]
   longDescription: |
     A silver-leaved olive, trunk already going gnarled the way olives do from the start.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea
   seedTemplatePath: /goods/cuisine/thing/seed/olive
   harvestTemplatePath: /goods/cuisine/thing/produce/olive
   nutrientDraw: 8

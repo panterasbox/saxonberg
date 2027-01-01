@@ -36,8 +36,8 @@ import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 const SAPIENS =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
-const BIPED = '/stuff/idea/species/BodyPlan/biped';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+const BIPED = '/nature/idea/species/BodyPlan/biped';
 
 // A real Wearable+Containable garment so the dressing block's mixin
 // predicates (`isContainable`/`isWearable`) narrow it rather than skip.
@@ -252,9 +252,9 @@ describe('EmbodyController.commit', () => {
     expect(avatar.wearGarments).toHaveBeenCalledTimes(1);
     // ⭐ The one plain outfit, for everybody (no aspiration picks it).
     expect(avatar.wearGarments).toHaveBeenCalledWith([
-      '/stuff/thing/clothes/student-shirt',
-      '/stuff/thing/clothes/student-trousers',
-      '/stuff/thing/clothes/canvas-shoes',
+      '/goods/clothing/thing/student-shirt',
+      '/goods/clothing/thing/student-trousers',
+      '/goods/clothing/thing/canvas-shoes',
     ]);
     expect(dressed.length).toBeGreaterThan(0);
     // ⭐ The people's temperament is seeded at the commit (species D10).

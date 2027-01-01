@@ -10,6 +10,6 @@ data:
   longDescription: >-
     A thin book kept under the estate ledger, its pages headed with a
     ship's name and the day she came alongside the jetty.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 1
   harbor: /world/terminus/country/waponi-woo/idea/harbor

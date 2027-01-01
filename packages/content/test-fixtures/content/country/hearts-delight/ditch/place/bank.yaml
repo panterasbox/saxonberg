@@ -7,7 +7,7 @@ data:
   keywords: [bank, ditch, turnouts]
   register: definite
   _address: terminus/hearts-delight/bench-lane
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   longDescription: |
     A raised earth bank along the foot of the bench, the ditch brimming brown beside it and the flats spreading out green below. Two turnouts are set in it: a broad gate onto the Furtado flats near the head, and a narrower one further on onto the bench fields, with a heavier chain on it.

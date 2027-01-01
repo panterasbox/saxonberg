@@ -8,5 +8,5 @@ data:
   keywords: [prescription, slip, paper, script]
   longDescription: |
     A slip of paper in a physician's hand, naming a remedy and who it is for.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 0.01

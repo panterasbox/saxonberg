@@ -43,7 +43,7 @@ function material(name: string, tags: string[], composition: { materialPath: str
     m.setDensity(Quantity.of(1700, 'kg/m³'));
     m.setComposition(composition);
     return m;
-  }, `/stuff/idea/material/_clay/${name}-${seq}`) as unknown as ClayMaterial;
+  }, `/nature/idea/material/_clay/${name}-${seq}`) as unknown as ClayMaterial;
 }
 
 let mineral: ClayMaterial;

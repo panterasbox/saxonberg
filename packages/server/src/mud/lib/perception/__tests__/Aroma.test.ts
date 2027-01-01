@@ -11,7 +11,7 @@ import { DocumentApi } from '../../../api/document';
 import { StuffApi } from '../../../api/stuff';
 import { PerceptionApi } from '../../../api/perception';
 
-const A = '/base-library/aromas/';
+const A = '/nature/aromas/';
 
 function docs(rows: Record<string, Record<string, unknown>>): void {
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {

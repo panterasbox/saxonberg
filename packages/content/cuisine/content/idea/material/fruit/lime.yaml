@@ -1,7 +1,7 @@
 # Lime — produce's food material; tag `lime` is the recipe category (a garnish slot, a press's item slot, the par sheet).
 extends: /goods/cuisine/idea/material/kind/fruit
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 100 }]
   name: lime
   keywords: [lime]
   appearance: "a green lime, waxy-skinned"
@@ -15,4 +15,4 @@ data:
   # Limes, 2.0 to 2.4 (the FDA table).
   ph: 2
   tags: ["solid", "food", "produce", "lime", "fruit", "citrus"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, tissueType: fruit }

@@ -1,5 +1,5 @@
 # A stopwatch: a button and a hand, and no hour on it. ⚠ TEST-ONLY.
-extends: /stuff/thing/kind/timepiece
+extends: /platform/thing/kind/timepiece
 class: /platform/thing/Stopwatch
 data:
   shortDescription: stopwatch

@@ -12,7 +12,7 @@ data:
   shortDescription: Court Street
   keywords: [court, street, "court street"]
   register: proper
-  floor: { material: /stuff/idea/material/ceramic/brick, worked: true }
+  floor: { material: /nature/idea/material/ceramic/brick, worked: true }
   longDescription: |
     A short block of herringbone brick, red as a hearth, running east off the Square between three buildings that each hold a part of the law. The Courthouse stands on the south side behind eight columns and a weathered pediment, a line from the constitution cut across its frieze. Beside it the watch-house is plain red brick with a blue lamp over the door. Past that, behind bronze gates, the Archive rises gray and nearly windowless, as though it meant to be the last building left standing. At the far end the street gives out at a steel mesh fence, and against the fence, behind an iron grille, crouches the Saxonberg intertie.
 

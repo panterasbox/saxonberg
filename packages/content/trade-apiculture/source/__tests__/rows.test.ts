@@ -24,7 +24,7 @@ import YAML from 'yaml';
 import { rowFile, documentFile } from '@saxonberg/server/pack-roots';
 
 const TRADE = '/trade/apiculture';
-const BEE = '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera';
+const BEE = '/nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera';
 
 interface Row {
   class?: string;

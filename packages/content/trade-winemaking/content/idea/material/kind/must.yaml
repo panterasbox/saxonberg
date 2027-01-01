@@ -9,7 +9,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 264000
-  castTemplate: /stuff/thing/items/frozen-food
+  castTemplate: /nature/thing/frozen-food
   thermalConductivity: 0.5
   specificHeat: 3700
   nutrients: ["water", "sugar"]
@@ -18,6 +18,6 @@ data:
   latentHeatOfVaporization: 1790000
   # It boils a degree over water, for the sugar in it, and what leaves is water.
   boilingPoint: 374
-  vaporMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /nature/idea/material/gas/water-vapor
   # A glass of it, off the press.
   servingKg: 0.25

@@ -15,7 +15,7 @@ data:
     A plain window in the west wall, looking up the hillside. The
     light that comes through it is whatever the day is — until there is
     colored glass in it.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 3
   baseTransmissivity: 0.9
   open: true

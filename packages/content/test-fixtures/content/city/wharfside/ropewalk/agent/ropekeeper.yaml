@@ -1,11 +1,11 @@
 # The ropekeeper (cordage D17) — the master of the walk, who lays rope and
 # sells it, and buys back what is sound.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.88
   name: Agnes Tarrow
   keywords: [agnes, tarrow, ropekeeper, "rope keeper", ropemaker]

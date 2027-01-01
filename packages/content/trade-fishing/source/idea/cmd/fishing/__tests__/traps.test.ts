@@ -47,7 +47,7 @@ let drawn: string[];
 let standing: SpeciesStanding[];
 
 function crab(level = 360): SpeciesStanding {
-  return { speciesPath: '/stuff/idea/species/shore-crab', name: 'shore crab', capacity: 360, full: 360, level, fit: 1, limiting: null, stocked: false, role: 'bait', fightRating: 0.1 };
+  return { speciesPath: '/nature/idea/species/shore-crab', name: 'shore crab', capacity: 360, full: 360, level, fit: 1, limiting: null, stocked: false, role: 'bait', fightRating: 0.1 };
 }
 
 beforeEach(async () => {
@@ -117,7 +117,7 @@ describe('lay and haul', () => {
     expect(rejected(haul)).toBeNull();
     expect(pot.getContainer()).toBe(angler);
     expect(pot.isSet()).toBe(false);
-    expect(drawn).toEqual(['/stuff/idea/species/shore-crab', '/stuff/idea/species/shore-crab']);
+    expect(drawn).toEqual(['/nature/idea/species/shore-crab', '/nature/idea/species/shore-crab']);
     const held = [...angler.getContents()].filter((t) => t instanceof Fish);
     expect(held).toHaveLength(2);
     expect(sent.join(' ')).toMatch(/Two shore crabs in it/);
@@ -161,12 +161,12 @@ describe('the keepnet (B8)', () => {
   }
 
   it('⭐ laid, it fills with the water it lies in; a fish put in it is immersed in water; hauled, it drains and hands the fish back', async () => {
-    makeStuffAtPath(() => new Material(), '/stuff/idea/material/bulk/water');
+    makeStuffAtPath(() => new Material(), '/nature/idea/material/bulk/water');
     const keepnet = heldKeepnet();
     expect(keepnet.getBulkAmount('interior').rawValue()).toBe(0);
     expect(rejected(await run(LayController as never, { trap: { stuff: keepnet, raw: 'keepnet' } }, angler, room, 'lay keepnet'))).toBeNull();
     expect(keepnet.getBulkAmount('interior').rawValue()).toBe(60);
-    expect(keepnet.getBulkMaterialPath('interior')).toBe('/stuff/idea/material/bulk/water');
+    expect(keepnet.getBulkMaterialPath('interior')).toBe('/nature/idea/material/bulk/water');
 
     const trout = makeStuff(() => new Fish());
     ContainmentApi.move(trout as never, keepnet as never);

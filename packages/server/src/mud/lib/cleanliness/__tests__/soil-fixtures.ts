@@ -66,11 +66,11 @@ export function soilBody(): Creature {
     { key: 'body.leg.right', parent: 'body.torso', serves: ['locomotion'], tissues: [] },
     { key: 'body.leg.right.foot', parent: 'body.leg.right', tissues: [] },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/soil-${n}`;
+  const planPath = `/nature/idea/species/BodyPlan/soil-${n}`;
   stampTemplatePathForTest(plan, planPath);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/soil-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/soil-${n}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   planPaths.set(c, planPath);

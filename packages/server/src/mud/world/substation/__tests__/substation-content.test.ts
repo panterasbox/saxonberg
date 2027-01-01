@@ -15,7 +15,7 @@ import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 /** The rows the two packs under test ship. */
 const ROWS = new Set(
   packFiles()
-    .filter((f) => f.tree === 'content' && ['test-fixtures', 'base-library'].includes(f.pack))
+    .filter((f) => f.tree === 'content' && ['test-fixtures', 'nature'].includes(f.pack))
     .map((f) => f.address),
 );
 
@@ -61,11 +61,11 @@ describe('The Drowned Substation — content integrity', () => {
   it('the pooled floor authors a resolvable conductive brine pool', () => {
     const floor = seed('/world/substation/flooded-floor');
     // The class comes from the floor kind the row extends (thing-rows W9).
-    expect(floor.extends).toBe('/stuff/thing/kind/floor');
+    expect(floor.extends).toBe('/platform/thing/kind/floor');
     expect(floor.data?.surfaceBulk).toBe(true);
     expect(floor.data?.surfaceAmount).toBeGreaterThan(0);
     const material = String(floor.data?.surfaceMaterial ?? '');
-    expect(material).toBe('/stuff/idea/material/bulk/salt-water');
+    expect(material).toBe('/nature/idea/material/bulk/salt-water');
     expect(templateExists(material), material).toBe(true);
   });
 

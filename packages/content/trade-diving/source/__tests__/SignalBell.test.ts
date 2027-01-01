@@ -25,7 +25,7 @@ function bellOf(tags: string[]): SignalBell {
     m.setTags(tags);
     m.setDensity(Quantity.of(8800, 'kg/m³'));
     return m;
-  }, `/stuff/idea/material/_signal/bronze-${seq}`) as unknown as Metal;
+  }, `/nature/idea/material/_signal/bronze-${seq}`) as unknown as Metal;
   return makeStuff(() => {
     const b = new SignalBell();
     b.setMass(Quantity.of(0.3, 'kg'));

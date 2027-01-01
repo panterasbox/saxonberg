@@ -4,6 +4,6 @@ data:
   keywords: [platter, "shared platter"]
   longDescription: |
     A blistered round of flatbread as wide as the board it is on, with a brown hill of lentils in the middle, tomato bleeding into one side of it and crumbled cheese down the other. The rim has been left bare, for hands.
-  _materialPath: /stuff/idea/material/food/bread
+  _materialPath: /trade/baking/idea/material/food/bread
   mass: 1.1
   portions: 4

@@ -1,11 +1,11 @@
 # Cake: bread with the egg, the butter and the sugar put in. It keeps a little
 # longer for the sugar.
-extends: /stuff/idea/material/food/bread
+extends: /trade/baking/idea/material/food/bread
 data:
   name: cake
   keywords: [cake, sponge]
   appearance: a close gold crumb
-  smells: [{ aroma: /base-library/aromas/food/grain/bread, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/grain/bread, strength: 100 }]
   tastes: [{ type: sweet, amount: 250 }]
   density: 450
   waterActivity: 0.87

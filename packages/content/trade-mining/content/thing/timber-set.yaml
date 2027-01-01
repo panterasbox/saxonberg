@@ -13,4 +13,4 @@ data:
     takes a week to make is a set nobody sets.
   mass: 40
   capabilities: ["timber-set"]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

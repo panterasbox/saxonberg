@@ -137,25 +137,25 @@ const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 describe('the road walk — each road reads as its own prose', () => {
   it('the university crossing: swept granite flags → set-paving', () => {
     const r = fromFloorRow(CROSSING);
-    expect(r.material).toBe('/stuff/idea/material/rock/granite');
+    expect(r.material).toBe('/nature/idea/material/rock/granite');
     expect(r.kind).toBe('set-paving');
   });
 
   it('the goods yards: granite setts → set-paving', () => {
     const r = fromFloorRow(YARD_PAVING);
-    expect(r.material).toBe('/stuff/idea/material/rock/granite');
+    expect(r.material).toBe('/nature/idea/material/rock/granite');
     expect(r.kind).toBe('set-paving');
   });
 
   it('the market square: cobbles, from three words on the room → set-paving', () => {
     const r = fromFloorSpec(SQUARE);
-    expect(r.material).toBe('/stuff/idea/material/rock/granite');
+    expect(r.material).toBe('/nature/idea/material/rock/granite');
     expect(r.kind).toBe('set-paving');
   });
 
   it("Hinkley's lane: a MADE road of graded dirt → beaten-floor", () => {
     const r = fromFloorSpec(LANE);
-    expect(r.material).toBe('/stuff/idea/material/earth/loam');
+    expect(r.material).toBe('/nature/idea/material/earth/loam');
     expect(r.kind).toBe('beaten-floor');
   });
 });

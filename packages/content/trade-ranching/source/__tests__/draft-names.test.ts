@@ -32,14 +32,14 @@ function standClock(): void {
   }
 }
 
-const CATTLE = rowFile('/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus');
+const CATTLE = rowFile('/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus');
 
 /** The shipped cattle row's names and forms (no body deltas: no plan here). */
 async function cattle(): Promise<Species> {
   const { data } = parse(readFileSync(CATTLE, 'utf8')) as {
     data: { commonNames: string[]; variants: Record<string, unknown>; ageCurve: never; adultMass: number };
   };
-  const species = makeStuffAtPath(() => new Species(), '/stuff/idea/species/_test/cattle');
+  const species = makeStuffAtPath(() => new Species(), '/nature/idea/species/_test/cattle');
   species.setCommonNames(data.commonNames);
   species.applyVariants(data.variants as never); // names only: no module is read
   species.setAgeCurve(data.ageCurve);
@@ -102,7 +102,7 @@ describe('what a drafted head answers to', () => {
       'mammalia/artiodactyla/suidae/sus/domesticus',
       'aves/galliformes/phasianidae/gallus/domesticus',
     ]) {
-      const { data } = parse(readFileSync(rowFile(`/stuff/idea/species/animalia/chordata/${rel}`), 'utf8')) as {
+      const { data } = parse(readFileSync(rowFile(`/nature/idea/species/animalia/chordata/${rel}`), 'utf8')) as {
         data: { maleNames?: string[]; variants?: { sex?: { male?: { commonNames?: string[] } } } };
       };
       expect(data.maleNames, rel).toBeUndefined();

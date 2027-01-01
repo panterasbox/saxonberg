@@ -7,7 +7,7 @@ data:
   longDescription: |
     A dense dark lump of cured rubber. It springs back from your thumb at
     once and bounces if you drop it.
-  _materialPath: /stuff/idea/material/organic/rubber
+  _materialPath: /nature/idea/material/organic/rubber
   mass: 0.5
   # A cast that has cooled: it is handled at the room's temperature
   # (a Casting otherwise starts at its pour heat and scalds the hand).

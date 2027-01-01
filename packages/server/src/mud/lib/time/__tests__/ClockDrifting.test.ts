@@ -26,7 +26,7 @@ interface Escapement {
   motionError: number;
 }
 const shipped = (kind: string): Escapement =>
-  (parse(readFileSync(rowFile(`/stuff/thing/timepiece/kind/${kind}`), 'utf8')) as { data: Escapement }).data;
+  (parse(readFileSync(rowFile(`/platform/thing/timepiece/kind/${kind}`), 'utf8')) as { data: Escapement }).data;
 
 /** A watch of these figures, whose own temperature is and stays `atK`. */
 function watch(figures: Partial<Escapement>, atK = 293): Wristwatch {

@@ -59,10 +59,10 @@ data:
     # blunt blow and does nothing against a point, mail is the reverse,
     # plate turns an edge outright. Wearing all three of the torso pieces
     # at once is the historical stack and the game now permits it.
-    - { itemTemplatePath: /stuff/thing/armor/padded-gambeson, par: 2 }
-    - { itemTemplatePath: /stuff/thing/armor/hide-jerkin, par: 2 }
-    - { itemTemplatePath: /stuff/thing/armor/mail-hauberk, par: 1 }
-    - { itemTemplatePath: /stuff/thing/armor/breastplate, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/armor/padded-gambeson, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/armor/hide-jerkin, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/armor/mail-hauberk, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/armor/breastplate, par: 1 }
     # ⭐ (rubber build) The rubber works' goods: the works casts them, the
     # store stocks them.
     - { itemTemplatePath: /trade/rubber/thing/rubber-gloves, par: 2 }
@@ -77,14 +77,14 @@ data:
     # ladder you climb: the musket carries thirty times the energy and
     # takes four times as long to make ready, and it costs four times as
     # much. A new player can afford the bow.
-    - { itemTemplatePath: /stuff/thing/arms/hunting-bow, par: 2 }
-    - { itemTemplatePath: /stuff/thing/arms/arrow, par: 3 }
-    - { itemTemplatePath: /stuff/thing/arms/flintlock-musket, par: 1 }
-    - { itemTemplatePath: /stuff/thing/arms/musket-ball, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/hunting-bow, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/arrow, par: 3 }
+    - { itemTemplatePath: /goods/arms/thing/flintlock-musket, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/musket-ball, par: 2 }
     # ⭐ The corrosion channel's first WEAPON — a thrown glass flask that
     # shatters and splashes vitriol over the mark. It rides no combat
     # code: the `throw` splash + the substance-contact seam do the work.
-    - { itemTemplatePath: /stuff/thing/items/flask-of-vitriol, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/flask-of-vitriol, par: 2 }
     # ⚠⚠ **The iron ingot is gone, row and all.** The store stocked bars
     # at 5 apiece, out of nowhere, forever — a faucet the whole metal
     # chain exists to replace. Iron is made now: you walk out to the
@@ -104,7 +104,7 @@ data:
     # import, at half as much again, a pot nobody here made.
     - { itemTemplatePath: /trade/ceramics/thing/plant-pot-small, par: 3, from: { supplier: /world/terminus/country/hearts-delight/brickfield/idea/pottery, importBackstop: 1.5 }, pricing: stocking }
     - { itemTemplatePath: /trade/ceramics/thing/plant-pot-large, par: 2, from: { supplier: /world/terminus/country/hearts-delight/brickfield/idea/pottery, importBackstop: 1.5 }, pricing: stocking }
-    - { itemTemplatePath: /stuff/thing/vessel/soil-sack, par: 4 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/soil-sack, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/seed/snake-plant, par: 3 }
     # ⭐ An orange you can EAT (nutrition-and-fitness W4, D25). The
     # years clock — a body on bread alone for a month gets scurvy — needs
@@ -163,10 +163,10 @@ data:
     # ⭐ (ceramics W6, D28) The JAR, not the honey: the honey is the
     # beekeeper's to put in it. The pottery's jar, local first.
     - { itemTemplatePath: /trade/ceramics/thing/clay-vessel/jar, par: 4, from: { supplier: /world/terminus/country/hearts-delight/brickfield/idea/pottery, importBackstop: 1.5 }, pricing: stocking }
-    - { itemTemplatePath: /stuff/thing/clothes/bee-veil, par: 2 }
-    - { itemTemplatePath: /stuff/thing/clothes/work-gloves, par: 3 }
+    - { itemTemplatePath: /goods/clothing/thing/bee-veil, par: 2 }
+    - { itemTemplatePath: /goods/clothing/thing/work-gloves, par: 3 }
     # ⭐ A wool jumper (cleanliness D26) — what the wash teaches with.
-    - { itemTemplatePath: /stuff/thing/clothes/jumper, par: 3 }
+    - { itemTemplatePath: /goods/clothing/thing/jumper, par: 3 }
     # ⚠⚠ **ONE labeled faucet: the bees themselves.** A new beekeeping
     # district really does start by importing a colony, and after the
     # first one splits and swarms supply themselves — so this is one line
@@ -262,26 +262,26 @@ data:
     # stipend — carboy, small press, small mash tun, culture jar, and
     # the small pot still, sold openly (D11's fire is the deterrent;
     # excise is the fiction's future). Malt is the distributor's line.
-    - { itemTemplatePath: /stuff/thing/vessel/carboy, par: 2 }
-    - { itemTemplatePath: /stuff/thing/vessel/culture-jar, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/carboy, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/culture-jar, par: 2 }
     - { itemTemplatePath: /trade/winemaking/thing/small-press, par: 1 }
     - { itemTemplatePath: /trade/brewing/thing/small-mash-tun, par: 1 }
     - { itemTemplatePath: /trade/distilling/thing/small-still, par: 1 }
     # The furnishings line (residences D7/D11). These cite the GENERIC
-    # `/stuff/thing/fixture/` rows — the same reason the gardening line
+    # `/goods/furniture/thing/fixture/` rows — the same reason the gardening line
     # cites the farming pack's pots rather than copying them: one bed row,
     # one armchair row, and a store that stocks what the world already has.
     # Low par on purpose: a shop floor is not a warehouse, and the reset
     # sweep tops it back up.
-    - { itemTemplatePath: /stuff/thing/fixture/furniture/bed, par: 1 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/furniture/bed, par: 1 }
     # ⭐ Beside the bed (sleep S15): a bed you can carry for the road, and
     # the shirt a night's sweat should go into instead of tomorrow's.
-    - { itemTemplatePath: /stuff/thing/gear/bedroll, par: 2 }
-    - { itemTemplatePath: /stuff/thing/clothes/nightshirt, par: 3 }
-    - { itemTemplatePath: /stuff/thing/fixture/wardrobe, par: 1 }
-    - { itemTemplatePath: /stuff/thing/fixture/fitting/table, par: 2 }
-    - { itemTemplatePath: /stuff/thing/fixture/furniture/armchair, par: 2 }
-    - { itemTemplatePath: /stuff/thing/fixture/sconce-lamp, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/bedroll, par: 2 }
+    - { itemTemplatePath: /goods/clothing/thing/nightshirt, par: 3 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/wardrobe, par: 1 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/fitting/table, par: 2 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/furniture/armchair, par: 2 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/sconce-lamp, par: 3 }
     # The householder's kit — the tool `maintain` needs, and the only
     # thing that confers the verb. A cross-pack line (the residence pack
     # ships the substrate's own goods); the same rule as the others —
@@ -334,23 +334,23 @@ data:
     # it round a bed. The Hinkley lots are the demand — a standpipe in
     # every yard, beds that dry out, and a buyer who owns them.
     - { itemTemplatePath: /trade/rubber/thing/hose, par: 2 }
-    - { itemTemplatePath: /stuff/thing/gear/sprinkler, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/gear/sprinkler, par: 2 }
     - { itemTemplatePath: /trade/cooking/thing/meat-saw, par: 2 }
     # The two feeding vessels. A hopper is what a kept bird eats from —
     # the mine canary is `feedingStyle: [hopper]` and the realm had no
     # hopper — and a trough is its larger cousin, which is the whole of
     # the difference between them (capacity and prose, no code).
-    - { itemTemplatePath: /stuff/thing/vessel/hopper, par: 2 }
-    - { itemTemplatePath: /stuff/thing/vessel/trough, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/hopper, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/trough, par: 2 }
     # Kitchen and yard goods. The compost sack belongs beside the soil
     # sack; the colander drains, the thermos keeps, the basket carries,
     # and the supply crate is what a haul gig wants filling.
-    - { itemTemplatePath: /stuff/thing/vessel/compost-sack, par: 3 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/compost-sack, par: 3 }
     # ⭐ (cleanliness D24, D25) What a household cleans with — and what it
     # makes soap with, which anyone with a hopper, a kettle and fat can.
     - { itemTemplatePath: /trade/chandlery/thing/soap-bar, par: 6 }
     - { itemTemplatePath: /trade/fuel/thing/washing-soda, par: 4 }
-    - { itemTemplatePath: /stuff/thing/gear/scrub-brush, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/scrub-brush, par: 3 }
     - { itemTemplatePath: /trade/fuel/thing/naphtha-flask, par: 2 }
     - { itemTemplatePath: /trade/fuel/thing/wood-ash, par: 4 }
     - { itemTemplatePath: /trade/quarrying/thing/fullers-earth, par: 3 }
@@ -358,24 +358,24 @@ data:
     - { itemTemplatePath: /trade/chandlery/thing/hopper, par: 1 }
     - { itemTemplatePath: /trade/chandlery/thing/soap-kettle, par: 1 }
     - { itemTemplatePath: /trade/chandlery/thing/soap-frame, par: 1 }
-    - { itemTemplatePath: /stuff/thing/gear/broom, par: 3 }
-    - { itemTemplatePath: /stuff/thing/gear/clothes-brush, par: 2 }
-    - { itemTemplatePath: /stuff/thing/gear/towel, par: 3 }
-    - { itemTemplatePath: /stuff/thing/gear/carpet-beater, par: 2 }
-    - { itemTemplatePath: /stuff/thing/gear/flue-brush, par: 1 }
-    - { itemTemplatePath: /stuff/thing/rushes, par: 6 }
-    - { itemTemplatePath: /stuff/thing/furnishing/rug, par: 2 }
-    - { itemTemplatePath: /stuff/thing/fixture/fitting/clothes-line, par: 2 }
-    - { itemTemplatePath: /stuff/thing/vessel/colander, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/gear/broom, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/clothes-brush, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/gear/towel, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/carpet-beater, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/gear/flue-brush, par: 1 }
+    - { itemTemplatePath: /goods/furniture/thing/rushes, par: 6 }
+    - { itemTemplatePath: /goods/furniture/thing/furnishing/rug, par: 2 }
+    - { itemTemplatePath: /goods/furniture/thing/fixture/fitting/clothes-line, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/colander, par: 2 }
     # ⭐ What a body goes in when there is no toilet (sanitation): a chamber
     # pot to keep under the bed, a tin cup — and prunes, the drive's fiber.
-    - { itemTemplatePath: /stuff/thing/vessel/chamber-pot, par: 2 }
-    - { itemTemplatePath: /stuff/thing/vessel/cup, par: 4 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/chamber-pot, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/cup, par: 4 }
     - { itemTemplatePath: /goods/cuisine/thing/larder/prunes, par: 6 }
-    - { itemTemplatePath: /stuff/thing/vessel/thermos, par: 2 }
+    - { itemTemplatePath: /goods/tableware/thing/vessel/thermos, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
-    - { itemTemplatePath: /stuff/thing/cutlery/table-fork, par: 6 }
+    - { itemTemplatePath: /goods/tableware/thing/cutlery/table-fork, par: 6 }
     # ⭐ The two trades you can practice at home, and both were unbuyable.
     # A drop spindle is the hand version of the wheel and a household vat
     # is the hand version of the dyehouse — the same suburban-garden path
@@ -394,11 +394,11 @@ data:
     # realm — had no garment anybody could obtain. It is coarse wool and
     # it costs three coin, because a deep hood is an ordinary thing and
     # what you do with it is not the shop's business.
-    - { itemTemplatePath: /stuff/thing/armor/bronze-breastplate, par: 1 }
-    - { itemTemplatePath: /stuff/thing/arms/oak-waster, par: 2 }
-    - { itemTemplatePath: /stuff/thing/gear/backpack, par: 3 }
-    - { itemTemplatePath: /stuff/thing/clothes/hood, par: 3 }
-    - { itemTemplatePath: /stuff/thing/clothes/lab-hoodie, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/armor/bronze-breastplate, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/oak-waster, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/gear/backpack, par: 3 }
+    - { itemTemplatePath: /goods/clothing/thing/hood, par: 3 }
+    - { itemTemplatePath: /goods/clothing/thing/lab-hoodie, par: 2 }
     # ⚠ The brazier and the stove are NOT here, and the reason earns the
     # line: they are `Hearth` rows, and a `Hearth` is not
     # chattel-stampable. A shop good must be — `Stock` stamps title on the
@@ -410,7 +410,7 @@ data:
     # own one it is stock* — had to meet a mechanism it did not know
     # about, and this counter's own standup test is what said so.
     - { itemTemplatePath: /world/terminus/city/general-store/thing/saucer, par: 3 }
-    - { itemTemplatePath: /stuff/thing/gear/handcart, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/handcart, par: 3 }
     - { itemTemplatePath: /system/transport/thing/sledge, par: 1 }
     - { itemTemplatePath: /system/transport/thing/dray, par: 1 }
     - { itemTemplatePath: /system/transport/thing/wagon, par: 1 }
@@ -463,7 +463,7 @@ data:
     - { itemTemplatePath: /trade/glass/thing/pane, par: 3 }
     - { itemTemplatePath: /trade/smithing/thing/part/plow-share, par: 2 }
     - { itemTemplatePath: /trade/textiles/thing/bowstring, par: 4 }
-    - { itemTemplatePath: /stuff/thing/arms/nock, par: 4 }
+    - { itemTemplatePath: /goods/arms/thing/nock, par: 4 }
     - { itemTemplatePath: /trade/tanning/thing/sole, par: 4 }
     - { itemTemplatePath: /trade/textiles/thing/spindle-shaft, par: 3 }
     - { itemTemplatePath: /trade/textiles/thing/whorl, par: 3 }
@@ -487,10 +487,10 @@ data:
     - { itemTemplatePath: /trade/tanning/thing/pack/bumbag, par: 2 }
     - { itemTemplatePath: /trade/tanning/thing/pack/purse, par: 3 }
     - { itemTemplatePath: /trade/tanning/thing/pack/canteen-clip, par: 2 }
-    - { itemTemplatePath: /trade/tanning/thing/pack/holster, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/holster, par: 1 }
     - { itemTemplatePath: /trade/tanning/thing/pack/sheath, par: 2 }
     - { itemTemplatePath: /trade/tanning/thing/pack/scabbard, par: 1 }
-    - { itemTemplatePath: /trade/tanning/thing/pack/quiver, par: 2 }
+    - { itemTemplatePath: /goods/arms/thing/quiver, par: 2 }
     - { itemTemplatePath: /trade/tanning/thing/pack/haversack, par: 2 }
     - { itemTemplatePath: /trade/tanning/thing/pack/rucksack, par: 2 }
     - { itemTemplatePath: /trade/tanning/thing/pack/frame-pack, par: 1 }
@@ -503,23 +503,23 @@ data:
     - { itemTemplatePath: /trade/cordage/thing/lanyard, par: 4 }
     - { itemTemplatePath: /trade/textiles/thing/tarpaulin, par: 2 }
     - { itemTemplatePath: /system/transport/thing/travois, par: 1 }
-    - { itemTemplatePath: /stuff/thing/gear/headset, par: 1 }
+    - { itemTemplatePath: /goods/tools/thing/gear/headset, par: 1 }
     # ⭐ Phones and a charger (aether-devices D12). A phone is how a person
     # reaches past the room; losing yours is really bad, and replacing it
     # is easy but not cheap. Hollis is the phone everybody has; Aevex the
     # dear one.
-    - { itemTemplatePath: /stuff/thing/gear/hollis-pal, par: 3 }
-    - { itemTemplatePath: /stuff/thing/gear/aevex-meridian, par: 1 }
+    - { itemTemplatePath: /goods/tools/thing/gear/hollis-pal, par: 3 }
+    - { itemTemplatePath: /goods/tools/thing/gear/aevex-meridian, par: 1 }
     - { itemTemplatePath: /system/energy/thing/charger, par: 4 }
-    - { itemTemplatePath: /stuff/thing/arms/longsword, par: 1 }
-    - { itemTemplatePath: /stuff/thing/arms/greatsword, par: 1 }
-    - { itemTemplatePath: /stuff/thing/arms/flintlock-pistol, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/longsword, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/greatsword, par: 1 }
+    - { itemTemplatePath: /goods/arms/thing/flintlock-pistol, par: 1 }
   prices:
     /trade/rubber/thing/hose: 9
-    /stuff/thing/gear/sprinkler: 6
+    /goods/tools/thing/gear/sprinkler: 6
     /trade/chandlery/thing/soap-bar: 3
     /trade/fuel/thing/washing-soda: 2
-    /stuff/thing/gear/scrub-brush: 2
+    /goods/tools/thing/gear/scrub-brush: 2
     /trade/fuel/thing/naphtha-flask: 4
     /trade/fuel/thing/wood-ash: 1
     /trade/quarrying/thing/fullers-earth: 1
@@ -527,14 +527,14 @@ data:
     /trade/chandlery/thing/hopper: 12
     /trade/chandlery/thing/soap-kettle: 20
     /trade/chandlery/thing/soap-frame: 6
-    /stuff/thing/gear/broom: 2
-    /stuff/thing/gear/clothes-brush: 2
-    /stuff/thing/gear/towel: 3
-    /stuff/thing/gear/carpet-beater: 2
-    /stuff/thing/gear/flue-brush: 6
-    /stuff/thing/rushes: 1
-    /stuff/thing/furnishing/rug: 8
-    /stuff/thing/fixture/fitting/clothes-line: 3
+    /goods/tools/thing/gear/broom: 2
+    /goods/tools/thing/gear/clothes-brush: 2
+    /goods/tools/thing/gear/towel: 3
+    /goods/tools/thing/gear/carpet-beater: 2
+    /goods/tools/thing/gear/flue-brush: 6
+    /goods/furniture/thing/rushes: 1
+    /goods/furniture/thing/furnishing/rug: 8
+    /goods/furniture/thing/fixture/fitting/clothes-line: 3
     # ⭐⭐ **A JOINT costs four times TRIM**, and that price gap is the
     # butchery chain's whole economic argument standing in one place: the
     # same animal is worth four times as much cut well, which is why a
@@ -546,7 +546,7 @@ data:
     # it is: the cheap protein a poor household eats. A loin at 12 sits
     # with a hide jerkin, because a prime cut is a luxury.
     /trade/cooking/thing/cut/cut-loin: 12
-    /stuff/thing/items/stew-meat: 3
+    /nature/thing/stew-meat: 3
     # ⭐ And the tools the depth needs, so a knife-only butcher has
     # somewhere to go: a saw is most of a day's wage and a cleaver more,
     # which is the capital cost of being able to take a joint at all.
@@ -584,19 +584,19 @@ data:
     /trade/rubber/thing/rubberized-coat: 18
     /trade/tailoring/thing/trousers: 8
     /trade/rubber/thing/elastic-trousers: 10
-    /stuff/thing/armor/hide-jerkin: 12
-    /stuff/thing/armor/padded-gambeson: 14
-    /stuff/thing/armor/mail-hauberk: 40
-    /stuff/thing/armor/breastplate: 55
+    /goods/arms/thing/armor/hide-jerkin: 12
+    /goods/arms/thing/armor/padded-gambeson: 14
+    /goods/arms/thing/armor/mail-hauberk: 40
+    /goods/arms/thing/armor/breastplate: 55
     # ⚠ Ammunition is cheap and the launcher is not, which is the shape
     # that makes running out annoying rather than ruinous.
-    /stuff/thing/arms/hunting-bow: 18
-    /stuff/thing/arms/arrow: 4
-    /stuff/thing/arms/flintlock-musket: 70
-    /stuff/thing/arms/musket-ball: 6
+    /goods/arms/thing/hunting-bow: 18
+    /goods/arms/thing/arrow: 4
+    /goods/arms/thing/flintlock-musket: 70
+    /goods/arms/thing/musket-ball: 6
     # A consumable thrown weapon — cheap like ammunition, since it breaks
     # on use; the corrosion it delivers is what a caustic costs, not craft.
-    /stuff/thing/items/flask-of-vitriol: 8
+    /goods/tools/thing/flask-of-vitriol: 8
     /world/terminus/city/general-store/thing/sewing-kit: 5
     /world/terminus/city/general-store/thing/sewing-machine: 18
     # Against the shipped ladder (stipend 20; torch 2, rations 3, waterskin
@@ -605,7 +605,7 @@ data:
     # REASON to buy, and the reason is legible before the purchase.
     /trade/ceramics/thing/plant-pot-small: 3
     /trade/ceramics/thing/plant-pot-large: 8
-    /stuff/thing/vessel/soil-sack: 2
+    /goods/tableware/thing/vessel/soil-sack: 2
     /trade/farming/thing/seed/snake-plant: 5
     /trade/farming/thing/seed/flax: 5
     /trade/farming/thing/seed/hemp: 6
@@ -670,8 +670,8 @@ data:
     /goods/cuisine/thing/produce/orange: 1
     # The homebrew kit: all of it reachable on the stipend across a
     # week's wages (D15) — the still the dearest thing on the shelf.
-    /stuff/thing/vessel/carboy: 7
-    /stuff/thing/vessel/culture-jar: 4
+    /goods/tableware/thing/vessel/carboy: 7
+    /goods/tableware/thing/vessel/culture-jar: 4
     /trade/winemaking/thing/small-press: 8
     /trade/brewing/thing/small-mash-tun: 8
     /trade/distilling/thing/small-still: 12
@@ -680,14 +680,14 @@ data:
     # sewing-machine 18, wages 4-6/hr): a sconce is an evening's wage, a
     # bed is a week of them. The bed is dearest by design; it is also the
     # one that pays back (`restQuality: 2.0` while you are away).
-    /stuff/thing/fixture/furniture/bed: 45
+    /goods/furniture/thing/fixture/furniture/bed: 45
     # A bedroll is a blanket and a pad (sleep S15); a nightshirt is a shirt.
-    /stuff/thing/gear/bedroll: 12
-    /stuff/thing/clothes/nightshirt: 6
-    /stuff/thing/fixture/wardrobe: 34
-    /stuff/thing/fixture/furniture/armchair: 26
-    /stuff/thing/fixture/fitting/table: 22
-    /stuff/thing/fixture/sconce-lamp: 12
+    /goods/tools/thing/gear/bedroll: 12
+    /goods/clothing/thing/nightshirt: 6
+    /goods/furniture/thing/fixture/wardrobe: 34
+    /goods/furniture/thing/fixture/furniture/armchair: 26
+    /goods/furniture/thing/fixture/fitting/table: 22
+    /goods/furniture/thing/fixture/sconce-lamp: 12
     # Cheap on purpose: upkeep must never be the thing you cannot afford
     # to do. It wears with use, so the recurring cost is real without the
     # first one being a barrier — a couple of hours' wages.
@@ -716,17 +716,17 @@ data:
     # (stipend 20, wages 4-6 per game-hour, bed 45, wagon 95). ⚠ The saw
     # and the cleaver are NOT here: they were already priced at :258-259
     # by the build that forgot to stock them, and those numbers stand.
-    /stuff/thing/vessel/hopper: 2
-    /stuff/thing/vessel/trough: 4
-    /stuff/thing/vessel/compost-sack: 1
-    /stuff/thing/vessel/colander: 2
-    /stuff/thing/vessel/chamber-pot: 3
-    /stuff/thing/vessel/cup: 1
+    /goods/tableware/thing/vessel/hopper: 2
+    /goods/tableware/thing/vessel/trough: 4
+    /goods/tableware/thing/vessel/compost-sack: 1
+    /goods/tableware/thing/vessel/colander: 2
+    /goods/tableware/thing/vessel/chamber-pot: 3
+    /goods/tableware/thing/vessel/cup: 1
     /goods/cuisine/thing/larder/prunes: 1
-    /stuff/thing/vessel/thermos: 5
+    /goods/tableware/thing/vessel/thermos: 5
     /trade/farming/thing/crate/basket: 2
     /trade/haulage/thing/supply-crate: 3
-    /stuff/thing/cutlery/table-fork: 1
+    /goods/tableware/thing/cutlery/table-fork: 1
     # The two hand trades, both deliberately under a day's wage: a
     # spindle is a stick and a weight, a vat is a tub. The point of a hand
     # trade is that the tool is not the obstacle.
@@ -738,7 +738,7 @@ data:
     /trade/glass/thing/pane: 3
     /trade/smithing/thing/part/plow-share: 6
     /trade/textiles/thing/bowstring: 2
-    /stuff/thing/arms/nock: 1
+    /goods/arms/thing/nock: 1
     /trade/tanning/thing/sole: 2
     /trade/textiles/thing/spindle-shaft: 1
     /trade/textiles/thing/whorl: 1
@@ -757,10 +757,10 @@ data:
     /trade/tanning/thing/pack/bumbag: 4
     /trade/tanning/thing/pack/purse: 2
     /trade/tanning/thing/pack/canteen-clip: 2
-    /trade/tanning/thing/pack/holster: 6
+    /goods/arms/thing/holster: 6
     /trade/tanning/thing/pack/sheath: 3
     /trade/tanning/thing/pack/scabbard: 8
-    /trade/tanning/thing/pack/quiver: 5
+    /goods/arms/thing/quiver: 5
     /trade/tanning/thing/pack/haversack: 4
     /trade/tanning/thing/pack/rucksack: 12
     /trade/tanning/thing/pack/frame-pack: 22
@@ -773,18 +773,18 @@ data:
     /trade/cordage/thing/lanyard: 1
     /trade/textiles/thing/tarpaulin: 9
     /system/transport/thing/travois: 6
-    /stuff/thing/gear/headset: 30
+    /goods/tools/thing/gear/headset: 30
     # ⭐ Against the ladder (stipend 20; the musket 70, the wagon 95): the
     # Hollis above every carried good — a week's wages, a real loss to
     # replace — and the Aevex about three times it. The charger sits in
     # the torch's tier: keeping a phone charged is cheap and easy, never a
     # barrier. None is a balance claim.
-    /stuff/thing/gear/hollis-pal: 80
-    /stuff/thing/gear/aevex-meridian: 240
+    /goods/tools/thing/gear/hollis-pal: 80
+    /goods/tools/thing/gear/aevex-meridian: 240
     /system/energy/thing/charger: 4
-    /stuff/thing/arms/longsword: 30
-    /stuff/thing/arms/greatsword: 45
-    /stuff/thing/arms/flintlock-pistol: 40
+    /goods/arms/thing/longsword: 30
+    /goods/arms/thing/greatsword: 45
+    /goods/arms/thing/flintlock-pistol: 40
     /trade/textiles/thing/drop-spindle: 2
     /trade/dyeing/thing/household-vat: 6
     # ⚠ The bronze plate being DEARER than the steel one at 55 would be a
@@ -793,13 +793,13 @@ data:
     # between them — and a player who reads both prices and both
     # `analyze response` reports has the whole of materials-response
     # without anybody explaining it.
-    /stuff/thing/armor/bronze-breastplate: 34
-    /stuff/thing/arms/oak-waster: 3
-    /stuff/thing/gear/backpack: 6
-    /stuff/thing/clothes/hood: 3
-    /stuff/thing/clothes/lab-hoodie: 4
+    /goods/arms/thing/armor/bronze-breastplate: 34
+    /goods/arms/thing/oak-waster: 3
+    /goods/tools/thing/gear/backpack: 6
+    /goods/clothing/thing/hood: 3
+    /goods/clothing/thing/lab-hoodie: 4
     /world/terminus/city/general-store/thing/saucer: 1
-    /stuff/thing/gear/handcart: 8
+    /goods/tools/thing/gear/handcart: 8
     /system/transport/thing/sledge: 14
     /system/transport/thing/dray: 60
     /system/transport/thing/wagon: 95
@@ -847,9 +847,9 @@ data:
     /trade/apiculture/thing/smoker: 6
     /trade/apiculture/thing/extractor: 55
     /trade/ceramics/thing/clay-vessel/jar: 3
-    /stuff/thing/clothes/bee-veil: 5
-    /stuff/thing/clothes/work-gloves: 4
-    /stuff/thing/clothes/jumper: 6
+    /goods/clothing/thing/bee-veil: 5
+    /goods/clothing/thing/work-gloves: 4
+    /goods/clothing/thing/jumper: 6
     # ⚠ The one faucet, and the dearest thing on the shelf under the
     # musket. Bees are cheap to keep and expensive to start.
     /trade/apiculture/thing/nuc: 45

@@ -23,10 +23,10 @@ import { rowFile, packFiles } from "../../../../scripts/pack-roots";
 // the kitchen is the cooking trade's bundle (libations — a venue
 // bundle lives with the trade whose instruments it collects).
 const ROW: Record<string, string> = {
-  bedroom: "/stuff/place/room/bedroom",
-  kitchen: "/trade/cooking/place/kitchen",
-  bathroom: "/stuff/place/room/bathroom",
-  living: "/stuff/place/room/living",
+  bedroom: "/goods/furniture/place/room/bedroom",
+  kitchen: "/goods/furniture/place/room/kitchen",
+  bathroom: "/goods/furniture/place/room/bathroom",
+  living: "/goods/furniture/place/room/living",
 };
 
 interface Seed {
@@ -50,7 +50,7 @@ const resolved = (name: string): Seed => {
 /** Every fixture row the generic-objects pack puts in the commons, by address. */
 const commonsFixtures = (): string[] =>
   packFiles()
-    .filter((f) => f.tree === "content" && f.pack === "generic-objects" && f.address.startsWith("/stuff/thing/fixture/"))
+    .filter((f) => f.tree === "content" && f.pack === "generic-objects" && f.address.startsWith("/goods/furniture/thing/fixture/"))
     .map((f) => f.address);
 
 const ARCHETYPES = ["bedroom", "kitchen", "bathroom", "living"] as const;
@@ -110,7 +110,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // ⭐ The STALL needed a class too (sanitation N8, D12): a one-person
       // enclosure (the kernel `Booth`, which the TPA booth also is) with a
       // latch thrown from inside. It ships in `generic-objects`.
-      "/generic-objects/thing/Stall",
+      "/goods/furniture/thing/Stall",
       // ⭐ The one fixture that DID need a class, made explicitly (this
       // test's own instruction). A sconce is a light that lives in a
       // room's fixture map rather than its contents, which is
@@ -119,7 +119,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // first thing a player hangs on a wall a decoration that emits
       // nothing. It ships in `generic-objects` (a pack's `src/`), beside
       // the row that names it.
-      "/generic-objects/thing/SconceLamp",
+      "/goods/furniture/thing/SconceLamp",
       // The storm lantern a windowless hut is worked by: a shipped `Lamp`
       // (thing-rows W5) — it burns oil, and a lamp can be hung.
       "/platform/thing/Lamp",
@@ -174,7 +174,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
 
 describe("the bedroom — FUNCTION (D10)", () => {
   it("seeds a bed that is lieable and better than the floor", () => {
-    const bed = resolved("/stuff/thing/fixture/furniture/bed");
+    const bed = resolved("/goods/furniture/thing/fixture/furniture/bed");
     const slots = bed.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     // Authored constant, not derived — the aggregation from bedding
@@ -190,28 +190,28 @@ describe("the kitchen — BUNDLE (D12)", () => {
   it("collapses the errand: heat, water, a work surface, food in reach", () => {
     const kitchen = read("kitchen");
     expect(kitchen.data?.props).toEqual([
-      "/stuff/thing/firebox/range",
+      "/platform/thing/firebox/range",
       // The opening the kitchen's daylight comes in by, as a real pane —
       // the range's soot grays it (cleanliness D19).
-      "/stuff/thing/fixture/window",
-      "/stuff/thing/fixture/fitting/counter",
-      "/stuff/thing/fixture/larder",
+      "/goods/furniture/thing/fixture/window",
+      "/goods/furniture/thing/fixture/fitting/counter",
+      "/goods/furniture/thing/fixture/larder",
       // ⭐ Somewhere cold, for the first time — and it arrives WARM and
       // SHUT. The larder above it is a ventilated cupboard seeded open
       // so `cook` reaches its ingredients; this is seeded shut because
       // that is how it holds cold, and its contents are deliberately
       // out of reach until you open it. Same lid, opposite intent.
-      "/stuff/thing/fixture/icebox",
-      "/stuff/thing/fixture/water-fixture/basin",
+      "/goods/furniture/thing/fixture/icebox",
+      "/goods/furniture/thing/fixture/water-fixture/basin",
       // ⭐ …and something to eat off, and something to eat WITH. Dinnerware
       // is claimed from what is in reach rather than conjured per meal, so
       // a kitchen with no crockery serves out of the pot — which is a
       // legitimate outcome and a poor let. Cutlery never gates the act; it
       // changes the sentence.
-      "/stuff/thing/items/bowl",
-      "/stuff/thing/items/plated-dish",
-      "/stuff/thing/cutlery/horn-spoon",
-      "/stuff/thing/cutlery/table-knife",
+      "/goods/tableware/thing/bowl",
+      "/goods/tableware/thing/plated-dish",
+      "/goods/tableware/thing/cutlery/horn-spoon",
+      "/goods/tableware/thing/cutlery/table-knife",
       // ⭐⭐ **Firewood, and the fire build is why it has to be here.** A
       // burner's fuel is a BED somebody fills now — before it, a `%`
       // Reserve the row authored once meant a range arrived pre-fueled
@@ -220,7 +220,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
       // did not. ⚠ LAST in the list: order matters here (the counter is
       // populated before anything that could rest on it), and a bounded
       // prop is a starting condition rather than a supply.
-      { template: "/stuff/thing/items/dry-log", count: 3 },
+      { template: "/goods/tools/thing/dry-log", count: 3 },
     ]);
     // ⭐ No pipe in the props: a tap implies its pipe, and the room stands
     // up the default run the first time the basin is read (`Plumbed`).
@@ -231,7 +231,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
     // The craft gather walk descends one level into OPEN room containers;
     // closed, the same larder is storage. Shipped behavior the archetype
     // now depends on, so it is pinned here.
-    expect(read("/stuff/thing/fixture/larder").data?.open).toBe(true);
+    expect(read("/goods/furniture/thing/fixture/larder").data?.open).toBe(true);
   });
 
   it("⭐⭐ authors NO air reserve — because no room does, and that is the point", () => {
@@ -258,15 +258,15 @@ describe("the kitchen — BUNDLE (D12)", () => {
 describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
   it("its fixtures at their rungs of the LOD ladder", () => {
     expect(read("bathroom").data?.props).toEqual([
-      "/stuff/thing/fixture/toilet",
-      "/stuff/thing/fixture/water-fixture/basin",
-      "/stuff/thing/fixture/furniture/tub",
+      "/goods/furniture/thing/fixture/toilet",
+      "/goods/furniture/thing/fixture/water-fixture/basin",
+      "/goods/furniture/thing/fixture/furniture/tub",
       // The tub's brass tap, made real (cleanliness): cold water to fill
       // it. Hot is a copper's, and a house that has one says so in rows.
-      "/stuff/thing/fixture/water-fixture/bath-tap",
+      "/goods/furniture/thing/fixture/water-fixture/bath-tap",
       // …and a towel on its rail (cleanliness): a bath you cannot dry off
       // from leaves you wet.
-      "/stuff/thing/gear/towel",
+      "/goods/tools/thing/gear/towel",
     ]);
     // …and its water comes in by lead, said once on the room (`Plumbed`).
     expect(read("bathroom").data?.plumbing).toBe("lead");
@@ -276,7 +276,7 @@ describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
     // It names neither its drain nor its water: its premises' title claim
     // says both, so one row serves every house, café and restroom. Its
     // bowl holds what it could not flush, and a full one takes no more.
-    const toilet = read("/stuff/thing/fixture/toilet");
+    const toilet = read("/goods/furniture/thing/fixture/toilet");
     expect(toilet.class).toBe("/platform/thing/Toilet");
     expect(toilet.data?.interiorCapacity).toBeGreaterThan(0);
     expect(toilet.data?.wasteSink).toBeUndefined();
@@ -284,11 +284,11 @@ describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
   });
 
   it("the basin gets dirty (sanitation N6)", () => {
-    expect(read("/stuff/thing/fixture/water-fixture/basin").class).toBe("/platform/thing/Basin");
+    expect(read("/goods/furniture/thing/fixture/water-fixture/basin").class).toBe("/platform/thing/Basin");
   });
 
   it("the tub is a real rest surface, and it is warm", () => {
-    const tub = read("/stuff/thing/fixture/furniture/tub");
+    const tub = read("/goods/furniture/thing/fixture/furniture/tub");
     expect(tub.data?.restQuality).toBeGreaterThan(1);
     expect(tub.data?.warmth).toBeGreaterThan(0);
     const slots = tub.data?.staticSlots as Array<{ postures?: string[] }>;
@@ -307,13 +307,13 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("seating is a good you BUY, not a fitted built-in", () => {
-    const chair = resolved("/stuff/thing/fixture/furniture/armchair");
+    const chair = resolved("/goods/furniture/thing/fixture/furniture/armchair");
     expect(chair.class).toBe("/platform/thing/Furniture");
     // ...and it is in no archetype's populates.
     for (const name of ARCHETYPES) {
       const populates = (read(name).data?.props ??
         []) as string[];
-      expect(populates).not.toContain("/stuff/thing/fixture/furniture/armchair");
+      expect(populates).not.toContain("/goods/furniture/thing/fixture/furniture/armchair");
     }
   });
 

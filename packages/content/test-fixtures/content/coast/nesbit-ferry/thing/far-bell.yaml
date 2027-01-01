@@ -9,5 +9,5 @@ data:
   longDescription: >-
     A ship's bell on a post at the top of the hard, green with weather,
     its rope looped round a cleat.
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze
   mass: 12

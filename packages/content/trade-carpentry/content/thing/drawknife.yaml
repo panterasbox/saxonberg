@@ -12,10 +12,10 @@ data:
   mass: 0.9
   capabilities: [shaving]
   epoch: medieval
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/part/drawknife-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed }
-      - { part: handle, plural: handles, template: /trade/carpentry/thing/timber/handle, count: 2, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: blade, template: /trade/smithing/thing/part/drawknife-blade, count: 1, role: structural, material: /nature/idea/material/alloy/steel, form: bladed }
+      - { part: handle, plural: handles, template: /trade/carpentry/thing/timber/handle, count: 2, role: structural, material: /nature/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [blade, handle] }

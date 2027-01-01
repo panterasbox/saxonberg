@@ -14,14 +14,14 @@ data:
   keywords: [shed, "molding shed", tables]
   register: definite
   _address: terminus/hearts-delight/brickfield
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientSource: sky
   ambientOpening: door
   ambientIntensity: 10000
   enclosure:
-    material: /stuff/idea/material/wood/pine
+    material: /nature/idea/material/wood/pine
     thicknessM: 0.02
-  roof: { material: /stuff/idea/material/wood/oak, thicknessM: 0.02 }
+  roof: { material: /nature/idea/material/wood/oak, thicknessM: 0.02 }
   floor:
     material: /world/terminus/country/hearts-delight/idea/material/alluvial-clay
     worked: true

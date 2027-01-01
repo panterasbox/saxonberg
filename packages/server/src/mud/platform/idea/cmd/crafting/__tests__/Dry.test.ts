@@ -76,7 +76,7 @@ function meat(): Flesh {
     m.setThermalConductivity(Quantity.of(0.5, 'W/(m·K)'));
     m.setWaterActivity(0.97);
     return m;
-  }, `/stuff/idea/material/_test/dry-${matSeq}`) as unknown as Flesh;
+  }, `/nature/idea/material/_test/dry-${matSeq}`) as unknown as Flesh;
 }
 
 function ctx(giver: Stuff, location: Stuff): CommandContext {

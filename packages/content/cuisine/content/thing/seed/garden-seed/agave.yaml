@@ -6,5 +6,5 @@ data:
   longDescription: |
     A hand-high rosette with a stub of white root, its spines already in earnest.
   growsIntoPath: /goods/cuisine/thing/plant/garden-crop/agave
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana
   mass: 0.2

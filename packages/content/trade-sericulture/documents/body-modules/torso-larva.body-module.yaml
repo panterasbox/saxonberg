@@ -8,22 +8,22 @@ parts:
   senses: [{modality: touch}]
   breathes: [{medium: air, apparatus: tracheae, intake: 1, volumeL: 6}]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.58}
-  - {tissue: /stuff/idea/material/tissue/intestine, weight: 0.08}
+  - {tissue: /nature/idea/material/tissue/flesh, weight: 0.58}
+  - {tissue: /nature/idea/material/tissue/intestine, weight: 0.08}
 - key: heart
   parent: ''
   governs: [heartRate, circulation]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/muscle, weight: 0.005}
+  - {tissue: /nature/idea/material/tissue/muscle, weight: 0.005}
 - key: silk-gland
   parent: ''
   tissues:
-  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.25}
+  - {tissue: /nature/idea/material/tissue/flesh, weight: 0.25}
 - key: prolegs
   parent: ''
   serves: [locomotion]
   gait: [walk]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.02}
+  - {tissue: /nature/idea/material/tissue/flesh, weight: 0.02}
 integument:
-  skin: {material: /stuff/idea/material/tissue/skin, weight: 0.02, form: skin}
+  skin: {material: /nature/idea/material/tissue/skin, weight: 0.02, form: skin}

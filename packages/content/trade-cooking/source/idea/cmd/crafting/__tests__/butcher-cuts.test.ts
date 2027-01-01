@@ -51,10 +51,10 @@ import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 import { setFlatParts } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
-const SPECIES = '/stuff/idea/species/_test/cutbeast';
-const PLAN = '/stuff/idea/species/BodyPlan/_test/cutplan';
-const LOIN_M = '/stuff/idea/material/tissue/muscles/_loin';
-const SHOULDER_M = '/stuff/idea/material/tissue/muscles/_shoulder';
+const SPECIES = '/nature/idea/species/_test/cutbeast';
+const PLAN = '/nature/idea/species/BodyPlan/_test/cutplan';
+const LOIN_M = '/nature/idea/material/tissue/muscles/_loin';
+const SHOULDER_M = '/nature/idea/material/tissue/muscles/_shoulder';
 const LOIN_ROW = '/trade/cooking/thing/_cut-loin';
 const SHOULDER_ROW = '/trade/cooking/thing/_cut-shoulder';
 
@@ -124,7 +124,7 @@ function world(): Species {
     },
   ]);
   const sp = makeStuffAtPath(() => new Animal(), SPECIES);
-  sp.setBleeds('/stuff/idea/material/food/meat/blood');
+  sp.setBleeds('/nature/idea/material/food/meat/blood');
   sp._bodyPlanPath = PLAN;
   // W5: what comes off derives from the body's carcass map (above).
   return sp;
@@ -342,7 +342,7 @@ describe('⭐⭐⭐ the hand decides JOINT or TRIM', () => {
 });
 
 describe('⭐⭐ the first cut bleeds it', () => {
-  const BLOOD = '/stuff/idea/material/food/meat/blood';
+  const BLOOD = '/nature/idea/material/food/meat/blood';
   const NOW = 1_000_000;
 
   function vessel(capacityL: number): Receptacle {

@@ -10,19 +10,19 @@
 # hiding well, from cover and stillness, is the difference between sneaking
 # through and being hailed. Not `hostile`: it challenges, it doesn't open a
 # fight — leaving the player to sneak on, retreat, or ambush it themselves.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`). Until the envelope build no
+  # (`/platform/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
   costume:
-    - { template: /stuff/thing/armor/leather-boots, as: shoes }
-    - /stuff/thing/armor/hide-jerkin
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - { template: /goods/arms/thing/armor/leather-boots, as: shoes }
+    - /goods/arms/thing/armor/hide-jerkin
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: watchful sentry
   keywords: [sentry, watchful]
   # ⭐ Who fields this picket. An Extra has no identity of its own, so the

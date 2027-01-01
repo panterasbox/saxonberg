@@ -5,7 +5,7 @@ data:
   keywords: [jar, turpentine, turps, "jar of turpentine"]
   longDescription: A stoppered glass jar of clear, sharp-smelling spirit.
   category: jar
-  _materialPath: /stuff/idea/material/ceramic/stoneware
+  _materialPath: /nature/idea/material/ceramic/stoneware
   interiorCapacity: 1
   interiorMaterial: /trade/painting/idea/material/turpentine
   interiorAmount: 1

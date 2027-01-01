@@ -8,5 +8,5 @@ data:
   longDescription: |
     A pencil-thick grapevine cutting, two buds showing — the way vines have always traveled.
   growsIntoPath: /goods/cuisine/thing/plant/grape
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
   mass: 0.03

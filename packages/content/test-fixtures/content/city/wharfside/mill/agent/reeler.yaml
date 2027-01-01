@@ -3,12 +3,12 @@
 # waits on). Buys cocoons at the silk house, reels them at the basin,
 # throws and weaves the silk, and consigns the cloth to the general store.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Liss Orrin
   keywords: [reeler, liss, orrin, basin]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["liss", "orrin"]
   shortDescription: "reeler with scalded red fingers"
   longDescription: |

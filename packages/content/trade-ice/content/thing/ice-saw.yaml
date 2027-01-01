@@ -12,4 +12,4 @@ data:
   # Nearly as tall as a man and a hand broad (the saw sling is cut to it).
   dimensions: { width: 0.3, depth: 0.02, height: 1.5 }
   capabilities: ["ice-sawing"]
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

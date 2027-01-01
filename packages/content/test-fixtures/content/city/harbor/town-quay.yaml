@@ -9,7 +9,7 @@ data:
   keywords: [quay, "town quay", wall, berth]
   register: definite
   _address: terminus/city/harbor/town-quay
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A wall of dressed stone runs along the river for seventy paces, its top worn smooth and its face hung with weed and old fenders. Iron bollards stand along the edge at intervals, each with a bright waist where lines have been dropped over it. The water lies close under the wall at the flood and well down it at the ebb, over soft gray mud.
 

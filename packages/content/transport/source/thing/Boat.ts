@@ -196,7 +196,7 @@ const WAVE_SHARE = 0.6;
 const BAIL_SPELL_S = 20;
 
 /** What her bilge water is (the bilge well's material). */
-const WATER_PATH = '/stuff/idea/material/bulk/water';
+const WATER_PATH = '/nature/idea/material/bulk/water';
 
 /** ⭐ What a look says of a boat: how low she rides, and whose hire she is on. */
 const boatAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {

@@ -5,6 +5,6 @@ data:
   keywords: [tile, tiles]
   longDescription: >-
     A thin slab of clay cut to a tile, still soft.
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 1.4
   quantity: 1

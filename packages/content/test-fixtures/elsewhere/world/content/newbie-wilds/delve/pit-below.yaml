@@ -22,7 +22,7 @@ data:
   # You can see it perfectly well and it will still take the skin off
   # your feet, which teaches that not all danger is somebody's trap.
   props:
-    - /stuff/thing/traps/lime-seep
+    - /goods/arms/thing/traps/lime-seep
   exits:
     up:
       destination: /world/newbie-wilds/delve/corridor-2

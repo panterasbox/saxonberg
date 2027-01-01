@@ -28,7 +28,7 @@ toolCapabilities: []
 outputTemplate: /goods/cuisine/thing/food/lean-loaf
 outputAppearance: a round loaf, well risen, the crust deep brown
 outputApplication: tangible
-outputMaterial: /stuff/idea/material/food/bread
+outputMaterial: /trade/baking/idea/material/food/bread
 requiresHeatK: 480
 maxHeatK: 560
 holdS: 1800

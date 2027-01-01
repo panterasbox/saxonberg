@@ -2,13 +2,13 @@
 # goes where butter would. ⭐ It smokes sooner, so it will not crisp a cutlet as
 # tallow does; and it runs before a candle could stand up in it, which is why it
 # carries no `candle-stock`.
-extends: /stuff/idea/material/kind/animal-fat
+extends: /nature/idea/material/kind/animal-fat
 data:
   name: lard
   keywords: [lard, fat]
   appearance: soft white lard, smooth as cream
-  smells: [{ aroma: /base-library/aromas/food/fat/lard, strength: 12 }]
-  burning: [{ aroma: /base-library/aromas/works/smoke/tallow-smoke, strength: 400 }]
+  smells: [{ aroma: /nature/aromas/food/fat/lard, strength: 12 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/tallow-smoke, strength: 400 }]
   tastes: [{ type: sweet, amount: 1 }]
   density: 900
   # Lard melts over a range about 40 °C, and smokes at about 190.

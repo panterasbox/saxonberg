@@ -16,7 +16,7 @@ data:
     A tin canister with a spout and a leather bellows riveted to its side,
     scorched black inside and smelling permanently of burnt sacking.
   # ⚠ TIN, because the prose says tin and so does the canister it is.
-  _materialPath: /stuff/idea/material/element/tin
+  _materialPath: /nature/idea/material/element/tin
   mass: 1.4
   # ⭐ What a smoker is MADE OF (assembly D3): a tinsmith's canister and a
   # leather bellows riveted to its side. ⭐ The bellows is the WEAR part —
@@ -26,15 +26,15 @@ data:
   # part is matched by keyword too, and a forge answers to `bellows`.
   bill:
     parts:
-      - { part: canister, template: /trade/smithing/thing/part/canister, count: 1, role: structural, material: /stuff/idea/material/element/tin }
-      - { part: smoker-bellows, template: /trade/apiculture/thing/bellows, count: 1, role: wear, material: /stuff/idea/material/organic/leather }
-      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 2, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: canister, template: /trade/smithing/thing/part/canister, count: 1, role: structural, material: /nature/idea/material/element/tin }
+      - { part: smoker-bellows, template: /trade/apiculture/thing/bellows, count: 1, role: wear, material: /nature/idea/material/organic/leather }
+      - { part: rivet, plural: rivets, template: /trade/smithing/thing/part/rivet, count: 2, role: fastener, material: /nature/idea/material/element/iron }
     joints:
       - { key: mounting, method: /platform/joints/riveted, members: [smoker-bellows, canister], fastener: rivet }
   # ⭐ One hand — the other one is lifting frames. `hand:right` is the
   # one-handed convention every shipped tool and weapon uses.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+    "/nature/idea/species/BodyPlan/biped": ["hand:right"]
   # ⚠ Ships COLD and out (`lint:light-sources` refuses a Burner row that
   # omits it, and rightly — a thing that arrives already alight is a thing
   # nobody decided to light).

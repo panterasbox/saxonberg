@@ -236,7 +236,7 @@ class Rewriter:
                     to = self.plan.address(t)
                     if to != t:
                         spans.append((m.start(), m.end(), to))
-                elif not re.search(r"[\w.}*-]$", line[:m.start()]) and t not in self.tree.rows and (to := self.plan.folder(t)):
+                elif not re.search(r"[\w.}*-]$", line[:m.start()]) and (t not in self.tree.rows or after.startswith("/")) and (to := self.plan.folder(t)):
                     spans.append((m.start(), m.end(), to))
                 elif t in self.prefixes and re.match(r"/(\$\{|\*|\{|['\"`<]|\.\.\.|…)|\$\{", after):
                     hand.append((n, "a folder, a glob or a built path over moved addresses", t + after[:14]))

@@ -9,10 +9,10 @@ data:
   shortDescription: under the awning
   keywords: [awning, canvas, stall, shelter]
   register: proper
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   _address: terminus/city/counting-houses/market-square
   enclosure: none
-  roof: { material: /stuff/idea/material/textile/canvas, thicknessM: 0.002 }
+  roof: { material: /nature/idea/material/textile/canvas, thicknessM: 0.002 }
   longDescription: |
     The fish stall's long striped awning, stretched on poles over a strip of wet cobbles, its edges dripping. Under it the stall's ice sweats in its trays and the light comes through the canvas in stripes.
   exits:

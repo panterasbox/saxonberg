@@ -5,8 +5,6 @@
   "type": "module",
   "description": "The ice trade — cutting a frozen pool, keeping the ice through the summer.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-water": "workspace:*",
     "@saxonberg/content-trade-carpentry": "workspace:*",

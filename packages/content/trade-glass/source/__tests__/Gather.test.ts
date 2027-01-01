@@ -36,7 +36,7 @@ function glassMaterial(): Material {
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     m.setMeltingPoint(Quantity.of(1300, "K"));
     return m;
-  }, `/stuff/idea/material/_test/gglass-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/gglass-${seq}`) as unknown as Material;
 }
 
 function gather(tempK: number): Gather {

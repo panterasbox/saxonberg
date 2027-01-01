@@ -1,0 +1,8 @@
+# The cocoa tree. Its flowers come straight out of the trunk, and a midge the
+# size of a full stop is the only thing that visits them.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma
+  binomial: Theobroma cacao
+  commonNames: [cocoa, cacao]
+  lifespanMax: 60

@@ -13,8 +13,8 @@ data:
   keywords: [breast, cut]
   longDescription: >-
     The whole pale breast off a bird, close-grained and dry-looking.
-  _materialPath: /stuff/idea/material/tissue/muscles/breast-white
+  _materialPath: /nature/idea/material/tissue/muscles/breast-white
   tissues:
-    - /stuff/idea/material/tissue/muscles/breast-white
+    - /nature/idea/material/tissue/muscles/breast-white
   difficulty: easy
   mass: 1.0

@@ -32,7 +32,7 @@ const MINTED = '/platform/place/Location';
 const SINGLETON = '/platform/place/Locale';
 
 /** The real roster entries the script ships, used as the "listed" cases. */
-const A_FURNISHED = '/stuff/place/room/bedroom';
+const A_FURNISHED = '/goods/furniture/place/room/bedroom';
 const A_MINTED = '/platform/place/venue';
 
 const r = (path: string, cls: string): Row => ({
@@ -452,7 +452,7 @@ describe('check-location-classes.copyDeclarations (zone-instancing D10)', () => 
       cls: '/platform/idea/Ship',
       coords: false,
       exits: [],
-      fields: { warren: '/test/warren', extent: '/stuff/place/room' },
+      fields: { warren: '/test/warren', extent: '/goods/furniture/place/room' },
     };
     expect(unplottedPlanRows([kind, { path: room, cls: ROOM, coords: false, exits: [] }])).toEqual([room]);
     expect(unplottedPlanRows([kind, { path: room, cls: ROOM, coords: true, exits: [] }])).toEqual([]);

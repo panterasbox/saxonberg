@@ -24,4 +24,4 @@ data:
   acceptsPoolKeys: [ice, sawdust]
   terms: { allowancePct: 10, feeMinorPerKg: 100 }
   mass: 1
-  _materialPath: /stuff/idea/material/wood/sawdust
+  _materialPath: /nature/idea/material/wood/sawdust

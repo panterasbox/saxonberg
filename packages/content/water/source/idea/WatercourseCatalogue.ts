@@ -2793,14 +2793,14 @@ const FISHERY_PATH = '/system/water/idea/FisheryRegistry';
 const RIVER_CLARITY_M = 3;
 /** How deep light reaches in fouled water, m. */
 const FOULED_CLARITY_M = 1;
-const FRESH_WATER_PATH = '/stuff/idea/material/bulk/water';
+const FRESH_WATER_PATH = '/nature/idea/material/bulk/water';
 /** What a pail drawn below an outfall holds — no sense announces it. */
-const FOULED_WATER_PATH = '/stuff/idea/material/bulk/fouled-water';
+const FOULED_WATER_PATH = '/system/water/idea/material/bulk/fouled-water';
 /**
  * ⭐ What a pail drawn below a PERSISTENT outfall holds (ceramics W8): the
  * dirt is dissolved — no boil and no filter takes it out.
  */
-const TAINTED_WATER_PATH = '/stuff/idea/material/bulk/tainted-water';
+const TAINTED_WATER_PATH = '/system/water/idea/material/bulk/tainted-water';
 
 /**
  * ⭐⭐ **What a dirty reach's water IS, by the kind of its dirt** (ceramics

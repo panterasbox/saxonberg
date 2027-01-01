@@ -15,12 +15,12 @@ data:
   longDescription: >-
     A square pit lined with old brick, knee-deep, with a skin of muddy water
     over a bottom of trodden clay. Its edges are slick and red.
-  _materialPath: /stuff/idea/material/ceramic/brick
+  _materialPath: /nature/idea/material/ceramic/brick
   mass: 3000
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 400
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   # It starts the season with water in it (the soft-soap jar's authored
   # fill); the pail and the pond keep it topped up.
   interiorAmount: 200

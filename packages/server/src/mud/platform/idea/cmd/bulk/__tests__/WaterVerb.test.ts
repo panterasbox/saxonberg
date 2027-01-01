@@ -129,7 +129,7 @@ function water(): Material {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/water')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/water')) as unknown as Material;
 }
 
 function tissue(): Material {
@@ -139,7 +139,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/tissue')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/tissue')) as unknown as Material;
 }
 
 function makePlant(): Plant {

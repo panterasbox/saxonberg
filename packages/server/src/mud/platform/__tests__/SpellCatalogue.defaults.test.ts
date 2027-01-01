@@ -43,8 +43,8 @@ afterEach(() => {
 
 describe("SpellCatalogue — a row that states less", () => {
   it("applies the class's own defaults to an unstated field", async () => {
-    const cat = await warm([{ path: "/stuff/idea/magic/Spell/bare-bolt", data: BARE }]);
-    const d = cat.getSpellAt("/stuff/idea/magic/Spell/bare-bolt")!;
+    const cat = await warm([{ path: "/system/arcana/idea/magic/Spell/bare-bolt", data: BARE }]);
+    const d = cat.getSpellAt("/system/arcana/idea/magic/Spell/bare-bolt")!;
     expect(d).toBeDefined();
     // The hydrated class's initializer — read off the raw target, since
     // `targeting` is a row field with no getter of its own.
@@ -58,10 +58,10 @@ describe("SpellCatalogue — a row that states less", () => {
 
   it("never reads a kind (an abstract row) as a spell", async () => {
     const cat = await warm([
-      { path: "/stuff/idea/magic/Spell/kind/bolt", data: BARE, abstract: true },
-      { path: "/stuff/idea/magic/Spell/bare-bolt", data: BARE },
+      { path: "/system/arcana/idea/magic/Spell/kind/bolt", data: BARE, abstract: true },
+      { path: "/system/arcana/idea/magic/Spell/bare-bolt", data: BARE },
     ]);
-    expect(cat.getSpellAt("/stuff/idea/magic/Spell/kind/bolt")).toBeNull();
-    expect(cat.getSpellAt("/stuff/idea/magic/Spell/bare-bolt")).not.toBeNull();
+    expect(cat.getSpellAt("/system/arcana/idea/magic/Spell/kind/bolt")).toBeNull();
+    expect(cat.getSpellAt("/system/arcana/idea/magic/Spell/bare-bolt")).not.toBeNull();
   });
 });

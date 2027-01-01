@@ -410,7 +410,7 @@ recycling can produce** — while being physically truthful. The loss is
 real; it is denominated in something you can see.
 
 ⚠ Wiring: `salvage` routes `metal → re-meltable /stuff/thing/Casting`,
-**everything else → `/stuff/thing/Scrap`**. The branch is on `metal`,
+**everything else → `/platform/thing/issued/Scrap`**. The branch is on `metal`,
 not on *meltable*, so glass falls to scrap today. Widening that
 condition is the whole of it.
 

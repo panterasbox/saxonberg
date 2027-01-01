@@ -20,5 +20,5 @@ data:
     A plain bar of gray metal, its faces still faintly rippled where the
     hammer drew it out. It is soft enough to bend if you lean on it and
     it breaks, when it breaks, with a long gray silky fracture.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.5

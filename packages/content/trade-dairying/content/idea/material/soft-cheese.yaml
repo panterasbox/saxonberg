@@ -4,7 +4,7 @@
 # more. Its keeping is its water, which the hoop decided.
 extends: /trade/dairying/idea/material/kind/cheese
 data:
-  smells: [{ aroma: /base-library/aromas/food/souring/cheese, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/food/souring/cheese, strength: 300 }]
   tastes: [{ type: salty, amount: 8 }, { type: sour, amount: 5 }]
   name: "soft cheese"
   keywords: [cheese, "soft cheese"]

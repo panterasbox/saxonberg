@@ -13,7 +13,7 @@ data:
   # In the town: its weather, its address (the soak drive found it under the
   # global field).
   _address: terminus/city/wharfside/ropewalk
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   extent: 300
   longDescription: |
     A walk of beaten earth so long its far end is lost in the haze, open to the sky between two rows of T-posts that hold the strands up off the ground. At the head of it, under a lean-to, a great wheeled jack is bolted down; beside it a tub of pitch stinks on a brazier and a counter is piled with coils.

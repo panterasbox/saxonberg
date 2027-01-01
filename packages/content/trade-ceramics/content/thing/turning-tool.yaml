@@ -11,5 +11,5 @@ data:
     A loop of springy iron wire bound into a short wooden handle, the
     wire bright where it has pared a thousand feet.
   capabilities: [cutting]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.1

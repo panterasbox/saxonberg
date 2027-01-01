@@ -34,8 +34,8 @@ const foldedRow = (path: string): Record<string, unknown> => {
   };
 };
 
-const FOULED = foldedRow('/stuff/idea/material/bulk/fouled-water');
-const CLEAN = foldedRow('/stuff/idea/material/bulk/water');
+const FOULED = foldedRow('/system/water/idea/material/bulk/fouled-water');
+const CLEAN = foldedRow('/nature/idea/material/bulk/water');
 
 const data = (row: Record<string, unknown>): Record<string, unknown> =>
   row.data as Record<string, unknown>;
@@ -55,7 +55,7 @@ describe('the shipped fouled water', () => {
 
   it('⭐ boiling it names plain water — held a minute at the boil, it IS water', () => {
     expect(data(FOULED).purifiedByBoiling).toBe(
-      '/stuff/idea/material/bulk/water',
+      '/nature/idea/material/bulk/water',
     );
     // …and the water it becomes declares no further counterpart, so
     // boiling clean water is a non-event rather than a loop.

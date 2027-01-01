@@ -6,12 +6,12 @@
 # the point.
 class: /world/terminus/city/gazette/agent/Editor
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   name: Hesper Quill
   keywords: [editor, hesper, quill, ink-stained, notebook]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [hesper, quill, editor]
   shortDescription: ink-stained editor with a notebook
   longDescription: |

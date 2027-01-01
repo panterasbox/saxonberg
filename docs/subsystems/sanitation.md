@@ -162,7 +162,7 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
 ## The drop-in door
 
 A café's *door marked RESTROOM* is a way whose far side is minted per
-door (generic-objects): the kind row `/stuff/idea/exits/restroom-door`
+door (generic-objects): the kind row `/goods/furniture/idea/exits/restroom-door`
 on `DropInDoor` (the premises names it as where you go from the place — an
 `amenitiesAt:` entry on its title claim, `{ restroom: { via: restroom } }` —
 and the way carries no such word); with no destination it mints through

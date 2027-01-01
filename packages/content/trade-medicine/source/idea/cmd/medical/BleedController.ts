@@ -37,7 +37,7 @@ import type { BloodDrawRefusal } from '@saxonberg/server/mud/lib/vitals/Vitals';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
 const TOPIC = 'act.deed';
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 
 interface BleedModel extends CommandModel {
   donor?: MqlOneResult;

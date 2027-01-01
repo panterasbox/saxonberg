@@ -12,7 +12,7 @@ data:
   keywords: [board, boards, plank, planks, sawn, "sawn board"]
   longDescription: |
     A sawn board two strides long and a hand wide, the saw marks still across its faces.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 6
   constructionForm: sawn
   # ⭐ A face wide enough to cup across (Timber `wideFace`): a through-

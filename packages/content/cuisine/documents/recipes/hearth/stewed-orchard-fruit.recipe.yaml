@@ -19,7 +19,7 @@ inputSlots:
   massKg: 0.25
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: dark stewed fruit collapsed into its own syrup
 outputApplication: edible
 outputPortionL: 0.35

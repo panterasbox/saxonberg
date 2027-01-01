@@ -48,11 +48,11 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const IRON = '/stuff/idea/material/element/iron';
-const STEEL = '/stuff/idea/material/alloy/steel';
-const CAST_IRON = '/stuff/idea/material/alloy/cast-iron';
-const BLOOM_IRON = '/stuff/idea/material/alloy/bloom-iron';
-const CARBON = '/stuff/idea/material/element/carbon';
+const IRON = '/nature/idea/material/element/iron';
+const STEEL = '/nature/idea/material/alloy/steel';
+const CAST_IRON = '/nature/idea/material/alloy/cast-iron';
+const BLOOM_IRON = '/nature/idea/material/alloy/bloom-iron';
+const CARBON = '/nature/idea/material/element/carbon';
 const IRON_BAR = '/trade/smithing/thing/iron-ingot';
 const STEEL_BAR = '/trade/smelting/thing/steel-ingot';
 const SLAG = '/trade/smelting/thing/slag';

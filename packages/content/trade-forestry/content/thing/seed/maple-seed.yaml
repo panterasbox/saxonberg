@@ -14,4 +14,4 @@ data:
   # that is the point of the wing.
   mass: 0.0008
   growsIntoPath: /trade/forestry/thing/plant/maple-standard
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum

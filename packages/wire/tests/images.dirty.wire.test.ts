@@ -65,7 +65,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'images.dirty.wire.test.ts',
-  packs: ['platform', 'species', 'generic-objects', 'panterasbox-lounge', 'test-fixtures'],
+  packs: ['platform', 'nature', 'panterasbox-lounge', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -75,8 +75,8 @@ const LOUNGE = '/world/lounge';
 const BAR = '/world/lounge/place/bar';
 const LOUNGE_ROOM = '/world/lounge/place/lounge';
 const PILOT = '/world/lounge/agent/pilot';
-const WOLF = '/stuff/idea/species/wolf';
-const SPECIES = '/stuff/idea/species';
+const WOLF = '/nature/idea/species/wolf';
+const SPECIES = '/nature/idea/species';
 const PM = 'prime-minister';
 const MCP_DIR = fileURLToPath(new URL('../../mcp/', import.meta.url));
 
@@ -321,7 +321,7 @@ suite('4–9 · Pilot, drawn from the lambret plate', () => {
   }, 120_000);
 
   it("6 · `illustrate pilot` lists both drafts; the recipe shows the chain from the lambret plate, the bar's pen and Pilot's marks [player]", async () => {
-    const said = await read(pm, breaks('6') ? 'illustrate /stuff/idea/species/lambret' : 'illustrate pilot');
+    const said = await read(pm, breaks('6') ? 'illustrate /nature/idea/species/lambret' : 'illustrate pilot');
     note(`6: illustrate pilot →\n${said.join('\n')}`);
     const at = said.indexOf('Drafts:');
     expect(at, 'a Drafts: list').toBeGreaterThan(0);
@@ -454,10 +454,10 @@ suite('12–14 · the spend line, the set, a role', () => {
     expect(said[2]).toMatch(/^By pen: .*Art Deco \(poster\) \$0\.00/);
   }, 120_000);
 
-  it('13 · `illustrate --set /stuff/idea/species`: every species, captioned; the three renamed plates present [player]', async () => {
+  it('13 · `illustrate --set /nature/idea/species`: every species, captioned; the three renamed plates present [player]', async () => {
     const said = await read(other, `illustrate --set ${breaks('13') ? `${SPECIES}/cat` : SPECIES}`);
     note(`13: the set →\n${said.join('\n')}`);
-    expect(said[0]).toMatch(/^The set: \/stuff\/idea\/species — \d+ subjects, \d+ with an image of their own\.$/);
+    expect(said[0]).toMatch(/^The set: \/nature\/idea\/species — \d+ subjects, \d+ with an image of their own\.$/);
     const entry = (title: string): string | undefined => said.find((l) => l.startsWith(`${title} `));
     expect(entry('lambret')).toMatch(/after John James Audubon · 2026-12-13$/);
     // The three renamed plates (longaevus, robustus, parvus — R8), by the titles their documents carry.

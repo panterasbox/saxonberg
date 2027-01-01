@@ -247,10 +247,10 @@ describe('the by-hand cooking path', () => {
     CraftingApi.recipes().invalidateCache();
     await CraftingApi.recipes().warm();
   }
-  const PLATED = { outputTemplate: '/stuff/thing/items/plated-dish', outputApplication: 'edible', outputPortionL: 0.4 };
+  const PLATED = { outputTemplate: '/goods/tableware/thing/plated-dish', outputApplication: 'edible', outputPortionL: 0.4 };
 
   it('⭐⭐ toppings tipped in by hand are the dish with its toppings, not leftovers', async () => {
-    registerMaterial('/stuff/idea/material/food/olive', 'olive', ['food', 'topping'], { edible: true });
+    registerMaterial('/nature/idea/material/food/olive', 'olive', ['food', 'topping'], { edible: true });
     await recipe({
       recipeId: 'dressed-cut', name: 'Dressed Cut', keywords: ['dressed-cut'],
       inputSlots: [
@@ -261,7 +261,7 @@ describe('the by-hand cooking path', () => {
     });
     ContainmentApi.move(makeLitOven(), room);
     await addIngredient(makeStock(MEAT, 0.4));
-    const olive = makeStock('/stuff/idea/material/food/olive', 0.05);
+    const olive = makeStock('/nature/idea/material/food/olive', 0.05);
     olive.setShortDescription('black olive');
     await addIngredient(olive);
     await heat();

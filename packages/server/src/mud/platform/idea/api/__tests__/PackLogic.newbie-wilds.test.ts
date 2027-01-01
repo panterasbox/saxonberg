@@ -108,7 +108,7 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
       {
         rel: 'stuff/place/open-ground.yaml',
         class: '/platform/place/Location',
-        data: { enclosure: 'none', roof: 'none', _biomePath: '/stuff/idea/biome/outdoor/baseline' },
+        data: { enclosure: 'none', roof: 'none', _biomePath: '/nature/idea/biome/outdoor/baseline' },
       },
       {
         rel: 'stuff/place/stone-steading.yaml',

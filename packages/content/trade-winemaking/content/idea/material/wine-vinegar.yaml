@@ -7,9 +7,9 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 314000
-  castTemplate: /stuff/thing/items/frozen-food
+  castTemplate: /nature/thing/frozen-food
   pinch: { word: splash, grams: 5 }
-  smells: [{ aroma: /base-library/aromas/food/souring/vinegar, strength: 3000 }]
+  smells: [{ aroma: /nature/aromas/food/souring/vinegar, strength: 3000 }]
   tastes: [{ type: sour, amount: 50 }]
   name: wine vinegar
   keywords: [vinegar, wine]
@@ -27,4 +27,4 @@ data:
   # ⭐ What it washes as (cleanliness B50): the wash reads this row,
   # loaded with the material — never a search of cleansers by tag.
   cleanser: /platform/cleansers/vinegar
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

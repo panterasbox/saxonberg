@@ -378,7 +378,7 @@ author to copy them too. Before the agent-rows build, **1,196** rows stated
 alive`; ninety-six people were `homo sapiens` because test content stood up
 one species everywhere, and that repetition read like a pattern.
 
-**Do:** extend the kind (`/stuff/agent/person`, `/stuff/agent/animal`, or a
+**Do:** extend the kind (`/platform/agent/person`, `/platform/agent/animal`, or a
 kind under them), state only what differs, and choose the per-individual
 fields — name, species, words, the dossier — for this one. A value you are
 about to write on a third row belongs on a parent. `lint:row-repeats`

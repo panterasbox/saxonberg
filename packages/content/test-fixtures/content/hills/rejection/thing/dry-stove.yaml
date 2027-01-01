@@ -19,6 +19,6 @@ data:
   maxBurnPowerW: 6000
   fuelCapacityKg: 100
   fuelBed:
-    /stuff/idea/material/wood/oak: 100
-  _materialPath: /stuff/idea/material/element/iron
+    /nature/idea/material/wood/oak: 100
+  _materialPath: /nature/idea/material/element/iron
   mass: 120

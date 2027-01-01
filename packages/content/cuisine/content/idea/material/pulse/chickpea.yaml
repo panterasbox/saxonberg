@@ -9,5 +9,5 @@ data:
   density: 790
   tastes: [{ type: sweet, amount: 16 }, { type: bitter, amount: 0.015 }]
   nutrientAmounts: { water: 77000, carb: 401000, protein: 205000, fiber: 122000, sugar: 107000, fat: 60000, vitamin-c: 40 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum, tissueType: seed }
   tags: [food, pulse, chickpea]

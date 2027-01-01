@@ -71,7 +71,7 @@ function run(material: Metal, opts: { unlaid?: boolean } = {}): PipeRun {
   return makeStuff(() => {
     const p = new PipeRun();
     p.setMaterial(material);
-    p.setCarries('/stuff/idea/material/bulk/water'); // its row's `carries:` (load-on-use W8)
+    p.setCarries('/nature/idea/material/bulk/water'); // its row's `carries:` (load-on-use W8)
     if (opts.unlaid) {
       (p as unknown as { setBill(b: unknown): void }).setBill({
         parts: [{ part: 'pipe', template: '/test/thing/lead-pipe', count: 2, role: 'structural' }],
@@ -97,7 +97,7 @@ beforeEach(() => {
     w.setName('water');
     w.setTags(['liquid']);
     return w;
-  }, '/stuff/idea/material/bulk/water');
+  }, '/nature/idea/material/bulk/water');
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -192,9 +192,9 @@ describe('⭐⭐ frost: lead bulges, iron cracks, and the thaw leaks', () => {
       fn();
       return {} as never;
     }) as typeof ScheduleApi.schedule);
-    const paper = fiber('/stuff/idea/material/_pipe/paper');
+    const paper = fiber('/nature/idea/material/_pipe/paper');
     paper.setWetStrength(0.1);
-    const linen = fiber('/stuff/idea/material/_pipe/linen');
+    const linen = fiber('/nature/idea/material/_pipe/linen');
     const r = run(lead);
     const rm = room(frostNight);
     ContainmentApi.move(r, rm);

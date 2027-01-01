@@ -213,7 +213,7 @@ function seedDomain(): void {
   add(STREET, '/platform/place/PersistentLocation', {
     shortDescription: 'the lane',
   });
-  add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
+  add('/platform/thing/issued/Key', '/platform/thing/Key', { shortDescription: 'a key' });
 }
 
 function installStore(): void {

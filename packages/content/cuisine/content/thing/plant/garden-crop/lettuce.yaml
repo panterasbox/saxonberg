@@ -6,7 +6,7 @@ data:
   keywords: [lettuce, crop, plant, leaves]
   longDescription: |
     A loose rosette of ruffled leaves, so thin the light comes through them green. Snap one and the rib bleeds a drop of white.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/lettuce
   harvestTemplatePath: /goods/cuisine/thing/crop/lettuce
   # It is mostly water, and it is not there long.

@@ -9,6 +9,6 @@ data:
   longDescription: >
     A soft leather purse gathered at the neck by a thong, small enough to
     close a fist round.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.05
   dimensions: { width: 0.1, depth: 0.03, height: 0.12 }

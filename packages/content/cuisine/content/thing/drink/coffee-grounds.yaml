@@ -5,5 +5,5 @@ data:
   keywords: [grounds, clump, coffee, "coffee grounds"]
   longDescription: |
     A wet black clump that keeps the shape of the pot it came out of. It smells better than it has any right to.
-  _materialPath: /stuff/idea/material/organic/leavings
+  _materialPath: /nature/idea/material/organic/leavings
   mass: 0.12

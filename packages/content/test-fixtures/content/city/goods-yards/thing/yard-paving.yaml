@@ -14,7 +14,7 @@ data:
   register: definite
   longDescription: |
     Granite setts laid in rough courses, dished and polished where the barrows run and still sharp at the edges nobody crosses, with a cut stone channel down the middle of them.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   worked: true
   onGrade: true
   details:

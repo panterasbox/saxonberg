@@ -8,7 +8,7 @@ data:
   fixedInPlace: true
   longDescription: |
     A slatted bin by the firebox door, chest-high, with a scatter of bark in the bottom.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 60
   # She lies at the quay with her bin full: enough wood to make the woodyard
   # twelve kilometers up, and some over (the drive found her fire dying a

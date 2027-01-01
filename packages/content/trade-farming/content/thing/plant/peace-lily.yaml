@@ -14,7 +14,7 @@ data:
   keywords: [lily, "peace lily", plant, houseplant, peace]
   longDescription: |
     Broad dark leaves fan out of the soil on slender stalks, each one tapering to a point. A peace lily — the plant every hall porter hands out and nobody quite manages to kill on purpose.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii
   seedTemplatePath: /trade/farming/thing/seed/peace-lily
   # NO moisture reserve. Phase 2 moved the water out of the plant and into
   # the GROUND it is rooted in (the pot's or the bed's `moisture` reserve),

@@ -13,7 +13,7 @@ data:
   keywords: [blow, "gas blow", vent, stones, ring, patch]
   register: definite
   mass: 180
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   longDescription: >-
     A ring of knocked-about stones round a patch of bare gray soil, and
     in the middle of it a hole you could put a thumb in. Hold a hand over

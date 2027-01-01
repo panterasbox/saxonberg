@@ -3,9 +3,9 @@
 # locality; lint:wire-content). The species drives clone it into the hall
 # and the plaza. ⚠ TEST-ONLY.
 class: /platform/agent/KeptAnimal
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/lambret
+  _speciesPath: /nature/idea/species/lambret
   name: Pilot
   sex: male
   primaryKeyword: cat

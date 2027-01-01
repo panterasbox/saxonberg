@@ -473,9 +473,9 @@ describe('ConditionApi.die — two bodies, and who earns an identity', () => {
 
     // Exactly what cuts and logs already do: many clones of one kind row.
     for (const corpse of corpses) {
-      expect(corpse.getTemplatePath()).toBe('/stuff/thing/Corpse');
+      expect(corpse.getTemplatePath()).toBe('/platform/thing/issued/Corpse');
     }
-    expect(StuffApi.findAllByTemplatePath('/stuff/thing/Corpse')).toHaveLength(
+    expect(StuffApi.findAllByTemplatePath('/platform/thing/issued/Corpse')).toHaveLength(
       2,
     );
     // ⚠ And the key that used to be minted here is GONE, not merely

@@ -6,7 +6,7 @@ data:
   keywords: [ginger, crop, plant]
   longDescription: |
     Reedy green stems with leaves up both sides like the teeth of a comb. Everything anybody wants from it is underground.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/ginger
   harvestTemplatePath: /goods/cuisine/thing/crop/ginger
   nutrientDraw: 10

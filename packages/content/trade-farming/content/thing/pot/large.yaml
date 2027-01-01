@@ -9,7 +9,7 @@ data:
   keywords: [pot, "large pot", "clay pot", planter, large, clay]
   longDescription: |
     A deep unglazed pot you would need both arms for, broad enough at the mouth to get a full root ball into without wrecking it.
-  _materialPath: /stuff/idea/material/ceramic/terracotta
+  _materialPath: /nature/idea/material/ceramic/terracotta
   interiorCapacity: 3
   # `liquidTight` (the default), NOT `open`: an `open` interior does not
   # RETAIN bulk — the transfer drains it straight through to the floor. A

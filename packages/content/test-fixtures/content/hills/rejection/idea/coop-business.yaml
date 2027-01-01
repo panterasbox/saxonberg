@@ -34,7 +34,7 @@ data:
             batch: 3
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/field-jacket
+        - /trade/tailoring/thing/field-jacket
     - key: onsetter
       noun: onsetter
       label: keeping the tally at the adit

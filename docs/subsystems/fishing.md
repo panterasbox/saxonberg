@@ -264,7 +264,7 @@ five afternoons' lifts; a pot (2, 0.4/h) takes crabs overnight
 (a claw gives a pick of `crab-meat`, some ten grams a crab).
 ⭐ **A trap is a container** (`BulkableMixin(ContainerMixin(Tool))`),
 and a laid one with an interior is **full of the water it lies in**
-(`lay` fills it from `/stuff/idea/material/bulk/water`, `pull` drains it
+(`lay` fills it from `/nature/idea/material/bulk/water`, `pull` drains it
 and hands over whatever it held). That is the whole of the **keepnet**
 — a Trap row with `drawPerHour: 0`, `capacity: 12`, `interiorBulk:
 true`: `lay keepnet`, `put trout in keepnet`, and the trout breathes

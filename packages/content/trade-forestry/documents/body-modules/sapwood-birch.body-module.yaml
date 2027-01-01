@@ -6,7 +6,7 @@ parts:
   tissues: []
   produces:
   - key: sap
-    yieldRow: /stuff/idea/material/food/birch-sap
+    yieldRow: /trade/forestry/idea/material/food/birch-sap
     perGameDay: 3
     behavior: accrue
     windowDays: 4

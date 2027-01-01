@@ -8,7 +8,7 @@ data:
   keywords: [plow-beam, "plow beam", plowbeam, beam]
   longDescription: |
     A long hewn timber of ash, squared with the axe and curved down at the back where the share is fitted, with a hitch hole bored through the front end.
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   mass: 18
   constructionForm: hewn
   seasonedFraction: 1

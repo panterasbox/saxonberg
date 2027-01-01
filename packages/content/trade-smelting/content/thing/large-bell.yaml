@@ -8,5 +8,5 @@ data:
   longDescription: >-
     A bell as tall as a child, its bronze still rough with loam from the
     pit, its shoulder ringed with a cast molding.
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze
   mass: 150

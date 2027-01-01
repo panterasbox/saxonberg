@@ -14,5 +14,5 @@ data:
   emittedColorTemperature: 2200
   maxBurnPowerW: 20000
   fuelCapacityKg: 30
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   mass: 800

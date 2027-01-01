@@ -7,7 +7,7 @@ data:
     A grapevine tied along poles and twine, with bunches the same green as the leaves, so that you find them by hand.
   seedTemplatePath: /goods/cuisine/thing/seed/white-grape
   harvestTemplatePath: /goods/cuisine/thing/produce/white-grape
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
   nutrientDraw: 10
   profile:
     moistureHappyAt: 0.25

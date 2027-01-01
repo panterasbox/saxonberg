@@ -4,7 +4,7 @@
  * A handful of fictional megacorps own most of the private sector. A
  * `Corpo` is a **reference-identity** (the `Material` / `Species` /
  * `Discipline` shape): a pure-data leaf template authored under
- * `/stuff/idea/corpo/Corpo/<key>`, read by the catalogue directly from
+ * `/corpo/<firm>/idea/Corpo/<key>`, read by the catalogue directly from
  * `template.data` (never cloned as live Stuff). The catalogue
  * (`/platform/idea/catalogue/CorpoCatalogue`) scans these templates at boot to build its
  * descriptor cache.
@@ -29,7 +29,6 @@
  */
 
 import { Idea } from "../../../lib/stuff/Idea";
-import { TemplatePathPrefixes } from "../../../lib/paths";
 import type { FieldMeta } from "../../../lib/mixin";
 
 /**
@@ -50,8 +49,8 @@ export interface CorpoDescriptor {
 }
 
 export default class Corpo extends Idea {
-  /** Per-instance template path prefix: `/stuff/idea/corpo/Corpo/<key>`. */
-  static readonly TEMPLATE_PATH_PREFIX = TemplatePathPrefixes.corpo;
+  /** The class every firm's row names — the catalogue finds firms by it. */
+  static readonly CLASS_PATH = "/platform/idea/corpo/Corpo";
 
   /** Durable join key (e.g. `'veshko'`). Non-empty. */
   public key: string = "";

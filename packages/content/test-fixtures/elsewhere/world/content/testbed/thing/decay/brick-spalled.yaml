@@ -7,7 +7,7 @@ data:
   shortDescription: spalled brick
   keywords: [brick, "spalled brick"]
   longDescription: A brick for the testbed.
-  _materialPath: /stuff/idea/material/ceramic/brick
+  _materialPath: /nature/idea/material/ceramic/brick
   mass: 3
   decay:
     whole: { frost: spalled }

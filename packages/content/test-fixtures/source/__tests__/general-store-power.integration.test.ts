@@ -129,8 +129,8 @@ describe('⭐ the general store’s meter', () => {
       doc(COLD_ROOM, ['exits', 'props']),
     ]);
     standMaterials([
-      '/stuff/idea/material/wood/pine',
-      '/stuff/idea/material/glass/glass',
+      '/nature/idea/material/wood/pine',
+      '/nature/idea/material/glass/glass',
     ]);
     ModuleApi.registerPackSource(codeOf('energy'), '/system/energy');
     installV1QuantityMarshallers();

@@ -29,8 +29,8 @@ import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const COPPER = '/stuff/idea/material/element/copper';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const COPPER = '/nature/idea/material/element/copper';
 
 function lump(kgEach: number, count: number, grade: number): Ore {
   const o = makeStuff(() => new Ore());
@@ -80,7 +80,7 @@ describe('the smelt', () => {
 
   it('⚠ a charge with no copper in it yields an honest ZERO, never a token bar', () => {
     const o = lump(1, 10, 0.2);
-    expect(o.metalFractionOf('/stuff/idea/material/element/iron')).toBe(0);
+    expect(o.metalFractionOf('/nature/idea/material/element/iron')).toBe(0);
   });
 
   it('⭐⭐ the furnace’s two heats are pinned by FOUR physical facts at once', () => {
@@ -199,7 +199,7 @@ describe('⭐ the metal faucets are closed', () => {
   it('⭐ bronze is copper AND TIN, and the fractions sum to one', () => {
     const bronze = YAML.parse(
       readFileSync(
-        rowFile('/stuff/idea/material/alloy/bronze'),
+        rowFile('/nature/idea/material/alloy/bronze'),
         'utf8',
       ),
     ) as { data: { tags: string[]; composition: Array<{ materialPath: string; fraction: number }> } };
@@ -216,8 +216,8 @@ describe('⭐ the metal faucets are closed', () => {
     const byPath = Object.fromEntries(
       bronze.data.composition.map((c) => [c.materialPath, c.fraction]),
     );
-    expect(byPath['/stuff/idea/material/element/copper']).toBeCloseTo(0.88, 6);
-    expect(byPath['/stuff/idea/material/element/tin']).toBeCloseTo(0.12, 6);
+    expect(byPath['/nature/idea/material/element/copper']).toBeCloseTo(0.88, 6);
+    expect(byPath['/nature/idea/material/element/tin']).toBeCloseTo(0.12, 6);
     expect(
       bronze.data.composition.reduce((a, c) => a + c.fraction, 0),
     ).toBeCloseTo(1, 6);
@@ -227,7 +227,7 @@ describe('⭐ the metal faucets are closed', () => {
 
   it('⭐⭐ alloying is not averaging — bronze is harder than EITHER constituent', () => {
     const read = (f: string): { hardness: number; meltingPoint?: number } =>
-      (YAML.parse(readFileSync(rowFile(`/stuff/idea/material/${f}`), 'utf8')) as
+      (YAML.parse(readFileSync(rowFile(`/nature/idea/material/${f}`), 'utf8')) as
         { data: { hardness: number; meltingPoint?: number } }).data;
     const bronze = read('alloy/bronze');
     const tin = read('element/tin');

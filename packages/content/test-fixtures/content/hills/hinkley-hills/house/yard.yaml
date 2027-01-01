@@ -30,7 +30,7 @@ data:
   keywords: [yard, behind, house]
   register: definite
   alternateNames: [garden, back, plot]
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # Full open sky — the whole point of being out here. A carrot wants 120
   # lux to be unlimited by light; a windowsill gives 30.
   # ⚠ A FLUX, read over the room's area — its zone's 6 m cell in the Hinkley lots
@@ -52,7 +52,7 @@ data:
     # bed and a standpipe and no can is ground you cannot actually work.
     # Born-with, so it lands once on first provisioning and is then the
     # owner's, recorded in their own yard's snapshot.
-    - /stuff/thing/vessel/watering-can
+    - /goods/tableware/thing/vessel/watering-can
     # ⭐ The pipe that brings water into this room (water-supply D10).
     - /world/terminus/hills/hinkley-hills/thing/service-run
   details:

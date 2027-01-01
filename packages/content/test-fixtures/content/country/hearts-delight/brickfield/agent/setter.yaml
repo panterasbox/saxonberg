@@ -4,9 +4,9 @@
 # how few bricks go into the channels to come out clinker — Emmet is a
 # good one.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Emmet Crane
   keywords: [emmet, crane, setter]
   alternateNames: ["emmet", "crane"]

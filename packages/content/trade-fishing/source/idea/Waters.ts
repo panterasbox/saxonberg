@@ -44,8 +44,8 @@ export const FISHING_DISCIPLINE = 'fishing';
 /** This singleton's own template path. */
 export const WATERS_PATH = '/trade/fishing/idea/Waters';
 /** The two waters a trap can lie in when no shore has drawn it. */
-const FRESH_WATER = '/stuff/idea/material/bulk/water';
-const SALT_WATER = '/stuff/idea/material/bulk/salt-water';
+const FRESH_WATER = '/nature/idea/material/bulk/water';
+const SALT_WATER = '/nature/idea/material/bulk/salt-water';
 /** Salinity at and above which a reach is the sea's water (ppt). */
 const SEA_PPT = 25;
 

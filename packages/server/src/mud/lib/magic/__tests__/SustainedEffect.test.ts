@@ -48,7 +48,7 @@ const ORIGIN: MagicProvenance = {
 function makeActor(): TestCharacter {
   const n = seq++;
   const species = makeStuff(() => new Species());
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/sustained-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/sustained-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   return actor;

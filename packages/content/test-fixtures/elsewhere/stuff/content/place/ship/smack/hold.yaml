@@ -13,11 +13,11 @@ data:
   shortDescription: fish hold
   keywords: [hold, fish hold, below]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   longDescription: |
     A deep, narrow hold under the hatch, its boards scrubbed but still smelling of fish and salt, with pound boards to keep a catch from shifting.
-  enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
-  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.04 }
+  enclosure: { material: /nature/idea/material/wood/oak, thicknessM: 0.05 }
+  roof: { material: /nature/idea/material/wood/pine, thicknessM: 0.04 }
   # ⭐ Her plan: just above her keel — the first of
   # her rooms the water comes into.
   floorM: 0.3

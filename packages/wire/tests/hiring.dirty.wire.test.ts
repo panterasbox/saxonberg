@@ -62,7 +62,7 @@ declareFile({
   // `saxonberg` ships the Moderators' Guild and its ad (alpha-places D23);
   // `test-fixtures` the realm's rows (the banking hall) and the staged
   // Criers' Guild with its waged newsroom (standing W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
+  packs: ['platform', 'test-fixtures', 'nature', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 

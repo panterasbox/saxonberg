@@ -339,7 +339,7 @@ export default class TextileWork {
         // ⭐ (cleanliness D22) Scutching fills a shut room with flax dust,
         // which flashes on a spark if it is let build.
         if (opts.room && MixinApi.isAtmospheric(opts.room)) {
-          opts.room.addAtmosphereContent('/stuff/idea/material/gas/flax-dust', charge * 10);
+          opts.room.addAtmosphereContent('/nature/idea/material/gas/flax-dust', charge * 10);
         }
         if (!this.actor.isDestroyed() && MixinApi.isHygienic(this.actor)) {
           // The act loads the pack's own dirt it lands (documents D7).

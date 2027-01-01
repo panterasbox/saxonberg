@@ -24,7 +24,7 @@ import type { BuildContribution } from '@saxonberg/server/mud/lib/craft/ManualBu
 const OIL = '/trade/painting/idea/material/linseed-oil';
 const OCHRE = '/trade/painting/idea/material/yellow-ochre';
 const TURPS = '/trade/painting/idea/material/turpentine';
-const EGG = '/stuff/idea/material/food/egg';
+const EGG = '/trade/ranching/idea/material/food/egg';
 
 function rowData(rel: string): Record<string, unknown> {
   return (parse(readFileSync(rowFile(`/trade/painting/idea/material/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;

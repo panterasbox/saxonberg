@@ -5,6 +5,6 @@ data:
   keywords: [shoulder, "pork shoulder", joint, cut]
   longDescription: >-
     A square pink joint under a thick cap of white fat, the blade bone running through it and the grain going three ways at once.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/shoulder
+  _materialPath: /nature/idea/material/tissue/muscles/pork/shoulder
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/shoulder
+    - /nature/idea/material/tissue/muscles/pork/shoulder

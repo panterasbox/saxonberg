@@ -8,8 +8,8 @@ data:
   shortDescription: testbed passage
   keywords: [passage, testbed]
   register: definite
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
   longDescription: |
     A narrow stone passage running east from the cellar and ending in a blank wall. A single flag in the floor sits a shade proud of the rest.
 

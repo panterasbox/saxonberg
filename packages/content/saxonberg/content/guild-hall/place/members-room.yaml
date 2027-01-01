@@ -2,7 +2,7 @@
 # from the lounge; the privilege itself") — behind the MEMBERS door, keyed
 # by membership in the Moderators' Guild (alpha-places D12). The guild's
 # title, as the hall's.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: 4, z: 0 }

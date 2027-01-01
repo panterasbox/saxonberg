@@ -1,8 +1,8 @@
 # Russian dandelion root — the root that carries rubber. `rubber-root` is
 # the tag the milling recipe's slot matches.
-extends: /stuff/idea/material/kind/vegetable
+extends: /nature/idea/material/kind/vegetable
 data:
-  smells: [{ aroma: /base-library/aromas/living/earth, strength: 10 }]
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 10 }]
   name: dandelion root
   keywords: [dandelion, "dandelion root", kok-saghyz]
   appearance: pale fleshy root threaded with white
@@ -20,4 +20,4 @@ data:
     carb: 150000
     protein: 20000
   tags: ["rubber-root", "plant", "organic", "once-living"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz, tissueType: root }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz, tissueType: root }

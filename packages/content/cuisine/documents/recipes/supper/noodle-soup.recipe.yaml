@@ -29,7 +29,7 @@ inputSlots:
   massKg: 0.06
   upTo: 2
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: yellow noodles tangled in clear broth
 outputApplication: edible
 outputPortionL: 0.45

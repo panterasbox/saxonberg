@@ -26,7 +26,7 @@ toolCapabilities: [still]
 # The spirit draws the oil out of the berries, which is all of what a gin
 # smells of: far more than thirty grams of whole ones would.
 imparts:
-- { type: /base-library/aromas/living/wood/resin/juniper, amount: 40 }
+- { type: /nature/aromas/living/wood/resin/juniper, amount: 40 }
 outputApplication: bulk
 outputTemplate: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle
 outputMaterial: /trade/distilling/idea/material/spirit/gin

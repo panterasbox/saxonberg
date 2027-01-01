@@ -38,7 +38,7 @@ import {
 // (the purge takes them, and the corpse).
 declareFile({
   file: 'client-surface.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'trade-hospitality', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'trade-hospitality', 'nature'],
 });
 
 /** The hall: a shelf of three like things, a screen, three seats. */

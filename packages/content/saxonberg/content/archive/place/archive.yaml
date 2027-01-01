@@ -7,7 +7,7 @@
 #
 # The Archive's title (`/compact/executive/organization/archive`, whose appointing authority is
 # the Archivist's office — D24).
-extends: /stuff/place/granite-and-slate
+extends: /platform/place/granite-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 2, y: -2, z: 0 }

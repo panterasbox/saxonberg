@@ -67,9 +67,12 @@ declareFile({
     'test-fixtures',
     'panterasbox-lounge',
     'trade-hospitality',
-    'arcane-library',
-    'generic-objects',
     'arcana',
+    'arms',
+    'furniture',
+    'tableware',
+    'tools',
+    'nature',
     'trade-chandlery',
     'trade-fishing',
     'trade-sericulture',
@@ -79,7 +82,7 @@ declareFile({
     'trade-forestry',
     'transport',
     'trade-distilling',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -415,7 +418,7 @@ suite('1–5. `source::verb`', () => {
     const word = `caiopot${Date.now().toString(36)}`;
     const stage = async (ripe: boolean): Promise<string> => {
       const pot = await hand(s, '/trade/farming/thing/pot/small', {
-        interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
+        interiorMaterial: '/nature/idea/material/bulk/potting-soil',
         interiorAmount: 0.5,
       });
       const seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
@@ -454,8 +457,8 @@ suite('6. `pour` is one act, unscoped', () => {
   afterAll(parkAll);
   it('6a. from a jug into a glass', async () => {
     const s = await stager(uniqueHandle('caio-pourer'), BAR);
-    const jug = await hand(s, '/stuff/thing/vessel/pail', {
-      interiorMaterial: '/stuff/idea/material/bulk/water',
+    const jug = await hand(s, '/trade/coopering/thing/pail', {
+      interiorMaterial: '/nature/idea/material/bulk/water',
       interiorAmount: 1,
     });
     const glass = await hand(s, '/trade/hospitality/thing/serving-vessel/rocks');
@@ -645,7 +648,7 @@ suite('10. plant a seed in a bed, grow it (staged), harvest', () => {
     s = await stager(uniqueHandle('caio-grower'), SQUARE);
     // The pot-as-a-bed (husbandry: a pot is a bed with one slot), filled.
     pot = await hand(s, '/trade/farming/thing/pot/small', {
-      interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
+      interiorMaterial: '/nature/idea/material/bulk/potting-soil',
       interiorAmount: 0.5,
     });
     seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
@@ -697,22 +700,22 @@ suite('11. put into a container, onto a surface, into a slot, into a feeder', ()
     s = await stager(uniqueHandle('caio-putter'), SQUARE);
     const fixtures: [string, string, Record<string, unknown>?][] = [
       ['crate', '/trade/farming/thing/crate/crate'],
-      ['table', '/stuff/thing/fixture/fitting/table'],
+      ['table', '/goods/furniture/thing/fixture/fitting/table'],
       // ⭐ With soil: a plant fits a slot by the root room it would get, and
       // an empty pot has none (11c's first record, an unclaimed slot).
       [
         'pot',
         '/trade/farming/thing/pot/small',
-        { interiorMaterial: '/stuff/idea/material/bulk/potting-soil', interiorAmount: 0.5 },
+        { interiorMaterial: '/nature/idea/material/bulk/potting-soil', interiorAmount: 0.5 },
       ],
-      ['saucer', '/stuff/thing/vessel/saucer'],
+      ['saucer', '/goods/tableware/thing/vessel/saucer'],
     ];
     for (const [k, tpl, fields] of fixtures) {
       id[k] = await hand(s, tpl, fields);
       holder[id[k]!] = k;
       expectOk(await s.cmd(`drop #${id[k]}`));
     }
-    id.rag = await hand(s, '/stuff/thing/rag');
+    id.rag = await hand(s, '/platform/thing/issued/rag');
     id.stone = await hand(s, '/trade/farming/thing/field-stone');
     id.mint = await hand(s, '/goods/cuisine/thing/plant/mint');
     id.rations = await hand(s, '/world/terminus/city/general-store/thing/rations');
@@ -863,14 +866,14 @@ suite('12. order a drink, then each of the six services', () => {
 
   it('12e. repair — the cobbler', async () => {
     await order('12e.order-repair', COBBLER, async (p) => {
-      const knife = await hand(p, '/stuff/thing/arms/belt-knife');
+      const knife = await hand(p, '/goods/arms/thing/belt-knife');
       return `order resole for #${knife}`;
     }, undefined, TESTBED);
   }, 300_000);
 
   it('12f. burial — the undertaker', async () => {
     await order('12f.order-burial', NECROPOLIS, async (p) => {
-      const body = await hand(p, '/stuff/thing/Corpse');
+      const body = await hand(p, '/platform/thing/issued/Corpse');
       return `order burial for #${body}`;
     });
   }, 300_000);
@@ -898,7 +901,7 @@ suite('13. treat a wound with a dressing, an affliction with a remedy', () => {
   const traumas = `self.conditions.filter(c => c.kind === 'trauma').map(c => ({ type: c.type, dressed: !!c.dressed, bleeding: !!c.bleeding }))`;
 
   it('13a. a laceration, dressed with a bandage', async () => {
-    const bandage = await hand(s, '/stuff/thing/bandage');
+    const bandage = await hand(s, '/goods/tools/thing/bandage');
     await ev(s, `ConditionApi.inflict(self, { mechanism: 'edge', site: 'body.arm.right', energy: 10 }).afflicted`);
     const { r } = await act(s, `treat --with #${bandage}`);
     check('13a.treat-wound', r, {
@@ -916,7 +919,7 @@ suite('13. treat a wound with a dressing, an affliction with a remedy', () => {
     // `wrong-treatment`: the verb classes the skin `fluid` and the row asks
     // `water` — the before-record keeps that, and W5 decides it.)
     const skin = await hand(s, '/world/terminus/city/general-store/thing/waterskin', {
-      interiorMaterial: '/stuff/idea/material/bulk/water',
+      interiorMaterial: '/nature/idea/material/bulk/water',
       interiorAmount: 1,
     });
     await ev(
@@ -967,13 +970,13 @@ suite('14. throw to a person, throw away, throw at a target', () => {
   it('14b. throw the ball, and it lands', async () => {
     // ⚠ Not a musket ball: balls STACK, so a thrown one merges into the
     // last run's on the ground and the record would differ run to run.
-    const ball = await hand(s, '/stuff/thing/cutlery/horn-spoon');
+    const ball = await hand(s, '/goods/tableware/thing/cutlery/horn-spoon');
     const { r } = await act(s, `throw #${ball}`);
     check('14b.throw-away', r, await ev(s, whereIs(ball, {})));
   }, 120_000);
 
   it('14c. throw the ball at Ann — an attack, through the consent gate', async () => {
-    const ball = await hand(s, '/stuff/thing/cutlery/horn-spoon');
+    const ball = await hand(s, '/goods/tableware/thing/cutlery/horn-spoon');
     const { r, prompts } = await act(s, `throw #${ball} at ${annName}`, () => 'no');
     check('14c.throw-at', r, {
       prompts,
@@ -1009,8 +1012,8 @@ suite('15. read a page, read a display, cast from a scroll', () => {
     // ⚠ Not identify: at HEAD `read` on an identify scroll dies in the
     // controller (`reading 'replace'` of undefined) before any working —
     // remove-curse asks for its mark, which is the shape worth recording.
-    const scroll = await hand(s, '/stuff/thing/magic/scroll-of-remove-curse');
-    const mark = await hand(s, '/stuff/thing/cutlery/horn-spoon');
+    const scroll = await hand(s, '/system/arcana/thing/magic/scroll-of-remove-curse');
+    const mark = await hand(s, '/goods/tableware/thing/cutlery/horn-spoon');
     const { r, prompts } = await act(s, `${CAST_COMMAND} #${scroll}`, () => mark);
     check('15c.cast-scroll', r, {
       prompts,
@@ -1078,7 +1081,7 @@ suite('16. an alternate `harvest` controller: same world, other words', () => {
   it('16. the state and the duration are step 10c\'s; the words are not', async () => {
     const s = await stager(uniqueHandle('caio-doctrine'), SQUARE);
     const pot = await hand(s, '/trade/farming/thing/pot/small', {
-      interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
+      interiorMaterial: '/nature/idea/material/bulk/potting-soil',
       interiorAmount: 0.5,
     });
     const seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
@@ -1217,7 +1220,7 @@ suite('22. the institution nouns', () => {
   afterAll(parkAll);
   it('22a. `store deposit`, then the receipt draws it back', async () => {
     const s = await stager(uniqueHandle('caio-depositor'), DEPOT);
-    const rag = await hand(s, '/stuff/thing/rag');
+    const rag = await hand(s, '/platform/thing/issued/rag');
     const dep = await s.cmd(`store deposit #${rag}`);
     expectOk(dep);
     expect(await ev(s, `self.getContents().some(c => c.stuffId === '${rag}')`), 'it left the hand').toBe(false);
@@ -1260,9 +1263,9 @@ suite('23. where a verb looks first', () => {
   it('23. `cut ice` binds the block underfoot, not the lump in hand; `--strict` names both', async () => {
     const s = await stager(uniqueHandle('caio-cutter'), BAKERY);
     await hand(s, '/trade/ice/thing/ice-saw');
-    const block = await hand(s, '/stuff/thing/casting/ice-block');
+    const block = await hand(s, '/nature/thing/ice-block');
     expectOk(await s.cmd(`drop #${block}`));
-    await hand(s, '/stuff/thing/casting/ice-lump');
+    await hand(s, '/nature/thing/ice-lump');
     await s.drainProse();
     const r = await s.cmd('cut ice');
     // ⚠ Refused: a bare block is no marked sheet (cutting a real sheet wants a

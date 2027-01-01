@@ -91,7 +91,7 @@ function seedDomain(): void {
   add('/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor');
   // The door the warren hangs in each room's way (boundary build, D6).
   add('/world/terminus/eternal/duncan-hall/thing/dorm-door', '/platform/thing/Door', { shortDescription: 'dorm-room door', keywords: ['door'], locked: true, closesBehind: true });
-  add('/stuff/idea/exits/stair', '/platform/idea/Exit');
+  add('/platform/idea/exits/stair', '/platform/idea/Exit');
 
   add(DormWarren.WARREN_PATH, '/world/terminus/eternal/duncan-hall/idea/DormWarren');
   // D16 step 2: the unit's degenerate one-room programme row.
@@ -142,7 +142,7 @@ function seedDomain(): void {
   add(FIXTURES[2]!, '/platform/thing/Chest', {
     shortDescription: 'a footlocker',
   });
-  add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
+  add('/platform/thing/issued/Key', '/platform/thing/Key', { shortDescription: 'a key' });
 }
 
 /** Seed a unit parcel row directly (a provisioned unit). */

@@ -14,7 +14,7 @@ import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 /** The rows the two packs under test ship. */
 const ROWS = new Set(
   packFiles()
-    .filter((f) => f.tree === 'content' && ['test-fixtures', 'base-library'].includes(f.pack))
+    .filter((f) => f.tree === 'content' && ['test-fixtures', 'nature'].includes(f.pack))
     .map((f) => f.address),
 );
 
@@ -49,9 +49,9 @@ describe('The Weeping Moor — content integrity', () => {
     // that names its tarn as the Holloway's head.
     expect(heath.class).toBe('/platform/place/Shore');
     expect(heath.data?.waters).toEqual({ tarn: 'holloway:head' });
-    expect(heath.data?._biomePath).toBe('/stuff/idea/biome/outdoor/baseline');
+    expect(heath.data?._biomePath).toBe('/nature/idea/biome/outdoor/baseline');
     expect(heath.data?._address).toBe('moor/heath');
-    expect(templateExists('/stuff/idea/biome/outdoor/baseline')).toBe(true);
+    expect(templateExists('/nature/idea/biome/outdoor/baseline')).toBe(true);
     for (const p of (heath.data?.adornments ?? []) as string[]) {
       expect(templateExists(p)).toBe(true);
     }
@@ -60,7 +60,7 @@ describe('The Weeping Moor — content integrity', () => {
   it('the weeping chamber is an indoor scope-pinned rain room', () => {
     const chamber = seed('/world/moor/weeping-chamber');
     expect(chamber.class).toBe('/platform/place/Locale');
-    expect(chamber.data?._biomePath).toBe('/stuff/idea/biome/indoor/baseline');
+    expect(chamber.data?._biomePath).toBe('/nature/idea/biome/indoor/baseline');
     expect(chamber.data?._weatherPin).toEqual({ type: 'rain', mode: 'frozen' });
     expect(chamber.data?._humidity).toBe(98); // authored sodden air
     expect(chamber.data?._address).toBe('moor/chamber');

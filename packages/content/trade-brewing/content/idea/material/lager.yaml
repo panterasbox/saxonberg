@@ -1,7 +1,7 @@
 # Lager — brewing's second line. Category tags `beer`, `lager`.
 extends: /trade/brewing/idea/material/kind/beer
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 200 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/beer, strength: 200 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 0.6 }, { type: bitter, amount: 0.05 }]
   name: lager
   keywords: [lager, beer, brew]
@@ -20,4 +20,4 @@ data:
   nutrientAmounts:
     carb: 11000
     water: 925000
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

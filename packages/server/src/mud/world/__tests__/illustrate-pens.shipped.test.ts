@@ -27,9 +27,9 @@ const SHIPPED: Array<[file: string, path: string]> = [
   ['panterasbox-lounge/documents/pens/engraving.illustration-pen.yaml', '/world/lounge/pens/engraving'],
   ['panterasbox-lounge/documents/pens/poster.illustration-pen.yaml', '/world/lounge/pens/poster'],
   ['saxonberg/documents/pens/beaux-arts.illustration-pen.yaml', '/world/saxonberg/pens/beaux-arts'],
-  ['species/elsewhere/stuff/documents/pens/audubon.illustration-pen.yaml', '/stuff/pens/audubon'],
-  ['species/elsewhere/stuff/documents/pens/portrait.illustration-pen.yaml', '/stuff/pens/portrait'],
-  ['generic-objects/documents/pens/encyclopedie.illustration-pen.yaml', '/generic-objects/pens/encyclopedie'],
+  ['nature/documents/pens/audubon.illustration-pen.yaml', '/nature/pens/audubon'],
+  ['nature/documents/pens/portrait.illustration-pen.yaml', '/nature/pens/portrait'],
+  ['tools/documents/pens/encyclopedie.illustration-pen.yaml', '/goods/tools/pens/encyclopedie'],
 ];
 
 const catalogue = (): PenCatalogue =>

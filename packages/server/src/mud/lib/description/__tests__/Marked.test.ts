@@ -203,7 +203,7 @@ describe('the read is the thing’s (Readable, controller-liquidity W8)', () => 
     }
     function person(): Cast {
       const c = makeStuffAtPath(() => new Cast(), `/world/_test/agent/reader-${seq++}`);
-      c.setSpecies(makeStuffAtPath(() => new Person(), `/stuff/idea/species/_test/people-${seq++}`));
+      c.setSpecies(makeStuffAtPath(() => new Person(), `/nature/idea/species/_test/people-${seq++}`));
       return c;
     }
 

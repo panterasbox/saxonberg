@@ -4,11 +4,11 @@
 # dossier a named person carries. Its clothes, its being alive and its body's needs (`fends`) are
 # the kind's. Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   name: Pell
   pronouns: they
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
   keywords: [pell, gnome, person]
   shortDescription: wiry gnome in a borrowed shirt
   longDescription: |

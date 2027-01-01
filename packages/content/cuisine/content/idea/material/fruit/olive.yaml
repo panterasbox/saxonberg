@@ -1,7 +1,7 @@
 # Olive — produce's food material; tag `olive` is the recipe category (a garnish slot, a press's item slot, the par sheet).
 extends: /goods/cuisine/idea/material/kind/fruit
 data:
-  smells: [{ aroma: /base-library/aromas/works/oil/olive, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/works/oil/olive, strength: 60 }]
   name: olive
   keywords: [olive]
   appearance: "a green olive, brine-wet"
@@ -34,6 +34,6 @@ data:
         gains:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
-          - { aroma: /base-library/aromas/food/burning, amount: 3000 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
   tags: ["solid", "food", "produce", "olive", "fruit"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea, tissueType: fruit }

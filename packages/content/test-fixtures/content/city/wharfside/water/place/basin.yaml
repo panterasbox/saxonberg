@@ -14,7 +14,7 @@ data:
   shortDescription: water below the quay
   keywords: [water, river, basin, kestrel]
   register: definite
-  _biomePath: /stuff/idea/biome/water/open
+  _biomePath: /nature/idea/biome/water/open
   longDescription: |
     You are in the basin at the foot of the quay steps, the stone of the embankment going straight up out of the water beside you, green below the summer line. Out past the end of the wall the Kestrel goes by, brown and cold; in here the water is still, and the city stands over you with its back turned.
   coords: { x: 0, y: 0, z: 0 }

@@ -37,8 +37,8 @@ import { PerceptionApi } from "@saxonberg/server/mud/api/perception";
 
 export const TINTED_MIXIN = "TintedMixin";
 
-const IRON = "/stuff/idea/material/element/iron";
-const CARBON = "/stuff/idea/material/element/carbon";
+const IRON = "/nature/idea/material/element/iron";
+const CARBON = "/nature/idea/material/element/carbon";
 
 /** Numeric pack-setting read with a seeded-literal fallback. */
 function dial(key: string, fallback: number): number {

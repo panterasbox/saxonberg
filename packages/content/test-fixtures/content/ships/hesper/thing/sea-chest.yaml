@@ -13,9 +13,9 @@ data:
   # Lashed down: nobody walks off with it.
   mass: 60
   props:
-    - /stuff/thing/clothes/field-jacket
-    - /stuff/thing/clothes/work-gloves
-    - /stuff/thing/clothes/hood
-    - /stuff/thing/clothes/canvas-shoes
+    - /trade/tailoring/thing/field-jacket
+    - /goods/clothing/thing/work-gloves
+    - /goods/clothing/thing/hood
+    - /goods/clothing/thing/canvas-shoes
     - /goods/cuisine/thing/larder/ration-stock
-    - /stuff/thing/items/bowl
+    - /goods/tableware/thing/bowl

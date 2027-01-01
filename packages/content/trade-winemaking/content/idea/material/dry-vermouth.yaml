@@ -1,7 +1,7 @@
-# Dry vermouth — a fortified wine (winemaking's, made with distilling's spirit). Category tags `vermouth`, `dry-vermouth`. The base-library row retires in phase 5.
+# Dry vermouth — a fortified wine (winemaking's, made with distilling's spirit). Category tags `vermouth`, `dry-vermouth`. The nature row retires in phase 5.
 extends: /trade/winemaking/idea/material/kind/wine
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/wine, strength: 300 }, { aroma: /base-library/aromas/food/herbs, strength: 200 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/wine, strength: 300 }, { aroma: /nature/aromas/food/herbs, strength: 200 }]
   tastes: [{ type: sweet, amount: 30 }, { type: sour, amount: 5 }, { type: bitter, amount: 0.05 }]
   name: dry vermouth
   keywords: [dry, vermouth]
@@ -16,4 +16,4 @@ data:
   ph: 3.3
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "vermouth", "dry-vermouth"]
   nutrientAmounts: { water: 800000, sugar: 30000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

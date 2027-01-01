@@ -13,7 +13,7 @@ data:
   mass: 2.8
   capabilities: ["felling", "cutting", "striking"]
   epoch: medieval
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   # ⭐ What a felling axe is MADE OF (assembly D3): a smith's head on a
   # woodworker's helve, wedged by hand. The part names are the specific
   # words — `axe-head`, `helve` — because a bill's part is matched by
@@ -21,7 +21,7 @@ data:
   # `head`. Re-hanging a head on a fresh helve is `fit helve to axe`.
   bill:
     parts:
-      - { part: axe-head, template: /trade/smithing/thing/part/axe-head, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
-      - { part: helve, template: /trade/carpentry/thing/timber/axe-haft, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: axe-head, template: /trade/smithing/thing/part/axe-head, count: 1, role: structural, material: /nature/idea/material/element/iron, form: bladed }
+      - { part: helve, template: /trade/carpentry/thing/timber/axe-haft, count: 1, role: structural, material: /nature/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [axe-head, helve] }

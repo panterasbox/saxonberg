@@ -12,7 +12,7 @@ data:
   keywords: ["snake plant", snake, sansevieria, plant, houseplant]
   longDescription: |
     Stiff upright leaves stand in a blade-straight cluster, banded pale and dark like something that would rather not be touched. A snake plant, entirely indifferent to whether anyone remembers it exists.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata
   seedTemplatePath: /trade/farming/thing/seed/snake-plant
   # No moisture reserve — the water lives in the ground (see peace-lily).
   profile:

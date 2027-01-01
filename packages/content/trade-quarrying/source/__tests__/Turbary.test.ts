@@ -46,8 +46,8 @@ import { IMPROVEMENT_JOBS } from '@saxonberg/server/mud/lib/ground/Improvable';
 
 const ZONE = '/world/fx-moor/moor';
 const DEPOSIT = '/world/fx-moor/idea/deposit/heath';
-const PEAT = '/stuff/idea/material/organic/peat';
-const GRANITE = '/stuff/idea/material/rock/granite';
+const PEAT = '/nature/idea/material/organic/peat';
+const GRANITE = '/nature/idea/material/rock/granite';
 const TURF_ROW = '/trade/quarrying/thing/turf';
 
 const DAY = 86_400;

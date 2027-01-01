@@ -18,7 +18,7 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 
 beforeEach(() => installV1QuantityMarshallers());
 afterEach(() => StuffApi.clearAll());

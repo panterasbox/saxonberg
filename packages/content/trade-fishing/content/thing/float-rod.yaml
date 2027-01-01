@@ -20,4 +20,4 @@ data:
   breakStrain: 0.4
   presentsAt: surface
   hookGapeM: 0.006
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

@@ -28,7 +28,7 @@ data:
   keywords: [lamp, "safety lamp", davy, gauze, light]
   longDescription: |
     A squat brass oil lamp inside a tall cylinder of fine wire gauze, with a hooked handle and a thumbscrew to raise the wick. The gauze is black with soot and dented where it has been dropped, and through it the flame shows only as a dull smudge — which is the price of it, and worth paying.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 1.1
   lit: false
   # ⭐⭐ THE one authored fact. A naked flame is a lit Burner whose flame
@@ -36,7 +36,7 @@ data:
   flameEnclosed: true
   interiorBulk: true
   interiorCapacity: 0.4
-  interiorMaterial: /stuff/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
   interiorAmount: 0.4
   maxBurnPowerW: 240
   # Dimmer than a lantern, and the gauze is why. ⭐ The ceiling is scaled

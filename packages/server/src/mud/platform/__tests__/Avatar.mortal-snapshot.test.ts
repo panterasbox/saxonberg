@@ -85,10 +85,10 @@ function logout(avatar: Avatar): void {
 function makeAvatar(playerId: string): Avatar {
   seq += 1;
   const plan = makeStuff(() => new BodyPlan());
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/mortal-${seq}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/mortal-${seq}`);
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const species = makeStuff(() => new Species());
-  stampTemplatePathForTest(species, `/stuff/idea/species/animalia/mortal-${seq}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/animalia/mortal-${seq}`);
   species.setBodyPlan(plan);
 
   const avatar = makeStuff(() => new Avatar());

@@ -16,11 +16,11 @@ data:
   shortDescription: foundry
   keywords: [foundry, "molding floor", casting]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   extent: 8
   # A timber shed: plank walls, a slate roof.
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.03 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.02 }
   ambientSource: sky
   ambientOpening: windows
   ambientIntensity: 10000
@@ -57,7 +57,7 @@ data:
     - { template: /trade/smelting/thing/token-blank, count: 6 }
     - /trade/smelting/thing/molders-trowel
     # The die wants a hammer to strike on it.
-    - /stuff/thing/gear/smiths-hammer
+    - /trade/smithing/thing/smiths-hammer
     - /trade/smelting/thing/core-oven
     # The founder's pattern bell — anything can be a pattern, and a founder
     # keeps one of each bell he casts (`impress bell in flask`).
@@ -68,7 +68,7 @@ data:
     - /trade/ceramics/thing/mold/plaster-case
     - /trade/ceramics/thing/mold/tile-mold
     - /trade/ceramics/thing/tile-press
-    - /stuff/thing/fixture/water-butt
+    - /goods/furniture/thing/fixture/water-butt
     # Fuel for the core oven, in reach of it (the fire build's rule: every
     # room with a fire somebody is expected to light needs fuel).
     - { template: /trade/fuel/thing/charcoal, count: 2 }

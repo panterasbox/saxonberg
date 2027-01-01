@@ -76,7 +76,7 @@ function makeFixture(channels: SenseChannel[]): { giver: ReceivingGiver; locatio
   buildAllModalities();
   const bp = withTemplatePath(
     makeStuff(() => new BodyPlan()),
-    `/stuff/idea/species/BodyPlan/test-sense-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/BodyPlan/test-sense-${channels.join('-') || 'sessile'}`,
   );
   setFlatSenses(bp, 
     channels.map((ch) => ({
@@ -87,7 +87,7 @@ function makeFixture(channels: SenseChannel[]): { giver: ReceivingGiver; locatio
   );
   const sp = withTemplatePath(
     makeStuff(() => new Species()),
-    `/stuff/idea/species/test/sense-${channels.join('-') || 'sessile'}`,
+    `/nature/idea/species/test/sense-${channels.join('-') || 'sessile'}`,
   );
   sp.setBodyPlan(bp);
   const location = makeStuff(() => new TestLocation()) as TestLocation & {

@@ -8,5 +8,5 @@ data:
     what a patient may be given.
   capabilities:
     - { kind: prescribing }
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 0.1

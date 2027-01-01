@@ -1,6 +1,8 @@
 id: corpo-goodkin
 version: 0.2.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /corpo/goodkin
+grounds:
+  wiki: /wiki
 description: The goodkin corpo — its mark, its brands, and its org chart.
 # The corpo's own chart maintains its pack (content-packs wave 3, D8): the
 # organization row this pack ships, resident from boot.

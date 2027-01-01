@@ -9,7 +9,7 @@ data:
   longDescription: >
     A long scabbard of thin wooden slats covered in black leather, with an
     iron chape at the tip and a throat that grips the blade.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.6
   dimensions: { width: 0.07, depth: 0.025, height: 1.15 }
   shape: rod

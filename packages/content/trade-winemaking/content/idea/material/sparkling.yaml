@@ -2,7 +2,7 @@
 extends: /trade/winemaking/idea/material/kind/wine
 data:
   # Carbon dioxide, g/kg: six atmospheres of it in the bottle.
-  sensations: [{ type: /base-library/sensations/fizz, amount: 11 }]
+  sensations: [{ type: /nature/sensations/fizz, amount: 11 }]
   name: sparkling wine
   keywords: [sparkling, wine, fizz]
   appearance: "a pale sparkling wine, beading in the glass"
@@ -14,4 +14,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.2
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "wine", "sparkling", "carbonated"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

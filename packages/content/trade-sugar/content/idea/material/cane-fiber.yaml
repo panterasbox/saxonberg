@@ -5,8 +5,8 @@ class: /platform/idea/material/Fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.12 }, mold: { perYear: 0.1 } }
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 10 }]
-  burning: [{ aroma: /base-library/aromas/works/smoke/straw-smoke, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/straw, strength: 10 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/straw-smoke, strength: 300 }]
   name: bagasse
   keywords: [bagasse, fiber, trash, megass]
   appearance: shredded pale fiber, damp and sweet-smelling
@@ -18,4 +18,4 @@ data:
   tags: ["solid", "fuel", "bagasse", "organic", "once-living", "flammable"]
   heatOfCombustion: 8
   autoignitionTemperature: 560
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

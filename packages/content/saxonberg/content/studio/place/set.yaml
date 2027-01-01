@@ -10,7 +10,7 @@
 # The studios' own title (the studio row is
 # `/world/saxonberg/studio/idea/panteras-box-studios`, in this venue). The green room is
 # behind a keyed door that opens for the crew's seats (alpha-places D12).
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 2, y: 2, z: 0 }

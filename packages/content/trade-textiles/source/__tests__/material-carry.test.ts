@@ -38,8 +38,8 @@ import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { rememberFabric } from "@saxonberg/server/mud/lib/material/__tests__/fabrics";
 import { TestHarnessApi } from "@saxonberg/server/mud/api/test-harness";
 
-const LINEN = "/stuff/idea/material/textile/linen";
-const WOOL = "/stuff/idea/material/textile/wool";
+const LINEN = "/nature/idea/material/textile/linen";
+const WOOL = "/nature/idea/material/textile/wool";
 
 let actor: TestActor;
 let room: TestActor;

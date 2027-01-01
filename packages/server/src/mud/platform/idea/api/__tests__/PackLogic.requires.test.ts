@@ -193,16 +193,16 @@ describe('the requires phase — titles', () => {
     const root = writePack('lounge', [ROW('stuff/idea/lounge/bar.yaml')], {
       manifest: {
         maintainers: '/studio/lounge/groups/lounge',
-        requires: { groups: [{ path: '/studio/lounge/groups/lounge', purpose: 'the lounge team' }], title: [{ extent: '/stuff/idea/lounge' }, { extent: '/studio/lounge', holder: { group: '/studio/lounge/groups/lounge' } }] },
+        requires: { groups: [{ path: '/studio/lounge/groups/lounge', purpose: 'the lounge team' }], title: [{ extent: '/studio' }, { extent: '/studio/lounge', holder: { group: '/studio/lounge/groups/lounge' } }] },
       },
     });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
-    expect(r!.requires.titlesGranted).toEqual(['/studio/lounge/groups/lounge', '/stuff/idea/lounge', '/studio/lounge']);
+    expect(r!.requires.titlesGranted).toEqual(['/studio/lounge/groups/lounge', '/studio', '/studio/lounge']);
     expect(parcels).toEqual([
       // ⭐ The group's own path: its pen the PM's office, never the roll's own members (D6).
       { extent: '/studio/lounge/groups/lounge', owner: { kind: 'office', office: 'prime-minister' } },
-      { extent: '/stuff/idea/lounge', owner: { kind: 'group', path: '/studio/lounge/groups/lounge' } },
+      { extent: '/studio', owner: { kind: 'group', path: '/studio/lounge/groups/lounge' } },
       { extent: '/studio/lounge', owner: { kind: 'group', path: '/studio/lounge/groups/lounge' } },
     ]);
     const undeclared = writePack('lounge-2', [ROW('stuff/thing/lounge2/bar.yaml')], {
@@ -354,12 +354,12 @@ describe('the requires phase — coverage and the bounded reconcile', () => {
   });
 
   it('a pack whose whole host chain claims nothing passes coverage vacuously (pre-wave-3 shape)', async () => {
-    const root = writePack('base-library', [ROW('stuff/idea/material/x.yaml')]);
+    const root = writePack('nature', [ROW('stuff/idea/material/x.yaml')]);
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     // Only its own maintainers group's path — the pen over the roll (paths D6).
-    expect(r!.requires.titlesGranted).toEqual(['/base-library/groups/maintainers']);
-    expect(r!.requires.groupsCreated).toEqual(['/base-library/groups/maintainers']);
+    expect(r!.requires.titlesGranted).toEqual(['/nature/groups/maintainers']);
+    expect(r!.requires.groupsCreated).toEqual(['/nature/groups/maintainers']);
   });
 
   it('a sold extent\'s rows are skipped-and-counted, never written; the host\'s holder still counts', async () => {

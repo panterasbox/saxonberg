@@ -56,10 +56,9 @@ declareFile({
     'trade-glass',
     'trade-quarrying',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -79,15 +78,15 @@ const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
 const T = {
   axe: '/trade/forestry/thing/felling-axe',
-  pail: '/stuff/thing/vessel/pail',
+  pail: '/trade/coopering/thing/pail',
   cordwood: '/trade/forestry/thing/cordwood',
   charcoal: '/trade/fuel/thing/charcoal',
   quicklime: '/trade/quarrying/thing/quicklime',
   woodAsh: '/trade/fuel/thing/wood-ash',
-  stove: '/stuff/thing/firebox/brazier',
+  stove: '/platform/thing/firebox/brazier',
   tallow: '/trade/chandlery/thing/tallow',
   kettle: '/trade/chandlery/thing/soap-kettle',
-  hearth: '/stuff/thing/firebox/Hearth',
+  hearth: '/platform/thing/firebox/Hearth',
   shirt: '/trade/tailoring/thing/shirt',
 };
 

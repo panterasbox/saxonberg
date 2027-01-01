@@ -129,7 +129,7 @@ describe('the iron pot', () => {
       m.setName('rain water');
       m.setTags(['liquid', 'water']);
       return m;
-    }, '/stuff/idea/material/_pot-water');
+    }, '/nature/idea/material/_pot-water');
     p.setBulkMaterial('interior', water);
     p.setBulkPayload('interior', { dissolvedSolidsKgPerL: 0.06 });
     p.getContents();

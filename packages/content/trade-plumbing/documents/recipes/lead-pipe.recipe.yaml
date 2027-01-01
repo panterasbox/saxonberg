@@ -8,7 +8,7 @@ inputSlots:
   - { slot: lead, category: metal, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: []
 outputTemplate: /trade/plumbing/thing/lead-pipe
-outputMaterial: /stuff/idea/material/element/lead
+outputMaterial: /nature/idea/material/element/lead
 outputApplication: tangible
 requiresHeatK: 620
 difficulty: standard

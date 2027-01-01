@@ -157,7 +157,7 @@ test.describe('the CMS — the walk', () => {
       await expect(results).toContainText('/wiki/main/lambret', { timeout: 20_000 });
       // ⭐ The content read rule stands (owner, 2026-12-22): a player who
       // holds nothing reads no content row under /stuff — no content hit.
-      await expect(results).not.toContainText('/stuff/idea/species/lambret');
+      await expect(results).not.toContainText('/nature/idea/species/lambret');
       await expect(results).toContainText('source');
       await page.screenshot({ path: 'test-results/cms-walk-3-search.png' });
       await results.getByRole('button', { name: '/wiki/main/lambret' }).click();

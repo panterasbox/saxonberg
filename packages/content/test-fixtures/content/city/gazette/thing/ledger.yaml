@@ -7,7 +7,7 @@ data:
   keywords: [ledger, book, "gazette ledger"]
   register: definite
   longDescription: A heavy ledger bound in green cloth, open on the counter.
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper
   mass: 3
   registerPrefix: /world/terminus/city/gazette/feed
   registerTitle: the book of the Terminus Gazette

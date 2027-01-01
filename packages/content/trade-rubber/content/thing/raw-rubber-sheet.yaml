@@ -9,7 +9,7 @@ data:
     A flat, pale sheet of coagulated latex the size of the pan it set in,
     still damp on the underside — tacky in a warm room, stiff as leather
     in a cold one.
-  _materialPath: /stuff/idea/material/organic/raw-rubber
+  _materialPath: /nature/idea/material/organic/raw-rubber
   mass: 1
   # A cast that has cooled: it is handled at the room's temperature
   # (a Casting otherwise starts at its pour heat and scalds the hand).

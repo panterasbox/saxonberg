@@ -1,4 +1,4 @@
-extends: /stuff/thing/fixture/fitting/table
+extends: /goods/furniture/thing/fixture/fitting/table
 data:
   shortDescription: marble table
   keywords: [table, marble, top]

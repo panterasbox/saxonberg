@@ -36,14 +36,14 @@ function data(absPath: string): Record<string, unknown> {
   return (row(absPath).data ?? row(absPath)) as Record<string, unknown>;
 }
 
-const SALT_MATERIAL = '/stuff/idea/material/mineral/salt';
+const SALT_MATERIAL = '/nature/idea/material/mineral/salt';
 
 describe('the brine profile is wired to the water it evaporates', () => {
   const profile = data(
     documentFile('/trade/quarrying/maturation-profiles/brine'),
   );
   const seaWater = data(
-    rowFile('/stuff/idea/material/bulk/salt-water'),
+    rowFile('/nature/idea/material/bulk/salt-water'),
   );
 
   it('⭐⭐ its `inputCategory` is a tag the sea water ACTUALLY carries', () => {
@@ -86,14 +86,14 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
   it('the pan — ⭐ the brine CRYSTALLIZES to it (ceramics W8)', () => {
     // The profile takes the water; what sets is the sea water's own
     // `crystallizesTo` product, and the liquor left is bittern.
-    const seaWater = data(rowFile('/stuff/idea/material/bulk/salt-water'));
+    const seaWater = data(rowFile('/nature/idea/material/bulk/salt-water'));
     const into = seaWater.crystallizesTo as { product: string; residue: string };
     expect(into.product).toBe(SALT_MATERIAL);
-    expect(into.residue).toBe('/stuff/idea/material/bulk/bittern');
+    expect(into.residue).toBe('/nature/idea/material/bulk/bittern');
     const profile = data(
       documentFile('/trade/quarrying/maturation-profiles/brine'),
     );
-    expect(profile.productMaterial).toBe('/stuff/idea/material/bulk/salt-water');
+    expect(profile.productMaterial).toBe('/nature/idea/material/bulk/salt-water');
   });
 
   it('the face — the halite band `wins:` the material, as BULK', () => {
@@ -131,7 +131,7 @@ describe('the two apparatuses are ROWS, and neither is a class', () => {
     // drains the bittern below; `MaturingMixin` takes the water.
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
     const d = (pan.data ?? {}) as Record<string, unknown>;
-    expect(d.castTemplate).toBe('/stuff/thing/salt-crystals');
+    expect(d.castTemplate).toBe('/nature/thing/salt-crystals');
     // ⛔ `closure` is LIQUID RETENTION, not the lid: it said `none` (not a
     // rung; it retained by accident of a NaN), then `open` (a rung: a
     // SIEVE — the brine ran through to the floor). A pan with no lid holds

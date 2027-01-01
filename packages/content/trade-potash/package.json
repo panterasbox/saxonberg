@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The ashery — wood ash to lye to black salts to pearl ash; the egg; the ash-man's round.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-chandlery": "workspace:*",
     "@saxonberg/content-trade-fuel": "workspace:*",

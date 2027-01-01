@@ -8,4 +8,4 @@ data:
     A short straight bar of iron, thicker at the middle where a slot is
     cut through it for a tang, the ends filed round.
   mass: 0.12
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

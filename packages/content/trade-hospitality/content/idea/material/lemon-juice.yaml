@@ -2,7 +2,7 @@
 # material). Tag `lemon-juice` is what a sour slot matches.
 extends: /trade/hospitality/idea/material/kind/fresh-juice
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus/lemon, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus/lemon, strength: 300 }]
   name: lemon juice
   keywords: [lemon, lemon-juice, juice]
   appearance: pale, sharp lemon juice
@@ -18,4 +18,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 2.2
   tags: [liquid, beverage, drinkable, juice, citrus, fresh, lemon-juice]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon, tissueType: fruit }

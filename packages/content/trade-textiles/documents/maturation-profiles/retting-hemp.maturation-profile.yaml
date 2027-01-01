@@ -9,7 +9,7 @@ stallBelowK: 283
 happyK: 295
 damageAboveK: 305
 ratePerDay: 0.06
-productMaterial: /stuff/idea/material/textile/hemp
+productMaterial: /nature/idea/material/textile/hemp
 turnedMaterial: /trade/textiles/idea/material/rotted-hemp
 turnDays: 4
 sealedOnly: false

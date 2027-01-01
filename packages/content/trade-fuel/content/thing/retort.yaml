@@ -24,7 +24,7 @@ data:
     firebox beneath it, and a pipe off the crown of it bent over into
     whatever will take what comes out. The brick above the door is burnt
     to the color of a new pot.
-  _materialPath: /stuff/idea/material/ceramic/refractory
+  _materialPath: /nature/idea/material/ceramic/refractory
   mass: 2200
   fixedInPlace: true
   placements: [/platform/placements/on]
@@ -50,6 +50,6 @@ data:
   # sets the heat the chamber can hold; burnt through, it will not light.
   bill:
     parts:
-      - { part: lining, template: /stuff/thing/firebrick, count: 12, role: wear }
+      - { part: lining, template: /platform/thing/kind/firebrick, count: 12, role: wear }
     joints:
       - { key: lining, method: /platform/joints/dry-laid, members: [lining] }

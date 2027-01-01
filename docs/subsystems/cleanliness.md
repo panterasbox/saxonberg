@@ -291,7 +291,7 @@ hygienic one.
   (a burn's ground) is [potash-slate](../slates/trades/potash-slate.md).
 - **The window** — grime is a factor inside `Window.transmissivity()`
   (a filthy pane passes 40 %). ⭐ A sky-lit room's named opening may be a
-  one-sided pane IN the room (`/stuff/thing/fixture/window`): the vision
+  one-sided pane IN the room (`/goods/furniture/thing/fixture/window`): the vision
   walk multiplies the sky leg by `AmbientLit.openingTransmissivity()`, so
   grime and shutters darken it (B18). The cookhouse, the Hinkley kitchen
   and the cooking kitchen carry one.

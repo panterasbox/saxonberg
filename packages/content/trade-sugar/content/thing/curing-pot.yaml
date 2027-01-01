@@ -7,7 +7,7 @@ data:
   longDescription: >-
     A squat glazed pot with a wide mouth sized to take the point of a sugar
     cone, its inside black with molasses.
-  _materialPath: /stuff/idea/material/ceramic/ceramic
+  _materialPath: /nature/idea/material/ceramic/ceramic
   mass: 5
   # What the retired `CuringPot` class set: a ten-liter pot that holds its
   # molasses (a vat's top is what the cone stands on).

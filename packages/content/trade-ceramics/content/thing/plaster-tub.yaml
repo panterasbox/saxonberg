@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A battered zinc tub, white inside with a skin of set plaster nobody
     has knocked out.
-  _materialPath: /stuff/idea/material/element/zinc
+  _materialPath: /nature/idea/material/element/zinc
   mass: 6
   fixedInPlace: true
   interiorBulk: true

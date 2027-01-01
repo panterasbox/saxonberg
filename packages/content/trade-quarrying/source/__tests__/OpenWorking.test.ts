@@ -51,10 +51,10 @@ import { standAddressIndex } from '@saxonberg/server/mud/lib/address/__tests__/a
 
 const ZONE = '/world/fx-quarry/quarry';
 const DEPOSIT = '/world/fx-quarry/idea/deposit/fx';
-const DRIFT = '/stuff/idea/material/bulk/drift';
-const CLAY = '/stuff/idea/material/earth/clay';
-const GRANITE = '/stuff/idea/material/rock/granite';
-const LIMESTONE = '/stuff/idea/material/rock/limestone';
+const DRIFT = '/nature/idea/material/bulk/drift';
+const CLAY = '/nature/idea/material/earth/clay';
+const GRANITE = '/nature/idea/material/rock/granite';
+const LIMESTONE = '/nature/idea/material/rock/limestone';
 const SPOIL_ROW = '/trade/quarrying/thing/spoil';
 const BLOCK_ROW = '/trade/quarrying/thing/block';
 
@@ -459,8 +459,8 @@ describe('the shape the kernel talks to', () => {
 
 describe('a won load remembers its assay (glass W3)', () => {
   const SAND_ROW = '/trade/glass/thing/sand';
-  const SANDMAT = '/stuff/idea/material/earth/glass-sand';
-  const IRON = '/stuff/idea/material/element/iron';
+  const SANDMAT = '/nature/idea/material/earth/glass-sand';
+  const IRON = '/nature/idea/material/element/iron';
 
   class AssayAlloyedGood extends AlloyedMixin(Good) {
     static override _mixinName = 'AssayTestAlloyed';

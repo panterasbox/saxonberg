@@ -569,7 +569,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * compute the resource zone before calling `can()`.
    *
    * `lib/lounge/foo.ts` → tries `/lib/lounge/foo` (no match) → walks
-   * up to `/stuff/idea/lounge` (match, extant FolderZone) → returns it.
+   * up to `/studio` (match, extant FolderZone) → returns it.
    * `lib/security/SecurityPolicies.ts` → walks up → no FolderZone
    * match → returns `null` (the caller's title check then fails closed).
    */

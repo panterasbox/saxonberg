@@ -9,6 +9,6 @@ data:
   longDescription: |
     A gray-brown lump of rubber milled through with yellow sulfur, tacky to
     the touch and smelling faintly of matches.
-  _materialPath: /stuff/idea/material/organic/compounded-rubber
+  _materialPath: /nature/idea/material/organic/compounded-rubber
   mass: 0.5
   stampedTemperatureK: 290

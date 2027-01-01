@@ -5,7 +5,7 @@
 abstract: true
 class: /platform/thing/Plant
 data:
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
+  _materialPath: /nature/idea/material/tissue/plant-tissue
   lifecycleState: alive
   nutrientDraw: 6

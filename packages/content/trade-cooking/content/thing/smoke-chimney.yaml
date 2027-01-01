@@ -10,5 +10,5 @@ data:
   keywords: [chimney, smoke, smokehouse, flue]
   longDescription: |
     A brick throat in the wall beside the hearth, wide enough to stand in and black to the shoulder with a generation of soot. Iron bars cross it at head height. The draft up it is slow and cool, which is the whole point of it.
-  _materialPath: /stuff/idea/material/ceramic/refractory
+  _materialPath: /nature/idea/material/ceramic/refractory
   mass: 400

@@ -6,7 +6,7 @@
 # and 60 W each, on the Market Street main as the shop's one line *the
 # lights*; a shop with more states its own flux and draw. ABSTRACT: a kind.
 abstract: true
-extends: /stuff/place/granite-and-slate
+extends: /platform/place/granite-and-slate
 class: /platform/place/Hall
 data:
   register: definite

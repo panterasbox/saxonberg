@@ -68,7 +68,7 @@ describe('raw matter is a Lump, and a Lump carries no freshness', () => {
     '/trade/farming/thing/field-stone',
     '/trade/ranching/thing/bone',
     '/trade/smelting/thing/molding-sand',
-    '/stuff/thing/pulp',
+    '/nature/thing/pulp',
   ];
   for (const path of LUMPS) {
     it(`${path} is a Lump`, () => {
@@ -99,7 +99,7 @@ describe('a beeswax cake is a Casting, and melts', () => {
       m.setMeltingPoint(Quantity.of(335, 'K'));
       m.setLatentHeatOfFusion(Quantity.of(176000, 'J/kg'));
       return m;
-    }, '/stuff/idea/material/_test/rm-beeswax') as unknown as Material;
+    }, '/nature/idea/material/_test/rm-beeswax') as unknown as Material;
     const room = makeStuff(() => new TestRoom());
     const floor = makeStuff(() => new Floor());
     floor.surfaceBulk = true;
@@ -127,7 +127,7 @@ describe('a beeswax cake is a Casting, and melts', () => {
 
 describe('the commons firebrick is a Brick', () => {
   it('the row is a Brick, and the pottery\'s firebrick inherits it', () => {
-    expect(classOf('/stuff/thing/firebrick')).toBe('/platform/thing/Brick');
+    expect(classOf('/platform/thing/kind/firebrick')).toBe('/platform/thing/Brick');
     expect(classOf('/trade/ceramics/thing/brick/firebrick')).toBe('/platform/thing/Brick');
   });
 

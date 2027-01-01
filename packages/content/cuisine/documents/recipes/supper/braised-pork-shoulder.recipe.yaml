@@ -39,7 +39,7 @@ inputSlots:
   massKg: 0.003
   optional: true
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: a dark lump of pork falling apart in its gravy
 outputApplication: edible
 outputPortionL: 0.8

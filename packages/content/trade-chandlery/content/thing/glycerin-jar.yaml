@@ -7,7 +7,7 @@ data:
   interiorCapacity: 0.5
   interiorMaterial: /trade/chandlery/idea/material/glycerin
   interiorAmount: 0.3
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 0.6
   # The click word it always had (a `Package` would otherwise say *bottle*).
   primaryKeyword: glycerin

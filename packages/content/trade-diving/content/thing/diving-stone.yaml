@@ -10,5 +10,5 @@ data:
     A flat, smooth stone the size of a loaf, with a hole worn through it
     for a hand-line and a hand-hold cut in one edge. It is much heavier
     than it looks.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   mass: 12

@@ -54,9 +54,9 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
+    'furniture',
+    'tableware',
     'cultures',
     'arcana',
     'water',
@@ -105,7 +105,7 @@ const FOODSTUFF = '/goods/cuisine/idea/material/';
 const W = '/stuff/thing/items/';
 const COOK = '/trade/cooking/thing/';
 const DAIRY = '/trade/dairying/thing/';
-const MATTER = '/stuff/idea/material/';
+const MATTER = '/nature/idea/material/';
 const COOKED = '/platform/idea/material/cooked';
 const TOMATO = '/goods/cuisine/idea/material/vegetable/tomato';
 
@@ -253,7 +253,7 @@ const presses = (id: string): Promise<unknown> =>
  */
 type Purse = [who: string, cards: string[], account: string, minor: number];
 const purses = (): Promise<Purse[]> =>
-  ev(`Promise.all(['tolla','bev','wren','jory','ambrose','dave'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).map(async (b) => { const id = await BankingApi.primaryAccountIdOf(b.getIdentityPath()); return [b.getTemplatePath().split('/').pop(), b.getCarriedContents().filter((c) => c.getTemplatePath() === '/stuff/thing/PaymentCard').map((c) => [...c.getCredential('payment').getLinkedAccounts()].join('+')).sort(), id, id ? BankingApi.balanceOf(id).minor : 0]; }))`);
+  ev(`Promise.all(['tolla','bev','wren','jory','ambrose','dave'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).map(async (b) => { const id = await BankingApi.primaryAccountIdOf(b.getIdentityPath()); return [b.getTemplatePath().split('/').pop(), b.getCarriedContents().filter((c) => c.getTemplatePath() === '/platform/thing/issued/PaymentCard').map((c) => [...c.getCredential('payment').getLinkedAccounts()].join('+')).sort(), id, id ? BankingApi.balanceOf(id).minor : 0]; }))`);
 
 /** What they carry, by id. */
 const carried = async (s: Session): Promise<string[]> =>
@@ -273,7 +273,7 @@ async function put(s: Session, path: string, data?: Record<string, unknown>): Pr
   return id;
 }
 /** So much of a thing that pours, in a pail of its own, set down in reach. */
-const pailOf = (s: Session, material: string, liters: number): Promise<string> => put(s, '/stuff/thing/vessel/pail', { interiorMaterial: material, interiorAmount: liters });
+const pailOf = (s: Session, material: string, liters: number): Promise<string> => put(s, '/trade/coopering/thing/pail', { interiorMaterial: material, interiorAmount: liters });
 
 const STEW_MAKEUP = [
   { materialPath: `${MATTER}bulk/water`, fraction: 0.4 },
@@ -494,7 +494,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expect(new Set(read).size, read.join('\n')).toBe(drinks.length);
     // Somebody else's card pays for nothing: the patron's, with money behind it, lent to somebody who has none.
     const finder = await person('finder', BAR);
-    const card = await hand(s, '/stuff/thing/PaymentCard');
+    const card = await hand(s, '/platform/thing/issued/PaymentCard');
     const mine = `BankingApi.primaryAccountIdOf(${byId(await idOf(s))}.getIdentityPath())`;
     expect(await ev(`${mine}.then((id) => { ${byId(card)}.getCredential('payment').linkAccount(id); return ${byId(card)}.getCredential('payment').hasAccount(id); })`)).toBe(true);
     expectOk((await say(s, `give #${card} to #${await idOf(finder)}`)).r);
@@ -569,11 +569,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('loaves', BAKERY);
     await cook(s, ['lean-loaf'], 'baking');
     await lit(s, '"clay oven"');
-    await put(s, '/stuff/thing/vessel/pail', { interiorMaterial: '/trade/apiculture/idea/material/honey', interiorAmount: 0.3, keywords: ['honey', 'pail'] });
+    await put(s, '/trade/coopering/thing/pail', { interiorMaterial: '/trade/apiculture/idea/material/honey', interiorAmount: 0.3, keywords: ['honey', 'pail'] });
     const dough = { interiorMaterial: `${MATTER}food/dough/proofed-dough`, interiorAmount: 1.05, interiorPayload: { recipeId: 'dough', grade: 'fair', makeup: DOUGH } };
     const loaves: string[] = [];
     for (const honey of [0, 4]) {
-      const pail = await put(s, '/stuff/thing/vessel/pail', dough);
+      const pail = await put(s, '/trade/coopering/thing/pail', dough);
       for (let i = 0; i < honey; i++) expectOk((await say(s, `season #${pail} with honey`, { ms: 100 })).r);
       expectOk((await say(s, 'bake at "clay oven"', { ms: 1_000 })).r);
       const loaf = await getting(s, 'get loaf from "clay oven"');
@@ -612,7 +612,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expectOk((await say(knacker, 'draft 3')).r);
     expectOk((await say(knacker, 'slaughter head')).r);
     says((await say(knacker, 'butcher body for liver')).text, 'The blood runs out on the ground: you had nothing to catch it in.');
-    await put(knacker, '/stuff/thing/vessel/pail');
+    await put(knacker, '/trade/coopering/thing/pail');
     expectOk((await say(knacker, 'draft 4')).r);
     expectOk((await say(knacker, 'slaughter head')).r);
     says((await say(knacker, 'butcher last body into pail')).text, 'The blood runs into the pail.');
@@ -770,7 +770,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     check(liked.at(-1)!).toMatch(B2 ? /never/ : /You do not like it|It is revolting/);
     says((await say(s, `season #${bowl}`)).text, 'Season it with what?');
     says((await say(s, `season #${bowl} with nutmeg`)).text, "There's no nutmeg in reach.");
-    const lantern = await put(s, '/stuff/thing/fixture/storm-lantern');
+    const lantern = await put(s, '/goods/furniture/thing/fixture/storm-lantern');
     says((await say(s, `season #${bowl} with #${lantern}`)).text, "You can't season food with a storm lantern.");
     says((await say(s, 'season chair with salt')).text, "You can't season a wooden chair.");
     // How much, and several at once.
@@ -843,7 +843,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     // Whatever an earlier run left on it.
     await ev(`(${byId(floor)}.setBulkMaterial('interior', null), true)`, TERMINUS);
     for (let i = 0; i < 2; i++) {
-      const pail = await hand(s, '/stuff/thing/vessel/pail', { interiorMaterial: `${MATTER}bulk/water`, interiorAmount: 10.5, interiorCapacity: 12 });
+      const pail = await hand(s, '/trade/coopering/thing/pail', { interiorMaterial: `${MATTER}bulk/water`, interiorAmount: 10.5, interiorCapacity: 12 });
       expectOk((await say(s, `pour #${pail} into #${floor}`)).r);
       await s.cmd(`drop #${pail}`);
     }
@@ -876,7 +876,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const tun = await put(s, `${COOK}cook-pot`, { interiorCapacity: 40 });
     expectOk((await say(s, `pour #${grist} into #${tun} --amount 4L`)).r);
     for (let i = 0; i < 2; i++) {
-      const pail = await hand(s, '/stuff/thing/vessel/pail', { interiorMaterial: `${MATTER}bulk/water`, interiorAmount: 9, interiorCapacity: 12 });
+      const pail = await hand(s, '/trade/coopering/thing/pail', { interiorMaterial: `${MATTER}bulk/water`, interiorAmount: 9, interiorCapacity: 12 });
       expectOk((await say(s, `pour #${pail} into #${tun} --amount 8L`)).r);
       await s.cmd(`drop #${pail}`);
     }
@@ -924,7 +924,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expectOk(await s.cmd('testharness air-pin 293'));
     await put(s, `${COOK}cook-pot`);
     for (let i = 0; i < 3; i++) await put(s, `${FOOD}produce/spice/chili`);
-    for (const x of [`${FOOD}crop/garlic`, `${FOOD}crop/ginger`, '/stuff/thing/vessel/pail']) await put(s, x);
+    for (const x of [`${FOOD}crop/garlic`, `${FOOD}crop/ginger`, '/trade/coopering/thing/pail']) await put(s, x);
     await pailOf(s, '/trade/cooking/idea/material/salted-cabbage', 1.4);
     const pail = await getting(s, 'cook kimchi');
     expectOk(pail.r);
@@ -955,14 +955,14 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await put(s, `${COOK}cook-pot`);
     const jugs = [await hand(s, `${DAIRY}jug`, cream), ''];
     await put(s, `${FOOD}larder/kitchen-salt`, { interiorAmount: 1 });
-    await put(s, '/stuff/thing/casting/ice-block');
+    await put(s, '/nature/thing/ice-block');
     const salted = await getting(s, 'cook salted-ice');
     expectOk(salted.r);
-    const boxes = [await put(s, '/stuff/thing/vessel/cooler'), await put(s, '/stuff/thing/vessel/cooler')];
+    const boxes = [await put(s, '/goods/tableware/thing/vessel/cooler'), await put(s, '/goods/tableware/thing/vessel/cooler')];
     for (const [i, box] of boxes.entries()) {
       if (i === 1) jugs[1] = await hand(s, `${DAIRY}jug`, cream);
       await say(s, `open #${box}`);
-      const ice = i === 0 ? salted.id : await hand(s, '/stuff/thing/casting/ice-block');
+      const ice = i === 0 ? salted.id : await hand(s, '/nature/thing/ice-block');
       expectOk((await say(s, `put #${ice} in #${box}`)).r);
       expectOk((await say(s, `put #${jugs[i]} in #${box}`)).r);
       expectOk((await say(s, `close #${box}`)).r);
@@ -1398,14 +1398,14 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       for (let i = 0; i < n; i++) out.push(await put(to, row, data));
       return out;
     };
-    const FORK = '/stuff/thing/cutlery/table-fork';
+    const FORK = '/goods/tableware/thing/cutlery/table-fork';
     const MUG = '/trade/hospitality/thing/serving-vessel/mug';
     // For tea, in a room with nothing in it but what they set down: four of all but the cups.
     const tea = await person('tea', HALL);
     await clearTables(HALL, YARD, TESTBED);
     const round = await put(tea, '/world/terminus/city/market/thing/cafe-table');
-    await pieces(tea, '/stuff/thing/cutlery/horn-spoon', 4);
-    await pieces(tea, '/stuff/thing/vessel/saucer', 4);
+    await pieces(tea, '/goods/tableware/thing/cutlery/horn-spoon', 4);
+    await pieces(tea, '/goods/tableware/thing/vessel/saucer', 4);
     await pieces(tea, MUG, 2);
     says((await say(tea, `arrange #${round} for 4 as tea`)).text, "You lay four places for tea. You're two cups short.");
     await leaves(tea);
@@ -1421,7 +1421,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     // Everything there: nothing said but the places. And again: it is laid.
     await pieces(s, `${W}plated-dish`, 4);
     await pieces(s, FORK, 4);
-    await pieces(s, '/stuff/thing/cutlery/table-knife', 4);
+    await pieces(s, '/goods/tableware/thing/cutlery/table-knife', 4);
     await pieces(s, MUG, 4);
     const laid = await seen(guest, s, 'arrange table for 4');
     says(laid.text, 'You lay four places.');
@@ -1457,7 +1457,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expect((await say(c, `plate pot into #${plate}`)).text).toMatch(/You plate up/);
     expect((await say(c, `eat #${plate} --quick`)).text).toMatch(/You eat/);
     check(await layIt()).toMatch(B2 ? /never/ : /The plated dish isn't clean\./);
-    await put(c, '/stuff/thing/fixture/water-butt');
+    await put(c, '/goods/furniture/thing/fixture/water-butt');
     expectOk((await say(c, `wash #${plate}`, { ms: 2_000 })).r);
     never(await layIt(), /isn't clean/, "The plated dish isn't clean.");
     await leaves(c);
@@ -1528,7 +1528,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 28 [staged] · three eat off one platter by a fire, one of them with filthy hands: somebody is ill by morning', async () => {
     const eaters = [await person('camp-a', YARD), await person('camp-b', YARD), await person('camp-c', YARD)];
     const [filthy] = eaters;
-    const fire = await put(filthy!, '/stuff/thing/firebox/Campfire');
+    const fire = await put(filthy!, '/platform/thing/firebox/Campfire');
     expect((await say(eaters[1]!, `look #${fire}`)).text, 'no campfire in the yard').toMatch(/fire/i);
     const platter = await put(filthy!, `${FOOD}food/shared-platter`, {
       portions: 4,
@@ -1905,7 +1905,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const cheese = await put(s, `${DAIRY}wheel`, { keywords: [`cheese${own}`] });
     expectOk((await say(s, `testharness palate-stage me #${cheese} 60 over 28d`)).r);
     expectOk((await say(s, `testharness palate-stage ${TOLLA} #${cheese} 4 over 7d`)).r);
-    for (const row of [`${W}plated-dish`, '/stuff/thing/cutlery/table-fork', '/stuff/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) {
+    for (const row of [`${W}plated-dish`, '/goods/tableware/thing/cutlery/table-fork', '/goods/tableware/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) {
       for (let i = 0; i < 2; i++) await put(s, row);
     }
     says((await say(s, 'arrange table for 2')).text, 'You lay two places.');

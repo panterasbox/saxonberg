@@ -5,14 +5,14 @@
 # its roof is gone, so it is lit by the sky.
 # Stone walls still standing; the roof is gone, so the sky looks in
 # (construction.md: the place says what it is made of).
-extends: /stuff/place/stone-steading
+extends: /platform/place/stone-steading
 class: /platform/place/Locale
 data:
   shortDescription: old barn
   keywords: [barn, old]
   _address: last-counted-mile/steading-barn
   coords: { x: 0, y: -1, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A tall stone barn whose roof has mostly fallen in, so the light comes down through the bare rafters in long bars. Old straw lies in drifts against the walls.
 
@@ -29,7 +29,7 @@ data:
       opening: { width: 1, height: 2 }
     up:
       destination: /world/newbie-wilds/steading/hayloft
-      kind: /stuff/idea/exits/stair
+      kind: /platform/idea/exits/stair
       # ⭐ The tight turn (size and carrying D8): authored per site.
       turn: 1.6
   # ⭐ The workshop wall and the long crate (size and carrying W6): tools
@@ -37,11 +37,11 @@ data:
   # long crate is drive 11's — it comes in through the wide doorway end-on
   # and will not swing round the stair's turn.
   props:
-    - /stuff/thing/fixture/fitting/pegboard
-    - /stuff/thing/fixture/fitting/tool-rail
-    - /stuff/thing/gear/long-crate
+    - /goods/furniture/thing/fixture/fitting/pegboard
+    - /goods/furniture/thing/fixture/fitting/tool-rail
+    - /goods/tools/thing/gear/long-crate
     # ⭐ An open barrel and a tool chest (size and carrying drive, step 11):
     # a pole stands in the barrel sticking out of its open top; put in the
     # chest, it will not let the lid shut.
-    - /stuff/thing/vessel/slack-barrel
-    - /stuff/thing/gear/tool-chest
+    - /trade/coopering/thing/slack-barrel
+    - /goods/tools/thing/gear/tool-chest

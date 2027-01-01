@@ -21,8 +21,8 @@ class TestRoom extends ContainerMixin(Good) {
   static _mixinName = 'TestDieRoom';
 }
 
-const PEWTER = '/stuff/idea/material/_die/pewter';
-const STEEL = '/stuff/idea/material/_die/steel';
+const PEWTER = '/nature/idea/material/_die/pewter';
+const STEEL = '/nature/idea/material/_die/steel';
 const TOKEN = '/trade/smelting/thing/_test/token';
 
 function metal(path: string, hardness: number): Metal {

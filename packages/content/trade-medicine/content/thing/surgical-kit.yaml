@@ -11,5 +11,5 @@ data:
     and gut — kept clean and bright.
   capabilities:
     - { kind: surgery }
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 0.6

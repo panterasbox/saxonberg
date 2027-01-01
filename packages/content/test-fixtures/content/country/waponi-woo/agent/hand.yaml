@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Bertie Lowe
   keywords: [hand, bertie, lowe, clerk]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: young store hand with ink on his fingers
   longDescription: |
     A young man with ink on his fingers and a cane-weight chart pinned up behind him.

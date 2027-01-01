@@ -6,5 +6,5 @@ data:
   longDescription: |
     An iron rod as long as an arm, flattened to a point at one end and cranked at the other, with two sliding forks to hold the joint still.
   capabilities: [spit]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 1.6

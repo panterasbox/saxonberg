@@ -35,7 +35,7 @@ import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
 const TOPIC = 'act.deed';
-const SALINE_MATERIAL = '/stuff/idea/material/bulk/salt-water';
+const SALINE_MATERIAL = '/nature/idea/material/bulk/salt-water';
 
 interface TransfuseModel extends CommandModel {
   patient?: MqlOneResult;

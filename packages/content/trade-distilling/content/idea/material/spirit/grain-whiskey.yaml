@@ -14,11 +14,11 @@
 # thin spirit badly made is still refused.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 500 }]
   name: grain whiskey
   keywords: ["grain whiskey", grain, whiskey]
   appearance: "a pale straw whiskey, light and a little sweet"
   tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, grain-whiskey]
   # Oak gives a spirit its acid along with its color.
   ph: 4.4
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

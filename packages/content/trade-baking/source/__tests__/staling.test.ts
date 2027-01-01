@@ -41,7 +41,7 @@ import { rowFile } from '@saxonberg/server/pack-roots';
 const BREAD_KINETICS = (
   YAML.parse(
     readFileSync(
-      rowFile('/stuff/idea/material/food/bread'),
+      rowFile('/trade/baking/idea/material/food/bread'),
       'utf8',
     ),
   ) as { data: { kinetics: KineticSpec[] } }
@@ -60,9 +60,9 @@ function band(l: Loaf): Band {
 }
 const staleness = (l: Loaf): number => l.getKineticExtent('staling');
 
-const BREAD = '/stuff/idea/material/food/bread';
-const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
-const BRAN = '/stuff/idea/material/food/cereal/bran';
+const BREAD = '/trade/baking/idea/material/food/bread';
+const FLOUR = '/trade/milling/idea/material/food/cereal/wheat-flour';
+const BRAN = '/trade/milling/idea/material/food/cereal/bran';
 
 /**
  * ⚠ MONOTONIC. The fake clock is a module-level counter shared by every

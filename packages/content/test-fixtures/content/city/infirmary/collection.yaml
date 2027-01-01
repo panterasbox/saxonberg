@@ -22,7 +22,7 @@ data:
   props:
     - /world/terminus/city/infirmary/thing/collection-stock
     - { template: /trade/medicine/thing/blood-bag, count: 6 }
-    - /stuff/thing/vessel/cooler
+    - /goods/tableware/thing/vessel/cooler
   cast:
     - /world/terminus/city/infirmary/agent/runner
     - /world/terminus/city/infirmary/agent/donor

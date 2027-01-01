@@ -102,10 +102,10 @@ settings:
     value: "300"
 
   - key: fire.exhaust.smokeMaterial
-    value: "/stuff/idea/material/gas/smoke"
+    value: "/nature/idea/material/gas/smoke"
 
   - key: fire.exhaust.carbonDioxideMaterial
-    value: "/stuff/idea/material/gas/carbon-dioxide"
+    value: "/nature/idea/material/gas/carbon-dioxide"
 
   # ── the burner (the fire build): fuel, draft, power, heat, light ──
 
@@ -172,7 +172,7 @@ settings:
   # What a heap's alkali is counted as — a composition entry on the ash,
   # so its strength is a fraction a lye, a pot and a kiln all read.
   - key: fire.ash.alkaliMaterial
-    value: /stuff/idea/material/mineral/potash
+    value: /nature/idea/material/mineral/potash
 
   - key: fire.burner.defaultMaxPowerW
     value: "8000"

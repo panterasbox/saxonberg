@@ -109,8 +109,8 @@ never inherited — is a **kind**: rows extend it and nothing clones it
 (agent-taxonomy, 2026-11).
 
 ⭐ **Three kinds ship for creatures.** The person kind,
-`/stuff/agent/person` (generic-objects), is the one every NPC person
-row extends; the **animal kind**, `/stuff/agent/animal` (generic-objects,
+`/platform/agent/person` (generic-objects), is the one every NPC person
+row extends; the **animal kind**, `/platform/agent/animal` (generic-objects,
 class `Beast`), is the one every authored animal extends; and the **fish
 kind**, `/trade/fishing/agent/fish` (trade-fishing, under the animal
 kind), states the feeding brain every fish shares. The person kind and
@@ -260,7 +260,7 @@ A row is the difference between a kind and one individual. Write that
 difference and nothing else.
 
 1. **Start from a kind.** Every creature row extends one:
-   `/stuff/agent/person`, `/stuff/agent/animal`, or a kind under them
+   `/platform/agent/person`, `/platform/agent/animal`, or a kind under them
    such as `/trade/fishing/agent/fish`. A named person also states
    `class: /platform/agent/Cast`, because the person kind is the unnamed
    rung ([identity.md](identity.md)).
@@ -366,16 +366,16 @@ difference and nothing else.
     branch's per-individual fields. Its family's lines go on a **kind**,
     an abstract row in a `kind/` folder beside its family's rows, never in
     the family folder itself (a row has no rows under it):
-    `/stuff/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
+    `/nature/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
     `dairy`, `fired-ceramic`, `glaze`, `muscle-cut`, …; a trade's or a pack of goods' under its
     root, `/trade/distilling/idea/material/kind/spirit`, `/goods/cuisine/idea/material/kind/…`),
-    `/stuff/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
+    `/nature/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
     sleep families under them), `/platform/idea/Condition/kind/{toxin,
     infection}`, `/platform/idea/Discipline/kind/knowledge`,
     `/system/arcana/idea/Discipline/kind/magic`,
     `/world/terminus/idea/crown-outfit` over `/platform/idea/kind/office-appointed`,
     `/corpo/goodkin/idea/kind/branch`, `/system/energy/idea/kind/grid-lit`,
-    `/system/tpa/thing/kind/city-gate`, `/stuff/place/open-ground`. A kind may carry the figure most
+    `/system/tpa/thing/kind/city-gate`, `/platform/place/open-ground`. A kind may carry the figure most
     of its members share (wood's ignition and heat); a member that differs
     states its own. ⚠ The seven constants a placeholder gets copied in
     (`specificHeat`, `thermalConductivity`, `electricalConductivity`,

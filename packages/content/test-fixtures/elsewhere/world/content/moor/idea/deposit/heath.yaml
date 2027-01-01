@@ -20,6 +20,6 @@ class: /system/ground/idea/Deposit
 data:
   name: heath
   stratigraphy:
-    - { toZ: -2.5, host: /stuff/idea/material/organic/peat, wins: /trade/quarrying/thing/turf }
-    - { toZ: -400, host: /stuff/idea/material/rock/granite }
+    - { toZ: -2.5, host: /nature/idea/material/organic/peat, wins: /trade/quarrying/thing/turf }
+    - { toZ: -400, host: /nature/idea/material/rock/granite }
   waterTable: -2.5

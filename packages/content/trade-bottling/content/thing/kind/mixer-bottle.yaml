@@ -3,6 +3,6 @@
 abstract: true
 class: /platform/thing/Package
 data:
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   category: mixer-bottle
   interiorCapacity: 1

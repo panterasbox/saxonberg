@@ -4,5 +4,5 @@ data:
   keywords: [fish, "smoked fish", kipper]
   longDescription: |
     A side of fish gone stiff and bronze, the skin like foil. It comes away in long flakes and leaves its smell on your fingers until tomorrow.
-  _materialPath: /stuff/idea/material/food/meat/fish-flesh
+  _materialPath: /trade/fishing/idea/material/food/meat/fish-flesh
   mass: 0.25

@@ -128,7 +128,7 @@ describe('Boat — the leak and bailing (harbors P21)', () => {
       const m = new Material();
       m.setName('pitch');
       return m;
-    }, '/stuff/idea/material/_boat/pitch') as unknown as Material;
+    }, '/nature/idea/material/_boat/pitch') as unknown as Material;
     const bare = rowboat();
     const tarred = rowboat();
     // The row's `coats:` door (the applier's phase-1 setter), as a shipped boat is tarred.

@@ -42,7 +42,7 @@ data:
       wageRate: 5
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/blazer
+        - /goods/clothing/thing/blazer
     # ⭐⭐ The ASSAYER — and this seat cost the build almost nothing,
     # which is the finding.
     #

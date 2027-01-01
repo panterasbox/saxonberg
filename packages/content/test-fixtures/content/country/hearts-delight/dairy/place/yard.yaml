@@ -7,7 +7,7 @@ data:
   keywords: [yard, dairy, farm, cows]
   register: definite
   _address: terminus/hearts-delight/dairy/yard
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   longDescription: |
     A muddy yard on the flats with a long low byre along one side of it and water meadow running away behind to the willows on the river. The gate is chained back. There is a smell of cows and wet straw and, faintly, of the river.
@@ -32,7 +32,7 @@ data:
   # ⭐ The midden the byre is mucked out onto (cleanliness D20) — and the
   # compost the field is fed from.
   props:
-    - /stuff/thing/fixture/midden
+    - /goods/furniture/thing/fixture/midden
   details:
     meadow:
       keywords: [meadow, water-meadow, grass, river, willows]

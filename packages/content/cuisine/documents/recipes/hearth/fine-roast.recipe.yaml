@@ -10,7 +10,7 @@ inputSlots:
   count: 1
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: a burnished crackling roast
 outputApplication: edible
 outputPortionL: 0.4

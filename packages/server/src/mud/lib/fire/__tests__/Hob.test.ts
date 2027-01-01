@@ -69,7 +69,7 @@ function bladder(liters: number): Flask {
     m.setBoilingPoint(Quantity.of(112, 'K'));
     m.setHeatOfCombustion(Quantity.of(55, 'MJ/kg'));
     return m;
-  }, '/stuff/idea/material/_test/hob-gas') as unknown as FuelGas;
+  }, '/nature/idea/material/_test/hob-gas') as unknown as FuelGas;
   const f = makeStuff(() => new Flask());
   (f as unknown as { interiorBulk: boolean }).interiorBulk = true;
   (f as unknown as { interiorCapacity: Quantity<'L'> | null }).interiorCapacity =

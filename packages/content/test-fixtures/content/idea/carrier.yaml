@@ -48,7 +48,7 @@ data:
             batch: 1
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/field-jacket
+        - /trade/tailoring/thing/field-jacket
   rosterSlots:
     - positionKey: dispatcher
       assignee: /world/terminus/city/wharfside/agent/dispatcher

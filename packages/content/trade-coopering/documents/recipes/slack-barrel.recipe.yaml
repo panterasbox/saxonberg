@@ -8,7 +8,7 @@ inputSlots:
   - { slot: head, category: wood, minGrade: poor, kind: item, count: 2 }
   - { slot: hoop, category: metal, minGrade: poor, kind: item, count: 6 }
 toolCapabilities: [driving, crozing]
-outputTemplate: /stuff/thing/vessel/slack-barrel
+outputTemplate: /trade/coopering/thing/slack-barrel
 outputMaterial: ''
 outputApplication: tangible
 difficulty: easy

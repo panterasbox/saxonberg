@@ -43,7 +43,7 @@ import {
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 
 const SEED = rowFile("/world/terminus/city/general-store/thing/sewing-machine");
-const LEATHER = "/stuff/idea/material/_test/sm-leather";
+const LEATHER = "/nature/idea/material/_test/sm-leather";
 
 class Room extends ContainerMixin(Idea) {}
 class Shopper extends ContainerMixin(
@@ -79,7 +79,7 @@ async function hydrateMachine(): Promise<MendingTool> {
     m.setName("iron");
     m.setTags(["metal"]);
     return m;
-  }, "/stuff/idea/material/element/iron");
+  }, "/nature/idea/material/element/iron");
   const data = { ...seed.data };
   delete data["_materialPath"]; // instruction field — not this test's business
   await makeStuff(() => new TemplateApplier()).apply(machine, data, { mode: 'mint' });

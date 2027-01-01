@@ -7,6 +7,6 @@ data:
   longDescription: >-
     A soft white stone that glitters faintly where it broke, and takes a
     thumbnail's scratch.
-  _materialPath: /stuff/idea/material/rock/gypsum
+  _materialPath: /nature/idea/material/rock/gypsum
   mass: 8
   quantity: 1

@@ -15,7 +15,7 @@ data:
     as the city has water to give it. The rim is worn smooth by elbows and
     buckets, and pigeons stand in the overflow.
   mass: 4000
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   continuous: true

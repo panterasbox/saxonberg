@@ -8,10 +8,10 @@ data:
   longDescription: >-
     A tarred canvas bag the size of a sack, with a bronze cock in its neck
     and a lashing of rope sewn round its mouth.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 3
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/gas/air
+  interiorMaterial: /nature/idea/material/gas/air
   interiorCapacity: 1
   closure: sealed
   interiorAmount: 1

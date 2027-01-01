@@ -1,8 +1,0 @@
-# The tomato: a frost-tender vine of the nightshades, and the one fruit in the
-# garden as savory as a broth.
-extends: /stuff/idea/species/kind/plant
-data:
-  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum
-  binomial: Solanum lycopersicum
-  commonNames: [tomato, tomatoes]
-  lifespanMax: 1

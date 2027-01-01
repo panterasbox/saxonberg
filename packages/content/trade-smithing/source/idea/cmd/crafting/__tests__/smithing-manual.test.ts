@@ -239,7 +239,7 @@ describe('the by-hand smithing path', () => {
         { slot: 'stock', category: 'ferrous', minGrade: 'poor', kind: 'item', count: 1 },
       ],
       toolCapabilities: ['striking', 'anvil'],
-      outputTemplate: '/stuff/thing/arms/fire-poker',
+      outputTemplate: '/goods/arms/thing/fire-poker',
       outputMaterial: '',
       baseGradeBand: '',
       requiresHeatK: 700,

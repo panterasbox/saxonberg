@@ -8,7 +8,7 @@ data:
   shortDescription: Mall, by the Pool
   keywords: [mall, pool, "reflecting pool", water]
   register: definite
-  floor: { material: /stuff/idea/material/earth/loam }
+  floor: { material: /nature/idea/material/earth/loam }
   longDescription: |
     The elms open out around a long reflecting pool of dark water held in a rim of white stone, so still that the white house at the end of the Mall stands in it twice, once upright and once upside down. Green iron benches face the water at intervals along the gravel. Off to the east, B Street turns away between buff brick fronts. Ahead, the paths gather and run together toward the iron gates of the Residence, and the white house waits at the end of them, small and bright on its rise.
 

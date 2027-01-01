@@ -7,5 +7,5 @@ data:
   keywords: [brazier, fire, coals]
   longDescription: >
     A heavy brazier bolted to the floor, banked to burn all day and all night — which here is the same thing.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 30

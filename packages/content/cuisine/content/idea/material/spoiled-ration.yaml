@@ -6,7 +6,7 @@
 # leaving a window to `vomit` it before it absorbs.
 extends: /goods/cuisine/idea/material/trail-ration
 data:
-  smells: [{ aroma: /base-library/aromas/living/rot, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/living/rot, strength: 100 }]
   name: spoiled ration
   keywords: [spoiled, ration, food]
   appearance: a graying, sour-smelling ration

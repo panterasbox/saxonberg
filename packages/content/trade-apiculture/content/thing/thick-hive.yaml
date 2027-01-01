@@ -16,5 +16,5 @@ data:
     knocks dull instead of hollow.
   mass: 26
   enclosure:
-    material: /stuff/idea/material/wood/pine
+    material: /nature/idea/material/wood/pine
     thicknessM: 0.045

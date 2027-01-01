@@ -12,7 +12,7 @@ data:
   keywords: [seep, "oil seep", tar, pool, sump, slick]
   register: definite
   mass: 300
-  _materialPath: /stuff/idea/material/bulk/crude-oil
+  _materialPath: /trade/fuel/idea/material/bulk/crude-oil
   longDescription: >-
     A hollow under an overhang where the rock weeps, and what it weeps is
     black. It has been weeping long enough to have made a pool, and the

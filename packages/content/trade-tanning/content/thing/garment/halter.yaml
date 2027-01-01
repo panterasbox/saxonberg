@@ -9,9 +9,9 @@ data:
   longDescription: >
     A headstall of flat leather straps with a noseband and a ring under
     the jaw where a lead is tied.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.4
   slotClaims:
-    "/stuff/idea/species/BodyPlan/quadruped": [collar]
+    "/nature/idea/species/BodyPlan/quadruped": [collar]
   placements: [/platform/placements/from]
   constructionForm: hide

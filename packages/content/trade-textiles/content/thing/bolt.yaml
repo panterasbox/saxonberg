@@ -23,6 +23,6 @@ data:
   # yarn and cloth, and they answer to what they are.
   longDescription: |
     Cloth folded flat over a board, the selvedge straight and the cut end still fraying. Hold it to the light and you can count the threads, which is exactly how anybody decides what it is worth.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 2
   constructionForm: /platform/fabrics/woven

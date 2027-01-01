@@ -15,7 +15,7 @@ data:
   # ⭐ (rubber build) A station train shed: brick walls and a GLASS roof.
   # The roof passes the sky (Beer–Lambert), so the hall is daylit and
   # dry, and the sun through it warms it — it is the drive's atrium.
-  roof: { material: /stuff/idea/material/glass/glass, thicknessM: 0.006 }
+  roof: { material: /nature/idea/material/glass/glass, thicknessM: 0.006 }
   shortDescription: Terminus Terminal, the station hall
   keywords: [hall, terminus, terminal, station]
   register: proper

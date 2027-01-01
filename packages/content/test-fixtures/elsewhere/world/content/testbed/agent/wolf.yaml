@@ -3,9 +3,9 @@
 # walks in beside it asleep does not wake it; a shout, a shake or harm
 # does. No brain: nothing here is about what a wolf does awake.
 # ⚠ TEST-ONLY.
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/wolf
+  _speciesPath: /nature/idea/species/wolf
   shortDescription: gray wolf
   primaryKeyword: wolf
   keywords: [wolf, gray]

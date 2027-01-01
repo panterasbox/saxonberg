@@ -47,7 +47,7 @@ function portion(state: string, hoursAgo: number): Stuff {
     getMaterial: () => ({
       getName: () => 'milk',
       getComposition: () => [
-        { materialPath: '/stuff/idea/material/food/milk', fraction: 1 },
+        { materialPath: '/trade/ranching/idea/material/food/milk', fraction: 1 },
       ],
     }),
     getFreshnessBand: () => state,

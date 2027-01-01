@@ -9,8 +9,8 @@ data:
   longDescription: >
     A short loop of braided hemp cord with a wooden toggle, sized to go
     over a wrist and fasten round the handle of whatever you are holding.
-  _materialPath: /stuff/idea/material/textile/hemp
+  _materialPath: /nature/idea/material/textile/hemp
   mass: 0.03
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [hands]
+    "/nature/idea/species/BodyPlan/biped": [hands]
   dimensions: { width: 0.05, depth: 0.05, height: 0.3 }

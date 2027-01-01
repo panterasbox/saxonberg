@@ -35,9 +35,9 @@ class Pail extends BulkableMixin(Good) {
 }
 class Room extends Place {}
 
-const POTASH = '/stuff/idea/material/mineral/potash';
-const WATER = '/stuff/idea/material/_ash/water';
-const LYE = '/stuff/idea/material/_ash/lye';
+const POTASH = '/nature/idea/material/mineral/potash';
+const WATER = '/nature/idea/material/_ash/water';
+const LYE = '/nature/idea/material/_ash/lye';
 const DAY = 86_400;
 let now = 1_000_000;
 

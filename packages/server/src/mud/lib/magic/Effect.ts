@@ -212,7 +212,7 @@ export interface CloakEffect {
   readonly disguise: string;
 }
 
-/** A sustained field — backing: a conjured bound emitter (the row's `locus`, e.g. the arcane library's `glowlight-mote`) realized by the `SustainedEffect` reconcile arm. */
+/** A sustained field — backing: a conjured bound emitter (the row's `locus`, e.g. arcana's `glowlight-mote`) realized by the `SustainedEffect` reconcile arm. */
 export interface EmitFieldEffect {
   readonly kind: 'emit-field';
   readonly field: 'light';

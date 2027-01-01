@@ -9,15 +9,15 @@ data:
   keywords: [office, "harbor office", harbormaster]
   register: definite
   _address: terminus/city/harbor/office
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   longDescription: |
     One room at the back of the Town Quay with a window onto the river and a signal lamp on the sill. A tall desk faces the window with the berth book open on it and the blue-bound register of ships beside it, and behind the desk a board of hooks holds tide tables, a telescope in a leather case, and a printed notice of the harbor's dues.
 
     The quay is north, through the open door.
   coords: { x: 0, y: -1, z: 0 }
   # Stone walls like the quay's, a slate roof (construction.md: the place says what it is made of).
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.03 }
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.03 }
   harbor: /world/terminus/city/harbor/idea/harbor
   frameSite: { frame: /stuff/idea/Watercourse/kestrel, cite: "estuary-0.55,left", landing: false }
   props:

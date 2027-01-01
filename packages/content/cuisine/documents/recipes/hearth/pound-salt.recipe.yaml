@@ -13,7 +13,7 @@ toolCapabilities:
 - millstone
 outputApplication: bulk
 outputTemplate: /goods/cuisine/thing/larder/salt-sack
-outputMaterial: /stuff/idea/material/mineral/salt
+outputMaterial: /nature/idea/material/mineral/salt
 # A pan sets as much as its brine held, so the sack takes what the crust weighs.
 massYield: 1
 outputAppearance: loose white salt, coarse as the stones left it

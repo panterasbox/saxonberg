@@ -1,8 +1,0 @@
-# Pork rib. Between the bones, where the fat is.
-extends: /stuff/idea/material/kind/pork
-data:
-  name: pork rib
-  keywords: [rib, pork, "pork rib"]
-  work: 0.35
-  composition:
-    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.2 }

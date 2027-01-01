@@ -7,7 +7,7 @@ data:
   keywords: ["cherry tree", cherry, tree, plant]
   longDescription: |
     A young sweet cherry on dwarfing stock, its bark banded and shining.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium
   seedTemplatePath: /goods/cuisine/thing/seed/cherry
   harvestTemplatePath: /goods/cuisine/thing/produce/cherry
   nutrientDraw: 10

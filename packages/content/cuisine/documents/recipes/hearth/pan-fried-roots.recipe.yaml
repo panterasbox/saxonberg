@@ -19,7 +19,7 @@ inputSlots:
   count: 2
 toolCapabilities:
 - pan
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: roots fried crisp and glossy at the edges
 outputApplication: edible
 outputPortionL: 0.35

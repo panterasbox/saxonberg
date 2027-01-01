@@ -7,5 +7,5 @@ data:
   longDescription: |
     A thumb of root with one pale horn just showing at the end of it. That is the bud, and that way is up.
   growsIntoPath: /goods/cuisine/thing/plant/garden-crop/ginger
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale
   mass: 0.03

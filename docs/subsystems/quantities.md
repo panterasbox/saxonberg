@@ -162,7 +162,7 @@ typed accessors (e.g. `light.intensity` is statically
 Tag tables are pure data — the API forces every consumer through
 `Quantity.tag()` / `Quantity.fromTag()` / `Quantity.parse(tag)`, so
 the tables don't need to live in TypeScript. They live in a single
-content-authorable YAML, `packages/content/base-library/quantity-tags.yaml`,
+content-authorable YAML, `packages/content/nature/quantity-tags.yaml`,
 validated against `mud/config/quantity-tags.schema.json`.
 
 The registry is double-keyed by `(unit, scaleName)`. Most units
@@ -172,7 +172,7 @@ color-temperature and thermal-temperature read with different
 tags) register one scale per vocabulary.
 
 ```yaml
-# packages/content/base-library/quantity-tags.yaml (excerpt)
+# packages/content/nature/quantity-tags.yaml (excerpt)
 kg:
   default:
     - { tag: feather,  threshold: 0.001 }

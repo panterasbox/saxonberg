@@ -10,11 +10,11 @@
 # granular phase lands, every sack row here becomes `closure: open` and
 # nothing else changes.
 # (`liquidTight` is the engine default, so the row no longer states it.)
-extends: /stuff/thing/kind/sack
+extends: /platform/thing/kind/sack
 data:
   shortDescription: "sack"
   keywords: [sack, bag, empty]
   longDescription: "A hessian sack, wide-mouthed, the neck tie hanging loose."
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   interiorCapacity: 20
   open: true

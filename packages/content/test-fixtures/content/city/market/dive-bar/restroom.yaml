@@ -11,7 +11,7 @@ data:
   exits:
     west:
       destination: /world/terminus/city/market/dive-bar/bar
-      kind: /stuff/idea/exits/restroom-out
+      kind: /goods/furniture/idea/exits/restroom-out
   props:
-    - /stuff/thing/fixture/stall
-    - /stuff/thing/fixture/water-fixture/basin
+    - /goods/furniture/thing/fixture/stall
+    - /goods/furniture/thing/fixture/water-fixture/basin

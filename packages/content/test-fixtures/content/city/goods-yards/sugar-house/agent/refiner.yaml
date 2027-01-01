@@ -3,12 +3,12 @@
 # type: dissolve, temper, skim, light and stoke, heat, take it off at the
 # strike.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Ezra Candlish
   keywords: [refiner, boiler, ezra, candlish, apron]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [ezra, candlish]
   shortDescription: sweating refiner in a sugar-stiff apron
   longDescription: |

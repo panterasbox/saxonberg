@@ -42,9 +42,9 @@ import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { ManaPoweredMixin } from '../lib/ManaPowered';
 
 /** What the water it gives back is. */
-const WATER_PATH = '/stuff/idea/material/bulk/water';
+const WATER_PATH = '/nature/idea/material/bulk/water';
 /** What waits unmade in the backlog. */
-const WASTE_PATH = '/stuff/idea/material/organic/waste';
+const WASTE_PATH = '/nature/idea/material/organic/waste';
 /** Waste's density, kg/L (its row's 1050 kg/m³). */
 const WASTE_KG_PER_L = 1.05;
 /** Where the solids start: a room's warmth, K. */

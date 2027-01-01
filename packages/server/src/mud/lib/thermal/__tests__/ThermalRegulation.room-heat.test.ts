@@ -24,8 +24,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { standRootBiome } from '../../biome/__tests__/root-biome';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
-const BRICK = '/stuff/idea/material/_rh/brick';
-const INDOOR = '/stuff/idea/biome/_rh/indoor';
+const BRICK = '/nature/idea/material/_rh/brick';
+const INDOOR = '/nature/idea/biome/_rh/indoor';
 let clockS = 0;
 const advance = (gameSec: number): void => {
   clockS += gameSec;

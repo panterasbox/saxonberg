@@ -9,5 +9,5 @@ data:
   longDescription: >-
     Glassy, black-green, blistered where the gas came out of it. Worth
     nothing, and there is always far more of it than there is metal.
-  _materialPath: /stuff/idea/material/mineral/quartz
+  _materialPath: /nature/idea/material/mineral/quartz
   mass: 2

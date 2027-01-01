@@ -11,7 +11,7 @@ data:
     - { kind: mending }
   patterns:
     - /trade/tailoring/recipes/leather-shoes
-    - /trade/tailoring/recipes/leather-boots
+    - /goods/arms/recipes/leather-boots
   fixedInPlace: true
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 3

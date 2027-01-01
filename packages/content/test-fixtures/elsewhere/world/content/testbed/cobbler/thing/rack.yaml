@@ -8,5 +8,5 @@ data:
   keywords: [rack, "finished work", tickets]
   longDescription: |
     Pegs in rows by the bench, a pair to a peg, each with a paper ticket in its mouth and a name on the ticket.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 20

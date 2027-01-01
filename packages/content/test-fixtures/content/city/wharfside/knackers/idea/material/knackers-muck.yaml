@@ -2,4 +2,4 @@
 class: /platform/idea/material/Residue
 data:
   name: knacker's muck
-  smells: [{ aroma: /base-library/aromas/food/flesh/offal, strength: 100 }, { aroma: /base-library/aromas/living/blood/old-blood, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/flesh/offal, strength: 100 }, { aroma: /nature/aromas/living/blood/old-blood, strength: 60 }]

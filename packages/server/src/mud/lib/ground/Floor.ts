@@ -564,7 +564,7 @@ export function FloorMixin<
      * ⭐ What a sweep of THIS floor heaps up (cleanliness D20) — sweepings
      * by default; a byre floor authors its muck heap (manure).
      */
-    public sweepsInto = '/stuff/thing/sweepings';
+    public sweepsInto = '/platform/thing/issued/sweepings';
 
     public getSweepsInto(): string {
       return this.sweepsInto;
@@ -822,7 +822,7 @@ export function FloorMixin<
       // Rung 5 — the plain default. A plain floor is a board floor.
       this.underfootMaterialPath = dialStr(
         AppSettingKeys.groundFloorIndoorMaterialPath,
-        '/stuff/idea/material/wood/oak'
+        '/nature/idea/material/wood/oak'
       );
       this.underfootRung = 5;
     }

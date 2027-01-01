@@ -9,7 +9,7 @@ data:
   longDescription: >
     A cradle of stiff leather straps shaped to hold a flask or a waterskin
     upright, with a hook to clip it to a belt.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.1
   dimensions: { width: 0.12, depth: 0.09, height: 0.25 }
   shapedTo: BulkableMixin

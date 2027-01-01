@@ -7,7 +7,7 @@
 # never confines a body (§ 8e).
 #
 # The Constabulary's title (D24).
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: -2, z: 0 }

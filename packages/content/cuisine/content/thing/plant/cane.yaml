@@ -12,8 +12,8 @@ data:
   specimenNoun: stalk of cane
   longDescription: |
     Sugar cane taller than a man, jointed stems as thick as a wrist under a crown of long saw-edged leaves.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum
+  _materialPath: /nature/idea/material/tissue/plant-tissue
   lifecycleState: alive
   harvestTemplatePath: /goods/cuisine/thing/crop/cane
   nutrientDraw: 40

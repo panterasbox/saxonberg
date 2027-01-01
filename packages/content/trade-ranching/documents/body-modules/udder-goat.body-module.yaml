@@ -4,10 +4,10 @@
 parts:
 - key: ''
   tissues:
-  - {tissue: /stuff/idea/material/tissue/udder, weight: 0.025}
+  - {tissue: /nature/idea/material/tissue/udder, weight: 0.025}
   produces:
   - key: milk
-    yieldRow: /stuff/idea/material/food/goat-milk
+    yieldRow: /trade/ranching/idea/material/food/goat-milk
     perGameDay: 3
     behavior: expire
     windowDays: 0.6
@@ -17,4 +17,4 @@ parts:
     activeIn: /platform/idea/Condition/reproduction/lactating
     restDays: 3
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/udder, cut: /stuff/thing/items/offal}
+- {tissue: /nature/idea/material/tissue/udder, cut: /nature/thing/offal}

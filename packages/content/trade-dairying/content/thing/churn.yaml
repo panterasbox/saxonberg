@@ -14,5 +14,5 @@ data:
     butter however often it is scalded.
   interiorBulk: true
   interiorCapacity: 8
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 9

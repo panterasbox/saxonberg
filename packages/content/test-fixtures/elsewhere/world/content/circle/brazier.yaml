@@ -7,5 +7,5 @@ data:
   keywords: [brazier, fire, coals]
   longDescription: >
     A squat iron brazier in a ring of blackened stones, banked to burn all day.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 30

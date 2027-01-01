@@ -166,8 +166,8 @@ describe('what a hand can tell apart', () => {
 
   it('a lager wants the pale malt, which wants a cooler kiln than the brown', () => {
     const grist = recipe('/trade/brewing/recipes/lager-mash').getInputSlots()[0]!.category;
-    expect(rowAt('/stuff/idea/material/food/cereal/pale-grist').tags).toContain(grist);
-    expect(rowAt('/stuff/idea/material/food/cereal/grist').tags).not.toContain(grist);
+    expect(rowAt('/trade/milling/idea/material/food/cereal/pale-grist').tags).toContain(grist);
+    expect(rowAt('/trade/milling/idea/material/food/cereal/grist').tags).not.toContain(grist);
     const pale = recipe('/trade/malting/recipes/kiln-pale-malt');
     expect(pale.getMaxHeatK()).toBeLessThan(recipe('/trade/malting/recipes/kiln-malt').getRequiresHeatK());
     // The malt kiln at half damper: three quarters of its heat, and a quarter for the air it still gets.

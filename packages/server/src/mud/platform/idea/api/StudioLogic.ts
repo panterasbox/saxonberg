@@ -73,7 +73,7 @@ const StudioApiCallers = SecurityPolicies.FromModule('/api/studio#StudioApi');
 /**
  * The CMS source backend is rooted at the mudlib (`packages/server/src/mud`)
  * — the same root `CmsLogic` uses. Scaffold/commit target paths are
- * CMS-relative to this root (`/stuff/thing/Coin.ts`, not the absolute FS path).
+ * CMS-relative to this root (`/platform/thing/issued/Coin.ts`, not the absolute FS path).
  * Copied verbatim from `CmsLogic` (the source-write mirror).
  */
 const SOURCE_ROOT_DISPLAY = '/server/src/mud';

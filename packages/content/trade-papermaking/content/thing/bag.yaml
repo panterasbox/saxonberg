@@ -6,5 +6,5 @@ data:
   shortDescription: paper bag
   keywords: [bag, "paper bag", sack]
   longDescription: A brown paper bag, its bottom folded and pasted square.
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper
   mass: 0.03

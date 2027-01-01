@@ -100,7 +100,7 @@ describe('ChemistryReading', () => {
     iron.setMolarMass(Quantity.of(55.845, 'g/mol'));
     // Re-register under a templatePath so Tangible.getMaterial's
     // findByTemplatePath lookup resolves.
-    stampTemplatePathForTest(iron, '/stuff/idea/material/element/iron');
+    stampTemplatePathForTest(iron, '/nature/idea/material/element/iron');
 
     const sword = makeStuff(() => new TangibleThing());
     sword.setName('iron sword');
@@ -131,11 +131,11 @@ describe('ChemistryReading', () => {
     const clay = makeStuff(() => new Clay());
     clay.setName('earthenware');
     clay.setDensity(Quantity.of(2000, 'kg/m³'));
-    stampTemplatePathForTest(clay, '/stuff/idea/material/_chem/earthenware');
+    stampTemplatePathForTest(clay, '/nature/idea/material/_chem/earthenware');
     const vinegar = makeStuff(() => new Acid());
     vinegar.setName('wine vinegar');
     vinegar.setDensity(Quantity.of(1010, 'kg/m³'));
-    stampTemplatePathForTest(vinegar, '/stuff/idea/material/_chem/vinegar');
+    stampTemplatePathForTest(vinegar, '/nature/idea/material/_chem/vinegar');
     const crock = makeStuff(() => {
       const c = new Crock();
       c.setName('leadpot');

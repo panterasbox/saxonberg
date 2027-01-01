@@ -11,7 +11,7 @@ data:
   longDescription: >-
     A squat block of dark steel with a small round device cut into its
     face — a bell, and a ring of letters too worn to read.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 3
   capabilities: [anvil]
   strikes: /trade/smelting/thing/token

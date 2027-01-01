@@ -15,10 +15,10 @@
 # arithmetic for it is the same one — see the `butcher` verb's help.
 class: /platform/thing/Corpse
 data:
-  # See `/stuff/thing/Corpse` — a body states what it is made of, since
+  # See `/platform/thing/issued/Corpse` — a body states what it is made of, since
   # its mass is stamped per-instance by the mint.
-  _materialPath: /stuff/idea/material/tissue/flesh
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
+  _materialPath: /nature/idea/material/tissue/flesh
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
   lifecycleState: dead
   # ⭐ Its own weight: a dressed hog hangs at about three quarters of its live
   # 120 kg. A corpse seeds no mass from its species, and a carcass of 0 kg

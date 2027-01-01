@@ -1,6 +1,6 @@
 # The floor sack of tea — the Buttonwood's supply line (alpha-places D18),
 # as the coffee sack is the bar's.
-extends: /stuff/thing/kind/sack
+extends: /platform/thing/kind/sack
 data:
   censusKey: pantry:tea
   shortDescription: "sack of tea"
@@ -9,5 +9,5 @@ data:
   interiorCapacity: 20
   interiorMaterial: /goods/cuisine/idea/material/tea
   interiorAmount: 5
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   materialTags: ["tea"]

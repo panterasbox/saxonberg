@@ -18,5 +18,5 @@ data:
   longDescription: >-
     A bar of gray metal with a close, even grain where it has been cut,
     heavier in the hand than it looks and hard enough to turn a file.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 0.5

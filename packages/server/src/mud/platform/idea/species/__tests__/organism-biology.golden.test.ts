@@ -291,7 +291,7 @@ describe('⭐⭐ organism-biology goldens — today’s behavior, frozen at W0',
   });
 
   it('⭐ W1: the insect plan — six legs, a head and a torso of chitin', () => {
-    const insect = computed.plans['/stuff/idea/species/BodyPlan/insect'] as { parts: { key: string }[] };
+    const insect = computed.plans['/nature/idea/species/BodyPlan/insect'] as { parts: { key: string }[] };
     expect(insect.parts.map((p) => p.key)).toContain('body.leg.hindRight');
     expect(insect.parts.filter((p) => p.key.startsWith('body.leg.')).length).toBe(6);
   });
@@ -311,7 +311,7 @@ describe('⭐⭐ organism-biology goldens — today’s behavior, frozen at W0',
       const rows = new Set([...(now?.adult ?? []).map((l) => l.row), ...(now?.newborn ?? [])]);
       // A pig's cuts are pork: the same joint, its own row.
       const pork = (row: string): string =>
-        row.replace('/thing/cut/cut-', '/thing/cut/pork/').replace('/stuff/thing/items/prime-cut', '/trade/cooking/thing/cut/pork/tenderloin');
+        row.replace('/thing/cut/cut-', '/thing/cut/pork/').replace('/nature/thing/prime-cut', '/trade/cooking/thing/cut/pork/tenderloin');
       for (const l of (old as { lines: { row: string }[] }).lines) {
         if (!rows.has(l.row) && !rows.has(pork(l.row))) missing.push(`${path}: ${l.row}`);
       }

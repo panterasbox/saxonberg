@@ -71,8 +71,8 @@ class TestGiver extends AdvancementMixin(
   }
 }
 
-const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
-const OAK_WOOD = '/stuff/idea/material/wood/oak';
+const OAK = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
+const OAK_WOOD = '/nature/idea/material/wood/oak';
 const ACORN = '/trade/forestry/thing/seed/acorn';
 const ROOM = '/world/_test/hanging-wood/ride';
 
@@ -451,7 +451,7 @@ describe('fell', () => {
         m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
         m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
         return m;
-      }, fresh('/stuff/idea/material/_tissue')) as unknown as Material;
+      }, fresh('/nature/idea/material/_tissue')) as unknown as Material;
     }
     function panelIn(room: Stuff): Panel {
       const p = makeStuffAtPath(() => {

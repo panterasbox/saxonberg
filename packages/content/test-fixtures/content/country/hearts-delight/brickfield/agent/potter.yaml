@@ -4,9 +4,9 @@
 # to consign. She relines her own kiln with the brickfield's firebrick when
 # it wears thin (D20).
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Wenna Hale
   keywords: [wenna, hale, potter]
   alternateNames: ["wenna", "hale"]

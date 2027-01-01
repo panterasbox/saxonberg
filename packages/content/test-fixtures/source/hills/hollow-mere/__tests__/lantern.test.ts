@@ -26,10 +26,10 @@ const read = (path: string): Row =>
 describe('Hollow Mere is lit at night by its lantern', () => {
   it('the lantern is a lit, full oil lamp — the commons lantern kind', () => {
     const row = read(LANTERN);
-    expect(row.extends).toBe('/stuff/thing/kind/lantern');
-    const kind = read('/stuff/thing/kind/lantern');
+    expect(row.extends).toBe('/platform/thing/kind/lantern');
+    const kind = read('/platform/thing/kind/lantern');
     expect(kind.class).toBe('/platform/thing/Lamp');
-    expect(kind.data?.interiorMaterial).toBe('/stuff/idea/material/bulk/lamp-oil');
+    expect(kind.data?.interiorMaterial).toBe('/trade/fuel/idea/material/bulk/lamp-oil');
     const d = row.data ?? {};
     expect(d.lit).toBe(true);
     expect(Number(d.interiorAmount)).toBeGreaterThan(0);

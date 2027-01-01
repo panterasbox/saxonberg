@@ -48,8 +48,7 @@ declareFile({
   file: 'pump.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
+    'nature',
     'test-fixtures',
     'trade-tanning',
     'trade-mining',
@@ -57,7 +56,7 @@ declareFile({
     'ground',
     'energy',
     'water',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

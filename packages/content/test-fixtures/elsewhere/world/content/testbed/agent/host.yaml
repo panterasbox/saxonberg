@@ -5,7 +5,7 @@
 extends: /world/testbed/agent/at-post
 data:
   keywords: [host, venue]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: host
   longDescription: |
     A person in plain clothes who keeps the hall, nodding to whoever comes in.

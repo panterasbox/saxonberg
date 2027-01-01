@@ -24,12 +24,12 @@ class: /platform/idea/material/Syrup
 # ⭐ (sugar D1) The syrup is the sap boiled down: it inherits the sap's boil
 # (the latent heat, the curve, the arrows) and states only what differs —
 # including its own strength, for a jar bought rather than boiled.
-extends: /stuff/idea/material/food/birch-sap
+extends: /trade/forestry/idea/material/food/birch-sap
 data:
   # Boiled down past freezing: no cold the realm has sets it.
   meltingPoint: 0
   castTemplate: ''
-  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 200 }]
+  smells: [{ aroma: /nature/aromas/food/sugar/caramel, strength: 200 }]
   name: birch syrup
   keywords: [birch-syrup, syrup, birch]
   pinch: { word: spoonful, grams: 20 }

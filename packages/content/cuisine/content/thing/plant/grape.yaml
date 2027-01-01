@@ -8,7 +8,7 @@ data:
   keywords: [grapevine, grape, vine, plant]
   longDescription: |
     A grapevine trained along a rough trellis of poles and twine, tendrils reaching for more.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera
   seedTemplatePath: /goods/cuisine/thing/seed/grape
   harvestTemplatePath: /goods/cuisine/thing/produce/grape
   nutrientDraw: 10

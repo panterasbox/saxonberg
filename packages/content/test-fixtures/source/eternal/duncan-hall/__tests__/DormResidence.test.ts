@@ -102,7 +102,7 @@ function seedDomain(): void {
   add('/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor');
   // The door the warren hangs in each room's way (boundary build, D6).
   add('/world/terminus/eternal/duncan-hall/thing/dorm-door', '/platform/thing/Door', { shortDescription: 'dorm-room door', keywords: ['door'], locked: true, closesBehind: true });
-  add('/stuff/idea/exits/stair', '/platform/idea/Exit');
+  add('/platform/idea/exits/stair', '/platform/idea/Exit');
 
   // ⭐ The lobby is the letting office: its storeroom cage is where a
   // former tenant's things are boxed (persistence-model D11).
@@ -164,7 +164,7 @@ function seedDomain(): void {
     // Born with something folded in it, as the real row is (the greatcoat).
     props: [CUP],
   });
-  add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
+  add('/platform/thing/issued/Key', '/platform/thing/Key', { shortDescription: 'a key' });
 }
 
 const STOREROOM = '/world/terminus/eternal/duncan-hall/thing/storeroom';

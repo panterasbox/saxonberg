@@ -16,7 +16,7 @@ data:
   longDescription: >-
     A brick of yellow beeswax set in a rough jacket of fired clay, with a
     vent pinched open at one corner.
-  _materialPath: /stuff/idea/material/ceramic/refractory
+  _materialPath: /nature/idea/material/ceramic/refractory
   mass: 2
   interiorBulk: true
   interiorCapacity: 0.5

@@ -10,10 +10,10 @@ data:
     running round the inside of a cask's end.
   mass: 1.2
   capabilities: ["crozing"]
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/part/adze-blade, count: 1, role: structural, material: /stuff/idea/material/element/iron }
-      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: blade, template: /trade/smithing/thing/part/adze-blade, count: 1, role: structural, material: /nature/idea/material/element/iron }
+      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /nature/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [blade, handle] }

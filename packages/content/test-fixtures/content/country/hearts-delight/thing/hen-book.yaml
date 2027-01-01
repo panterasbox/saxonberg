@@ -65,7 +65,7 @@ data:
   mass: 0.1
   herdId: delight-hens
   herdName: the yard hens
-  speciesPath: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus
+  speciesPath: /nature/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus
   tally: 6
   foundingMeanAgeDays: 210
   holderRef: organization:/world/terminus/country/hearts-delight/idea/farm-business

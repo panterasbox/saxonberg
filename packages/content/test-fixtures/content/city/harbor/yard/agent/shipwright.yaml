@@ -1,11 +1,11 @@
 # Abel Pell, shipwright — keeps the boat shed and builds the
 # smack the yard sells; stationed at the shed on the roster's day.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Abel Pell
   keywords: [abel, pell, shipwright]
   pronouns: he

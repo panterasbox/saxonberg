@@ -8,10 +8,10 @@ data:
     A riding saddle of oiled leather on a wooden tree, with a high cantle,
     iron stirrups on leathers and brass dees for whatever is to hang from
     it.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 9
   slotClaims:
-    "/stuff/idea/species/BodyPlan/quadruped": ["back:1"]
+    "/nature/idea/species/BodyPlan/quadruped": ["back:1"]
   placements: [/platform/placements/from]
   dimensions: { width: 0.6, depth: 0.45, height: 0.3 }
   constructionForm: hide

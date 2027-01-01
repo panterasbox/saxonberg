@@ -19,7 +19,7 @@ inputSlots:
 toolCapabilities: []
 outputTemplate: /goods/cuisine/thing/food/noodles
 outputApplication: tangible
-outputMaterial: /stuff/idea/material/food/dough/dough
+outputMaterial: /trade/baking/idea/material/food/dough/dough
 difficulty: easy
 discipline: baking
 soils:

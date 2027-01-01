@@ -10,5 +10,5 @@ data:
   longDescription: >-
     A lump of white, faintly bluish salt, porous and light, that crumbles
     at the edges and draws damp out of the air if it is left uncovered.
-  _materialPath: /stuff/idea/material/mineral/potash
+  _materialPath: /nature/idea/material/mineral/potash
   mass: 2

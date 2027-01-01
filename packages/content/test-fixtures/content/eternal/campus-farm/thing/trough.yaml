@@ -18,4 +18,4 @@ data:
   # ⭐ A spring-fed trough IS a source (water-supply D2): it runs on its
   # own water, whatever the campus's premises cites.
   natural: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water

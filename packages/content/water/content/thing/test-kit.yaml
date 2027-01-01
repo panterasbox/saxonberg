@@ -14,4 +14,4 @@ data:
   capabilities: [water-test]
   gradeBand: fine
   mass: 1.2
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

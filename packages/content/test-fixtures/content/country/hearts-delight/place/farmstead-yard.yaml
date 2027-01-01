@@ -5,7 +5,7 @@ data:
   keywords: [yard, farmstead, farm, house]
   register: definite
   _address: terminus/hearts-delight/farmstead-yard
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   longDescription: |
     A hard-swept yard between a low stone house and a barn a good deal bigger than the house. Hens. A cart with one wheel off, up on a block, which has clearly been that way a while.
@@ -89,7 +89,7 @@ data:
     # kind's cover, and `straw` is a cover word its species names. ⚠ TWO heaps:
     # a heap is one dog's bed, and with one the second dog slept the night on
     # the bare yard beside it (found by the browser walk).
-    - { template: /stuff/thing/fixture/furniture/straw-bedding, count: 2 }
+    - { template: /goods/furniture/thing/fixture/furniture/straw-bedding, count: 2 }
   cast:
     - /world/terminus/country/hearts-delight/agent/farmer
     # ⭐⭐ TWO dogs, and the pair is the content: the unnamed collie is

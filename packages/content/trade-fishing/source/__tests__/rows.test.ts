@@ -49,13 +49,13 @@ function rowsUnder(folder: string): Array<{ file: string; row: { class: string; 
   return out;
 }
 
-const SPECIES_DIR = '/stuff/idea/species';
+const SPECIES_DIR = '/nature/idea/species';
 /**
  * The FISHERY's species — what a water holds and a line takes: the gilled
  * ones. ⭐ The pack also ships the sperm whale (organism-biology D13),
  * which breathes air and is no fishery's; it is checked on its own below.
  */
-const GILLED = new Set(['/stuff/idea/species/BodyPlan/fish', '/stuff/idea/species/BodyPlan/crustacean']);
+const GILLED = new Set(['/nature/idea/species/BodyPlan/fish', '/nature/idea/species/BodyPlan/crustacean']);
 const species = () =>
   rowsUnder(SPECIES_DIR).map((r) => ({ file: r.file, row: effective(r.row) })).filter(
     (r) =>
@@ -131,7 +131,7 @@ describe('the agent rows', () => {
     const kind = YAML.parse(readFileSync(rowFile('/trade/fishing/agent/fish'), 'utf8'));
     expect(kind.abstract).toBe(true);
     expect(kind.class).toBe('/trade/fishing/agent/Fish');
-    expect(kind.extends).toBe('/stuff/agent/animal');
+    expect(kind.extends).toBe('/platform/agent/animal');
     expect((kind.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toEqual(['/lib/behavior/feeds']);
     const agents = rowsUnder('/trade/fishing/agent').filter(
       (a) => (a.row as { extends?: string }).extends === '/trade/fishing/agent/fish',
@@ -154,11 +154,11 @@ describe('the agent rows', () => {
 describe('the whale (organism-biology D13)', () => {
   it('⭐ the sperm whale is rows: its own plan, a Beast that surfaces to breathe, and the render recipe', () => {
     const whale = rowsUnder(SPECIES_DIR).find((r) => r.file.endsWith('sperm-whale.yaml'))!;
-    expect(whale.row.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/cetacean');
+    expect(whale.row.data._bodyPlanPath).toBe('/nature/idea/species/BodyPlan/cetacean');
     expect(rowExists(whale.row.data._bodyPlanPath as string)).toBe(true);
     const agent = YAML.parse(readFileSync(rowFile('/trade/fishing/agent/sperm-whale'), 'utf8'));
     // A wild animal: its class is the animal kind's (`Beast`), inherited.
-    expect(agent.extends).toBe('/stuff/agent/animal');
+    expect(agent.extends).toBe('/platform/agent/animal');
     expect(agent.class).toBeUndefined();
     expect((agent.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toContain('/lib/behavior/surfaces');
     const recipe = YAML.parse(readFileSync(documentFile('/trade/fishing/recipes/render-blubber'), 'utf8'));
@@ -168,7 +168,7 @@ describe('the whale (organism-biology D13)', () => {
 
 describe('the material and the cuts', () => {
   it('fish flesh is meat (the shipped cure/smoke/dry rows match by category) and perishable', () => {
-    const m = YAML.parse(readFileSync(rowFile('/stuff/idea/material/food/meat/fish-flesh'), 'utf8'));
+    const m = YAML.parse(readFileSync(rowFile('/trade/fishing/idea/material/food/meat/fish-flesh'), 'utf8'));
     expect(m.data.tags).toContain('meat');
     expect(m.data.tags).toContain('food');
     expect(m.data.spoilActivationEnergy).toBeGreaterThan(0);
@@ -178,7 +178,7 @@ describe('the material and the cuts', () => {
     for (const cut of ['fillet', 'roe']) {
       const row = YAML.parse(readFileSync(rowFile(`/trade/fishing/thing/${cut}`), 'utf8'));
       expect(row.class).toBe('/platform/thing/Provision');
-      expect(row.data._materialPath).toBe('/stuff/idea/material/food/meat/fish-flesh');
+      expect(row.data._materialPath).toBe('/trade/fishing/idea/material/food/meat/fish-flesh');
     }
   });
 });

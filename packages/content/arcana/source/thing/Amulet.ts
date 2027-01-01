@@ -6,7 +6,7 @@
  * either class's.
  *
  * Ships in the arcana pack (`/system/arcana/thing/Amulet`); the exemplar row
- * is the arcane library's `amulet-of-glowlight`.
+ * is arcana's `amulet-of-glowlight`.
  */
 
 import Good from '@saxonberg/server/mud/lib/stuff/Good';

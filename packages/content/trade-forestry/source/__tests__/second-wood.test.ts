@@ -25,8 +25,8 @@ import {
 } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
-const BEECH = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica';
-const PINE = '/stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris';
+const BEECH = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica';
+const PINE = '/nature/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris';
 
 /** What a second locality's author would type — a row, verbatim. */
 const BEECH_HANGER = {
@@ -34,7 +34,7 @@ const BEECH_HANGER = {
   woodName: 'the Hanger',
   areaM2: 400,
   mix: [
-    { speciesPath: BEECH, name: 'beech', woodMaterialPath: '/stuff/idea/material/wood/beech', seedPath: null, standing: 20, capacity: 24, incrementPerYear: 2 },
+    { speciesPath: BEECH, name: 'beech', woodMaterialPath: '/nature/idea/material/wood/beech', seedPath: null, standing: 20, capacity: 24, incrementPerYear: 2 },
   ],
 };
 const PINE_PLANTATION = {
@@ -42,7 +42,7 @@ const PINE_PLANTATION = {
   woodName: 'the Plantation',
   areaM2: 100,
   mix: [
-    { speciesPath: PINE, name: 'pine', woodMaterialPath: '/stuff/idea/material/wood/pine', seedPath: null, standing: 30, capacity: 30, incrementPerYear: 3 },
+    { speciesPath: PINE, name: 'pine', woodMaterialPath: '/nature/idea/material/wood/pine', seedPath: null, standing: 30, capacity: 30, incrementPerYear: 3 },
   ],
 };
 

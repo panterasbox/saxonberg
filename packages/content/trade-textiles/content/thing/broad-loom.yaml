@@ -11,5 +11,5 @@ data:
     Twice the width of the hand loom and built like a barn, with a bench long enough for two. One throws, one catches, and neither of them talks much.
   capabilities:
     - { kind: weaving, rate: 2 }
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 90

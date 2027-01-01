@@ -8,7 +8,7 @@ data:
   keywords: [oak, "kermes oak", kermes, shrub, tree]
   longDescription: |
     A dense, prickly evergreen oak no taller than a man, its holly-like leaves dusty gray-green; here and there on the twigs sit small round red swellings like berries.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera
   mass: 30
   harvestTemplatePath: /trade/farming/thing/crop/kermes
   nutrientDraw: 4

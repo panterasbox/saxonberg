@@ -7,8 +7,8 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 281000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/yeast, strength: 300 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/food/yeast, strength: 300 }]
   name: ale lees
   keywords: [ale, lees, barm]
   appearance: "a tan, bready sediment"
@@ -17,7 +17,7 @@ data:
   specificHeat: 3700
   tags: ["liquid", "ale-lees"]
   biologicalSource:
-    speciesPath: /stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae
+    speciesPath: /nature/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae
     tissueType: culture
   tastes: [{ type: bitter, amount: 0.15 }, { type: sour, amount: 1 }, { type: umami, amount: 3 }]
   nutrients: [protein, carb, water]
@@ -28,4 +28,4 @@ data:
   latentHeatOfVaporization: 1900000
   # It boils as the water it mostly is, and that is the end of the yeast.
   boilingPoint: 373
-  vaporMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /nature/idea/material/gas/water-vapor

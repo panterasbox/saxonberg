@@ -10,7 +10,7 @@ data:
   longDescription: |
     A brass referee's pea whistle on a boot-lace cord, worn at the neck and gone soft-gold with handling. The mouthpiece is smoothed where his lip meets it. He blows it clean and sharp now and then, at nothing, to keep it sharp.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [neck]
+    "/nature/idea/species/BodyPlan/biped": [neck]
   details:
     pea:
       keywords: [pea, cork, ball]

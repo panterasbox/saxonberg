@@ -38,7 +38,7 @@ function melt(tempK: number): Melt {
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     m.setMeltingPoint(Quantity.of(1300, "K"));
     return m;
-  }, `/stuff/idea/material/_test/melt-dip-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/melt-dip-${seq}`) as unknown as Material;
   const m = makeStuff(() => new Melt());
   m.setMaterial(glass);
   m.setMass(Quantity.of(10, "kg"));

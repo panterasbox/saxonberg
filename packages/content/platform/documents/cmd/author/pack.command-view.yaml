@@ -19,7 +19,7 @@ help: |
   apply live.)
 
   `pack sync [<packId>]` — reconcile one pack now and re-hydrate the
-  affected live instances; defaults to `base-library`. A pack with no
+  affected live instances; defaults to `nature`. A pack with no
   maintainers says so, and names the command that staffs it.
 
   `pack staff <packId> [<person>]` — add a maintainer: the person named

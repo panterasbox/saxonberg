@@ -8,4 +8,4 @@ data:
   longDescription: |
     A paper packet of olive pits.
   growsIntoPath: /goods/cuisine/thing/plant/olive
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea

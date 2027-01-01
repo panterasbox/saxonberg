@@ -412,13 +412,13 @@ const ACTS: Act[] = [
   },
   { key: 'heat.build', at: P.smithy, stage: typed('light forge', 'pump forge'), cmd: () => 'heat ingot' },
   { key: 'heat.tool', at: P.ward, hand: [['kit', '/trade/medicine/thing/surgical-kit']], cmd: (id) => `heat #${id.kit}` },
-  { key: 'dry.hang', at: P.cookhouse, hand: [['rag', '/stuff/thing/rag']], cmd: (id) => `dry #${id.rag}` },
+  { key: 'dry.hang', at: P.cookhouse, hand: [['rag', '/platform/thing/issued/rag']], cmd: (id) => `dry #${id.rag}` },
   {
     key: 'dry.rub',
     at: P.cookhouse,
     hand: [
-      ['rag', '/stuff/thing/rag'],
-      ['cloth', '/stuff/thing/rag'],
+      ['rag', '/platform/thing/issued/rag'],
+      ['cloth', '/platform/thing/issued/rag'],
     ],
     cmd: (id) => `dry #${id.rag} with #${id.cloth}`,
   },
@@ -444,13 +444,13 @@ const ACTS: Act[] = [
   {
     key: 'water',
     at: P.upperBench,
-    hand: [['can', '/stuff/thing/vessel/watering-can']],
+    hand: [['can', '/goods/tableware/thing/vessel/watering-can']],
     cmd: () => 'water wheat at the middle',
   },
   {
     key: 'feed',
     at: P.homeField,
-    hand: [['sack', '/stuff/thing/vessel/compost-sack']],
+    hand: [['sack', '/goods/tableware/thing/vessel/compost-sack']],
     cmd: (id) => `feed wheat at the "far side" with #${id.sack}`,
   },
   { key: 'sample', at: P.face, cmd: () => 'sample the "north face"' },
@@ -458,7 +458,7 @@ const ACTS: Act[] = [
   // The key stays the before-record's — the same read of the same drift, so
   // the shape it is compared against (ok, no notes, nothing moved) is too.
   { key: 'survey', at: P.drift, cmd: () => 'analyze rooms' },
-  { key: 'sweep', at: P.cookhouse, hand: [['broom', '/stuff/thing/gear/broom']], cmd: (id) => `sweep with #${id.broom}` },
+  { key: 'sweep', at: P.cookhouse, hand: [['broom', '/goods/tools/thing/gear/broom']], cmd: (id) => `sweep with #${id.broom}` },
   { key: 'label', at: SQUARE, hand: [['crate', '/trade/farming/thing/crate/crate']], cmd: (id) => `label #${id.crate} trial` },
   { key: 'dose', at: P.ward, cmd: () => 'dose me with vial' },
   { key: 'cool', at: P.ward, cmd: () => 'cool' },
@@ -470,7 +470,7 @@ const ACTS: Act[] = [
     key: 'plant',
     at: SQUARE,
     hand: [
-      ['pot', '/trade/farming/thing/pot/small', { interiorMaterial: '/stuff/idea/material/bulk/potting-soil', interiorAmount: 0.5 }],
+      ['pot', '/trade/farming/thing/pot/small', { interiorMaterial: '/nature/idea/material/bulk/potting-soil', interiorAmount: 0.5 }],
       ['seed', '/goods/cuisine/thing/seed/turnip'],
     ],
     cmd: (id) => `plant #${id.seed} in #${id.pot}`,
@@ -480,7 +480,7 @@ const ACTS: Act[] = [
     at: SQUARE,
     hand: [
       ['crate', '/trade/farming/thing/crate/crate', undefined, true],
-      ['rag', '/stuff/thing/rag'],
+      ['rag', '/platform/thing/issued/rag'],
     ],
     cmd: (id) => `put #${id.rag} in #${id.crate}`,
   },
@@ -542,11 +542,11 @@ const ACTS: Act[] = [
   { key: 'name', at: SQUARE, hand: [['jug', '/trade/ceramics/thing/clay-vessel/jug']], cmd: (id) => `name #${id.jug} Mother` },
   { key: 'chronicle', at: SQUARE, cmd: () => 'chronicle' },
   /* ── the shell's file verbs (the tree is not a Stuff; state is the answer) ── */
-  { key: 'cat', at: SQUARE, cmd: () => 'cat /stuff/thing/rag' },
+  { key: 'cat', at: SQUARE, cmd: () => 'cat /platform/thing/issued/rag' },
   { key: 'ls', at: SQUARE, cmd: () => 'ls /stuff/thing/vessel' },
   { key: 'grep', at: SQUARE, cmd: () => 'grep rag /stuff/thing' },
   { key: 'mkdir', at: SQUARE, cmd: () => 'mkdir ~/cliq' },
-  { key: 'cp', at: SQUARE, cmd: () => 'cp /stuff/thing/rag ~/rag' },
+  { key: 'cp', at: SQUARE, cmd: () => 'cp /platform/thing/issued/rag ~/rag' },
   { key: 'mv', at: SQUARE, stage: typed('mkdir ~/cliq-a'), cmd: () => 'mv ~/cliq-a ~/cliq-b' },
   { key: 'rm', at: SQUARE, stage: typed('mkdir ~/cliq-gone'), cmd: () => 'rm ~/cliq-gone' },
   { key: 'edit', at: SQUARE, cmd: () => 'edit -c ~/cliq-probe' },
@@ -996,8 +996,8 @@ suite('4–9. the player-facing forms', () => {
     expect(await s.prose('help damper')).toMatch(/damper (<|&lt;)fire(>|&gt;)|damper forge wide/);
     // The two shapes of `dry`, where a rack stands (it affords the hang).
     const k = await stager(uniqueHandle('cliq-forms-dry'), P.cookhouse);
-    const wet = await hand(k, '/stuff/thing/gear/towel');
-    const towel = await hand(k, '/stuff/thing/gear/towel');
+    const wet = await hand(k, '/goods/tools/thing/gear/towel');
+    const towel = await hand(k, '/goods/tools/thing/gear/towel');
     const rub = await k.cmd(`dry #${wet} with #${towel}`);
     const hang = await k.cmd(`dry #${wet} on rack`);
     const routed = (r: CommandResult): boolean => r.notes.every((n) => n.kind !== 'command-rejected');

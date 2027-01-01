@@ -14,7 +14,7 @@
 # for.
 class: /platform/place/Locale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: bare flat
   keywords: [flat, "bare flat", "salt flat", ground, bare]
   register: definite

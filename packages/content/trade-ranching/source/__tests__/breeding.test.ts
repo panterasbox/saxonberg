@@ -37,7 +37,7 @@ function makeSpecies(breeding: BreedingSpec | null): Species {
     s.setAgeCurve({ weanedAt: 60, matureAt: 300, agedAt: 3000, senescentAt: 5000 });
     s.applyPhenology([{ condition: IN_SEASON, trigger: { season: 'breeding', sex: 'female', stage: 'adult' } }]);
     return s;
-  }, `/stuff/idea/species/_test/breeding-${seq++}`);
+  }, `/nature/idea/species/_test/breeding-${seq++}`);
 }
 
 /** Is a mature female of `species` in season on a day `fraction` light? */

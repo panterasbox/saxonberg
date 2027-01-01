@@ -18,7 +18,7 @@ data:
   shortDescription: sugarbush
   keywords: [sugarbush, bush, hollow, birch, maple, sugarhouse]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # Half-lit: a hollow, but the canopy here is thin and the arch is open.
   ambientIntensity: 3000
   longDescription: |
@@ -36,7 +36,7 @@ data:
     - /trade/forestry/thing/evaporator
     # (sugar W1) The arch's woodpile — a sugarhouse is built beside its
     # cordwood; the arch burns nothing if there is nothing to burn.
-    - { template: /stuff/thing/items/dry-log, count: 8 }
+    - { template: /goods/tools/thing/dry-log, count: 8 }
   # ⚠ No `arch` detail: the evaporator prop IS the arch, and a detail
   # answering to the same words (arch, evaporator, fire, hearth) made every
   # `look evaporator` / `stoke … into arch` ask "which one?" once a log was

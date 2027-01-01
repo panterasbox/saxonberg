@@ -6,7 +6,7 @@
 #
 # ABSTRACT: a premises row is never a place and never a room (place-rows D5).
 abstract: true
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/PersistentHall
 data:
   # ⭐ Lit by the sky through a named opening (found by the live walk:

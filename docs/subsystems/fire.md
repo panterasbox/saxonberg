@@ -25,7 +25,7 @@ Six real, tabulated `Quantity` properties on `Material` (the
 unauthored material never ignites and never melts): `autoignitionTemperature`
 (K), `heatOfCombustion` (MJ/kg), `meltingPoint` (K), `latentHeatOfFusion`
 (J/kg), `boilingPoint` (K), `latentHeatOfVaporization` (J/kg). Two new units —
-`MJ/kg`, `J/kg`. Authored with real figures on the base-library roster (paper
+`MJ/kg`, `J/kg`. Authored with real figures on the nature roster (paper
 506 K, wood 570 K / 16 MJ/kg, iron mp 1811 K / bp 3134 K, water mp 273 / bp
 373 / 334 kJ·kg⁻¹ / 2.26 MJ·kg⁻¹).
 
@@ -167,7 +167,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   overshoot into the accumulator) then **melts**, destructing and flowing its
   mass to a molten `Bulkable` pool in the scope's `Floor`; a liquid-holding
   vessel **boils** to gas above the boiling point and **solidifies** to a cast
-  below the melting point (a **clone of the `/stuff/thing/casting/Casting` template** — a
+  below the melting point (a **clone of the `/platform/thing/casting/Casting` template** — a
   re-meltable content object, material/mass/prose stamped per freeze; not a raw
   construction). Bidirectional — **ice → water → steam falls out of one water
   material**.
@@ -354,7 +354,7 @@ which rain and `douse` write — the wet log) and **in the matter**
 (`MoistureMixin`, the water the piece itself holds). ⚠ `MoistureMixin`'s
 sparse default is *as harvested*, so a fuel that arrives dry says so with a
 `dryness` seed (applier phase 3). The commons `firewood` kind
-(`/stuff/thing/kind/firewood`) seeds `dryness: 1` with the carbon char and the
+(`/platform/thing/kind/firewood`) seeds `dryness: 1` with the carbon char and the
 fuel reserve — the no-water state every log lit from before `Fuel` carried
 water (D12: the seed changes nothing); cordwood states it is seasoned
 (0.8); turf and bagasse seed nothing, so fresh-cut turf refuses the flame
@@ -373,7 +373,7 @@ The kernel `Copper` (a wash boiler set in brick, cleanliness D28) is a
 not a `Hearth`: it cannot be both a plumbed fixture and a hob. The old
 `copperLit` switch is gone; the water's heat is the burner's held
 temperature while lit and fueled. The commons row
-(`/stuff/thing/fixture/water-fixture/copper`, placed in the Wharfside lavoir, the market
+(`/goods/furniture/thing/fixture/water-fixture/copper`, placed in the Wharfside lavoir, the market
 bathhouse and the Hinkley house bathroom) ships **lit, with 20 kg of oak on
 a 3 kW fire** that holds the water wash-hot at 330 K — and then it burns
 down and goes cold. Nobody stokes it: the laundress and the attendant work
@@ -521,13 +521,13 @@ burns under water) is underwater's and lands inside the same function.
 ### The clamp and the retort — charcoal is the wood's transition (ceramics ruling A)
 
 `trade-fuel`'s two chambers are rows on the one rule. Every wood row
-(`base-library/…/wood/*.yaml`) authors a `char` transition —
+(`nature/…/wood/*.yaml`) authors a `char` transition —
 `requiresStarvedAir`, 650 K reference, keeping a quarter of its mass, wood
 tar 0.08 L/kg as its volatile, a ladder of `half-burnt-wood` (degree 0.08,
 *half-burnt*) then `charcoal` (0.8, *charred*) — and coal a `coke` one with
 coal tar and coal gas. The lengths of cordwood BECOME charcoal; nothing is
 minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
-`base-library` now (R4: commons name only commons).
+`nature` now (R4: commons name only commons).
 
 - **The clamp** (`CharcoalPit`, `Container(Firebox)`) is a heap at ~720 K
   whose row draft (0.45 → completeness ≈ 0.53) keeps it STARVED; its row
@@ -659,14 +659,14 @@ a clamp have no lining). A row authors the line in its `bill`:
 ```yaml
 bill:
   parts:
-    - { part: lining, template: /stuff/thing/firebrick, count: 8, role: wear }
+    - { part: lining, template: /platform/thing/kind/firebrick, count: 8, role: wear }
   joints:
     - { key: lining, method: dry-laid, members: [lining] }
 ```
 
 Shipped counts: the smelting furnace 8, the limekiln 24, the retort 12, the
 commons `Kiln` (the Rejection glasshouse's) 30. The member row is the
-COMMONS `/stuff/thing/firebrick` (generic-objects), so packs that do not
+COMMONS `/platform/thing/kind/firebrick` (generic-objects), so packs that do not
 depend on the ceramics trade can name it; the potter's made firebrick
 `extends:` it and fits the same line by row lineage.
 

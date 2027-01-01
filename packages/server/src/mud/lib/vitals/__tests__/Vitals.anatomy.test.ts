@@ -34,32 +34,32 @@ function anatomicalCreature(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.529801 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.529801 }],
     },
     {
       key: 'body.arm.left',
       parent: 'body.torso',
       severable: true,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.198675 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.198675 }],
     },
     {
       key: 'body.arm.left.hand',
       parent: 'body.arm.left',
       severable: true,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.02649 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.02649 }],
     },
     {
       key: 'body.torso.heart',
       parent: 'body.torso',
       governs: ['heartRate'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.019868 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.019868 }],
     },
   ]);
-  stampTemplatePathForTest(plan, '/stuff/idea/species/BodyPlan/test-biped');
+  stampTemplatePathForTest(plan, '/nature/idea/species/BodyPlan/test-biped');
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, '/stuff/idea/species/test/anatomical');
+  stampTemplatePathForTest(species, '/nature/idea/species/test/anatomical');
 
   const creature = makeStuff(() => new Creature());
   creature.setSpecies(species);
@@ -89,7 +89,7 @@ describe('VitalsMixin — anatomy resolver', () => {
     // ⭐ W1: a body's shares sum to 1 by construction — the fixture's four
     // parts sum to 0.774834, so each reads as its share of that whole.
     expect(arm?.tissues.length).toBe(1);
-    expect(arm?.tissues[0]?.tissuePath).toBe('/stuff/idea/material/tissue/muscle');
+    expect(arm?.tissues[0]?.tissuePath).toBe('/nature/idea/material/tissue/muscle');
     expect(arm?.tissues[0]?.share).toBeCloseTo(0.198675 / 0.774834, 9);
   });
 
@@ -195,7 +195,7 @@ describe('VitalsMixin — anatomy resolver', () => {
         key: 'body.arm.left.hand',
         parent: 'body.torso',
         serves: ['manipulation'],
-        tissues: [{ tissuePath: '/stuff/idea/material/tissue/bone', share: 0.02649 }],
+        tissues: [{ tissuePath: '/nature/idea/material/tissue/bone', share: 0.02649 }],
       },
     ]);
     expect(plan.getBody().isInterior('body.arm.left.hand')).toBe(false);

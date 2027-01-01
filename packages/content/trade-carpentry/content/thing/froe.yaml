@@ -21,10 +21,10 @@ data:
   mass: 1.3
   capabilities: [riving]
   epoch: medieval
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/part/froe-blade, count: 1, role: structural, material: /stuff/idea/material/element/iron, form: bladed }
-      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: blade, template: /trade/smithing/thing/part/froe-blade, count: 1, role: structural, material: /nature/idea/material/element/iron, form: bladed }
+      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /nature/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [blade, handle] }

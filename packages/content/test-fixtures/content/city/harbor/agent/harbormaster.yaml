@@ -6,11 +6,11 @@
 # A player appointed to the seat holds it beside her and is told of every
 # hail on their own shift; a player's authority is never more than hers.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Ruth Harrow
   keywords: [ruth, harrow, harbormaster, captain]
   pronouns: she

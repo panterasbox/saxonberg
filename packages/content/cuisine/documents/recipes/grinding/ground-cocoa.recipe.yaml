@@ -11,7 +11,7 @@ inputSlots:
 toolCapabilities:
 - millstone
 outputApplication: bulk
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputMaterial: /goods/cuisine/idea/material/oilseed/cocoa
 massYield: 1
 outputAppearance: a dark, oily, gritty paste that sets as it cools

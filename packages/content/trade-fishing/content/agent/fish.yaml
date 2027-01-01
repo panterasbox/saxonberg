@@ -10,7 +10,7 @@
 # is fed. A fish's species, words and handling are its own.
 abstract: true
 class: /trade/fishing/agent/Fish
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
   behaviors:
     - brain: /lib/behavior/feeds

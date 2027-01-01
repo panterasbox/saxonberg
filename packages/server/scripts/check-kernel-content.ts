@@ -8,7 +8,7 @@
  * adds a trade, a material or a place with rows and no kernel file
  * changed. A string literal in `lib/` that IS a piece of content — a
  * material tag some row states (`'wax'`, `'light-sensitive'`), a trade
- * pack's name, a path under `/trade/`, `/world/` or `/stuff/` — is the
+ * pack's name, a path under `/trade/`, `/world/`, `/goods/`, `/nature/` or `/stuff/` — is the
  * kernel knowing one pack's content by name, so a second pack that wants
  * the same behavior needs a kernel edit. The capability belongs on the
  * material (a mixin named for the physics), the row, or a protocol the
@@ -26,7 +26,7 @@
  *     lands; the same word in any other position (`'water'` the channel) is
  *     not the material's tag;
  *   - a `trade-*` pack's id;
- *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
+ *   - a path under `/trade/`, `/world/`, `/goods/`, `/nature/` or `/stuff/` (a literal starting so).
  *
  * A tag held in a file's own const is read by its name (`const LIMING_TAG =
  * 'liming'` … `includes(LIMING_TAG)`), and is counted where it is read
@@ -69,7 +69,7 @@ export interface ContentVocabulary {
   trades: ReadonlySet<string>;
 }
 
-const CONTENT_PATH = /^\/(trade|world|stuff)\//;
+const CONTENT_PATH = /^\/(trade|world|stuff|nature|goods)\//;
 
 /** The vocabulary, read from the shipped rows and pack directories. */
 export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary {

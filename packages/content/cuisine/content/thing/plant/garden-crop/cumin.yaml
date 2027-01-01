@@ -5,7 +5,7 @@ data:
   keywords: [cumin, crop, plant]
   longDescription: |
     A frail thing of threads and forks, more like a drawing of a plant than a plant, and quite unable to hold itself up.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/cumin
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/cumin
   nutrientDraw: 6

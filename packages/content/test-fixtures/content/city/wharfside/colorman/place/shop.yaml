@@ -1,5 +1,5 @@
 # The colorman's shop (paint D20) — brick, slate-roofed, smelling of oil.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 0, y: 0, z: 0 }
@@ -23,6 +23,6 @@ data:
     - /trade/painting/thing/paint-pot
     # The hearth: warms a glue pot, fires ochre red, and its swept flue gives
     # lampblack (paint D18).
-    - /stuff/thing/firebox/Hearth
+    - /platform/thing/firebox/Hearth
   cast:
     - /world/terminus/city/wharfside/colorman/agent/colorman

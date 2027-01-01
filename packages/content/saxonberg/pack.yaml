@@ -1,6 +1,12 @@
 id: saxonberg
 version: 0.1.0
 root: /world/saxonberg
+grounds:
+  wiki: /wiki
+  address: /address/saxonberg
+  moderators: /guild/moderators
+  agencies: /system/tpa/agencies
+  programs: /platform/programs
 description: >-
   Saxonberg — the seat of government, a demo capital where every building
   is a window onto a live system: the Square and its TPA booth, the

@@ -12,7 +12,7 @@ data:
   longDescription: >-
     A heavy iron frame the size of a roof tile, its bottom plate cut with a
     shallow pattern of ridges.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 5
   interiorBulk: true
   interiorCapacity: 0.8

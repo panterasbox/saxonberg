@@ -1098,10 +1098,10 @@ const LITERS_PER_CUBIC_METER = 1000;
  * reason a hole needs lining, and the reason the first thing most bores
  * produce is a nuisance.
  */
-const GROUNDWATER = '/stuff/idea/material/bulk/water';
+const GROUNDWATER = '/nature/idea/material/bulk/water';
 
 /** The fallback country rock when a deposit authors no stratigraphy. */
-const DEFAULT_HOST = '/stuff/idea/material/rock/granite';
+const DEFAULT_HOST = '/nature/idea/material/rock/granite';
 
 /**
  * The global base seed the address is XOR'd against — the weather

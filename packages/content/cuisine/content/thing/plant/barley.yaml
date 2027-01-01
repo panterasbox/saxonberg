@@ -12,7 +12,7 @@ data:
   specimenNoun: stem of barley
   longDescription: |
     Barley standing in the ear, the awns catching the light, and the whole field going over together when the wind crosses it.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare
   seedTemplatePath: /goods/cuisine/thing/seed/barley
   harvestTemplatePath: /goods/cuisine/thing/crop/barley
   nutrientDraw: 18

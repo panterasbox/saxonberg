@@ -26,6 +26,6 @@ data:
   maxBurnPowerW: 7000
   fuelCapacityKg: 30
   fuelBed:
-    /stuff/idea/material/wood/hazel: 30
-  _materialPath: /stuff/idea/material/element/iron
+    /nature/idea/material/wood/hazel: 30
+  _materialPath: /nature/idea/material/element/iron
   mass: 90

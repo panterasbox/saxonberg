@@ -6,7 +6,7 @@ data:
   keywords: [counter, stock, "sugar counter", shelves]
   register: definite
   longDescription: A scrubbed counter with scales on it, and shelves of raw sugar in sacking behind.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 60
   businessPath: /world/terminus/city/goods-yards/sugar-house/idea/outfit
   stockLines:

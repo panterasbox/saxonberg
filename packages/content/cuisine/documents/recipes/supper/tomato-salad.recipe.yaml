@@ -37,7 +37,7 @@ inputSlots:
   massKg: 0.003
   optional: true
 toolCapabilities: []
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a heap of red and green slices in oil and their own juice
 outputApplication: edible
 outputPortionL: 0.5

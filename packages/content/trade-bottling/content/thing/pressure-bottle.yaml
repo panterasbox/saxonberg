@@ -3,7 +3,7 @@
 # its gas stays there (the winery's conditioning bottle, in brown).
 class: /platform/thing/Vat
 data:
-  _materialPath: /stuff/idea/material/ceramic/stoneware
+  _materialPath: /nature/idea/material/ceramic/stoneware
   shortDescription: pressure bottle
   keywords: [bottle, pressure, stoneware, "pressure bottle"]
   longDescription: |

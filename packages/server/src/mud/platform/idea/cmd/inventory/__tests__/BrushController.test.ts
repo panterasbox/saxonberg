@@ -42,7 +42,7 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 const VIEW = documentFile('/platform/cmd/inventory/brush');
-const IRON = '/stuff/idea/material/_test/br-iron';
+const IRON = '/nature/idea/material/_test/br-iron';
 
 const FakeAvatarBase = CommandGiverMixin(
   NamedMixin(MobileMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),

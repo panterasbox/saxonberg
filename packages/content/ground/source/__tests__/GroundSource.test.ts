@@ -29,8 +29,8 @@ const SPOT: readonly [number, number] = [0, 0];
 function deposit(): Deposit {
   const d = StuffApi.createSync(() => new Deposit());
   d.setStratigraphy([
-    { toZ: -60, host: '/stuff/idea/material/rock/slate' },
-    { toZ: -400, host: '/stuff/idea/material/rock/granite' },
+    { toZ: -60, host: '/nature/idea/material/rock/slate' },
+    { toZ: -400, host: '/nature/idea/material/rock/granite' },
   ]);
   return d;
 }
@@ -60,16 +60,16 @@ describe('a Deposit answers the column', () => {
 
   it('slate near the surface, granite deep', () => {
     expect(d.groundMaterialAt(SPOT, -10, ADDRESS)).toBe(
-      '/stuff/idea/material/rock/slate'
+      '/nature/idea/material/rock/slate'
     );
     expect(d.groundMaterialAt(SPOT, -100, ADDRESS)).toBe(
-      '/stuff/idea/material/rock/granite'
+      '/nature/idea/material/rock/granite'
     );
   });
 
   it('at the collar it is still rock — the collar is ground, not air', () => {
     expect(d.groundMaterialAt(SPOT, 0, ADDRESS)).toBe(
-      '/stuff/idea/material/rock/slate'
+      '/nature/idea/material/rock/slate'
     );
   });
 
@@ -83,16 +83,16 @@ describe('a Deposit answers the column', () => {
 
   it('an authored pin wins — the fold order, held here too', () => {
     d.setFeatures({
-      pins: { '0,0,-10': { host: '/stuff/idea/material/rock/granite' } },
+      pins: { '0,0,-10': { host: '/nature/idea/material/rock/granite' } },
     });
     expect(d.groundMaterialAt(SPOT, -10, ADDRESS)).toBe(
-      '/stuff/idea/material/rock/granite'
+      '/nature/idea/material/rock/granite'
     );
   });
 
   it('the deepest band continues down forever', () => {
     expect(d.groundMaterialAt(SPOT, -9000, ADDRESS)).toBe(
-      '/stuff/idea/material/rock/granite'
+      '/nature/idea/material/rock/granite'
     );
   });
 });
@@ -129,11 +129,11 @@ describe('a GroundCharacter answers the topsoil, and only the topsoil', () => {
   it('⭐ a pinned texture reads as its material', () => {
     c.setPins({ '0,0': { texture: 'clay' } });
     expect(c.groundMaterialAt(SPOT, 0, ADDRESS)).toBe(
-      '/stuff/idea/material/earth/clay'
+      '/nature/idea/material/earth/clay'
     );
     c.setPins({ '0,0': { texture: 'sand' } });
     expect(c.groundMaterialAt(SPOT, 0, ADDRESS)).toBe(
-      '/stuff/idea/material/earth/sand'
+      '/nature/idea/material/earth/sand'
     );
     // ⭐ The three middle classes collapse to loam, deliberately: a texture
     // class is a position on a triangle, and a boot cannot tell sandy-loam
@@ -142,7 +142,7 @@ describe('a GroundCharacter answers the topsoil, and only the topsoil', () => {
     for (const t of ['sandy-loam', 'loam', 'silt-loam'] as const) {
       c.setPins({ '0,0': { texture: t } });
       expect(c.groundMaterialAt(SPOT, 0, ADDRESS)).toBe(
-        '/stuff/idea/material/earth/loam'
+        '/nature/idea/material/earth/loam'
       );
     }
   });

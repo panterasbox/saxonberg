@@ -46,7 +46,7 @@ class Bath extends BulkableMixin(Good) {
 const MADDER = '/trade/farming/idea/material/madder';
 const fibers = {
   silk: { path: '/trade/sericulture/idea/material/silk', tags: ['fiber', 'protein'] },
-  linen: { path: '/stuff/idea/material/textile/linen', tags: ['fiber', 'cellulose'] },
+  linen: { path: '/nature/idea/material/textile/linen', tags: ['fiber', 'cellulose'] },
   rawSilk: { path: '/trade/sericulture/idea/material/raw-silk', tags: ['fiber', 'protein', 'gummed'] },
 };
 

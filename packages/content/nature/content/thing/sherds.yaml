@@ -1,0 +1,17 @@
+# Sherds — ⭐ what a fired body breaks into (ceramics W2, M5). A commons
+# row every fired material names as its `brokenTemplate`, so a dropped
+# bowl, a cracked crock and a burst brick all come down to the same
+# handful — stamped at the break with the body they were, and weighed as
+# it weighed. A potter grinds them back into grog.
+#
+# A heap by mass, as scrap is — and sharp: whoever comes over it barefoot is
+# cut, and it remembers who let the pot fall. A shod potter walks her own floor.
+extends: /platform/thing/kind/shards
+data:
+  shortDescription: handful of sherds
+  keywords: [sherds, sherd, potsherd, potsherds, broken, pieces, shards]
+  longDescription: >-
+    Sharp-edged pieces of fired clay, the glaze still bright on some of
+    them and the break showing the body beneath.
+  _materialPath: /nature/idea/material/ceramic/terracotta
+  mass: 0.5

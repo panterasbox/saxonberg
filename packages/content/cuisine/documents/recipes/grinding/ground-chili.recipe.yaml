@@ -10,7 +10,7 @@ inputSlots:
 toolCapabilities:
 - millstone
 outputApplication: bulk
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputMaterial: /goods/cuisine/idea/material/spice/chili
 massYield: 1
 outputAppearance: a brick-red powder that gets into the air and makes everybody cough

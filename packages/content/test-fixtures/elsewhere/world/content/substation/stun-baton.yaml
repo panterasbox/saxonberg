@@ -19,7 +19,7 @@ data:
     A short, rubber-gripped baton with two blunt steel electrodes at the tip
     and a thumb-switch on the haft. Dead weight until it is armed; then the
     gap between the electrodes spits and crackles.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   constructionForm: hafted
   gradeBand: fine
   mass: 0.6
@@ -27,7 +27,7 @@ data:
   balanceFactor: 1.4
   # One-handed — claims a single hand slot (wield it in either hand).
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+    "/nature/idea/species/BodyPlan/biped": ["hand:right"]
   # Contact-stun potential (~5 kV): body-limited to ~50 mA on a landed hit —
   # the tetany/disarm band, not lethal.
   voltage: 5000

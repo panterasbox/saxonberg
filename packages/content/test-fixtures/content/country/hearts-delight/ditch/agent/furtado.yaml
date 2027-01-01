@@ -3,9 +3,9 @@
 # ditch is every morning before the heat. His turns are the company's rota;
 # nobody has to watch him take them.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Manuel Furtado
   keywords: [manuel, furtado, irrigator, farmer]
   pronouns: he

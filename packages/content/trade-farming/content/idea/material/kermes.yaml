@@ -4,7 +4,7 @@
 # It is an insect, not a plant, and the tag says so.
 class: /platform/idea/material/StructuralTissue
 data:
-  smells: [{ aroma: /base-library/aromas/living/animal, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/living/animal, strength: 30 }]
   name: kermes
   keywords: [kermes, grains, "kermes grains", crimson]
   appearance: hard, round crimson kermes grains
@@ -16,4 +16,4 @@ data:
   electricalConductivity: 1.0e-9
   waterAbsorptionCapacity: 40
   tags: ["dyestuff", "mordant-dye", "insect", "organic", "once-living"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera, tissueType: gall }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera, tissueType: gall }

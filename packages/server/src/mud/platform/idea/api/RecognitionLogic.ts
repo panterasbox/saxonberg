@@ -626,7 +626,7 @@ let frame: Frame | null = null;
 const outerFrames: Frame[] = [];
 
 /** Where the realm's common knowledge is shipped (species). */
-const KNOWN_BY_SIGHT_PATH = '/species/known-by-sight/realm';
+const KNOWN_BY_SIGHT_PATH = '/nature/known-by-sight/realm';
 
 /** The Discipline a mark's `skill` asks for. */
 const NATURAL_HISTORY = 'natural-history';

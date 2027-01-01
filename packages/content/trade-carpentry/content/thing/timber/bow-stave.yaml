@@ -8,13 +8,13 @@
 # Riven, never sawn: a stave whose fibers are cut across snaps at the
 # first full draw. The bill names this row with `material: yew`; one
 # carved from an ash blank is an ash bow, and a worse one.
-extends: /stuff/thing/kind/riven-timber
+extends: /platform/thing/kind/riven-timber
 data:
   shortDescription: yew bowstave
   keywords: [bowstave, bowstaves, bow-stave, "bow stave", yew]
   longDescription: |
     A long stave, the pale sapwood along one face and the darker heartwood along the other, tapering to a nock at each end and thickest at the grip.
-  _materialPath: /stuff/idea/material/wood/yew
+  _materialPath: /nature/idea/material/wood/yew
   mass: 0.8
   seasonedFraction: 1
   quantity: 1

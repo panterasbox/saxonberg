@@ -21,7 +21,8 @@ grounds:
   exchange: {wiki: /wiki}
   morality-commons: {wiki: /wiki}
   nature: {wiki: /wiki}
-  panterasbox-lounge: {wiki: /wiki, address: /address/lounge, agencies: /system/tpa/agencies}
+  jeruelism: {wiki: /wiki}
+  panterasbox-lounge: {address: /address/lounge, agencies: /system/tpa/agencies}
   platform: {wiki: /wiki, address: /address, home: /home, studio: /studio, forum: /forum, ops: /ops, compact: /compact}
   saxonberg: {wiki: /wiki, address: /address/saxonberg, moderators: /guild/moderators, agencies: /system/tpa/agencies, programs: /platform/programs}
   trade-cordage: {wiki: /wiki}
@@ -1007,9 +1008,9 @@ moves:
   - { from: /stuff/thing/fixture/furniture/straw-bedding, to: /goods/furniture/thing/fixture/furniture/straw-bedding, pack: furniture }
   - { from: /stuff/thing/fixture/furniture/tub, to: /goods/furniture/thing/fixture/furniture/tub, pack: furniture }
   - { from: /stuff/thing/fixture/icebox, to: /goods/furniture/thing/fixture/icebox, pack: furniture }
-  - { from: /stuff/thing/fixture/iron-run, to: /goods/furniture/thing/fixture/iron-run, pack: furniture }
+  - { from: /stuff/thing/fixture/iron-run, to: /platform/thing/issued/iron-run, pack: platform }
   - { from: /stuff/thing/fixture/larder, to: /goods/furniture/thing/fixture/larder, pack: furniture }
-  - { from: /stuff/thing/fixture/lead-run, to: /goods/furniture/thing/fixture/lead-run, pack: furniture }
+  - { from: /stuff/thing/fixture/lead-run, to: /platform/thing/issued/lead-run, pack: platform }
   - { from: /stuff/thing/fixture/midden, to: /goods/furniture/thing/fixture/midden, pack: furniture }
   - { from: /stuff/thing/fixture/paper-holder, to: /goods/furniture/thing/fixture/paper-holder, pack: furniture }
   - { from: /stuff/thing/fixture/sconce-lamp, to: /goods/furniture/thing/fixture/sconce-lamp, pack: furniture }
@@ -1303,3 +1304,13 @@ moves:
   - { from: /wiki/main/sensitive, pack: nature }
   - { from: /wiki/main/tiefling, pack: nature }
   - { from: /wiki/main/troll, pack: nature }
+  - { from: /wiki/main/book-of-jeruel, pack: jeruelism }
+  - { from: /wiki/main/jeruelism, pack: jeruelism }
+  - { from: /wiki/main/people-of-jeruel, pack: jeruelism }
+  - { from: /wiki/main/the-crossing, pack: jeruelism }
+  - { from: /wiki/main/the-judges, pack: jeruelism }
+  - { from: /wiki/main/the-kings, pack: jeruelism }
+  - { from: /wiki/main/the-prophets, pack: jeruelism }
+  - { from: /wiki/main/the-psalms, pack: jeruelism }
+  - { from: /wiki/main/the-signing, pack: jeruelism }
+  - { from: /wiki/main/the-wandering, pack: jeruelism }

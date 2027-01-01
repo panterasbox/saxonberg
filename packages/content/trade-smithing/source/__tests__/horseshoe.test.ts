@@ -41,7 +41,7 @@ import { standShippedModules } from '@saxonberg/server/mud/lib/species/__tests__
 import { ChattelMixin } from '@saxonberg/server/mud/lib/chattel/Chattel';
 import { makeStuff, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(rowFile(`/stuff/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
+const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(rowFile(`/nature/idea/species/${rel}`), 'utf8')) as { data: Record<string, unknown> }).data;
 
 /** A beast somebody can own. */
 class Owned extends ChattelMixin(DraftAnimal) {}
@@ -58,7 +58,7 @@ beforeEach(() => {
   standShippedModules();
   const keratin = makeStuff(() => new StructuralTissue());
   keratin.setHardness(Quantity.of(55, 'MPa'));
-  stampTemplatePathForTest(keratin, '/stuff/idea/material/tissue/keratin');
+  stampTemplatePathForTest(keratin, '/nature/idea/material/tissue/keratin');
   toSelf = [];
   toRoom = [];
   toWhom = [];
@@ -78,7 +78,7 @@ afterEach(() => {
 });
 
 function species(plan: string, delta: string, massKg: number, statureM: number): Fauna {
-  const at = `/stuff/idea/species/BodyPlan/${plan}`;
+  const at = `/nature/idea/species/BodyPlan/${plan}`;
   let p = StuffApi.findByTemplatePath<BodyPlan>(at);
   if (!p) {
     p = makeStuff(() => new BodyPlan());
@@ -92,7 +92,7 @@ function species(plan: string, delta: string, massKg: number, statureM: number):
   s.setAdultMass(massKg);
   s.setStature(statureM);
   s.applyBody(row(delta).body as BodyDelta);
-  stampTemplatePathForTest(s, `/stuff/idea/species/hoof-test/${k++}`);
+  stampTemplatePathForTest(s, `/nature/idea/species/hoof-test/${k++}`);
   return s;
 }
 function made<M extends Material>(make: () => M, tags: string[], hardness: number): M {
@@ -100,7 +100,7 @@ function made<M extends Material>(make: () => M, tags: string[], hardness: numbe
   m.setName(tags[0]!);
   m.setTags(tags);
   (m as unknown as { setHardness(q: unknown): void }).setHardness(Quantity.of(hardness, 'MPa'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/hoof-test/${tags[0]}-${k++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/hoof-test/${tags[0]}-${k++}`);
   return m;
 }
 function ground(tags: string[], hardness: number, worked = false): Floor {
@@ -179,9 +179,9 @@ describe('a hoof takes a shoe, and no foot does', () => {
   it('⭐ a pair made to a foot goes on nothing that stands on hooves, and there is no foot there to measure', () => {
     const s = satyr();
     const pair = makeStuff(() => new Garment());
-    pair.setSlotClaim('/stuff/idea/species/BodyPlan/biped', ['feet']);
+    pair.setSlotClaim('/nature/idea/species/BodyPlan/biped', ['feet']);
     expect(pair.fitOn(s)).toMatchObject({ refused: true, wrongBody: true });
-    pair.setSlotClaim('/stuff/idea/species/BodyPlan/biped', ['torso']);
+    pair.setSlotClaim('/nature/idea/species/BodyPlan/biped', ['torso']);
     expect(pair.fitOn(s).wrongBody).toBe(false);
     expect(s.bornMeasure('foot')).toBeNull();
     expect(s.getFootLength()).toBeNull();

@@ -6,7 +6,7 @@ data:
   keywords: [almond, tree, "almond tree", plant]
   longDescription: |
     A black-barked, thin-leaved tree with the angular look of something that has always been a little thirsty.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
   seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/almond
   harvestTemplatePath: /goods/cuisine/thing/produce/almond
   profile:

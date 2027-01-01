@@ -66,7 +66,7 @@ describe('DeployNeed — the table, line by line', () => {
     ["the document at a pack's own ground", ['packages/content/trade-glass/documents.subject.yaml'], 'content', null, null],
     ['a pack row on other ground', ['packages/content/trade-glass/elsewhere/stuff/content/thing/cup.yaml'], 'content', null, null],
     ['a pack document on other ground', ['packages/content/trade-glass/elsewhere/compact/documents/law/glass.law.yaml'], 'content', null, null],
-    ['the quantity tags', ['packages/content/base-library/quantity-tags.yaml'], 'content', null, null],
+    ['the quantity tags', ['packages/content/nature/quantity-tags.yaml'], 'content', null, null],
     ['a pack file in no tree', ['packages/content/trade-glass/src/thing/Lantern.ts'], 'restart', 'table', 'core'],
     ['a loose file in a pack', ['packages/content/trade-glass/notes.yaml'], 'restart', 'table', 'core'],
     ["a pack's manifest", ['packages/content/trade-glass/pack.yaml'], 'restart', 'table', 'manifest'],

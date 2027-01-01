@@ -13,4 +13,4 @@ data:
   mass: 0.8
   capabilities: [driving]
   epoch: medieval
-  _materialPath: /stuff/idea/material/wood/beech
+  _materialPath: /nature/idea/material/wood/beech

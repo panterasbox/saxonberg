@@ -8,7 +8,7 @@ data:
   register: definite
   longDescription: |
     A huddle of timber huts round a cleared yard, roofs weighted with stones against the wind. The sun, when it shows, goes round low along the horizon rather than over it. A brazier burns in the middle of the yard. Down the slope, west, the mere; north, the way up to the snowfield; east, a long day out to the plateau.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   coords:
     x: 0
     y: 0

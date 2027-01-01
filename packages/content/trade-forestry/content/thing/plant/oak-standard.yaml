@@ -20,9 +20,9 @@ data:
   keywords: [sapling, oak, tree, standard, "oak sapling"]
   longDescription: |
     An oak sapling, straight and whippy, staked against the wind.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
   mass: 2
-  standardMaterialPath: /stuff/idea/material/wood/oak
+  standardMaterialPath: /nature/idea/material/wood/oak
   seedTemplatePath: /trade/forestry/thing/seed/acorn
   profile:
     moistureHappyAt: 0.25

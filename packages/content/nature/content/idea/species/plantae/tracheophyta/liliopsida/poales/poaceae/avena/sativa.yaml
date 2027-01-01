@@ -1,0 +1,8 @@
+# The common oat, the cereal of wet summers and thin ground, its grains hung
+# apart on a loose head so that rain runs off them.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena
+  binomial: Avena sativa
+  commonNames: [oats, oat]
+  lifespanMax: 1

@@ -55,7 +55,7 @@ describe('a dozing draft animal, driven on', () => {
     species.setSleepNeed(3);
     species.setSleepBout(0.25);
     species.setSleepsStanding(true);
-    stampTemplatePathForTest(species, '/stuff/idea/species/test/draft-horse');
+    stampTemplatePathForTest(species, '/nature/idea/species/test/draft-horse');
     const horse = makeStuff(() => new DraftAnimal());
     horse.setSpecies(species);
     horse.setMass(Quantity.of(600, 'kg'));

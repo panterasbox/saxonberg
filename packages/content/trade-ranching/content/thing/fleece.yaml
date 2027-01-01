@@ -26,7 +26,7 @@ data:
   longDescription: >-
     A whole fleece rolled cut-side out and tied with its own neck wool,
     greasy with lanolin and smelling of the animal.
-  _materialPath: /stuff/idea/material/textile/wool
+  _materialPath: /nature/idea/material/textile/wool
   mass: 3
   # ⚠ Overwritten by the take, which sets both the mass and the count
   # from what was standing. The authored values are the fallback for a

@@ -16,6 +16,6 @@ data:
   longDescription: >-
     A tinned drum on three legs with a geared crank on top and a tap at the
     bottom, sticky to the touch however well it was washed.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 18
   capabilities: ["extracting"]

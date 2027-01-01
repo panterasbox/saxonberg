@@ -56,7 +56,7 @@ data:
     # a miner could reach. Hearthworks stays the teaching smithy; this
     # is the works' own.
     - /trade/smithing/thing/anvil
-    - /stuff/thing/gear/smiths-hammer
+    - /trade/smithing/thing/smiths-hammer
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's
     # fuel a BED somebody fills — before it, a `%` Reserve the row
     # authored once meant a forge arrived pre-fueled and could never be

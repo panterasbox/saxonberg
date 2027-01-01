@@ -8,9 +8,9 @@ data:
   longDescription: >-
     A short ash shaft with a barbed iron head, three tines splayed like a
     hand, and a wrist loop of cord at the butt.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   _detailMaterialPaths:
-    haft: /stuff/idea/material/wood/ash
+    haft: /nature/idea/material/wood/ash
   constructionForm: pointed
   mass: 1.2
   length: 1.5

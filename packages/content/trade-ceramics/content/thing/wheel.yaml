@@ -8,7 +8,7 @@ data:
   keywords: [wheel, "potter's wheel", kickwheel]
   longDescription: >-
     A heavy wooden kick-wheel, its head crusted with dried slip.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 60
   fixedInPlace: true
   capabilities: [wheel]

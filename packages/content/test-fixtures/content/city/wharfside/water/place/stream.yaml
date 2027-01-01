@@ -12,7 +12,7 @@ data:
   keywords: [stream, river, kestrel, current, water]
   register: definite
   _address: terminus/city/wharfside/stream
-  _biomePath: /stuff/idea/biome/water/open
+  _biomePath: /nature/idea/biome/water/open
   longDescription: |
     You are in the Kestrel at the foot of the quay steps, out past the shelter of the basin where the river's own water goes by. The embankment stands up out of it on your left, slimed green to the summer line, and the brown water leans on you all the time, going east.
   coords: { x: 1, y: 0, z: 0 }

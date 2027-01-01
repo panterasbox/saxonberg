@@ -5,4 +5,4 @@
 class: /trade/cooking/thing/CookPot
 abstract: true
 data:
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

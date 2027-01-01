@@ -163,10 +163,9 @@ declareFile({
     'trade-farming',
     'trade-tailoring',
     'trade-apiculture',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 

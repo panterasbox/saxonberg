@@ -136,7 +136,7 @@ describe('⭐⭐⭐ two straws, one glass', () => {
     const d = makeStuffAtPath(() => new Deposit(), '/test/deposit') as Deposit;
     const body: FluidBody = {
       key: 'salt-leg',
-      fluid: '/stuff/idea/material/bulk/salt-water',
+      fluid: '/nature/idea/material/bulk/salt-water',
       trap: {
         crest: [0, 0, -110],
         strike: 0,

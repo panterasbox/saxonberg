@@ -7,8 +7,8 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 310000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 300 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/food/herbs, strength: 300 }]
   tastes: [{ type: bitter, amount: 0.5 }]
   name: gray-draught
   keywords: [gray-draught, draught, anesthetic, graywort]

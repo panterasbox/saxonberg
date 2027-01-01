@@ -1,7 +1,7 @@
 # Tonic water — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
 extends: /trade/bottling/idea/material/kind/soda
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 30 }]
   tastes: [{ type: sweet, amount: 80 }, { type: bitter, amount: 0.06 }]
   name: tonic water
   keywords: [water, tonic, tonic-water]
@@ -11,4 +11,4 @@ data:
   tags: ["liquid", "beverage", "drinkable", "tonic", "mixer", "carbonated"]
   # The citrus in it: 2.8.
   ph: 2.8
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }

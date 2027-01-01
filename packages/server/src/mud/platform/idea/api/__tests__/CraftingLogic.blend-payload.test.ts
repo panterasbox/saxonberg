@@ -54,7 +54,7 @@ import {
 } from '../../../../lib/security/__tests__/test-setup';
 
 /** The commons aroma a smoky fuel or working carries, by path. */
-const SMOKE = '/base-library/aromas/works/smoke';
+const SMOKE = '/nature/aromas/works/smoke';
 
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomBlendPayload';
@@ -136,8 +136,8 @@ beforeEach(async () => {
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;

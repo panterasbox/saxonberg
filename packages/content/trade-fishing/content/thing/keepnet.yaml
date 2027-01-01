@@ -19,4 +19,4 @@ data:
   capacity: 12
   interiorBulk: true
   interiorCapacity: 60
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen

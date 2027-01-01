@@ -7,7 +7,7 @@ data:
   keywords: ["orange tree", orange, tree, citrus, plant]
   longDescription: |
     A round-headed orange tree, dark leaves over fruit that goes from green to lantern-bright.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis
   seedTemplatePath: /goods/cuisine/thing/seed/orange
   harvestTemplatePath: /goods/cuisine/thing/produce/orange
   nutrientDraw: 10

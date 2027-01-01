@@ -1,7 +1,0 @@
-# A rung of the living tree (species W5, D11): a Clade a body's species
-# names or climbs through. No folk name — nobody calls a thing by this
-# rung, so the rung read passes over it.
-extends: /stuff/idea/species/kind/order
-data:
-  name: Galliformes
-  parent: /stuff/idea/species/animalia/chordata/aves

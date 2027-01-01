@@ -44,7 +44,7 @@ data:
   mass: 1.4
   herdId: college-herd
   herdName: the college herd
-  speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
   tally: 6
   # ⭐ Three-year-olds: a college does not buy calves, it buys cows in
   # milk. Ages DERIVE from this plus the game time since founding, so the

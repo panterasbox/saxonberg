@@ -13,5 +13,5 @@ data:
     A broad, shallow pan of tinned iron, a hand deep, its rim crusted with
     old dried latex.
   castTemplate: /trade/rubber/thing/raw-rubber-sheet
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 2

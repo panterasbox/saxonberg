@@ -4,9 +4,9 @@
 # rule), brain-driven in combat by the session's default combat brain (no
 # Interactive → auto brain-driven); the species' natural attacks (bite and
 # worry) let it strike back unarmed. A lethal cull: no consent, no blame. Idles with a low growl until something gives it a reason.
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/wolf
+  _speciesPath: /nature/idea/species/wolf
   shortDescription: rangy gray wolf
   keywords: [wolf, rangy, gray]
   longDescription: >-

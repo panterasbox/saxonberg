@@ -5,7 +5,7 @@
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 # It states what its members share; a member that differs states its own.
 abstract: true
-extends: /stuff/idea/material/kind/dry-seed
+extends: /nature/idea/material/kind/dry-seed
 class: /platform/idea/material/CulinaryHerb
 data:
   # What two fingers take out of a dish of it, ground.
@@ -44,4 +44,4 @@ data:
         gains:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
-          - { aroma: /base-library/aromas/food/burning, amount: 3000 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }

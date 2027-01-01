@@ -678,7 +678,7 @@ places Stage A deliberately shaped itself for a later one:
 than a project line: **an adit drains by gravity and the oxide cap sits
 above the water table**, so there is no shaft, hoist, pump or drainage
 commons, no sulfides and therefore no roasting. Iron wants the bellows.
-Tin has chemistry (`/stuff/idea/material/element/tin`) but no ore, which
+Tin has chemistry (`/nature/idea/material/element/tin`) but no ore, which
 is exactly what keeps bronze a later stage rather than a missing row.
 
 ⚠ **One acceptance criterion is only partly met**, recorded here rather

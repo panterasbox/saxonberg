@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A tin pot of thick yellow ochre paint under a skin of oil, a stick
     standing in it.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.8
   interiorCapacity: 6
   productMaterial: /trade/painting/idea/material/paint

@@ -8,7 +8,7 @@ data:
   keywords: [rail, rails, stretcher, crosspiece]
   longDescription: |
     A hewn length of ash with a tenon cut at each end and a peg hole bored through each tenon.
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   mass: 1.2
   constructionForm: hewn
   quantity: 1

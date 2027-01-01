@@ -33,7 +33,7 @@ data:
     below the city, so this runs or the city is dry. A cable comes down to
     it from a pole by the gate.
   mass: 1200
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mechanism: /platform/pump-mechanisms/force
   liftM: 30
   # The intake's own capacity, in liters a second — and more than the

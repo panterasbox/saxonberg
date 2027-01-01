@@ -16,7 +16,7 @@ data:
   longDescription: |
     Flat wet grass running down from the yard to the willows, rich and dark, poached to mud by the gate where the cows come and go. A hay rick stands at the head of it under a thatched cap, with a long wooden trough in front.
   coords: { x: 0, y: -7, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   ambientIntensity: 40000
   groundSpotX: 14
   groundSpotY: 2

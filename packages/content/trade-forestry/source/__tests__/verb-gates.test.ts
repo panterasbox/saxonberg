@@ -150,7 +150,7 @@ class TestGiver extends ContainerMixin(
   ContainableMixin(FocusedMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(Idea))))),
 ) {}
 
-const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
+const OAK = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
 
 function realFell(): CommandDefinition {
   return CommandDefinition.fromYaml(readFileSync(VIEW, 'utf8'), 'trade/forestry/cmd/forestry/fell.yaml');
@@ -178,7 +178,7 @@ describe('fell.yaml through the whole binder', () => {
     room = makeStuffAtPath(() => {
       const w = new Wood();
       w.setShortDescription('the ride');
-      w.setMix([{ speciesPath: OAK, name: 'oak', woodMaterialPath: '/stuff/idea/material/wood/oak', seedPath: null, standing: 8, capacity: 10, incrementPerYear: 1 }]);
+      w.setMix([{ speciesPath: OAK, name: 'oak', woodMaterialPath: '/nature/idea/material/wood/oak', seedPath: null, standing: 8, capacity: 10, incrementPerYear: 1 }]);
       return w;
     }, '/world/_test/hanging-wood/ride');
     giver = makeStuff(() => new TestGiver());

@@ -9,5 +9,5 @@ data:
   longDescription: >-
     Wet gray ash, packed down and leached out. Whatever bite it had went
     into the lye.
-  _materialPath: /stuff/idea/material/mineral/spent-ash
+  _materialPath: /nature/idea/material/mineral/spent-ash
   mass: 0.55

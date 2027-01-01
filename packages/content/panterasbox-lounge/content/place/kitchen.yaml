@@ -30,7 +30,7 @@ data:
     # What a pie is made in and with.
     - { template: /trade/baking/thing/dough-trough, on: /world/lounge/thing/prep-counter }
     - { template: /trade/cooking/thing/cook-pot, on: /world/lounge/thing/prep-counter }
-    - { template: /stuff/thing/items/bowl, count: 2, on: /world/lounge/thing/prep-counter }
+    - { template: /goods/tableware/thing/bowl, count: 2, on: /world/lounge/thing/prep-counter }
     # One of each thing the shelf behind the bar keeps more of (idea/business.yaml).
     - { template: /world/eternal-city/grocer/thing/flour, on: /world/lounge/thing/prep-counter }
     - { template: /world/eternal-city/grocer/thing/yeast, on: /world/lounge/thing/prep-counter }

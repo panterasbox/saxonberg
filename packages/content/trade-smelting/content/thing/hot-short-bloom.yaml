@@ -16,5 +16,5 @@ data:
   longDescription: >-
     A spongy mass of iron, gray and porous, with a faint yellow sheen where it
     has been broken. It rings dull.
-  _materialPath: /stuff/idea/material/alloy/sulfurous-iron
+  _materialPath: /nature/idea/material/alloy/sulfurous-iron
   mass: 2

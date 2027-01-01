@@ -11,7 +11,7 @@ data:
   shortDescription: Hesper's deck
   keywords: [deck, hesper deck, ketch deck, ship deck]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     A flush deck of scrubbed pine between low bulwarks, two masts with their sails stopped down along the booms, and a tiller at the stern with a compass in a brass bowl before it. Coils of line hang on pins along the rail. A hatch forward goes down into the hold.
   coords:
@@ -25,8 +25,8 @@ data:
     # ⭐ Sounding the well: `measure bilge`.
     - /platform/thing/sounding-rod
     - /system/water/thing/lead-line
-    - /stuff/thing/instrument/sextant
-    - /stuff/thing/instrument/hand-compass
+    - /goods/tools/thing/instrument/sextant
+    - /goods/tools/thing/instrument/hand-compass
     - /trade/fishing/thing/rod
     - /trade/fishing/thing/worm
     - /system/transport/thing/dinghy

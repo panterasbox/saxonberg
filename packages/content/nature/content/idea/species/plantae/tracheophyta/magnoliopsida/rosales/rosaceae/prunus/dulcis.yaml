@@ -1,0 +1,8 @@
+# The almond, a peach grown for its stone. It flowers before anything else
+# dares to.
+extends: /nature/idea/species/kind/plant
+data:
+  clade: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus
+  binomial: Prunus dulcis
+  commonNames: [almond]
+  lifespanMax: 80

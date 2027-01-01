@@ -6,7 +6,7 @@ data:
   keywords: [cocoa, cacao, tree, "cocoa tree", plant]
   longDescription: |
     Big thin leaves hanging straight down, as if the whole plant had fainted, the young ones the color of wine. It has found the one place here that is out of the wind.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao
   seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/cocoa
   harvestTemplatePath: /goods/cuisine/thing/produce/wet-cocoa
   nutrientDraw: 9

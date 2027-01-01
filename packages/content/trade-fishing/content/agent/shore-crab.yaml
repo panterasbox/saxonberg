@@ -2,7 +2,7 @@
 # while (its body plan says so), so a lifted pot is full of live crabs.
 extends: /trade/fishing/agent/fish
 data:
-  _speciesPath: /stuff/idea/species/shore-crab
+  _speciesPath: /nature/idea/species/shore-crab
   shortDescription: shore crab
   primaryKeyword: crab
   keywords: [crab, shore, shore-crab]

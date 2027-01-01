@@ -32,7 +32,7 @@ data:
   # rinsed anywhere would be a consequence with no response, which is a
   # punishment rather than a system.
   props:
-    - /stuff/thing/fixture/water-butt
+    - /goods/furniture/thing/fixture/water-butt
   exits:
     # ⭐ **The road south.** The frontier stopped being reachable only by
     # the Line: the cart track that comes up past the Ferrow diggings

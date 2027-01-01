@@ -44,8 +44,8 @@ import { Template } from '../../stuff/Template';
 import GarmentClass from '../../../platform/thing/equipment/Garment';
 import ThingClass from '../../../platform/thing/Thing';
 
-const SHIRT = '/stuff/thing/clothes/student-shirt';
-const TROUSERS = '/stuff/thing/clothes/student-trousers';
+const SHIRT = '/goods/clothing/thing/student-shirt';
+const TROUSERS = '/goods/clothing/thing/student-trousers';
 const ROCK = '/stuff/thing/rock';
 
 /** A class that composes `WearableMixin`, and one that does not. */

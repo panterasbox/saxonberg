@@ -13,7 +13,7 @@ inputSlots:
   minGrade: poor
   measureL: 0.3
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: plain loose white rice
 outputApplication: edible
 outputPortionL: 0.45

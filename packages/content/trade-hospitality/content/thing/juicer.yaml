@@ -5,5 +5,5 @@ data:
   keywords: [juicer, press, citrus-press, citrus]
   longDescription: A hinged hand press that halves a lime and squeezes it in one squeeze.
   capabilities: [juicer]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.6

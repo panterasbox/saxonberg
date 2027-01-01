@@ -3,7 +3,7 @@
 # cold strain — and the cold cellar — no lager ferments.
 class: /platform/idea/material/Residue
 data:
-  smells: [{ aroma: /base-library/aromas/food/yeast, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/food/yeast, strength: 300 }]
   name: lager lees
   keywords: [lager, lees]
   appearance: "a pale, dense cold sediment"
@@ -12,5 +12,5 @@ data:
   specificHeat: 3700
   tags: ["liquid", "lager-lees"]
   biologicalSource:
-    speciesPath: /stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus
+    speciesPath: /nature/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus
     tissueType: culture

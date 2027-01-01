@@ -39,7 +39,7 @@ ratePerDay: 0.25
 # arm). So the product is the brine itself, taken down to its last few
 # per cent — about the bittern a real pan leaves — and the crop is
 # whatever salt that much water could not keep.
-productMaterial: /stuff/idea/material/bulk/salt-water
+productMaterial: /nature/idea/material/bulk/salt-water
 productFraction: 0.03
 turnedMaterial: null
 sealedOnly: false

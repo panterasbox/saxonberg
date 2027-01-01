@@ -49,7 +49,7 @@ class TestOccupant extends Good {
 function sootIn(scope: Location): number {
   const hit = BiomeApi.resolveAtmosphereContentsFor(
     scope as unknown as Stuff & Container,
-  ).find((c) => c.type === '/stuff/idea/material/gas/smoke');
+  ).find((c) => c.type === '/nature/idea/material/gas/smoke');
   return hit?.amount ?? 0;
 }
 
@@ -66,7 +66,7 @@ function oak(): Material {
     m.setHeatOfCombustion(Quantity.of(16, 'MJ/kg'));
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     return m;
-  }, `/stuff/idea/material/_test/hearth-oak-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/hearth-oak-${seq}`) as unknown as Material;
 }
 function iron(): Material {
   seq += 1;
@@ -78,7 +78,7 @@ function iron(): Material {
     m.setMeltingPoint(Quantity.of(1811, 'K'));
     m.setLatentHeatOfFusion(Quantity.of(247000, 'J/kg'));
     return m;
-  }, `/stuff/idea/material/_test/hearth-iron-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/hearth-iron-${seq}`) as unknown as Material;
 }
 
 function firewood(where: Location, massKg: number, wet = false): Fuel {

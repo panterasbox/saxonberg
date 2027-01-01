@@ -11,6 +11,6 @@ data:
   keywords: [sawdust, dust, heap, "heap of sawdust"]
   longDescription: |
     A heap of pale sawdust, fine as meal, smelling of the wood it came out of.
-  _materialPath: /stuff/idea/material/wood/sawdust
+  _materialPath: /nature/idea/material/wood/sawdust
   mass: 1
   quantity: 1

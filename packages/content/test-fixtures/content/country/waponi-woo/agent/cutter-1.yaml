@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Kofi Mensah
   keywords: [cutter, cane-cutter, kofi, mensah]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: cane cutter with a broad machete
   longDescription: |
     A cutter in a sweat-dark shirt with a cane machete at the hip and cane-cuts across the forearms.

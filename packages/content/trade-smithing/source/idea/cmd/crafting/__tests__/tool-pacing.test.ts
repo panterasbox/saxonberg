@@ -156,7 +156,7 @@ describe('rate paces the conferring kind', () => {
 });
 
 describe('the engaged repair', () => {
-  const LEATHER = '/stuff/idea/material/_test/pace-leather';
+  const LEATHER = '/nature/idea/material/_test/pace-leather';
 
   function registerLeather(): void {
     makeStuffAtPath(() => {

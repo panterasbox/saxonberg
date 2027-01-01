@@ -5,5 +5,5 @@
 #
 # ABSTRACT: a premises row is never a place and never a room (place-rows D5).
 abstract: true
-extends: /stuff/place/granite-and-slate
+extends: /platform/place/granite-and-slate
 class: /platform/place/PersistentHall

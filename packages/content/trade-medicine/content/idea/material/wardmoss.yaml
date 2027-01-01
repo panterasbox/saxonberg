@@ -1,7 +1,7 @@
-extends: /stuff/idea/material/kind/leaf
+extends: /nature/idea/material/kind/leaf
 class: /platform/idea/material/Herb
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/herbs, strength: 100 }]
   name: wardmoss
   keywords: [wardmoss, moss, herb]
   appearance: a dark cushion of north-face moss
@@ -15,4 +15,4 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.9
   tags: [herb, moss, organic, once-living]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, tissueType: frond }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, tissueType: frond }

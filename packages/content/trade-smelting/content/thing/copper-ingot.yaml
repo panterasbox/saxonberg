@@ -11,5 +11,5 @@ data:
   longDescription: >-
     A rough bar of red metal, still carrying the shape of the sand it was
     poured into and a bloom of black scale down one face.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 0.5

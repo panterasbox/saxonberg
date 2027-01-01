@@ -17,5 +17,5 @@ data:
   waterAbsorptionCapacity: 11
   tags: ["textile", "fiber", "protein", "organic", "once-living"]
   biologicalSource:
-    speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
+    speciesPath: /nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
     tissueType: cocoon

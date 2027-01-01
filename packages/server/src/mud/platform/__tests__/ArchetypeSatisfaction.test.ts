@@ -117,7 +117,7 @@ function parseArchetype(raw: string, id: string): StoredDocument {
     capabilities,
   };
   return {
-    getPath: () => `/generic-objects/archetypes/${id}`,
+    getPath: () => `/goods/furniture/archetypes/${id}`,
     getData: () => data as Record<string, unknown>,
     getKind: () => 'archetype',
   } as unknown as StoredDocument;
@@ -167,11 +167,11 @@ function tap(): UnboundedReceptacle {
     interiorMaterial: string;
   };
   authored.interiorBulk = true;
-  authored.interiorMaterial = '/stuff/idea/material/bulk/water';
+  authored.interiorMaterial = '/nature/idea/material/bulk/water';
   // The field is a constituent (`identity:constituent`): the applier loads
   // its material with the row. Writing it by name skips that door, so the
   // material is stood in here.
-  standMaterials(['/stuff/idea/material/bulk/water']);
+  standMaterials(['/nature/idea/material/bulk/water']);
   t.setShortDescription('a cold tap');
   return t;
 }

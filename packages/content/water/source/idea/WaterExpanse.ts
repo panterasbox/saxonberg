@@ -77,7 +77,7 @@ const SEA_WORDS: ReadonlyArray<[number, string]> = [
 /** The register a sea's fishery read comes from (a path, not an import — no cycle). */
 const FISHERY_PATH = '/system/water/idea/FisheryRegistry';
 /** What a bucket over the side brings up. */
-const SALT_WATER_PATH = '/stuff/idea/material/bulk/salt-water';
+const SALT_WATER_PATH = '/nature/idea/material/bulk/salt-water';
 
 /** The source's own half of a sea's read. */
 interface SeaReadState {

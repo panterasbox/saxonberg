@@ -10,8 +10,8 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 333000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/tea, strength: 600 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/food/tea, strength: 600 }]
   name: tea
   keywords: [tea, brew, cha]
   appearance: "clear amber tea"
@@ -22,7 +22,7 @@ data:
   # little sour from its tannins.
   tastes: [{ type: bitter, amount: 0.4 }, { type: sour, amount: 0.2 }]
   # Tannin, g/kg.
-  sensations: [{ type: /base-library/sensations/dry, amount: 1.1 }]
+  sensations: [{ type: /nature/sensations/dry, amount: 1.1 }]
   # A black tea brews a little acid; dried, as the sack holds it, the leaf
   # keeps — staling is oxidation, not microbes, and the gauge says nothing.
   ph: 5
@@ -32,11 +32,11 @@ data:
   # It boils as the water it nearly is, to water vapor.
   boilingPoint: 373
   latentHeatOfVaporization: 2260000
-  vaporMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /nature/idea/material/gas/water-vapor
   # Water with a little leaf's minerals in it: a brewed black tea reads
   # a few hundred µS/cm — three times the water it was made with.
   electricalConductivity: 0.03
   nutrients: ["caffeine", "water"]
   nutrientAmounts: { water: 996000, caffeine: 200 }
   tags: ["liquid", "beverage", "drinkable", "tea"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }

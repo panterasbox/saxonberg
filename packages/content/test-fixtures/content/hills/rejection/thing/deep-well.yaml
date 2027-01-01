@@ -23,7 +23,7 @@ data:
     worn smooth, where a pump has stood. A stone dropped down takes a
     long while to answer.
   mass: 2000
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   depthM: 14
   # ⭐ It draws on the shallow till under the yard (water-supply D13, R9).
   aquifer: /stuff/idea/Aquifer/rejection-till

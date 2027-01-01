@@ -11,4 +11,4 @@ abstract: true
 class: /platform/thing/Vessel
 data:
   primaryKeyword: bag
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper

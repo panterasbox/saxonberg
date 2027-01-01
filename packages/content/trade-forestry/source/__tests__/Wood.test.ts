@@ -38,14 +38,14 @@ import {
 import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
 
 const ROOM = '/world/_test/hanging-wood/ride';
-const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
+const OAK = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
 
 function newWood(): Wood {
   const w = new Wood();
   w.setShortDescription('the ride');
   w.setAreaM2(100);
   w.setMix([
-    { speciesPath: OAK, name: 'oak', woodMaterialPath: '/stuff/idea/material/wood/oak', seedPath: '/trade/forestry/thing/seed/acorn', standing: 8, capacity: 10, incrementPerYear: 1 },
+    { speciesPath: OAK, name: 'oak', woodMaterialPath: '/nature/idea/material/wood/oak', seedPath: '/trade/forestry/thing/seed/acorn', standing: 8, capacity: 10, incrementPerYear: 1 },
   ]);
   return w;
 }

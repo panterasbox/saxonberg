@@ -8,7 +8,7 @@ data:
   keywords: [jack, "rope jack", wheel, whirls]
   longDescription: |
     A heavy oak frame bolted to the floor at the head of the walk, a great wheel at its back driving a row of iron whirls, each with its hook polished bright by yarn.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   capabilities: [ropelaying]
   epoch: medieval
   mass: 120

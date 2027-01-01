@@ -14,4 +14,4 @@ data:
     pin standing up from the center of its floor and a bezel round its
     rim for a crystal.
   mass: 0.3
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper

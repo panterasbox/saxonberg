@@ -26,7 +26,7 @@ inputSlots:
   measureL: 0.02
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a pale trembling custard
 outputApplication: edible
 outputPortionL: 0.4

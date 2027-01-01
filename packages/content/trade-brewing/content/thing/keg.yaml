@@ -10,7 +10,7 @@ data:
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).
   category: keg
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   interiorCapacity: 30
   closure: sealed
   open: true

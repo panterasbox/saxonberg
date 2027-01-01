@@ -42,7 +42,7 @@ data:
         # beat, so it outranks the idle business below.
         - brain: /lib/behavior/stokes
           trigger: candidate
-          config: { fire: /stuff/thing/firebox/Forge }
+          config: { fire: /platform/thing/firebox/Forge }
     - key: cook
       noun: cook
       label: minding the hearth
@@ -79,7 +79,7 @@ data:
           while: held
           config:
             # The scrubbed table down the middle: where receipts land.
-            shelf: /stuff/thing/fixture/fitting/table
+            shelf: /goods/furniture/thing/fixture/fitting/table
             board: /world/terminus/city/terminal/thing/job-board
             bench: /trade/haulage/thing/receiving-bench
             # ⭐ Ice goes IN the icebox and the box is shut (storage-and-ice D21).
@@ -149,11 +149,11 @@ data:
   # That is what makes it the market's first rung rather than its second.
   parLines:
     - { category: root-vegetables, unit: count, level: 6, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /goods/cuisine/thing/larder/root-vegetables }
-    - { category: stew-meat, unit: count, level: 4, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /stuff/thing/items/stew-meat }
+    - { category: stew-meat, unit: count, level: 4, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /nature/thing/stew-meat }
     # ⭐ Ice for the icebox (storage-and-ice D21), from the Hollow Mere ice
     # company; the sheet reads into the shut icebox, so a box running low
     # is seen while it is shut, and the cook posts a supply job.
-    - { category: ice, unit: count, level: 1, supplier: /world/terminus/hills/hollow-mere/idea/ice-company, exemplar: /stuff/thing/casting/ice-block }
+    - { category: ice, unit: count, level: 1, supplier: /world/terminus/hills/hollow-mere/idea/ice-company, exemplar: /nature/thing/ice-block }
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/hearthworks/place/smithy

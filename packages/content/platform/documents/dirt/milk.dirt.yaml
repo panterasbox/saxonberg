@@ -8,5 +8,5 @@ answersTo:
 - alkali-mild
 waterLifts: 0.6
 odor:
-  aroma: /base-library/aromas/food/souring/sour-milk
+  aroma: /nature/aromas/food/souring/sour-milk
   ouPerLoad: 300

@@ -33,8 +33,8 @@ import { setFlatTaps } from '../../species/__tests__/flat-body';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
 const DAY = 86_400;
-const SPECIES_PATH = '/stuff/idea/species/_test/pour-cow';
-const MILK = '/stuff/idea/material/_test/pour-milk';
+const SPECIES_PATH = '/nature/idea/species/_test/pour-cow';
+const MILK = '/nature/idea/material/_test/pour-milk';
 
 const TAPS: TapSpec[] = [
   {

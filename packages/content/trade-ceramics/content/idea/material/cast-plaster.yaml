@@ -19,4 +19,4 @@ data:
   toughness: 1
   tags: ["mineral", "sulfate", "plaster"]
   composition:
-    - { materialPath: /stuff/idea/material/rock/gypsum, fraction: 1.0 }
+    - { materialPath: /nature/idea/material/rock/gypsum, fraction: 1.0 }

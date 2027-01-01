@@ -10,7 +10,7 @@ data:
   specimenNoun: stalk of maize
   longDescription: |
     Maize in rows wide enough to walk, long arching leaves rasping against each other in air you cannot feel. Each stalk stands on a crown of its own thick roots, as if on tiptoe.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/maize
   harvestTemplatePath: /goods/cuisine/thing/crop/maize
   # The heaviest feeder in the field.

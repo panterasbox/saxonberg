@@ -41,11 +41,11 @@ class TestCup extends Good {
   static _mixinName = 'TestCureCup';
 }
 
-const SLURRY = '/stuff/idea/material/_cure/plaster-slurry';
-const PLASTER = '/stuff/idea/material/_cure/plaster';
-const SLIP = '/stuff/idea/material/_cure/slip';
-const CLAY = '/stuff/idea/material/_cure/clay';
-const PINE = '/stuff/idea/material/_cure/pine';
+const SLURRY = '/nature/idea/material/_cure/plaster-slurry';
+const PLASTER = '/nature/idea/material/_cure/plaster';
+const SLIP = '/nature/idea/material/_cure/slip';
+const CLAY = '/nature/idea/material/_cure/clay';
+const PINE = '/nature/idea/material/_cure/pine';
 const PLASTER_MOLD = '/stuff/thing/_cure/plaster-mold';
 const CUP = '/stuff/thing/_cure/cup';
 
@@ -97,7 +97,7 @@ function mats(): void {
     m.setDensity(Quantity.of(1700, 'kg/m³'));
     m.setComposition([
       { materialPath: CLAY, fraction: 0.55 },
-      { materialPath: '/stuff/idea/material/_cure/water', fraction: 0.45 },
+      { materialPath: '/nature/idea/material/_cure/water', fraction: 0.45 },
     ]);
     m.setDrainSetting({
       days: 0.08,

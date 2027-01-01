@@ -143,7 +143,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       expect(
         isFuel(
           await row(
-            `/stuff/idea/material/${rel}`,
+            `/nature/idea/material/${rel}`,
             M + "Finish",
           ),
         ),
@@ -153,7 +153,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ lead leaches into acid by its figure; copper, on the same class, authors none", async () => {
     const lead = await row(
-      "/stuff/idea/material/element/lead",
+      "/nature/idea/material/element/lead",
       M + "ElementalMetal",
     );
     expect(MixinApi.hasExtraction(lead)).toBe(true);
@@ -161,12 +161,12 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       "lead",
     );
     const copper = await row(
-      "/stuff/idea/material/element/copper",
+      "/nature/idea/material/element/copper",
       M + "ElementalMetal",
     );
     expect(MixinApi.hasExtraction(copper) && copper.getLeaches()).toEqual([]);
     const pewter = await row(
-      "/stuff/idea/material/alloy/pewter",
+      "/nature/idea/material/alloy/pewter",
       M + "Alloy",
     );
     expect(
@@ -196,7 +196,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
   it("⭐ wood ash and spent ash are an Alkali — not fuel — and wood ash keeps the potash tag the hopper reads", async () => {
     for (const rel of ["mineral/ash", "mineral/spent-ash"]) {
       const ash = await row(
-        `/stuff/idea/material/${rel}`,
+        `/nature/idea/material/${rel}`,
         M + "Alkali",
       );
       expect(MixinApi.hasCombustion(ash)).toBe(false);
@@ -208,14 +208,14 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ salt is not perishable (and neither is halite)", async () => {
     const salt = await row(
-      "/stuff/idea/material/mineral/salt",
+      "/nature/idea/material/mineral/salt",
       M + "EdibleSalt",
     );
     expect(MixinApi.hasPerishability(salt)).toBe(false);
     expect(MaterialApi.isPerishable(salt)).toBe(false);
     expect(MixinApi.hasEdibility(salt)).toBe(true);
     const halite = await row(
-      "/stuff/idea/material/mineral/halite",
+      "/nature/idea/material/mineral/halite",
       M + "EdibleSalt",
     );
     expect(MaterialApi.isPerishable(halite)).toBe(false);
@@ -223,7 +223,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
 
   it("⭐ concrete is a Plaster and still suffers frost", async () => {
     const concrete = await row(
-      "/stuff/idea/material/rock/concrete",
+      "/nature/idea/material/rock/concrete",
       M + "Plaster",
     );
     expect(MixinApi.hasDegradation(concrete)).toBe(true);
@@ -257,7 +257,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       expect(isFuel(await row(rel, M + "Finish"))).toBe(true);
     }
     for (const rel of [
-      "/stuff/idea/material/glaze/lead",
+      "/nature/idea/material/glaze/lead",
       "/trade/painting/idea/material/gesso",
     ]) {
       expect(isFuel(await row(rel, M + "Finish"))).toBe(false);
@@ -275,7 +275,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       expect(parseRow(rel).data.waterActivity).toBe(0.98);
     }
     const leather = await row(
-      "/stuff/idea/material/organic/leather",
+      "/nature/idea/material/organic/leather",
       M + "StructuralTissue",
     );
     expect(MixinApi.hasPerishability(leather)).toBe(false);
@@ -289,7 +289,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
     );
     expect(MixinApi.hasToxicity(whale)).toBe(false);
     const wax = await row(
-      "/stuff/idea/material/bulk/paraffin-wax",
+      "/trade/fuel/idea/material/bulk/paraffin-wax",
       M + "Hydrocarbon",
     );
     expect(MixinApi.hasSolidity(wax)).toBe(true);

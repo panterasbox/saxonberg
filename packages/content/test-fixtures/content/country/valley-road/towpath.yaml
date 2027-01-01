@@ -9,7 +9,7 @@ data:
   register: definite
   alternateNames: [path, road]
   _address: terminus/city/wharfside/towpath
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 600
   longDescription: |
     A made path of rammed gravel running upstream along the water, with the last of the city's back walls on one side and the Kestrel on the other. Carts have worn two channels into it. It is flat here, and it will not be flat for long.

@@ -5,7 +5,7 @@
 # Kept through the !861 merge: its booth had no light of its own.
 class: /platform/thing/NeonSign
 data:
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   shortDescription: booth light
   # Not `tube`: the console's own gate lamp answers to that.
   keywords: [light, glow, "booth light"]

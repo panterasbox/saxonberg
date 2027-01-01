@@ -6,7 +6,7 @@ data:
   keywords: [vine, vanilla, orchid, "vanilla vine", crop, plant]
   longDescription: |
     A fleshy green rope of an orchid going up its post and starting down the other side, one thick leaf to a joint and an air root opposite.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/vanilla
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/vanilla
   nutrientDraw: 5

@@ -13,6 +13,6 @@ data:
     A great bronze bell hung in a weathered oak frame at the corner of the
     square, green at the lip, with a rope looped up out of reach of
     children and down within reach of everybody else.
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze
   mass: 120
   fixedInPlace: true

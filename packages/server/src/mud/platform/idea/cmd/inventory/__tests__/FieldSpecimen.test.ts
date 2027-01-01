@@ -128,7 +128,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/tissue')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/tissue')) as unknown as Material;
 }
 
 function water(): Material {
@@ -140,7 +140,7 @@ function water(): Material {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, freshPath('/stuff/idea/material/_test/water')) as unknown as Material;
+  }, freshPath('/nature/idea/material/_test/water')) as unknown as Material;
 }
 
 function newPlant(): Plant {
@@ -516,7 +516,7 @@ describe('sample <crop> at <patch> / label <crop> [text] at <patch>', () => {
       m.setSpecificHeat(Quantity.of(1400, 'J/(kg·K)'));
       m.setThermalConductivity(Quantity.of(0.2, 'W/(m·K)'));
       return m;
-    }, freshPath('/stuff/idea/material/_test/compost')) as unknown as Material;
+    }, freshPath('/nature/idea/material/_test/compost')) as unknown as Material;
     const sack = makeStuffAtPath(() => {
       const r = new Receptacle();
       r.setShortDescription('a sack of compost');

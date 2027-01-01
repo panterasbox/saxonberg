@@ -9,7 +9,7 @@ data:
   register: definite
   longDescription: |
     A long plank counter heaped with coils, hanks of gray hemp and skeins of yarn, a chalked board of prices behind it.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 70
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/city/wharfside/ropewalk/idea/outfit

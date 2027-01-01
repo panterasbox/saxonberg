@@ -273,7 +273,7 @@ describe('illustrate (images D15) — over the six routes, never run', () => {
     const sock = new FakeSocket();
     const { agent } = agentOver(sock, fakeFetch(reply, calls));
     await agent.start();
-    const p = '/stuff/idea/species/lambret';
+    const p = '/nature/idea/species/lambret';
     expect((await agent.illustrate({ action: 'commission', path: p, count: 2, statement: 'why' })).text).toBe(
       'Commissioned 2 drafts of Pilot.'
     );
@@ -305,7 +305,7 @@ describe('illustrate (images D15) — over the six routes, never run', () => {
       fakeFetch(() => ({ status: 403, body: { error: 'denied', reason: 'token-scope-illustrate', message: line } }))
     );
     await agent.start();
-    const out = await agent.illustrate({ action: 'commission', path: '/stuff/idea/species/lambret' });
+    const out = await agent.illustrate({ action: 'commission', path: '/nature/idea/species/lambret' });
     expect(out).toEqual({ text: line, isError: true });
   });
 });

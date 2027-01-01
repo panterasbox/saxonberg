@@ -80,7 +80,7 @@ const DOOR = "/world/terminus/city/university-avenue/thing/campus-gate-door";
 // authoring fault, and `lint:census` resolves the field at build time), so
 // every store that clones this room needs it.
 const PAVING = "/world/terminus/city/university-avenue/thing/crossing-paving";
-const GRANITE = "/stuff/idea/material/rock/granite";
+const GRANITE = "/nature/idea/material/rock/granite";
 
 // The curated realized set: only the flavorful touchables survive as Stuff
 // (the camp chair, the beacon, the gutter ticket-stub). The generic municipal
@@ -104,8 +104,8 @@ const PADDLE = "/world/terminus/city/university-avenue/thing/paddle";
 const LOG = "/world/terminus/city/university-avenue/thing/crossing-log";
 const THERMOS = "/world/terminus/city/university-avenue/thing/thermos";
 const HUMAN =
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens";
-const BIPED = "/stuff/idea/species/BodyPlan/biped";
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens";
+const BIPED = "/nature/idea/species/BodyPlan/biped";
 
 /** The real seeds under test + the light forward-ref stubs. */
 function docs(): Doc[] {

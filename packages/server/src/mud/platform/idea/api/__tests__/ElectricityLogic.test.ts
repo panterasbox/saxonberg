@@ -50,7 +50,7 @@ function mkConductor(name: string, conductivity: number): Material {
   const m = makeStuff(() => new Material());
   m.setName(name);
   m.setElectricalConductivity(Quantity.of(conductivity, 'S/m'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/${name}-${seq++}`);
   return m;
 }
 
@@ -140,20 +140,20 @@ function makeBody(room: Place | null): Creature {
     {
       key: 'body.leg.left.foot',
       parent: 'body.leg.left',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
     },
     { key: 'body.leg.right', parent: 'body.torso', tissues: [] },
     {
       key: 'body.leg.right.foot',
       parent: 'body.leg.right',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-elec-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/test-elec-${id}`);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/elec-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/elec-${id}`);
 
   const c = makeStuff(() => new CarrierBody());
   c.setSpecies(species);

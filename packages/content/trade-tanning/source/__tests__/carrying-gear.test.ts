@@ -14,7 +14,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import Halter from '../thing/Halter';
 
-const QUAD = '/stuff/idea/species/BodyPlan/quadruped';
+const QUAD = '/nature/idea/species/BodyPlan/quadruped';
 const FROM = '/platform/placements/from';
 
 // A row sits in its family's folder (row-folders W4: pack/, garment/).

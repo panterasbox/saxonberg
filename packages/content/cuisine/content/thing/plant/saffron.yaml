@@ -7,7 +7,7 @@ data:
   keywords: [saffron, crop, bed, crocus]
   longDescription: |
     Low purple flowers open in the cold, three crimson threads standing out of every throat.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus
   seedTemplatePath: /goods/cuisine/thing/seed/saffron
   harvestTemplatePath: /goods/cuisine/thing/crop/saffron
   nutrientDraw: 4

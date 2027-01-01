@@ -9,5 +9,5 @@ data:
   keywords: [rack, drying, drying-rack, hooks]
   longDescription: |
     A tall frame of slats and iron hooks, set back from the fire where the air moves. Most of the hooks are empty. The two that are not hold something dark and shrunken that has been there long enough to stop smelling of anything.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 25

@@ -22,4 +22,4 @@ data:
   breakStrain: 0.75
   presentsAt: bottom
   hookGapeM: 0.02
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

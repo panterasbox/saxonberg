@@ -8,5 +8,5 @@ data:
   longDescription: >-
     A squat iron post bolted into the edge of the landing, its waist worn
     bright where lines have been dropped over it and hauled taut.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 250

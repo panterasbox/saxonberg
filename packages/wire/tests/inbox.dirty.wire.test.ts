@@ -41,7 +41,7 @@ import type { AppScreen, NotificationsAnswer } from '@saxonberg/types';
 
 declareFile({
   file: 'inbox.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law', 'saxonberg'],
+  packs: ['platform', 'test-fixtures', 'clothing', 'furniture', 'nature', 'compact-law', 'saxonberg'],
   dirtyReason:
     'files bills, cases and hires, credits and reverses a gift, publishes releases to every ' +
     "account's sign-in screen, and moves the wall and game clocks",
@@ -51,7 +51,7 @@ declareFile({
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
 /** A bedroom, stood up alone; its wardrobe is the way into a circle (`circle.dirty`'s staging). */
-const BEDROOM = '/stuff/place/room/bedroom';
+const BEDROOM = '/goods/furniture/place/room/bedroom';
 /** Where the phone rows are kept. */
 const GEAR = '/stuff/thing/gear';
 /** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
@@ -1217,7 +1217,7 @@ suite('the inbox — the blocking drive (31 steps)', () => {
     const word = `inbox-sprocket-${RUN}`;
     await forceDocument(`/world/testbed/recipes/${word}`, 'recipe', {
       inputSlots: [{ type: 'iron', minGrade: 'legendary' }],
-      outputTemplate: '/generic-objects/thing/knife',
+      outputTemplate: '/goods/test/thing/knife',
       baseGradeBand: 'shoddy',
     });
     const broke = `Something is wrong with the ${word} recipe\\. Whoever keeps it has been told\\.`;
@@ -1610,7 +1610,7 @@ suite('the inbox — the blocking drive (31 steps)', () => {
       const text = (typeof what === 'string' ? what : JSON.stringify(what)).toLowerCase();
       for (const name of names) expect(text.includes(name.toLowerCase()), `${where} names ${name}: ${text}`).toBe(false);
     };
-    await hand(hooded, '/stuff/thing/clothes/hood');
+    await hand(hooded, '/goods/clothing/thing/hood');
     expectOk(await hooded.cmd('wear hood'));
     await expect.poll(async () => (await run(hooded, 'inventory')).text, { timeout: 60_000, interval: 1_000 }).toMatch(/Worn:[^.]*hood/i);
 

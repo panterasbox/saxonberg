@@ -3,7 +3,7 @@
 # keeps hours (7–19) and a blood window somebody must be able to SEE needs
 # a light that does not depend on the sun. Hung as an adornment so it
 # lights the room fixture-side, like the corpo neon does.
-extends: /stuff/thing/fixture/sconce-lamp
+extends: /goods/furniture/thing/fixture/sconce-lamp
 data:
   shortDescription: ward sconce
   keywords: [sconce, lamp, light, ward]

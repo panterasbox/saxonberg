@@ -1,7 +1,7 @@
 # Loaf sugar — what a cone of strike sets into once its molasses has
 # drained (W2). White at the head when it has been clayed, brown at the
 # foot; the grade says which.
-extends: /stuff/idea/material/kind/sugar
+extends: /nature/idea/material/kind/sugar
 data:
   name: loaf sugar
   keywords: [loaf-sugar, sugar, loaf]
@@ -12,4 +12,4 @@ data:
   nutrients: ["sugar"]
   nutrientAmounts: { sugar: 995000 }
   tags: ["solid", "food", "sugar", "loaf-sugar", "sweetener"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

@@ -3,9 +3,9 @@
 # ⚠⚠ `casing` is the tag the sausage slot asks for, and the row carries
 # the gut's spoilage figure unchanged: scraping makes gut USABLE, never
 # safe.
-extends: /stuff/idea/material/kind/soft-tissue
+extends: /nature/idea/material/kind/soft-tissue
 data:
-  smells: [{ aroma: /base-library/aromas/food/flesh/offal, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/flesh/offal, strength: 100 }]
   name: casing
   keywords: [casing, casings, skin]
   density: 1050

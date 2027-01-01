@@ -6,7 +6,7 @@ data:
   keywords: [sesame, crop, plant]
   longDescription: |
     A single straight stem, square and sticky, with a pair of leaves at every joint all the way up.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/sesame
   harvestTemplatePath: /goods/cuisine/thing/crop/sesame
   nutrientDraw: 9

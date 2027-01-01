@@ -68,7 +68,7 @@ function rows(col: string): Record<string, unknown>[] {
 }
 
 const applier = () => makeStuff(() => new TemplateApplier());
-const people = () => makeStuffAtPath(() => new Person(), `/stuff/idea/species/_test/people-${seq++}`);
+const people = () => makeStuffAtPath(() => new Person(), `/nature/idea/species/_test/people-${seq++}`);
 
 function cast(path: string): Cast {
   const c = makeStuffAtPath(() => new Cast(), path);

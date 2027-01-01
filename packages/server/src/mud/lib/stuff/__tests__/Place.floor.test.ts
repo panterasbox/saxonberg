@@ -149,7 +149,7 @@ describe('ensureFloor — the default', () => {
     expect(floor.isWorked()).toBe(true);
     expect(floor.getUnderfootRung()).toBe(4);
     expect(floor.getUnderfootMaterialPath()).toBe(
-      '/stuff/idea/material/wood/oak'
+      '/nature/idea/material/wood/oak'
     );
   });
 });
@@ -399,7 +399,7 @@ describe('the default-floor row this all depends on', () => {
     // nothing else would notice `TemplatePaths.defaultFloor` going stale —
     // and the symptom would be a warned-not-thrown floorless world.
     expect(TemplatePaths.defaultFloor).toBe(
-      '/stuff/thing/surface/default-floor'
+      '/platform/thing/surface/default-floor'
     );
     expect(() => rowFile(TemplatePaths.defaultFloor)).not.toThrow();
   });

@@ -10,10 +10,10 @@ data:
     A heavy copper helmet with three thick glass ports, a non-return valve
     where the hose screws on, and an exhaust valve you bump with your
     chin. It is very heavy out of the water.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 15
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/gas/air
+  interiorMaterial: /nature/idea/material/gas/air
   # ⭐ About a minute of air at the surface (forty seconds at the basin's
   # bed) once the pump stops — the hard-hat diver lives on the pump. The
   # worn-air tap is real seconds (TANK_TAP_PER_SEC, 1/30 × the ambient
@@ -23,4 +23,4 @@ data:
   closure: sealed
   interiorAmount: 2
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [head]
+    "/nature/idea/species/BodyPlan/biped": [head]

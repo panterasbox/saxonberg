@@ -20,8 +20,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import type { Stuff } from '../../stuff/Stuff';
 import type { Container } from '../../spatial/Container';
 
-const PAPER = '/stuff/idea/material/_wet/paper';
-const LINEN = '/stuff/idea/material/_wet/linen';
+const PAPER = '/nature/idea/material/_wet/paper';
+const LINEN = '/nature/idea/material/_wet/linen';
 
 function material(path: string, wetStrength: number | null): Fiber {
   return makeStuffAtPath(() => {

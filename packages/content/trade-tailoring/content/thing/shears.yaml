@@ -28,5 +28,5 @@ data:
     Iron, a hand span long, with a bow spring at the hinge and one blade worn brighter than the other. They will cut anything soft, and they do not care what you have laid it on.
   capabilities:
     - { kind: cutting, rate: 1, control: fair }
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.5

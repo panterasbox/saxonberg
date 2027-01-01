@@ -383,7 +383,7 @@ describe('Stock targets — item baseline, region override', () => {
 
 describe('AC35 — every potion declares a route', () => {
   it('the shipped roster is populated', () => {
-    const potions = packFiles().filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/material/potion/'));
+    const potions = packFiles().filter((f) => f.tree === 'content' && f.address.startsWith('/nature/idea/material/potion/'));
     expect(potions.length).toBeGreaterThan(0);
     for (const { file } of potions) {
       const doc = YAML.parse(readFileSync(file, 'utf-8')) as {

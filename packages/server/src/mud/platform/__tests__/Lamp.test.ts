@@ -204,8 +204,8 @@ describe("Lamp — a small furnace with a light on it", () => {
  * lit, at the class's 300 W. It burns down while it hangs, goes dark when
  * the oil is gone, and the place stays dark until somebody fills it.
  *
- * Built from the commons storm lantern's own row (`/stuff/thing/fixture/
- * storm-lantern` over the `/stuff/thing/kind/lantern` kind), read off the YAML.
+ * Built from the commons storm lantern's own row (`/goods/furniture/thing/fixture/
+ * storm-lantern` over the `/platform/thing/kind/lantern` kind), read off the YAML.
  */
 /** Somebody in the room — the fire tick runs only where a person is. */
 /** A body that can hold a command — who a lantern's verbs reach. */
@@ -251,7 +251,7 @@ describe("a hung lantern burns oil", () => {
   function hungLantern(): Lamp {
     const d = row();
     const oilRow = YAML.parse(
-      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/elsewhere/stuff/content/idea/material/bulk/lamp-oil.yaml", import.meta.url)), "utf8"),
+      readFileSync(fileURLToPath(new URL("../../../../../content/trade-fuel/content/idea/material/bulk/lamp-oil.yaml", import.meta.url)), "utf8"),
     ) as { data: Record<string, number> };
     const oil = makeStuffAtPath(() => {
       const m = new Hydrocarbon();

@@ -44,9 +44,9 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
       fluid: string;
     }>;
     const leg = fluids.find((f) => f.key === 'salt-leg')!;
-    expect(leg.fluid).toBe('/stuff/idea/material/bulk/salt-water');
+    expect(leg.fluid).toBe('/nature/idea/material/bulk/salt-water');
 
-    const water = data(rowFile('/stuff/idea/material/bulk/salt-water'));
+    const water = data(rowFile('/nature/idea/material/bulk/salt-water'));
     const tags = (water.tags ?? []) as string[];
 
     const profile = data(documentFile('/trade/quarrying/maturation-profiles/brine'));
@@ -55,9 +55,9 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
     // ⭐ (ceramics W8) The profile takes the WATER; the salt sets itself
     // (sea water's `crystallizesTo`), so the product is the brine taken
     // down and the salt is the water's own crystallizing.
-    expect(profile.productMaterial).toBe('/stuff/idea/material/bulk/salt-water');
+    expect(profile.productMaterial).toBe('/nature/idea/material/bulk/salt-water');
     const into = water.crystallizesTo as { product: string; residue: string };
-    expect(into.product).toBe('/stuff/idea/material/mineral/salt');
+    expect(into.product).toBe('/nature/idea/material/mineral/salt');
   });
 
   it('⭐ the saltern stands at the FLAT, where the brine comes out', () => {
@@ -219,7 +219,7 @@ describe('the labor pool is content, and the hands have no brain', () => {
       expect(d.behaviors).toBeUndefined();
       // Alive is the person kind's, inherited — not restated (agent-rows W2).
       expect(d.lifecycleState).toBeUndefined();
-      expect(row(rowFile(`/world/terminus/hills/rejection/agent/${who}`)).extends).toBe('/stuff/agent/person');
+      expect(row(rowFile(`/world/terminus/hills/rejection/agent/${who}`)).extends).toBe('/platform/agent/person');
     }
   });
 

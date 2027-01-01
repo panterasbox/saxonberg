@@ -5,7 +5,7 @@ data:
   shortDescription: ink pot
   keywords: [ink, pot, "ink pot", inkpot, inkwell]
   longDescription: A squat stoneware pot with a cork, ink-black about the rim.
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 0.2
   interiorBulk: true
   interiorCapacity: 0.1

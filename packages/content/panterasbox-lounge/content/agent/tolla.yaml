@@ -6,12 +6,12 @@
 # while letting Dave believe her ideas were his. Built from data: class
 # Cast + behaviors, no bespoke code.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Tolla Ninthall
   keywords: [tolla, ninthall, dwarf, bartender]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
   # Her height and her foot, meters: her boots are cut to the foot.
   bornStature: 1.36
   bornFoot: 0.2
@@ -61,7 +61,7 @@ data:
   props:
     - /world/lounge/thing/tally-clipboard
     - /world/lounge/thing/key-ring
-    - /stuff/thing/gear/towel
+    - /goods/tools/thing/gear/towel
     - /world/lounge/thing/purse
     - /world/lounge/thing/braid-ring
   behaviors:

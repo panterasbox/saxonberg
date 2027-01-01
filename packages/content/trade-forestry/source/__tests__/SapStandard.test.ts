@@ -44,7 +44,7 @@ import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/Wor
 import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 
 const DAY = 86_400;
-const SPECIES_PATH = '/stuff/idea/species/_test/sap-tree';
+const SPECIES_PATH = '/nature/idea/species/_test/sap-tree';
 const SPILE_PATH = '/trade/forestry/thing/spile';
 
 class Hands extends ContainerMixin(ContainableMixin(NamedMixin(Idea))) {
@@ -54,7 +54,7 @@ class Hands extends ContainerMixin(ContainableMixin(NamedMixin(Idea))) {
 const SAP: TapSpec[] = [
   {
     key: 'sap',
-    yieldRow: '/stuff/idea/material/food/birch-sap',
+    yieldRow: '/trade/forestry/idea/material/food/birch-sap',
     perGameDay: 3,
     behavior: 'accrue',
     windowDays: 4,
@@ -83,7 +83,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_test/sap-tissue-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/sap-tissue-${seq}`) as unknown as Material;
 }
 
 /** Game-seconds of the first day in a RISING band inside [from, to]. */
@@ -421,7 +421,7 @@ describe('a tree you tap', () => {
 });
 
 describe('⭐⭐ a maple on freeze–thaw (the climate build)', () => {
-  const MAPLE_PATH = '/stuff/idea/species/_test/freeze-thaw-maple';
+  const MAPLE_PATH = '/nature/idea/species/_test/freeze-thaw-maple';
 
   beforeEach(async () => {
     installV1QuantityMarshallers();

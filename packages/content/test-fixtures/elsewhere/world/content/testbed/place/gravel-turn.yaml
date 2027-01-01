@@ -8,7 +8,7 @@ data:
   longDescription: |
     The drive widens into a circle of raked gray gravel where a cart can turn. The way back is east.
   coords: { x: -5, y: -2, z: 0 }
-  floor: { material: /stuff/idea/material/rock/gravel }
+  floor: { material: /nature/idea/material/rock/gravel }
   exits:
     east:
       destination: /world/testbed/place/gravel-drive

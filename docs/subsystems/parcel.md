@@ -245,7 +245,7 @@ act: *"this ground is residential, at this size."*
 
 > **⚠ `wild` admits nothing, and that default is load-bearing.** Most rows
 > in this collection are not ground at all — `/studio`, `/compact`,
-> `/stuff/idea/lounge` and the `/platform/… + /stuff/…` roots are path-branch titles over the
+> `/studio` and the `/platform/… + /stuff/…` roots are path-branch titles over the
 > template tree, and they all answer `wild`. Were `wild` to admit cultivation, it would be
 > legal on every branch nobody thought to zone. Leave those rows unzoned;
 > the fail-closed answer is the correct one.
@@ -558,7 +558,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   with `/ops/archive/share-archivist` for the organization `/compact/executive/organization/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for
   the group `/platform/groups/wiki-editors`.
-- **`panterasbox-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
+- **`panterasbox-lounge`** — `/studio` + `/world/lounge` → the `lounge`
   group.
 - **`world-seed`** (transitional) — `/world/lounge` again for `lounge`
   (`kept`), the Terminus municipality's ground (`/world/terminus/city/terminal`,

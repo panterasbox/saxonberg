@@ -7,7 +7,7 @@
 #
 # ⚠ The High Constable's chair is ex officio — no Employment — so the
 # record does not name it (plan D12, C6); the locks build's offices rung.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 1, y: -3, z: 0 }

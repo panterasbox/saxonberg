@@ -15,6 +15,6 @@ data:
   # yarn and cloth, and they answer to what they are.
   longDescription: |
     A wound skein, even along its whole length if whoever drew it knew what they were doing, and thin in places if they did not.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 0.4
   yarnCount: 10

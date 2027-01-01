@@ -40,7 +40,7 @@ data:
               - { from: /world/eternal-city, to: /world/lounge, at: /world/eternal-city/trade-court/place/trade-court, stop: lounge }
               - { from: /world/lounge, to: /world/eternal-city, at: /world/lounge/place/lounge, stop: "trade court" }
       kit:
-        - /stuff/thing/clothes/field-jacket
+        - /trade/tailoring/thing/field-jacket
   rosterSlots:
     - positionKey: carter
       assignee: /world/eternal-city/trade-court/agent/carter

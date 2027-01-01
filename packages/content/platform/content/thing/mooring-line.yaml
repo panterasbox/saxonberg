@@ -12,6 +12,6 @@ data:
   longDescription: >-
     Thirty meters of heavy hemp line as thick as a wrist, an eye spliced in
     one end to drop over a bollard, the rest flaked down ready to run.
-  _materialPath: /stuff/idea/material/textile/hemp
+  _materialPath: /nature/idea/material/textile/hemp
   lengthM: 30
   diameterMm: 24

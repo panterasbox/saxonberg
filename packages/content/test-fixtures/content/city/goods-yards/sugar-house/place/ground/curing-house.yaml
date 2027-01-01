@@ -7,7 +7,7 @@ data:
   shortDescription: "curing house"
   keywords: [house, "curing house", curing]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientIntensity: 400
   longDescription: |
     A long dim room racked from end to end with stands, made to hold clay cones point-down over pots. It smells of molasses, and the floor under the racks is dark with it. The boiling floor is back through the door south.

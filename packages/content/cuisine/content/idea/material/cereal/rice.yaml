@@ -9,8 +9,8 @@ data:
   density: 790
   waterAbsorptionCapacity: 30
   hardness: 25
-  smells: [{ aroma: /base-library/aromas/food/grain, strength: 5 }]
+  smells: [{ aroma: /nature/aromas/food/grain, strength: 5 }]
   tastes: [{ type: sweet, amount: 5 }]
   nutrientAmounts: { water: 104000, carb: 727000, protein: 79000, fiber: 35000, fat: 29000, sugar: 8500 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, tissueType: seed }
   tags: [food, grain, cereal, rice, starch]

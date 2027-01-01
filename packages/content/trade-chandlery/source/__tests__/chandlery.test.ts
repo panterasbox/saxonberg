@@ -71,7 +71,7 @@ describe('one recipe, and the empty outputMaterial IS the feature', () => {
 
   it('⭐⭐ matches `candle-stock`, which BOTH fats carry', () => {
     expect(candle.inputSlots?.[0]!.category).toBe('candle-stock');
-    expect(rowTags('/stuff/idea/material/organic/beeswax')).toContain(
+    expect(rowTags('/nature/idea/material/organic/beeswax')).toContain(
       'candle-stock',
     );
     expect(rowTags('/trade/cooking/idea/material/tallow')).toContain(
@@ -176,7 +176,7 @@ describe('melt-wax — a STEP of the dip, not a verb of its own', () => {
   it('⭐ authors its material, because melting changes nothing', () => {
     // Only the DIP derives, because only the dip has two possible
     // feedstocks. Melting wax yields wax.
-    expect(melt.outputMaterial).toBe('/stuff/idea/material/organic/beeswax');
+    expect(melt.outputMaterial).toBe('/nature/idea/material/organic/beeswax');
   });
 
   it('takes an item and fills bulk — a cake becomes a potful', () => {

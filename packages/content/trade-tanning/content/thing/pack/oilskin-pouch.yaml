@@ -9,6 +9,6 @@ data:
   longDescription: >
     A flat pouch of stiff, yellowed oilskin with a long fold-over flap and
     a toggle, faintly sharp with the smell of linseed.
-  _materialPath: /stuff/idea/material/textile/oilskin
+  _materialPath: /nature/idea/material/textile/oilskin
   mass: 0.12
   dimensions: { width: 0.18, depth: 0.04, height: 0.25 }

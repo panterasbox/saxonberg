@@ -156,7 +156,7 @@ export default class Spellbook extends SpellbookBase {
     if (v.length > 0 && !v.startsWith('/')) {
       throw new RangeError(
         `teachesSpellPath: '${v}' is a bare id, not a template path ` +
-          `(did you mean '/stuff/idea/magic/Spell/${v}'?)`,
+          `(did you mean '/system/arcana/idea/magic/Spell/${v}'?)`,
       );
     }
     this.teachesSpellPath = v;

@@ -30,9 +30,9 @@ class TestHands extends ContainerMixin(Good) {
   static _mixinName = 'TestPatternHands';
 }
 
-const OAK = '/stuff/idea/material/_pattern/oak';
-const GREEN_OAK = '/stuff/idea/material/_pattern/seasoning-oak';
-const BRONZE = '/stuff/idea/material/_pattern/bronze';
+const OAK = '/nature/idea/material/_pattern/oak';
+const GREEN_OAK = '/nature/idea/material/_pattern/seasoning-oak';
+const BRONZE = '/nature/idea/material/_pattern/bronze';
 const SWORD = '/stuff/thing/_pattern/sword';
 
 function wood(path: string, setup: (m: Wood) => void): Wood {

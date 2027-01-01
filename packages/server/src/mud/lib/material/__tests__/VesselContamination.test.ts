@@ -56,7 +56,7 @@ const BUG: PathogenBehavior = {
   channels: [],
 };
 
-const STOCK = '/stuff/idea/material/_test/vessel-stock';
+const STOCK = '/nature/idea/material/_test/vessel-stock';
 
 function ensureStock(): Food {
   const found = StuffApi.findByTemplatePath<Food>(STOCK);

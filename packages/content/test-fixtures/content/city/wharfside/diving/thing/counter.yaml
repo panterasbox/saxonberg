@@ -7,7 +7,7 @@ data:
   register: definite
   longDescription: |
     A scarred counter with a brass rail, coils of line underneath and a slate of prices nailed above.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 70
   serverPositionKeys: [master]
   businessPath: /world/terminus/city/wharfside/diving/idea/outfit
@@ -29,8 +29,8 @@ data:
     # ⭐ The river build: the float and line you time the current with.
     - { itemTemplatePath: /system/water/thing/current-log, par: 2 }
     # …and a thermometer: how cold the river is decides how long you have.
-    - { itemTemplatePath: /stuff/thing/instrument/thermometer, par: 2 }
-    - { itemTemplatePath: /stuff/thing/magic/wand-of-glowlight, par: 1 }
+    - { itemTemplatePath: /goods/tools/thing/instrument/thermometer, par: 2 }
+    - { itemTemplatePath: /system/arcana/thing/magic/wand-of-glowlight, par: 1 }
   prices:
     /trade/diving/thing/diving-stone: 4
     /trade/diving/thing/weight-belt: 10
@@ -47,5 +47,5 @@ data:
     /trade/diving/thing/air-bag: 10
     /trade/diving/thing/tide-almanac: 2
     /system/water/thing/current-log: 5
-    /stuff/thing/instrument/thermometer: 6
-    /stuff/thing/magic/wand-of-glowlight: 45
+    /goods/tools/thing/instrument/thermometer: 6
+    /system/arcana/thing/magic/wand-of-glowlight: 45

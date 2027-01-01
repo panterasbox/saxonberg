@@ -1,6 +1,6 @@
 # Sesame seed. Half its weight is oil, and there is little to taste until it
 # has been in a dry pan.
-extends: /stuff/idea/material/kind/oilseed
+extends: /nature/idea/material/kind/oilseed
 data:
   name: sesame seed
   keywords: [sesame, "sesame seed"]
@@ -9,5 +9,5 @@ data:
   # A tablespoon.
   servingKg: 0.009
   nutrientAmounts: { water: 47000, fat: 497000, protein: 177000, fiber: 118000, sugar: 3000, carb: 113000 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum, tissueType: seed }
   tags: [food, sesame, oilseed]

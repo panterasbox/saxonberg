@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Grace Achterberg
   keywords: [boiler, grace, achterberg, skimmer]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: boiler with a long skimmer, red-faced from the fire
   longDescription: |
     A broad, red-faced woman with a long-handled skimmer, who reads the coppers by the color of the steam.

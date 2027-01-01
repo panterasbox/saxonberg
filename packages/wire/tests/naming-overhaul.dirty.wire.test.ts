@@ -24,7 +24,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: "naming-overhaul.dirty.wire.test.ts",
-  packs: ["platform", "test-fixtures", "base-library", "transport"],
+  packs: ["platform", "test-fixtures", "nature", "transport"],
   dirtyReason: DIRTY_REASON,
 });
 

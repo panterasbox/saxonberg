@@ -19,7 +19,7 @@ data:
     A ledger open on a trestle by the shed door, a tin of nails holding the
     pages down, a page for each hull on the stocks with her price written
     at the head of it and a space below for her name and her owner's.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 3
   quay: /world/terminus/city/harbor/yard/quay
   hulls:

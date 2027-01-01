@@ -13,7 +13,7 @@ data:
     A thick folio bound in blue cloth, the city's arms stamped on its cover,
     each page ruled into a ship's name, her kind, her port and her owners'
     sixty-fourths.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   registerPrefix: /platform/ships/terminus-city
   registerTitle: the register of ships of the City of Terminus
   mass: 4

@@ -1,6 +1,6 @@
 # A bar stool — the seating the `hospitality` archetype counts (a Chair with
 # one `sit` slot).
-extends: /stuff/thing/kind/seat
+extends: /platform/thing/kind/seat
 data:
   shortDescription: bar stool
   keywords: [stool, seat, bar-stool, "bar stool"]

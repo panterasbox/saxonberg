@@ -14,7 +14,7 @@ data:
   keywords: [woad, pastel, crop, bed]
   longDescription: |
     A low rosette of broad blue-green leaves, the outer ones already cut back to the stem. Bruise one and it darkens where your thumb was, which is the whole trade in miniature.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria
   seedTemplatePath: /trade/farming/thing/seed/woad
   harvestTemplatePath: /trade/farming/thing/crop/woad-leaf
   nutrientDraw: 12

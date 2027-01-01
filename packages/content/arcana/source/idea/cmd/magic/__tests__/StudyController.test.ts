@@ -43,7 +43,7 @@ import {
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 /** Where the commons' spell rows live, and the class every one names (the catalogue warms BY CLASS). */
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the reader since the OO sweep; pinned
@@ -109,7 +109,7 @@ function makeReader(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/study-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/study-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/study-reader-${n}`);
@@ -128,7 +128,7 @@ function makeBook(over: Partial<Spellbook> = {}): Spellbook {
   book.setShortDescription('a slim gray primer');
   book.setIdentifiedName('a primer of glowlight');
   void book.setDescriptorClass(`${BANK_ROOT}/spellbook`);
-  book.setTeachesSpellPath('/stuff/idea/magic/Spell/glowlight');
+  book.setTeachesSpellPath('/system/arcana/idea/magic/Spell/glowlight');
   Object.assign(book, over);
   return book;
 }
@@ -198,12 +198,12 @@ describe('StudyController — claim, never deed', () => {
     // The claim keys on the PATH, not the short name — a chronicle entry
     // is a durable identity record, and "I know a working called
     // firebolt" is exactly the ambiguity the path exists to remove.
-    expect(spellKey).toBe('spell-known:/stuff/idea/magic/Spell/glowlight');
+    expect(spellKey).toBe('spell-known:/system/arcana/idea/magic/Spell/glowlight');
 
     // …and competence was NOT touched. A book that granted skill would
     // have to write evidence of practice that never happened.
     expect(credit).toHaveLength(0);
-    expect(reader.holdsSpell('/stuff/idea/magic/Spell/glowlight')).toBe(true);
+    expect(reader.holdsSpell('/system/arcana/idea/magic/Spell/glowlight')).toBe(true);
   });
 
   it('AC26 — the claim is idempotent (recordOnce, distinct key)', async () => {
@@ -225,7 +225,7 @@ describe('StudyController — claim, never deed', () => {
     // {owner, key} — the ledger stays honest without the controller
     // tracking anything.
     for (const call of claim.mock.calls) {
-      expect(call[0]).toBe('spell-known:/stuff/idea/magic/Spell/glowlight');
+      expect(call[0]).toBe('spell-known:/system/arcana/idea/magic/Spell/glowlight');
     }
   });
 
@@ -245,12 +245,12 @@ describe('StudyController — claim, never deed', () => {
 
     // NOT refused — the whole point. You take it on board believing it
     // is correct.
-    const held = reader.getMemorizedSpell('/stuff/idea/magic/Spell/glowlight');
+    const held = reader.getMemorizedSpell('/system/arcana/idea/magic/Spell/glowlight');
     expect(held).toBeTruthy();
     expect(held!.defective).toBe(true);
     // …and it costs you, on every cast, until you fix it. That is the
     // legible signal, and it is the only one you get.
-    expect(reader.costMultiplierFor('/stuff/idea/magic/Spell/glowlight')).toBeGreaterThan(1);
+    expect(reader.costMultiplierFor('/system/arcana/idea/magic/Spell/glowlight')).toBeGreaterThan(1);
   });
 
   it('AC27 — ABOVE the floor the copy is clean', async () => {
@@ -266,8 +266,8 @@ describe('StudyController — claim, never deed', () => {
     book.setComprehensionBand('novice');
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller().execute(model(book) as never, ctx$)))(context(reader));
 
-    expect(reader.getMemorizedSpell('/stuff/idea/magic/Spell/glowlight')!.defective).toBe(false);
-    expect(reader.costMultiplierFor('/stuff/idea/magic/Spell/glowlight')).toBe(1);
+    expect(reader.getMemorizedSpell('/system/arcana/idea/magic/Spell/glowlight')!.defective).toBe(false);
+    expect(reader.costMultiplierFor('/system/arcana/idea/magic/Spell/glowlight')).toBe(1);
   });
 
   it('AC28 — an UNIDENTIFIED book does not reveal what it teaches', () => {
@@ -320,7 +320,7 @@ describe('StudyController — claim, never deed', () => {
 
     // The whole result lands at COMPLETION — an aborted study takes
     // nothing on board, exactly as an aborted cast fires nothing.
-    expect(reader.holdsSpell('/stuff/idea/magic/Spell/glowlight')).toBe(false);
+    expect(reader.holdsSpell('/system/arcana/idea/magic/Spell/glowlight')).toBe(false);
     expect(claim).not.toHaveBeenCalled();
   });
 
@@ -330,6 +330,6 @@ describe('StudyController — claim, never deed', () => {
     blank.setTeachesSpellPath('');
     const ctx = context(reader);
     await TestHarnessApi.actAs(ctx.commandGiver, () => controller().execute(model(blank) as never, ctx));
-    expect(reader.holdsSpell('/stuff/idea/magic/Spell/glowlight')).toBe(false);
+    expect(reader.holdsSpell('/system/arcana/idea/magic/Spell/glowlight')).toBe(false);
   });
 });

@@ -16,7 +16,7 @@ inputSlots:
   kind: item
   massKg: 0.1
 toolCapabilities: []
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: bread with cheese melted brown and bubbling across it
 outputApplication: edible
 outputPortionL: 0.3

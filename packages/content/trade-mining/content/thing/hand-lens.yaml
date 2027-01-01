@@ -15,4 +15,4 @@ data:
     about.
   capabilities: [field-identification]
   mass: 0.05
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze

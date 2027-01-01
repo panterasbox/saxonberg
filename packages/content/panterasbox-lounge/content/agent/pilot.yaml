@@ -9,9 +9,9 @@
 # room casts him until go-live #4; the wire drives stage the testbed's
 # stand-in (`/world/testbed/agent/lambret`) instead.
 class: /platform/agent/KeptAnimal
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/lambret
+  _speciesPath: /nature/idea/species/lambret
   name: Pilot
   sex: male
   primaryKeyword: cat

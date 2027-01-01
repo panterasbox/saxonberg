@@ -28,7 +28,7 @@
 # illumination*. The engine used to render this green as bubbling
 # with a yeasty breath rising off it.
 mechanism: photochemical
-# The greige fiber's own tag — see `/stuff/idea/material/textile/linen`.
+# The greige fiber's own tag — see `/nature/idea/material/textile/linen`.
 inputCategory: greige
 stallBelowK: 280
 happyK: 293

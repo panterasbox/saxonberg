@@ -718,7 +718,7 @@ const tokenRow = (name: string, words: string): string =>
     `  shortDescription: token ${name}`,
     `  keywords: [token, ${name}]`,
     `  longDescription: ${words}`,
-    '  _materialPath: /stuff/idea/material/wood/oak',
+    '  _materialPath: /nature/idea/material/wood/oak',
     '  mass: 0.1',
     '',
   ].join('\n');

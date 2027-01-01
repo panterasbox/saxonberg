@@ -97,7 +97,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sweep-2.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law', 'arcana', 'arcane-library'],
+  packs: ['platform', 'test-fixtures', 'furniture', 'nature', 'saxonberg', 'compact-law', 'arcana'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -108,7 +108,7 @@ let c: Session;
 const bName = uniqueHandle('s2-b');
 const cName = uniqueHandle('s2-c');
 /** A room with a wardrobe — the way into its author's circle. */
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 /** A ship's room, stood up only by the ship's own warren — alone, its zone refuses it. */
 const CABIN = '/stuff/place/ship/smack/cabin';
 
@@ -137,9 +137,9 @@ const MINISTRY = '/compact/executive/organization/trade';
 const HELD = '/trade/brewing';
 
 /** What steps 27, 28 and 32 hand over. */
-const WAND = '/stuff/thing/magic/wand-of-stonefist';
-const RING = '/stuff/thing/magic/ring-of-veil';
-const VEILING = '/stuff/thing/magic/potion-of-veiling';
+const WAND = '/system/arcana/thing/magic/wand-of-stonefist';
+const RING = '/system/arcana/thing/magic/ring-of-veil';
+const VEILING = '/system/arcana/thing/magic/potion-of-veiling';
 const RATIONS = '/goods/cuisine/thing/larder/prunes';
 
 const squash = (t: string): string =>
@@ -740,7 +740,7 @@ describe('sweep 2 — the foundation, driven', () => {
     // Read by somebody with nothing else to do: a cursed wand is not let go of.
     const reader = await Session.open(uniqueHandle('s2-reader'), { startLocation: BANK });
     const thing = await hand(reader, RING);
-    const wand = await hand(reader, WAND, { carriedSpellPath: '/stuff/idea/magic/Spell/identify', blessingBand: 'cursed' });
+    const wand = await hand(reader, WAND, { carriedSpellPath: '/system/arcana/idea/magic/Spell/identify', blessingBand: 'cursed' });
     const said: string[] = [];
     for (let i = 0; i < 2; i++) {
       const { text } = await say(reader, `zap #${wand} at #${thing}`, 3_000);

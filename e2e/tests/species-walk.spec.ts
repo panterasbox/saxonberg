@@ -131,7 +131,7 @@ test.describe('species — walked', () => {
       const dwarf = await sayAwaiting(me.page, 'wiki dwarf', /Homo robustus/);
       console.log(`walk 3: wiki dwarf → ${dwarf.replace(/\s+/g, ' ').slice(0, 160)}`);
       // 4: an everyday animal, named outright.
-      await sayAwaiting(wiz.page, 'clone /stuff/agent/cat --here', /cloned/);
+      await sayAwaiting(wiz.page, 'clone /nature/agent/cat --here', /cloned/);
       const room = await lookFor(me.page, '', /(?<!like )\b(a|an) (\w+ )?cat\b/i);
       expect(room).not.toMatch(/something like a cat/);
       console.log('walk 4: the room names a cat outright');

@@ -7,10 +7,10 @@ data:
   keywords: [lentil, lentils]
   appearance: "small flat discs, green-brown and speckled"
   density: 820
-  smells: [{ aroma: /base-library/aromas/living/earth, strength: 4 }]
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 4 }]
   tastes: [{ type: sweet, amount: 6 }, { type: umami, amount: 0.6 }, { type: bitter, amount: 0.015 }]
   nutrientAmounts: { water: 83000, carb: 507000, protein: 246000, fiber: 107000, sugar: 20000, fat: 11000, vitamin-c: 45 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris, tissueType: seed }
   tags: [food, pulse, lentil]
   # ⭐ Thin, so the heat is through it in no time: half an hour at the boil.
   kinetics:
@@ -22,7 +22,7 @@ data:
         gains:
           - { taste: sweet, amount: 8 }
           - { taste: umami, amount: 1.4 }
-          - { aroma: /base-library/aromas/food/vegetables/beans, amount: 90 }
+          - { aroma: /nature/aromas/food/vegetables/beans, amount: 90 }
     - key: browning
       order: 1
       rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
@@ -31,7 +31,7 @@ data:
         gains:
           - { taste: umami, amount: 1 }
           - { taste: bitter, amount: 0.015 }
-          - { aroma: /base-library/aromas/food/toast, amount: 250 }
+          - { aroma: /nature/aromas/food/toast, amount: 250 }
     - key: charring
       order: 1
       rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
@@ -41,4 +41,4 @@ data:
         gains:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
-          - { aroma: /base-library/aromas/food/burning, amount: 3000 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }

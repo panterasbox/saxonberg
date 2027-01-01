@@ -25,7 +25,7 @@ import Glass from '../../../platform/idea/material/Glass';
 import Ceramic from '../../../platform/idea/material/Ceramic';
 import { rowFile } from '../../../../../scripts/pack-roots';
 
-const ROOT = '/stuff/idea/material/';
+const ROOT = '/nature/idea/material/';
 
 type Doc = { path: string; class?: string | null; extends?: string; data?: Record<string, unknown> };
 

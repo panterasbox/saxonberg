@@ -14,7 +14,7 @@ data:
     staves crusted white and its bottom dark with something thicker than
     water.
   category: tub
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   interiorCapacity: 40
   fixedInPlace: true
   mass: 30

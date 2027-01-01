@@ -19,4 +19,4 @@ capabilities:
   # interior is PITCH BLACK — every object in it reads as "something" —
   # so a conveyance you sit inside has to answer for its own light in a
   # way an open wagon never does.
-  - { key: light, needs: { lightLux: 20 }, default: /stuff/thing/fixture/sconce-lamp }
+  - { key: light, needs: { lightLux: 20 }, default: /goods/furniture/thing/fixture/sconce-lamp }

@@ -146,8 +146,8 @@ function sodden(thing: Stuff): boolean {
  * soaked; `sodden` (stoke's refusal) as authored / soaked.
  */
 const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolean] }> = {
-  '/stuff/thing/items/dry-log': { light: ['lit', 'too-wet'], sodden: [false, true] },
-  '/stuff/thing/items/wet-log': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
+  '/goods/tools/thing/dry-log': { light: ['lit', 'too-wet'], sodden: [false, true] },
+  '/goods/tools/thing/wet-log': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
   '/trade/forestry/thing/log': { light: ['lit', 'too-wet'], sodden: [false, true] },
   // ⚠ The practicum's dummy and tinder bundle (world-seed) are two more
   // dry oak `Fuel` rows, the same in every number ignition reads as

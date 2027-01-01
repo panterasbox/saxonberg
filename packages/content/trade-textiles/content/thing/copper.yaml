@@ -9,7 +9,7 @@ data:
   keywords: [copper, pan, "copper pan", boiler]
   longDescription: |
     A wide, deep pan of beaten copper with iron handles, its bottom black from the fire and its inside scoured bright.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 12
   interiorBulk: true
   interiorCapacity: 12

@@ -13,12 +13,12 @@ data:
   keywords: [shank, cut]
   longDescription: >-
     A thick ring of the lower leg, bone in the middle and sinew all through it.
-  _materialPath: /stuff/idea/material/tissue/muscles/shank
+  _materialPath: /nature/idea/material/tissue/muscles/shank
   # ⭐ One piece of it, kg (organism-biology D5): a carcass gives as many
   # pieces as parts carry it, or as many portions as its mass makes.
   portionKg: 5.7
   tissues:
-    - /stuff/idea/material/tissue/muscles/shank
+    - /nature/idea/material/tissue/muscles/shank
   cutting: bone-in
   difficulty: easy
   mass: 1.0

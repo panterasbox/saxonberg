@@ -41,8 +41,8 @@ const setNow = (s: number): void => {
   now = BASE + s;
 };
 
-const BROTH = '/stuff/idea/material/_test/freshness-broth';
-const WATER = '/stuff/idea/material/_test/freshness-water';
+const BROTH = '/nature/idea/material/_test/freshness-broth';
+const WATER = '/nature/idea/material/_test/freshness-water';
 
 function ensureMaterial(path: string, ea: number): Material {
   const found = StuffApi.findByTemplatePath<Material>(path);
@@ -166,7 +166,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     expect(new Freshness(slot).senseLine(['hearing'])).toBeNull();
     // A nose reads rot as a source, not as this sentence.
     expect(new Freshness(slot).senseLine(['smell'])).toBeNull();
-    expect(new Freshness(slot).rotNote()?.aroma).toBe('/base-library/aromas/living/rot');
+    expect(new Freshness(slot).rotNote()?.aroma).toBe('/nature/aromas/living/rot');
     // An empty vessel says nothing, whatever it once held.
     expect(new Freshness(BulkableApi.slotFor(pot(0, null), undefined)!).senseLine(['vision'])).toBeNull();
   });

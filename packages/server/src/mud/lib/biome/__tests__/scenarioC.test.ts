@@ -1,6 +1,6 @@
 /**
  * Scenario C — cafeteria atrium showcase. The cafeteria biome at
- * `/stuff/idea/biome/indoor/social/cafeteria` is a plain `Biome`; a sibling
+ * `/nature/idea/biome/indoor/social/cafeteria` is a plain `Biome`; a sibling
  * leaf `cafeteria-atrium` extends `SkyExposedBiome` and explicitly
  * `_extendsBiomePath`-refs the cafeteria. A Place pointing at
  * the atrium reads sky-exposed while a sibling Place pointing at
@@ -38,7 +38,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 describe('Biome scenario C — atrium sibling biome', () => {
@@ -49,15 +49,15 @@ describe('Biome scenario C — atrium sibling biome', () => {
     // Plain Biome at the cafeteria slot.
     makeStuffAtPath(() => {
       const b = new Biome();
-      b.setExtendsBiomePath('/stuff/idea/biome/universe');
+      b.setExtendsBiomePath('/nature/idea/biome/universe');
       return b;
-    }, '/stuff/idea/biome/indoor/social/cafeteria');
+    }, '/nature/idea/biome/indoor/social/cafeteria');
     // SkyExposedBiome sibling that explicitly extends the cafeteria.
     makeStuffAtPath(() => {
       const b = new SkyExposedBiome();
-      b.setExtendsBiomePath('/stuff/idea/biome/indoor/social/cafeteria');
+      b.setExtendsBiomePath('/nature/idea/biome/indoor/social/cafeteria');
       return b;
-    }, '/stuff/idea/biome/indoor/social/cafeteria-atrium');
+    }, '/nature/idea/biome/indoor/social/cafeteria-atrium');
   });
 
   afterEach(() => {
@@ -67,7 +67,7 @@ describe('Biome scenario C — atrium sibling biome', () => {
 
   it('atrium room reads sky-exposed = true', () => {
     const atriumBiome = BiomeApi.findByPath(
-      '/stuff/idea/biome/indoor/social/cafeteria-atrium',
+      '/nature/idea/biome/indoor/social/cafeteria-atrium',
     );
     expect(atriumBiome).not.toBeNull();
     const room = makeStuff(() => new TestLocation());
@@ -77,7 +77,7 @@ describe('Biome scenario C — atrium sibling biome', () => {
 
   it('sibling cafeteria room is NOT sky-exposed', () => {
     const cafBiome = BiomeApi.findByPath(
-      '/stuff/idea/biome/indoor/social/cafeteria',
+      '/nature/idea/biome/indoor/social/cafeteria',
     );
     const sibling = makeStuff(() => new TestLocation());
     sibling.setBiome(cafBiome!);

@@ -3,7 +3,7 @@
 # crock to feed it, and keep it from getting warm. Opens with a liter in it
 # (the barm-jar precedent); a creamery that lets it die starts over from
 # the whey of a soured pail.
-extends: /stuff/thing/kind/culture-jar
+extends: /platform/thing/kind/culture-jar
 data:
   shortDescription: starter crock
   keywords: [crock, "starter crock", starter, whey]
@@ -14,5 +14,5 @@ data:
   interiorMaterial: /trade/dairying/idea/material/whey
   interiorAmount: 1
   open: true
-  _materialPath: /stuff/idea/material/ceramic/stoneware
+  _materialPath: /nature/idea/material/ceramic/stoneware
   mass: 2

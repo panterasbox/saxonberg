@@ -173,7 +173,7 @@ const TAIL_SHARE = 0.2;
 const TAIL_SD = 1.4;
 
 /** The silkworm's species — its larva's body carries the silk gland (D10). */
-const BOMBYX = '/stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori';
+const BOMBYX = '/nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori';
 /**
  * ⭐ The shipped larva's silk-gland share of its body (organism-biology
  * D10) — the reference the strains' shell means are calibrated against, so

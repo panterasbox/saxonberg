@@ -4,7 +4,7 @@
 # as an ale, with burnt crust under it.
 extends: /trade/brewing/idea/material/kind/beer
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 250 }, { aroma: /base-library/aromas/food/grain/bread, strength: 500 }, { aroma: /base-library/aromas/living/earth, strength: 8 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/beer, strength: 250 }, { aroma: /nature/aromas/food/grain/bread, strength: 500 }, { aroma: /nature/aromas/living/earth, strength: 8 }]
   tastes: [{ type: bitter, amount: 0.17 }, { type: sweet, amount: 14 }, { type: sour, amount: 0.7 }]
   name: brakk
   keywords: [brakk, beer, brew, ale]
@@ -21,4 +21,4 @@ data:
   nutrientAmounts:
     carb: 21000
     water: 912000
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

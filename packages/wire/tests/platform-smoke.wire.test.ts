@@ -34,7 +34,7 @@ declareFile({
   // actually touch. A narrower world than this cannot run the file, and
   // now says so instead of failing on "I don't understand". It stands in
   // the testbed (test-world-lifecycle D8), so it names no locality.
-  packs: ['platform', 'wiki-starter', 'generic-objects', 'test-fixtures'],
+  packs: ['platform', 'wiki-starter', 'nature', 'test-fixtures'],
 });
 
 let player: Session;

@@ -55,9 +55,9 @@ const T = {
   glowcap: '/world/terminus/hills/rejection/thing/glowcap-jar',
   cone: '/trade/sugar/thing/cone',
   coal: '/trade/quarrying/thing/coal',
-  saltCrystals: '/stuff/thing/salt-crystals',
+  saltCrystals: '/nature/thing/salt-crystals',
   sugarPiece: '/trade/sugar/thing/sugar-piece',
-  pail: '/stuff/thing/vessel/pail',
+  pail: '/trade/coopering/thing/pail',
   waterskin: '/world/terminus/city/general-store/thing/waterskin',
   distillingCask: '/trade/distilling/thing/cask',
   brewingCask: '/trade/brewing/thing/cask',
@@ -68,24 +68,24 @@ const T = {
   charcoal: '/trade/fuel/thing/charcoal',
   cordwood: '/trade/forestry/thing/cordwood',
   woodAsh: '/trade/fuel/thing/wood-ash',
-  gasAnalyzer: '/stuff/thing/instrument/gas-analyzer',
-  hygrometer: '/stuff/thing/instrument/hygrometer',
+  gasAnalyzer: '/goods/tools/thing/instrument/gas-analyzer',
+  hygrometer: '/goods/tools/thing/instrument/hygrometer',
 };
 
 const M = {
   strike: '/trade/sugar/idea/material/strike',
   whiskey: '/trade/distilling/idea/material/spirit/whiskey',
-  water: '/stuff/idea/material/bulk/water',
-  saltWater: '/stuff/idea/material/bulk/salt-water',
+  water: '/nature/idea/material/bulk/water',
+  saltWater: '/nature/idea/material/bulk/salt-water',
   cream: '/trade/dairying/idea/material/cream',
-  milk: '/stuff/idea/material/food/milk',
-  stoneware: '/stuff/idea/material/ceramic/stoneware',
-  clay: '/stuff/idea/material/earth/clay',
-  leadGlaze: '/stuff/idea/material/glaze/lead',
+  milk: '/trade/ranching/idea/material/food/milk',
+  stoneware: '/nature/idea/material/ceramic/stoneware',
+  clay: '/nature/idea/material/earth/clay',
+  leadGlaze: '/nature/idea/material/glaze/lead',
 };
 
-const SPIRIT_AROMA = '/base-library/aromas/food/alcohol/spirit';
-const BEER_AROMA = '/base-library/aromas/food/alcohol/beer';
+const SPIRIT_AROMA = '/nature/aromas/food/alcohol/spirit';
+const BEER_AROMA = '/nature/aromas/food/alcohol/beer';
 /** The distiller of record at Crowsfoot — the batch's maker (step 6). */
 const DISTILLER = '/world/terminus/city/goods-yards/crowsfoot/agent/hand';
 

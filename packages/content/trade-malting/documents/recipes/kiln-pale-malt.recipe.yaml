@@ -12,4 +12,4 @@ holdS: 172800
 maxHeatK: 325
 outputApplication: bulk
 outputTemplate: /trade/malting/thing/malt-sack
-outputMaterial: /stuff/idea/material/food/pale-malt
+outputMaterial: /nature/idea/material/food/pale-malt

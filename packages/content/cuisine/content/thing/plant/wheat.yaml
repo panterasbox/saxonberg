@@ -24,7 +24,7 @@ data:
   specimenNoun: stem of wheat
   longDescription: |
     Wheat standing stiff in the ear, beardless and square-shouldered, going gold from the foot of the stem upward.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum
   seedTemplatePath: /goods/cuisine/thing/seed/wheat
   harvestTemplatePath: /goods/cuisine/thing/crop/wheat
   # ⭐ More protein carried off the field means more nitrogen carried off

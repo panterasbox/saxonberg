@@ -7,5 +7,5 @@ data:
   longDescription: |
     A tall enameled bin with a brass pedal, a lid that shuts with a sigh, and a smell it keeps mostly to itself.
   interiorCapacity: 400
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 18

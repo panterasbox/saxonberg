@@ -19,7 +19,7 @@ data:
   register: definite
   woodName: the Hanging Wood
   areaM2: 100
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # Dim — under the canopy. 1500 lm over 100 m² is 15 lux.
   ambientIntensity: 1500
   longDescription: |
@@ -28,9 +28,9 @@ data:
     It is quiet in the way a wood is quiet, which is to say full of small sounds.
   coords: { x: 0, y: 1, z: 0 }
   mix:
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
       name: oak
-      woodMaterialPath: /stuff/idea/material/wood/oak
+      woodMaterialPath: /nature/idea/material/wood/oak
       seedPath: /trade/forestry/thing/seed/acorn
       # ⭐⭐ **Oak tans and ash does not** — the tannin is in oak bark and
       # almost nowhere else useful, which is why the ash entry below
@@ -40,32 +40,32 @@ data:
       barkPath: /trade/forestry/thing/bark
       # ⭐ The crown's twigs, trimmed where it lies (potash D18) — the ash
       # pit's best feed.
-      brashMaterialPath: /stuff/idea/material/wood/oak-brash
+      brashMaterialPath: /nature/idea/material/wood/oak-brash
       standing: 8
       capacity: 10
       incrementPerYear: 1
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
       name: ash
-      woodMaterialPath: /stuff/idea/material/wood/ash
+      woodMaterialPath: /nature/idea/material/wood/ash
       seedPath: /trade/forestry/thing/seed/ash-key
-      brashMaterialPath: /stuff/idea/material/wood/ash-brash
+      brashMaterialPath: /nature/idea/material/wood/ash-brash
       standing: 4
       capacity: 6
       incrementPerYear: 1
     # ⭐ Beech and pine (potash D16): the strongest ash and the weakest, side
     # by side, so an ash-burner learns the difference from the heap. No seed
     # row ships for either yet — a felling of one drops none, honestly.
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica
       name: beech
-      woodMaterialPath: /stuff/idea/material/wood/beech
-      brashMaterialPath: /stuff/idea/material/wood/beech-brash
+      woodMaterialPath: /nature/idea/material/wood/beech
+      brashMaterialPath: /nature/idea/material/wood/beech-brash
       standing: 12
       capacity: 14
       incrementPerYear: 1
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris
       name: pine
-      woodMaterialPath: /stuff/idea/material/wood/pine
-      brashMaterialPath: /stuff/idea/material/wood/pine-brash
+      woodMaterialPath: /nature/idea/material/wood/pine
+      brashMaterialPath: /nature/idea/material/wood/pine-brash
       standing: 8
       capacity: 10
       incrementPerYear: 1

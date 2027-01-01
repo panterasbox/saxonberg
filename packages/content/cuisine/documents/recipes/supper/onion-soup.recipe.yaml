@@ -29,7 +29,7 @@ inputSlots:
   minGrade: poor
   measureL: 0.15
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a deep brown onion soup under a raft of toasted cheese
 outputApplication: edible
 outputPortionL: 0.6

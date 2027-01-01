@@ -9,5 +9,5 @@ data:
   category: milk-can
   interiorBulk: true
   interiorCapacity: 10
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 4

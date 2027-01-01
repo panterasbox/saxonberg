@@ -1,0 +1,13 @@
+# A washboard — ⭐ ridged wood to scrub on (cleanliness D27): an instrument
+# with the `scrubbing` capability, so `wash shirt --hard using washboard` is a
+# scrub, not a wash.
+class: /platform/thing/Tool
+data:
+  shortDescription: washboard
+  keywords: [washboard, board, ridges]
+  longDescription: >-
+    A wooden frame with a panel of worn ridges, set leaning against the
+    trough's edge. The ridges are pale where the soap has scoured them.
+  capabilities: [scrubbing]
+  _materialPath: /nature/idea/material/wood/oak
+  mass: 2

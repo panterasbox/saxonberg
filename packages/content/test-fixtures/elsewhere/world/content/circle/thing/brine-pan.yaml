@@ -15,7 +15,7 @@ data:
   longDescription: >-
     A wide shallow pan of sheet lead on a low brick bed, left out at the
     end of the summer with a few inches of brine still in it.
-  interiorMaterial: /stuff/idea/material/bulk/salt-water
+  interiorMaterial: /nature/idea/material/bulk/salt-water
   interiorAmount: 20
   # ⭐ At the camp's air, not room temperature (the climate build's browser
   # walk). A prop is born at the thermal default and only drifts toward its

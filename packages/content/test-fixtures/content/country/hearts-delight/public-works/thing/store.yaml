@@ -18,6 +18,6 @@ data:
   register: definite
   longDescription: |
     A timber shed of racked casks and the sharp clean smell of lamp oil. This is what the valley burns after dark; when the racks stand empty the lamps go out, from the mill up.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   props:
     - { template: /trade/fuel/thing/lamp-oil-cask, count: 6 }

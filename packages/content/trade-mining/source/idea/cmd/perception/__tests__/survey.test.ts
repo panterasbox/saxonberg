@@ -65,9 +65,9 @@ import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/mat
 const SURFACE = '/world/fx-mine/pithead';
 const UNDER = '/world/fx-mine/mine';
 const DEPOSIT = '/world/fx-mine/idea/deposit/fx';
-const SLATE = '/stuff/idea/material/rock/slate';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const QUARTZ = '/stuff/idea/material/mineral/quartz';
+const SLATE = '/nature/idea/material/rock/slate';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const QUARTZ = '/nature/idea/material/mineral/quartz';
 
 /** A prospector: the harness actor with a field book. */
 // The competence read runs ON the prospector since the OO sweep;

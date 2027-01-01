@@ -67,11 +67,11 @@ class TestCrystals extends Provision {}
 
 const CRYSTALS = '/stuff/thing/_crystal/salt-crystals';
 const LUMP = '/stuff/thing/_crystal/lump';
-const SALT = '/stuff/idea/material/_crystal/salt';
-const BRINE = '/stuff/idea/material/_crystal/brine';
-const BITTERN = '/stuff/idea/material/_crystal/bittern';
-const ALUM = '/stuff/idea/material/_crystal/alum';
-const ALUM_LIQUOR = '/stuff/idea/material/_crystal/alum-liquor';
+const SALT = '/nature/idea/material/_crystal/salt';
+const BRINE = '/nature/idea/material/_crystal/brine';
+const BITTERN = '/nature/idea/material/_crystal/bittern';
+const ALUM = '/nature/idea/material/_crystal/alum';
+const ALUM_LIQUOR = '/nature/idea/material/_crystal/alum-liquor';
 
 let cloned: string[] = [];
 const now = 1_000_000;
@@ -390,10 +390,10 @@ describe('⭐⭐ the crystallize arm', () => {
  * row's `drainDays` by the one drip, on one wake.
  */
 describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
-  const STRIKE = '/stuff/idea/material/_crystal/strike';
-  const MOLASSES = '/stuff/idea/material/_crystal/molasses';
-  const LOAF = '/stuff/idea/material/_crystal/loaf-sugar';
-  const RAW = '/stuff/idea/material/_crystal/raw-sugar';
+  const STRIKE = '/nature/idea/material/_crystal/strike';
+  const MOLASSES = '/nature/idea/material/_crystal/molasses';
+  const LOAF = '/nature/idea/material/_crystal/loaf-sugar';
+  const RAW = '/nature/idea/material/_crystal/raw-sugar';
   const BLOCK = '/stuff/thing/_crystal/raw-sugar-block';
   const SUCROSE: Array<[number, number]> = [[273, 0.86], [293, 0.89], [323, 0.98], [353, 1.1], [373, 1.2], [395, 1.38]];
   const GRADES: Array<[number, 'poor' | 'fair' | 'fine']> = [[0, 'poor'], [0.88, 'fair'], [0.92, 'fine']];

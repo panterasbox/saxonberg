@@ -2,9 +2,9 @@
 # hitched: in the shafts it stays awake, since it cannot sleep on its feet
 # and may not lie down there (D11). The ranching pack's cattle. ⚠ TEST-ONLY.
 class: /platform/agent/DraftAnimal
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
   shortDescription: red ox
   primaryKeyword: ox
   keywords: [ox, red]

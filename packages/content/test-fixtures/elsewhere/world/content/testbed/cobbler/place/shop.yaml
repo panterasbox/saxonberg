@@ -6,7 +6,7 @@
 # come back tomorrow; `cut` and `sew` at the bench to make your own.
 # A brick shopfront with a slate roof
 # (rubber build: a place says what bounds it).
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords:

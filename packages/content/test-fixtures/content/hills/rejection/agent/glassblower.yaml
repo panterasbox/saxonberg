@@ -4,11 +4,11 @@
 # so the glasshouse is capital a player works, not an automated faucet
 # (a producer brain is a deferred seam).
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   keywords: [glassblower, glazier, gaffer]
   shortDescription: glassblower
   register: definite

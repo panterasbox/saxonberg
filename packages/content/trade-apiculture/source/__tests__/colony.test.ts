@@ -47,8 +47,8 @@ import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-bo
 
 const DAY = 86_400;
 const SPECIES_PATH =
-  '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera';
-const PINE_PATH = '/stuff/idea/material/wood/pine';
+  '/nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera';
+const PINE_PATH = '/nature/idea/material/wood/pine';
 
 /**
  * ⭐ A hive whose forage is a LEVER rather than a landscape.

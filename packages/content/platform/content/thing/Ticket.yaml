@@ -14,7 +14,7 @@ data:
   shortDescription: coat-check ticket
   keywords: [ticket, coat-check, check]
   longDescription: A numbered paper tab, torn from a book at the counter.
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper
   mass: 0.001
   sized: true
   dryness: 0.95

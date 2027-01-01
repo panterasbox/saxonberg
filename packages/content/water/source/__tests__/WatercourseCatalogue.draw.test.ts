@@ -27,9 +27,9 @@ import WatercourseCatalogue, {
 
 const REF = 'kestrel:below-the-works';
 const bank = { getTemplatePath: () => '/test/bank' } as unknown as Stuff;
-const FRESH = '/stuff/idea/material/bulk/water';
-const FOULED = '/stuff/idea/material/bulk/fouled-water';
-const TAINTED = '/stuff/idea/material/bulk/tainted-water';
+const FRESH = '/nature/idea/material/bulk/water';
+const FOULED = '/system/water/idea/material/bulk/fouled-water';
+const TAINTED = '/system/water/idea/material/bulk/tainted-water';
 let cat: WatercourseCatalogue;
 
 function reachCarrying(byKind: Partial<Record<ContaminantKind, number>>): void {
@@ -91,7 +91,7 @@ describe('⭐⭐ the draw picks its dirt by kind', () => {
 
 describe('the two rows answer the two remedies differently', () => {
   const data = (leaf: string): Record<string, unknown> =>
-    (YAML.parse(readFileSync(rowFile(`/stuff/idea/material/bulk/${leaf}`), 'utf8')) as { data: Record<string, unknown> }).data;
+    (YAML.parse(readFileSync(rowFile(`/nature/idea/material/bulk/${leaf}`), 'utf8')) as { data: Record<string, unknown> }).data;
 
   it('fouled water boils AND filters to water', () => {
     expect(data('fouled-water').purifiedByBoiling).toBe(FRESH);

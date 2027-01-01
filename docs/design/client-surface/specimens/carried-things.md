@@ -205,7 +205,7 @@ Subscribable: Stuff, Containable, Tangible, Perceptible, Detailed, Visible only.
 
 ### 2b. Authored
 short `white loaf`, `indefinite`, keywords `[loaf, bread, white, manchet]`, long *"A high pale loaf, the crust thin and even,
-cut square across the top. It is the sort of bread people who can afford it buy."*, `_materialPath: /stuff/idea/material/food/bread`
+cut square across the top. It is the sort of bread people who can afford it buy."*, `_materialPath: /trade/baking/idea/material/food/bread`
 (trade-baking; `waterActivity 0.94`, `spoilActivationEnergy 50000`, `kinetics: staling` with words, `senses: [vision, touch]`),
 `mass: 0.8`, `composition: wheat-flour 7.8 servings, bran 0.2`. No grade authored (Graded default `fair`), no illustration.
 

@@ -45,7 +45,7 @@ beforeEach(() => {
     m.setDensity(Quantity.of(1800, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(900, 'J/(kg·K)'));
     return m;
-  }, '/stuff/idea/material/_stack-test/clay') as unknown as Clay;
+  }, '/nature/idea/material/_stack-test/clay') as unknown as Clay;
 });
 afterEach(() => WorldClockApi._resetForTesting());
 
@@ -80,7 +80,7 @@ describe('green bricks on a stack', () => {
         m.setDensity(Quantity.of(1900, 'kg/m³'));
         m.setSpecificHeat(Quantity.of(900, 'J/(kg·K)'));
         return m;
-      }, `/stuff/idea/material/_stack-test/${name}`) as unknown as Clay;
+      }, `/nature/idea/material/_stack-test/${name}`) as unknown as Clay;
     const sound = brick(0.1);
     const clinker = brick(0.1);
     sound.setMaterial(fired('earthenware'));

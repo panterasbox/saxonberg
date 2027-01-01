@@ -9,6 +9,6 @@ data:
     A deep iron ladle lined with refractory clay, on a long double shank
     hooked to the windlass chain.
   interiorCapacity: 20
-  _materialPath: /stuff/idea/material/ceramic/refractory
+  _materialPath: /nature/idea/material/ceramic/refractory
   mass: 60
   fixedInPlace: true

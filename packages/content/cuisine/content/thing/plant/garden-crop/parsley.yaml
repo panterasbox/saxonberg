@@ -5,7 +5,7 @@ data:
   keywords: [parsley, herb, crop, plant]
   longDescription: |
     A dense ruff of curled leaf on thin juicy stalks, pushing up new from the middle as the outside is taken.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/parsley
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/parsley
   nutrientDraw: 5

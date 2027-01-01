@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Rosa Delgado
   keywords: [cutter, cane-cutter, rosa, delgado]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: cane cutter with a broad machete
   longDescription: |
     A cutter in a sweat-dark shirt with a cane machete at the hip and cane-cuts across the forearms.

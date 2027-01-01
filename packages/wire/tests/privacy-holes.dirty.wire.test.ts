@@ -101,7 +101,7 @@ declareFile({
   // `saxonberg` ships the Moderators' Guild a constable is hired from (the
   // court drive's precedent; alpha-places D23); `generic-objects` the person
   // kind the testbed teller extends.
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
+  packs: ['platform', 'test-fixtures', 'nature', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 

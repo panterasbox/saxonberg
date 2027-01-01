@@ -7,5 +7,5 @@ data:
   shortDescription: oak chest
   keywords: [chest, "oak chest"]
   longDescription: A plain oak chest for the testbed.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 20

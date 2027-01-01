@@ -355,7 +355,7 @@ one plan on `TextileWork(actor, instrument)` — the good is minted before
 its inputs are consumed (C29), and yarn is whatever has a count (C23, so
 hemp yarn weaves).
 
-**`jute`** is in the fiber vocabulary (`base-library/…/material/textile/jute.yaml`)
+**`jute`** is in the fiber vocabulary (`nature/…/material/textile/jute.yaml`)
 — hessian is jute, and the sack rows in `trade-cooking` and `trade-bottling`
 name it (graduated from the bulkable slate, 2026-09).
 

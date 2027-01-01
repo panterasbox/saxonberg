@@ -7,5 +7,5 @@ data:
   register: definite
   longDescription: |
     A slate shelf by the door with a cloth over half of it and a price slate above, chalked in a careful hand. A cash tin is chained to the bracket.
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   mass: 20

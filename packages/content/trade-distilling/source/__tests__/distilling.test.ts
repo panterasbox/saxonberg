@@ -65,7 +65,7 @@ function fillLikeAClone(bottle: { setBulkMaterial: (a: string, m: never) => void
     m.setKeywords([name]);
     m.setTags(['liquid']);
     return m;
-  }, `/stuff/idea/material/bulk/${name}-fill-${fillSeq++}`) as unknown as never;
+  }, `/nature/idea/material/bulk/${name}-fill-${fillSeq++}`) as unknown as never;
   bottle.interiorBulk = true;
   bottle.setInteriorCapacity(Quantity.of(liters, 'L'));
   bottle.setBulkMaterial('interior', material);
@@ -119,7 +119,7 @@ const COUNTER = '/stuff/test/distilling/counter';
 const HOST_BIZ = '/stuff/test/distilling/host-business';
 const OUTFIT = '/stuff/test/distilling/outfit';
 const FLOOR_STOCK = '/stuff/test/distilling/floor-stock';
-const CARD = '/stuff/thing/PaymentCard';
+const CARD = '/platform/thing/issued/PaymentCard';
 const FLOOR_ROOM = '/stuff/test/distilling/floor';
 const COUNTER_ROOM = '/stuff/test/distilling/cash-and-carry';
 /**

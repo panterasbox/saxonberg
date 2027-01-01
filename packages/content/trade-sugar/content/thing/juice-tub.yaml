@@ -7,7 +7,7 @@ data:
   # class's `vat`, which every pan, tub and cistern on a floor answers to.
   primaryKeyword: tub
   longDescription: A broad wooden tub, sticky to the rim, smelling of cut grass and sugar.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   category: tub
   interiorCapacity: 40
   open: true

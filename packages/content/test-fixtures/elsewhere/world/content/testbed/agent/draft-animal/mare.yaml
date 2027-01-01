@@ -2,9 +2,9 @@
 # every hoof, halter and all: what a drive leads over the cobbled yard until a
 # shoe comes off. ⚠ TEST-ONLY.
 class: /platform/agent/DraftAnimal
-extends: /stuff/agent/animal
+extends: /platform/agent/animal
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major
   sex: female
   shortDescription: mare
   register: definite

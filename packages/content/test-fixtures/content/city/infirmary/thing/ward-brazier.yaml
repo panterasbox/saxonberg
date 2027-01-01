@@ -4,7 +4,7 @@
 # is disinfected; hold the surgeon's kit in the coals (`heat kit`) and it
 # is sterile. A brazier, not a hearth: a basket of coals with no flue,
 # breathing into a room with a door and a shuttered window.
-extends: /stuff/thing/firebox/brazier
+extends: /platform/thing/firebox/brazier
 data:
   shortDescription: brazier
   keywords: [brazier, coals, fire]
@@ -14,6 +14,6 @@ data:
     water set over it. The water is never quite off the boil.
   lit: true
   fuelBed:
-    /stuff/idea/material/wood/oak: 8
+    /nature/idea/material/wood/oak: 8
   placements: [/platform/placements/on]
   mass: 15

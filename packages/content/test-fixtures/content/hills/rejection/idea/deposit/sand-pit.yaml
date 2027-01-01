@@ -19,10 +19,10 @@ class: /system/ground/idea/Deposit
 data:
   name: sand-pit
   stratigraphy:
-    - { toZ: -6, host: /stuff/idea/material/earth/sand, wins: /trade/glass/thing/sand }
-    - { toZ: -400, host: /stuff/idea/material/earth/clay }
+    - { toZ: -6, host: /nature/idea/material/earth/sand, wins: /trade/glass/thing/sand }
+    - { toZ: -400, host: /nature/idea/material/earth/clay }
   waterTable: -8
   features:
     pins:
-      "0,0,-3": { mineral: /stuff/idea/material/element/iron, grade: 0.0003 }
-      "10,0,-3": { mineral: /stuff/idea/material/element/iron, grade: 0.012 }
+      "0,0,-3": { mineral: /nature/idea/material/element/iron, grade: 0.0003 }
+      "10,0,-3": { mineral: /nature/idea/material/element/iron, grade: 0.012 }

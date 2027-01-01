@@ -1,6 +1,6 @@
 # The trough under the cherries in the close — kept from the farm's rick
 # in the barn (cover build D11).
-extends: /stuff/thing/vessel/trough
+extends: /goods/tableware/thing/vessel/trough
 data:
   shortDescription: wooden trough
   keywords: [trough, manger]

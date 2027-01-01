@@ -1,7 +1,7 @@
 /**
  * The wood vocabulary — closed, and minted here (forestry.md § The wood vocabulary).
  *
- * Ten woods in the commons (`/stuff/idea/material/wood/…`), ten tree
+ * Ten woods in the commons (`/nature/idea/material/wood/…`), ten tree
  * species in this pack, each naming the other: the material's
  * `biologicalSource.speciesPath` resolves to a species row, and every
  * `_materialPath` under `material/wood/` anywhere in the content tree
@@ -19,7 +19,7 @@ import { rowFile, documentFile, packFiles } from '@saxonberg/server/pack-roots';
 import type { PackFile } from '@saxonberg/server/pack-roots';
 
 /** The `wood` kind every timber extends (idea-rows W4): its lines sit under each wood's own. */
-const WOOD_KIND = '/stuff/idea/material/kind/wood';
+const WOOD_KIND = '/nature/idea/material/kind/wood';
 function readWood(file: string): { class?: string; extends?: string; data: Record<string, unknown> } {
   const doc = YAML.parse(readFileSync(file, 'utf8')) as { class?: string; extends?: string; data: Record<string, unknown> };
   if (doc.extends !== WOOD_KIND) return doc;
@@ -67,7 +67,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     // is a CHARRED row, a cask's inside burnt to a coat (matter-model-
     // overlaps W4, `charred-oak`).
     const all = packFiles()
-      .filter((f) => f.pack === 'base-library' && f.tree === 'content' && /^\/stuff\/idea\/material\/wood\/[^/]+$/.test(f.address))
+      .filter((f) => f.pack === 'nature' && f.tree === 'content' && /^\/nature\/idea\/material\/wood\/[^/]+$/.test(f.address))
       .map((f) => ({
         name: f.address.slice(f.address.lastIndexOf('/') + 1),
         doc: readWood(f.file) as {
@@ -78,7 +78,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       .filter((r) => {
         if (!r.doc.extends) return true;
         expect(r.name, r.name).toMatch(/-brash$|^charred-/);
-        expect(TEN.map((w) => `/stuff/idea/material/wood/${w}`)).toContain(r.doc.extends);
+        expect(TEN.map((w) => `/nature/idea/material/wood/${w}`)).toContain(r.doc.extends);
         return false;
       });
     const fromATree = all.filter((r) => r.doc.data.biologicalSource?.speciesPath).map((r) => r.name).sort();
@@ -90,7 +90,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
 
   it('every wood material names a species that exists, as wood', () => {
     for (const wood of TEN) {
-      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
+      const doc = readWood(rowFile(`/nature/idea/material/wood/${wood}`)) as {
         data: { biologicalSource: { speciesPath: string; tissueType: string } | null; density: number; tags: string[] };
       };
       const src = doc.data.biologicalSource;
@@ -103,7 +103,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
         data: { commonNames: string[] };
       };
       // ⭐ A tree is a plant by its kind (idea-rows D8), which carries the class.
-      expect(species.extends).toBe('/stuff/idea/species/kind/plant');
+      expect(species.extends).toBe('/nature/idea/species/kind/plant');
       // The tree is called what the wood is called.
       expect(species.data.commonNames, wood).toContain(wood);
       // A number a substrate reads: the mass a bole is minted at.
@@ -115,7 +115,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('⭐ every wood states how cleanly it rives — and only elm will not (plan D17)', () => {
     const cleave = new Map<string, number>();
     for (const wood of TEN) {
-      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
+      const doc = readWood(rowFile(`/nature/idea/material/wood/${wood}`)) as {
         data: { cleavability?: number };
       };
       const v = doc.data.cleavability;
@@ -133,7 +133,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
   it('the eight species are distinct trees in this pack', () => {
     const paths = new Set<string>();
     for (const wood of TEN) {
-      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as {
+      const doc = readWood(rowFile(`/nature/idea/material/wood/${wood}`)) as {
         data: { biologicalSource: { speciesPath: string } };
       };
       const p = doc.data.biologicalSource.speciesPath;
@@ -147,7 +147,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     const bad: string[] = [];
     for (const file of everyRow()) {
       const text = readFileSync(file, 'utf8');
-      for (const m of text.matchAll(/(\/stuff\/idea\/material\/wood\/[a-z-]+)/g)) {
+      for (const m of text.matchAll(/(\/nature\/idea\/material\/wood\/[a-z-]+)/g)) {
         if (!fileFor(m[1]!)) bad.push(`${file}: ${m[1]}`);
       }
     }
@@ -166,7 +166,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
       readFileSync(rowFile('/trade/forestry/thing/timber'), 'utf8'),
     ) as { class: string; data: { _materialPath: string; gradeBand?: string } };
     expect(timber.class).toBe('/platform/thing/Timber');
-    expect(timber.data._materialPath).toMatch(/^\/stuff\/idea\/material\/wood\//);
+    expect(timber.data._materialPath).toMatch(/^\/nature\/idea\/material\/wood\//);
     expect(timber.data.gradeBand).toBeUndefined();
     const recipe = YAML.parse(
       readFileSync(documentFile('/trade/mining/recipes/timber-set'), 'utf8'),
@@ -174,7 +174,7 @@ describe('the wood vocabulary — ten woods, ten trees, each naming the other', 
     expect(recipe.inputSlots[0]).toMatchObject({ category: 'wood', minGrade: 'poor', count: 2 });
     expect(recipe.toolCapabilities).toEqual(['cutting']); // the felling axe offers it
     for (const wood of TEN) {
-      const doc = readWood(rowFile(`/stuff/idea/material/wood/${wood}`)) as { data: { tags: string[] } };
+      const doc = readWood(rowFile(`/nature/idea/material/wood/${wood}`)) as { data: { tags: string[] } };
       expect(doc.data.tags, wood).toContain('wood');
     }
   });

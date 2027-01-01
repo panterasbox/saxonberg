@@ -13,7 +13,7 @@ data:
   mass: 0.2
   herdId: rejection-nannies
   herdName: the Rejection nannies
-  speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus
   tally: 3
   foundingMeanAgeDays: 900
   femaleFraction: 1

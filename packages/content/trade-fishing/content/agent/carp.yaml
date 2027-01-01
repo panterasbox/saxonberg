@@ -7,7 +7,7 @@
 # cadence — it eats what is in its bowl and asks nobody.
 extends: /trade/fishing/agent/fish
 data:
-  _speciesPath: /stuff/idea/species/carp
+  _speciesPath: /nature/idea/species/carp
   shortDescription: carp
   primaryKeyword: carp
   keywords: [carp, fish]

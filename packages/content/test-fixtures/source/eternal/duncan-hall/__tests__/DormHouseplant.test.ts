@@ -147,10 +147,10 @@ function addSeed(path: string, from: string = path): void {
 }
 
 const LILY_SPECIES =
-  '/stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/' +
+  '/nature/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/' +
   'spathiphyllum/wallisii';
 const SNAKE_SPECIES =
-  '/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/' +
+  '/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/' +
   'dracaena/trifasciata';
 
 /**
@@ -171,7 +171,7 @@ function seedDomain(): void {
     ['/world/terminus/eternal/duncan-hall/idea/exits/floor-stair', '/world/terminus/eternal/duncan-hall/idea/FloorStairExit'],
     ['/system/residence/idea/exits/way-out', '/system/residence/idea/CirculationExit'],
     ['/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor'],
-    ['/stuff/idea/exits/stair', '/platform/idea/Exit'],
+    ['/platform/idea/exits/stair', '/platform/idea/Exit'],
   ] as const) {
     col('content').push({ _id: `d-${++idCounter}`, path, class: cls, data: {} });
   }
@@ -195,7 +195,7 @@ function seedDomain(): void {
    */
   addSeed('/platform/thing/sandbox/wardrobe');
   // ⭐ The bed kind the dorm bed extends (thing-rows W7).
-  addSeed('/stuff/thing/kind/bed');
+  addSeed('/platform/thing/kind/bed');
   for (const f of ['bed', 'desk', 'footlocker', 'tap']) {
     addSeed(`/world/terminus/eternal/duncan-hall/thing/${f}`);
   }
@@ -207,18 +207,18 @@ function seedDomain(): void {
   addSeed('/trade/farming/thing/plant/snake-plant');
   addSeed('/trade/farming/thing/seed/peace-lily');
   addSeed('/trade/farming/thing/seed/snake-plant');
-  addSeed('/stuff/thing/vessel/watering-can');
+  addSeed('/goods/tableware/thing/vessel/watering-can');
   // ⭐ The run the dorm room stands up for its basin (the default, `Plumbed`).
-  addSeed('/stuff/thing/fixture/iron-run');
+  addSeed('/platform/thing/issued/iron-run');
   // ⭐ The winter coat the footlocker is born with (the climate build, D18).
-  addSeed('/stuff/thing/clothes/greatcoat');
+  addSeed('/goods/clothing/thing/greatcoat');
   // …and the `long-coat` kind it extends (thing-rows W7).
-  addSeed('/stuff/thing/clothes/kind/long-coat');
+  addSeed('/platform/thing/clothes/kind/long-coat');
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
   // ⭐ …and the `sack` kind it extends (thing-rows W4).
-  addSeed('/stuff/thing/kind/sack');
-  addSeed('/stuff/thing/vessel/soil-sack');
+  addSeed('/platform/thing/kind/sack');
+  addSeed('/goods/tableware/thing/vessel/soil-sack');
   // Materials + taxonomy the above reference.
   // The dorm's mana lamp (TPA reform W5): the DOMESTIC half of the
   // device category, seated by the room's `props:` like the bed and the
@@ -228,18 +228,18 @@ function seedDomain(): void {
   // The dorm's phone charger (aether-devices D12) — the energy pack's row
   // and class, seated by `props:` beside the lamp.
   addSeed('/system/energy/thing/charger');
-  addSeed('/stuff/idea/material/bulk/water');
+  addSeed('/nature/idea/material/bulk/water');
 
-  addSeed('/stuff/idea/material/bulk/potting-soil');
-  addSeed('/stuff/idea/material/ceramic/ceramic');
-  addSeed('/stuff/idea/material/alloy/steel');
+  addSeed('/nature/idea/material/bulk/potting-soil');
+  addSeed('/nature/idea/material/ceramic/ceramic');
+  addSeed('/nature/idea/material/alloy/steel');
   // The aromas those materials name, which load with them.
-  const earth = PerceptionApi.aromas().remember('/base-library/aromas/living/earth', {}, null);
-  PerceptionApi.aromas().remember('/base-library/aromas/living/earth/loam', {}, earth);
-  PerceptionApi.aromas().remember('/base-library/aromas/living/cut-leaves', {}, null);
-  addSeed('/stuff/idea/material/tissue/plant-tissue');
-  addSeed('/stuff/idea/species/BodyPlan/sessile');
-  addSeed('/stuff/idea/species/plantae');
+  const earth = PerceptionApi.aromas().remember('/nature/aromas/living/earth', {}, null);
+  PerceptionApi.aromas().remember('/nature/aromas/living/earth/loam', {}, earth);
+  PerceptionApi.aromas().remember('/nature/aromas/living/cut-leaves', {}, null);
+  addSeed('/nature/idea/material/tissue/plant-tissue');
+  addSeed('/nature/idea/species/BodyPlan/sessile');
+  addSeed('/nature/idea/species/plantae');
   addSeed(LILY_SPECIES);
   addSeed(SNAKE_SPECIES);
 }
@@ -369,19 +369,19 @@ function installStore(): void {
  * until something materializes it (a content pack's job in production).
  */
 async function bootTaxonomy(): Promise<void> {
-  await StuffApi.singleton('/stuff/idea/species/BodyPlan/sessile');
-  await StuffApi.singleton('/stuff/idea/species/plantae');
+  await StuffApi.singleton('/nature/idea/species/BodyPlan/sessile');
+  await StuffApi.singleton('/nature/idea/species/plantae');
   await StuffApi.singleton(LILY_SPECIES);
   await StuffApi.singleton(SNAKE_SPECIES);
   // Materials resolve the same way — `BulkSlot.getMaterial()` and
   // `Tangible.getMaterial()` both walk `findByTemplatePath`, so an
   // unmaterialized row reads as "this holder is empty".
   for (const path of [
-    '/stuff/idea/material/bulk/water',
-    '/stuff/idea/material/bulk/potting-soil',
-    '/stuff/idea/material/ceramic/ceramic',
-    '/stuff/idea/material/alloy/steel',
-    '/stuff/idea/material/tissue/plant-tissue',
+    '/nature/idea/material/bulk/water',
+    '/nature/idea/material/bulk/potting-soil',
+    '/nature/idea/material/ceramic/ceramic',
+    '/nature/idea/material/alloy/steel',
+    '/nature/idea/material/tissue/plant-tissue',
   ]) {
     await StuffApi.singleton(path);
   }
@@ -486,7 +486,7 @@ function tapIn(room: Stuff & Container): Stuff | null {
           MixinApi.isBulkable(s) &&
           !(s instanceof WateringCan) &&
           !(s instanceof PlantPot) &&
-          s.getBulkMaterialPath('interior') === '/stuff/idea/material/bulk/water',
+          s.getBulkMaterialPath('interior') === '/nature/idea/material/bulk/water',
       ) ?? null
   );
 }
@@ -586,7 +586,7 @@ describe('the dorm houseplant — content and placement', () => {
       ? (footlocker as unknown as Stuff & Container).getContents()
       : [];
     expect(
-      inLocker.some((c) => (c as Stuff).getTemplatePath() === '/stuff/thing/clothes/greatcoat'),
+      inLocker.some((c) => (c as Stuff).getTemplatePath() === '/goods/clothing/thing/greatcoat'),
     ).toBe(true);
 
     // A real peace lily: species resolved, alive, healthy, and its own host.
@@ -712,7 +712,7 @@ describe('the dorm houseplant — content and placement', () => {
     ContainmentApi.move(tenant, room as unknown as Stuff & Container);
 
     // Acquire the kit (buyability itself is proven in the store test).
-    const sack = await StuffApi.clone<Stuff>('/stuff/thing/vessel/soil-sack');
+    const sack = await StuffApi.clone<Stuff>('/goods/tableware/thing/vessel/soil-sack');
     const small = await StuffApi.clone<PlantPot>('/trade/farming/thing/pot/small');
     const seed = await StuffApi.clone<Seed>('/trade/farming/thing/seed/snake-plant');
     // Two hands (size and carrying W8): the pot and the seed in hand, the
@@ -766,7 +766,7 @@ describe('the dorm houseplant — content and placement', () => {
     // 4. Buy the large pot, fill it, `repot`.
     const large = await StuffApi.clone<PlantPot>('/trade/farming/thing/pot/large');
     ContainmentApi.move(large, room as unknown as Stuff & Container);
-    const sack2 = await StuffApi.clone<Stuff>('/stuff/thing/vessel/soil-sack');
+    const sack2 = await StuffApi.clone<Stuff>('/goods/tableware/thing/vessel/soil-sack');
     ContainmentApi.move(sack2 as Stuff & Containable, tenant);
     await run(
       makeStuff(() => new PourController()),

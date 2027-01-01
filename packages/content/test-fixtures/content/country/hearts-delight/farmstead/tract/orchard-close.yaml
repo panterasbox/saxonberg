@@ -13,7 +13,7 @@ data:
   shortDescription: "orchard close"
   keywords: [orchard close, close, tract, ground]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   legumeFraction: 0.3
   longDescription: |
     A sheltered close below the bench, deep soil and a stone wall on the weather side — ground somebody might plant with trees.

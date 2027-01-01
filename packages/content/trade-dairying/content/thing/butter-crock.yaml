@@ -1,6 +1,6 @@
 # A butter crock — what churned butter is poured off into and kept in, as
 # soft stock a cook ladles from.
-extends: /stuff/thing/kind/glazed-ware
+extends: /platform/thing/kind/glazed-ware
 data:
   shortDescription: butter crock
   keywords: [crock, "butter crock", butter-crock]
@@ -8,5 +8,5 @@ data:
   category: butter-crock
   interiorBulk: true
   interiorCapacity: 2
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 1.2

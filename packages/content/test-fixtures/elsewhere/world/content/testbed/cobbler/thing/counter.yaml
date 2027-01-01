@@ -13,22 +13,22 @@ data:
   serverPositionKeys: [cobbler]
   businessPath: /world/testbed/cobbler/idea/outfit
   stockLines:
-    - itemTemplatePath: /stuff/thing/clothes/canvas-shoes
+    - itemTemplatePath: /goods/clothing/thing/canvas-shoes
       par: 2
       sizes: ['1', '2', '3', '4', '5']
       cutFor:
-        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
-    - itemTemplatePath: /stuff/thing/armor/leather-boots
+        - /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+        - /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+    - itemTemplatePath: /goods/arms/thing/armor/leather-boots
       par: 1
       sizes: ['1', '2', '3', '4', '5']
       cutFor:
-        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
-    - { itemTemplatePath: /stuff/thing/clothes/wool-socks, par: 4 }
+        - /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+        - /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+    - { itemTemplatePath: /goods/clothing/thing/wool-socks, par: 4 }
   prices:
-    /stuff/thing/clothes/canvas-shoes: 3
-    /stuff/thing/armor/leather-boots: 8
-    /stuff/thing/clothes/wool-socks: 1
-  _materialPath: /stuff/idea/material/wood/oak
+    /goods/clothing/thing/canvas-shoes: 3
+    /goods/arms/thing/armor/leather-boots: 8
+    /goods/clothing/thing/wool-socks: 1
+  _materialPath: /nature/idea/material/wood/oak
   mass: 90

@@ -22,5 +22,5 @@ data:
     # This said `coarse`, which is not one, and the server would not
     # boot on it — see shears.yaml for the whole note.
     - { kind: mending, rate: 1, control: fair }
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 0.15

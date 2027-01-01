@@ -9,7 +9,7 @@ data:
   longDescription: >-
     A squat tin pot with a wire bail, its rim thick with the dried drips of a
     dozen colors.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 0.8
   interiorCapacity: 6
   productMaterial: /trade/painting/idea/material/paint

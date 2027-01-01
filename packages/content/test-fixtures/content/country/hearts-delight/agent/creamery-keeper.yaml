@@ -1,11 +1,11 @@
 # The creamery keeper (dairy D14) — runs the co-op's creamery for its
 # members. Holds the co-op's seat; the creamery is titled to the co-op.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   name: Marrow Pell
   keywords: [marrow, pell, keeper, cheesemaker, creamery-keeper]
   shortDescription: careful cheesemaker

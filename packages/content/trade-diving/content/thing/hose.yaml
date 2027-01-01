@@ -9,6 +9,6 @@ data:
   longDescription: >-
     A coil of canvas-wrapped rubber hose with brass couplings at each end,
     one for the pump and one for the helmet.
-  _materialPath: /stuff/idea/material/organic/rubber
+  _materialPath: /nature/idea/material/organic/rubber
   mass: 8
   lengthM: 25

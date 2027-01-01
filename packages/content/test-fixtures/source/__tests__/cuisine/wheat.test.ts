@@ -25,7 +25,7 @@ import YAML from "yaml";
 import { rowFile } from "@saxonberg/server/pack-roots";
 
 const CUISINE = "/goods/cuisine";
-const POACEAE = "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae";
+const POACEAE = "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae";
 const MATERIALS = `${CUISINE}/idea/material/cereal`;
 
 function data(address: string): Record<string, unknown> {
@@ -99,7 +99,7 @@ describe("⭐ the grain is INERT — a dry sack does not rot", () => {
   });
 
   it("the two cereals' nutrient figures are on ONE scale", () => {
-    // ⚠ `base-library`'s malt row authors carb 14000 against barley's
+    // ⚠ `nature`'s malt row authors carb 14000 against barley's
     // 730000 — two packs disagreeing on the unit. The new grain follows
     // BARLEY's, so the nitrogen ledger reads one number.
     const wheat = data(`${MATERIALS}/wheat-grain`) as {

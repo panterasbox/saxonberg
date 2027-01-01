@@ -11,7 +11,7 @@ data:
   longDescription: |
     A long strip of meadow down by the river, shut up behind a hurdle so the cows cannot get at it, the grass knee-high and full of sorrel and buttercup in season.
   coords: { x: 0, y: -8, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   ambientIntensity: 40000
   groundSpotX: 14
   groundSpotY: 1

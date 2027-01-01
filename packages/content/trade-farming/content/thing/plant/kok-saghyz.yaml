@@ -7,7 +7,7 @@ data:
   keywords: [dandelion, "russian dandelion", kok-saghyz, crop, bed]
   longDescription: |
     Low rosettes of gray-green, deeply toothed leaves and a few yellow flower heads. Snap a leaf and the stalk bleeds a white milk that sets tacky on your fingers.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz
   seedTemplatePath: /trade/farming/thing/seed/kok-saghyz
   harvestTemplatePath: /trade/farming/thing/crop/dandelion-root
   nutrientDraw: 12

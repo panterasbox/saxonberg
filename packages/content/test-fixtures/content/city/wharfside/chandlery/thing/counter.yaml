@@ -18,7 +18,7 @@ data:
   # ⚠ `lint:mass` again: eighteen shipped `Stock` rows already state
   # neither, and the ratchet is what stops a nineteenth. A scrubbed deal
   # counter is deal and it weighs what a counter weighs.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 60
   serverPositionKeys: [chandler]
   businessPath: /world/terminus/city/wharfside/chandlery/idea/outfit

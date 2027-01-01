@@ -82,7 +82,7 @@ data:
     # ratchet on pure repeats, and four identical entries with no `as` are
     # `count: 4` written longhand — plus a repeat with no identity is an
     # entry no child row can ever address.
-    - { template: /stuff/thing/items/dry-log, count: 4 }
+    - { template: /goods/tools/thing/dry-log, count: 4 }
     # ⭐⭐ The floor maltings. A distillery that malts its own barley is
     # historically the ordinary case rather than the exotic one — most
     # Scotch houses had a floor and a kiln on site until the maltsters

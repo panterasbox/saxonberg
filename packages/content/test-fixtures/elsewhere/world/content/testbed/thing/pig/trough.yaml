@@ -1,5 +1,5 @@
 # The pigs' trough, kept from the bin. ⚠ TEST-ONLY.
-extends: /stuff/thing/vessel/trough
+extends: /goods/tableware/thing/vessel/trough
 data:
   keywords: [trough, wooden, feed]
   suppliedBy: /world/testbed/thing/pig/feed-bin

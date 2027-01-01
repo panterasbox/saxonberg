@@ -402,13 +402,13 @@ describe('the recipe document kind', () => {
     outputTemplate: '/trade/hospitality/thing/serving-vessel/coupe',
   };
 
-  it('installs at /generic-objects/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
+  it('installs at /goods/test/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
     const packRoot = writePack('g', [], { root: '/generic-objects' });
     writeDocumentFile(packRoot, 'recipe', 'recipes/martini', MARTINI);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.inserted).toEqual(['/recipes/martini']);
     expect(rowsOfKind('recipe')[0]).toMatchObject({
-      path: '/generic-objects/recipes/martini',
+      path: '/goods/test/recipes/martini',
       data: { name: 'Gin Martini' },
       // The leaf and the title both answer (the recipe kind is keyworded + titled).
       keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/serving-vessel/coupe' },
@@ -433,14 +433,14 @@ describe('the recipe document kind', () => {
 describe('the blueprint document kind', () => {
   it('installs a curated blueprint at /platform/blueprints/<id>; a player-minted blueprint at the same path is refused, not clobbered', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
-    writeDocumentFile(packRoot, 'blueprint', 'blueprints/coin', { name: 'Coin', kind: 'concrete', baseClass: 'Thing', classPath: '/stuff/thing/Coin' });
+    writeDocumentFile(packRoot, 'blueprint', 'blueprints/coin', { name: 'Coin', kind: 'concrete', baseClass: 'Thing', classPath: '/platform/thing/issued/Coin' });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.inserted).toEqual(['/blueprints/coin']);
     expect(rowsOfKind('blueprint')[0]).toMatchObject({
       path: '/platform/blueprints/coin',
       owner: '/platform',
       sourcePack: 'platform',
-      data: { classPath: '/stuff/thing/Coin' },
+      data: { classPath: '/platform/thing/issued/Coin' },
     });
     // A blueprint minted by a player at the same PATH: the unique path
     // index says one row per path, and the pack does not take it over.

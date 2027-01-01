@@ -2,11 +2,11 @@
 # below the confluence since his father did. Answers the bell; will not
 # cross at high water, and says so across the river.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Orrin Nesbit
   keywords: [orrin, nesbit, ferryman]
   shortDescription: ferryman

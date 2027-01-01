@@ -1,6 +1,8 @@
 id: eternal-city
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /world/eternal-city
+grounds:
+  address: /address/market-street
 description: >-
   Market Street — the market district stood up to supply the bar: three
   street rooms, four self-service trade-only shops the Compact owns,

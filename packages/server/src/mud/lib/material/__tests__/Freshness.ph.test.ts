@@ -25,7 +25,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const M = '/stuff/idea/material/_ph/';
+const M = '/nature/idea/material/_ph/';
 const DAY = 86_400;
 const BASE = 10_000_000;
 let now = BASE;

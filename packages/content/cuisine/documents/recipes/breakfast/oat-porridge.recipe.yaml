@@ -25,7 +25,7 @@ inputSlots:
   measureL: 0.015
   optional: true
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: thick gray porridge
 outputApplication: edible
 outputPortionL: 0.45

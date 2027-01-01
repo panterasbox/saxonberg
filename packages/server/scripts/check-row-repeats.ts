@@ -272,7 +272,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // measurement (D18), and three water patch places state it.
   // 422 (alpha-places: −7, and eternal-city W4 the same −7 apart): open
   // ground under the baseline sky — this branch's `open-air` kind folded
-  // into master's `/stuff/place/open-ground` at the !861 merge.
+  // into master's `/platform/place/open-ground` at the !861 merge.
   // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
   // a street spec three rows stated alike is no longer counted as pasted).
   place: 419,
@@ -675,7 +675,8 @@ export interface PastedCluster {
 }
 
 /**
- * ⭐ Whom a kind is FOR. A kind in the commons (`/stuff/…`) is anybody's;
+ * ⭐ Whom a kind is FOR. A kind of the platform's, of nature's or in the commons
+ * (`/stuff/…`) is anybody's;
  * any other kind — a building's premises, a venue's staff kind — is for
  * the rows of its own venue: its path less its leaf and, when that ends in
  * a branch folder (`place`, `agent`, `thing`, `idea`), less that too. So
@@ -683,7 +684,7 @@ export interface PastedCluster {
  * never to Duncan Hall's (place-rows D8).
  */
 export function kindIsFor(kind: string, row: string): boolean {
-  if (kind.startsWith("/stuff/")) return true;
+  if (/^\/(?:platform|nature|stuff)\//.test(kind)) return true;
   let scope = kind.slice(0, kind.lastIndexOf("/"));
   if (/\/(place|agent|thing|idea)$/.test(scope))
     scope = scope.slice(0, scope.lastIndexOf("/"));

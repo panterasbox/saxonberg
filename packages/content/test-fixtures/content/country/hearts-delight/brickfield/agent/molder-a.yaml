@@ -3,9 +3,9 @@
 # table and bears them off to the hacks. A molder's band sets how many a
 # day comes to — the gang's two hands are a proficient and a novice.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Jory Sallow
   keywords: [jory, sallow, molder]
   alternateNames: ["jory", "sallow"]

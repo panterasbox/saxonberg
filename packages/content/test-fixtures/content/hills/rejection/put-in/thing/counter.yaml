@@ -20,7 +20,7 @@ data:
   register: definite
   longDescription: |
     A plank across two barrels in the mouth of the shed, with a price list chalked on the door behind it and paddles racked on the wall.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 40
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/hills/rejection/put-in/idea/outfit
@@ -30,13 +30,13 @@ data:
     - { itemTemplatePath: /system/transport/thing/killick, par: 2 }
     - { itemTemplatePath: /platform/thing/bow-line, par: 3 }
     - { itemTemplatePath: /system/water/thing/current-log, par: 2 }
-    - { itemTemplatePath: /stuff/thing/instrument/thermometer, par: 2 }
+    - { itemTemplatePath: /goods/tools/thing/instrument/thermometer, par: 2 }
   prices:
     /system/transport/thing/propulsion/paddle: 4
     /system/transport/thing/propulsion/pole: 5
     /system/transport/thing/killick: 3
     /platform/thing/bow-line: 2
     /system/water/thing/current-log: 5
-    /stuff/thing/instrument/thermometer: 6
+    /goods/tools/thing/instrument/thermometer: 6
     /system/transport/thing/rowboat: 160
     /system/transport/thing/canoe: 110

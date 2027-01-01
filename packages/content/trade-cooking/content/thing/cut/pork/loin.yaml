@@ -5,6 +5,6 @@ data:
   keywords: [loin, "pork loin", cut]
   longDescription: >-
     A long pale muscle, even from end to end, with a strip of white fat down one side.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/loin
+  _materialPath: /nature/idea/material/tissue/muscles/pork/loin
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/loin
+    - /nature/idea/material/tissue/muscles/pork/loin

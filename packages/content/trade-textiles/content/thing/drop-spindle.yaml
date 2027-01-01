@@ -22,7 +22,7 @@ data:
     A finger-length shaft through a stone whorl, notched at the top. It costs nothing, fits in a pocket, and has outlasted every machine invented to replace it.
   capabilities:
     - { kind: spinning, rate: 1 }
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 0.2
   # ⭐⭐ What a drop spindle is MADE OF (assembly D3) — and the FLOOR of the
   # joint vocabulary: a shaft through a stone whorl, FRICTION-fitted. No
@@ -31,7 +31,7 @@ data:
   # spindle-shaft`); the whorl is a stone somebody bored.
   bill:
     parts:
-      - { part: spindle-shaft, template: /trade/textiles/thing/spindle-shaft, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
-      - { part: whorl, template: /trade/textiles/thing/whorl, count: 1, role: structural, material: /stuff/idea/material/rock/slate }
+      - { part: spindle-shaft, template: /trade/textiles/thing/spindle-shaft, count: 1, role: structural, material: /nature/idea/material/wood/oak }
+      - { part: whorl, template: /trade/textiles/thing/whorl, count: 1, role: structural, material: /nature/idea/material/rock/slate }
     joints:
       - { key: seating, method: /platform/joints/friction, members: [spindle-shaft, whorl] }

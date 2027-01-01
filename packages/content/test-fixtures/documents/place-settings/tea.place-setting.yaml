@@ -4,5 +4,5 @@ order: 5
 occasion: tea
 perPlace:
   - { piece: cup, kinds: [cup, mug] }
-  - { piece: saucer, kinds: [saucer, /stuff/thing/vessel/saucer, /world/terminus/city/general-store/thing/saucer] }
+  - { piece: saucer, kinds: [saucer, /goods/tableware/thing/vessel/saucer, /world/terminus/city/general-store/thing/saucer] }
   - { piece: spoon }

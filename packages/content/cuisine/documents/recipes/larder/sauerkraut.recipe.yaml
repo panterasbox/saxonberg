@@ -14,7 +14,7 @@ inputSlots:
   kind: item
   massKg: 0.004
 toolCapabilities: []
-outputTemplate: /stuff/thing/vessel/pail
+outputTemplate: /trade/coopering/thing/pail
 outputApplication: bulk
 outputMaterial: /goods/cuisine/idea/material/sauerkraut
 massYield: 1

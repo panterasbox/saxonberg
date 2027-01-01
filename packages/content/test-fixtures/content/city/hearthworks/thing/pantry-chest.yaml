@@ -12,5 +12,5 @@ data:
   # the pantry.
   mass: 90
   props:
-    - /stuff/thing/items/prime-cut
+    - /nature/thing/prime-cut
     - /goods/cuisine/thing/larder/ration-stock

@@ -14,7 +14,7 @@ data:
     plowed, the grass tussocky along the wall foot. A gate in the near
     wall leads back to the home field.
   coords: { x: 1, y: 0, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   ambientIntensity: 40000
   groundSpotX: 6
   groundSpotY: 7

@@ -80,23 +80,23 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 function skyBiome(): Biome {
   return makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/outdoor/field');
+  }, '/nature/idea/biome/outdoor/field');
 }
 
 function indoorBiome(): Biome {
   return makeStuffAtPath(() => {
     const b = new Biome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/indoor/hall');
+  }, '/nature/idea/biome/indoor/hall');
 }
 
 async function zoneAt(
@@ -172,10 +172,10 @@ describe('the temperature under the sky is the climate (D4)', () => {
     const zone = await zoneAt('/north', { latitude: 71 });
     const warm = makeStuffAtPath(() => {
       const b = new SkyExposedBiome();
-      b.setExtendsBiomePath('/stuff/idea/biome/universe');
+      b.setExtendsBiomePath('/nature/idea/biome/universe');
       b.setDefaultTemperature(Quantity.of(290, 'K'));
       return b;
-    }, '/stuff/idea/biome/outdoor/hotspring');
+    }, '/nature/idea/biome/outdoor/hotspring');
     const room = roomIn(zone, warm);
     WeatherApi._forceTypeForTesting('storm');
     const k = (await BiomeApi.resolveTemperatureFor(room)).rawValue();

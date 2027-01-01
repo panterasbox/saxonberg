@@ -6,7 +6,7 @@ data:
   keywords: [vine, pepper, "pepper vine", peppercorns, crop, plant]
   longDescription: |
     A glossy climber gripping its pole with a root at every joint, heart-shaped leaves all turned the same way.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/black-pepper
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/black-pepper
   nutrientDraw: 8

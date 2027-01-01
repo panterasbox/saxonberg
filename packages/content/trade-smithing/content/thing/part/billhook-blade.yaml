@@ -11,4 +11,4 @@ data:
     handle.
   mass: 0.85
   constructionForm: bladed
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

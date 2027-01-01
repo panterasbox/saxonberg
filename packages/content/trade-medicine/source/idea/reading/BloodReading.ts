@@ -159,7 +159,7 @@ export default class BloodReading extends Reading {
     const out: string[] = [];
     let rows: Stuff[] = [];
     try {
-      rows = StuffApi.findByPathGlob('/stuff/idea/species/**');
+      rows = StuffApi.findByPathGlob('/nature/idea/species/**');
     } catch {
       rows = [];
     }

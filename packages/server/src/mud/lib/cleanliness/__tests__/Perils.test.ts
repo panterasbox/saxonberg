@@ -61,7 +61,7 @@ describe('what a ferment breathes (D22)', () => {
       }
       const gas = p.getOffGas();
       if (p.mechanism === 'microbial') {
-        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
+        expect(gas).toEqual({ material: '/nature/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
       } else {
         expect(gas).toBeNull();
       }
@@ -70,8 +70,8 @@ describe('what a ferment breathes (D22)', () => {
 
   it('an authored gas replaces the default; an empty one is nothing', () => {
     const p = new MaturationProfile();
-    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litersPerDay: 200 };
-    expect(p.getOffGas()?.material).toBe('/stuff/idea/material/gas/ammonia');
+    p.offGas = { material: '/nature/idea/material/gas/ammonia', litersPerDay: 200 };
+    expect(p.getOffGas()?.material).toBe('/nature/idea/material/gas/ammonia');
     p.offGas = { material: '', litersPerDay: 0 };
     expect(p.getOffGas()).toBeNull();
   });
@@ -97,7 +97,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
       const x = new Material();
       x.setTags(tags);
       return x;
-    }, `/stuff/idea/material/_air/${tags.join('-')}`);
+    }, `/nature/idea/material/_air/${tags.join('-')}`);
     const g = makeStuff(() => new Garment());
     g.setMaterial(m);
     const room = makeStuff(() => new Room());
@@ -145,9 +145,9 @@ describe('the bleach ladder (D21, AC 10)', () => {
       const so2 = new Material();
       so2.setTags(['gas', 'sulfur-fume']);
       return so2;
-    }, '/stuff/idea/material/gas/_so2');
+    }, '/nature/idea/material/gas/_so2');
     day.mockResolvedValue(false);
-    contents.mockReturnValue([{ type: '/stuff/idea/material/gas/_so2', amount: 0.05 }] as never);
+    contents.mockReturnValue([{ type: '/nature/idea/material/gas/_so2', amount: 0.05 }] as never);
     atGameSeconds(1_000_000 + 5 * 86_400 + 6 * 3600);
     await g.reconcileAiring();
     expect(g.sunYellow).toBeLessThan(0.25);

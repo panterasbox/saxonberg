@@ -17,7 +17,7 @@ data:
   keywords: [carrots, carrot, "carrot tops", tops, crop, row]
   longDescription: |
     Feathery green tops stand up in a close row, the soil around them cracked where something is swelling underneath.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota
   seedTemplatePath: /goods/cuisine/thing/seed/carrot
   harvestTemplatePath: /goods/cuisine/thing/crop/carrot
   # Percentage points of the bed's nitrogen one crop takes with it. Four

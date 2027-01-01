@@ -9,5 +9,5 @@ data:
   capabilities: [mortar]
   category: mortar
   interiorCapacity: 0.5
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   mass: 4

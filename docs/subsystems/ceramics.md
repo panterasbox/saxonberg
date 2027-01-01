@@ -9,7 +9,7 @@
 
 Owners: `trade-ceramics` (root `/trade/ceramics`) — the trade's instruments,
 readings, Disciplines and dials; `trade-quarrying` owns the `Clay` CLASS
-(`dig` mints it); base-library owns the commons a clay is made of and fired
+(`dig` mints it); nature owns the commons a clay is made of and fired
 into (`mineral/clay-mineral`, `earth/clay`, `ceramic/*`, `glaze/*` — R4,
 commons name only commons). Venues are rows in their realm packs.
 
@@ -365,8 +365,8 @@ dominant-flux naming.
 
 ⭐ **Salt glaze is a row** (matter-model-overlaps D16 — no longer deferred).
 Salt authors `vaporizesAboveK: 1350` and `vaporMaterial:
-/stuff/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
-`vapor: { …/gas/salt-vapor: /stuff/idea/material/glaze/salt }`. `put salt
+/nature/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
+`vapor: { …/gas/salt-vapor: /nature/idea/material/glaze/salt }`. `put salt
 in kiln` while a load fires (the kiln is a Container): at the peak the salt
 becomes salt vapor by the one vapor route (`BiomeApi.vent`), the lit kiln
 keeps nine tenths of it as its own air (`chamberVapors`, liters by vapor
@@ -458,7 +458,7 @@ upkeep. Today that is the furnace lining — a part line relined per firing
 firebrick. The second buyer is the building envelope, and it is authored
 for: the wharfside cottage, the colorman's shop, the lavoir laundry, the
 Hinkley house and the potter's shop carry
-`enclosure: { material: /stuff/idea/material/ceramic/brick }`, so when
+`enclosure: { material: /nature/idea/material/ceramic/brick }`, so when
 repair W7's `maintain` lands there are brick walls to weather, and a wall's
 rate will read off its brick's own porosity (a soft place brick drinks rain
 and spalls; a sound one does not — [faces.md § Holding water](./faces.md)).

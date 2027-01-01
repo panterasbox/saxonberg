@@ -7,5 +7,5 @@ data:
   category: oil-jar
   interiorBulk: true
   interiorCapacity: 2
-  _materialPath: /stuff/idea/material/ceramic/stoneware
+  _materialPath: /nature/idea/material/ceramic/stoneware
   mass: 1.5

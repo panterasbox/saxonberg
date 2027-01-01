@@ -9,7 +9,7 @@ data:
   shortDescription: bare field
   keywords: [field, bare, annex]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   _address: testbed/annex/field
   longDescription: |
     A bare field south of the yard, open to the sky, with nothing on it at all: no shelter, no well, not a stick to burn.

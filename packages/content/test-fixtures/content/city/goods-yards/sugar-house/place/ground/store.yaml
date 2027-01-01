@@ -8,7 +8,7 @@ data:
   # ask "which target?" (the live walk).
   keywords: [store, "sugar store"]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientIntensity: 350
   longDescription: |
     A narrow store with a counter across it and shelves of brown blocks behind, wrapped in sacking. Loaves in blue paper stand in a row along the top shelf. The boiling floor is back north.

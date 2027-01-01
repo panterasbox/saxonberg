@@ -46,7 +46,7 @@ class TestEater extends SensorMixin(CommandGiverMixin(NamedMixin(Creature))) {
 }
 
 const PTOMAINE_PATH = "/platform/idea/Condition/metabolism/ptomaine";
-const RATION = "/stuff/idea/material/_test/spoil-ration";
+const RATION = "/nature/idea/material/_test/spoil-ration";
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;

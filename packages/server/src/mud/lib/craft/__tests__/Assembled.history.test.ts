@@ -30,11 +30,11 @@ import { documentFile } from '../../../../../scripts/pack-roots';
 
 const ENV = (key: string): string => `/platform/decay-environments/${key}`;
 
-const STEEL = '/stuff/idea/material/_test/dh-steel';
-const IRON = '/stuff/idea/material/_test/dh-iron';
-const LEATHER = '/stuff/idea/material/_test/dh-leather';
-const OAK = '/stuff/idea/material/_test/dh-oak';
-const WOOL = '/stuff/idea/material/_test/dh-wool';
+const STEEL = '/nature/idea/material/_test/dh-steel';
+const IRON = '/nature/idea/material/_test/dh-iron';
+const LEATHER = '/nature/idea/material/_test/dh-leather';
+const OAK = '/nature/idea/material/_test/dh-oak';
+const WOOL = '/nature/idea/material/_test/dh-wool';
 
 const SWORD_BILL = {
   parts: [

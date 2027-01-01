@@ -32,7 +32,7 @@ inputSlots:
   measureL: 1
   returns: 0.95
 toolCapabilities: [steamer]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: smooth pale buttered dumplings
 outputApplication: edible
 outputPortionL: 0.65

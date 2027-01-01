@@ -2,7 +2,7 @@
 # blade, what a founder cuts a riser and a runner into rammed sand with
 # (`carve riser on flask`) and slicks the parting face smooth. Any edge
 # would do; this is the one a molder keeps.
-extends: /stuff/thing/kind/edge-tool
+extends: /platform/thing/kind/edge-tool
 data:
   keywords: [trowel, "molder's trowel", lifter]
   shortDescription: molder's trowel
@@ -11,4 +11,4 @@ data:
     sand at the tip and nowhere else.
   mass: 0.2
   constructionForm: bladed
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

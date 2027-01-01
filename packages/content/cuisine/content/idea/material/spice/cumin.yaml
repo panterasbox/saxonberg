@@ -6,8 +6,8 @@ data:
   keywords: [cumin, "cumin seed"]
   appearance: "thin ridged seeds the color of dead grass"
   density: 450
-  smells: [{ aroma: /base-library/aromas/food/spice/cumin, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/spice/cumin, strength: 100 }]
   tastes: [{ type: bitter, amount: 0.08 }, { type: sweet, amount: 2 }]
   nutrientAmounts: { water: 81000, carb: 314000, fiber: 105000, sugar: 22500, protein: 178000, fat: 222000, vitamin-c: 77 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum, tissueType: seed }
   tags: [food, spice, cumin]

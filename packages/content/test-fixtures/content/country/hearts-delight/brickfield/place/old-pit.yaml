@@ -19,7 +19,7 @@ data:
   keywords: [pit, "old pit", pond, bank]
   register: definite
   _address: terminus/hearts-delight/brickfield
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 40000
   floor:
     material: /world/terminus/country/hearts-delight/idea/material/alluvial-clay

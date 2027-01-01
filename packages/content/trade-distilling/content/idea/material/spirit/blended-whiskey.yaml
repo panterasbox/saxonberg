@@ -14,7 +14,7 @@
 # the whole point of the styles build.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 500 }]
   name: blended whiskey
   keywords: ["blended whiskey", blend, blended, whiskey]
   appearance: a deep amber blended whiskey
@@ -22,4 +22,4 @@ data:
     [liquid, beverage, drinkable, alcoholic, spirit, whiskey, blended-whiskey]
   # Oak gives a spirit its acid along with its color.
   ph: 4.3
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

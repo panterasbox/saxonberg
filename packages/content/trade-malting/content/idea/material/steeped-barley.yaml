@@ -8,9 +8,9 @@
 # ⭐ And it is already perishable in a way dry barley is not: a wet bed at
 # the wrong temperature sours, which is the whole reason a maltster's
 # floor is a cold stone one.
-extends: /stuff/idea/material/kind/cereal
+extends: /nature/idea/material/kind/cereal
 data:
-  smells: [{ aroma: /base-library/aromas/food/grain, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/food/grain, strength: 30 }]
   name: steeped barley
   keywords: [barley, steeped, "steeped barley", grain]
   appearance: a bed of swollen, water-dark barley
@@ -31,4 +31,4 @@ data:
   # It has drunk its fill.
   waterAbsorptionCapacity: 10
   tags: [liquid, food, grain, steeped-barley]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

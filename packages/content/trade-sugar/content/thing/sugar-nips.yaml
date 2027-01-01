@@ -9,4 +9,4 @@ data:
     sprung so they open on their own.
   mass: 0.6
   capabilities: ["nipping"]
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

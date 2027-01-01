@@ -19,4 +19,4 @@ data:
   # minting one for a slip of writing is a textiles decision this build
   # has no business making. Rag paper IS linen, which is honest enough
   # until somebody wants a paper trade.
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen

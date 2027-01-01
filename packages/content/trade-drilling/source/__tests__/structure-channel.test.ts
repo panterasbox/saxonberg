@@ -110,7 +110,7 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
     const mid = (here.topZ + here.spillZ) / 2;
     expect(d.fluidAt([x, y, mid], SEED)!.bodyKey).toBe('salt-leg');
     expect(d.fluidAt([x, y, mid], SEED)!.materialPath).toBe(
-      '/stuff/idea/material/bulk/salt-water',
+      '/nature/idea/material/bulk/salt-water',
     );
   });
 
@@ -227,7 +227,7 @@ describe('`stake` reaches both sites with no second mechanism', () => {
   it('the two rooms exist, are outdoors, and are reachable from the hillside (by the old workings)', () => {
     for (const room of ['salt-spring', 'salt-flat']) {
       const d = data(rowFile(`/world/terminus/hills/rejection/place/${room}`));
-      expect(d._biomePath).toBe('/stuff/idea/biome/outdoor/baseline');
+      expect(d._biomePath).toBe('/nature/idea/biome/outdoor/baseline');
       expect(d.coords).toBeDefined();
     }
     // ⭐ The walk over the shoulder leaves from the old workings now (the

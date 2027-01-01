@@ -1,7 +1,7 @@
 title: Backpack
 subject:
   kind: template
-  ref: /stuff/thing/gear/backpack
+  ref: /goods/tools/thing/gear/backpack
 tags:
 - gear
 - carrying
@@ -16,7 +16,7 @@ body: |
   Read out of the running world, not written down here — so what the
   panel says is what the pack actually is today.
 
-  <composition kind="template" of="/stuff/thing/gear/backpack"/>
+  <composition kind="template" of="/goods/tools/thing/gear/backpack"/>
 
   ## Carrying {#carrying}
 

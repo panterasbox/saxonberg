@@ -9,5 +9,5 @@ data:
   keywords: [timber, length, wood, round, green]
   longDescription: |
     A round length of green timber, the bark still on it, cut square at both ends and heavy with sap.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 24

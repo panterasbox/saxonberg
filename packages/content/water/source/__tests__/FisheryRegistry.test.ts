@@ -125,7 +125,7 @@ function installDocuments(): void {
 let seq = 0;
 function species(name: string, habitat: Habitat): string {
   seq += 1;
-  const path = `/stuff/idea/species/_test/${name}-${seq}`;
+  const path = `/nature/idea/species/_test/${name}-${seq}`;
   rows.push({
     path,
     class: '/platform/idea/species/AquaticAnimal',

@@ -5,7 +5,7 @@ data:
   shortDescription: oar
   keywords: [oar, oars, sweep]
   longDescription: A spruce oar, its loom leathered where it works in the rowlock.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 3
   propulsionKind: oar
   efficiency: 0.6

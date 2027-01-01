@@ -6,4 +6,4 @@ data:
   longDescription: "A half-kilo paper bag of roasted coffee beans, folded shut. Imported by the Grocer, Market Street."
   interiorCapacity: 1
   interiorAmount: 0.5
-  _materialPath: /stuff/idea/material/organic/paper
+  _materialPath: /nature/idea/material/organic/paper

@@ -6,7 +6,7 @@ import { PerceptionApi } from '../../../api/perception';
 import { documentFile, shippedDocuments } from '../../../../../scripts/pack-roots';
 
 export function sensationPath(word: string): string {
-  return `/base-library/sensations/${word}`;
+  return `/nature/sensations/${word}`;
 }
 
 /** A shipped row's data, by its word. */

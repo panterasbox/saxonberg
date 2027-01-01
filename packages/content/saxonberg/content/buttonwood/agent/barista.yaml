@@ -7,9 +7,9 @@
 # whose roster holds it (lint:identity rule 4).
 #
 # Its words and its seat, and nothing else: it pours what is ordered.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: barista
   keywords: [barista, server]
   longDescription: >-

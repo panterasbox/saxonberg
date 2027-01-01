@@ -12,5 +12,5 @@ answersTo:
 waterLifts: 0.6
 brushLifts: 0.2
 odor:
-  aroma: /base-library/aromas/living/dung/a-sewer
+  aroma: /nature/aromas/living/dung/a-sewer
   ouPerLoad: 1000

@@ -35,7 +35,7 @@ function hydrator(): TemplateApplier {
 describe('respiration seeds — new content shapes hydrate', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new Material(), '/stuff/idea/material/gas/air').setName(
+    makeStuffAtPath(() => new Material(), '/nature/idea/material/gas/air').setName(
       'air',
     );
   });
@@ -45,7 +45,7 @@ describe('respiration seeds — new content shapes hydrate', () => {
 
   it('air-tank seed hydrates into a worn air-bulk tank', async () => {
     const data = seedData(
-      '../../../../../../content/generic-objects/elsewhere/stuff/content/thing/gear/air-tank.yaml',
+      '../../../../../../content/tools/content/thing/gear/air-tank.yaml',
     );
     const tank = makeStuff(() => new AirTank());
     await hydrator().apply(tank, data, { mode: 'mint' });
@@ -55,7 +55,7 @@ describe('respiration seeds — new content shapes hydrate', () => {
     expect(slot.getCapacity()?.rawValue()).toBe(6);
     expect(slot.getAmount().rawValue()).toBe(6);
     expect(tank.getBulkMaterial('interior')?.getName()).toBe('air');
-    expect(tank.getSlotClaims()['/stuff/idea/species/BodyPlan/biped']).toEqual(['torso']);
+    expect(tank.getSlotClaims()['/nature/idea/species/BodyPlan/biped']).toEqual(['torso']);
     expect(tank.getAirGauge()).toBe(1);
   });
 

@@ -46,7 +46,7 @@ interface MaterialRow {
 }
 
 /** The tree the rows' own `extends:` name. */
-const KIND_ROOT = '/stuff/idea/material/';
+const KIND_ROOT = '/nature/idea/material/';
 
 function row(rel: string): MaterialRow['data'] {
   const doc = YAML.parse(readFileSync(rowFile(`${KIND_ROOT}${rel}`), 'utf8')) as MaterialRow & { extends?: string };

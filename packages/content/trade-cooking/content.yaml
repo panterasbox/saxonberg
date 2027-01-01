@@ -23,7 +23,7 @@
 # them here would be inventing geography. The grid is the fix; the
 # address is a locality build's to declare.
 # ⚠ The zone sits at the INDUSTRY ROOT (`/trade/cooking`) rather than at
-# `/trade/cooking/place`. A class row must be at
+# `/goods/furniture/place/room`. A class row must be at
 # `<root>/<branch>/<leaf>` — `lint:instanceable`'s invariant 7 — so a row
 # AT the branch directory is illegal, and the industry root is where a
 # zone covering the whole trade belongs anyway. `/world/terminus/hills/rejection.yaml`

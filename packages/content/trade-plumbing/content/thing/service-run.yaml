@@ -7,7 +7,7 @@
 class: /platform/thing/PipeRun
 data:
   # What the run carries (load-on-use W8: a class's material is content).
-  carries: /stuff/idea/material/bulk/water
+  carries: /nature/idea/material/bulk/water
   shortDescription: service pipe
   keywords: [run, "service run", "service pipe", plumbing, pipes]
   register: definite
@@ -15,7 +15,7 @@ data:
     A trench dug from the lane to the house wall, with a stopcock box sunk
     at the boundary. Whatever is laid in it carries the main's water to the
     house.
-  _materialPath: /stuff/idea/material/element/lead
+  _materialPath: /nature/idea/material/element/lead
   runKind: service
   unlaid: true
   mass: 40

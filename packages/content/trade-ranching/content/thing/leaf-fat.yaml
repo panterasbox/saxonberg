@@ -10,7 +10,7 @@ data:
   longDescription: >-
     A pale dense sheet of fat peeled off from around the kidneys, firm
     and faintly waxy to the touch.
-  _materialPath: /stuff/idea/material/organic/leaf-fat
+  _materialPath: /trade/ranching/idea/material/organic/leaf-fat
   mass: 1.5
   # ⭐ A sheet at a time: a grown pig carries thirty kilos of
   # fat, and it came off as one piece no pot would take.

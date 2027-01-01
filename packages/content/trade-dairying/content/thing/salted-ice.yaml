@@ -7,7 +7,7 @@ data:
   keywords: [ice, salted-ice, "salted ice", heap]
   longDescription: |
     Broken ice with coarse salt through it, wet and smoking with cold, frost creeping up whatever it touches.
-  _materialPath: /stuff/idea/material/bulk/ice
+  _materialPath: /nature/idea/material/bulk/ice
   mass: 4
   # Out of the icehouse, as the block was.
   stampedTemperatureK: 267

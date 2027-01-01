@@ -39,5 +39,5 @@ data:
     A short roll of coarse brown sacking, frayed at both ends and stiff
     with use. It is what a smoker eats: it catches slowly, it will not
     flare, and it makes far more smoke than heat.
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   mass: 0.3

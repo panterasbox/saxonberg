@@ -475,7 +475,7 @@ defaults), distinct from a `Door` (the operable barrier object):
 exits:
   north:
     destination: /world/terminus/city/counting-houses/circle-parlor
-    kind: /stuff/idea/exits/archway        # authored defaults for this edge
+    kind: /platform/idea/exits/archway        # authored defaults for this edge
                                            # (absent → /platform/idea/exits/passage)
     messageOut: "{{ mover }} ducks under the arch."   # per-site override
 ```
@@ -499,7 +499,7 @@ Mechanics (the identity doctrine's first consumer — see
   orphan is ordinary cullable clutter (no live-room residency veto),
   and its `getDiscoveryKey()` is `undefined`.
 - **Identity payoff:** a kind-cloned exit's `templatePath` IS the kind
-  (`/stuff/idea/exits/archway`) — the population is addressable
+  (`/platform/idea/exits/archway`) — the population is addressable
   (`findAllByTemplatePath`, the MQL path seed), and a CMS edit to the
   kind re-hydrates its clones via the standard content go-live. The
   *instance* half of an exit's identity stays the relational discovery
@@ -507,11 +507,11 @@ Mechanics (the identity doctrine's first consumer — see
 - Entries without `kind:` construct a raw `Exit` exactly as before — a
   bare passage has nothing authored, so it earns no row.
 
-Seeded kinds: `/stuff/idea/exits/archway`, `/stuff/idea/exits/stair`
+Seeded kinds: `/platform/idea/exits/archway`, `/platform/idea/exits/stair`
 (`wheelPassable: false` — the haulage residue; `turn: 2.2`),
-`/stuff/idea/exits/crawlway` (`opening: 0.8 × 0.8`, ground — a
+`/platform/idea/exits/crawlway` (`opening: 0.8 × 0.8`, ground — a
 hands-and-knees body clears it bare, a pack on the back does not) and
-`/stuff/idea/exits/ladder` (`opening: 0.7 × 0.7`, `media: [vertical]` —
+`/platform/idea/exits/ladder` (`opening: 0.7 × 0.7`, `media: [vertical]` —
 climbing takes both hands). Demonstrator: the counting-houses
 banking-hall → circle-parlor archway; the Old Steading in `newbie-wilds`
 uses all four plus a low door (size and carrying).

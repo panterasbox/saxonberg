@@ -45,14 +45,14 @@ data:
   # challenger to arm themselves before they call him out. All cloned
   # fresh at standup.
   props:
-    - /stuff/thing/arms/dagger
-    - /stuff/thing/arms/dagger
+    - /goods/arms/thing/dagger
+    - /goods/arms/thing/dagger
     # A rack of longer arms for the reach / shield demo — the spear
     # out-reaches the duelist's knife until he closes; the sword + shield
     # show the wielded-armor covering path. All cloned fresh at standup.
-    - /stuff/thing/arms/spear
-    - /stuff/thing/arms/sword
-    - /stuff/thing/arms/shield
-    - /stuff/thing/arms/leather-whip
+    - /goods/arms/thing/spear
+    - /goods/arms/thing/sword
+    - /goods/arms/thing/shield
+    - /goods/arms/thing/leather-whip
   cast:
     - /world/newbie-wilds/agent/duelist

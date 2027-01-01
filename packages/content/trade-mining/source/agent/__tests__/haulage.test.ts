@@ -10,7 +10,7 @@
  *
  * ⚠ The rows themselves are also asserted: the two FUNCTIONAL species —
  * haulage and reading air, needs every mine has — ship in the trade, at
- * the `/stuff/idea/species` commons PATH. Pack ownership is a review
+ * the `/nature/idea/species` commons PATH. Pack ownership is a review
  * unit, not a namespace.
  */
 
@@ -30,9 +30,9 @@ function row(address: string): Record<string, unknown> {
 }
 
 const PONY_SPECIES =
-  '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus';
+  '/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus';
 const CANARY_SPECIES =
-  '/stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria';
+  '/nature/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria';
 
 describe('the two functional species', () => {
   it('⭐ the pony out-hauls a person because it is HEAVIER — capacity is mass × a margin', () => {
@@ -73,7 +73,7 @@ describe('the two functional species', () => {
     expect(vitals.spo2!.survivableMin).toBeGreaterThan(75);
     // A second mine swaps the animal by writing a different row.
     expect((canary.data as Record<string, unknown>)._bodyPlanPath).toBe(
-      '/stuff/idea/species/BodyPlan/avian',
+      '/nature/idea/species/BodyPlan/avian',
     );
   });
 
@@ -83,11 +83,11 @@ describe('the two functional species', () => {
       // A kept animal: its class is a domesticate's, named over its sleep
       // kind's or given by it (the pony's `equine`), so read through its kinds.
       expect(effectiveRow(species, index.rows).class).toBe('/platform/idea/species/Domesticate');
-      expect(String(r.extends)).toMatch(/^\/stuff\/idea\/species\/kind\//);
+      expect(String(r.extends)).toMatch(/^\/nature\/idea\/species\/kind\//);
       // The path is the commons'; the file is the trade's. Relocating one
       // later is a file move plus a title-claim edit — no path changes,
       // nothing to migrate.
-      expect(species.startsWith('/stuff/idea/species/')).toBe(true);
+      expect(species.startsWith('/nature/idea/species/')).toBe(true);
     }
   });
 

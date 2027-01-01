@@ -99,7 +99,7 @@ function cuisineRows(): Row[] {
     .filter((f) => f.pack === 'cuisine' && f.tree === 'content' && f.address.startsWith('/goods/'))
     .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }))
     // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
-    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/stuff/idea/material/${d}`)))
+    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/nature/idea/material/${d}`)))
     .concat(rowsIn('trade-sugar', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
     .concat(rowsIn('trade-sugar', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }
@@ -134,28 +134,28 @@ function contentRows(): Row[] {
     ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller/compound'),
     ...rowsIn('platform', '/platform/idea/material'),
     ...rowsIn('platform', '/platform/place'),
-    ...rowsIn('base-library', '/stuff/idea/material/wood'),
+    ...rowsIn('nature', '/nature/idea/material/wood'),
     // ⭐ The material kinds these rows extend (idea-rows W4): a row's chain
     // loads from the same store.
-    ...rowsIn('base-library', '/stuff/idea/material/kind'),
-    ...rowsIn('base-library', '/stuff/idea/material/bulk'),
-    ...rowsIn('base-library', '/stuff/idea/material/glass'),
-    ...rowsIn('base-library', '/stuff/idea/material/element'),
+    ...rowsIn('nature', '/nature/idea/material/kind'),
+    ...rowsIn('nature', '/nature/idea/material/bulk'),
+    ...rowsIn('nature', '/nature/idea/material/glass'),
+    ...rowsIn('nature', '/nature/idea/material/element'),
     // What the kit is made of — a steel jigger, a jute sack — constituents
     // loaded with their holders from the content store (load-on-use door a).
-    ...rowsIn('base-library', '/stuff/idea/material/alloy'),
-    ...rowsIn('base-library', '/stuff/idea/material/textile'),
+    ...rowsIn('nature', '/nature/idea/material/alloy'),
+    ...rowsIn('nature', '/nature/idea/material/textile'),
     // The mug's earthenware (size and carrying W6 gave it a material).
-    ...rowsIn('base-library', '/stuff/idea/material/ceramic'),
-    ...rowsIn('generic-objects', '/stuff/thing/fixture'),
+    ...rowsIn('nature', '/nature/idea/material/ceramic'),
+    ...rowsIn('generic-objects', '/goods/furniture/thing/fixture'),
     // The family folders a row moved into (row-folders W4).
-    ...sub('generic-objects', '/stuff/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
+    ...sub('generic-objects', '/goods/furniture/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
     // The range joined the fireboxes (row-folders W4).
-    ...rowsIn('generic-objects', '/stuff/thing/firebox').filter((r) => r.path === '/stuff/thing/firebox/range'),
+    ...rowsIn('generic-objects', '/platform/thing/firebox').filter((r) => r.path === '/platform/thing/firebox/range'),
     // ⭐ The kinds the rows extend: `sack` and `culture-jar` (thing-rows W4),
     // `seat` and `bed` (W7 — the stool, the fixture bed).
     ...rowsIn('generic-objects', '/stuff/thing/kind').filter((r) =>
-      ['/stuff/thing/kind/sack', '/stuff/thing/kind/culture-jar', '/stuff/thing/kind/seat', '/stuff/thing/kind/bed'].includes(r.path),
+      ['/platform/thing/kind/sack', '/platform/thing/kind/culture-jar', '/platform/thing/kind/seat', '/platform/thing/kind/bed'].includes(r.path),
     ),
     ...rowsIn('trade-hospitality', `${ROOT}/thing`),
     ...sub('trade-hospitality', `${ROOT}/thing`, ['serving-vessel']),
@@ -244,10 +244,10 @@ beforeAll(async () => {
 
   installRecordTestDb().seed(Collections.Content, contentRows());
   // The aromas the materials name, read from the shipped documents by the path
-  // each is stored at (base-library has no `root:`, so `/base-library`): a
+  // each is stored at (nature has no `root:`, so `/nature`): a
   // material's setter loads each one, and this test has no document store.
   const pending = shippedDocuments('aroma')
-    .filter((d) => d.pack === 'base-library')
+    .filter((d) => d.pack === 'nature')
     .map((d) => ({ word: d.path, data: YAML.parse(readFileSync(d.file, 'utf8')) as AromaData }));
   expect(pending, 'the shipped aromas').not.toHaveLength(0);
   while (pending.length > 0) {

@@ -5,7 +5,7 @@
 extends: /world/testbed/agent/at-post
 data:
   keywords: [greeter]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: greeter
   longDescription: |
     A person standing by the noticeboard who greets whoever passes.

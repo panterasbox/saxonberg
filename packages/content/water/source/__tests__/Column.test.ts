@@ -124,7 +124,7 @@ async function surface(depthM = 6, clarityM = 3, frozen = false): Promise<Pool> 
   p.setCoordinates([0, 0, 0]);
   const read: WaterRead = {
     ref: 'fx', atS: 0, name: 'the water', frozen,
-    draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 283 }, levelM: 0, clarityM,
+    draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 283 }, levelM: 0, clarityM,
   };
   vi.spyOn(p, 'peekWaterRead').mockReturnValue(read);
   await p.ensureFloor();
@@ -199,7 +199,7 @@ describe('the column (underwater A2)', () => {
     // The read lands: the river is silty, and a dark band opens between.
     vi.spyOn(p, 'peekWaterRead').mockReturnValue({
       ref: 'fx', atS: 0, name: 'the water', frozen: false,
-      draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 283 }, levelM: 0, clarityM: 3,
+      draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 283 }, levelM: 0, clarityM: 3,
     });
     expect(p.bandsNow()).toEqual(['lit', 'dark', 'bed']);
     const up = await (bed.getExit('up') as ColumnExit).resolveDestination();

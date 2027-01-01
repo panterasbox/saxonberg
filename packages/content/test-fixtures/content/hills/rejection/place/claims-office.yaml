@@ -71,7 +71,7 @@ data:
     # village pump will not draw from, on the rack for the same reason the
     # bailer is: the provisioning till cannot take money (two drives have
     # recorded it) and nobody in the valley makes pumps to sell.
-    - /stuff/thing/gear/force-pump
+    - /goods/tools/thing/gear/force-pump
     # …and a spare packing, because the leather goes. ⚠ It cannot be
     # bought (the till), and no verb makes one yet: the packing recipe
     # takes leather and a cutting tool, and nothing cuts leather (carving is
@@ -83,7 +83,7 @@ data:
     # punky — and a wire brush, the one brush that takes the scale off.
     - /world/terminus/hills/rejection/thing/hire-pinch-bar
     - /world/terminus/hills/rejection/thing/hire-pick
-    - /stuff/thing/gear/wire-brush
+    - /goods/tools/thing/gear/wire-brush
     # A light, because the sites are outdoor rooms and the sun sets.
     - /world/terminus/hills/rejection/thing/glowcap-jar
   cast:

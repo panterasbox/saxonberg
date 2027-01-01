@@ -12,7 +12,7 @@ data:
     has burned everything in it down to nothing.
   fixedInPlace: true
   mass: 500
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   burnTemperatureK: 900
   bellowsMultiplier: 1.0
   lit: false

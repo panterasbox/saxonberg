@@ -52,13 +52,13 @@ describe('drawing from a reach', () => {
     reachWith(0.1, null);
     const read = await cat.readWater(REF, bank, 0);
     expect(read?.name).toBe('the Kestrel');
-    expect(read?.draw).toEqual({ materialPath: '/stuff/idea/material/bulk/water', temperatureK: 283 });
+    expect(read?.draw).toEqual({ materialPath: '/nature/idea/material/bulk/water', temperatureK: 283 });
   });
 
   it('⭐⭐ below an outfall that fouls it: the pail holds FOULED water', async () => {
     reachWith(0.6, null);
     const read = await cat.readWater(REF, bank, 0);
-    expect(read?.draw?.materialPath).toBe('/stuff/idea/material/bulk/fouled-water');
+    expect(read?.draw?.materialPath).toBe('/system/water/idea/material/bulk/fouled-water');
   });
 
   it('⭐ through ice nothing comes up', async () => {

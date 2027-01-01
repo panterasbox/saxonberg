@@ -6,7 +6,7 @@ data:
   shortDescription: printing press
   keywords: [press, "printing press", "hand press", platen]
   longDescription: An iron hand press as tall as a man, its platen hung over a bed and a long bar at its side.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 600
   fixedInPlace: true
   epoch: industrial

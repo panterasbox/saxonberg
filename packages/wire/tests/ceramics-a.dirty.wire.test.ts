@@ -63,10 +63,9 @@ declareFile({
     'trade-coopering',
     'trade-fuel',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -459,7 +458,7 @@ suite('⭐ 3 — knead it', () => {
       const thawed = await say(
         thaw,
         'eval --parcel /world/terminus/country/hearts-delight ' +
-          '((pit) => pit && Promise.resolve(pit.setBulkMaterial(\'interior\', StuffApi.findByTemplatePath(\'/stuff/idea/material/bulk/water\')))' +
+          '((pit) => pit && Promise.resolve(pit.setBulkMaterial(\'interior\', StuffApi.findByTemplatePath(\'/nature/idea/material/bulk/water\')))' +
           '.then(() => pit.setBulkAmount(\'interior\', pit.getBulkAmount(\'interior\').constructor.of(200, \'L\')))' +
           '.then(() => Promise.all(pit.getContents().filter((c) => c.getMaterial?.()?.hasTag?.(\'frozen\')).map((c) => StuffApi.destruct(c))))' +
           // The answer is built, so an echo of the line cannot satisfy the read.
@@ -633,9 +632,9 @@ suite('⭐ 7 — fire the clamp', () => {
     await toHour(9, 15);
     // ⛔ STAGED (soak-harness census): a three-day burn grading the charge by position lives in ceramics-a.soak.dirty; here the graded charge is set into the clamp directly.
     const graded = [
-      await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/clinker', clampPosition: 'channel', quantity: 2 }),
-      await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/earthenware', clampPosition: 'middle', quantity: 3 }),
-      await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/terracotta', clampPosition: 'skin', quantity: 2 }),
+      await hand(digger, BRICK, { _materialPath: '/nature/idea/material/ceramic/clinker', clampPosition: 'channel', quantity: 2 }),
+      await hand(digger, BRICK, { _materialPath: '/nature/idea/material/ceramic/earthenware', clampPosition: 'middle', quantity: 3 }),
+      await hand(digger, BRICK, { _materialPath: '/nature/idea/material/ceramic/terracotta', clampPosition: 'skin', quantity: 2 }),
     ];
     for (const id of graded) await say(digger, `put #${id} in clamp`);
     await say(digger, 'douse clamp'); // already out after the short burn is fine
@@ -677,7 +676,7 @@ suite('⭐ 8 — reduce the damper: blue brick', () => {
     // The first clamp's bricks stay on the clamp ground (9 measures them).
     await say(digger, 'drop bricks');
     // ⛔ STAGED (soak-harness census): a second load dug, molded, dried for weeks and burnt three days starved of air lives in ceramics-a.soak.dirty; here the blue bricks are set directly.
-    await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/earthenware-reduced', quantity: 3 });
+    await hand(digger, BRICK, { _materialPath: '/nature/idea/material/ceramic/earthenware-reduced', quantity: 3 });
     const blue = await examine(digger, 'me:i:brick');
     expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-gray|gray/i);
   }, 3_600_000);
@@ -747,7 +746,7 @@ suite('⭐ 9 — measure against the statute brick', () => {
     expect(day, `the old mold: ${day}`).toMatch(/brick/i);
     expect(big?.stuffId, 'the oversize bricks').toBeDefined();
     // ⛔ STAGED (soak-harness census): drying the oversize bricks for weeks in the hacks and a day's burn in the firing pit live in ceramics-a.soak.dirty; here a fired brick off the old mold is set directly.
-    const oversized = `#${await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/terracotta', mass: 4.4 })}`;
+    const oversized = `#${await hand(digger, BRICK, { _materialPath: '/nature/idea/material/ceramic/terracotta', mass: 4.4 })}`;
     const oversize = await say(digger, `measure size "${oversized}"`);
     expect(oversize, `the old mold's brick: ${oversize}`).toMatch(/off standard/i);
     expect(oversize).toMatch(/over/i);

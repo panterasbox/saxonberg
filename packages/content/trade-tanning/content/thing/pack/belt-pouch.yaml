@@ -9,6 +9,6 @@ data:
   longDescription: >
     A small pouch of stiff leather with a flap that tucks under a strap,
     and a loop on the back for a belt.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.15
   dimensions: { width: 0.15, depth: 0.06, height: 0.12 }

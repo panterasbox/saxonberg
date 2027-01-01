@@ -19,7 +19,7 @@ inputSlots:
   count: 2
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: black-tipped roots roasted in sand
 outputApplication: edible
 outputPortionL: 0.4

@@ -41,7 +41,7 @@ import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/te
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { packFiles } from '../../../../../scripts/pack-roots';
 
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 const VEIL = `${SPELL_PATH_PREFIX}veil`;
 
@@ -74,7 +74,7 @@ let now = 100000;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
     .map((f) => (YAML.parse(readFileSync(f.file, 'utf-8')) as { data: Record<string, unknown> }).data);
   const spy = vi.spyOn(Template, 'findByClass').mockImplementation(async (cls: string) => {
     if (cls !== SPELL_CLASS) return [];
@@ -94,7 +94,7 @@ function makeWearer(): Wearer {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/wear-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/wear-${n}`);
   const w = makeStuff(() => new Wearer());
   w.setSpecies(species);
   stampTemplatePathForTest(w, `/obj/test/wearer-${n}`);

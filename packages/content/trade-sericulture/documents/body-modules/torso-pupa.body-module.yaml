@@ -6,17 +6,17 @@ parts:
   senses: [{modality: touch}]
   breathes: [{medium: air, apparatus: tracheae, intake: 1, volumeL: 6}]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/chitin, weight: 0.12}
-  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.85}
+  - {tissue: /nature/idea/material/tissue/chitin, weight: 0.12}
+  - {tissue: /nature/idea/material/tissue/flesh, weight: 0.85}
 - key: heart
   parent: ''
   governs: [heartRate, circulation]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/muscle, weight: 0.005}
+  - {tissue: /nature/idea/material/tissue/muscle, weight: 0.005}
 - key: brain
   parent: ''
   governs: [consciousness]
   tissues:
-  - {tissue: /stuff/idea/material/tissue/flesh, weight: 0.005}
+  - {tissue: /nature/idea/material/tissue/flesh, weight: 0.005}
 integument:
-  skin: {material: /stuff/idea/material/tissue/chitin}
+  skin: {material: /nature/idea/material/tissue/chitin}

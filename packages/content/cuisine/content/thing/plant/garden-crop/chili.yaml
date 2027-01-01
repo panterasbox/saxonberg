@@ -6,7 +6,7 @@ data:
   keywords: [chili, chilies, bush, crop, plant]
   longDescription: |
     A twiggy bush of small dark leaves that grows its pods pointing at the sky, as if to be sure the birds see them.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/chili
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/chili
   nutrientDraw: 8

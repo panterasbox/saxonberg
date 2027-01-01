@@ -10,5 +10,5 @@ data:
     A heap of pale, sharp sand, the sort that melts to glass. Whether it
     makes clear ware or green depends on the iron in it, which you cannot
     see by looking — you analyze it.
-  _materialPath: /stuff/idea/material/earth/sand
+  _materialPath: /nature/idea/material/earth/sand
   mass: 4

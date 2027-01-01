@@ -3,14 +3,14 @@
 # the gap left is a crawlway east to the charcoal pit. Open to the sky.
 # Stone walls still standing; the roof is gone, so the sky looks in
 # (construction.md: the place says what it is made of).
-extends: /stuff/place/stone-steading
+extends: /platform/place/stone-steading
 class: /platform/place/Locale
 data:
   shortDescription: roofless cottage
   keywords: [cottage, roofless, ruin]
   _address: last-counted-mile/steading-cottage
   coords: { x: 1, y: 0, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     Four stone walls and no roof. The rafters came down long ago and rotted where they fell, and the sky looks straight in on a cold hearth and a floor of flags heaved up by roots.
 
@@ -28,7 +28,7 @@ data:
   # stays while there is gravity to press it there, and drifts off when
   # the room has none.
   props:
-    - /stuff/thing/fixture/fitting/table
+    - /goods/furniture/thing/fixture/fitting/table
   exits:
     west:
       destination: /world/newbie-wilds/steading/yard
@@ -36,4 +36,4 @@ data:
       opening: { width: 0.9, height: 1.4 }
     east:
       destination: /world/newbie-wilds/steading/charcoal-pit
-      kind: /stuff/idea/exits/crawlway
+      kind: /platform/idea/exits/crawlway

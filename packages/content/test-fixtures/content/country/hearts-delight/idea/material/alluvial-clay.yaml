@@ -6,18 +6,18 @@
 #
 # A child of the common clay row: it fires by the same three transitions
 # (`kinetics` inherited) and differs only in what is in it.
-extends: /stuff/idea/material/earth/clay
+extends: /nature/idea/material/earth/clay
 data:
-  smells: [{ aroma: /base-library/aromas/living/earth/wet-clay, strength: 20 }]
+  smells: [{ aroma: /nature/aromas/living/earth/wet-clay, strength: 20 }]
   name: alluvial clay
   keywords: [clay, "alluvial clay", "river clay"]
   appearance: fat, slick red-brown river clay
   composition:
-    - { materialPath: /stuff/idea/material/mineral/clay-mineral, fraction: 0.72 }
-    - { materialPath: /stuff/idea/material/earth/sand, fraction: 0.12 }
-    - { materialPath: /stuff/idea/material/mineral/goethite, fraction: 0.07 }
-    - { materialPath: /stuff/idea/material/rock/limestone, fraction: 0.02 }
-    - { materialPath: /stuff/idea/material/organic/peat, fraction: 0.07 }
+    - { materialPath: /nature/idea/material/mineral/clay-mineral, fraction: 0.72 }
+    - { materialPath: /nature/idea/material/earth/sand, fraction: 0.12 }
+    - { materialPath: /nature/idea/material/mineral/goethite, fraction: 0.07 }
+    - { materialPath: /nature/idea/material/rock/limestone, fraction: 0.02 }
+    - { materialPath: /nature/idea/material/organic/peat, fraction: 0.07 }
   # ⭐ (ceramics W6) What a piece shaped of this clay by HAND is minted as,
   # by form class — the wheel and the brick table name their own; the clay
   # names the fallback for coiling and pinching.

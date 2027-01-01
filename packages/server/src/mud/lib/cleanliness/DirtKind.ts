@@ -58,7 +58,7 @@ export interface DirtKindDescriptor {
 
 /** A dirt's smell (`DirtKind.odor`). */
 export interface DirtOdor {
-  /** The aroma's path (`/base-library/aromas/living/sweat/stale-sweat`). */
+  /** The aroma's path (`/nature/aromas/living/sweat/stale-sweat`). */
   aroma: string;
   /** OU emitted per unit of load. */
   ouPerLoad: number;

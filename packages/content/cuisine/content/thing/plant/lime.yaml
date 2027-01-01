@@ -9,7 +9,7 @@ data:
   keywords: ["lime tree", lime, tree, citrus, plant]
   longDescription: |
     A glossy-leaved lime tree, no taller than a person, its branches wired low the way orchard stock is trained.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia
   seedTemplatePath: /goods/cuisine/thing/seed/lime
   harvestTemplatePath: /goods/cuisine/thing/produce/lime
   nutrientDraw: 10

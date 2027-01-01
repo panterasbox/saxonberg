@@ -14,6 +14,6 @@ data:
     A tall ledger bound in green cloth, open on the desk under a brass
     weight, its columns ruled for a ship's name, her length, the quay and
     the day she came in.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 3
   harbor: /world/terminus/city/harbor/idea/harbor

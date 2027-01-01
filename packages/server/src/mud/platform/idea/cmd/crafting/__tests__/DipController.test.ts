@@ -27,9 +27,9 @@ import {
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
-const GLAZE = '/stuff/idea/material/_test/dip-glaze';
-const WATER = '/stuff/idea/material/_test/dip-water';
-const BODY = '/stuff/idea/material/_test/dip-body';
+const GLAZE = '/nature/idea/material/_test/dip-glaze';
+const WATER = '/nature/idea/material/_test/dip-water';
+const BODY = '/nature/idea/material/_test/dip-body';
 
 let room: TestActor;
 let actor: TestActor;

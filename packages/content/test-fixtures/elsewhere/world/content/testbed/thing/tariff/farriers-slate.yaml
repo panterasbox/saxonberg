@@ -8,7 +8,7 @@ data:
   longDescription: |
     A slate hung from a nail by the forge. SHOEING, it says, and a figure, and under it, smaller: ALL ROUND, ANY HOOF, TWO FEET OR FOUR.
   mass: 1.2
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   prices:
     shoeing: 4
   services:

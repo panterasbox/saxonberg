@@ -3,10 +3,10 @@
 # as an `Extra` and with no costume from another pack).
 # ⚠ TEST-ONLY.
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   keywords: [teller, clerk, bank]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: teller
   longDescription: |
     A clerk in shirtsleeves behind the counter, a pen in hand.

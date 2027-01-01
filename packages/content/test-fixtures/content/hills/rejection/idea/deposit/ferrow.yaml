@@ -33,8 +33,8 @@ data:
   # carve cost is `hardness × volume` and the two rows genuinely differ.
   # A miner who learns to keep above −60 m is learning real economics.
   stratigraphy:
-    - { toZ: -60, host: /stuff/idea/material/rock/slate }
-    - { toZ: -400, host: /stuff/idea/material/rock/granite }
+    - { toZ: -60, host: /nature/idea/material/rock/slate }
+    - { toZ: -400, host: /nature/idea/material/rock/granite }
   waterTable: -45
   # The lode: one plane, striking 041 and dipping 62 to the southeast,
   # twelve meters thick, running 180 m along strike and 90 m down dip
@@ -50,7 +50,7 @@ data:
     thickness: 12
     strikeExtent: 180
     dipExtent: 90
-    gangue: /stuff/idea/material/mineral/quartz
+    gangue: /nature/idea/material/mineral/quartz
     # ⭐ The disseminated margin. The wall rock around a real orebody is
     # weakly mineralized, and fifteen meters of taper is what makes a
     # heading that misses come back THIN rather than empty — thin tells
@@ -86,14 +86,14 @@ data:
   # stage needs.
   zones:
     # The heart: copper, oxide over sulfide, out to 75 m along strike.
-    - { toZ: -45, mineral: /stuff/idea/material/mineral/malachite, meanGrade: 0.07, spread: 0.05, alongTo: 75 }
-    - { toZ: -400, mineral: /stuff/idea/material/mineral/chalcopyrite, meanGrade: 0.11, spread: 0.04, alongTo: 75 }
+    - { toZ: -45, mineral: /nature/idea/material/mineral/malachite, meanGrade: 0.07, spread: 0.05, alongTo: 75 }
+    - { toZ: -400, mineral: /nature/idea/material/mineral/chalcopyrite, meanGrade: 0.11, spread: 0.04, alongTo: 75 }
     # The fringe: iron, gossan over carbonate, from 75 m out to the ends.
     # ⭐ Richer than the copper it grades out of — goethite is 0.6285
     # iron by formula against malachite's 0.5748 copper, and the cap is
     # what the rain left behind after it took the rock away.
-    - { toZ: -45, mineral: /stuff/idea/material/mineral/goethite, meanGrade: 0.12, spread: 0.05, alongFrom: 75 }
-    - { toZ: -400, mineral: /stuff/idea/material/mineral/siderite, meanGrade: 0.10, spread: 0.04, alongFrom: 75 }
+    - { toZ: -45, mineral: /nature/idea/material/mineral/goethite, meanGrade: 0.12, spread: 0.05, alongFrom: 75 }
+    - { toZ: -400, mineral: /nature/idea/material/mineral/siderite, meanGrade: 0.10, spread: 0.04, alongFrom: 75 }
   # ⭐ The old men's workings. Everything within reach of the adit has
   # been picked over once already — the lean SCALES the computed grade
   # rather than replacing it, so the ground under the yard is still the
@@ -130,7 +130,7 @@ data:
   # singing**, which is the whole design: the bird is honest and the bird
   # is answering a different question.
   gas:
-    material: /stuff/idea/material/gas/firedamp
+    material: /nature/idea/material/gas/firedamp
     belowZ: -20
     strength: 0.14
   features:
@@ -142,7 +142,7 @@ data:
     pins:
       "-30,-10,-10":
         feature: hush-mouth
-        mineral: /stuff/idea/material/mineral/malachite
+        mineral: /nature/idea/material/mineral/malachite
         grade: 0.24
     # Seeded pockets: vugs, crystal-lined and worth stopping for. The
     # roll is `roll01(seed, cell)`, so the pocket was ALWAYS there and
@@ -185,7 +185,7 @@ data:
     # be lifted, and that is what the bailer is for and what the pump is
     # eventually for.
     - key: salt-leg
-      fluid: /stuff/idea/material/bulk/salt-water
+      fluid: /nature/idea/material/bulk/salt-water
       trap:
         crest: [60, 10, -110]
         strike: 41
@@ -221,7 +221,7 @@ data:
     # which is the decline curve the whole trade is about, arriving
     # inside one session instead of over a month.
     - key: gas-cap
-      fluid: /stuff/idea/material/gas/firedamp
+      fluid: /nature/idea/material/gas/firedamp
       trap:
         crest: [120, 60, -165]
         strike: 41
@@ -239,7 +239,7 @@ data:
     # ⭐ `headAtm0: 2.5` — it flows, and then it does not. The decline is
     # the whole of Stage C's content, and nothing announces it.
     - key: oil-leg
-      fluid: /stuff/idea/material/bulk/crude-oil
+      fluid: /trade/fuel/idea/material/bulk/crude-oil
       trap:
         crest: [220, 140, -205]
         strike: 41
@@ -269,7 +269,7 @@ data:
     # the instruments.** There is no reading anywhere in the game that
     # distinguishes this row from the one above it.
     - key: dry-trap
-      fluid: /stuff/idea/material/bulk/crude-oil
+      fluid: /trade/fuel/idea/material/bulk/crude-oil
       trap:
         crest: [140, 160, -190]
         strike: 41

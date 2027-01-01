@@ -1,7 +1,7 @@
 # Lager wort — the cold-run mash: paler, cleaner, and its own ferment
 # category (the lager process differs from the grist up — the
 # distinction is honest, not administrative).
-extends: /stuff/idea/material/kind/wort
+extends: /nature/idea/material/kind/wort
 data:
   name: lager wort
   keywords: [wort, lager]
@@ -13,4 +13,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 5.2
   tags: ["liquid", "lager-wort"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

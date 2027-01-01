@@ -29,7 +29,7 @@ class Jug extends BulkableMixin(Good) {
 }
 class Room extends Place {}
 
-const WATER = '/stuff/idea/material/_percolate/water';
+const WATER = '/nature/idea/material/_percolate/water';
 function water(): Material {
   return (
     StuffApi.findByTemplatePath<Material>(WATER) ??

@@ -5,5 +5,5 @@ data:
   shortDescription: killick
   keywords: [killick, anchor, stone]
   longDescription: A river stone the size of a loaf, caged in a frame of bent withies on a coil of line.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   mass: 6

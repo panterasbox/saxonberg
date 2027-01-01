@@ -6,7 +6,7 @@
 # the world before synthetics.
 extends: /trade/farming/idea/material/kind/dyestuff
 data:
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves, strength: 30 }]
   name: weld
   keywords: [luteolin, weld]
   appearance: dusty straw-yellow weld
@@ -19,4 +19,4 @@ data:
   # shipped material left this null, so these are the first rows to
   # populate it — and the census caught the bare-path shape the moment
   # they did, which is the gate doing exactly its job.
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola, tissueType: stem }

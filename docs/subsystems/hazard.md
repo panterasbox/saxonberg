@@ -210,12 +210,12 @@ and the banded `Condition` then reads live off the burden
 (reconcile-on-read), exactly as an eaten toxin's does. It is *how the dose
 arrives*, not a new toxin model. See [metabolism.md](./metabolism.md).
 
-## The `/stuff/thing/traps/` generics + the Sunken Delve demonstrator
+## The `/goods/arms/thing/traps/` generics + the Sunken Delve demonstrator
 
 The **trap taxonomy is authored data, not subclasses** — a spike pit, a
 poisoned dart, and a pressure-blade are all one `Hazard` with different
 `delivery` / `trigger` / `traverseConsequence` field combinations. Three
-**generic trap objects** live in `/stuff/thing/traps/` (`spike-pit`, `step-dart`,
+**generic trap objects** live in `/goods/arms/thing/traps/` (`spike-pit`, `step-dart`,
 `pressure-blade`) and are cloned into rooms via `props`:
 
 - **`spike-pit`** — `trigger: traversal`, `delivery: { channel: point }`,
@@ -237,7 +237,7 @@ by a plainly-visible path; traps wound/redirect but never hard-gate.
 
 > **Not a `domain/traps` sphere.** The plan proposed a fresh `domain/traps`
 > sphere; in review that was rejected — *"traps isn't a domain."* The
-> generic trap *objects* are content-agnostic `/stuff/thing/traps/` generics; the
+> generic trap *objects* are content-agnostic `/goods/arms/thing/traps/` generics; the
 > *demonstrator* is content, homed under the newbie-wilds locality it
 > belongs to.
 

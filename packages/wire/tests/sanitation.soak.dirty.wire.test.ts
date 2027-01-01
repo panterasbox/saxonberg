@@ -68,9 +68,9 @@ declareFile({
   file: 'sanitation.soak.dirty.wire.test.ts',
   packs: [
     'platform',
-    'base-library',
-    'generic-objects',
-    'species',
+    'nature',
+    'furniture',
+    'tools',
     'arcana',
     'water',
     'panterasbox-lounge',
@@ -97,9 +97,9 @@ const TOLLA = '/world/lounge/agent/tolla';
 const BEV = '/world/lounge/agent/bev';
 const DAVE = '/world/lounge/agent/dave';
 const BACK_BAR = '/trade/hospitality/thing/back-bar';
-const STALL = '/stuff/thing/fixture/stall';
-const TOILET = '/stuff/thing/fixture/toilet';
-const HOLDER = '/stuff/thing/fixture/paper-holder';
+const STALL = '/goods/furniture/thing/fixture/stall';
+const TOILET = '/goods/furniture/thing/fixture/toilet';
+const HOLDER = '/goods/furniture/thing/fixture/paper-holder';
 const SOAP_DISH = '/world/lounge/thing/soap-dish';
 const PAPER_ROLL = '/world/eternal-city/restaurant-supply/thing/toilet-paper';
 const SOAP_BAR = '/trade/chandlery/thing/soap-bar';
@@ -110,7 +110,7 @@ const AT_OUTFALL = '/world/terminus/city/wharfside/bank';
 const DOWNSTREAM = '/world/terminus/coast/estuary/reach';
 const TEST_KIT = '/system/water/thing/test-kit';
 const NEEDLE_CASE = '/trade/tailoring/thing/needle-case';
-const HIDE = '/stuff/thing/items/hide-stock';
+const HIDE = '/goods/tools/thing/hide-stock';
 
 const FLUSHED = 'You use the toilet, and flush.';
 const WONT_FLUSH = "The toilet won't flush.";

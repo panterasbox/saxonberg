@@ -30,7 +30,7 @@ import type { Tooled } from '@saxonberg/server/mud/lib/craft/Tool';
 import type { SplitBegin, SplitDone, SplitRefusal, WorkLanding, WorkPlan } from '@saxonberg/server/mud/lib/ground/Workable';
 import SplitController from '@saxonberg/server/mud/platform/idea/cmd/ground/SplitController';
 
-const GRANITE = '/stuff/idea/material/rock/granite';
+const GRANITE = '/nature/idea/material/rock/granite';
 
 let actor: Stuff;
 let room: Location;
@@ -160,7 +160,7 @@ describe('a block of stone', () => {
     const soft = block();
     const chalky = makeStuffAtPath(
       () => new Stone(),
-      '/stuff/idea/material/rock/_test-soft',
+      '/nature/idea/material/rock/_test-soft',
     ) as unknown as Stone & { hardness: Quantity<'MPa'> };
     chalky.setName('chalk');
     chalky.hardness = Quantity.of(20, 'MPa');

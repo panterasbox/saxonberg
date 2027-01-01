@@ -6,14 +6,14 @@ data:
   shortDescription: Corrigan's deck
   keywords: [deck, corrigan deck, ship deck]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     A long flush deck between high bulwarks, three masts with their sails furled on the booms and gaffs, a wheel aft under a canvas dodger, and the main hatch amidships piled with slate under lashed tarpaulins.
   coords: { x: 0, y: 0, z: 0 }
   props:
     - /world/terminus/city/harbor/ships/coaster/thing/helm
     - /system/water/thing/lead-line
-    - /stuff/thing/instrument/hand-compass
+    - /goods/tools/thing/instrument/hand-compass
     # ⭐ Her mooring lines: alongside, each goes ashore round a bollard.
     # ⭐ Her bitts: the lines kept AT them are her mooring lines.
     - { template: /platform/thing/bitts, as: bitts }

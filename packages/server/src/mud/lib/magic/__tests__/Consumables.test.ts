@@ -63,9 +63,9 @@ import { packFiles } from '../../../../../scripts/pack-roots';
 beforeEach(() => {
   vi.spyOn(MagicApi.descriptorBanks(), 'ensure').mockResolvedValue(null as never);
 });
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; this
@@ -95,7 +95,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
     .map(
       (f) =>
         (
@@ -127,7 +127,7 @@ function makeActor(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cons-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cons-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/cons-actor-${n}`);
@@ -145,7 +145,7 @@ function makeScroll(spellId: string): Scroll {
   const s = makeStuff(() => new Scroll());
   stampTemplatePathForTest(s, `/obj/test/scroll-${seq++}`);
   s.setMarkText('a dense column of glyphs');
-  s.setCarriedSpellPath(`/stuff/idea/magic/Spell/${spellId}`);
+  s.setCarriedSpellPath(`/system/arcana/idea/magic/Spell/${spellId}`);
   return s;
 }
 
@@ -489,7 +489,7 @@ describe('Wave 2 — consumables', () => {
         m.setIdentifiedName('a veiling draught');
         return m;
       },
-      `/stuff/idea/material/potion/cons-${seq++}`,
+      `/nature/idea/material/potion/cons-${seq++}`,
     );
     const flask = makeStuff(() => {
       const v = new TestFlask();

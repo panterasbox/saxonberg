@@ -18,12 +18,12 @@ data:
     thumb-switch on the haft — the one concession to trouble Dave keeps back
     here. Dead weight until it's armed; then the gap between the electrodes
     spits and crackles.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   constructionForm: hafted
   gradeBand: fine
   mass: 0.6
   balanceFactor: 1.4
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+    "/nature/idea/species/BodyPlan/biped": ["hand:right"]
   voltage: 5000
   on: false

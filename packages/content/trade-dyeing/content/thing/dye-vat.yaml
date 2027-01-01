@@ -11,6 +11,6 @@ data:
   keywords: [vat, bath, dye-vat, copper, dyehouse]
   longDescription: |
     A copper the size of a bath, set over its own fire, with a windlass and a pair of long poles for turning the cloth. The rim is stained in rings, one for every color it has ever held.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   interiorCapacity: 300
   mass: 120

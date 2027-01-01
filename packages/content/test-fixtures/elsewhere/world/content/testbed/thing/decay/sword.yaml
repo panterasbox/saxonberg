@@ -9,13 +9,13 @@ data:
   shortDescription: test sword
   keywords: [sword, "test sword"]
   longDescription: A plain sword for the testbed.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 1.3
   constructionForm: bladed
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/part/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
-      - { part: grip, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /stuff/idea/material/organic/leather }
-      - { part: pommel, template: /trade/smithing/thing/part/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+      - { part: blade, template: /trade/smithing/thing/part/sword-blade, count: 1, role: structural, material: /nature/idea/material/alloy/steel }
+      - { part: grip, template: /trade/carpentry/thing/timber/handle, count: 1, role: structural, material: /nature/idea/material/organic/leather }
+      - { part: pommel, template: /trade/smithing/thing/part/pommel, count: 1, role: fastener, material: /nature/idea/material/element/iron }
     joints:
       - { key: hilting, method: /platform/joints/peened, members: [blade, grip], fastener: pommel }

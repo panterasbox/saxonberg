@@ -13,7 +13,7 @@ data:
   register: definite
   _address: terminus/city/wharfside/pool
   # At the surface you are in the air over the water.
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     You are in the water. It is cold, clear and still, green over sand, and the strand is a few strokes behind you.
   coords:

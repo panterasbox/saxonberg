@@ -34,14 +34,14 @@ import { rowFile } from '@saxonberg/server/pack-roots';
 const DAY = 86_400;
 const YEAR = 360 * DAY;
 
-const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
-const ASH = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior';
+const OAK = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
+const ASH = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior';
 
 function oak(over: Partial<StandSpecies> = {}): StandSpecies {
   return {
     speciesPath: OAK,
     name: 'oak',
-    woodMaterialPath: '/stuff/idea/material/wood/oak',
+    woodMaterialPath: '/nature/idea/material/wood/oak',
     seedPath: '/trade/forestry/thing/seed/acorn',
     standing: 8,
     capacity: 10,
@@ -53,7 +53,7 @@ function ash(over: Partial<StandSpecies> = {}): StandSpecies {
   return {
     speciesPath: ASH,
     name: 'ash',
-    woodMaterialPath: '/stuff/idea/material/wood/ash',
+    woodMaterialPath: '/nature/idea/material/wood/ash',
     seedPath: '/trade/forestry/thing/seed/ash-key',
     standing: 4,
     capacity: 6,

@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A square of slate painted white, with a stub of grease pencil tied to
     it through a hole in one corner.
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   mass: 0.4
   markForm: embossed
   # Room for a few lines before it wants wiping, characters.

@@ -2,7 +2,7 @@
 # deliveries are never seen, only their evidence (eternal-city-slate § 6o
 # item 9). The freight console stands free on the dock (item 12; owner
 # ruling 2026-12-12).
-extends: /stuff/place/open-ground
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
   shortDescription: Trade Court

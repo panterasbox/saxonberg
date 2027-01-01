@@ -8,7 +8,7 @@ data:
   longDescription: |
     A small piece of cane behind a thatched hut, kept clean of weeds by somebody who does it every day. Chickens. A lane runs back up to the estate track, and on west to the next holding.
   coords: { x: -1, y: 0, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   ambientIntensity: 60000
   groundSpotX: 3
   groundSpotY: 3

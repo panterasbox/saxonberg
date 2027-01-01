@@ -6,8 +6,8 @@ data:
   shortDescription: shaft foot
   keywords: [shaft, foot, "shaft foot", bottom]
   register: definite
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
   longDescription: |
     A small chamber at the foot of the shaft, lit by a lamp on the wall. The ladder goes back up.
   coords: { x: 2, y: -1, z: -1 }

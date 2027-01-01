@@ -10,7 +10,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const COW = '/stuff/idea/species/_rh/cow';
+const COW = '/nature/idea/species/_rh/cow';
 
 function book(housed: boolean, tally = 6): Herdbook {
   return makeStuff(() => {

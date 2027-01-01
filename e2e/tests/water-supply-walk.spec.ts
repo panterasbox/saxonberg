@@ -86,7 +86,7 @@ test.describe('the water-supply build, in a browser', () => {
     const w = await openWorldAs(browser, 'water-walk-tap', { startLocation: SQUARE });
     const { page, handle } = w;
     try {
-      await hand(handle, '/stuff/thing/vessel/pail');
+      await hand(handle, '/trade/coopering/thing/pail');
       // `drink from …` takes a draught from a fixed source, never the whole of it.
       const drank = await sayAwaiting(page, 'drink from standpipe', /drink|swallow|sip|nothing comes/i);
       expect(drank, 'drink from standpipe').not.toMatch(NOT_UNDERSTOOD);
@@ -153,7 +153,7 @@ test.describe('the water-supply build, in a browser', () => {
     const { page, handle } = w;
     try {
       await hand(handle, '/trade/rubber/thing/hose');
-      await hand(handle, '/stuff/thing/gear/sprinkler');
+      await hand(handle, '/goods/tools/thing/gear/sprinkler');
       await sayAwaiting(page, 'drop sprinkler', /drop/i);
       expect(await sayAwaiting(page, 'tie hose to standpipe', /screw the hose onto|tap or a sprinkler/i)).toMatch(/screw the hose onto/);
       expect(await sayAwaiting(page, 'tie hose to sprinkler', /screw the hose onto|already/i)).toMatch(/screw the hose onto/);

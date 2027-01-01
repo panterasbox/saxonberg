@@ -46,7 +46,7 @@ import {
   teardownBankingHarness,
 } from "./banking-test-harness";
 
-const COIN_ROW = "/stuff/thing/Coin";
+const COIN_ROW = "/platform/thing/issued/Coin";
 const BANKING_LOGIC = "/platform/idea/api/BankingLogic#BankingLogic";
 
 /** The birth refusal's row, read from the platform pack. */

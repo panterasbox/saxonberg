@@ -12,7 +12,7 @@
 # spile and a mature one two.
 #
 # ⚠ The sap is the SPECIES row's fact (`production:` on
-# `/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum`), not this
+# `/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum`), not this
 # row's — a maple gives sap whether it was planted in a panel or grew
 # where it fell.
 extends: /trade/forestry/thing/plant/kind/standard
@@ -22,9 +22,9 @@ data:
   keywords: [sapling, maple, tree, standard, "maple sapling"]
   longDescription: |
     A maple sapling, straight and gray-barked, with leaves too big for it.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum
   mass: 2
-  standardMaterialPath: /stuff/idea/material/wood/maple
+  standardMaterialPath: /nature/idea/material/wood/maple
   seedTemplatePath: /trade/forestry/thing/seed/maple-seed
   profile:
     moistureHappyAt: 0.25

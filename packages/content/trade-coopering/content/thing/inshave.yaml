@@ -9,10 +9,10 @@ data:
     the inside of a stave.
   mass: 0.9
   capabilities: ["shaving"]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   bill:
     parts:
-      - { part: blade, template: /trade/smithing/thing/part/drawknife-blade, count: 1, role: structural, material: /stuff/idea/material/element/iron }
-      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 2, role: structural, material: /stuff/idea/material/wood/ash }
+      - { part: blade, template: /trade/smithing/thing/part/drawknife-blade, count: 1, role: structural, material: /nature/idea/material/element/iron }
+      - { part: handle, template: /trade/carpentry/thing/timber/handle, count: 2, role: structural, material: /nature/idea/material/wood/ash }
     joints:
       - { key: hafting, method: /platform/joints/wedged, members: [blade, handle] }

@@ -5,6 +5,6 @@ class: /system/ground/idea/Deposit
 data:
   name: vent
   stratigraphy:
-    - { toZ: -1, host: /stuff/idea/material/mineral/sulfur, wins: /trade/quarrying/thing/sulfur }
-    - { toZ: -400, host: /stuff/idea/material/rock/granite }
+    - { toZ: -1, host: /nature/idea/material/mineral/sulfur, wins: /trade/quarrying/thing/sulfur }
+    - { toZ: -400, host: /nature/idea/material/rock/granite }
   waterTable: -30

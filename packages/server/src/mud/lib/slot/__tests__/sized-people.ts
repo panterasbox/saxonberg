@@ -21,9 +21,9 @@ import { rowFile, documentFile } from '../../../../../scripts/pack-roots';
 
 const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 
-export const CHART = '/species/size-charts/biped';
-export const PLAN = '/stuff/idea/species/BodyPlan/biped';
-const HOMO = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
+export const CHART = '/nature/size-charts/biped';
+export const PLAN = '/nature/idea/species/BodyPlan/biped';
+const HOMO = '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
 /** The eight peoples `embody species` offers, by name. */
 export const PEOPLES = {
   human: `${HOMO}/sapiens`,
@@ -88,7 +88,7 @@ export function piece(slots: string[], opts: { knit?: boolean; massKg?: number }
   const g = makeStuff(() => new Piece());
   const cloth = makeStuff(() => new Fiber());
   cloth.setDensity(Quantity.of(1310, 'kg/m³'));
-  stampTemplatePathForTest(cloth, `/stuff/idea/material/textile/sized-${n++}`);
+  stampTemplatePathForTest(cloth, `/nature/idea/material/textile/sized-${n++}`);
   g.setMaterial(cloth);
   g.setMass(Quantity.of(opts.massKg ?? 0.6, 'kg'));
   g.setConstructionForm(fabricPath(opts.knit ? 'knit' : 'woven'));

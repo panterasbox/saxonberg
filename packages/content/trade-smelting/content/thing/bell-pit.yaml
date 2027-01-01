@@ -23,7 +23,7 @@ data:
   # brittle refractory it cracked by thermal shock under the first bronze
   # poured into it, and a cracked mold casts a lump, not a bell (the
   # ceramics finalize drive).
-  _materialPath: /stuff/idea/material/earth/loam
+  _materialPath: /nature/idea/material/earth/loam
   mass: 2000
   fixedInPlace: true
   interiorBulk: true

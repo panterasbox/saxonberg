@@ -3,7 +3,7 @@
 # (ceramics W7 gives it its drain set), and the clay a glaze is suspended in.
 class: /platform/idea/material/Clay
 data:
-  smells: [{ aroma: /base-library/aromas/living/earth/wet-clay, strength: 10 }]
+  smells: [{ aroma: /nature/aromas/living/earth/wet-clay, strength: 10 }]
   name: slip
   keywords: [slip, "clay slip"]
   appearance: thick, creamy liquid clay
@@ -21,11 +21,11 @@ data:
   # just sits there as slip.
   drainSetting:
     days: 0.08
-    becomes: /stuff/idea/material/earth/clay
+    becomes: /nature/idea/material/earth/clay
     moisture: { unloaded: 0.7, loaded: 0.7 }
     loadRef: 1
     absorbedByMold: true
   composition:
-    - { materialPath: /stuff/idea/material/mineral/clay-mineral, fraction: 0.45 }
-    - { materialPath: /stuff/idea/material/earth/sand, fraction: 0.10 }
-    - { materialPath: /stuff/idea/material/bulk/water, fraction: 0.45 }
+    - { materialPath: /nature/idea/material/mineral/clay-mineral, fraction: 0.45 }
+    - { materialPath: /nature/idea/material/earth/sand, fraction: 0.10 }
+    - { materialPath: /nature/idea/material/bulk/water, fraction: 0.45 }

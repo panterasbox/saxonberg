@@ -23,7 +23,7 @@ inputSlots:
 toolCapabilities: []
 outputApplication: bulk
 outputTemplate: /trade/chandlery/thing/dip-pot
-outputMaterial: /stuff/idea/material/organic/beeswax
+outputMaterial: /nature/idea/material/organic/beeswax
 # A 0.15 kg cake at 960 kg/m³ is about 0.16 L.
 outputPortionL: 0.16
 # Beeswax melts at 335 K; the pot has to get there.

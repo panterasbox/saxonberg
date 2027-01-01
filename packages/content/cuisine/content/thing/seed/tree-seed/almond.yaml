@@ -6,5 +6,5 @@ data:
   longDescription: |
     Pitted, straw-colored stones, each nicked with a file to let the water in.
   growsIntoPath: /goods/cuisine/thing/plant/orchard-tree/almond
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
   mass: 0.03

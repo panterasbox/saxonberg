@@ -1,17 +1,17 @@
 # Ottilie Marrow — the cobbler (repair D16). She mends what you walk in,
 # and she can tell you who mended it last, and how badly.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   costume:
-    - /stuff/thing/clothes/tweed-jacket
+    - /goods/clothing/thing/tweed-jacket
   name: Ottilie Marrow
   keywords: [cobbler, ottilie, marrow, apron, leather]
   pronouns: she
   # ⭐ A person an author measured: her own height and foot, meters.
   bornStature: 1.62
   bornFoot: 0.24
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["ottilie", "marrow"]
   shortDescription: "cobbler in a leather apron worn shiny at the knee"
   longDescription: |

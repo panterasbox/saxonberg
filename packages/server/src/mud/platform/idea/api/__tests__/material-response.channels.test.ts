@@ -45,7 +45,7 @@ let seq = 0;
 function thermalMat(conductivityWmK: number): Material {
   const m = makeStuff(() => new Material());
   m.setThermalConductivity(Quantity.of(conductivityWmK, 'W/(m·K)'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/ch-tm-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/ch-tm-${seq++}`);
   return m;
 }
 
@@ -54,7 +54,7 @@ function chemMat(tags: string[], absorptionPct: number): Material {
   const m = makeStuff(() => new Stone());
   m.setTags(tags);
   m.setWaterAbsorptionCapacity(Quantity.of(absorptionPct, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/ch-cm-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/ch-cm-${seq++}`);
   return m;
 }
 
@@ -87,7 +87,7 @@ function wool(): Material {
   m.setDensity(Quantity.of(300, 'kg/m³'));
   m.setThermalConductivity(Quantity.of(0.04, 'W/(m·K)'));
   m.setWaterAbsorptionCapacity(Quantity.of(30, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/ch-wool-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/ch-wool-${seq++}`);
   return m;
 }
 
@@ -102,13 +102,13 @@ function bodied(): Creature {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1.0 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/ch-${id}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/ch-${id}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/ch-${id}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/ch-${id}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;

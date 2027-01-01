@@ -39,7 +39,7 @@ describe('the steading paddock gate (drive 18)', () => {
     const yard = row('/world/newbie-wilds/steading/yard');
     const opening = (yard.data['exits'] as Record<string, { opening: { width: number; height: number } }>)['north']!
       .opening;
-    const species = row('/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus');
+    const species = row('/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus');
     const pannierRow = row('/trade/tanning/thing/pack/pannier');
     const box = pannierRow.data['dimensions'] as { width: number; depth: number; height: number };
     expect(opening.width).toBe(0.8);

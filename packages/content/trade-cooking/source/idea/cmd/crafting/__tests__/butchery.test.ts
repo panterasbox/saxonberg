@@ -63,7 +63,7 @@ function shippedPathogen(key: string): PathogenBehavior {
 
 /** The wolf's shipped yield — the row, not a fixture of it. */
 function shippedWolfYield(): { cut: string; units: number }[] {
-  const row = YAML.parse(readFileSync(rowFile('/stuff/idea/species/wolf'), 'utf8')) as {
+  const row = YAML.parse(readFileSync(rowFile('/nature/idea/species/wolf'), 'utf8')) as {
     data: { butcheryYield?: { cut: string; units: number }[] };
   };
   return row.data.butcheryYield ?? [];
@@ -81,7 +81,7 @@ function flesh(): Material {
     m.setSpoilActivationEnergy(Quantity.of(80000, 'J/mol'));
     m.setWaterActivity(0.99);
     return m;
-  }, `/stuff/idea/material/_test/butchery-${matSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/butchery-${matSeq}`) as unknown as Material;
 }
 
 describe('butchery — the act, over the shipped rows', () => {
@@ -123,11 +123,11 @@ describe('butchery — the act, over the shipped rows', () => {
     // fat, twice a sheep's belly — whose dress-out the organism-biology
     // golden pins.
     const carcass = YAML.parse(readFileSync(rowFile('/trade/cooking/thing/hanging-carcass'), 'utf8')) as { data: { _speciesPath: string } };
-    const SUS = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
+    const SUS = '/nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
     expect(carcass.data._speciesPath).toBe(SUS);
     const pig = YAML.parse(readFileSync(rowFile(SUS), 'utf8')) as { data: { _bodyPlanPath: string } };
-    expect(pig.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/swine');
-    expect(() => rowFile('/stuff/idea/species/hog')).toThrow();
+    expect(pig.data._bodyPlanPath).toBe('/nature/idea/species/BodyPlan/swine');
+    expect(() => rowFile('/nature/idea/species/hog')).toThrow();
   });
 
   // ---- D14: the gate ----
@@ -137,14 +137,14 @@ describe('butchery — the act, over the shipped rows', () => {
     // `hominidae`. A clade walk would let a player butcher it.
     const bot = makeStuffAtPath(() => {
       const sp = new ConstructedPerson();
-      sp.setClade('/stuff/idea/species/constructa');
+      sp.setClade('/nature/idea/species/constructa');
       return sp;
-    }, '/stuff/idea/species/_test/tutorbot');
+    }, '/nature/idea/species/_test/tutorbot');
     const beast = makeStuffAtPath(() => {
       const sp = new Animal();
-      sp.setClade('/stuff/idea/species/animalia');
+      sp.setClade('/nature/idea/species/animalia');
       return sp;
-    }, '/stuff/idea/species/_test/beast');
+    }, '/nature/idea/species/_test/beast');
     expect(MixinApi.hasPersonhood(bot)).toBe(true);
     expect(MixinApi.hasPersonhood(beast)).toBe(false);
   });

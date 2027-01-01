@@ -13,8 +13,8 @@ data:
   keywords: [thigh, cut]
   longDescription: >-
     A bird's thigh, darker and looser-grained than the breast.
-  _materialPath: /stuff/idea/material/tissue/muscles/leg
+  _materialPath: /nature/idea/material/tissue/muscles/leg
   tissues:
-    - /stuff/idea/material/tissue/muscles/leg
+    - /nature/idea/material/tissue/muscles/leg
   difficulty: easy
   mass: 1.0

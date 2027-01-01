@@ -15,8 +15,8 @@ enactment:
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
-    - packages/content/saxonberg/elsewhere/guild/content/moderators.yaml
-    - packages/content/saxonberg/elsewhere/guild/documents/moderators.body.yaml
+    - packages/content/saxonberg/content/moderators.yaml
+    - packages/content/saxonberg/documents/moderators.body.yaml
 cites: [model-guild-charter]
 articles:
   - id: '0'

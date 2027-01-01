@@ -13,5 +13,5 @@ data:
     An upright board slotted into a foot, worn hollow on one edge, with a flat wooden knife hanging beside it on a string.
   capabilities:
     - { kind: scutching, rate: 2 }
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 9

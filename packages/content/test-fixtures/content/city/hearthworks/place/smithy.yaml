@@ -22,7 +22,7 @@ data:
   # (thermal.md's rule, kept by composition — `Firebox` does not compose
   # `SpaceHeatingMixin`). The mass is why it does not swing.
   enclosure:
-    material: /stuff/idea/material/rock/granite
+    material: /nature/idea/material/rock/granite
     thicknessM: 0.45
   shortDescription: smithy
   keywords: [smithy]
@@ -53,13 +53,13 @@ data:
   adornments:
     - /world/terminus/city/hearthworks/thing/forge-floor
   props:
-    - /stuff/thing/firebox/Forge
+    - /platform/thing/firebox/Forge
     - /trade/smithing/thing/iron-ingot
     - /trade/smithing/thing/spare-ingot
     - /trade/smithing/thing/anvil
     - /trade/smithing/thing/workbench
-    - /stuff/thing/gear/smiths-hammer
-    - /stuff/thing/items/hide-stock
+    - /trade/smithing/thing/smiths-hammer
+    - /goods/tools/thing/hide-stock
     - /trade/smithing/thing/whetstone
     # ⭐ What a mend draws on: a bar is too much metal for a worn edge,
     # and the whole-need bound will not burn one (the repair build's walk

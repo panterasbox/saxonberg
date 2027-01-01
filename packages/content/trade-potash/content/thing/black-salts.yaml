@@ -16,6 +16,6 @@ data:
     going on black, hard as fired clay and faintly greasy to the touch.
   _materialPath: /trade/potash/idea/material/black-salts
   makeup:
-    - materialPath: /stuff/idea/material/mineral/potash
+    - materialPath: /nature/idea/material/mineral/potash
       fraction: 0.65
   mass: 2.5

@@ -20,9 +20,9 @@ data:
   keywords: [sapling, ash, tree, standard, "ash sapling"]
   longDescription: |
     An ash sapling, straight and whippy, staked against the wind.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
   mass: 2
-  standardMaterialPath: /stuff/idea/material/wood/ash
+  standardMaterialPath: /nature/idea/material/wood/ash
   seedTemplatePath: /trade/forestry/thing/seed/ash-key
   profile:
     moistureHappyAt: 0.25

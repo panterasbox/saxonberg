@@ -8,7 +8,7 @@
 # survive a restart (a Locale keeps nothing).
 class: /platform/place/PersistentLocale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   shortDescription: fuel yard
   # ⚠ (#138) Not `clamp`: the clamp stands in the yard, and a room that
   # answers to the name of a thing in it ties with it — `look clamp`

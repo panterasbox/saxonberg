@@ -10,7 +10,7 @@ data:
   mass: 0.2
   herdId: testbed-sows
   herdName: the testbed sows
-  speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
+  speciesPath: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus
   tally: 4
   foundingMeanAgeDays: 300
   femaleFraction: 1

@@ -36,10 +36,10 @@ import YAML from 'yaml';
 import { documentFile } from '../../../../../../../scripts/pack-roots';
 
 const SAPIENS_PATH =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
 const ELF_PATH =
-  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
-const FLESH_PATH = '/stuff/idea/material/flesh';
+  '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
+const FLESH_PATH = '/nature/idea/material/flesh';
 const TERMINUS = '/culture/terminus/cultures/terminus';
 const TERMINUS_BANK = '/culture/terminus/name-banks/terminus';
 const shipped = (path: string): Record<string, unknown> =>
@@ -431,6 +431,6 @@ describe('EmbodyController.loadConfig — the starting kit (aether-devices D11)'
   it('carries the starting kit: a bound Hollis Pal, into a pocket', async () => {
     const { default: EmbodyController } = await import('../EmbodyController');
     const kit = EmbodyController.loadConfig().startingKit ?? [];
-    expect(kit).toContainEqual({ item: '/stuff/thing/gear/hollis-pal', bound: true, into: 'pocket' });
+    expect(kit).toContainEqual({ item: '/goods/tools/thing/gear/hollis-pal', bound: true, into: 'pocket' });
   });
 });

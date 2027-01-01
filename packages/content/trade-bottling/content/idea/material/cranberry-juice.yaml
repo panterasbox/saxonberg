@@ -4,11 +4,11 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 291000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/fruit, strength: 100 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/food/fruit, strength: 100 }]
   tastes: [{ type: sweet, amount: 60 }, { type: sour, amount: 8 }, { type: bitter, amount: 0.02 }]
   # Tannin, g/kg: the berry is astringent and the sugar does not hide it.
-  sensations: [{ type: /base-library/sensations/dry, amount: 1.2 }]
+  sensations: [{ type: /nature/sensations/dry, amount: 1.2 }]
   name: cranberry juice
   keywords: [juice, cranberry, cranberry-juice]
   appearance: "tart red cranberry juice"
@@ -20,10 +20,10 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 2.5
   tags: ["liquid", "beverage", "drinkable", "cranberry", "cranberry-juice", "juice", "mixer"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, tissueType: fruit }
   # By its share of water; `boilingPoint` is what says whether it boils.
   latentHeatOfVaporization: 1985000
   # A glass. It boils as the water it mostly is.
   servingKg: 0.25
   boilingPoint: 373
-  vaporMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /nature/idea/material/gas/water-vapor

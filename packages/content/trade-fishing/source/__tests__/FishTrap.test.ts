@@ -79,12 +79,12 @@ describe('laying (controller-liquidity W12)', () => {
     const t = pot();
     const hand = makeStuff(() => new FishTrap());
     const room = makeStuff(() => new FishTrap());
-    expect(t.layIn(hand as never, room as never, 'kestrel:confluence', '/stuff/idea/material/bulk/salt-water')).toMatchObject({
+    expect(t.layIn(hand as never, room as never, 'kestrel:confluence', '/nature/idea/material/bulk/salt-water')).toMatchObject({
       ok: false,
       reason: 'not-held',
     });
     t.markSet(1000, 'kestrel:confluence', '/platform/agent/Avatar/x');
-    expect(t.layIn(hand as never, room as never, 'kestrel:confluence', '/stuff/idea/material/bulk/water')).toMatchObject({
+    expect(t.layIn(hand as never, room as never, 'kestrel:confluence', '/nature/idea/material/bulk/water')).toMatchObject({
       ok: false,
       reason: 'already-set',
     });

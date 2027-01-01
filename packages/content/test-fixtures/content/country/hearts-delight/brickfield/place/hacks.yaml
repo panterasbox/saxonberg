@@ -13,9 +13,9 @@ data:
   keywords: [hacks, hack, rows, "drying rows", cover]
   register: definite
   _address: terminus/hearts-delight/brickfield
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   enclosure: none
-  roof: { material: /stuff/idea/material/textile/canvas, thicknessM: 0.002 }
+  roof: { material: /nature/idea/material/textile/canvas, thicknessM: 0.002 }
   floor:
     material: /world/terminus/country/hearts-delight/idea/material/alluvial-clay
     worked: false

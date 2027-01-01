@@ -7,7 +7,7 @@
 # ⭐ This is why the generic archetype stays tier-agnostic: whether a house
 # has a copper is the HOUSE's answer, made in rows like this one — a
 # second hot-water house is one more row, no code.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/PersistentRoom
 data:
   # Its cell on its copy's grid (zone-instancing D9) — every copy is a zone of its own.
@@ -27,12 +27,12 @@ data:
   # (36 m²): 720 reads the 20 lux this row was tuned to (B54).
   ambientIntensity: 720
   props:
-    - /stuff/thing/fixture/toilet
-    - /stuff/thing/fixture/water-fixture/basin
-    - /stuff/thing/fixture/furniture/tub
-    - /stuff/thing/fixture/water-fixture/bath-tap
-    - /stuff/thing/gear/towel
-    - /stuff/thing/fixture/water-fixture/copper
+    - /goods/furniture/thing/fixture/toilet
+    - /goods/furniture/thing/fixture/water-fixture/basin
+    - /goods/furniture/thing/fixture/furniture/tub
+    - /goods/furniture/thing/fixture/water-fixture/bath-tap
+    - /goods/tools/thing/gear/towel
+    - /goods/furniture/thing/fixture/water-fixture/copper
   details:
     window:
       keywords: [window, glass, light]

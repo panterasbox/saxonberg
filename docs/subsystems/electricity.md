@@ -28,7 +28,7 @@ the response-fn home), [harm](./harm.md) / [vitals](./vitals.md) (the
   accepts it; `Channels.isMechanicalChannel` does not.
 - **Conductivity is a real `Material` property** —
   `electricalConductivity: Quantity<'S/m'>`, a strict-typed sibling of
-  `hardness` / `toughness`, marshalled, authored in the base-library content
+  `hardness` / `toughness`, marshalled, authored in the nature content
   pack (copper ≈ 6×10⁷, salt water ≈ 5, flesh ≈ 0.2, fresh water ≈ 0.01,
   wood ≈ 1×10⁻⁴, rubber ≈ 1×10⁻¹³ S/m). New quantity units `V` / `A` / `Ω` /
   `S/m` (+ `kV` / `mV` / `mA` / `kΩ` / `MΩ` coursework scales with converters

@@ -1,0 +1,9 @@
+id: tools
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /goods/tools
+description: >-
+  Tools, gear and instruments: what people carry to do something with.
+requires:
+  title:
+    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.
+    - { extent: /goods/tools, holder: { organization: /compact/executive/organization/trade } }

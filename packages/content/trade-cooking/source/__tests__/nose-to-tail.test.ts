@@ -74,7 +74,7 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   });
 
   it('⚠ a casing is still NOT CLEAN — it carries the gut\'s own clock', () => {
-    const gutMat = row('/stuff/idea/material/food/meat/gut');
+    const gutMat = row('/nature/idea/material/food/meat/gut');
     const casing = row('/trade/cooking/idea/material/casing');
     // Scraping makes gut USABLE, never safe. Both spoil far faster than
     // flesh (80000), and the casing is no better than the gut by much.
@@ -96,8 +96,8 @@ describe('⭐ blood → pudding, if you came prepared', () => {
   });
 
   it('⚠ what a ward keeps in its fridge is not what a pudding asks for', () => {
-    const unit = row('/stuff/idea/material/tissue/blood');
-    const caught = row('/stuff/idea/material/food/meat/blood');
+    const unit = row('/nature/idea/material/tissue/blood');
+    const caught = row('/nature/idea/material/food/meat/blood');
     expect(unit.data.tags).not.toContain('blood');
     expect(caught.data.tags).toContain('blood');
   });
@@ -122,7 +122,7 @@ describe('⭐ blood → pudding, if you came prepared', () => {
 describe('⚠ lard is not suet, and the chandler can tell', () => {
   it('leaf fat is a COOKING fat and is NOT tagged tallow', () => {
     const leaf = row(
-      '/stuff/idea/material/organic/leaf-fat',
+      '/trade/ranching/idea/material/organic/leaf-fat',
     );
     const tags = leaf.data.tags as string[];
     expect(tags).toContain('cooking-fat');
@@ -139,7 +139,7 @@ describe('⭐⭐ a joint costs more than trim', () => {
     );
     const prices = counter.data.prices as Record<string, number>;
     const joint = prices['/trade/cooking/thing/cut/cut-loin'];
-    const trim = prices['/stuff/thing/items/stew-meat'];
+    const trim = prices['/nature/thing/stew-meat'];
     // ⚠ Asserted present before compared: a missing price would otherwise
     // read as `undefined > undefined` and pass as a nothing.
     expect(typeof joint, 'the store must price a joint').toBe('number');

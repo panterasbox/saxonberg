@@ -8,5 +8,5 @@ data:
   longDescription: >-
     A blown cylinder of glass, both ends cut away, ready to be scored down
     its length and opened flat into a pane.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 0.4

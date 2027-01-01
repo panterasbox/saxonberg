@@ -20,4 +20,4 @@ data:
   mass: 0.9
   capabilities: ["boring"]
   epoch: medieval
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

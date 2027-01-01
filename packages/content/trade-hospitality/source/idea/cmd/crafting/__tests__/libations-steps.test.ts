@@ -41,10 +41,10 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const WATER = '/stuff/idea/material/_test/steps/water';
-const BLEND = '/stuff/idea/material/_test/steps/blend';
-const OLIVE = '/stuff/idea/material/_test/steps/olive';
-const RUM = '/stuff/idea/material/_test/steps/rum';
+const WATER = '/nature/idea/material/_test/steps/water';
+const BLEND = '/nature/idea/material/_test/steps/blend';
+const OLIVE = '/nature/idea/material/_test/steps/olive';
+const RUM = '/nature/idea/material/_test/steps/rum';
 
 async function executeAs(who: Stuff, fn: () => void | Promise<void>): Promise<void> {
   await ExecutionContextApi.runRoot(null, 'test', async () => {

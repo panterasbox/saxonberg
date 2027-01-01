@@ -27,7 +27,7 @@ the cleanliness branch).
 
 ## 1. ⭐⭐ The demand is shipped; the material is wrong **[DECIDED]**
 
-Shipped: the bodies are `/stuff/idea/material/ceramic/{terracotta,
+Shipped: the bodies are `/nature/idea/material/ceramic/{terracotta,
 earthenware, stoneware, refractory, porcelain}` (+ reducing twins), fired by
 the one rule — [ceramics.md § Clay is a composition](../../subsystems/ceramics.md),
 [faces.md § Holding water, and porosity](../../subsystems/faces.md); the

@@ -62,7 +62,7 @@ function tissue(): Material {
     m.setSpecificHeat(Quantity.of(3000, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.3, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_test/panel-tissue-${seq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/panel-tissue-${seq}`) as unknown as Material;
 }
 
 /** A hazel stool as the row authors it: mature, ripe, on a game-year cycle. */
@@ -283,7 +283,7 @@ class Planter extends PersonaMixin(NamedMixin(Idea)) {
   static _mixinName = 'TestPlanter';
 }
 
-const OAK = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
+const OAK = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur';
 
 function newStandard(opts: { stool?: boolean } = {}): Standard {
   const p = new Standard();
@@ -323,7 +323,7 @@ describe('Panel — the planting deed', () => {
     const wood = makeStuffAtPath(() => {
       const w = new Wood();
       w.setShortDescription('the oak clearing');
-      w.setMix([{ speciesPath: OAK, name: 'oak', woodMaterialPath: '/stuff/idea/material/wood/oak', seedPath: null, standing: 12, capacity: 14, incrementPerYear: 1 }]);
+      w.setMix([{ speciesPath: OAK, name: 'oak', woodMaterialPath: '/nature/idea/material/wood/oak', seedPath: null, standing: 12, capacity: 14, incrementPerYear: 1 }]);
       return w;
     }, '/world/_test/hanging-wood/oak-clearing');
     const panel = makeStuffAtPath(newPanel, '/world/_test/hanging-wood/thing/panel-north');

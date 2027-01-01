@@ -12,5 +12,5 @@ data:
     Cast iron and walnut, a wheel taller than your hand, a needle that never hesitates. Everything the kit does, it does before you've finished threading.
   capabilities:
     - { kind: mending, rate: 3, control: fine }
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 18

@@ -34,7 +34,7 @@ import {
 /** A pipe run whose row carries water (load-on-use W8: `carries:` is content). */
 function waterRun(): PipeRun {
   const p = new PipeRun();
-  p.setCarries('/stuff/idea/material/bulk/water');
+  p.setCarries('/nature/idea/material/bulk/water');
   return p;
 }
 
@@ -85,13 +85,13 @@ class FakeSupply extends Good {
 }
 
 function water(): Material {
-  const made = StuffApi.findByTemplatePath<Material>('/stuff/idea/material/bulk/water');
+  const made = StuffApi.findByTemplatePath<Material>('/nature/idea/material/bulk/water');
   if (made) return made;
   return makeStuffAtPath(() => {
     const m = new Material();
     m.setName('water');
     return m;
-  }, '/stuff/idea/material/bulk/water') as unknown as Material;
+  }, '/nature/idea/material/bulk/water') as unknown as Material;
 }
 
 function tap(opts: { suppliedBy?: string; natural?: boolean } = {}): WaterFixture {
@@ -256,7 +256,7 @@ describe('⭐⭐ a fixture reads its PREMISES', () => {
       const t = tap();
       ContainmentApi.move(t, bar);
       await t.settleBulk('interior');
-      expect(clone).toHaveBeenCalledWith('/stuff/thing/fixture/iron-run');
+      expect(clone).toHaveBeenCalledWith('/platform/thing/issued/iron-run');
       expect(t.supplyStateNow()).toBeNull();
       expect(t.runOf()).not.toBeNull();
       await t.settleBulk('interior');
@@ -285,7 +285,7 @@ describe('⭐⭐ a fixture reads its PREMISES', () => {
       const t = tap();
       ContainmentApi.move(t, house);
       await t.settleBulk('interior');
-      expect(clone).toHaveBeenCalledWith('/stuff/thing/fixture/lead-run');
+      expect(clone).toHaveBeenCalledWith('/platform/thing/issued/lead-run');
     });
 
     it('`plumbing: none` stands up nothing, and the tap says no pipe brings water', async () => {
@@ -431,13 +431,13 @@ describe('⭐ a fouled supply pours fouled water (step 11)', () => {
       const m = new Material();
       m.setName('fouled water');
       return m;
-    }, '/stuff/idea/material/bulk/fouled-water');
+    }, '/system/water/idea/material/bulk/fouled-water');
     const t = tap({ suppliedBy: MAIN });
     await t.settleBulk('interior');
-    expect(t.getBulkMaterialPath('interior')).toBe('/stuff/idea/material/bulk/fouled-water');
+    expect(t.getBulkMaterialPath('interior')).toBe('/system/water/idea/material/bulk/fouled-water');
     main.chemistry = { pH: 7.5, hardnessDgh: 10, salinityPpt: 0.3, fouled: false };
     await t.settleBulk('interior');
-    expect(t.getBulkMaterialPath('interior')).toBe('/stuff/idea/material/bulk/water');
+    expect(t.getBulkMaterialPath('interior')).toBe('/nature/idea/material/bulk/water');
   });
 });
 

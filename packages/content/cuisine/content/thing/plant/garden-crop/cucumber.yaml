@@ -7,7 +7,7 @@ data:
   keywords: [cucumber, cucumbers, vine, crop, plant]
   longDescription: |
     A bristly vine hauling itself up by its tendrils, each one wound tight as a watch spring round whatever it found. Turn the leaves over to look for fruit: it hangs where it is hardest to see.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/cucumber
   harvestTemplatePath: /goods/cuisine/thing/produce/cucumber
   # Off each picking; it bears again.

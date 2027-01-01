@@ -1,8 +1,8 @@
 # The dairy lad (dairy D14) — mucks out and carries pails.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   name: Tobin Ash
   keywords: [tobin, ash, lad, boy]
   shortDescription: lanky dairy lad

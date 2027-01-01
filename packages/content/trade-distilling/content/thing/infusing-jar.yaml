@@ -2,7 +2,7 @@
 # glass: what is laid in it works while it is stoppered, and stops when it is not.
 class: /platform/thing/Vat
 data:
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   shortDescription: infusing jar
   keywords: [jar, infusing, "infusing jar", glass]
   longDescription: |

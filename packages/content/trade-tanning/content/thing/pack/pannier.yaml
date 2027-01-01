@@ -8,6 +8,6 @@ data:
   longDescription: >
     A deep, square bag of tarred canvas on a frame of ash slats, with a
     flap that laces down and two loops to hang it from a pack saddle.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 3
   dimensions: { width: 0.5, depth: 0.3, height: 0.45 }

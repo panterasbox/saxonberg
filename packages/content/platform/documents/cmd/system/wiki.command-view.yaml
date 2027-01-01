@@ -59,7 +59,7 @@ subcommands:
       names the holder — usually because the page you meant already
       exists under a name you did not guess.
     examples:
-      - cmd: wiki create oak --title "Oak" --subject template:/stuff/idea/material/oak
+      - cmd: wiki create oak --title "Oak" --subject template:/nature/idea/material/oak
         note: A subject-bound article — it gains a live architecture panel
       - cmd: wiki create snippet:infobox
         note: A reusable markup fragment, edited like any other page

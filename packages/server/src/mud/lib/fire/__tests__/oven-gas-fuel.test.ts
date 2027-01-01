@@ -63,7 +63,7 @@ function gas(mjPerKg: number): FuelGas {
     m.setBoilingPoint(Quantity.of(112, 'K'));
     m.setHeatOfCombustion(Quantity.of(mjPerKg, 'MJ/kg'));
     return m;
-  }, `/stuff/idea/material/_test/gas-${seq}`) as unknown as FuelGas;
+  }, `/nature/idea/material/_test/gas-${seq}`) as unknown as FuelGas;
 }
 
 /** A liquid that does not burn — the pail of water. */
@@ -76,7 +76,7 @@ function water(): FuelGas {
     m.setSpecificHeat(Quantity.of(4180, 'J/(kg·K)'));
     m.setBoilingPoint(Quantity.of(373, 'K'));
     return m;
-  }, `/stuff/idea/material/_test/water-${seq}`) as unknown as FuelGas;
+  }, `/nature/idea/material/_test/water-${seq}`) as unknown as FuelGas;
 }
 
 let room: Location;

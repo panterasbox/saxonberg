@@ -15,7 +15,7 @@ data:
     A squat iron pot on three short legs with a grate across its throat
     and a bail handle to carry it by, the kind a plumber sets down on a
     flagstone beside the work. A ladle hook is riveted to the rim.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 6
   lit: false
   heatOutputW: 400
@@ -25,4 +25,4 @@ data:
   maxBurnPowerW: 1500
   fuelCapacityKg: 2
   fuelBed:
-    /stuff/idea/material/organic/charcoal: 1.5
+    /nature/idea/material/organic/charcoal: 1.5

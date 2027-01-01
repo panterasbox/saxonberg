@@ -66,20 +66,20 @@ describe("general-store content integrity", () => {
       // ⭐ A prime cut on the open shelf (cold-storage build) — the warm
       // twin of the one kept in the walk-in cold room next door, so a look
       // at both reads the cold chain's whole point.
-      "/stuff/thing/items/prime-cut",
+      "/nature/thing/prime-cut",
       // ⭐ A hearth (the envelope build). A shop with a street door
       // that opens all day is the room that most obviously wants one,
       // and it gives the realm one place a player can walk into, light
       // a fire, and feel the room change — which is what makes the
       // envelope something a person can act on rather than read about.
-      "/stuff/thing/firebox/Hearth",
+      "/platform/thing/firebox/Hearth",
       // ⭐⭐ And fuel in reach of it, which is the fire build's content
       // half: before it, a burner's fuel was a Reserve a row authored
       // once and nothing could refill, so a room with a fire needed no
       // wood on the floor and had none. **Nine rooms were like this.**
       // ⚠ Bounded props, never a faucet — a starting condition, not a
       // supply. What restocks it is the trade that makes it.
-      { template: "/stuff/thing/items/dry-log", count: 2 },
+      { template: "/goods/tools/thing/dry-log", count: 2 },
       // ⭐ The store's load on its meter among its props (power-utility W6):
       // a charger plugged in at the counter. Its lights are the shop
       // floor's own (`lighting:` — a property of the place, W10), no prop.
@@ -243,7 +243,7 @@ describe("general-store content integrity", () => {
     "/platform/thing/Vat",
     "/trade/distilling/thing/Still",
     // The furnishings line (residences D7/D11), likewise stocked from the
-    // shared `/stuff/thing/fixture/` rows: `Chair` is the reusable
+    // shared `/goods/furniture/thing/fixture/` rows: `Chair` is the reusable
     // posture-bearing class (a bed and an armchair differ only in their
     // authored slot and rest quality), `Fitting` the table, `Chest` the
     // wardrobe, and `SconceLamp` the one class the line needed — a light
@@ -264,7 +264,7 @@ describe("general-store content integrity", () => {
     "/platform/thing/FoldingFurniture",
     "/platform/thing/Fitting",
     "/platform/thing/Chest",
-    "/generic-objects/thing/SconceLamp",
+    "/goods/furniture/thing/SconceLamp",
     // ⭐⭐ The beekeeper's line (apiculture). A `Hive` is a `Vessel` that
     // is ALSO alive — the colony is the organism — which is the first
     // thing in the game to be both, and a `Colony` (the nucleus) is bees
@@ -320,7 +320,7 @@ describe("general-store content integrity", () => {
     // garment a lead is tied to (worn AND Tieable), the headset the aether
     // implant made Wearable. Discrete, owned, one each.
     "/trade/tanning/thing/Halter",
-    "/generic-objects/thing/Headset",
+    "/goods/tools/thing/Headset",
   ]);
 
   // ⭐ Ammunition is the ONE stackable good the store sells, and rightly:
@@ -467,8 +467,8 @@ describe("general-store content integrity", () => {
     // ⭐ A blade weapon (thing-rows W6): its kind states the form and the hand.
     const knife = load(`${STORE}/thing/clasp-knife`);
     expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
-    expect((knife as { extends?: string }).extends).toBe("/stuff/thing/kind/blade-weapon");
-    expect(load("/stuff/thing/kind/blade-weapon").data?.constructionForm).toBe("bladed");
+    expect((knife as { extends?: string }).extends).toBe("/platform/thing/kind/blade-weapon");
+    expect(load("/platform/thing/kind/blade-weapon").data?.constructionForm).toBe("bladed");
   });
 
   it("the Business operates the counter AND its room, and rosters the clerk", () => {

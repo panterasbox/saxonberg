@@ -19,7 +19,7 @@ inputSlots:
   minGrade: poor
   measureL: 0.003
 toolCapabilities: [pan]
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: gold rustling fried potatoes
 outputApplication: edible
 outputPortionL: 0.4

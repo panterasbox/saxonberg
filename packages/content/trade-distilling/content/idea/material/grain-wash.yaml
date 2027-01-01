@@ -7,7 +7,7 @@
 # arbitrarily — which is a silent wrong answer rather than an error.
 extends: /trade/distilling/idea/material/kind/wash
 data:
-  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 200 }, { aroma: /base-library/aromas/food/alcohol, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/grain/mash, strength: 200 }, { aroma: /nature/aromas/food/alcohol, strength: 60 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 2 }]
   name: grain wash
   keywords: [wash, grain, "grain wash"]
@@ -19,4 +19,4 @@ data:
     # ~8% ABV: the dose is grams of ethanol per serving (a liter × 0.08 × 789 g/L).
     - { type: alcohol, amount: 63 }
   tags: ["liquid", "grain-wash"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

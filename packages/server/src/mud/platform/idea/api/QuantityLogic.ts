@@ -23,7 +23,7 @@ const __dirname = dirname(__filename);
 /**
  * Default quantity-tags YAML — the no-arg fallback for **tests only**. In
  * production the installer (`PackApi`) always passes the resolved pack path
- * (the YAML is content, owned by the base-library content pack — the source
+ * (the YAML is content, owned by the nature content pack — the source
  * of truth). Resolved **lazily** (not at module scope) so merely importing
  * `QuantityLogic` doesn't hard-require a content pack to be installed —
  * keeping the kernel decoupled from content. Memoized after first use.
@@ -35,7 +35,7 @@ let _defaultYamlPath: string | null = null;
 function defaultYamlPath(): string {
   if (_defaultYamlPath === null) {
     _defaultYamlPath = createRequire(import.meta.url).resolve(
-      '@saxonberg/content-base-library/quantity-tags.yaml'
+      '@saxonberg/content-nature/quantity-tags.yaml'
     );
   }
   return _defaultYamlPath;

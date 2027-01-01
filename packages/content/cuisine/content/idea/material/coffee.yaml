@@ -1,11 +1,11 @@
-# Coffee — cooking's (the brew is a hearth's). The base-library row retires in phase 5. Tag `coffee`.
+# Coffee — cooking's (the brew is a hearth's). The nature row retires in phase 5. Tag `coffee`.
 class: /platform/idea/material/LiquidFood
 data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 331000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/coffee, strength: 1000 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/food/coffee, strength: 1000 }]
   name: coffee
   keywords: [java, coffee, brew]
   appearance: dark coffee
@@ -35,5 +35,5 @@ data:
   servingKg: 0.25
   # It boils as the water it nearly is.
   boilingPoint: 373
-  vaporMaterial: /stuff/idea/material/gas/water-vapor
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: seed }
+  vaporMaterial: /nature/idea/material/gas/water-vapor
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: seed }

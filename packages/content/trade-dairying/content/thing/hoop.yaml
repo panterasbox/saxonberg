@@ -21,5 +21,5 @@ data:
   castTemplate: /trade/dairying/thing/wheel
   discipline: dairying
   placements: [/platform/placements/on]
-  _materialPath: /stuff/idea/material/wood/beech
+  _materialPath: /nature/idea/material/wood/beech
   mass: 1.5

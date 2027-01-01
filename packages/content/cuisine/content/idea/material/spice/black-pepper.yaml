@@ -7,9 +7,9 @@ data:
   keywords: [pepper, peppercorns, peppercorn, "black pepper"]
   appearance: "hard black berries, wrinkled like old boots"
   density: 560
-  smells: [{ aroma: /base-library/aromas/food/spice/black-pepper, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/spice/black-pepper, strength: 60 }]
   tastes: [{ type: bitter, amount: 0.05 }, { type: sweet, amount: 1 }]
-  sensations: [{ type: /base-library/sensations/heat, amount: 0.35 }]
+  sensations: [{ type: /nature/sensations/heat, amount: 0.35 }]
   nutrientAmounts: { water: 125000, carb: 380000, fiber: 253000, sugar: 6400, protein: 104000, fat: 32600 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum, tissueType: fruit }
   tags: [food, spice, pepper, black-pepper]

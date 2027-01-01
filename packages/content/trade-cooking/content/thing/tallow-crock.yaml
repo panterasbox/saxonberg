@@ -1,7 +1,7 @@
 # A tallow crock — the vessel rendering FILLS from the pool (a `bulk`
 # output claims a clean, empty CraftVessel; nothing is cloned). Fat sets
 # solid in it and is scooped out warm.
-extends: /stuff/thing/kind/glazed-ware
+extends: /platform/thing/kind/glazed-ware
 data:
   shortDescription: tallow crock
   keywords: [crock, tallow-crock, tallow]
@@ -9,5 +9,5 @@ data:
   category: tallow-crock
   interiorBulk: true
   interiorCapacity: 1
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 1.2

@@ -52,7 +52,7 @@ inputSlots:
   massKg: 0.1
   optional: true
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: chicken in a thick brown-gold sauce over white rice
 outputApplication: edible
 outputPortionL: 0.75

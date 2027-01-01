@@ -8,5 +8,5 @@ data:
     wound the neat way.
   capabilities:
     - { kind: suture }
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   mass: 0.1

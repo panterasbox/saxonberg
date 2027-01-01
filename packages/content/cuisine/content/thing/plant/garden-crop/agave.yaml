@@ -6,7 +6,7 @@ data:
   keywords: [agave, "blue agave", crop, plant]
   longDescription: |
     A great rosette of stiff blue-gray blades, each one toothed down both edges and ending in a black needle. Nothing eats it twice.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/agave
   harvestTemplatePath: /goods/cuisine/thing/produce/agave-heart
   nutrientDraw: 6

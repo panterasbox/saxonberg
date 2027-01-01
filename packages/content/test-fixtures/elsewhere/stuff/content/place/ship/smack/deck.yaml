@@ -25,7 +25,7 @@ data:
   shortDescription: smack's deck
   keywords: [deck, smack deck, ship deck]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     A short deck between low bulwarks, the mast stepped forward with its gaff and sail lashed along the boom, a hatch battened over the fish hold and a companionway down into the cabin. A tiller swings over the transom.
   props:

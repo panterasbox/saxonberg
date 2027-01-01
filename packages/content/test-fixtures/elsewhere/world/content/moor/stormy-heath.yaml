@@ -13,9 +13,9 @@ data:
   keywords: [heath, storm-lashed]
   longDescription: |
     Open moorland under a bruised, boiling sky. Heather flattens in the wind and the rain comes sideways in gray sheets; far off, a stand of dead birches stands black against the lightning. There is nowhere here that is dry.
-  # SkyExposed outdoor biome (from the base-library content pack) — the storm
+  # SkyExposed outdoor biome (from the nature content pack) — the storm
   # reaches this scope.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # Address puts this room under the Weeping Moor Locality's `moor` prefix.
   _address: moor/heath
   coords:

@@ -1,5 +1,5 @@
 # The floor sack of coffee.
-extends: /stuff/thing/kind/sack
+extends: /platform/thing/kind/sack
 data:
   censusKey: pantry:coffee
   shortDescription: "sack of coffee"
@@ -8,5 +8,5 @@ data:
   interiorCapacity: 20
   interiorMaterial: /goods/cuisine/idea/material/coffee
   interiorAmount: 5
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   materialTags: ["coffee"]

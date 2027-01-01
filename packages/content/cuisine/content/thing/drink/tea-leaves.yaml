@@ -5,5 +5,5 @@ data:
   keywords: [leaves, clump, tea, "tea leaves"]
   longDescription: |
     Brown leaves unrolled to the size they were on the bush, in a clump that drips.
-  _materialPath: /stuff/idea/material/organic/leavings
+  _materialPath: /nature/idea/material/organic/leavings
   mass: 0.15

@@ -8,5 +8,5 @@ data:
   longDescription: >
     A narrow glazed door in the end wall of the stove house, hinged to be
     propped open on a hot day.
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass
   mass: 12

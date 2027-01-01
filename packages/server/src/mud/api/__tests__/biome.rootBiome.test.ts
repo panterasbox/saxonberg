@@ -20,7 +20,7 @@ function installRootBiome(): Biome {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 describe('BiomeApi.getRootBiome', () => {
@@ -46,7 +46,7 @@ describe('BiomeApi.getRootBiome', () => {
     expect(existsSync(fileURLToPath(new URL(`../../../../../../${said}`, import.meta.url))), said).toBe(true);
   });
 
-  it('resolves the universe biome at /stuff/idea/biome', () => {
+  it('resolves the universe biome at /nature/idea/biome', () => {
     const root = installRootBiome();
     expect(BiomeApi.getRootBiome()).toBe(root);
   });
@@ -81,8 +81,8 @@ describe('BiomeApi.getRootBiome', () => {
     expect(() => BiomeApi.getRootBiome()).toThrow(/not loaded/);
   });
 
-  it('findByPath of /stuff/idea/biome surfaces the same singleton', () => {
+  it('findByPath of /nature/idea/biome surfaces the same singleton', () => {
     const root = installRootBiome();
-    expect(BiomeApi.findByPath('/stuff/idea/biome/universe')).toBe(root);
+    expect(BiomeApi.findByPath('/nature/idea/biome/universe')).toBe(root);
   });
 });

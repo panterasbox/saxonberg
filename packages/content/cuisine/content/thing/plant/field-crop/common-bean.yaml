@@ -8,7 +8,7 @@ data:
   specimenNoun: bean plant
   longDescription: |
     Low bushes in rows, three broad leaves to a stalk, that turn their faces to the sun in the morning and fold themselves up at night.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/common-bean
   harvestTemplatePath: /goods/cuisine/thing/crop/common-bean
   # Half of what it uses it made itself.

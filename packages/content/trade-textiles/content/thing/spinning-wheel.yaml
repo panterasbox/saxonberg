@@ -17,5 +17,5 @@ data:
     A great wheel and a small one, a treadle, and a flyer that whips the twist in faster than a hand can follow. It does nothing a spindle cannot; it does it while you are still reaching for the spindle.
   capabilities:
     - { kind: spinning, rate: 3, control: fine }
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 14

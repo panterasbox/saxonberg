@@ -12,7 +12,7 @@ import Ash from '../thing/Ash';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const POTASH = '/stuff/idea/material/mineral/potash';
+const POTASH = '/nature/idea/material/mineral/potash';
 
 function heap(fraction: number, graded = true): Ash {
   const a = makeStuff(() => new Ash());

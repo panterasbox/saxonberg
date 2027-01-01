@@ -7,5 +7,5 @@ data:
   longDescription: |
     A length of brown root as thick as a finger, with a row of pink buds along it.
   growsIntoPath: /goods/cuisine/thing/plant/garden-crop/hops
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
   mass: 0.04

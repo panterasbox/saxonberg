@@ -8,7 +8,7 @@ data:
   keywords: [frame-bar, "frame bar", lath, laths]
   longDescription: |
     A thin sawn strip of pine about a forearm long, a notch cut in each end so it locks square against its neighbor.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 0.1
   constructionForm: sawn
   seasonedFraction: 1

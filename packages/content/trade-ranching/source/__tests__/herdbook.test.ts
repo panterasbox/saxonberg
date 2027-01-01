@@ -123,7 +123,7 @@ function registry(): HerdRegistry {
 const HERD: HerdRecord = {
   herdId: 'kestrel-flock',
   name: 'the Kestrel flock',
-  speciesPath: '/stuff/idea/species/_test/sheep',
+  speciesPath: '/nature/idea/species/_test/sheep',
   tally: 40,
   foundingMeanAgeDays: 400,
   holderRef: 'player:/platform/agent/Avatar/iris',
@@ -298,7 +298,7 @@ describe('the herdbook fixture', () => {
     ) as Herdbook;
     b.setHerdId((over.herdId as string) ?? 'college-herd');
     b.setHerdName((over.herdName as string) ?? 'the college herd');
-    b.setSpeciesPath((over.speciesPath as string) ?? '/stuff/idea/species/_test/cow');
+    b.setSpeciesPath((over.speciesPath as string) ?? '/nature/idea/species/_test/cow');
     b.setTally((over.tally as number) ?? 6);
     b.setHolderRef((over.holderRef as string) ?? 'organization:/stuff/idea/Government/x');
     b.setHomeExtent((over.homeExtent as string) ?? '/world/test/field');
@@ -402,7 +402,7 @@ describe('a drafted head is addressable', () => {
   it('⭐ binding the species is what lets it answer to `cow`', async () => {
     const species = makeStuffAtPath(
       () => new Species(),
-      '/stuff/idea/species/_test/cow',
+      '/nature/idea/species/_test/cow',
     ) as Species;
     species.setCommonNames(['cow', 'heifer', 'calf']);
 
@@ -602,7 +602,7 @@ describe('the herd’s sex mix and dry periods', () => {
     const reg = registry();
     const b = makeStuffAtPath(() => new Herdbook(), '/world/test/thing/oxbook') as Herdbook;
     b.setHerdId('oxen');
-    b.setSpeciesPath('/stuff/idea/species/_test/cow');
+    b.setSpeciesPath('/nature/idea/species/_test/cow');
     b.setTally(2);
     b.setHolderRef('organization:/stuff/idea/Government/x');
     b.setHomeExtent('/world/test/field');
@@ -688,7 +688,7 @@ describe('the register keeps the cut (D8)', () => {
     const r = registry();
     await r.file({ ...HERD, herdId: 'calves', tally: 3 });
     await r.file({ ...HERD, herdId: 'oxen', tally: 2 });
-    await r.file({ ...HERD, herdId: 'goats', tally: 2, speciesPath: '/stuff/idea/species/_test/goat' });
+    await r.file({ ...HERD, herdId: 'goats', tally: 2, speciesPath: '/nature/idea/species/_test/goat' });
     await asOne(keeper, (who) => r.draft('calves', 1, who));
     expect(await r.refile('calves', 1, 'oxen', null, {})).toMatchObject({ ok: false, reason: '/trade/ranching/reasons/no-actor' });
     vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue([]);

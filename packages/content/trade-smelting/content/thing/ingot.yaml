@@ -15,5 +15,5 @@ data:
   longDescription: >-
     A squared bar of metal with a rounded top, the shape of the mold it
     was poured into.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 0.5

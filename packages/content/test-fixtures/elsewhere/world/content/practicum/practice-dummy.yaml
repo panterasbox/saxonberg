@@ -11,10 +11,10 @@ data:
     A man-shaped bundle of straw lashed to a post, singed in a dozen old
     places and freshly repaired in two.
   # ⚠ The prose says straw and the material says oak. That mismatch is
-  # known and deliberate for now: a straw `Material` row is base-library
+  # known and deliberate for now: a straw `Material` row is nature
   # content nobody has needed yet, and oak's thermal numbers are the ones
   # the fire substrate actually reads.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   # ⭐⭐ **1.5 kg, and it no longer catches fire — that is the fix, not a
   # regression.**
   #
@@ -35,7 +35,7 @@ data:
   # bundle beside it, which is a better demonstrator anyway: *hit the
   # target* and *set it alight* are now different things.
   mass: 1.5
-  charMaterialPath: /stuff/idea/material/element/carbon
+  charMaterialPath: /nature/idea/material/element/carbon
   # Holds none of its own water — as it lit before `Fuel` carried a water
   # state (thing-rows D12); with no seed it would read as-cut.
   dryness: 1

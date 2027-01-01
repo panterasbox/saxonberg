@@ -400,7 +400,7 @@ export class Tools {
         description: DESCRIPTIONS.illustrate,
         inputSchema: {
           action: z.enum(ILLUSTRATE_ACTIONS).describe('commission, approve, label, pens, spend or set'),
-          path: z.string().optional().describe('the subject\'s path (`/stuff/idea/species/lambret`), or for `set` the path above'),
+          path: z.string().optional().describe('the subject\'s path (`/nature/idea/species/lambret`), or for `set` the path above'),
           pen: z.string().optional().describe('commission: the pen\'s key (default: the subject\'s own pen)'),
           count: z.number().optional().describe('commission: how many drafts (default 1, at most 4)'),
           statement: z.string().optional().describe('commission: why this pen for this subject, for its label'),

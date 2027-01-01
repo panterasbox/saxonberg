@@ -8,7 +8,7 @@ help: |
   and — for the Prime Minister — the raw server console.
 
   `errors` (or `errors list`) shows recent diagnostics, newest first. A
-  trailing path narrows to that prefix: `errors /stuff/idea/lounge`. Filter with
+  trailing path narrows to that prefix: `errors /studio`. Filter with
   `--channel <zone.lounge|lib.*|command|api|global>`, `--severity
   <error|warning>`, `--source <runtime|compile>`, `--mine` (only
   diagnostics in content you authored), `--ref <reference>`, and `--limit <n>`.

@@ -10,9 +10,9 @@
 #
 # ⚠ `waterActivity` far above the 0.60 growth floor, against kilned
 # malt's 0.45. The difference between those two numbers is the trade.
-extends: /stuff/idea/material/kind/cereal
+extends: /nature/idea/material/kind/cereal
 data:
-  smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/grain/malt, strength: 100 }]
   name: green malt
   keywords: [malt, green, "green malt", grain]
   appearance: a warm, rooty mat of chitted barley, sweet-smelling
@@ -34,4 +34,4 @@ data:
   # Near full from the steep.
   waterAbsorptionCapacity: 10
   tags: [liquid, food, grain, green-malt]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

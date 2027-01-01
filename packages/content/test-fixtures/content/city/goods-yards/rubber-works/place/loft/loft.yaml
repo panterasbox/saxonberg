@@ -6,7 +6,7 @@ data:
   shortDescription: "works loft"
   keywords: [loft, "works loft"]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientOpening: dormer
   details:
     dormer:

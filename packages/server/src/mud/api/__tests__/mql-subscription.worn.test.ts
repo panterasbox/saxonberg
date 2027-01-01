@@ -62,12 +62,12 @@ async function dressedAvatar(): Promise<{
     { key: 'body.hand.left', parent: 'body', tissues: [], serves: ['manipulation'] },
     { key: 'body.hand.right', parent: 'body', tissues: [], serves: ['manipulation'] },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/worn-wire${suffix}`;
+  const planPath = `/nature/idea/species/BodyPlan/worn-wire${suffix}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/worn-wire${suffix}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/worn-wire${suffix}`);
 
   const avatar = await StuffApi.create(() => new Avatar());
   avatar.setName('Alice');

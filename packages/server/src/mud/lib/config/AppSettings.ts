@@ -1803,14 +1803,14 @@ export const AppSettingKeys = {
   // ── Ground: what a floor is made of when nobody said ───────────────
   /**
    * Ground — the material an INDOOR floor defaults to when the ladder
-   * reaches rung 4 or 5. Seeded `/stuff/idea/material/wood/oak`: *boards*
+   * reaches rung 4 or 5. Seeded `/nature/idea/material/wood/oak`: *boards*
    * is the census's most-claimed material by a wide margin (10 rooms), so
    * a plain floor is a board floor.
    */
   groundFloorIndoorMaterialPath: "ground.floor.indoorMaterialPath",
   /**
    * Ground — the material an OUTDOOR (on-grade) floor defaults to when no
-   * `GroundSource` answers. Seeded `/stuff/idea/material/earth/loam`.
+   * `GroundSource` answers. Seeded `/nature/idea/material/earth/loam`.
    */
   groundFloorOutdoorMaterialPath: "ground.floor.outdoorMaterialPath",
   /**
@@ -1863,7 +1863,7 @@ export const AppSettingKeys = {
   /**
    * ⭐ Plumbing — the run a plumbed place stands up when its row says
    * nothing (water-supply review): a word naming
-   * `/stuff/thing/fixture/<word>-run`. A tap implies its pipe; the author
+   * `/goods/furniture/thing/fixture/<word>-run`. A tap implies its pipe; the author
    * writes `plumbing:` only to say something else.
    */
   plumbingDefaultRun: "plumbing.defaultRun",

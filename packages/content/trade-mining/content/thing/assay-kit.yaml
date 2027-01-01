@@ -20,4 +20,4 @@ data:
     nothing that could be mistaken for anything else.
   mass: 4.5
   capabilities: ["assay-scale"]
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

@@ -7,7 +7,7 @@ data:
   keywords: [onions, onion, tops, crop, row]
   longDescription: |
     Hollow blue-green tops stand up in a line like quills, casting no shade to speak of, with a skin of loose dry soil hoed up between them. Brush past and the smell stays on your sleeve.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/onion
   harvestTemplatePath: /goods/cuisine/thing/crop/onion
   profile:

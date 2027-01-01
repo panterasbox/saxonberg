@@ -6,9 +6,9 @@
 # ⚠ Known limit: its marrow regrows only while fed, and no feeding is
 # wired, so it gives at most once. That is accepted — the producer floor
 # is the floor; this is the face.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: donor on the couch
   keywords: [donor, couch]
   longDescription: |

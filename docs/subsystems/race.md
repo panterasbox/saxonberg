@@ -297,20 +297,20 @@ verb (Balance instrument) reads it directly.
 
 ### v1 roster
 
-Materials are organized under `/stuff/idea/material/<category>/...`.
+Materials are organized under `/nature/idea/material/<category>/...`.
 Categories track everyday "what kind of stuff is this" rather than
 a single science's classification — chemistry, biology, geology
 all overlay via tags. Path depth varies by branch: shallow where one
 level reads naturally; deeper when content earns it.
 
-- `/stuff/idea/material/element/iron, copper, carbon` — pure elements
-- `/stuff/idea/material/element/uranium` — `RadioactiveMetal` (the
+- `/nature/idea/material/element/iron, copper, carbon` — pure elements
+- `/nature/idea/material/element/uranium` — `RadioactiveMetal` (the
   capability-mixin demo)
-- `/stuff/idea/material/alloy/steel` — Fe + C composition
-- `/stuff/idea/material/rock/granite` — igneous; mineral composition unmodeled
+- `/nature/idea/material/alloy/steel` — Fe + C composition
+- `/nature/idea/material/rock/granite` — igneous; mineral composition unmodeled
   in v1
-- `/stuff/idea/material/wood/oak` — once-living plant tissue
-- `/stuff/idea/material/tissue/flesh, plant-tissue, fruit-flesh` — biological
+- `/nature/idea/material/wood/oak` — once-living plant tissue
+- `/nature/idea/material/tissue/flesh, plant-tissue, fruit-flesh` — biological
 
 These are leaf templates; Material isn't a folder class.
 
@@ -417,10 +417,10 @@ path.
 
 The four kingdoms:
 
-- `/stuff/idea/species/animalia` — Animalia (*an animal*)
-- `/stuff/idea/species/plantae` — Plantae
-- `/stuff/idea/species/fungi` — Fungi
-- `/stuff/idea/species/constructa` — Constructa
+- `/nature/idea/species/animalia` — Animalia (*an animal*)
+- `/nature/idea/species/plantae` — Plantae
+- `/nature/idea/species/fungi` — Fungi
+- `/nature/idea/species/constructa` — Constructa
 
 ⚠ A Clade is a **taxon**, never a bundle of defaults: a cat `extends:` the
 mammal **kind** (sleep hours, the five senses) and sits under the felid
@@ -698,7 +698,7 @@ species word, and an authored description on an animal shows as written (G1b;
 (one message rendered for one viewer).
 
 `known-by-sight` is a document kind (`/stuff/kinds/known-by-sight`); the realm's
-row (`/species/known-by-sight/realm`) lists every animal and crop with
+row (`/nature/known-by-sight/realm`) lists every animal and crop with
 a species row plus the eighteen peoples. A culture's own list is lineage's.
 What `look` writes (`BeliefStoreMixin.noteSeen`, run in `PerceptionApi.observe`):
 an encounter per kind seen at `detail`, and — for a kind the viewer does not
@@ -715,7 +715,7 @@ its own projects a `rung` descriptor (`{ folkName, node, page? }`), and the card
 shows a chip that opens the nearest wiki page at or above the rung
 ([media.md](./media.md), [wiki.md](./wiki.md)).
 
-The roster (`/stuff/idea/species/...`), installed from the
+The roster (`/nature/idea/species/...`), installed from the
 `@saxonberg/content-species` content pack — see
 [content-packs.md](./content-packs.md). ⭐ **Eighteen peoples, eight
 playable** (species build, 2026-12): the playable list is
@@ -1352,7 +1352,7 @@ Each attaches to a capability or a row that now exists:
 `MuscleMixin` + `platform/idea/material/Muscle` (the capability-kind
 pattern) carry one field, `work` — *how hard this muscle worked in life*,
 `0..1` — from which a cut's texture derives, and which nothing authors on
-the cut. Rows live at `/stuff/idea/material/tissue/muscles/<name>`, a
+the cut. Rows live at `/nature/idea/material/tissue/muscles/<name>`, a
 sibling folder because `tissue/muscle` is an existing leaf.
 
 ⚠ Not a field on `Material`: granite did not work, and every reader would
@@ -1364,7 +1364,7 @@ than a loin in a fight. See [butchery.md](./butchery.md).
 
 The integument, the teeth and the named organs needed real materials, and
 they are **rows under existing kinds — no new kind class**. In
-`base-library`'s `/stuff/idea/material/tissue/`: `keratin` (`Horn` — hoof,
+`nature`'s `/nature/idea/material/tissue/`: `keratin` (`Horn` — hoof,
 claw, beak); `chitin`, `cartilage`, `dentine`, `enamel`, `ivory`, `fur`,
 `feather`, `scale` (`StructuralTissue`); `skin` (`Hide`); `shell` (`Stone`,
 eggshell's kind); and `kidney`, `eye`, `udder`, `gonad`, `swim-bladder`

@@ -9,7 +9,7 @@ data:
   register: definite
   woodName: the Hanging Wood
   areaM2: 100
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # Lit — a clearing, the canopy open over it. 3500 lm over 100 m² is 35 lux.
   ambientIntensity: 3500
   longDescription: |
@@ -18,9 +18,9 @@ data:
     You could stand here for an hour and not hear the yard.
   coords: { x: 0, y: 2, z: 0 }
   mix:
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
       name: oak
-      woodMaterialPath: /stuff/idea/material/wood/oak
+      woodMaterialPath: /nature/idea/material/wood/oak
       seedPath: /trade/forestry/thing/seed/acorn
       # ⭐⭐ **Oak tans and ash does not** — the tannin is in oak bark and
       # almost nowhere else useful, which is why the ash entry below
@@ -30,15 +30,15 @@ data:
       barkPath: /trade/forestry/thing/bark
       # ⭐ The crown's twigs, trimmed where it lies (potash D18) — the ash
       # pit's best feed.
-      brashMaterialPath: /stuff/idea/material/wood/oak-brash
+      brashMaterialPath: /nature/idea/material/wood/oak-brash
       standing: 12
       capacity: 14
       incrementPerYear: 1
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
       name: ash
-      woodMaterialPath: /stuff/idea/material/wood/ash
+      woodMaterialPath: /nature/idea/material/wood/ash
       seedPath: /trade/forestry/thing/seed/ash-key
-      brashMaterialPath: /stuff/idea/material/wood/ash-brash
+      brashMaterialPath: /nature/idea/material/wood/ash-brash
       standing: 4
       capacity: 6
       incrementPerYear: 1

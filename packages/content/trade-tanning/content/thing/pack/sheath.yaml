@@ -9,7 +9,7 @@ data:
   longDescription: >
     A narrow leather sheath, wet-molded to a short blade and stitched up
     one edge, with a loop for a belt.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.08
   dimensions: { width: 0.05, depth: 0.02, height: 0.3 }
   shape: rod

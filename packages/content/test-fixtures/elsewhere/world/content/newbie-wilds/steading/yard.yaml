@@ -7,7 +7,7 @@
 # ⭐ A Shore (size and carrying drive, step 16): the pond is a water the
 # yard stands beside, so `swim` is sayable here and `swim west` takes the
 # way in. As a plain Locale the yard told you to swim and offered no verb.
-extends: /stuff/place/open-ground
+extends: /platform/place/open-ground
 class: /platform/place/Shore
 data:
   shortDescription: yard of an old steading
@@ -56,7 +56,7 @@ data:
       opening: { width: 0.8, height: 2 }
     up:
       destination: /world/newbie-wilds/steading/lookout
-      kind: /stuff/idea/exits/ladder
+      kind: /platform/idea/exits/ladder
     west:
       destination: /world/newbie-wilds/steading/pond
       media: [ground, water]
@@ -76,6 +76,6 @@ data:
     - { template: /trade/tanning/thing/pack/pannier, as: off-pannier }
     # ⭐ the mule's bedding (organism-sleep W5): an animal beds down in its
     # kind's cover, and `straw` is a cover word its species names.
-    - /stuff/thing/fixture/furniture/straw-bedding
+    - /goods/furniture/thing/fixture/furniture/straw-bedding
   cast:
     - /system/transport/agent/mule

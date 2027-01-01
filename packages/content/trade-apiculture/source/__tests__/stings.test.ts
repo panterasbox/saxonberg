@@ -125,7 +125,7 @@ function keeper(): Keeper {
 
 /** Woven linen — a veil, gloves, a smock. Whatever covers the site. */
 function linen(): Metal {
-  return singleton('/stuff/idea/material/textile/linen-sting-test', () => {
+  return singleton('/nature/idea/material/textile/linen-sting-test', () => {
     const m = new Metal();
     m.setName('linen');
     m.setHardness(Quantity.of(20, 'MPa'));
@@ -219,11 +219,11 @@ describe('the sting', () => {
       drape: 0.6,
     });
     n += 1;
-    bodyPlanPath = `/stuff/idea/species/BodyPlan/apiculture-${n}`;
+    bodyPlanPath = `/nature/idea/species/BodyPlan/apiculture-${n}`;
     plan = keeperBodyPlan();
     beeSpecies = makeStuff(() => new Species());
     beeSpecies.setBodyPlan(plan);
-    stampTemplatePathForTest(beeSpecies, `/stuff/idea/species/apiculture-${n}`);
+    stampTemplatePathForTest(beeSpecies, `/nature/idea/species/apiculture-${n}`);
   });
 
   afterEach(() => {

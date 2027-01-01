@@ -10,5 +10,5 @@ data:
   keywords: [tray, "rearing tray", rearing]
   longDescription: |
     A shallow tray of thin boards with a low rim, a yard long and half as wide, its floor lined with paper.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 2

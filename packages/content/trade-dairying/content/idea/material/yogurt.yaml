@@ -1,8 +1,8 @@
 # Yogurt — scalded milk a lactic culture has soured warm (dairy D7). The
 # acid is a hurdle: it keeps days where milk keeps a day.
-extends: /stuff/idea/material/kind/dairy
+extends: /nature/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/food/souring/yogurt, strength: 60 }]
+  smells: [{ aroma: /nature/aromas/food/souring/yogurt, strength: 60 }]
   name: "yogurt"
   keywords: [yogurt]
   appearance: thick, white and sharp-smelling

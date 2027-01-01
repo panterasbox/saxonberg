@@ -74,7 +74,7 @@ interface CurrencyRecord {
   governorOffice: string; // whose holder may mint it
   minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
   denominations: readonly { valueMinor: number; massKg: number; label?: string }[];
-  coinRow: string;        // '/stuff/thing/Coin' — the ONE row coin clones from
+  coinRow: string;        // '/platform/thing/issued/Coin' — the ONE row coin clones from
 }
 ```
 
@@ -601,7 +601,7 @@ All keep `reconcile` balanced. See § Only the reserve makes coin.
   currency, so enumerating live coin by that row is complete by
   construction). All three are `birthOnly`, so a go-live on the Coin row
   never revalues a live stack.
-- **The row.** The canonical row (`/stuff/thing/Coin`) states no
+- **The row.** The canonical row (`/platform/thing/issued/Coin`) states no
   `quantity` or `mass`; `lint:instanceable` lets exactly one row name a
   class composing `Cash` and refuses `quantity`/`currency` on it. "Coin in
   this chest" is a float the reserve issues, never an authored stack.

@@ -9,4 +9,4 @@ data:
     hay at one end and room for a cart at the other.
   fixedInPlace: true
   mass: 2000
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

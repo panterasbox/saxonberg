@@ -21,6 +21,6 @@ data:
   keywords: [bole, trunk, tree, felled]
   longDescription: |
     The whole length of a tree, lying where it came down, the crown lopped and the butt still white where the axe went through. Far too much for any one back.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 675
   lengthsLeft: 6

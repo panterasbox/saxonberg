@@ -8,12 +8,12 @@ data:
   keywords: [mill, "paper mill", "vat house", vat-house, papermill]
   register: definite
   _address: terminus/hearts-delight/millsite/paper-mill
-  _biomePath: /stuff/idea/biome/indoor/baseline
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
+  _biomePath: /nature/idea/biome/indoor/baseline
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.01 }
   ambientSource: sky
   ambientOpening: windows
   ambientIntensity: 6000
-  enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
+  enclosure: { material: /nature/idea/material/wood/oak, thicknessM: 0.05 }
   longDescription: |
     A long wet room loud with the stamper — three wooden stocks rising and falling into a trough on the race's shaft. A broad vat of gray stuff steams by the window, a press stands beside it with a felt on its bed, and a tub of warm size smells faintly of glue. A ladder goes up through a hatch to the drying loft.
   extent: 6

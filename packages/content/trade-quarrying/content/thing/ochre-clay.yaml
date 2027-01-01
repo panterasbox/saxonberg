@@ -6,6 +6,6 @@ data:
   shortDescription: lump of ochre clay
   longDescription: >-
     A crumbly lump of mustard-yellow earth that leaves its color on your hands.
-  _materialPath: /stuff/idea/material/mineral/ochre-clay
+  _materialPath: /nature/idea/material/mineral/ochre-clay
   mass: 1
   quantity: 1

@@ -198,7 +198,7 @@ data:
             lostAndFound: /world/lounge/thing/lost-and-found
             supplies:
               # A roll is 200 sheets (the toilet-paper row).
-              - { holder: /stuff/thing/fixture/paper-holder, category: toilet-paper, take: 200, line: "restocks the paper." }
+              - { holder: /goods/furniture/thing/fixture/paper-holder, category: toilet-paper, take: 200, line: "restocks the paper." }
               - { holder: /world/lounge/thing/soap-dish, category: soap, take: 1 }
             lines:
               mop: "mops the restroom floor."

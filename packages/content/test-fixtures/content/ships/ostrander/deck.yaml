@@ -11,7 +11,7 @@ data:
   shortDescription: Ostrander's deck
   keywords: [deck, ostrander deck, steamer deck]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A broad flat deck, its planking scrubbed pale, with the white box of the wheelhouse forward and the stack going up black behind it. Aft, the great wheel turns in its housing and throws the river up in a brown fan. A bin of cordwood stands by the firebox door, a capstan squats in the bows, and a rowboat rides upside down on chocks along the rail.
   coords: { x: 0, y: 0, z: 0 }

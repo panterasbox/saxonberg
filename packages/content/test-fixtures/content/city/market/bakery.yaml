@@ -15,7 +15,7 @@ data:
   register: definite
   alternateNames: [bakehouse, "baker's"]
   _address: terminus/city/market/bakery
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # ⭐ No ambient of its own: this room is LIT BY SPILL from
   # the square, through a doorway that stands open. The light walk
   # already carries daylight one hop at full strength, so the room is
@@ -34,13 +34,13 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - /stuff/thing/firebox/Oven
+    - /platform/thing/firebox/Oven
     - /trade/baking/thing/dough-trough
     - /trade/baking/thing/starter-crock
     # ⭐ What bread is made of, to hand: two full sacks, a butt to dip from, salt
     # by the pinch, and a sheet to bake the first one on.
     - { template: /world/terminus/city/market/thing/bakery-flour, count: 2 }
-    - /stuff/thing/fixture/water-butt
+    - /goods/furniture/thing/fixture/water-butt
     - /goods/cuisine/thing/larder/kitchen-salt
     - /trade/cooking/thing/cookware/baking-sheet
     - /trade/cooking/thing/cookware/pie-tin
@@ -58,7 +58,7 @@ data:
     # ⚠ Bounded props, never a faucet (the fuel yard's own four baskets
     # are the precedent): a starting condition, not a supply. What
     # restocks it is the trade that makes it.
-    - { template: /stuff/thing/items/dry-log, count: 3 }
+    - { template: /goods/tools/thing/dry-log, count: 3 }
   cast:
     - /world/terminus/city/market/agent/baker
   details:

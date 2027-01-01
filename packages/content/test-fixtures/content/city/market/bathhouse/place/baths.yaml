@@ -20,15 +20,15 @@ data:
   adornments:
     - { template: /world/terminus/city/market/bathhouse/thing/bath-lamp, slot: lamp:baths }
   props:
-    - /stuff/thing/fixture/water-fixture/copper
+    - /goods/furniture/thing/fixture/water-fixture/copper
     # The cold tap beside the copper — a bath you draw yourself, cold, or
     # tempered from the copper (cleanliness, drive 21).
-    - /stuff/thing/fixture/water-fixture/bath-tap
-    - { template: /stuff/thing/fixture/furniture/tub, count: 3 }
+    - /goods/furniture/thing/fixture/water-fixture/bath-tap
+    - { template: /goods/furniture/thing/fixture/furniture/tub, count: 3 }
     # The attendant's stack — `dry me with towel` out of the tub (B56).
-    - { template: /stuff/thing/gear/towel, count: 3 }
+    - { template: /goods/tools/thing/gear/towel, count: 3 }
     - /trade/chandlery/thing/soap-bar
-    - /stuff/thing/fixture/midden
+    - /goods/furniture/thing/fixture/midden
     # ⭐ The slate and the attendant where the work is (found by the
     # drive): a paid service is done by a hand in the room with the tubs.
     - /world/terminus/city/market/bathhouse/thing/tariff

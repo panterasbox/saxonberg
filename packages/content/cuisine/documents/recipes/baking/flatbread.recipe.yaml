@@ -17,7 +17,7 @@ toolCapabilities: []
 outputTemplate: /goods/cuisine/thing/food/flatbread
 outputAppearance: a thin round blistered dark where it lay on the oven floor
 outputApplication: tangible
-outputMaterial: /stuff/idea/material/food/bread
+outputMaterial: /trade/baking/idea/material/food/bread
 requiresHeatK: 480
 maxHeatK: 560
 holdS: 300

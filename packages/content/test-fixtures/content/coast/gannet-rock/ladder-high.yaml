@@ -6,7 +6,7 @@ data:
   shortDescription: iron ladder up the light
   keywords: [ladder, rungs, tower, iron]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     High on the iron ladder, the tower's curve under your hands and the sea all round, gray and moving. The gallery rail is just above.
   coords:

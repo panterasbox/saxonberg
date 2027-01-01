@@ -24,9 +24,9 @@
 # but yours would mint `command`.
 class: /platform/agent/Mercenary
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   # ⚠ An `alternateNames:` block stood here. It was dead twice over: a
   # Mercenary is an Extra, which carries no name to have alternates FOR,
   # and it was authored as plain strings where the field takes

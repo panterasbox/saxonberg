@@ -161,7 +161,7 @@ beforeAll(async () => {
   // ⭐ Setup too: the bar asks for the price before it asks who can make the
   // drink (money-sweep #312), and a drive's character signs no Arrival Note —
   // so the patron carries coin (forty zorkmids; a coin is a hundredth).
-  await hand(patron, '/stuff/thing/Coin', { quantity: 4_000 });
+  await hand(patron, '/platform/thing/issued/Coin', { quantity: 4_000 });
 }, 300_000);
 
 afterAll(() => {

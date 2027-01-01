@@ -31,5 +31,5 @@ data:
   # ⚠ RAWHIDE, not leather. See the header: the pit is what makes leather,
   # and a row that shipped already made of it was the loop closed with a
   # faucet in the other direction.
-  _materialPath: /stuff/idea/material/organic/rawhide
+  _materialPath: /nature/idea/material/organic/rawhide
   mass: 25

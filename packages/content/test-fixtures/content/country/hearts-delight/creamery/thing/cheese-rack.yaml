@@ -8,5 +8,5 @@ data:
   keywords: [rack, "cheese rack", shelf, shelves, slats]
   longDescription: |
     Shelves of thin pine slats on oak uprights, the slats stained pale yellow where wheels have stood on them.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 30

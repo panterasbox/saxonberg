@@ -170,7 +170,7 @@ describe('the sea as a water a deck cites, and the sea fishery', () => {
     expect(read?.ref).toBe(`${SEA}@50.2,-4.5`);
     expect(read?.frozen).toBe(false);
     expect(read?.draw).toEqual({
-      materialPath: '/stuff/idea/material/bulk/salt-water',
+      materialPath: '/nature/idea/material/bulk/salt-water',
       temperatureK: sea.getWaterTemperatureK(),
     });
   });

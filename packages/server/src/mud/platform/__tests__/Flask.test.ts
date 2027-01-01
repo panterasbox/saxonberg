@@ -48,7 +48,7 @@ function makeCoffee(): Material {
     m.setSpecificHeat(Quantity.of(4186, "J/(kg·K)"));
     m.setThermalConductivity(Quantity.of(0.6, "W/(m·K)"));
     return m;
-  }, `/stuff/idea/material/_flask/coffee-${coffeeCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_flask/coffee-${coffeeCounter}`) as unknown as Material;
 }
 
 function flask(liters: number, tempK: number, sealed = true): Flask {
@@ -215,7 +215,7 @@ describe("Flask — thermos acceptance battery", () => {
       m.setDensity(Quantity.of(2000, "kg/m³"));
       m.setSpecificHeat(Quantity.of(880, "J/(kg·K)"));
       return m;
-    }, `/stuff/idea/material/_flask/clay-${coffeeCounter}`) as unknown as Material;
+    }, `/nature/idea/material/_flask/clay-${coffeeCounter}`) as unknown as Material;
   }
 
   function pot(kg: number, tempK: number, liters = 0): Receptacle {

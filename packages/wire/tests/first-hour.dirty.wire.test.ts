@@ -42,12 +42,12 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'first-hour.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'arcana', 'tpa'],
+  packs: ['platform', 'test-fixtures', 'tools', 'nature', 'arcana', 'tpa'],
   dirtyReason: DIRTY_REASON,
 });
 
 const CARD = '/system/tpa/thing/travel-card';
-const BACKPACK = '/stuff/thing/gear/backpack';
+const BACKPACK = '/goods/tools/thing/gear/backpack';
 
 const opened: Session[] = [];
 const log = (label: string, text: string): void => console.info(`[first-hour drive] ${label}: ${text.slice(0, 1200)}`);

@@ -7,7 +7,7 @@ data:
   shortDescription: "boiling floor"
   keywords: [floor, "boiling floor", boiling-house]
   register: definite
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # ⭐ Its opening is the louver in the roof, not the premises' window.
   ambientOpening: louver
   ambientIntensity: 1500
@@ -27,9 +27,9 @@ data:
   props:
     - /trade/sugar/thing/arch
     - /trade/sugar/thing/copper
-    - /stuff/thing/vessel/pail
-    - /stuff/thing/fixture/water-butt
-    - /stuff/thing/instrument/thermometer
+    - /trade/coopering/thing/pail
+    - /goods/furniture/thing/fixture/water-butt
+    - /goods/tools/thing/instrument/thermometer
     - /trade/milling/thing/quern
     # Empty sacks beside the quern: a pounded piece goes into one and it is
     # a sack of sugar (crafting's succession). With none, nothing was ever
@@ -43,7 +43,7 @@ data:
     # (sugar W6) Where a hauler lands island sugar, the table the refiner
     # shelves it on, and the nips he breaks the loaves with.
     - /trade/haulage/thing/receiving-bench
-    - /stuff/thing/fixture/fitting/table
+    - /goods/furniture/thing/fixture/fitting/table
     - /trade/sugar/thing/sugar-nips
     # ⭐ A piece of loaf sugar to seed the strike with (matter-model-overlaps
     # D15): a struck cone cools and HOLDS until something starts it. The

@@ -6,7 +6,7 @@ data:
   keywords: [mustard, crop, plant]
   longDescription: |
     A rough, bristly, branching weed of a plant that has been asked to stand in a row and is doing so.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/mustard
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/mustard
   nutrientDraw: 9

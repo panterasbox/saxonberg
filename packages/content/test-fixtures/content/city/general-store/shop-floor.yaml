@@ -47,7 +47,7 @@ data:
     - /world/terminus/city/general-store/consignment-shelf
     # A prime cut on the open shelf — the warm twin of the one in the cold
     # room, so a look at both reads the cold chain's whole point.
-    - /stuff/thing/items/prime-cut
+    - /nature/thing/prime-cut
     # ⭐⭐ A hearth (envelope W4) — the fire that heats WHERE YOU STAND,
     # as against a forge or an oven, which heat what you put in them.
     # A shop with a street door that opens all day is the room that
@@ -60,13 +60,13 @@ data:
     # AMBIGUOUS. The drive found it as a session that stopped answering
     # — a disambiguation prompt nobody replied to, wearing the costume
     # of a deadlock. A player would have hit exactly the same thing.
-    - /stuff/thing/firebox/Hearth
+    - /platform/thing/firebox/Hearth
     # ⭐ Fuel in reach of the fire — the fire build's content half. A
     # burner's fuel is a BED somebody fills now, so a hearth with nothing
     # beside it is a hearth nobody can light. ⚠ Bounded, never a faucet:
     # the store SELLS firewood off its price list, and these are the
     # two by the hearth for the shopkeeper's own fire.
-    - { template: /stuff/thing/items/dry-log, count: 2 }
+    - { template: /goods/tools/thing/dry-log, count: 2 }
     # ⭐ The store's loads on its meter (power-utility W6): three electric
     # shop lights — one row, so one line, *the shop lights* — and a charger
     # plugged in at the counter. With the walk-in cold room they are what a

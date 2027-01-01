@@ -9,5 +9,5 @@ data:
   category: ricotta-basket
   interiorBulk: true
   interiorCapacity: 1
-  _materialPath: /stuff/idea/material/textile/jute
+  _materialPath: /nature/idea/material/textile/jute
   mass: 0.2

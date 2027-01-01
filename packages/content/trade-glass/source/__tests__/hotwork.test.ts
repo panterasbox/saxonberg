@@ -27,7 +27,7 @@ import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persiste
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import Gather from "../thing/Gather";
 
-const IRON = "/stuff/idea/material/element/iron";
+const IRON = "/nature/idea/material/element/iron";
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = "HotWorkTestRoom";
 }
@@ -43,7 +43,7 @@ function glassMaterial(): Glass {
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     m.setMeltingPoint(Quantity.of(1300, "K"));
     return m;
-  }, `/stuff/idea/material/_test/hw-glass-${seq}`) as unknown as Glass;
+  }, `/nature/idea/material/_test/hw-glass-${seq}`) as unknown as Glass;
 }
 
 function gather(tempK: number): Gather {

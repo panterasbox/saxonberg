@@ -22,7 +22,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'place-rows.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'base-library', 'water', 'test-fixtures', ],
+  packs: ['platform', 'nature', 'water', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -39,18 +39,18 @@ const WORKS_FLOOR = `${YARDS}/rubber-works/place/ground/works/floor`;
 const FARMSTEAD_YARD = `${DELIGHT}/place/farmstead-yard`;
 const STEADING_YARD = `${WILDS}/steading/yard`;
 
-const BRICK = '/stuff/idea/material/ceramic/brick';
-const SLATE = '/stuff/idea/material/rock/slate';
+const BRICK = '/nature/idea/material/ceramic/brick';
+const SLATE = '/nature/idea/material/rock/slate';
 
 /** Every parent row the build added — none may be a place. */
 const PARENTS = [
-  '/stuff/place/open-ground',
-  '/stuff/place/brick-and-slate',
-  '/stuff/place/thick-brick-and-slate',
-  '/stuff/place/timber-shed',
-  '/stuff/place/stone-steading',
-  '/stuff/place/sawdust-packed',
-  '/stuff/place/granite-and-slate',
+  '/platform/place/open-ground',
+  '/platform/place/brick-and-slate',
+  '/platform/place/thick-brick-and-slate',
+  '/platform/place/timber-shed',
+  '/platform/place/stone-steading',
+  '/platform/place/sawdust-packed',
+  '/platform/place/granite-and-slate',
   `${SUGAR}/premises`,
   `${YARDS}/rubber-works/place/premises`,
   '/world/terminus/city/market/bathhouse/place/premises',

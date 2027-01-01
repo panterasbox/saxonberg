@@ -12,7 +12,7 @@
 # spile and a mature one two.
 #
 # ⚠ The sap is the SPECIES row's fact (`production:` on
-# `/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula`), not this
+# `/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula`), not this
 # row's — a birch gives sap whether it was planted in a panel or grew
 # where it fell.
 extends: /trade/forestry/thing/plant/kind/standard
@@ -22,9 +22,9 @@ data:
   keywords: [sapling, birch, tree, standard, "birch sapling"]
   longDescription: |
     A birch sapling, whippy and white-barked, staked against the wind.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula
   mass: 2
-  standardMaterialPath: /stuff/idea/material/wood/birch
+  standardMaterialPath: /nature/idea/material/wood/birch
   seedTemplatePath: /trade/forestry/thing/seed/birch-seed
   profile:
     moistureHappyAt: 0.25

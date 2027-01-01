@@ -5,8 +5,7 @@
   "type": "module",
   "description": "The ceramics trades — clay as a composition, green ware, the one rule that fires brick, tile and pottery, linings, glazes and the potter's hand.",
   "dependencies": {
-    "@saxonberg/content-base-library": "workspace:*",
-    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-nature": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-trade-quarrying": "workspace:*",
     "@saxonberg/content-trade-fuel": "workspace:*",

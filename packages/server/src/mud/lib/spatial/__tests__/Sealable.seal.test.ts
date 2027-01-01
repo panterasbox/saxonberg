@@ -52,7 +52,7 @@ describe('⭐ a seal', () => {
       const m = new Material();
       m.setTags(['wax']);
       return m;
-    }, '/stuff/idea/material/_seal/wax');
+    }, '/nature/idea/material/_seal/wax');
     const candle = makeStuff(() => {
       const g = new Good();
       g.setMaterial(wax);

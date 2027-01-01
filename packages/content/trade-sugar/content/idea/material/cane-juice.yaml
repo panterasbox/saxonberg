@@ -36,8 +36,8 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 277000
-  castTemplate: /stuff/thing/items/frozen-food
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 30 }]
+  castTemplate: /nature/thing/frozen-food
+  smells: [{ aroma: /nature/aromas/living/cut-leaves, strength: 30 }]
   name: cane juice
   keywords: [cane-juice, juice]
   appearance: pale green and cloudy, sweet and grassy
@@ -98,4 +98,4 @@ data:
       - [0, poor]
       - [0.88, fair]
       - [0.92, fine]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

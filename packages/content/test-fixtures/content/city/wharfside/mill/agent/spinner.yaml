@@ -4,17 +4,17 @@
 # shop, which is not an oversight and is not hers to fix. It is the fact
 # the whole build is arranged to let a player notice.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`). Until the envelope build no
+  # (`/platform/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   name: Sefa Roke
   keywords: [spinner, sefa, roke, wheel, hands, full, mouth, free]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["sefa", "roke"]
   shortDescription: "spinner at the wheel with her hands full and her mouth free"
   longDescription: |

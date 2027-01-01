@@ -7,5 +7,5 @@ data:
   longDescription: |
     One fat clove in its purple-striped skin, the flat root end just beginning to bristle. The big ones are kept for planting, because a big clove makes a big head.
   growsIntoPath: /goods/cuisine/thing/plant/garden-crop/garlic
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum
   mass: 0.006

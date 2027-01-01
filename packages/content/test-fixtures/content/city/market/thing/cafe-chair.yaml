@@ -1,4 +1,4 @@
-extends: /stuff/thing/kind/seat
+extends: /platform/thing/kind/seat
 data:
   shortDescription: bentwood chair
   keywords: [chair, seat, bentwood]

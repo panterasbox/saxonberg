@@ -42,9 +42,9 @@ import { setFlatTaps } from '@saxonberg/server/mud/lib/species/__tests__/flat-bo
 const row = (address: string): Record<string, unknown> =>
   (parse(readFileSync(rowFile(address), 'utf8')) as { data: Record<string, unknown> }).data;
 
-const HEVEA = '/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis';
-const LATEX = '/stuff/idea/material/organic/latex';
-const RAW = '/stuff/idea/material/organic/raw-rubber';
+const HEVEA = '/nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis';
+const LATEX = '/nature/idea/material/organic/latex';
+const RAW = '/nature/idea/material/organic/raw-rubber';
 const SHEET = '/trade/rubber/thing/raw-rubber-sheet';
 const DAY = 86_400;
 
@@ -78,7 +78,7 @@ function stem(): SapStandard {
 }
 
 function latex(): Material {
-  const d = row('/stuff/idea/material/organic/latex');
+  const d = row('/nature/idea/material/organic/latex');
   return makeStuffAtPath(() => {
     const m = new Polymer();
     m.setName('latex');

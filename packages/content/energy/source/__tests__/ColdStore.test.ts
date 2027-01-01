@@ -64,7 +64,7 @@ function makeFridge(): ColdStore {
   const f = makeStuff(() => new ColdStore());
   f.interiorVolumeM3 = 0.3;
   (f as unknown as { setEnclosure(x: unknown): void }).setEnclosure({
-    material: '/stuff/idea/material/wood/pine',
+    material: '/nature/idea/material/wood/pine',
     thicknessM: 0.08,
   });
   f.setSetpointK(277);
@@ -96,7 +96,7 @@ describe('ColdStore / ColdRoom over the grid', () => {
       m.setDensity(Quantity.of(500, 'kg/m³'));
       m.setSpecificHeat(Quantity.of(1700, 'J/(kg·K)'));
       return m;
-    }, '/stuff/idea/material/wood/pine');
+    }, '/nature/idea/material/wood/pine');
   });
   afterEach(() => StuffApi.clearAll());
 

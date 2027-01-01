@@ -6,6 +6,6 @@ data:
   shortDescription: lump of chalk
   longDescription: >-
     A soft white lump that marks everything it touches.
-  _materialPath: /stuff/idea/material/rock/chalk
+  _materialPath: /nature/idea/material/rock/chalk
   mass: 2
   quantity: 1

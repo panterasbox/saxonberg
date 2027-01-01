@@ -1,0 +1,15 @@
+# A mace — a flanged head on a straight haft, WEDGED. Run by `fit mace`.
+# The smith forges the head (`forge mace-head`); the haft is a
+# woodworker's. The flanges are what turn a club into a weapon that
+# answers plate, and they are all in the head.
+name: Mace
+keywords: [mace]
+inputSlots:
+  - { slot: mace-head, category: metal, minGrade: fair, kind: item, count: 1 }
+  - { slot: haft, category: wood, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: []
+outputTemplate: /goods/arms/thing/mace
+outputMaterial: ''
+outputApplication: tangible
+difficulty: easy
+discipline: smithing

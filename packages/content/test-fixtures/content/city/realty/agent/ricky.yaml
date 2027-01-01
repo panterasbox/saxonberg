@@ -14,7 +14,7 @@
 # here that leads to one.
 class: /world/terminus/city/realty/agent/Realtor
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   # ⭐ The plat books fronted here (the scan sweep — named, never searched for).
   books:
@@ -23,7 +23,7 @@ data:
   name: Ricky
   keywords: [shiny, ricky, land, agent, good, coat, gone, slightly]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: land agent in a good coat gone slightly shiny
   longDescription: |
     A trim, quick man in a coat that was expensive about six years ago, with a rule in his breast pocket where another man would keep a pen. He talks about ground the way other people talk about weather — constantly, cheerfully, and with the assumption that you are as interested as he is.

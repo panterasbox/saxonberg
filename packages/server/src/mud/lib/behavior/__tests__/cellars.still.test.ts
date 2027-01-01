@@ -47,9 +47,9 @@ import {
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { forgetProfiles, rememberSchedule } from '../../maturation/__tests__/profiles';
 
-const CHARGE = '/stuff/idea/material/_test/still-leg-wash';
-const PRODUCT = '/stuff/idea/material/_test/still-leg-spirit';
-const RESIDUE = '/stuff/idea/material/_test/still-leg-dregs';
+const CHARGE = '/nature/idea/material/_test/still-leg-wash';
+const PRODUCT = '/nature/idea/material/_test/still-leg-spirit';
+const RESIDUE = '/nature/idea/material/_test/still-leg-dregs';
 
 /** The house still, with its heat a settable seam (see Fractionating tests). */
 class TestStill extends FractionatingMixin(

@@ -5,6 +5,6 @@ data:
   keywords: [belly, "pork belly", slab, cut]
   longDescription: >-
     A wide limp slab with the skin on, pink and white and pink and white, like a cliff.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/belly
+  _materialPath: /nature/idea/material/tissue/muscles/pork/belly
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/belly
+    - /nature/idea/material/tissue/muscles/pork/belly

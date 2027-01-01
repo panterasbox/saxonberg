@@ -30,8 +30,8 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import { PersistenceManager } from '@saxonberg/server/mud/lib/persistence/__tests__/backend-store';
 import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
 
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const COPPER = '/stuff/idea/material/element/copper';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const COPPER = '/nature/idea/material/element/copper';
 const ORE_ROW = '/world/fx/thing/copper-ore';
 
 /**
@@ -147,7 +147,7 @@ describe('the ore lump', () => {
 
   it('a lump of something with no copper in it yields an honest ZERO, never an invented figure', () => {
     const o = lump(1, 0.5);
-    expect(o.metalFractionOf('/stuff/idea/material/element/iron')).toBe(0);
+    expect(o.metalFractionOf('/nature/idea/material/element/iron')).toBe(0);
   });
 
   it('grade is clamped to a fraction — a row cannot author 300% copper ore', () => {

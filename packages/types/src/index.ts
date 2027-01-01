@@ -7529,7 +7529,7 @@ export interface BlueprintSummary {
   baseClass: string;
   /** The effective mixin set's `_mixinName`s, sorted. */
   mixinNames: string[];
-  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/platform/thing/firebox/Campfire`). */
   classPath?: string;
   /** Hierarchy grouping — a parent blueprintId or category key. */
   parent?: string;
@@ -7595,7 +7595,7 @@ export interface BlueprintWriteResult {
 export interface CreateTemplateInput {
   /** The new template path (`/world/<zone>/<leaf>`). Must not already exist. */
   path: string;
-  /** The backing class the template points at (`/stuff/thing/Coin`). */
+  /** The backing class the template points at (`/platform/thing/issued/Coin`). */
   classPath: string;
   /** The template's initial `data` block. */
   data: Record<string, unknown>;

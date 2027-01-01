@@ -9,6 +9,6 @@ data:
   longDescription: >-
     A timber derrick leaning out over the water, its cable running from a
     hand-cranked drum on the quay down to the bell below.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 400
   fixedInPlace: true

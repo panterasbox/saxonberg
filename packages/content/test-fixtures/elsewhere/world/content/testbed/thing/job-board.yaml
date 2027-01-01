@@ -7,5 +7,5 @@ data:
   longDescription: >
     A public noticeboard on a post, pinned with slips of work wanted and
     work offered.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 15

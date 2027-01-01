@@ -35,9 +35,9 @@ describe('lint:folders arm C — the cap', () => {
   it(`${CAP} files pass; a ${CAP + 1}th fails and names the families`, () => {
     pack('a', '/stuff');
     for (let i = 0; i < CAP; i++) {
-      row('a', `/stuff/thing/coat-${i}`, 'extends: /stuff/thing/clothes/kind/top\n');
+      row('a', `/stuff/thing/coat-${i}`, 'extends: /platform/thing/clothes/kind/top\n');
     }
-    row('a', '/stuff/thing/clothes/kind/top', 'abstract: true\nclass: /k/Thing\n');
+    row('a', '/platform/thing/clothes/kind/top', 'abstract: true\nclass: /k/Thing\n');
     expect(run().overCap).toEqual([]);
     row('a', '/stuff/thing/hammer', 'class: /platform/thing/Tool\n');
     const [finding] = run().overCap;
@@ -84,20 +84,20 @@ describe('lint:folders arm C — the cap', () => {
 describe('lint:folders arm F — one family', () => {
   beforeEach(() => {
     pack('a', '/stuff');
-    row('a', '/stuff/thing/clothes/kind/top', 'abstract: true\nclass: /k/Thing\n');
+    row('a', '/platform/thing/clothes/kind/top', 'abstract: true\nclass: /k/Thing\n');
     row('a', '/stuff/thing/tools/kind/blade', 'abstract: true\nclass: /k/Thing\n');
   });
 
   it('a row of a family whose folder exists, sitting elsewhere, fails and names the folder', () => {
-    row('a', '/stuff/thing/top/shirt', 'extends: /stuff/thing/clothes/kind/top\n');
-    row('a', '/stuff/thing/gear/smock', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/shirt', 'extends: /platform/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/gear/smock', 'extends: /platform/thing/clothes/kind/top\n');
     expect(run().familyFindings).toContain(
       '/stuff/thing/gear/smock is a top; its family\'s folder is /stuff/thing/top',
     );
   });
 
   it("a row in another family's folder fails and names it", () => {
-    row('a', '/stuff/thing/top/shirt', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/shirt', 'extends: /platform/thing/clothes/kind/top\n');
     row('a', '/stuff/thing/top/knife', 'extends: /stuff/thing/tools/kind/blade\n');
     const f = run().familyFindings;
     expect(f).toContain('/stuff/thing/top/knife sits in /stuff/thing/top, but is not a top');
@@ -105,32 +105,32 @@ describe('lint:folders arm F — one family', () => {
   });
 
   it('a kind/ folder with a concrete row fails', () => {
-    row('a', '/stuff/thing/clothes/kind/smock', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/platform/thing/clothes/kind/smock', 'extends: /platform/thing/clothes/kind/top\n');
     expect(run().familyFindings).toContain(
-      '/stuff/thing/clothes/kind/smock sits in /stuff/thing/clothes/kind, but is not a kind',
+      '/platform/thing/clothes/kind/smock sits in /platform/thing/clothes/kind, but is not a kind',
     );
   });
 
   it('a folder named like a family whose rows are mostly not that family is a subject folder', () => {
     row('a', '/stuff/thing/top/lamp', 'extends: /stuff/thing/tools/kind/blade\n');
     row('a', '/stuff/thing/top/rake', 'extends: /stuff/thing/tools/kind/blade\n');
-    row('a', '/stuff/thing/top/shirt', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/shirt', 'extends: /platform/thing/clothes/kind/top\n');
     const r = run();
     expect(r.familyFindings.filter((x) => x.includes('/stuff/thing/top/'))).toEqual([]);
     expect(r.subjectFolders).toContain('/stuff/thing/top');
   });
 
   it("only a row's nearest family sends it to a folder, never a broader one", () => {
-    row('a', '/stuff/thing/clothes/kind/shirtlike', 'abstract: true\nextends: /stuff/thing/clothes/kind/top\n');
-    row('a', '/stuff/thing/top/vest', 'extends: /stuff/thing/clothes/kind/top\n');
-    row('a', '/stuff/thing/gear/tee', 'extends: /stuff/thing/clothes/kind/shirtlike\n');
+    row('a', '/platform/thing/clothes/kind/shirtlike', 'abstract: true\nextends: /platform/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/vest', 'extends: /platform/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/gear/tee', 'extends: /platform/thing/clothes/kind/shirtlike\n');
     expect(run().familyFindings.filter((x) => x.includes('tee'))).toEqual([]);
   });
 
   it('a zone heading its own folder may sit in a family folder', () => {
-    row('a', '/stuff/thing/top/shirt', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/shirt', 'extends: /platform/thing/clothes/kind/top\n');
     row('a', '/stuff/thing/top/hall', 'class: /k/Zone\n');
-    row('a', '/stuff/thing/top/hall/peg', 'extends: /stuff/thing/clothes/kind/top\n');
+    row('a', '/stuff/thing/top/hall/peg', 'extends: /platform/thing/clothes/kind/top\n');
     expect(run().familyFindings.filter((x) => x.includes('hall'))).toEqual([]);
   });
 

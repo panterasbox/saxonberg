@@ -158,7 +158,7 @@ const BAND_LINES: Record<TanBand, string> = {
 export const LEATHERWORK = 'leatherwork';
 
 /** What a tanned skin becomes. */
-const LEATHER = '/stuff/idea/material/organic/leather';
+const LEATHER = '/nature/idea/material/organic/leather';
 
 /**
  * What working a pit puts on the tanner (cleanliness D6) — the fat of the

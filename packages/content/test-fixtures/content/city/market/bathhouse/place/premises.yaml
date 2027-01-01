@@ -4,7 +4,7 @@
 #
 # ABSTRACT: a premises row is never a place and never a room (place-rows D5).
 abstract: true
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   # ⭐ Daylight through the high windows (the light-sources rule).

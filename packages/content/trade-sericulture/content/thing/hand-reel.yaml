@@ -10,5 +10,5 @@ data:
     A light wooden swift on a crank handle, with a hook to clamp it to the edge of a table and a glass eye to lead the thread through.
   capabilities:
     - { kind: reeling, rate: 1 }
-  _materialPath: /stuff/idea/material/wood/beech
+  _materialPath: /nature/idea/material/wood/beech
   mass: 3

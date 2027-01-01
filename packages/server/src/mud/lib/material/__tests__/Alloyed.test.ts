@@ -27,9 +27,9 @@ import { StuffApi } from '../../../api/stuff';
 import type { Stuff } from '../../stuff/Stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
-const IRON = '/stuff/idea/material/element/iron';
-const CARBON = '/stuff/idea/material/element/carbon';
-const STEEL = '/stuff/idea/material/alloy/steel';
+const IRON = '/nature/idea/material/element/iron';
+const CARBON = '/nature/idea/material/element/carbon';
+const STEEL = '/nature/idea/material/alloy/steel';
 
 class TestBar extends AlloyedMixin(Good) {
   static _mixinName = 'TestBarAlloyed';

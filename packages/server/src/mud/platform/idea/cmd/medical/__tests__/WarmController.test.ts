@@ -76,7 +76,7 @@ function burningLog(): Firewood {
     m.setThermalConductivity(Quantity.of(0.17, 'W/(m·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(28, '%'));
     return m;
-  }, `/stuff/idea/material/_test/warmwood-${woodSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_test/warmwood-${woodSeq}`) as unknown as Material;
   const log = makeStuff(() => {
     const w = new Firewood();
     w.setMass(Quantity.of(2, 'kg'));

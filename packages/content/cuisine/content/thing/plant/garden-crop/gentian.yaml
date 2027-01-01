@@ -5,7 +5,7 @@ data:
   keywords: [gentian, bitterwort, crop, plant]
   longDescription: |
     Broad ribbed leaves in pairs, each pair clasping the stem like two hands round a cup. A cow will walk round it.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/gentian
   harvestTemplatePath: /goods/cuisine/thing/produce/spice/gentian
   nutrientDraw: 5

@@ -4,6 +4,6 @@
 abstract: true
 class: /trade/forestry/thing/Standard
 data:
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  _materialPath: /nature/idea/material/tissue/plant-tissue
   lifecycleState: alive
   discipline: silviculture

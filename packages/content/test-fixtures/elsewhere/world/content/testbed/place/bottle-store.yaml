@@ -17,4 +17,4 @@ data:
   props:
     - /world/testbed/thing/lamp
     - /world/testbed/thing/shards/swept-glass
-    - /stuff/thing/vessel/bottle
+    - /goods/tableware/thing/vessel/bottle

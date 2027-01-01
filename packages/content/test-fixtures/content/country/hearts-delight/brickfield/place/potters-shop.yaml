@@ -16,13 +16,13 @@ data:
   # ⭐ A potter's shop, not the brickfield's 20 m cell: a 8000 m³ barn could
   # not be warmed by anything (the ceramics browser walk).
   extent: 6
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientSource: sky
   ambientOpening: door
   enclosure:
-    material: /stuff/idea/material/ceramic/brick
+    material: /nature/idea/material/ceramic/brick
     thicknessM: 0.23
-  roof: { material: /stuff/idea/material/wood/oak, thicknessM: 0.02 }
+  roof: { material: /nature/idea/material/wood/oak, thicknessM: 0.02 }
   floor:
     material: /world/terminus/country/hearts-delight/idea/material/alluvial-clay
     worked: true
@@ -43,14 +43,14 @@ data:
     - /trade/ceramics/thing/turning-tool
     - /world/terminus/country/hearts-delight/brickfield/thing/ware-shelf
     - { template: /trade/ceramics/thing/pyrometric-cones, count: 4 }
-    - { template: /stuff/thing/vessel/pail, count: 2 }
-    - /stuff/thing/fixture/water-butt
+    - { template: /trade/coopering/thing/pail, count: 2 }
+    - /goods/furniture/thing/fixture/water-butt
     # What a glaze is made of, a starting heap of each — bounded.
     - { template: /trade/fuel/thing/wood-ash, count: 3 }
-    - /stuff/thing/lead-pig
+    - /trade/smelting/thing/bar/lead-pig
     # ⭐ Salt for the salt glaze (D16): thrown into the kiln at its peak, it
     # is vapor in the kiln's air. Bounded, like the rest.
-    - { template: /stuff/thing/salt-crystals, count: 3 }
+    - { template: /nature/thing/salt-crystals, count: 3 }
     # The kiln's fuel, bounded.
     - { template: /trade/fuel/thing/charcoal, count: 6 }
     # ⭐ The drying stove and its cordwood (the browser walk: green ware froze

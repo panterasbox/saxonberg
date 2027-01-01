@@ -67,39 +67,39 @@ function dressableBody(): Creature {
       key: 'body.torso',
       parent: null,
       tissues: [
-        { tissuePath: '/stuff/idea/material/tissue/bone', share: 0.169133 },
-        { tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.676533 },
+        { tissuePath: '/nature/idea/material/tissue/bone', share: 0.169133 },
+        { tissuePath: '/nature/idea/material/tissue/flesh', share: 0.676533 },
       ],
     },
     {
       key: 'body.head',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.105708 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.105708 }],
     },
     {
       key: 'body.arm.left.hand',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.021142 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.021142 }],
     },
     {
       key: 'body.arm.right.hand',
       parent: 'body.torso',
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.021142 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.021142 }],
     },
     // ⚠ An ORGAN — no external surface, and excluded from the weighting.
     {
       key: 'body.torso.heart',
       parent: 'body.torso',
       governs: ['heartRate'],
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/muscle', share: 0.006342 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/muscle', share: 0.006342 }],
     },
   ]);
-  planPath = `/stuff/idea/species/BodyPlan/cover-${n}`;
+  planPath = `/nature/idea/species/BodyPlan/cover-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cover-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cover-${n}`);
 
   const body = makeStuff(() => new Creature());
   body.setSpecies(species);
@@ -119,7 +119,7 @@ function fiber(
   m.setDensity(Quantity.of(opts.density, 'kg/m³'));
   m.setThermalConductivity(Quantity.of(opts.conductivity, 'W/(m·K)'));
   m.setWaterAbsorptionCapacity(Quantity.of(opts.absorption, '%'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/textile/${name}-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/textile/${name}-${seq++}`);
   return m;
 }
 
@@ -472,17 +472,17 @@ describe('⭐ sleeves cover the arms (cast-in-winter W3)', () => {
       { name: 'torso', accepts: 'WearableMixin', capacity: 4, covers: ['body.torso'] },
       { name: 'arms', accepts: 'WearableMixin', capacity: 4, covers: ['body.arm.left', 'body.arm.right'] },
     ]);
-    const flesh = '/stuff/idea/material/tissue/flesh';
+    const flesh = '/nature/idea/material/tissue/flesh';
     setFlatParts(plan, [
       { key: 'body.torso', parent: null, tissues: [{ tissuePath: flesh, share: 0.7 }] },
       { key: 'body.arm.left', parent: 'body.torso', tissues: [{ tissuePath: flesh, share: 0.15 }] },
       { key: 'body.arm.right', parent: 'body.torso', tissues: [{ tissuePath: flesh, share: 0.15 }] },
     ]);
-    planPath = `/stuff/idea/species/BodyPlan/arms-${n}`;
+    planPath = `/nature/idea/species/BodyPlan/arms-${n}`;
     stampTemplatePathForTest(plan, planPath);
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/arms-${n}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/arms-${n}`);
     const body = makeStuff(() => new Creature());
     body.setSpecies(species);
     return body;

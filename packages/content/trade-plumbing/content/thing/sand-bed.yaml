@@ -15,5 +15,5 @@ data:
   castTemplate: /trade/plumbing/thing/lead-sheet
   discipline: plumbing
   fixedInPlace: true
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 120

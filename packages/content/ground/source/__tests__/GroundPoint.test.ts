@@ -35,8 +35,8 @@ import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZon
 class TestFixture extends GroundPointMixin(Thing) {}
 
 const DEPOSIT_PATH = '/test/idea/deposit/fixture';
-const BRINE = '/stuff/idea/material/bulk/salt-water';
-const WATER = '/stuff/idea/material/bulk/water';
+const BRINE = '/nature/idea/material/bulk/salt-water';
+const WATER = '/nature/idea/material/bulk/water';
 
 function stubZone(cellSize: number, deposit: string | null) {
   // A CartesianZone-shaped stub: the cell size is asked by `instanceof`
@@ -80,7 +80,7 @@ const BODY: FluidBody = {
 function installDeposit(): Deposit {
   const d = makeStuffAtPath(() => new Deposit(), DEPOSIT_PATH) as Deposit;
   d.setName('fixture');
-  d.setStratigraphy([{ toZ: -400, host: '/stuff/idea/material/rock/slate' }]);
+  d.setStratigraphy([{ toZ: -400, host: '/nature/idea/material/rock/slate' }]);
   d.setWaterTable(-45);
   d.setLode(null);
   d.setFluids([BODY]);
@@ -199,7 +199,7 @@ describe('the reads, through the container\'s zone', () => {
     installDeposit();
     const f = standing(room([0, 0, 0], stubZone(1, DEPOSIT_PATH)));
     const sample = (await f.sampleAtDepth(100))!;
-    expect(sample.hostPath).toBe('/stuff/idea/material/rock/slate');
+    expect(sample.hostPath).toBe('/nature/idea/material/rock/slate');
     expect(sample.hardnessMPa).toBeGreaterThan(0);
   });
 

@@ -79,7 +79,7 @@ import type { CommandResult } from '../src/harness';
 
 declareFile({
   file: 'cms.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'wiki-starter', 'species', 'trade-glass', 'trade-farming', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'wiki-starter', 'nature', 'trade-glass', 'trade-farming', 'tableware'],
   dirtyReason:
     'edits the annex lot row and two /trade/glass rows, creates an annex row and a wiki page, leaves revoked access-token documents, and restarts the world twice (step 12 with the box\'s prepare)',
 });
@@ -771,7 +771,7 @@ suite('the CMS — the blocking drive', () => {
     }
     const a = await TokenSocket.open(noRead);
     try {
-      for (const line of ['cat /stuff/idea/species/lambret', 'query me', 'recall lambret']) {
+      for (const line of ['cat /nature/idea/species/lambret', 'query me', 'recall lambret']) {
         const r = await a.cmd(line);
         expect(r.status, `${line}: ${JSON.stringify(r)}`).not.toBe('ok');
         expect(r.said, line).toContain('this token cannot read.');
@@ -781,7 +781,7 @@ suite('the CMS — the blocking drive', () => {
     }
     const b = await TokenSocket.open(withRead);
     try {
-      const out = await b.cmd('cat /stuff/idea/species/lambret');
+      const out = await b.cmd('cat /nature/idea/species/lambret');
       expect(out.status).not.toBe('ok');
       expect(out.said).toContain(`this token reaches only ${ANNEX}.`);
       const inside = await b.cmd(`cat ${LOT}`);
@@ -956,7 +956,7 @@ suite('the CMS — the blocking drive', () => {
       expectOk(worn);
       const started = worn.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
       if (started?.engagementId) await keeper.awaitActivity(started.engagementId);
-      const spoon = await hand(keeper, '/stuff/thing/cutlery/horn-spoon');
+      const spoon = await hand(keeper, '/goods/tableware/thing/cutlery/horn-spoon');
       expectOk(await keeper.cmd(`put #${spoon} in "inner pocket"`));
       potBefore = await lookAt(keeper, 'pot');
       coatBefore = await lookAt(keeper, 'greatcoat');

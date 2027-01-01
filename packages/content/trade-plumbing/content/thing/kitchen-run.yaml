@@ -5,7 +5,7 @@
 class: /platform/thing/PipeRun
 data:
   # What the run carries (load-on-use W8: a class's material is content).
-  carries: /stuff/idea/material/bulk/water
+  carries: /nature/idea/material/bulk/water
   shortDescription: kitchen pipe run
   keywords: [run, "pipe run", "kitchen run", plumbing, pipes]
   register: definite
@@ -13,7 +13,7 @@ data:
     A channel chased into the plaster and a hole bored through the floor
     where the pipe comes up to the sink, held to the wall in iron
     brackets.
-  _materialPath: /stuff/idea/material/element/lead
+  _materialPath: /nature/idea/material/element/lead
   unlaid: true
   mass: 20
   lengthM: 6

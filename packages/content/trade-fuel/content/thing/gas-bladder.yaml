@@ -24,7 +24,7 @@ data:
     A limp bag of rubberized cloth, dull-shining and sulfur-smelling, with
     a brass tap and a screw clamp at the neck. Full, it is an awkward pillow of a thing and
     nobody wants to be carrying it near a flame.
-  _materialPath: /stuff/idea/material/textile/rubberized-cloth
+  _materialPath: /nature/idea/material/textile/rubberized-cloth
   mass: 2
   interiorBulk: true
   interiorCapacity: 400

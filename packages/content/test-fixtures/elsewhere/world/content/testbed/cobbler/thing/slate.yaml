@@ -10,7 +10,7 @@ data:
   longDescription: |
     A slate nailed beside the door. BOOTS & SHOES TO YOUR FOOT, it says, and under that SOLES, and a figure against each, and under everything, in a different chalk: PAID FOR IS KEPT TILL CALLED FOR.
   mass: 1.2
-  _materialPath: /stuff/idea/material/rock/slate
+  _materialPath: /nature/idea/material/rock/slate
   prices:
     boots: 20
     shoes: 12
@@ -25,7 +25,7 @@ data:
     resole: Resoling
   commissions:
     boots:
-      makes: /trade/tailoring/recipes/leather-boots
+      makes: /goods/arms/recipes/leather-boots
       taken: 'takes {whose} foot on a sheet of paper. "Boots to {whose} foot. Come back tomorrow."'
     shoes:
       makes: /trade/tailoring/recipes/leather-shoes

@@ -21,5 +21,5 @@ data:
   keywords: [egg, eggs]
   longDescription: >-
     Brown and dirty and still warm, with a feather stuck to it.
-  _materialPath: /stuff/idea/material/food/egg
+  _materialPath: /trade/ranching/idea/material/food/egg
   mass: 0.06

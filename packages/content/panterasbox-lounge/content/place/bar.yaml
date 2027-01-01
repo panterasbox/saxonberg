@@ -162,8 +162,8 @@ data:
     # because a dressing is consumed: one is a demonstration, two is a
     # supply. ⚠ `as:` on both, not two bare repeats (`lint:census` clause
     # (e)): named, a child row can substitute either one.
-    - { template: /stuff/thing/bandage, as: dressing-1, on: /trade/hospitality/thing/back-bar }
-    - { template: /stuff/thing/bandage, as: dressing-2, on: /trade/hospitality/thing/back-bar }
+    - { template: /goods/tools/thing/bandage, as: dressing-1, on: /trade/hospitality/thing/back-bar }
+    - { template: /goods/tools/thing/bandage, as: dressing-2, on: /trade/hospitality/thing/back-bar }
     # ⭐ The house tablet REPLACES the parent's, in place, because both
     # carry `as: tablet`.
     - { template: /world/lounge/thing/house-tablet, as: tablet, on: /trade/hospitality/thing/back-bar }

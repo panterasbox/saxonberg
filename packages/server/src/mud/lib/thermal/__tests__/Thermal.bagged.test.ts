@@ -64,7 +64,7 @@ beforeEach(() => void standRootBiome());
 
 /** The biome default every room below sits in — and does NOT read. */
 const BIOME_K = 283;
-const INDOOR = "/stuff/idea/biome/_bagged/indoor";
+const INDOOR = "/nature/idea/biome/_bagged/indoor";
 
 class Loaf extends ThermalMixin(Good) {
   static _mixinName = "BaggedLoaf";
@@ -85,7 +85,7 @@ function breadMaterial(): Material {
     m.setThermalConductivity(Quantity.of(0.3, "W/(m·K)"));
     m.setDensity(Quantity.of(400, "kg/m³"));
     return m;
-  }, `/stuff/idea/material/_bagged/bread-${counter}`) as unknown as Material;
+  }, `/nature/idea/material/_bagged/bread-${counter}`) as unknown as Material;
 }
 
 function loaf(k: number): Loaf {
@@ -112,7 +112,7 @@ function room(envelopeK: number): Location {
   zone.addLocation(r, 0, 0, 0);
   (r as unknown as Record<string, unknown>)._biomePath = INDOOR;
   (r as unknown as { setEnclosure(f: unknown): void }).setEnclosure({
-    material: "/stuff/idea/material/_bagged/oak",
+    material: "/nature/idea/material/_bagged/oak",
     thicknessM: 0.02,
   });
   (r as unknown as { envelopeOutsideK: number }).envelopeOutsideK = envelopeK;
@@ -167,7 +167,7 @@ describe("⭐⭐ a bagged thing reads the nearest air", () => {
       m.setDensity(Quantity.of(700, "kg/m³"));
       m.setSpecificHeat(Quantity.of(1600, "J/(kg·K)"));
       return m;
-    }, "/stuff/idea/material/_bagged/oak");
+    }, "/nature/idea/material/_bagged/oak");
     makeStuffAtPath(() => {
       const b = new Biome();
       b.setDefaultTemperature(Quantity.of(BIOME_K, "K"));

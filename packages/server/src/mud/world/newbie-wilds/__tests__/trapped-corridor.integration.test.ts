@@ -107,7 +107,7 @@ function loadSeedDir(prefix: string): Doc[] {
 }
 
 /** The whole in-memory store: PH + the delve zone + its rooms + the generic
- *  trap objects (now homed in `/stuff/thing/traps/`) + a treeline stub. */
+ *  trap objects (now homed in `/goods/arms/thing/traps/`) + a treeline stub. */
 function trapsStore(): Doc[] {
   return [
     { path: PH, class: PH, data: {} },
@@ -118,14 +118,14 @@ function trapsStore(): Doc[] {
     // The delve's own fixtures (cordage: the timber post at the pit's lip).
     ...loadSeedDir('/world/newbie-wilds/delve/thing'),
     // The generic trap objects, cloned into the corridors via `props`.
-    ...loadSeedDir('/stuff/thing/traps'),
+    ...loadSeedDir('/goods/arms/thing/traps'),
     // The lip post's material. Staging a prop asks whether it FITS its
     // enclosed place (size and carrying D7), which reads the post's volume
     // off its oak's density — so the material it cites is a row the store
     // must answer. A stub with the density, not the commons row: the real
     // one cites aromas, ash and units this harness never stands up.
     {
-      path: '/stuff/idea/material/wood/oak',
+      path: '/nature/idea/material/wood/oak',
       class: '/platform/idea/material/Wood',
       data: { name: 'oak', keywords: ['oak'], density: 750 },
     },
@@ -235,7 +235,7 @@ function steel(): Metal {
   m.setName('steel');
   m.setHardness(Quantity.of(600, 'MPa'));
   m.setToughness(Quantity.of(200, 'MJ/m³'));
-  stampTemplatePathForTest(m, `/stuff/idea/material/alloy/steel-td-${n}-${++delverCounter}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/alloy/steel-td-${n}-${++delverCounter}`);
   return m;
 }
 
@@ -328,10 +328,10 @@ beforeEach(async () => {
   EventApi._setRegistryForTesting(reg);
   n++;
   delverCounter = 0;
-  bodyplanPath = `/stuff/idea/species/BodyPlan/traps-biped-${n}`;
+  bodyplanPath = `/nature/idea/species/BodyPlan/traps-biped-${n}`;
   sharedSpecies = makeStuff(() => new Species());
   sharedSpecies.setBodyPlan(footedBodyPlan());
-  stampTemplatePathForTest(sharedSpecies, `/stuff/idea/species/traps/biped-${n}`);
+  stampTemplatePathForTest(sharedSpecies, `/nature/idea/species/traps/biped-${n}`);
   // Stand the whole sphere up from a single anchor (cascades every room +
   // clones every trap + secret).
   await StuffApi.singleton('/world/newbie-wilds/delve/vestibule');

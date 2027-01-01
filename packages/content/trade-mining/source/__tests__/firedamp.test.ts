@@ -45,7 +45,7 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import Deposit from '@saxonberg/content-ground/source/idea/Deposit';
 
 const REJECTION = '/world/terminus/hills/rejection';
-const FIREDAMP = '/stuff/idea/material/gas/firedamp';
+const FIREDAMP = '/nature/idea/material/gas/firedamp';
 
 function row(address: string): Record<string, unknown> {
   return YAML.parse(readFileSync(rowFile(address), 'utf8')) as Record<string, unknown>;
@@ -69,7 +69,7 @@ function ferrow(): Deposit {
 
 /** The firedamp material, as the pack ships it. */
 function firedamp(): FuelGas {
-  const data = (row('/stuff/idea/material/gas/firedamp').data ?? {}) as Record<string, unknown>;
+  const data = (row('/nature/idea/material/gas/firedamp').data ?? {}) as Record<string, unknown>;
   return makeStuffAtPath(() => {
     const m = new FuelGas();
     m.setName(String(data.name));
@@ -89,10 +89,10 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   for (const [path, mpa] of [
-    ['/stuff/idea/material/rock/slate', 90],
-    ['/stuff/idea/material/rock/granite', 200],
-    ['/stuff/idea/material/mineral/malachite', 200],
-    ['/stuff/idea/material/mineral/goethite', 450],
+    ['/nature/idea/material/rock/slate', 90],
+    ['/nature/idea/material/rock/granite', 200],
+    ['/nature/idea/material/mineral/malachite', 200],
+    ['/nature/idea/material/mineral/goethite', 450],
   ] as const) {
     const m = makeStuffAtPath(() => new FuelGas(), path);
     (m as unknown as { hardness: Quantity<'MPa'> }).hardness = Quantity.of(

@@ -70,7 +70,7 @@ function thermalBody(stampedK: number): ThermalThing {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
     return m;
-  }, `/stuff/idea/material/_weather/m-${matCounter}`) as unknown as Material;
+  }, `/nature/idea/material/_weather/m-${matCounter}`) as unknown as Material;
   return makeStuff(() => {
     const t = new ThermalThing();
     t.setMass(Quantity.of(0.3, 'kg'));
@@ -91,7 +91,7 @@ function installRootBiome(): void {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 }
 
 /** A SkyExposed room (weather-eligible) with a Thermal body inside it. */
@@ -101,9 +101,9 @@ async function skyRoomWithBody(): Promise<{
 }> {
   const biome = makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
-    b.setExtendsBiomePath('/stuff/idea/biome/universe');
+    b.setExtendsBiomePath('/nature/idea/biome/universe');
     return b;
-  }, '/stuff/idea/biome/outdoor/field');
+  }, '/nature/idea/biome/outdoor/field');
   const room = makeStuff(() => new TestRoom());
   room.setBiome(biome);
   const body = thermalBody(BASE_T);

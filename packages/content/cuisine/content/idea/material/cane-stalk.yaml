@@ -2,7 +2,7 @@
 # tag `cane` is what the crush recipe slots.
 class: /platform/idea/material/SolidFood
 data:
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 20 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves, strength: 20 }]
   name: sugar cane
   keywords: [cane, stalk, "sugar cane"]
   appearance: green-gold and jointed, sweet at the cut
@@ -52,5 +52,5 @@ data:
   ph: 5.3
   tags: ["solid", "food", "cane", "perishable", "once-living"]
   biologicalSource:
-    speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum
+    speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum
     tissueType: stalk

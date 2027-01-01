@@ -61,7 +61,7 @@ describe('sizeWords — never a number', () => {
   });
 
   it('an unstated length falls back to the species\' stature', () => {
-    const sp = makeStuffAtPath(() => new Species(), '/stuff/idea/species/_test/fish');
+    const sp = makeStuffAtPath(() => new Species(), '/nature/idea/species/_test/fish');
     sp.setStature(0.4);
     const f = makeStuff(() => new Fish());
     f.setSpecies(sp);
@@ -78,7 +78,7 @@ describe('the turned line', () => {
       m.setSpoilActivationEnergy(Quantity.of(60_000, 'J/mol'));
       m.setWaterActivity(0.99);
       return m;
-    }, '/stuff/idea/material/_test/flesh') as unknown as Flesh;
+    }, '/nature/idea/material/_test/flesh') as unknown as Flesh;
     const f = makeStuff(() => new Fish());
     f.setMaterial(flesh);
     expect(augment(f)).not.toMatch(/dead|turned|rotten/);

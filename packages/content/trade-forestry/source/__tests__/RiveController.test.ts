@@ -44,7 +44,7 @@ class TestGiver extends SensorMixin(
   }
 }
 
-const OAK_WOOD = '/stuff/idea/material/wood/oak';
+const OAK_WOOD = '/nature/idea/material/wood/oak';
 
 let seq = 0;
 const fresh = (p: string): string => `${p}-${++seq}`;

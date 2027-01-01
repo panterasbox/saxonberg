@@ -112,7 +112,7 @@ function cuisineRows(): Row[] {
     .filter((f) => f.pack === 'cuisine' && f.tree === 'content' && f.address.startsWith('/goods/'))
     .map((f) => ({ ...(YAML.parse(readFileSync(f.file, 'utf8')) as Row), path: f.address }))
     // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
-    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/stuff/idea/material/${d}`)))
+    .concat(...['food', 'food/dough', 'kind'].map((d) => rowsIn('trade-baking', `/nature/idea/material/${d}`)))
     .concat(rowsIn('trade-sugar', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
     .concat(rowsIn('trade-sugar', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }
@@ -144,41 +144,41 @@ function contentRows(): Row[] {
     ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller'),
     ...rowsIn('platform', '/platform/idea/persistence/QuantityMarshaller/compound'),
     ...rowsIn('platform', '/platform/idea/material'),
-    ...rowsIn('base-library', '/stuff/idea/material/bulk'),
-    ...rowsIn('base-library', '/stuff/idea/material/food'),
-    ...rowsIn('base-library', '/stuff/idea/material/food/meat'),
+    ...rowsIn('nature', '/nature/idea/material/bulk'),
+    ...rowsIn('nature', '/nature/idea/material/food'),
+    ...rowsIn('nature', '/nature/idea/material/food/meat'),
     // The salt and the two ashes left food/ and organic/ for mineral/ (row-folders W9); only they —
     // mineral/'s potash rows would want the potash pack's cleanser documents.
-    ...rowsIn('base-library', '/stuff/idea/material/mineral').filter((r) =>
+    ...rowsIn('nature', '/nature/idea/material/mineral').filter((r) =>
       ['salt', 'ash', 'spent-ash'].some((leaf) => r.path.endsWith(`/${leaf}`)),
     ),
-    ...rowsIn('base-library', '/stuff/idea/material/gas'),
-    ...rowsIn('base-library', '/stuff/idea/material/rock'),
-    ...rowsIn('base-library', '/stuff/idea/material/rock/kind'),
-    ...rowsIn('base-library', '/stuff/idea/material/ceramic'),
-    ...rowsIn('base-library', '/stuff/idea/material/glass'),
-    ...rowsIn('base-library', '/stuff/idea/material/element'),
-    ...rowsIn('base-library', '/stuff/idea/material/alloy'),
-    ...rowsIn('base-library', '/stuff/idea/material/organic'),
-    ...rowsIn('base-library', '/stuff/idea/material/wood'),
+    ...rowsIn('nature', '/nature/idea/material/gas'),
+    ...rowsIn('nature', '/nature/idea/material/rock'),
+    ...rowsIn('nature', '/nature/idea/material/rock/kind'),
+    ...rowsIn('nature', '/nature/idea/material/ceramic'),
+    ...rowsIn('nature', '/nature/idea/material/glass'),
+    ...rowsIn('nature', '/nature/idea/material/element'),
+    ...rowsIn('nature', '/nature/idea/material/alloy'),
+    ...rowsIn('nature', '/nature/idea/material/organic'),
+    ...rowsIn('nature', '/nature/idea/material/wood'),
     // ⭐ The material kinds those rows extend (idea-rows W4: the water, the
     // cereal, the dairy, the animal fat, the wood …) — a row's chain loads
     // from the same store, so the store carries every kind.
-    ...rowsIn('base-library', '/stuff/idea/material/kind'),
+    ...rowsIn('nature', '/nature/idea/material/kind'),
     // The sacks' jute — a constituent, loaded with the sack from the
     // content store (load-on-use door a), so the store carries the row.
-    ...rowsIn('base-library', '/stuff/idea/material/textile'),
+    ...rowsIn('nature', '/nature/idea/material/textile'),
     // ⭐ The `sack` kind every pantry sack extends (thing-rows W4), and the
     // `glazed-ware` kind the bowls, dishes and crocks extend (W9).
     ...rowsIn('generic-objects', '/stuff/thing/kind').filter(
-      (r) => r.path === '/stuff/thing/kind/sack' || r.path === '/stuff/thing/kind/glazed-ware',
+      (r) => r.path === '/platform/thing/kind/sack' || r.path === '/platform/thing/kind/glazed-ware',
     ),
     ...rowsIn('generic-objects', '/stuff/thing/items'),
-    ...rowsIn('generic-objects', '/stuff/thing/cutlery'),
-    ...rowsIn('generic-objects', '/stuff/thing/fixture'),
+    ...rowsIn('generic-objects', '/goods/tableware/thing/cutlery'),
+    ...rowsIn('generic-objects', '/goods/furniture/thing/fixture'),
     // The fixtures' family folders (row-folders W4).
     ...['fitting', 'furniture', 'water-fixture'].flatMap((f) =>
-      rowsIn('generic-objects', `/stuff/thing/fixture/${f}`),
+      rowsIn('generic-objects', `/goods/furniture/thing/fixture/${f}`),
     ),
     ...rowsIn('trade-farming', '/trade/farming/idea/material'),
     ...rowsIn('trade-farming', '/trade/farming/idea/material/kind'),
@@ -191,9 +191,9 @@ function contentRows(): Row[] {
     // and render tallow out of the stew meat, which is the one thing on a
     // carcass you actually want to eat.
     ...rowsIn('trade-ranching', '/trade/ranching/thing'),
-    ...rowsIn('trade-ranching', '/stuff/idea/material/food'),
+    ...rowsIn('trade-ranching', '/nature/idea/material/food'),
     // The ranching fats sit in organic/ (row-folders W9: a fat is a Lipid, not a Food).
-    ...rowsIn('trade-ranching', '/stuff/idea/material/organic'),
+    ...rowsIn('trade-ranching', '/nature/idea/material/organic'),
     ...rowsIn('trade-cooking', `${ROOT}/idea/material`),
     ...rowsIn('trade-cooking', `${ROOT}/thing`),
     ...['cut', 'provision', 'package', 'cookware', 'kind'].flatMap((f) =>
@@ -269,10 +269,10 @@ beforeAll(async () => {
   ModuleApi.registerPackSource(COOK_SRC, ROOT);
   installRecordTestDb().seed(Collections.Content, contentRows());
   // The aromas the materials name, read from the shipped documents by the path
-  // each is stored at (base-library has no `root:`, so `/base-library`): a
+  // each is stored at (nature has no `root:`, so `/nature`): a
   // material's setter loads each one, and this test has no document store.
   const pending = shippedDocuments('aroma')
-    .filter((d) => d.pack === 'base-library')
+    .filter((d) => d.pack === 'nature')
     .map((d) => ({ word: d.path, data: YAML.parse(readFileSync(d.file, 'utf8')) as AromaData }));
   expect(pending, 'the shipped aromas').not.toHaveLength(0);
   while (pending.length > 0) {
@@ -317,7 +317,7 @@ beforeAll(async () => {
     b.setDefaultWind(Quantity.of(0, 'm/s'));
     b.setDefaultAtmosphere('air');
     return b;
-  }, '/stuff/idea/biome/universe');
+  }, '/nature/idea/biome/universe');
 
   kitchen = makeStuff(() => new TestKitchen()) as unknown as Stuff & Container;
   cook = makeStuff(() => new TestCook());
@@ -337,16 +337,16 @@ async function stockKitchen(): Promise<void> {
   for (const kit of ['cookware/skillet', 'cookware/baking-sheet', 'spit']) await stock(`${ROOT}/thing/${kit}`);
   await stock(`${ROOT}/thing/kitchen-sieve`);
   await stock(`${ROOT}/thing/fruit-press`);
-  await stock('/stuff/thing/fixture/water-butt'); // the wet medium
+  await stock('/goods/furniture/thing/fixture/water-butt'); // the wet medium
   // Stock: roots, meat, rations, orchard fruit, olives.
   for (let i = 0; i < 12; i++) await stock('/goods/cuisine/thing/larder/root-vegetables');
-  for (let i = 0; i < 11; i++) await stock('/stuff/thing/items/stew-meat');
+  for (let i = 0; i < 11; i++) await stock('/nature/thing/stew-meat');
   // ⭐ SUET, and it is a different thing from meat (carcass chain D3).
   // `render-tallow` used to take `category: meat` — so you rendered your
   // tallow out of the stew meat, which is the one thing on a carcass you
   // actually want to eat. A carcass gives suet; suet is what renders.
   for (let i = 0; i < 3; i++) await stock('/trade/ranching/thing/suet');
-  await stock('/stuff/thing/items/prime-cut');
+  await stock('/nature/thing/prime-cut');
   await stock('/goods/cuisine/thing/larder/ration-stock');
   for (let i = 0; i < 3; i++) await stock('/goods/cuisine/thing/produce/cherry');
   for (let i = 0; i < 2; i++) await stock('/goods/cuisine/thing/produce/orange');
@@ -354,9 +354,9 @@ async function stockKitchen(): Promise<void> {
   await stock(`/trade/sugar/thing/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
   // vessels the fat chain fills.
-  for (let i = 0; i < 5; i++) await stock('/stuff/thing/items/bowl');
-  for (let i = 0; i < 3; i++) await stock('/stuff/thing/items/plated-dish');
-  for (let i = 0; i < 5; i++) await stock('/stuff/thing/items/platter');
+  for (let i = 0; i < 5; i++) await stock('/goods/tableware/thing/bowl');
+  for (let i = 0; i < 3; i++) await stock('/goods/tableware/thing/plated-dish');
+  for (let i = 0; i < 5; i++) await stock('/goods/tableware/thing/platter');
   await stock(`${ROOT}/thing/tallow-crock`);
   await stock(`${ROOT}/thing/oil-bottle`);
   await stock(`${ROOT}/thing/syrup-bottle`);
@@ -423,13 +423,13 @@ describe('⭐⭐ a dish by hand is the dish in one go', () => {
   }
 
   it('a stew of butt water, by both routes: one record, one heat, one word', async () => {
-    const butt = await stock('/stuff/thing/fixture/water-butt');
+    const butt = await stock('/goods/furniture/thing/fixture/water-butt');
     const roots = [];
     for (let i = 0; i < 4; i++) roots.push(await stock('/goods/cuisine/thing/larder/root-vegetables'));
-    const meat = await stock('/stuff/thing/items/stew-meat');
-    await stock('/stuff/thing/items/stew-meat');
-    await stock('/stuff/thing/items/bowl');
-    const bowl = await stock('/stuff/thing/items/bowl');
+    const meat = await stock('/nature/thing/stew-meat');
+    await stock('/nature/thing/stew-meat');
+    await stock('/goods/tableware/thing/bowl');
+    const bowl = await stock('/goods/tableware/thing/bowl');
     const pot = (await stock(`${ROOT}/thing/cook-pot`)) as CookPot;
 
     // ⭐ Water into an empty pot is a pot of water; it is the stew's from the
@@ -553,11 +553,11 @@ describe('⭐ the three-media root spine', () => {
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
     for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
-    await stock('/stuff/thing/fixture/water-butt');
+    await stock('/goods/furniture/thing/fixture/water-butt');
     for (let i = 0; i < 6; i++) await stock('/goods/cuisine/thing/larder/root-vegetables');
-    for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/bowl');
-    for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/platter');
-    for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/plated-dish');
+    for (let i = 0; i < 2; i++) await stock('/goods/tableware/thing/bowl');
+    for (let i = 0; i < 2; i++) await stock('/goods/tableware/thing/platter');
+    for (let i = 0; i < 2; i++) await stock('/goods/tableware/thing/plated-dish');
     await fill(
       `${ROOT}/thing/tallow-crock`,
       `${ROOT}/idea/material/tallow`,
@@ -615,12 +615,12 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
     for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
-    for (let i = 0; i < 8; i++) await stock('/stuff/thing/items/stew-meat');
+    for (let i = 0; i < 8; i++) await stock('/nature/thing/stew-meat');
     // ⭐ Salt moved to the COMMONS with the extraction build: a quarry wins
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
     // salt exists whether or not anybody cooks. The kitchen is a CUSTOMER of
     // it now, which is the rule fishing stated for a trout.
-    await fill(`/goods/cuisine/thing/larder/salt-sack`, '/stuff/idea/material/mineral/salt', 4);
+    await fill(`/goods/cuisine/thing/larder/salt-sack`, '/nature/idea/material/mineral/salt', 4);
   }, 60_000);
 
   const cureOf = (s: Stuff) =>
@@ -687,7 +687,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // the vessel's own `CraftedMixin` stamp cannot answer for harm from
     // the meal. This is the field that makes "the record names the cook"
     // possible at all.
-    await stock('/stuff/thing/items/plated-dish');
+    await stock('/goods/tableware/thing/plated-dish');
     await stock('/goods/cuisine/thing/larder/root-vegetables');
     await stock('/goods/cuisine/thing/larder/root-vegetables');
     // A cook with a durable identity path — the maker's mark IS a path.
@@ -724,8 +724,8 @@ describe('⚠ the smoke-point margin decides the dish', () => {
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
     for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
-    for (let i = 0; i < 3; i++) await stock('/stuff/thing/items/stew-meat');
-    for (let i = 0; i < 3; i++) await stock('/stuff/thing/items/plated-dish');
+    for (let i = 0; i < 3; i++) await stock('/nature/thing/stew-meat');
+    for (let i = 0; i < 3; i++) await stock('/goods/tableware/thing/plated-dish');
   }, 60_000);
 
   it('⭐ 470 K in OLIVE OIL declines — the fire is willing, the oil is not', async () => {

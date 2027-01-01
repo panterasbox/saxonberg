@@ -9,7 +9,7 @@
  * one part fewer.
  *
  * It cost exactly that once. The retired stockyard controller's meat line
- * named `/stuff/idea/material/food/meat/stew-meat` — the MATERIAL a cut is made
+ * named `/nature/idea/material/food/meat/stew-meat` — the MATERIAL a cut is made
  * of, not the thing row — so a butchered cow yielded tallow, hide and bone
  * and **no meat**, the one product the act exists for. It went unseen
  * because every drafted head massed zero, so the yield read empty for an
@@ -66,7 +66,7 @@ describe('the carcass opens onto rows that exist', () => {
   });
 
   it('⭐ no farm species authors a yield list — the field is gone', () => {
-    const species = packFiles().filter((f) => f.pack === 'trade-ranching' && f.tree === 'content' && f.address.startsWith('/stuff/idea/species/'));
+    const species = packFiles().filter((f) => f.pack === 'trade-ranching' && f.tree === 'content' && f.address.startsWith('/nature/idea/species/'));
     expect(species).not.toHaveLength(0);
     const authored = species.filter((f) => 'butcheryYield' in ((YAML.parse(readFileSync(f.file, 'utf8')) as { data?: Record<string, unknown> }).data ?? {}));
     expect(authored.map((f) => f.address)).toEqual([]);

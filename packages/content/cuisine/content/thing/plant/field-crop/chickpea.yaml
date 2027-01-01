@@ -8,7 +8,7 @@ data:
   specimenNoun: chickpea plant
   longDescription: |
     Small gray-green bushes, feathery as ferns and sticky to the hand. Lick a finger afterward and it is sour.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum
   seedTemplatePath: /goods/cuisine/thing/seed/field-seed/chickpea
   harvestTemplatePath: /goods/cuisine/thing/crop/chickpea
   profile:

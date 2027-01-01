@@ -5,6 +5,6 @@ data:
   shortDescription: paddle
   keywords: [paddle, blade]
   longDescription: A single-bladed ash paddle as long as a man is tall, the grip worn dark.
-  _materialPath: /stuff/idea/material/wood/ash
+  _materialPath: /nature/idea/material/wood/ash
   mass: 1.2
   efficiency: 0.5

@@ -97,8 +97,8 @@ describe('a crop closes its own circle', () => {
 });
 
 describe('⭐⭐ the onion itself: ten minutes and an hour are two foods', () => {
-  const ONION = '/base-library/aromas/food/vegetables/onion';
-  const COOKED = '/base-library/aromas/food/cooked-onions';
+  const ONION = '/nature/aromas/food/vegetables/onion';
+  const COOKED = '/nature/aromas/food/cooked-onions';
   const after = (kelvin: number, minutes: number): Note => held('/goods/cuisine/idea/material/vegetable/onion', kelvin, minutes);
 
   it('ten minutes at the boil is a sharp onion gone soft', () => {
@@ -129,8 +129,8 @@ describe('⭐ herbs and spices: when it goes in the pot', () => {
   });
 
   it('mint loses its cool with its smell; a chili loses nothing but its smell', () => {
-    const COOL = '/base-library/sensations/cool';
-    const HOT = '/base-library/sensations/heat';
+    const COOL = '/nature/sensations/cool';
+    const HOT = '/nature/sensations/heat';
     expect(held(`/goods/cuisine/idea/material/kitchen-herb/mint`, 373, 60).feel(COOL)).toBeLessThan(0.02);
     expect(held(`/goods/cuisine/idea/material/spice/chili`, 373, 600).feel(HOT)).toBe(4);
     expect(held(`/goods/cuisine/idea/material/spice/mustard`, 373, 60).feel(HOT)).toBeLessThan(0.001);
@@ -161,7 +161,7 @@ describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
   });
 
   it('nothing smells of chocolate until it is roasted, and it can be burnt', () => {
-    const CHOCOLATE = '/base-library/aromas/food/chocolate';
+    const CHOCOLATE = '/nature/aromas/food/chocolate';
     expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 293, 60).smell(CHOCOLATE)).toBeLessThan(5);
     expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 410, 30).smell(CHOCOLATE)).toBeGreaterThan(400);
     expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 560, 30).taste('burnt')).toBeGreaterThan(20);
@@ -170,7 +170,7 @@ describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
 
 describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
   const BEAN = `/goods/cuisine/idea/material/coffee-bean`;
-  const COFFEE = '/base-library/aromas/food/coffee';
+  const COFFEE = '/nature/aromas/food/coffee';
 
   it('a coffee bean is hay, then coffee, then charcoal', () => {
     const green = held(BEAN, 293, 60);
@@ -192,7 +192,7 @@ describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
 
   it('⭐ hops: boiled an hour they are bitter and smell of nothing much; put in last, the other way', () => {
     const HOPS = `/goods/cuisine/idea/material/kitchen-herb/hops`;
-    const NOSE = '/base-library/aromas/living/cut-leaves/hops';
+    const NOSE = '/nature/aromas/living/cut-leaves/hops';
     const [first, last] = [held(HOPS, 373, 60), held(HOPS, 373, 5)];
     expect(first.taste('bitter')).toBeGreaterThan(last.taste('bitter') * 5);
     expect(last.smell(NOSE)).toBeGreaterThan(first.smell(NOSE) * 5);

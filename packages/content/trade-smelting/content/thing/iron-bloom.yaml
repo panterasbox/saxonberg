@@ -23,6 +23,6 @@ data:
     is iron and glassy black where it is not, pocked all over with holes
     you can see daylight through in places. It rings dead when you tap
     it.
-  _materialPath: /stuff/idea/material/alloy/bloom-iron
+  _materialPath: /nature/idea/material/alloy/bloom-iron
   slagFraction: 0.3
   mass: 1.0

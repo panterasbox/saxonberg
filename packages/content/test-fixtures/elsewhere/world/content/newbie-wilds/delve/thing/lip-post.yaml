@@ -9,5 +9,5 @@ data:
   longDescription: >-
     A stub of black oak driven hard into a crack in the floor at the edge of
     the boards, worn smooth on one side where ropes have run round it.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 30

@@ -88,10 +88,10 @@ data:
   nodes:
     # Rejection's ground. High, cold, and where the ore is — so this is
     # simultaneously the realm's snowpack and its worst pollution risk.
-    - { name: headwaters, km: 62, elevation: 1400, catchmentKm2: 380, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }] }
+    - { name: headwaters, km: 62, elevation: 1400, catchmentKm2: 380, stocks: [{ species: /nature/idea/species/brown-trout }, { species: /nature/idea/species/eel }] }
     # Interpolated: a gorge nobody has built in and nobody needs a room
     # for. Steep enough that no boat has ever been up it.
-    - { name: gorge, km: 48, catchmentKm2: 210, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }] }
+    - { name: gorge, km: 48, catchmentKm2: 210, stocks: [{ species: /nature/idea/species/brown-trout }, { species: /nature/idea/species/eel }] }
     # The falls — a control point because the drop is real, and the
     # obvious place to put a wheel or a dam. ⭐ 140 m at the lip, 22 m of
     # sheer drop (re-authored from 500 by the river build, decided with the
@@ -99,7 +99,7 @@ data:
     # nobody has boated, and the 0.27 % below is a navigable river of pools
     # with a riffle every half mile. At 500 m the lower river would have
     # been class III white water all the way to the city.
-    - { name: falls, km: 41, elevation: 140, drop: 22, channelWidthM: 18, catchmentKm2: 260, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }] }
+    - { name: falls, km: 41, elevation: 140, drop: 22, channelWidthM: 18, catchmentKm2: 260, stocks: [{ species: /nature/idea/species/brown-trout }, { species: /nature/idea/species/eel }] }
     # ⭐ The confluence — where the Delight comes in out of the farming
     # valley, and WHERE TERMINUS IS. A city whose entire geographic
     # premise is a confluence: it drinks last, after the mining town and
@@ -113,7 +113,7 @@ data:
     # a river carrying ~15 m³/s is ~20–40 m wide by hydraulic geometry, and
     # spread across 90 m its riffles carried a quarter of a meter — no boat
     # bigger than a canoe could use it, and the line says so.
-    - { name: confluence, km: 9, elevation: 30, channelWidthM: 35, catchmentKm2: 160, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/gray-mullet }], works: [/world/terminus/city/wharfside/thing/city-intake, /world/terminus/city/wharfside/thing/city-outfall] }
+    - { name: confluence, km: 9, elevation: 30, channelWidthM: 35, catchmentKm2: 160, stocks: [{ species: /nature/idea/species/eel }, { species: /nature/idea/species/carp }, { species: /nature/idea/species/brown-trout }, { species: /nature/idea/species/gray-mullet }], works: [/world/terminus/city/wharfside/thing/city-intake, /world/terminus/city/wharfside/thing/city-outfall] }
     # The sea, and the global minimum: downstream of everything.
     # ⭐ The tideway (the river build's drive): the river holds its width
     # until the last two kilometers, then opens into the estuary. Opened
@@ -126,4 +126,4 @@ data:
     # with the tide's level on top. So the water over the bar rises and falls
     # twice a day (about 2 m at a spring low, 5.9 m at a spring high), and a
     # coaster drawing 3.6 m waits for the flood while the Hesper never does.
-    - { name: estuary, km: 0, elevation: 0, channelWidthM: 160, meanDepthM: 2.8, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/gray-mullet }, { species: /stuff/idea/species/shore-crab }, { species: /stuff/idea/species/sturgeon }] }
+    - { name: estuary, km: 0, elevation: 0, channelWidthM: 160, meanDepthM: 2.8, stocks: [{ species: /nature/idea/species/eel }, { species: /nature/idea/species/carp }, { species: /nature/idea/species/gray-mullet }, { species: /nature/idea/species/shore-crab }, { species: /nature/idea/species/sturgeon }] }

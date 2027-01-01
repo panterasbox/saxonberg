@@ -12,10 +12,10 @@ data:
     A long, narrow sheath of oiled leather stitched over a pair of ash
     battens, with a broad strap to go over one shoulder and a throat that
     closes on an ice saw's blade below the handle.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 1.2
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/nature/idea/species/BodyPlan/biped": [torso]
   dimensions: { width: 0.36, depth: 0.05, height: 1.55 }
   shape: rod
   shapedTo: /trade/ice/thing/ice-saw

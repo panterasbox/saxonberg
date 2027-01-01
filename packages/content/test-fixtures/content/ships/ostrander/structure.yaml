@@ -47,7 +47,7 @@ data:
   # riffles (0.27 m above the quay, 0.40 at km 6.8 in the spring water)
   # held her at the quay or put her on the ground short of the sea.
   hull: { draftM: 0.25, beamM: 7, lengthM: 38 }
-  fuel: { material: /stuff/idea/material/wood, kgPerKm: 6 }
+  fuel: { material: /nature/idea/material/wood, kgPerKm: 6 }
   bunker: /world/terminus/ships/ostrander/thing/bunker
   # ⭐ Seen by night (geography D6/Q2) — her steaming lights. A ship that shows none
   # is not seen after dark.

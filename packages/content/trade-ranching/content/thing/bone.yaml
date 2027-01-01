@@ -11,5 +11,5 @@ data:
   longDescription: >-
     Sawn and jointed bone, still with a little meat on it. Boiled it
     gives up its fat and its gelatin; ground it goes back on the land.
-  _materialPath: /stuff/idea/material/tissue/bone
+  _materialPath: /nature/idea/material/tissue/bone
   mass: 8

@@ -47,7 +47,7 @@
  *       biome and one row warms every room that references it with no
  *       fire in them — the dishonest-physics failure in its purest
  *       form, and the one that CASCADES.
- *   (d) no row under the `/stuff/idea/biome/indoor/` admin subtree
+ *   (d) no row under the `/nature/idea/biome/indoor/` admin subtree
  *       authors `_defaultTemperature`. "Indoor" is a folder that means
  *       *an enclosure*, and an enclosure's temperature is a
  *       structure's. The decree cannot come back.
@@ -89,7 +89,7 @@ const SERVER = join(HERE, "..");
 const REPO = join(SERVER, "..", "..");
 
 /** The admin folder whose rows describe an ENCLOSURE rather than a climate. */
-const INDOOR_BIOME_PREFIX = "/stuff/idea/biome/indoor/";
+const INDOOR_BIOME_PREFIX = "/nature/idea/biome/indoor/";
 
 /** Every key a `enclosure:` spec may carry. Closed, and clause (e) holds it. */
 const ENCLOSURE_KEYS = new Set(["material", "thicknessM"]);

@@ -19,8 +19,8 @@ data:
   register: definite
   ambientIntensity: 1600
   # Thin board, no fire: the room the night gets into first.
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.02 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.02 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 0.01 }
   longDescription: |
     A narrow lean-to off the kitchen, boarded and cold, with a stone sink under a small window and a lead pipe running bare along the outside wall to the tap above it. Washing lines are strung under the rafters.
   details:
@@ -29,7 +29,7 @@ data:
       description: |
         A small square window over the sink, its sill gray with damp and its glass furred with frost on a cold morning.
   props:
-    - /stuff/thing/fixture/water-fixture/basin
+    - /goods/furniture/thing/fixture/water-fixture/basin
   # ⭐ The house's plan: its ways, an ordinary place.
   exits:
     west:

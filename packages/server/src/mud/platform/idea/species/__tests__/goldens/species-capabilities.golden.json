@@ -1,5 +1,5 @@
 {
-  "/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera": {
+  "/nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera": {
     "binomial": "Apis mellifera",
     "commonNames": [
       "bee",
@@ -8,12 +8,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/insect",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -83,7 +83,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/bee",
+        "aroma": "/nature/aromas/living/animal/bee",
         "strength": 3
       }
     ],
@@ -91,7 +91,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori": {
+  "/nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori": {
     "binomial": "Bombyx mori",
     "commonNames": [
       "silkworm",
@@ -123,18 +123,18 @@
     },
     "development": {
       "newborn": {
-        "plan": "/stuff/idea/species/BodyPlan/caterpillar"
+        "plan": "/nature/idea/species/BodyPlan/caterpillar"
       },
       "juvenile": {
-        "plan": "/stuff/idea/species/BodyPlan/pupa"
+        "plan": "/nature/idea/species/BodyPlan/pupa"
       }
     },
-    "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/insect",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -191,7 +191,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/silkworm",
+        "aroma": "/nature/aromas/living/animal/silkworm",
         "strength": 10
       }
     ],
@@ -199,7 +199,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/arthropoda/insecta/orthoptera/gryllidae/gryllus/tenebrarum": {
+  "/nature/idea/species/animalia/arthropoda/insecta/orthoptera/gryllidae/gryllus/tenebrarum": {
     "binomial": "Gryllus tenebrarum",
     "commonNames": [
       "delve cricket",
@@ -207,12 +207,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/insect",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -286,7 +286,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal",
+        "aroma": "/nature/aromas/living/animal",
         "strength": 3
       }
     ],
@@ -294,7 +294,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus": {
+  "/nature/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus": {
     "binomial": "Lithobates catesbeianus",
     "commonNames": [
       "bullfrog",
@@ -317,18 +317,18 @@
     },
     "development": {
       "newborn": {
-        "plan": "/stuff/idea/species/BodyPlan/tadpole"
+        "plan": "/nature/idea/species/BodyPlan/tadpole"
       },
       "juvenile": {
-        "plan": "/stuff/idea/species/BodyPlan/froglet"
+        "plan": "/nature/idea/species/BodyPlan/froglet"
       }
     },
-    "bodyPlan": "/stuff/idea/species/BodyPlan/anuran",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/anuran",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -457,7 +457,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/frog",
+        "aroma": "/nature/aromas/living/animal/frog",
         "strength": 3
       }
     ],
@@ -474,7 +474,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus": {
+  "/nature/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus": {
     "binomial": "Gallus domesticus",
     "commonNames": [
       "chicken",
@@ -508,7 +508,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -525,12 +525,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fowl",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fowl",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/aves/galliformes/phasianidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -675,7 +675,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria": {
+  "/nature/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria": {
     "binomial": "Serinus canaria",
     "commonNames": [
       "canary",
@@ -683,12 +683,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/avian",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/aves",
+    "bodyPlan": "/nature/idea/species/BodyPlan/avian",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/aves",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -807,7 +807,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/fowl",
+        "aroma": "/nature/aromas/living/animal/fowl",
         "strength": 3
       }
     ],
@@ -815,7 +815,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus": {
+  "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus": {
     "binomial": "Bos taurus",
     "commonNames": [
       "cow",
@@ -852,7 +852,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -921,12 +921,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -939,7 +939,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/horn",
+          "module": "/nature/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -947,28 +947,28 @@
           "at": "body.head"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -1090,7 +1090,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/cattle",
+        "aroma": "/nature/aromas/living/animal/cattle",
         "strength": 20
       }
     ],
@@ -1124,7 +1124,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus": {
+  "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/capra/hircus": {
     "binomial": "Capra hircus",
     "commonNames": [
       "goat"
@@ -1154,7 +1154,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1193,12 +1193,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -1323,7 +1323,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/goat",
+        "aroma": "/nature/aromas/living/animal/goat",
         "strength": 40
       }
     ],
@@ -1357,7 +1357,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries": {
+  "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/ovis/aries": {
     "binomial": "Ovis aries",
     "commonNames": [
       "sheep",
@@ -1388,7 +1388,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1427,12 +1427,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -1455,7 +1455,7 @@
       "integument": {
         "body.torso": {
           "coat": {
-            "material": "/stuff/idea/material/textile/wool",
+            "material": "/nature/idea/material/textile/wool",
             "depthM": 0.06,
             "loft": 0.9,
             "tap": "wool"
@@ -1577,7 +1577,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/sheep",
+        "aroma": "/nature/aromas/living/animal/sheep",
         "strength": 20
       }
     ],
@@ -1612,7 +1612,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus": {
+  "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus": {
     "binomial": "Sus domesticus",
     "commonNames": [
       "pig",
@@ -1633,7 +1633,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1658,12 +1658,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/swine",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/swine",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/artiodactyla/suidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -1788,7 +1788,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/hog",
+        "aroma": "/nature/aromas/living/animal/hog",
         "strength": 40
       }
     ],
@@ -1814,7 +1814,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris": {
+  "/nature/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris": {
     "binomial": "Canis familiaris",
     "commonNames": [
       "dog",
@@ -1833,7 +1833,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1845,12 +1845,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/canid",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/canid",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/canidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -1980,7 +1980,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/dog",
+        "aroma": "/nature/aromas/living/animal/dog",
         "strength": 10
       }
     ],
@@ -2006,16 +2006,16 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops": {
+  "/nature/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops": {
     "binomial": "Felis nyctops",
     "commonNames": [
       "catfolk"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/felidae",
     "folkName": "",
     "marks": [
       {
@@ -2025,7 +2025,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -2039,7 +2039,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -2049,49 +2049,49 @@
       "integument": {
         "body.torso": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.head": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.arm.left": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.arm.right": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.leg.left": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.leg.right": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
         },
         "body.tail": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.008,
             "loft": 0.8
           }
@@ -2219,7 +2219,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus": {
+  "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus": {
     "binomial": "Equus asinus mulus",
     "commonNames": [
       "mule",
@@ -2227,12 +2227,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -2245,28 +2245,28 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2375,7 +2375,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/horse",
+        "aroma": "/nature/aromas/living/animal/horse",
         "strength": 12
       }
     ],
@@ -2383,7 +2383,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major": {
+  "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major": {
     "binomial": "Equus caballus major",
     "commonNames": [
       "draft horse",
@@ -2393,12 +2393,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -2411,28 +2411,28 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2541,7 +2541,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/horse",
+        "aroma": "/nature/aromas/living/animal/horse",
         "strength": 15
       }
     ],
@@ -2549,7 +2549,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus": {
+  "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus": {
     "binomial": "Equus caballus pumilus",
     "commonNames": [
       "pit pony",
@@ -2570,7 +2570,7 @@
           "body": {
             "add": [
               {
-                "module": "/species/body-modules/gonads",
+                "module": "/nature/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -2587,12 +2587,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -2605,28 +2605,28 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2739,7 +2739,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/horse",
+        "aroma": "/nature/aromas/living/animal/horse",
         "strength": 15
       }
     ],
@@ -2747,16 +2747,16 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus": {
+  "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus": {
     "binomial": "Hippanthropus",
     "commonNames": [
       "centaur"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
     "folkName": "",
     "marks": [
       {
@@ -2766,7 +2766,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -2780,21 +2780,21 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.left.foot.hoof"
           ],
           "at": "body.leg.left.foot"
         },
         {
-          "module": "/species/body-modules/hoof",
+          "module": "/nature/body-modules/hoof",
           "as": [
             "body.leg.right.foot.hoof"
           ],
           "at": "body.leg.right.foot"
         },
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -2924,16 +2924,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus": {
     "binomial": "Homo draconicus",
     "commonNames": [
       "dragonborn"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -2943,7 +2943,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -2957,7 +2957,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -2968,37 +2968,37 @@
       "integument": {
         "body.torso": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.head": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.tail": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         }
       }
@@ -3127,16 +3127,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius": {
     "binomial": "Homo ghulius",
     "commonNames": [
       "ghoul"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3146,7 +3146,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -3275,16 +3275,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus": {
     "binomial": "Homo gnomus",
     "commonNames": [
       "gnome"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3294,7 +3294,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -3432,16 +3432,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/infernalis": {
     "binomial": "Homo infernalis",
     "commonNames": [
       "tiefling"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3451,7 +3451,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -3465,7 +3465,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/horn",
+          "module": "/nature/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -3473,7 +3473,7 @@
           "at": "body.head"
         },
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -3597,16 +3597,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus": {
     "binomial": "Homo koboldus",
     "commonNames": [
       "kobold"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3616,7 +3616,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -3630,7 +3630,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -3641,37 +3641,37 @@
       "integument": {
         "body.torso": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.head": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.tail": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         }
       }
@@ -3803,16 +3803,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus": {
     "binomial": "Homo longaevus",
     "commonNames": [
       "elf"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3822,7 +3822,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -3962,16 +3962,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus": {
     "binomial": "Homo ogrus",
     "commonNames": [
       "ogre"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -3981,7 +3981,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4119,16 +4119,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/orcus": {
     "binomial": "Homo orcus",
     "commonNames": [
       "orc"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4138,7 +4138,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4278,16 +4278,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus": {
     "binomial": "Homo parvus",
     "commonNames": [
       "halfling"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4297,7 +4297,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4431,16 +4431,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus": {
     "binomial": "Homo robustus",
     "commonNames": [
       "dwarf"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4450,7 +4450,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4588,7 +4588,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens": {
     "binomial": "Homo sapiens",
     "commonNames": [
       "human",
@@ -4597,9 +4597,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4609,7 +4609,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4734,16 +4734,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus": {
     "binomial": "Homo satyrus",
     "commonNames": [
       "satyr"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4753,7 +4753,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -4767,7 +4767,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/horn",
+          "module": "/nature/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -4775,14 +4775,14 @@
           "at": "body.head"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.left.foot.hoof"
           ],
           "at": "body.leg.left.foot"
         },
         {
-          "module": "/species/body-modules/hoof-cloven",
+          "module": "/nature/body-modules/hoof-cloven",
           "as": [
             "body.leg.right.foot.hoof"
           ],
@@ -4792,14 +4792,14 @@
       "integument": {
         "body.leg.left": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.03,
             "loft": 0.85
           }
         },
         "body.leg.right": {
           "coat": {
-            "material": "/stuff/idea/material/tissue/fur",
+            "material": "/nature/idea/material/tissue/fur",
             "depthM": 0.03,
             "loft": 0.85
           }
@@ -4925,7 +4925,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus": {
     "binomial": "Homo sensitivus",
     "commonNames": [
       "sensitive",
@@ -4933,9 +4933,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -4945,7 +4945,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -5076,16 +5076,16 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius": {
+  "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius": {
     "binomial": "Homo trollius",
     "commonNames": [
       "troll"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae",
     "folkName": "",
     "marks": [
       {
@@ -5095,7 +5095,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -5234,7 +5234,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/rodentia/caviidae/subterracavia/pallida": {
+  "/nature/idea/species/animalia/chordata/mammalia/rodentia/caviidae/subterracavia/pallida": {
     "binomial": "Subterracavia pallida",
     "commonNames": [
       "pale grazer",
@@ -5242,12 +5242,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -5361,7 +5361,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal",
+        "aroma": "/nature/aromas/living/animal",
         "strength": 5
       }
     ],
@@ -5369,7 +5369,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/rodentia/muridae/rattus/fodinae": {
+  "/nature/idea/species/animalia/chordata/mammalia/rodentia/muridae/rattus/fodinae": {
     "binomial": "Rattus fodinae",
     "commonNames": [
       "delve rat",
@@ -5377,12 +5377,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -5496,7 +5496,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/rat",
+        "aroma": "/nature/aromas/living/animal/rat",
         "strength": 30
       }
     ],
@@ -5504,16 +5504,16 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus": {
+  "/nature/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus": {
     "binomial": "Saurus apricus",
     "commonNames": [
       "lizardfolk"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/reptilia/squamata/sauridae",
     "folkName": "",
     "marks": [
       {
@@ -5523,7 +5523,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead",
@@ -5537,7 +5537,7 @@
     "body": {
       "add": [
         {
-          "module": "/species/body-modules/tail",
+          "module": "/nature/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -5548,37 +5548,37 @@
       "integument": {
         "body.torso": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.head": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.arm.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.left": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.leg.right": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         },
         "body.tail": {
           "skin": {
-            "material": "/stuff/idea/material/tissue/scale"
+            "material": "/nature/idea/material/tissue/scale"
           }
         }
       }
@@ -5704,7 +5704,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/brown-trout": {
+  "/nature/idea/species/brown-trout": {
     "binomial": "Salmo trutta",
     "commonNames": [
       "brown trout",
@@ -5712,12 +5712,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fish",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/actinopterygii",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -5869,7 +5869,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -5877,19 +5877,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/carp": {
+  "/nature/idea/species/carp": {
     "binomial": "Cyprinus carpio",
     "commonNames": [
       "carp"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fish",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/actinopterygii",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -6043,7 +6043,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -6051,7 +6051,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/cat": {
+  "/nature/idea/species/cat": {
     "binomial": "Felis catus",
     "commonNames": [
       "cat",
@@ -6060,12 +6060,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/felidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -6192,7 +6192,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/cat",
+        "aroma": "/nature/aromas/living/animal/cat",
         "strength": 5
       }
     ],
@@ -6200,7 +6200,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/constructa/constructa/sapiens": {
+  "/nature/idea/species/constructa/constructa/sapiens": {
     "binomial": "Constructa sapiens",
     "commonNames": [
       "constructed person",
@@ -6209,9 +6209,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/constructa",
-    "clade": "/stuff/idea/species/constructa",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/constructa",
+    "clade": "/nature/idea/species/constructa",
     "folkName": "",
     "marks": [
       {
@@ -6221,7 +6221,7 @@
         "detail": "figure"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/alloy/steel",
+    "defaultMaterial": "/nature/idea/material/alloy/steel",
     "lifecycleStates": [
       "powered",
       "unpowered",
@@ -6282,19 +6282,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/eel": {
+  "/nature/idea/species/eel": {
     "binomial": "Anguilla anguilla",
     "commonNames": [
       "eel"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fish",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/actinopterygii",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -6447,7 +6447,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -6455,7 +6455,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus": {
+  "/nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus": {
     "binomial": "Agaricus bisporus",
     "commonNames": [
       "mushroom",
@@ -6464,9 +6464,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/fungi",
-    "clade": "/stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/fungi",
+    "clade": "/nature/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus",
     "folkName": "",
     "marks": [],
     "defaultMaterial": null,
@@ -6516,7 +6516,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera": {
+  "/nature/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera": {
     "binomial": "Mycena lucifera",
     "commonNames": [
       "glowcap",
@@ -6525,12 +6525,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/fungi",
-    "clade": "/stuff/idea/species/fungi",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/fungi",
+    "clade": "/nature/idea/species/fungi",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -6577,7 +6577,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae": {
+  "/nature/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae": {
     "binomial": "Saccharomyces cerevisiae",
     "commonNames": [
       "yeast",
@@ -6587,9 +6587,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/fungi",
-    "clade": "/stuff/idea/species/fungi",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/fungi",
+    "clade": "/nature/idea/species/fungi",
     "folkName": "",
     "marks": [],
     "defaultMaterial": null,
@@ -6639,7 +6639,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus": {
+  "/nature/idea/species/fungi/saccharomycetaceae/saccharomyces/pastorianus": {
     "binomial": "Saccharomyces pastorianus",
     "commonNames": [
       "lager yeast",
@@ -6647,9 +6647,9 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/fungi",
-    "clade": "/stuff/idea/species/fungi",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/fungi",
+    "clade": "/nature/idea/species/fungi",
     "folkName": "",
     "marks": [],
     "defaultMaterial": null,
@@ -6699,7 +6699,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/gray-mullet": {
+  "/nature/idea/species/gray-mullet": {
     "binomial": "Chelon labrosus",
     "commonNames": [
       "gray mullet",
@@ -6707,12 +6707,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fish",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/actinopterygii",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -6869,7 +6869,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -6877,16 +6877,16 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/lambret": {
+  "/nature/idea/species/lambret": {
     "binomial": "Bassariscus lucens",
     "commonNames": [
       "lambret"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
     "folkName": "",
     "marks": [
       {
@@ -6904,7 +6904,7 @@
         "skill": "novice"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7034,7 +7034,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/ringtail",
+        "aroma": "/nature/aromas/living/animal/ringtail",
         "strength": 8
       }
     ],
@@ -7071,19 +7071,19 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis": {
+  "/nature/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis": {
     "binomial": "Bryum custodis",
     "commonNames": [
       "wardmoss"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7130,7 +7130,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/alismatales/araceae/spathiphyllum/wallisii": {
     "binomial": "Spathiphyllum wallisii",
     "commonNames": [
       "peace lily",
@@ -7138,12 +7138,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7190,7 +7190,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa": {
     "binomial": "Allium cepa",
     "commonNames": [
       "onion",
@@ -7198,12 +7198,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7250,19 +7250,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum": {
     "binomial": "Allium sativum",
     "commonNames": [
       "garlic"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7309,7 +7309,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana": {
     "binomial": "Agave tequilana",
     "commonNames": [
       "agave",
@@ -7317,12 +7317,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7369,7 +7369,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/dracaena/trifasciata": {
     "binomial": "Dracaena trifasciata",
     "commonNames": [
       "snake plant",
@@ -7378,12 +7378,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7430,7 +7430,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus": {
     "binomial": "Crocus sativus",
     "commonNames": [
       "saffron",
@@ -7439,12 +7439,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7491,7 +7491,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia": {
     "binomial": "Vanilla planifolia",
     "commonNames": [
       "vanilla",
@@ -7499,12 +7499,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7551,7 +7551,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa": {
     "binomial": "Avena sativa",
     "commonNames": [
       "oats",
@@ -7559,12 +7559,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7611,7 +7611,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare": {
     "binomial": "Hordeum vulgare",
     "commonNames": [
       "barley",
@@ -7620,12 +7620,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7672,19 +7672,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa": {
     "binomial": "Oryza sativa",
     "commonNames": [
       "rice"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7731,7 +7731,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum": {
     "binomial": "Saccharum officinarum",
     "commonNames": [
       "sugar cane",
@@ -7740,12 +7740,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7792,7 +7792,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum": {
     "binomial": "Triticum aestivum",
     "commonNames": [
       "wheat",
@@ -7801,12 +7801,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7853,7 +7853,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays": {
     "binomial": "Zea mays",
     "commonNames": [
       "maize",
@@ -7861,12 +7861,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7913,19 +7913,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale": {
+  "/nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale": {
     "binomial": "Zingiber officinale",
     "commonNames": [
       "ginger"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -7972,19 +7972,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum": {
     "binomial": "Cuminum cyminum",
     "commonNames": [
       "cumin"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8031,7 +8031,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota": {
     "binomial": "Daucus carota",
     "commonNames": [
       "carrot",
@@ -8039,12 +8039,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8091,19 +8091,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum": {
     "binomial": "Petroselinum crispum",
     "commonNames": [
       "parsley"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8150,19 +8150,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa": {
     "binomial": "Lactuca sativa",
     "commonNames": [
       "lettuce"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8209,7 +8209,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz": {
     "binomial": "Taraxacum kok-saghyz",
     "commonNames": [
       "russian dandelion",
@@ -8218,12 +8218,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8270,7 +8270,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea": {
     "binomial": "Brassica oleracea",
     "commonNames": [
       "cabbage",
@@ -8278,12 +8278,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8330,7 +8330,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa": {
     "binomial": "Brassica rapa",
     "commonNames": [
       "turnip",
@@ -8340,12 +8340,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8392,7 +8392,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria": {
     "binomial": "Isatis tinctoria",
     "commonNames": [
       "woad",
@@ -8401,12 +8401,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8453,7 +8453,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba": {
     "binomial": "Sinapis alba",
     "commonNames": [
       "mustard",
@@ -8461,12 +8461,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8513,7 +8513,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/resedaceae/reseda/luteola": {
     "binomial": "Reseda luteola",
     "commonNames": [
       "weld",
@@ -8522,12 +8522,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8574,7 +8574,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus": {
     "binomial": "Cucumis sativus",
     "commonNames": [
       "cucumber",
@@ -8582,12 +8582,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8634,7 +8634,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata": {
     "binomial": "Cucurbita moschata",
     "commonNames": [
       "squash",
@@ -8643,12 +8643,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8695,19 +8695,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon": {
     "binomial": "Vaccinium macrocarpon",
     "commonNames": [
       "cranberry"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8754,19 +8754,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis": {
     "binomial": "Camellia sinensis",
     "commonNames": [
       "tea"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8813,7 +8813,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum": {
     "binomial": "Cicer arietinum",
     "commonNames": [
       "chickpea",
@@ -8821,12 +8821,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8873,7 +8873,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max": {
     "binomial": "Glycine max",
     "commonNames": [
       "soybean",
@@ -8882,12 +8882,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8934,7 +8934,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris": {
     "binomial": "Lens culinaris",
     "commonNames": [
       "lentil",
@@ -8942,12 +8942,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -8994,7 +8994,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris": {
     "binomial": "Phaseolus vulgaris",
     "commonNames": [
       "bean",
@@ -9004,12 +9004,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9056,7 +9056,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens": {
     "binomial": "Trifolium repens",
     "commonNames": [
       "clover",
@@ -9065,12 +9065,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9117,7 +9117,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/betula/pendula": {
     "binomial": "Betula pendula",
     "commonNames": [
       "birch",
@@ -9126,12 +9126,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9187,7 +9187,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana": {
     "binomial": "Corylus avellana",
     "commonNames": [
       "hazel",
@@ -9196,12 +9196,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9248,7 +9248,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/fagus/sylvatica": {
     "binomial": "Fagus sylvatica",
     "commonNames": [
       "beech",
@@ -9256,12 +9256,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9308,7 +9308,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera": {
     "binomial": "Quercus coccifera",
     "commonNames": [
       "kermes oak",
@@ -9317,12 +9317,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9369,7 +9369,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur": {
     "binomial": "Quercus robur",
     "commonNames": [
       "oak",
@@ -9378,12 +9378,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9430,7 +9430,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea": {
     "binomial": "Gentiana lutea",
     "commonNames": [
       "gentian",
@@ -9438,12 +9438,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9490,19 +9490,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica": {
     "binomial": "Coffea arabica",
     "commonNames": [
       "coffee"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9549,7 +9549,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum": {
     "binomial": "Rubia tinctorum",
     "commonNames": [
       "madder",
@@ -9557,12 +9557,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9609,7 +9609,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata": {
     "binomial": "Mentha spicata",
     "commonNames": [
       "mint",
@@ -9617,12 +9617,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9669,7 +9669,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum": {
     "binomial": "Ocimum basilicum",
     "commonNames": [
       "basil",
@@ -9677,12 +9677,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9729,7 +9729,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare": {
     "binomial": "Origanum vulgare",
     "commonNames": [
       "oregano",
@@ -9737,12 +9737,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9789,7 +9789,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris": {
     "binomial": "Thymus vulgaris",
     "commonNames": [
       "thyme",
@@ -9797,12 +9797,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9849,7 +9849,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior": {
     "binomial": "Fraxinus excelsior",
     "commonNames": [
       "ash",
@@ -9857,12 +9857,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9909,7 +9909,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea": {
     "binomial": "Olea europaea",
     "commonNames": [
       "olive",
@@ -9917,12 +9917,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -9969,19 +9969,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum": {
     "binomial": "Sesamum indicum",
     "commonNames": [
       "sesame"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10028,19 +10028,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida": {
     "binomial": "Somnaria pallida",
     "commonNames": [
       "graywort"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10087,19 +10087,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum": {
     "binomial": "Cinnamomum verum",
     "commonNames": [
       "cinnamon"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10146,7 +10146,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis": {
     "binomial": "Laurus nobilis",
     "commonNames": [
       "bay",
@@ -10155,12 +10155,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10207,7 +10207,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/euphorbiaceae/hevea/brasiliensis": {
     "binomial": "Hevea brasiliensis",
     "commonNames": [
       "rubber tree",
@@ -10216,12 +10216,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10277,7 +10277,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum": {
     "binomial": "Linum usitatissimum",
     "commonNames": [
       "flax",
@@ -10285,12 +10285,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10337,7 +10337,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba": {
     "binomial": "Salix alba",
     "commonNames": [
       "willow",
@@ -10345,12 +10345,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10397,7 +10397,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao": {
     "binomial": "Theobroma cacao",
     "commonNames": [
       "cocoa",
@@ -10405,12 +10405,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10457,7 +10457,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper/nigrum": {
     "binomial": "Piper nigrum",
     "commonNames": [
       "black pepper",
@@ -10465,12 +10465,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10517,7 +10517,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa": {
     "binomial": "Cannabis sativa",
     "commonNames": [
       "hemp",
@@ -10525,12 +10525,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10577,7 +10577,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus": {
     "binomial": "Humulus lupulus",
     "commonNames": [
       "hop",
@@ -10585,12 +10585,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10637,7 +10637,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba": {
     "binomial": "Morus alba",
     "commonNames": [
       "mulberry",
@@ -10645,12 +10645,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10697,19 +10697,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica": {
     "binomial": "Malus domestica",
     "commonNames": [
       "apple"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10756,7 +10756,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium": {
     "binomial": "Prunus avium",
     "commonNames": [
       "cherry",
@@ -10764,12 +10764,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10816,19 +10816,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis": {
     "binomial": "Prunus dulcis",
     "commonNames": [
       "almond"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10875,7 +10875,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/ulmaceae/ulmus/glabra": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/ulmaceae/ulmus/glabra": {
     "binomial": "Ulmus glabra",
     "commonNames": [
       "elm",
@@ -10883,12 +10883,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10935,7 +10935,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/meliaceae/swietenia/mahagoni": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/meliaceae/swietenia/mahagoni": {
     "binomial": "Swietenia mahagoni",
     "commonNames": [
       "mahogany",
@@ -10943,12 +10943,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -10995,7 +10995,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia": {
     "binomial": "Citrus latifolia",
     "commonNames": [
       "lime",
@@ -11003,12 +11003,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11055,7 +11055,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/limon": {
     "binomial": "Citrus limon",
     "commonNames": [
       "lemon",
@@ -11063,12 +11063,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11115,7 +11115,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi": {
     "binomial": "Citrus paradisi",
     "commonNames": [
       "grapefruit",
@@ -11123,12 +11123,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11175,7 +11175,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis": {
     "binomial": "Citrus sinensis",
     "commonNames": [
       "orange",
@@ -11183,12 +11183,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11235,7 +11235,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum": {
     "binomial": "Acer saccharum",
     "commonNames": [
       "maple",
@@ -11244,12 +11244,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11305,7 +11305,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum": {
     "binomial": "Capsicum annuum",
     "commonNames": [
       "pepper",
@@ -11314,12 +11314,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11366,7 +11366,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens": {
     "binomial": "Capsicum frutescens",
     "commonNames": [
       "chili",
@@ -11374,12 +11374,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11426,7 +11426,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum": {
     "binomial": "Solanum lycopersicum",
     "commonNames": [
       "tomato",
@@ -11434,12 +11434,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11486,7 +11486,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum": {
     "binomial": "Solanum tuberosum",
     "commonNames": [
       "potato",
@@ -11494,12 +11494,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11546,7 +11546,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera": {
+  "/nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera": {
     "binomial": "Vitis vinifera",
     "commonNames": [
       "grape",
@@ -11554,12 +11554,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11606,19 +11606,19 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis": {
+  "/nature/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis": {
     "binomial": "Juniperus communis",
     "commonNames": [
       "juniper"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11665,7 +11665,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris": {
+  "/nature/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris": {
     "binomial": "Pinus sylvestris",
     "commonNames": [
       "pine",
@@ -11673,12 +11673,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11734,7 +11734,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/taxaceae/taxus/baccata": {
+  "/nature/idea/species/plantae/tracheophyta/pinopsida/pinales/taxaceae/taxus/baccata": {
     "binomial": "Taxus baccata",
     "commonNames": [
       "yew",
@@ -11742,12 +11742,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
-    "kingdom": "/stuff/idea/species/plantae",
-    "clade": "/stuff/idea/species/plantae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/sessile",
+    "kingdom": "/nature/idea/species/plantae",
+    "clade": "/nature/idea/species/plantae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
+    "defaultMaterial": "/nature/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11794,16 +11794,16 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/ringtail": {
+  "/nature/idea/species/ringtail": {
     "binomial": "Bassariscus astutus",
     "commonNames": [
       "ringtail"
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
     "folkName": "",
     "marks": [
       {
@@ -11814,7 +11814,7 @@
         "skill": "novice"
       }
     ],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -11938,7 +11938,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/ringtail",
+        "aroma": "/nature/aromas/living/animal/ringtail",
         "strength": 8
       }
     ],
@@ -11975,7 +11975,7 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/shade": {
+  "/nature/idea/species/shade": {
     "binomial": "Umbra",
     "commonNames": [
       "shade",
@@ -11984,12 +11984,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/biped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "undead"
     ],
@@ -12040,7 +12040,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/shore-crab": {
+  "/nature/idea/species/shore-crab": {
     "binomial": "Carcinus maenas",
     "commonNames": [
       "shore crab",
@@ -12048,12 +12048,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/crustacean",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/crustacean",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -12205,7 +12205,7 @@
     "moltEveryDays": 60,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -12213,7 +12213,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/sperm-whale": {
+  "/nature/idea/species/sperm-whale": {
     "binomial": "Physeter macrocephalus",
     "commonNames": [
       "sperm whale",
@@ -12243,12 +12243,12 @@
       }
     },
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/cetacean",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia",
+    "bodyPlan": "/nature/idea/species/BodyPlan/cetacean",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/muscle",
+    "defaultMaterial": "/nature/idea/material/tissue/muscle",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -12363,7 +12363,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 200
       }
     ],
@@ -12371,7 +12371,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/sturgeon": {
+  "/nature/idea/species/sturgeon": {
     "binomial": "Acipenser sturio",
     "commonNames": [
       "sturgeon",
@@ -12379,12 +12379,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "bodyPlan": "/nature/idea/species/BodyPlan/fish",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/actinopterygii",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
+    "defaultMaterial": "/trade/fishing/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -12541,7 +12541,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/food/flesh/fish",
+        "aroma": "/nature/aromas/food/flesh/fish",
         "strength": 30
       }
     ],
@@ -12549,7 +12549,7 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/wolf": {
+  "/nature/idea/species/wolf": {
     "binomial": "Canis lupus",
     "commonNames": [
       "wolf",
@@ -12559,12 +12559,12 @@
     ],
     "variants": {},
     "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae",
+    "bodyPlan": "/nature/idea/species/BodyPlan/quadruped",
+    "kingdom": "/nature/idea/species/animalia",
+    "clade": "/nature/idea/species/animalia/chordata/mammalia/carnivora/canidae",
     "folkName": "",
     "marks": [],
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "defaultMaterial": "/nature/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
       "dead"
@@ -12677,7 +12677,7 @@
     "moltEveryDays": 0,
     "smells": [
       {
-        "aroma": "/base-library/aromas/living/animal/dog",
+        "aroma": "/nature/aromas/living/animal/dog",
         "strength": 10
       }
     ],

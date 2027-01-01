@@ -23,7 +23,7 @@ what they have is their palate's.)*
 
 **Cold, thirst, hunger and sleep are candidates in the one deliberation**,
 not a brain each. `fends` is declared ONCE, on the person kind
-(`/stuff/agent/person`, `behaviors:` merge by entry), so every person
+(`/platform/agent/person`, `behaviors:` merge by entry), so every person
 inherits it visibly and one who must not says `{ remove:
 /lib/behavior/fends, why: … }`. The brain decides nothing:
 
@@ -64,7 +64,7 @@ inherits it visibly and one who must not says `{ remove:
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
   for a game hour. ⭐ They pay with their own card or in coin: a
-  `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
+  `/platform/thing/issued/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
   them one, and the house's card never buys their supper: one with neither buys
   nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
   forced: it finds its patron and its maker through the acting author.

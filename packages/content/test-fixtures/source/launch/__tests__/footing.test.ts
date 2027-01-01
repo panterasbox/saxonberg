@@ -53,7 +53,7 @@ const placesUnder = (root: string): string[] =>
 
 const BAR = '/world/lounge/place/bar';
 /** What a dropped bottle leaves. */
-const GLASS = '/stuff/thing/broken-glass';
+const GLASS = '/nature/thing/broken-glass';
 
 describe('where the shipped world lists a hazard', () => {
   it('⭐⭐ nowhere: not in the lounge or Dave\'s Bar, not on Market Street, not in Saxonberg', () => {
@@ -110,7 +110,7 @@ function surface(path: string): Hide {
   stampTemplatePathForTest(m, `/test/launch-surface-${++k}`);
   return m;
 }
-const MATERIAL = '/stuff/idea/material';
+const MATERIAL = '/nature/idea/material';
 const LINEN = `${MATERIAL}/textile/linen`;
 const LEATHER = `${MATERIAL}/organic/leather`;
 const STEEL = `${MATERIAL}/alloy/steel`;

@@ -13,5 +13,5 @@ data:
   category: hopper
   interiorCapacity: 20
   open: true
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 25

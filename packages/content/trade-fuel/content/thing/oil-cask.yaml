@@ -34,5 +34,5 @@ data:
     A squat, iron-hooped oak cask, liquid-tight, the size a strong back can
     still roll. The bung smells of oil even when it is dry.
   category: oil-cask
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   interiorCapacity: 40

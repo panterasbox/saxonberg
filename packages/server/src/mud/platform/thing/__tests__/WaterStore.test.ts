@@ -31,7 +31,7 @@ function butt(): WaterStore {
     const m = new Material();
     m.setName('water');
     return m;
-  }, '/stuff/idea/material/bulk/water') as unknown as Material;
+  }, '/nature/idea/material/bulk/water') as unknown as Material;
   const s = makeStuff(() => {
     const b = new WaterStore();
     b.interiorBulk = true;

@@ -8,7 +8,7 @@ data:
   keywords: [cellar, "cheese room", cave, store]
   register: definite
   _address: terminus/hearts-delight/creamery/cheese-room
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   ambientSource: sky
   ambientOpening: grating
   ambientIntensity: 8000

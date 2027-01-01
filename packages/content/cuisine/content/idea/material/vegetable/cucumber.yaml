@@ -1,18 +1,18 @@
 # Cucumber. As watery as lettuce and as cold as the shade it hung in, with a
 # smell half of melon. Eaten raw, or put down in salt or vinegar; nobody asks
 # for it in a stew, so it is tagged a salad.
-extends: /stuff/idea/material/kind/vegetable
+extends: /nature/idea/material/kind/vegetable
 data:
   name: cucumber
   keywords: [cucumber, cucumbers, cuke]
   appearance: "a dark green ridged cucumber, heavy with water"
   density: 960
   hardness: 0.5
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves/cucumber, strength: 20 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/cucumber, strength: 20 }]
   tastes: [{ type: sweet, amount: 15 }, { type: bitter, amount: 0.006 }]
   waterActivity: 0.99
   nutrientAmounts: { water: 952000, sugar: 17000, carb: 14000, fiber: 5000, protein: 6500, fat: 1000, vitamin-c: 28 }
   # Cucumbers, 5.1 to 5.7 (the FDA table).
   ph: 5.4
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus, tissueType: fruit }
   tags: [food, produce, salad, cucumber, raw]

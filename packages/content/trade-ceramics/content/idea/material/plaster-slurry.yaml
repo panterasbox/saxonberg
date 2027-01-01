@@ -26,5 +26,5 @@ data:
         - atDegree: 1
           becomes: /trade/ceramics/idea/material/cast-plaster
   composition:
-    - { materialPath: /stuff/idea/material/mineral/plaster, fraction: 0.6 }
-    - { materialPath: /stuff/idea/material/bulk/water, fraction: 0.4 }
+    - { materialPath: /nature/idea/material/mineral/plaster, fraction: 0.6 }
+    - { materialPath: /nature/idea/material/bulk/water, fraction: 0.4 }

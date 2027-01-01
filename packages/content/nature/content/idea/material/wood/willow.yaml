@@ -1,0 +1,60 @@
+# Willow — very light, very tough. The cricket bat and the basket.
+#
+# The numbers that make it so: the LOWEST density of the eight and a
+# toughness that has no business at that weight — a willow blade takes a
+# ball at ninety miles an hour and is not marked. Soft (`hardness` 18: a
+# thumbnail dents it), thirsty (`waterAbsorptionCapacity` 40 — it grows
+# with its feet in the river), poor firewood (it smolders). Pollards
+# and coppices freely; a withy is a willow rod.
+#
+# Which substrate reads which number: `density` → the mass a bole and a
+# length of timber are minted at (forestry's `fell`); `hardness` /
+# `toughness` → materials-response (a haft, a waster, a bow);
+# `waterAbsorptionCapacity` → wetness; `autoignitionTemperature` +
+# `heatOfCombustion` → the fire driver (a log in a hearth, a charge in a
+# clamp); `thermalConductivity` / `specificHeat` → thermal.
+# `biologicalSource` names the tree; the species row names its LIVING
+# material (plant tissue) — the wood is what is left when it is felled.
+extends: /nature/idea/material/kind/wood
+data:
+  # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
+  degradation: { rot: { perYear: 0.09 }, mold: { perYear: 0.07 } }
+  name: willow
+  keywords: [willow]
+  density: 420
+  thermalConductivity: 0.12
+  waterAbsorptionCapacity: 40
+  autoignitionTemperature: 550
+  heatOfCombustion: 15
+  # ⭐ The share of its ash which is alkali (potash D1) — what a lye
+  # leaches out of it. Grain: an author's numbers, broadleaves strong,
+  # conifers weak.
+  alkaliShare: 0.12
+  hardness: 18
+  toughness: 60
+  # ⭐ Seasoning (assembly D2): game-days for a 25 mm board to dry in
+  # good air, and how much it shrinks getting there — what makes work
+  # done green move. Grain: an author's numbers.
+  seasoningDays: 150
+  greenShrinkage: 0.08
+  # How cleanly it opens along its grain under a froe (plan D17) — split for the basket and the spelk.
+  cleavability: 0.75
+  biologicalSource:
+    speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba
+    tissueType: wood
+  # ⭐⭐ Charcoal is this wood's transition (ceramics ruling A): held hot
+  # where a flame CANNOT burn — a turfed clamp, a shut retort, below
+  # `fire.air.flamingCompleteness` — it cooks its volatiles out and keeps a
+  # quarter of its mass as carbon. Starved too far (too cool) it only gets
+  # to brands; given air it catches and burns to ash instead. One rule.
+  kinetics:
+    - key: char
+      rate: { referenceK: 650, zK: 40, fullDoseS: 90000 }
+      massRetained: 0.25
+      requiresStarvedAir: true
+      volatiles:
+        - { material: /nature/idea/material/bulk/wood-tar, litersPerKg: 0.08 }
+      ladder:
+        - { atDegree: 0.08, becomes: /nature/idea/material/organic/half-burnt-wood, describes: half-burnt }
+        - { atDegree: 0.8, becomes: /nature/idea/material/organic/charcoal, describes: charred }
+      discipline: colliery

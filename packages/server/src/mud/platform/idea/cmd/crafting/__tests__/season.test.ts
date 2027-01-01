@@ -46,7 +46,7 @@ import { typed } from '../../../../../lib/command/__tests__/typed-line';
 
 class CookPot extends ManualBuildMixin(Receptacle) {}
 
-const M = '/stuff/idea/material/food/se-';
+const M = '/nature/idea/material/food/se-';
 const COOKED = '/platform/idea/material/cooked';
 const COOK = '/platform/agent/Avatar/the-cook';
 const SALTER = '/platform/agent/Avatar/the-salter';

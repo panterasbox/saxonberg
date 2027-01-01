@@ -1292,7 +1292,7 @@ posture floor is a floor and a puddle needs the slot.
 
 # A material and a construction, without authoring a floor row:
 data:
-  floor: { material: /stuff/idea/material/rock/granite, worked: true }
+  floor: { material: /nature/idea/material/rock/granite, worked: true }
 
 # Not standable at all — the void, and the water pack's mid-water bands
 # (mid-air when it exists); the place says why (`noGroundLine`). ⚠ A different question from `onGrade`, which asks whether the

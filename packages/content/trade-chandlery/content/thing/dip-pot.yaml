@@ -22,5 +22,5 @@ data:
   # Two liters — enough for a long afternoon's dipping, which is about
   # sixteen candles.
   interiorCapacity: 2
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron
   mass: 4

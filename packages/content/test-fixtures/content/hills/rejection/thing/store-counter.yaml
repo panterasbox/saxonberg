@@ -29,7 +29,7 @@ data:
     # already buy from, not on a bespoke one.
     - { itemTemplatePath: /trade/forestry/thing/auger, par: 2 }
     - { itemTemplatePath: /trade/forestry/thing/spile, par: 12 }
-    - { itemTemplatePath: /stuff/thing/vessel/pail, par: 4 }
+    - { itemTemplatePath: /trade/coopering/thing/pail, par: 4 }
     # ⭐⭐ The drilling kit, added by the drilling build, and on the
     # SAME SHELF for the same reason the sugaring kit is: a new trade's
     # instruments go where people already buy, not on a bespoke counter.
@@ -68,8 +68,8 @@ data:
     # names (so it fits the same line), and whose bare clone arrives FIRED.
     - { itemTemplatePath: /trade/ceramics/thing/brick/firebrick, par: 40, from: { supplier: /world/terminus/country/hearts-delight/brickfield/idea/brickmaster, importBackstop: 1.5 } }
     - { itemTemplatePath: /trade/smelting/thing/crucible, par: 2 }
-    - { itemTemplatePath: /stuff/thing/lead-pig, par: 2 }
-    - { itemTemplatePath: /stuff/thing/tin-bar, par: 2 }
+    - { itemTemplatePath: /trade/smelting/thing/bar/lead-pig, par: 2 }
+    - { itemTemplatePath: /trade/smelting/thing/bar/tin-bar, par: 2 }
     # ⭐ Lime, for the sugar house (sugar D7): a refiner tempers every
     # copper with a lump of it, and the quarry's shelf is where the
     # realm's lime already is. Nobody burns lime yet — the limeburner seat
@@ -101,7 +101,7 @@ data:
     # besides the fuel.
     /trade/forestry/thing/auger: 18
     /trade/forestry/thing/spile: 1
-    /stuff/thing/vessel/pail: 5
+    /trade/coopering/thing/pail: 5
     # ⭐ The bailer is cheap and the LINER is the recurring cost of going
     # deep — ten of them is a hundred meters of wet ground, and that is
     # what makes stopping above the water table a real temptation rather
@@ -115,6 +115,6 @@ data:
     # dear and wears with every melt; lead and tin are imports.
     /trade/ceramics/thing/brick/firebrick: 2
     /trade/smelting/thing/crucible: 15
-    /stuff/thing/lead-pig: 20
-    /stuff/thing/tin-bar: 25
+    /trade/smelting/thing/bar/lead-pig: 20
+    /trade/smelting/thing/bar/tin-bar: 25
     /trade/quarrying/thing/quicklime: 3

@@ -44,7 +44,7 @@ data:
             quiet: true
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
-        - /stuff/thing/clothes/white-coat
+        - /goods/clothing/thing/white-coat
   rosterSlots:
     - positionKey: registrar
       assignee: /world/terminus/city/infirmary/agent/registrar

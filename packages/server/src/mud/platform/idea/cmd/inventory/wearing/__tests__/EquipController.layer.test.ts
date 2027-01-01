@@ -118,17 +118,17 @@ function bodyAndPlanPath(): { body: Wearer; planPath: string } {
     {
       key: 'body.torso',
       parent: null,
-      tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+      tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
     },
     { key: 'body.hand.left', parent: 'body.torso', tissues: [], serves: ['manipulation'] },
     { key: 'body.hand.right', parent: 'body.torso', tissues: [], serves: ['manipulation'] },
   ]);
-  const planPath = `/stuff/idea/species/BodyPlan/ladder-${n}`;
+  const planPath = `/nature/idea/species/BodyPlan/ladder-${n}`;
   stampTemplatePathForTest(plan, planPath);
 
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/ladder-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/ladder-${n}`);
 
   const body = makeStuff(() => new Wearer());
   body.setSpecies(species);
@@ -321,17 +321,17 @@ describe('the impossible fit', () => {
       {
         key: 'body.torso',
         parent: null,
-        tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 0.5 }],
+        tissues: [{ tissuePath: '/nature/idea/material/tissue/flesh', share: 0.5 }],
       },
     ]);
-    const planPath = `/stuff/idea/species/BodyPlan/refuse-${n}`;
+    const planPath = `/nature/idea/species/BodyPlan/refuse-${n}`;
     stampTemplatePathForTest(plan, planPath);
 
     const species = makeStuff(() => new Species());
     species.setBodyPlan(plan);
     species.setAdultMass(125);
     species.setStature(2.0);
-    stampTemplatePathForTest(species, `/stuff/idea/species/test/refuse-${n}`);
+    stampTemplatePathForTest(species, `/nature/idea/species/test/refuse-${n}`);
 
     const big = makeStuff(() => new Wearer());
     big.setSpecies(species);

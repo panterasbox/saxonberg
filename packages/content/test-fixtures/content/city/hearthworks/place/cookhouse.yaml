@@ -41,10 +41,10 @@ data:
     y: 0
     z: 0
   props:
-    - /stuff/thing/firebox/Oven
+    - /platform/thing/firebox/Oven
     # ⭐ The opening the daylight comes in by, as a real pane: the hearth's
     # soot grays it and the room darkens (cleanliness D19).
-    - /stuff/thing/fixture/window
+    - /goods/furniture/thing/fixture/window
     - /trade/cooking/thing/cook-pot
     - /trade/cooking/thing/cookware/skillet
     - /trade/cooking/thing/griddle
@@ -65,7 +65,7 @@ data:
     # ⭐ The water butt is load-bearing, not scenery: a wet recipe declares
     # `medium: water` and must MATCH an input carrying the water tag, so a
     # cookhouse without a water source cannot boil a stew.
-    - /stuff/thing/fixture/water-butt
+    - /goods/furniture/thing/fixture/water-butt
     - /world/terminus/city/hearthworks/thing/kitchen-menu
     # ⭐ The receiving bench and the table the cook clears it onto
     # (trades-and-labor D16). The bench exists for a MECHANICAL reason: a
@@ -74,7 +74,7 @@ data:
     # aimed at the table would be refused precisely when the kitchen most
     # wanted it. The bench is empty by construction.
     - /trade/haulage/thing/receiving-bench
-    - /stuff/thing/fixture/fitting/table
+    - /goods/furniture/thing/fixture/fitting/table
     # ⭐⭐ **The hall's public noticeboard, on the kitchen wall** — and it
     # is the SAME board, not a second one. A gig is posted to a board's
     # TEMPLATE PATH, so every room propping this row shares one pool:
@@ -118,31 +118,31 @@ data:
     # hand-retrieval from containers isn't a shipped verb yet).
     - /goods/cuisine/thing/larder/root-vegetables
     - /goods/cuisine/thing/larder/root-vegetables
-    - /stuff/thing/items/stew-meat
+    - /nature/thing/stew-meat
     # ⭐ Empty dinnerware — and it is now load-bearing for BOTH paths. A
     # served meal is CLAIMED from this pool, not cloned into existence, so
     # a cookhouse with no clean crockery serves out of the pot. One of
     # each kind the roster names, twice over, so a second order while the
     # first is still on the table has somewhere to go.
-    - /stuff/thing/items/plated-dish
-    - /stuff/thing/items/plated-dish
-    - /stuff/thing/items/bowl
-    - /stuff/thing/items/bowl
-    - /stuff/thing/items/platter
+    - /goods/tableware/thing/plated-dish
+    - /goods/tableware/thing/plated-dish
+    - /goods/tableware/thing/bowl
+    - /goods/tableware/thing/bowl
+    - /goods/tableware/thing/platter
     # Cutlery. ⚠ Never a gate: `eat` uses one when there is one and says
     # so, and eats with your fingers when there is not. It is here because
     # a cookhouse that serves stew and hands you nothing to eat it with is
     # a worse lie than one that does.
-    - /stuff/thing/cutlery/horn-spoon
-    - /stuff/thing/cutlery/horn-spoon
-    - /stuff/thing/cutlery/table-knife
+    - /goods/tableware/thing/cutlery/horn-spoon
+    - /goods/tableware/thing/cutlery/horn-spoon
+    - /goods/tableware/thing/cutlery/table-knife
     # ⭐ And a FORK, which the reachability sweep found had never stood
     # anywhere in the realm. The comment above says in terms that *"a
     # cookhouse that serves stew and hands you nothing to eat it with is
     # a worse lie than one that does"* — and it was handing out two
     # spoons and a knife while an authored fork row sat in the commons
     # reached by nothing.
-    - /stuff/thing/cutlery/table-fork
+    - /goods/tableware/thing/cutlery/table-fork
     # The roster's instruments beyond the pot: a sieve makes a broth clear,
     # a press makes the oil, and the crock and bottle are what rendering
     # and pressing FILL (claimed from the pool like every other vessel).
@@ -190,7 +190,7 @@ data:
     # ⚠ Bounded props, never a faucet (the fuel yard's own four baskets
     # are the precedent): a starting condition, not a supply. What
     # restocks it is the trade that makes it.
-    - { template: /stuff/thing/items/dry-log, count: 3 }
+    - { template: /goods/tools/thing/dry-log, count: 3 }
   cast:
     - /world/terminus/city/hearthworks/agent/cook
     - /world/terminus/city/hearthworks/agent/cookhand

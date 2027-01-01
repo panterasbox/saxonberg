@@ -7,14 +7,14 @@
 # log is the sheet's history — scraped, marked, cut, broken, holed — and
 # each patch's ice is the reach's own ice walk run with that history. The
 # thaw wipes it.
-extends: /stuff/thing/kind/floor
+extends: /platform/thing/kind/floor
 class: /system/water/thing/IceSheet
 data:
   shortDescription: sheet of ice
   keywords: [ice, sheet, field, floor, ground]
   register: definite
   longDescription: A wide sheet of ice over the water, ringing faintly under the cold.
-  _materialPath: /stuff/idea/material/bulk/ice
+  _materialPath: /nature/idea/material/bulk/ice
   onGrade: false
   areaM2: 4000
   patchFootprintM2: 1

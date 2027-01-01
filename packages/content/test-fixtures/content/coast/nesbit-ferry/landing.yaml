@@ -6,7 +6,7 @@ data:
   shortDescription: Nesbit's landing
   keywords: [landing, nesbit, hard, ferry]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     A hard of packed gravel running down into the Kestrel on its right bank, rutted deep where wagons go down to the ferry and come up off it. A bell hangs on a post at the top of the hard with its rope looped round a cleat. Across the water the city's lower towpath, and the ferry, if she is over there.
   coords: { x: 0, y: 0, z: 0 }

@@ -43,7 +43,7 @@ class TestPlayer extends HasInteractiveMixin(Character) {
 }
 class TestNpc extends Character {}
 
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 let seq = 0;
 
 function silence(): void {

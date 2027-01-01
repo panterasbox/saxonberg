@@ -46,7 +46,7 @@ function material(ea = 80_000, aw = 0.98): Material {
     m.setSpoilActivationEnergy(Quantity.of(ea, 'J/mol'));
     m.setWaterActivity(aw);
     return m;
-  }, `/stuff/idea/material/_outage/mat-${matSeq}`) as unknown as Material;
+  }, `/nature/idea/material/_outage/mat-${matSeq}`) as unknown as Material;
 }
 
 /** A Provision whose temperature curve the test controls outright. */

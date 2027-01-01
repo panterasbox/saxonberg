@@ -8,7 +8,7 @@
 # A sconce on the bar's own fixtures (the dive shop's pattern), switched on.
 # 450 lm brings the room to ~40 lux: lit, and still the darkest lit band —
 # the amber haze stays.
-class: /generic-objects/thing/SconceLamp
+class: /goods/furniture/thing/SconceLamp
 data:
   shortDescription: strip of light under the bar
   keywords: [light, strip, under-light, glow]

@@ -2,7 +2,7 @@
 # (the gin still's item slot, when a distilling build learns it).
 extends: /goods/cuisine/idea/material/kind/spice
 data:
-  smells: [{ aroma: /base-library/aromas/living/wood/resin/juniper, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/living/wood/resin/juniper, strength: 300 }]
   name: juniper
   keywords: [juniper]
   appearance: "a blue-black juniper berry"
@@ -15,4 +15,4 @@ data:
   nutrients: ["water"]
   nutrientAmounts: {water: 500000, fiber: 100000}
   tags: ["solid", "food", "produce", "juniper", "berry", "berries"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, tissueType: cone }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, tissueType: cone }

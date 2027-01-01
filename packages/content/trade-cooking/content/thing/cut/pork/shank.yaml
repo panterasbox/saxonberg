@@ -5,6 +5,6 @@ data:
   keywords: [hock, shank, "pork hock", cut]
   longDescription: >-
     The last few inches of the leg, more skin and sinew than meat. It feels like a fist.
-  _materialPath: /stuff/idea/material/tissue/muscles/pork/shank
+  _materialPath: /nature/idea/material/tissue/muscles/pork/shank
   tissues:
-    - /stuff/idea/material/tissue/muscles/pork/shank
+    - /nature/idea/material/tissue/muscles/pork/shank

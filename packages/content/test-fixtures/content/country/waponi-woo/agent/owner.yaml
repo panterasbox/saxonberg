@@ -1,10 +1,10 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Adaeze Fairweather
   keywords: [owner, adaeze, fairweather, proprietor, estate]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.83
   shortDescription: sharp-eyed estate owner with a ledger under her arm
   longDescription: |

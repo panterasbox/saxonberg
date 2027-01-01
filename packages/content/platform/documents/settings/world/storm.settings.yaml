@@ -11,7 +11,7 @@ settings:
     value: "0.2"
 
   - key: storm.puddle.freshWaterMaterialPath
-    value: "/stuff/idea/material/bulk/water"
+    value: "/nature/idea/material/bulk/water"
 
   # ⭐ DERIVED, per place per strike tick (ceramics drive, 2026-10-21): an
   # active storm cell puts down ~0.5 ground flashes per km² per hour, and a

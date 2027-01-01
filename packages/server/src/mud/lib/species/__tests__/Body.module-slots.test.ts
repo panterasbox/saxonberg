@@ -15,7 +15,7 @@ import { rowFile } from '../../../../../scripts/pack-roots';
 
 const data = (path: string): Record<string, unknown> =>
   (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
-const SPECIES = '/stuff/idea/species/';
+const SPECIES = '/nature/idea/species/';
 const MAMMALIA = `${SPECIES}animalia/chordata/mammalia/`;
 const bodyOf = (plan: string, species: string | null): Body => {
   const delta = species === null ? undefined : (data(species).body as BodyDelta);
@@ -72,7 +72,7 @@ describe('the slots a module brings', () => {
   it('the hooves weigh under a hundredth of a horse, and nothing of it is a new cut', () => {
     const horse = bodyOf('quadruped', `${SPECIES}kind/equine`);
     const plain = bodyOf('quadruped', null);
-    const horn = horse.tissueShareOf('/stuff/idea/material/tissue/keratin') - 0;
+    const horn = horse.tissueShareOf('/nature/idea/material/tissue/keratin') - 0;
     expect(horn).toBeGreaterThan(0);
     expect(horn).toBeLessThan(0.01);
     expect(horse.yieldLines().map((l) => [l.row, l.parts.length])).toEqual(plain.yieldLines().map((l) => [l.row, l.parts.length]));

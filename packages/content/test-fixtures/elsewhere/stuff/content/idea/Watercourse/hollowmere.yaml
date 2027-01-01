@@ -10,4 +10,4 @@ data:
   clarityM: 8
   site: { latitudeDeg: -58, continentality: 1, offsetK: -12 }
   nodes:
-    - { name: mere, elevation: 300, channelWidthM: 300, meanDepthM: 5, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }] }
+    - { name: mere, elevation: 300, channelWidthM: 300, meanDepthM: 5, stocks: [{ species: /nature/idea/species/brown-trout }, { species: /nature/idea/species/eel }] }

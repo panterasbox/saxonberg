@@ -8,7 +8,7 @@ data:
   coords: { x: 2, y: -1, z: 0 }
   shortDescription: fenced lot
   keywords: [lot, "fenced lot", fence, site]
-  floor: { material: /stuff/idea/material/earth/clay }
+  floor: { material: /nature/idea/material/earth/clay }
   longDescription: |
     A broad lot of leveled earth behind steel mesh, the eastern edge of the city. String lines run taut between wooden pegs across the whole of it, marking out walls and corners in a plan only the surveyors know, and a surveyor's tripod stands in the middle with nothing mounted on it. The gate in the mesh is closed with a chain and a padlock, and a sign is wired to it.
 

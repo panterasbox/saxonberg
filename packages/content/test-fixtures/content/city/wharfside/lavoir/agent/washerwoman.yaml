@@ -1,9 +1,9 @@
 # A washerwoman at the trough (cleanliness D27) — nobody's employee; she is
 # doing her own family's wash, which is what the trough is for.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   keywords: [washerwoman, woman, neighbor]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   # ⭐ She answers to the parish (lint:identity — a sentient Extra must
   # answer to someone): the lavoir is the town's, and so is she.
   institution: /world/terminus/city/wharfside/lavoir/idea/laundry

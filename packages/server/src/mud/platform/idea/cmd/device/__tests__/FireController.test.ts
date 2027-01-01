@@ -46,8 +46,8 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 import { shippedDocuments } from '../../../../../../../scripts/pack-roots';
 
 /** The test's own stone and what heat makes of it. */
-const STONE_M = '/stuff/idea/material/_test/fire-stone';
-const BURNT_M = '/stuff/idea/material/_test/fire-burnt';
+const STONE_M = '/nature/idea/material/_test/fire-stone';
+const BURNT_M = '/nature/idea/material/_test/fire-burnt';
 
 class Lump extends ThermalMixin(Good) {
   static _mixinName = 'FireControllerTestLump';

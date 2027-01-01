@@ -5,9 +5,9 @@ parts:
 - key: ''
   severable: true
   tissues:
-  - {tissue: /stuff/idea/material/tissue/muscle, weight: 0.0483}
+  - {tissue: /nature/idea/material/tissue/muscle, weight: 0.0483}
   gait: [swim]
 integument:
   skin: {material: /trade/fishing/idea/material/fish-skin}
 comesOffAs:
-- {tissue: /stuff/idea/material/tissue/muscle, cut: /trade/fishing/thing/fillet}
+- {tissue: /nature/idea/material/tissue/muscle, cut: /trade/fishing/thing/fillet}

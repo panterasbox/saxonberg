@@ -40,5 +40,5 @@ data:
       # hangs down it and is the way down that is not a fall.
       media: [vertical]
   props:
-    - /stuff/thing/traps/spike-pit
+    - /goods/arms/thing/traps/spike-pit
     - /world/newbie-wilds/delve/thing/lip-post

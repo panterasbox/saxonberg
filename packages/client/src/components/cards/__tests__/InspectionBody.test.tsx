@@ -185,7 +185,7 @@ describe("⭐ the species chip (species D18, G14)", () => {
         stuffId: "porter-1",
         displayName: "a porter",
         primaryKeyword: "porter",
-        rung: { folkName: "troll", node: "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius", page: "troll" },
+        rung: { folkName: "troll", node: "/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius", page: "troll" },
       } as never,
     ],
   };

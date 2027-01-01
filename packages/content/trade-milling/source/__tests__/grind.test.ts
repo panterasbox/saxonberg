@@ -79,7 +79,7 @@ describe('bone grinds, and what comes out feeds the ground', () => {
     if (!slot) return;
     expect(slot.kind).toBe('item');
     expect(slot.category).toBe('bone');
-    expect(tags('/stuff/idea/material/tissue/bone')).toContain('bone');
+    expect(tags('/nature/idea/material/tissue/bone')).toContain('bone');
   });
 
   it('⭐⭐ needs STONES, so the capital decides your time and not your access', () => {
@@ -95,8 +95,8 @@ describe('bone grinds, and what comes out feeds the ground', () => {
     // single row. `slow-amendment` credits ORGANIC MATTER instead, and
     // `Soil.addOrganicMatter` already passes a little straight to
     // nitrogen — exactly what ground bone does in a field.
-    expect(meal.outputMaterial).toBe('/stuff/idea/material/mineral/bone-meal');
-    expect(tags('/stuff/idea/material/mineral/bone-meal')).toContain(
+    expect(meal.outputMaterial).toBe('/nature/idea/material/mineral/bone-meal');
+    expect(tags('/nature/idea/material/mineral/bone-meal')).toContain(
       'slow-amendment',
     );
   });
@@ -107,7 +107,7 @@ describe('bone grinds, and what comes out feeds the ground', () => {
     // `slow-amendment` FIRST, so the amendment arm wins. The thing that
     // would break is the order, which the kernel test pins; what this
     // pins is that both words are deliberately present.
-    const t = tags('/stuff/idea/material/mineral/bone-meal');
+    const t = tags('/nature/idea/material/mineral/bone-meal');
     expect(t).toContain('compost');
     expect(t).toContain('slow-amendment');
   });
@@ -129,7 +129,7 @@ describe('bone grinds, and what comes out feeds the ground', () => {
 
   it('⚠ bone meal is NOT edible to a person', () => {
     // Its KIND composes no Edibility (material decomposition: the kind is the fact).
-    expect(kindOf('/stuff/idea/material/mineral/bone-meal')).toBe('/platform/idea/material/Soil');
+    expect(kindOf('/nature/idea/material/mineral/bone-meal')).toBe('/platform/idea/material/Soil');
   });
 });
 
@@ -144,7 +144,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     const offal = loaf.inputSlots?.find((s) => s.category === 'offal');
     expect(offal).toBeDefined();
     expect(offal!.kind).toBe('item');
-    expect(tags('/stuff/idea/material/food/meat/offal')).toContain('offal');
+    expect(tags('/nature/idea/material/food/meat/offal')).toContain('offal');
   });
 
   it('⭐ and beans, bran and a cooking fat: the horse-bread it is named for, and all of it food', () => {

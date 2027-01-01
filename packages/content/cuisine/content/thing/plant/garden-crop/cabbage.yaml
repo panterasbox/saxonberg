@@ -6,7 +6,7 @@ data:
   keywords: [cabbage, crop, plant, head]
   longDescription: |
     Wide leaves, blue with bloom, cupping the rain in beads round a heart that keeps its own counsel. Something has been at the edges.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/cabbage
   harvestTemplatePath: /goods/cuisine/thing/crop/cabbage
   # All leaf, and leaf is nitrogen.

@@ -120,7 +120,7 @@ describe('fish', () => {
       return { key: 'river', ref: 'kestrel:confluence', read: {} };
     };
     (shore as unknown as { drawAt: () => unknown }).drawAt = () => ({
-      draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 285 },
+      draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 285 },
     });
     vi.spyOn(MixinApi, 'isShore').mockImplementation(((x: unknown) => x === shore) as never);
     await run(FishController as never, { rod: { stuff: rod, raw: 'rod' }, shore: { stuff: shore, raw: 'kestrel', via: { detailPath: ['kestrel'] } } }, angler, room, 'fish kestrel');
@@ -132,7 +132,7 @@ describe('fish', () => {
     localityWith('delight:flats');
     const shore = makeStuff(() => new Place());
     (shore as unknown as { drawAt: () => unknown }).drawAt = () => ({
-      draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 285 },
+      draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 285 },
     });
     (shore as unknown as { waterRefFor: () => Promise<unknown> }).waterRefFor = async () => ({
       key: 'mere',
@@ -154,7 +154,7 @@ describe('fish', () => {
     localityWith('delight:flats');
     const shore = makeStuff(() => new Place());
     (shore as unknown as { drawAt: () => unknown }).drawAt = () => ({
-      draw: { materialPath: '/stuff/idea/material/bulk/water', temperatureK: 285 },
+      draw: { materialPath: '/nature/idea/material/bulk/water', temperatureK: 285 },
     });
     (shore as unknown as { waterRefFor: () => Promise<unknown> }).waterRefFor = async () => ({
       refusal: 'There is no water in the lamps.',
@@ -208,7 +208,7 @@ describe('reel / slack', () => {
 describe('release', () => {
   it('⭐ returns a held fish to the record and destructs it; an apex release is a deed', async () => {
     localityWith('kestrel:confluence');
-    const sturgeon = makeStuffAtPath(() => new AquaticAnimal(), '/stuff/idea/species/sturgeon');
+    const sturgeon = makeStuffAtPath(() => new AquaticAnimal(), '/nature/idea/species/sturgeon');
     sturgeon.setCommonNames(['sturgeon']);
     sturgeon.setHabitat({ tolerances: {}, role: 'apex', abundance: 2, fightRating: 1 });
     const fish = makeStuff(() => new Fish());
@@ -220,7 +220,7 @@ describe('release', () => {
     });
     const ctx = await run(ReleaseController as never, { fish: { stuff: fish, raw: 'sturgeon' } }, angler, room, 'release sturgeon');
     expect(rejected(ctx)).toBeNull();
-    expect(released).toEqual(['/stuff/idea/species/sturgeon']);
+    expect(released).toEqual(['/nature/idea/species/sturgeon']);
     expect(fish.isDestroyed()).toBe(true);
     expect(deeds).toHaveLength(1);
     expect(sent.join(' ')).toMatch(/let the sturgeon go/);

@@ -7,9 +7,9 @@ data:
   keywords: [chili, chilies, "chili pepper"]
   appearance: "thin red pods no longer than a finger joint, brittle and full of seed"
   density: 400
-  smells: [{ aroma: /base-library/aromas/food/spice/chili, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/food/spice/chili, strength: 30 }]
   tastes: [{ type: sweet, amount: 12 }, { type: bitter, amount: 0.03 }, { type: sour, amount: 1 }]
-  sensations: [{ type: /base-library/sensations/heat, amount: 4 }]
+  sensations: [{ type: /nature/sensations/heat, amount: 4 }]
   nutrientAmounts: { water: 80000, carb: 191000, fiber: 272000, sugar: 103000, protein: 120000, fat: 173000, vitamin-c: 760 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens, tissueType: fruit }
   tags: [food, spice, chili]

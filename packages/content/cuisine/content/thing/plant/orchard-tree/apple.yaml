@@ -6,7 +6,7 @@ data:
   keywords: [apple, tree, "apple tree", plant]
   longDescription: |
     Downy gray-green leaves on red-brown twigs, and a habit of growing every way but up. It has been tied to a stake and is thinking it over.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica
   seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/apple
   harvestTemplatePath: /goods/cuisine/thing/produce/apple
   profile:

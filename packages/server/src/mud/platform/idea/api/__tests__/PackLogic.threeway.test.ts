@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 const GIN_REL = 'stuff/idea/material/spirit/gin.yaml';
-const GIN = '/stuff/idea/material/spirit/gin';
+const GIN = '/nature/idea/material/spirit/gin';
 const BANK = '/name-banks/common';
 
 /** A kind under test: how to install, edit the file, edit the DB, and read. */

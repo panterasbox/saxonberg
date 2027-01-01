@@ -25,11 +25,11 @@ class: /system/ground/idea/Deposit
 data:
   name: valley-alluvium
   stratigraphy:
-    - { toZ: -0.3, host: /stuff/idea/material/earth/loam }
+    - { toZ: -0.3, host: /nature/idea/material/earth/loam }
     - { toZ: -0.9, host: /world/terminus/country/hearts-delight/idea/material/alluvial-clay, wins: /trade/quarrying/thing/clay }
-    - { toZ: -1.2, host: /stuff/idea/material/earth/sand, wins: /world/terminus/country/hearts-delight/brickfield/thing/sand }
+    - { toZ: -1.2, host: /nature/idea/material/earth/sand, wins: /world/terminus/country/hearts-delight/brickfield/thing/sand }
     # ⚠ The gravel bed is the commons `drift` host — clay, gravel and
     # stones thrown together, which is what an old river bed is.
-    - { toZ: -6, host: /stuff/idea/material/bulk/drift }
-    - { toZ: -400, host: /stuff/idea/material/rock/granite }
+    - { toZ: -6, host: /nature/idea/material/bulk/drift }
+    - { toZ: -400, host: /nature/idea/material/rock/granite }
   waterTable: -1.2

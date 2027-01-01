@@ -16,7 +16,7 @@ data:
     A deep round-bellied pan of beaten copper, wider than your arms, its
     lip rolled over a wire and its inside gone dark with years of sugar.
     A long-handled skimmer and a ladle hang from its rim.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   interiorCapacity: 120
   open: true
   mass: 45

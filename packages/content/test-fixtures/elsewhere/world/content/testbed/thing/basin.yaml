@@ -8,5 +8,5 @@ data:
   longDescription: |
     A shallow stone basin with a single tap above it.
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   mass: 40

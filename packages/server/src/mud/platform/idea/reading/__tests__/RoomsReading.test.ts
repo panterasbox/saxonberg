@@ -89,7 +89,7 @@ function roomArchetypeDocs(): StoredDocument[] {
         capabilities,
       };
       return {
-        getPath: () => `/generic-objects/archetypes/${id}`,
+        getPath: () => `/goods/furniture/archetypes/${id}`,
         getData: () => data as Record<string, unknown>,
         getKind: () => 'archetype',
       } as unknown as StoredDocument;

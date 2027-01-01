@@ -12,10 +12,10 @@ data:
   keywords: [tub, "rubber tub", planter, earth]
   longDescription: |
     A great half-barrel of dark earth, iron-hooped, with a rubber tree growing out of it.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 120
   interiorCapacity: 20
-  interiorMaterial: /stuff/idea/material/bulk/potting-soil
+  interiorMaterial: /nature/idea/material/bulk/potting-soil
   interiorAmount: 20
   reserves:
     moisture:

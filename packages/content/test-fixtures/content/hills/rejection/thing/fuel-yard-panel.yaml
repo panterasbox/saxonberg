@@ -34,7 +34,7 @@ data:
   keywords: [panel, coppice, hazel, stand, stools, cant]
   longDescription: |
     A block of hazel stools set out in rough rows, all cut to the same knuckle in the same year and all standing at the same height because of it. The ground between them is a litter of old chips and last season's tops.
-  _materialPath: /stuff/idea/material/wood/hazel
+  _materialPath: /nature/idea/material/wood/hazel
   # Ground, not a frame: the panel IS the plot, so the mass is the earth
   # it stands on and nobody is carrying it anywhere. Can't-budge is
   # emergent from mass, never a type flag.
@@ -49,7 +49,7 @@ data:
   # shipped coppice panel authored the capacity and no amount, so `plant`
   # answered *"has no soil in it. Pour some in first."* — found by
   # planting an acorn in a browser. A panel is ground: it ships full.
-  interiorMaterial: /stuff/idea/material/bulk/potting-soil
+  interiorMaterial: /nature/idea/material/bulk/potting-soil
   interiorAmount: 180
   # Rain-fed woodland ground, and deep: a coppice is not watered by
   # anybody and its nitrogen comes back as leaf litter. The reserves are

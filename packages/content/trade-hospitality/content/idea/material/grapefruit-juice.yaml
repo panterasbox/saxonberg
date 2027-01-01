@@ -2,7 +2,7 @@
 # material). Tag `grapefruit-juice` is what a sour slot matches.
 extends: /trade/hospitality/idea/material/kind/fresh-juice
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus, strength: 200 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus, strength: 200 }]
   name: grapefruit juice
   keywords: [grapefruit, grapefruit-juice, juice]
   appearance: pink, bitter grapefruit juice
@@ -18,4 +18,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.2
   tags: [liquid, beverage, drinkable, juice, citrus, fresh, grapefruit-juice]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, tissueType: fruit }

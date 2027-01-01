@@ -15,4 +15,4 @@ data:
   # is minted by a CONSUMER, never by a row (`lint:capabilities`). The
   # act this tool is for is real and undesigned — when it lands, the verb
   # declares `[capability.prying]` and this row offers it again.
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

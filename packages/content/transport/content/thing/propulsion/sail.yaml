@@ -6,7 +6,7 @@ data:
   shortDescription: spritsail
   keywords: [sail, spritsail, mast, sprit]
   longDescription: A tanned spritsail laced to a short mast, its sprit and sheet coiled down along the thwart.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 9
   propulsionKind: sail
   needs: wind

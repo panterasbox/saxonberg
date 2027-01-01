@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { Blood } from '../Blood';
 import type { BloodUnit } from '../Blood';
 
-const S = '/stuff/idea/species/test/human';
+const S = '/nature/idea/species/test/human';
 const unit = (
   type: BloodUnit['type'],
   labeled = true,

@@ -18,4 +18,4 @@ data:
   capabilities: ["reaping", "cutting"]
   swathM2: 4
   constructionForm: bladed
-  _materialPath: /stuff/idea/material/element/iron
+  _materialPath: /nature/idea/material/element/iron

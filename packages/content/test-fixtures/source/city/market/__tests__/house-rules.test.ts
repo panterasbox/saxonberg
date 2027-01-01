@@ -51,7 +51,7 @@ describe('the shipped house rules (D143)', () => {
 
   it('⭐ the lounge lays its tables shared (articles 1.4 and 1.5), and the bar next to it says nothing of tables', async () => {
     const settings = CraftingApi.placeSettings();
-    const path = '/base-library/place-settings/shared';
+    const path = '/goods/tableware/place-settings/shared';
     settings.remember(path, settings.parse(shipped(path), path));
     const law = { getPath: () => '/world/lounge/law/house-rules', getKind: () => 'law', getData: () => shipped('/world/lounge/law/house-rules') };
     vi.spyOn(DocumentApi, 'list').mockResolvedValue([law] as never);

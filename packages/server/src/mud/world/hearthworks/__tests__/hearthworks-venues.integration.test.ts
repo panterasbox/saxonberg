@@ -2,7 +2,7 @@
  * The Hearthworks venues — smithy + cookhouse standup over the REAL
  * authored rows: the recipe roster is loaded from the three trade packs'
  * shipped recipes
- * and the food/metal materials from the base-library pack files, so a
+ * and the food/metal materials from the nature pack files, so a
  * drifted seed fails here. Asserts the venue surfaces (menus afford the
  * right verb sets, `CommerceMenu.resolveIn` finds any venue subclass),
  * the served path (`order belt-knife` at a lit+bellowsed forge, the
@@ -84,7 +84,7 @@ const RECIPE_DIRS = ['/trade/smithing/recipes/', '/trade/cooking/recipes/', '/tr
 /** A shipped row's `data` block, by its address. */
 const readRow = (path: string): Record<string, unknown> =>
   (YAML.parse(readFileSync(rowFile(path), 'utf8')) as { data: Record<string, unknown> }).data;
-const COMMONS_MATERIALS = '/stuff/idea/material/';
+const COMMONS_MATERIALS = '/nature/idea/material/';
 // The generic cooked base is the PLATFORM pack's (the kernel names it).
 const PLATFORM_MATERIALS = '/platform/idea/material/';
 const CUISINE_MATERIALS = '/goods/cuisine/idea/material/';
@@ -240,13 +240,13 @@ function makeTool(cap: string): Tool {
  * ⭐ A water source, because a wet recipe now REQUIRES one: `medium: water`
  * matches an input carrying the water tag, so a cookhouse with nothing wet
  * in it cannot boil a stew. The shipped row is
- * `/stuff/thing/fixture/water-butt`; this is its shape.
+ * `/goods/furniture/thing/fixture/water-butt`; this is its shape.
  */
 function waterButt(): WaterFixture {
   const w = makeStuff(() => new WaterFixture());
   (w as unknown as { interiorBulk: boolean }).interiorBulk = true;
   (w as unknown as { interiorMaterial: string }).interiorMaterial =
-    '/stuff/idea/material/bulk/water';
+    '/nature/idea/material/bulk/water';
   // Its own source (water-supply D2): a fixture with no premises and no
   // supply fails closed, so the test's butt says it is the water.
   (w as unknown as { natural: boolean }).natural = true;
@@ -301,8 +301,8 @@ beforeEach(async () => {
       // 2); the fixtures keep the legacy row shape and are wrapped here.
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;
@@ -352,7 +352,7 @@ beforeEach(async () => {
   // — the faked-Mongo test has no clone pipeline; the substation
   // precedent).
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
-    if (path === '/stuff/thing/arms/belt-knife' || path === '/stuff/thing/arms/fire-poker') {
+    if (path === '/goods/arms/thing/belt-knife' || path === '/goods/arms/thing/fire-poker') {
       const w = makeStuff(() => new Weapon());
       w.setConstruction(
         Construction.of(path.endsWith('poker') ? 'hafted' : 'bladed'),
@@ -453,7 +453,7 @@ describe('the smithy, served', () => {
     ingot.setMass(Quantity.of(0.5, 'kg'));
     ingot.setMaterial(
       StuffApi.findByTemplatePath<Material>(
-        '/stuff/idea/material/element/iron',
+        '/nature/idea/material/element/iron',
       ) as unknown as Material,
     );
     ContainmentApi.move(ingot, room);
@@ -506,13 +506,13 @@ describe('the cookhouse, served', () => {
     ContainmentApi.move(waterButt(), room);
     // The crockery shelf — the stew comes out in a bowl, the roast on a
     // platter, and both are claimed rather than conjured.
-    ContainmentApi.move(dish('/stuff/thing/items/bowl', 0.6), room);
-    ContainmentApi.move(dish('/stuff/thing/items/platter', 0.8), room);
+    ContainmentApi.move(dish('/goods/tableware/thing/bowl', 0.6), room);
+    ContainmentApi.move(dish('/goods/tableware/thing/platter', 0.8), room);
     const chest = makeStuff(() => new Chest());
     ContainmentApi.move(chest, room);
     ContainmentApi.move(stock('/goods/cuisine/idea/material/vegetable/root-vegetable', 0.6), chest);
     ContainmentApi.move(stock('/goods/cuisine/idea/material/vegetable/root-vegetable', 0.6), chest);
-    ContainmentApi.move(stock('/stuff/idea/material/food/meat/stew-meat', 0.4), chest);
+    ContainmentApi.move(stock('/nature/idea/material/food/meat/stew-meat', 0.4), chest);
     chest.setOpen(chestOpen);
     standUpHouse();
     const maker = makeStuffAtPath(
@@ -586,7 +586,7 @@ describe('the cookhouse, served', () => {
     prime.setMass(Quantity.of(0.5, 'kg'));
     prime.setMaterial(
       StuffApi.findByTemplatePath<Material>(
-        '/stuff/idea/material/food/meat/stew-meat',
+        '/nature/idea/material/food/meat/stew-meat',
       ) as unknown as Material,
     );
     prime.setGradeBand('fine');

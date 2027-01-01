@@ -25,4 +25,4 @@ data:
   # field — which is why its `nutrientDraw` is higher.
   nutrientAmounts: { carb: 715000, protein: 127000 }
   tags: ["food", "grain", "cereal", "wheat", "feed"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

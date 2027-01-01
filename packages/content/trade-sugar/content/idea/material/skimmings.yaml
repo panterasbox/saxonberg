@@ -2,7 +2,7 @@
 # lime threw up, and enough sugar to be worth something to a distiller.
 class: /platform/idea/material/Syrup
 data:
-  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/sugar/caramel, strength: 100 }]
   name: skimmings
   keywords: [skimmings, scum]
   pinch: { word: spoonful, grams: 16 }
@@ -17,4 +17,4 @@ data:
   nutrients: ["sugar", "water"]
   nutrientAmounts: { sugar: 150000, water: 800000 }
   tags: ["liquid", "skimmings", "wash-feed"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

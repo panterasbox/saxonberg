@@ -4,5 +4,5 @@ data:
   shortDescription: train copper
   keywords: [copper, kettle, "train copper"]
   longDescription: A round copper pan with a thick rolled lip, made to be set in brickwork.
-  _materialPath: /stuff/idea/material/element/copper
+  _materialPath: /nature/idea/material/element/copper
   mass: 60

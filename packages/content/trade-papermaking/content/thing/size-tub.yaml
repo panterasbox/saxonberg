@@ -6,7 +6,7 @@ data:
   shortDescription: size tub
   keywords: [tub, "size tub", size, sizing]
   longDescription: A shallow copper-bound tub of warm amber size, steaming faintly.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 25
   fixedInPlace: true
   interiorCapacity: 40

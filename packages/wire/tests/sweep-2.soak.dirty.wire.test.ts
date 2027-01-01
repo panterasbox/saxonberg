@@ -50,7 +50,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sweep-2.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law', 'energy', 'water', 'arcana', 'arcane-library'],
+  packs: ['platform', 'test-fixtures', 'nature', 'saxonberg', 'compact-law', 'energy', 'water', 'arcana'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -144,9 +144,9 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every tracker recount
     // The kinds a cursed reading lies with (sweep-2 step 27). Read by somebody
     // with nothing else to do: a cursed wand is not let go of.
     const reader = await Session.open(uniqueHandle('s2k-reader'), { startLocation: BANK });
-    const thing = await hand(reader, '/stuff/thing/magic/ring-of-veil');
-    const wand = await hand(reader, '/stuff/thing/magic/wand-of-stonefist', {
-      carriedSpellPath: '/stuff/idea/magic/Spell/identify',
+    const thing = await hand(reader, '/system/arcana/thing/magic/ring-of-veil');
+    const wand = await hand(reader, '/system/arcana/thing/magic/wand-of-stonefist', {
+      carriedSpellPath: '/system/arcana/idea/magic/Spell/identify',
       blessingBand: 'cursed',
     });
     expectOk(await reader.cmd(`zap #${wand} at #${thing}`));

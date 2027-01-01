@@ -8,7 +8,7 @@ data:
   keywords: [strandline, wrack, "tide line", tideline, weed]
   register: definite
   _address: terminus/city/wharfside/strandline
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   details:
     tideline:
       keywords: [tideline, "tide line", wrack, weed]

@@ -51,7 +51,7 @@ function species(dials: {
   seq += 1;
   const sp = makeStuffAtPath(
     () => new Domesticate(),
-    `/stuff/idea/species/_test/bond-${seq}`,
+    `/nature/idea/species/_test/bond-${seq}`,
   ) as Domesticate;
   if (dials.biddability !== undefined) sp.setBiddability(dials.biddability);
   if (dials.floor !== undefined && dials.ceiling !== undefined) {

@@ -11,13 +11,13 @@ data:
   longDescription: >-
     Soft gray ash raked out of a grate, with a few black flecks of charcoal
     in it. It is lighter than it looks, and gets everywhere.
-  _materialPath: /stuff/idea/material/mineral/ash
+  _materialPath: /nature/idea/material/mineral/ash
   # ⭐ Its grade IS its strength (potash D1): a raked heap's composition is
   # written by the burner that made it, and re-grades it. This default is
   # an oak hearth's — a share of 0.15 of the ash is alkali.
   gradedByStrength: true
   makeup:
-    - materialPath: /stuff/idea/material/mineral/potash
+    - materialPath: /nature/idea/material/mineral/potash
       fraction: 0.15
   mass: 0.6
   # ⭐ Water poured on a heap comes out of the bottom as lye (matter-model-

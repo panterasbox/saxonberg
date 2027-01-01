@@ -7,6 +7,6 @@ data:
   longDescription: >-
     A square of gray bunting with a white tower sewn over three wavy bars of
     blue, its hoist bound with tarred line.
-  _materialPath: /stuff/idea/material/textile/wool
+  _materialPath: /nature/idea/material/textile/wool
   brand: flag-terminus-city
   mass: 0.4

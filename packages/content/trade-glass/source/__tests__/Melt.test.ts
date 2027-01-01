@@ -16,7 +16,7 @@ import {
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import Melt from "../thing/Melt";
 
-const IRON = "/stuff/idea/material/element/iron";
+const IRON = "/nature/idea/material/element/iron";
 let seq = 0;
 function glassMaterial(): Glass {
   seq += 1;
@@ -28,7 +28,7 @@ function glassMaterial(): Glass {
     m.setThermalConductivity(Quantity.of(1.0, "W/(m·K)"));
     m.setMeltingPoint(Quantity.of(1300, "K"));
     return m;
-  }, `/stuff/idea/material/_test/glass-${seq}`) as unknown as Glass;
+  }, `/nature/idea/material/_test/glass-${seq}`) as unknown as Glass;
 }
 
 function melt(tempK: number, kg = 2): Melt {

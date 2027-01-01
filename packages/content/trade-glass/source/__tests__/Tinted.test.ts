@@ -13,8 +13,8 @@ import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { TintedMixin } from "../lib/Tinted";
 
-const IRON = "/stuff/idea/material/element/iron";
-const CARBON = "/stuff/idea/material/element/carbon";
+const IRON = "/nature/idea/material/element/iron";
+const CARBON = "/nature/idea/material/element/carbon";
 
 /** A glass good: Tinted over Alloyed. Full wall thickness (1.0). */
 class Glass extends TintedMixin(AlloyedMixin(Good)) {}

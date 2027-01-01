@@ -338,7 +338,7 @@ describe('pots', () => {
 
   describe('⭐ salt glaze (matter-model-overlaps D16): salt goes into a firing of salted forms', () => {
     const salted = { ...config, salt: { word: 'salt', forms: ['jug'] } };
-    const SALT_VAPOR = '/stuff/idea/material/gas/salt-vapor';
+    const SALT_VAPOR = '/nature/idea/material/gas/salt-vapor';
     const litShop = (things: Fake[], kilnContents: Fake[], vapors: Record<string, number> = {}): Room[] => [
       { path: '/bf/shop', things: [good({ tpl: KILN, kw: ['kiln'], lit: true, fuel: 1, contents: kilnContents, vapors }), ...things.map(good)], exits: { west: '/bf/pit' } },
       { path: '/bf/pit', things: [], exits: { east: '/bf/shop' } },

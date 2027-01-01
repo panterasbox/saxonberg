@@ -60,10 +60,10 @@ const ZONE = '/world/fx-mine/mine';
 const DEPOSIT = '/world/fx-mine/idea/deposit/fx';
 const WARREN = '/world/fx-mine/idea/fx-warren';
 const ORE_ROW = '/world/fx-mine/thing/copper-ore';
-const SLATE = '/stuff/idea/material/rock/slate';
-const GRANITE = '/stuff/idea/material/rock/granite';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const QUARTZ = '/stuff/idea/material/mineral/quartz';
+const SLATE = '/nature/idea/material/rock/slate';
+const GRANITE = '/nature/idea/material/rock/granite';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const QUARTZ = '/nature/idea/material/mineral/quartz';
 const TYPE_ROWS = {
   face: '/world/fx-mine/place/face',
   junction: '/world/fx-mine/place/junction',

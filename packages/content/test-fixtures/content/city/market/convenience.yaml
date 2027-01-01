@@ -8,7 +8,7 @@
 # A staged restroom: two stalls, a basin, a light that is always on. It
 # drains to the Wharfside outfall and draws the market's water, by the
 # market's own claim. Southwest off the square, which was a free way.
-extends: /stuff/place/thick-brick-and-slate
+extends: /platform/place/thick-brick-and-slate
 class: /platform/place/Hall
 data:
   shortDescription: public convenience
@@ -24,11 +24,11 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - { template: /stuff/thing/fixture/stall, count: 2 }
-    - /stuff/thing/fixture/water-fixture/basin
+    - { template: /goods/furniture/thing/fixture/stall, count: 2 }
+    - /goods/furniture/thing/fixture/water-fixture/basin
   # Its light, always on, hung on the wall.
   adornments:
-    - { template: /stuff/thing/fixture/wall-light, slot: lamp:wall }
+    - { template: /goods/furniture/thing/fixture/wall-light, slot: lamp:wall }
   details:
     sign:
       keywords: [sign, notice, enamel]

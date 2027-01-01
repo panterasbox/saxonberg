@@ -7,7 +7,7 @@ data:
   keywords: [potato, potatoes, crop, plant, haulm]
   longDescription: |
     Soft, dark, crinkled leaves over a mound of hilled-up soil. All of what you can see is poisonous. The part worth having is out of sight.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/potato
   harvestTemplatePath: /goods/cuisine/thing/crop/potato
   # A heavy crop off one plant, and it takes it out of the ground.

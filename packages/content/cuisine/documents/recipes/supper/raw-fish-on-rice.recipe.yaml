@@ -28,7 +28,7 @@ inputSlots:
   massKg: 0.015
   optional: true
 toolCapabilities: []
-outputTemplate: /stuff/thing/items/plated-dish
+outputTemplate: /goods/tableware/thing/plated-dish
 outputAppearance: wet shining slices of raw fish over cool rice
 outputApplication: edible
 outputPortionL: 0.38

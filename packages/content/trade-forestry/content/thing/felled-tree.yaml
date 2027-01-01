@@ -10,5 +10,5 @@ data:
   keywords: [sapling, tree, felled, "felled tree", "young tree"]
   longDescription: |
     A whole young tree, felled at the ankle, the crown still on it.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 8

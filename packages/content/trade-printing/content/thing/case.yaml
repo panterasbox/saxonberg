@@ -6,7 +6,7 @@ data:
   shortDescription: case of type
   keywords: [case, type, "type case", fount, sorts, "case of type"]
   longDescription: A shallow wooden case of many small boxes, each full of lead sorts of one letter.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 25
   fixedInPlace: true
   font:

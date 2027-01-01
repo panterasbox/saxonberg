@@ -14,4 +14,4 @@ data:
   # footlocker, nobody made to wear it. Staged with the footlocker, so
   # every unit's footlocker is born with its own.
   props:
-    - /stuff/thing/clothes/greatcoat
+    - /goods/clothing/thing/greatcoat

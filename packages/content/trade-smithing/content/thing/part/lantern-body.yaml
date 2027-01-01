@@ -10,4 +10,4 @@ data:
     A pierced tin cylinder with a conical hood and a wire bail, its seams
     run with solder and a frame at the front for a pane.
   mass: 0.4
-  _materialPath: /stuff/idea/material/element/tin
+  _materialPath: /nature/idea/material/element/tin

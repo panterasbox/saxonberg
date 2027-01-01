@@ -6,7 +6,7 @@ parts:
   tissues: []
   produces:
   - key: latex
-    yieldRow: /stuff/idea/material/organic/latex
+    yieldRow: /nature/idea/material/organic/latex
     perGameDay: 0.3
     behavior: accrue
     windowDays: 2

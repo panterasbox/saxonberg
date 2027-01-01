@@ -79,7 +79,7 @@ function giverBody(): Creature {
   return c;
 }
 
-const BLOOD_MATERIAL = '/stuff/idea/material/tissue/blood';
+const BLOOD_MATERIAL = '/nature/idea/material/tissue/blood';
 /** Seed the blood Material singleton (a slot reads empty with no material,
  * and Freshness reads the material's tags). */
 function seedBloodMaterial(): Material {

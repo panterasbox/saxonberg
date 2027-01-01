@@ -11,7 +11,7 @@ data:
   register: definite
   longDescription: |
     Cobbles laid in rough courses, sloping to a stone gutter along the stalls.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   worked: true
   stalls: { herdbook: /world/terminus/country/hearts-delight/dairy/thing/dairy-book }
   sweepsInto: /trade/ranching/thing/muck

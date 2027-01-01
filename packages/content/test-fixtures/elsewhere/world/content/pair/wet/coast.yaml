@@ -7,7 +7,7 @@ data:
   register: definite
   longDescription: |
     A gray headland over a gray sea, the turf on it sodden and the gorse dripping. It has been raining, or about to, for as long as anybody here remembers. East, a day inland, the dry basin.
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   coords:
     x: 0
     y: 0

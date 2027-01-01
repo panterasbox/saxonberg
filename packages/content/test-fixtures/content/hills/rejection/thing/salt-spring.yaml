@@ -22,7 +22,7 @@ data:
   # decided about. A spring is a pool and a crusted rim, and it is what
   # it says it is made of.
   mass: 250
-  _materialPath: /stuff/idea/material/bulk/salt-water
+  _materialPath: /nature/idea/material/bulk/salt-water
   longDescription: >-
     Water comes up out of the hillside in a slow coil, no wider than a
     hat, and runs twenty feet before the ground takes it back. Around the

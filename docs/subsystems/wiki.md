@@ -107,7 +107,7 @@ game class opts into.
 > rendered as an *in the real world* line here and in `help`, never in-world.
 
 ```yaml
-subject: { kind: template, ref: /stuff/idea/material/oak }
+subject: { kind: template, ref: /nature/idea/material/oak }
 subject: { kind: mixin,    ref: CombustibleMixin }
 subject: { kind: command,  ref: inventory/plant.yaml }
 subject: { kind: composition, refs: [ContainerMixin, SealableMixin] }

@@ -54,7 +54,7 @@ class TestCook extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
   }
 }
 
-const M = '/stuff/idea/material/food/ch-';
+const M = '/nature/idea/material/food/ch-';
 const BOWL = '/test/ch-bowl';
 const PIE = '/test/ch-pie';
 const WHOLE = '/test/ch-whole';
@@ -529,7 +529,7 @@ describe('a slot that is a weight', () => {
     bottle(`${M}water`, 2);
     bowl();
     const stew = await made('stew');
-    const salt = held(stew).makeup!.find((e) => e.materialPath === '/stuff/idea/material/mineral/salt');
+    const salt = held(stew).makeup!.find((e) => e.materialPath === '/nature/idea/material/mineral/salt');
     // Thirty grams in the kilo, a fifth of a kilo of it, in six hundred grams of stew.
     expect(salt?.fraction).toBeCloseTo((0.2 * 0.03) / 0.6, 6);
   });

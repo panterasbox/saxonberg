@@ -7,5 +7,5 @@ data:
   longDescription: |
     A small wrinkled potato that has been left in the light until it turned green and put out three stubby purple shoots. Not for eating.
   growsIntoPath: /goods/cuisine/thing/plant/garden-crop/potato
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum
   mass: 0.06

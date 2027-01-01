@@ -12,7 +12,7 @@
 # cardinals).
 class: /platform/place/Shore
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   _address: terminus/city/campus/duncan-hall
   shortDescription: Duncan Hall steps
   keywords: [steps, duncan, hall]
@@ -45,5 +45,5 @@ data:
   # flooded cistern below) and a compressor to refill it. The cistern is
   # the gear-gated water spot — survivable only while the tank has air.
   props:
-    - /stuff/thing/gear/air-tank
-    - /stuff/thing/gear/air-compressor
+    - /goods/tools/thing/gear/air-tank
+    - /goods/tools/thing/gear/air-compressor

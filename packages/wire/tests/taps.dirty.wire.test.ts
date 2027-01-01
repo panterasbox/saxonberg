@@ -88,10 +88,9 @@ declareFile({
     'trade-farming',
     'trade-textiles',
     'trade-apiculture',
-    'generic-objects',
-    'base-library',
+    'nature',
     'test-fixtures',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -406,7 +405,7 @@ async function stockTheHollow(): Promise<void> {
       '/trade/forestry/thing/spile',
       '/trade/forestry/thing/spile',
       '/trade/forestry/thing/spile',
-      '/stuff/thing/vessel/pail',
+      '/trade/coopering/thing/pail',
       '/world/terminus/hills/rejection/thing/glowcap-jar',
     ]) {
       const out = await gov.cmd(

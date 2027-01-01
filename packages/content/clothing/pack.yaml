@@ -1,0 +1,10 @@
+id: clothing
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /goods/clothing
+description: >-
+  Clothes: what people put on. The kinds they extend are the platform's, and
+  the cloth is the trades'.
+requires:
+  title:
+    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.
+    - { extent: /goods/clothing, holder: { organization: /compact/executive/organization/trade } }

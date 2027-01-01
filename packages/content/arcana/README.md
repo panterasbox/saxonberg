@@ -5,9 +5,8 @@ ships classes (`source/`) alongside its content (`content/` and `documents/`). P
 `@saxonberg/content-arcana`; namespace root `/arcana` (the tenth title
 root, held by the PM-owned `arcana` group).
 
-The membership test: **nothing in arcana is specific to one effect** — it
-is the building blocks effects are made from. A class or row that exists
-for one spell is the arcane library's.
+The classes are the building blocks effects are made from; the twelve spells
+and the items made from them are rows (`content/idea/magic/`, `content/thing/magic/`).
 
 ## `source/` — the classes (`/arcana/<branch>/…`)
 
@@ -20,6 +19,7 @@ for one spell is the arcane library's.
 | `thing/Ring`, `thing/Amulet` | the **worn** charged hosts: `alwaysOn` sustains the bound working on the wearer |
 | `thing/Potion` | a preset `Receptacle` — glass, 0.25 L, the potion keywords — so a catalog potion is three lines |
 | `idea/material/PotionMaterial` | the potion LIQUID: `Potable` + `Arcane` + `Identifiable` over `ConsumableMaterial` |
+| `thing/GlowlightMote`, `thing/SparkLocus`, `thing/WorkedFlame` | what the glowlight, spark and flame spells hold up in the room; the executor clones whatever a spell's `locus:` names, so a new one needs no kernel edit |
 | `idea/cmd/magic/{Cast,Spells,Study,Zap,Recharge}Controller` | the five casting verbs' controllers |
 
 Source mirrors path: `source/thing/Wand.ts` backs `/system/arcana/thing/Wand`. The

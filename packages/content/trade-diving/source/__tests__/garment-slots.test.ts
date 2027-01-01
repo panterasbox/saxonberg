@@ -25,7 +25,7 @@ function resolved(path: string): Row {
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
 }
 
-const BIPED = '/stuff/idea/species/BodyPlan/biped';
+const BIPED = '/nature/idea/species/BodyPlan/biped';
 const claims = (path: string): unknown =>
   (resolved(path).data?.slotClaims as Record<string, unknown> | undefined)?.[BIPED];
 

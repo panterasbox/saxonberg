@@ -630,7 +630,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     ⭐ **The kind rule (D8).** When an abstract row — a **kind** — already
     states a value, arm P counts from **two** rows (the kind and one row,
     never another kind, restating it), and every finding names the kind
-    to extend: *"— extend `/stuff/place/brick-and-slate`"*. A commons
+    to extend: *"— extend `/platform/place/brick-and-slate`"*. A commons
     kind (`/stuff/…`) is offered to anyone, a venue's kind (its premises)
     only to its own venue's rows, and a kind that only inherits the value
     is not named beside the one it comes from. So the first author who

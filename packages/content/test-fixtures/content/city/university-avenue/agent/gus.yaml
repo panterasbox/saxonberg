@@ -36,12 +36,12 @@
 #     is explicitly WRONG for the throwback), keyword Q&A deferred.
 class: /world/terminus/city/university-avenue/agent/Gus
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /platform/agent/person
 data:
   name: Gus
   keywords: [gus, crossing, guard]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames:
     - guard
     - authority

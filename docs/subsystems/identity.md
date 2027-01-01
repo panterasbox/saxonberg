@@ -179,7 +179,7 @@ accident into the type system.
 ### ⭐ Both rungs are the PERSON kind (agent-taxonomy, 2026-11)
 
 Every NPC person row — `Cast`, `Extra` and the bespoke person classes —
-extends `/stuff/agent/person`, an ABSTRACT row (a kind; `clone` refuses
+extends `/platform/agent/person`, an ABSTRACT row (a kind; `clone` refuses
 it): plain clothes, each with an `as`, and nothing else. What a person
 does for a living is their SEAT's (`positions[].duties` / `kit`,
 [employment.md](employment.md)); their row says who they are. Avatars
@@ -191,7 +191,7 @@ its own](templates.md) and the bar's five staff rows
 A person row extends the kind and states only who this one is — name,
 pronouns, species, words and dossier, chosen for this person — plus
 `class: /platform/agent/Cast` when it has a name, or an `institution`
-when it does not. Animals extend `/stuff/agent/animal` the same way.
+when it does not. Animals extend `/platform/agent/animal` the same way.
 `lint:row-repeats` refuses a copied line (agent-rows, 2026-11-30).
 
 ### Promotion is an authoring act

@@ -6,7 +6,7 @@ data:
   keywords: [basil, herb, crop, plant]
   longDescription: |
     A soft, bright, square-stemmed bushlet that has been stopped every time it tried to flower. It leans toward the light, and sulks at a draft.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum
   seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/basil
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/basil
   nutrientDraw: 5

@@ -7,7 +7,7 @@
 # own output goes into the same kind of thing the trade already buys and
 # sells — the vessel-kind tie, which is what makes a sack you filled and a
 # sack you bought the same good at the counter.
-extends: /stuff/thing/kind/sack
+extends: /platform/thing/kind/sack
 data:
   shortDescription: malt sack
   keywords: [sack, "malt sack", malt]

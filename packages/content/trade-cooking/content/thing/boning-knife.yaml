@@ -16,10 +16,10 @@ data:
   keywords: [knife, boning, blade, boning-knife]
   longDescription: |
     A thin, slightly flexible blade with a scarred beechwood handle, kept sharp because a dull one is how you cut yourself. It has been between more joints than anyone has counted.
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel
   constructionForm: bladed
   gradeBand: fine
   mass: 0.15
   length: 0.15
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+    "/nature/idea/species/BodyPlan/biped": ["hand:right"]

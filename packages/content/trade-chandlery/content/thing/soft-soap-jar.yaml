@@ -1,5 +1,5 @@
 # A jar of soft soap — the chandler's stock (cleanliness D24).
-extends: /stuff/thing/kind/glazed-ware
+extends: /platform/thing/kind/glazed-ware
 class: /platform/thing/Package
 data:
   shortDescription: jar of soft soap
@@ -8,7 +8,7 @@ data:
   interiorCapacity: 1
   interiorMaterial: /trade/chandlery/idea/material/soft-soap
   interiorAmount: 0.8
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 0.8
   # The click word it always had (a `Package` would otherwise say *bottle*).
   primaryKeyword: "soft soap"

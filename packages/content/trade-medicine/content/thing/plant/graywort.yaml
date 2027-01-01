@@ -7,7 +7,7 @@ data:
   keywords: [graywort,herb, plant, physic]
   longDescription: |
     A pale, hooded marsh herb standing in a bed of wet gray soil.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida
   mass: 1.5
   harvestTemplatePath: /trade/medicine/thing/graywort-root
   nutrientDraw: 2

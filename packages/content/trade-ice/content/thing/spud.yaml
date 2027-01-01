@@ -9,4 +9,4 @@ data:
     inches above the blade so the hole it chops can be read.
   mass: 3
   capabilities: ["spudding"]
-  _materialPath: /stuff/idea/material/alloy/steel
+  _materialPath: /nature/idea/material/alloy/steel

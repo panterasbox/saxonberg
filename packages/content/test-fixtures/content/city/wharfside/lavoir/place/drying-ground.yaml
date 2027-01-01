@@ -2,7 +2,7 @@
 # D11, D27): sun and wind dry a wash, and bleach linen by day.
 class: /platform/place/PersistentLocale
 data:
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   coords: { x: 0, y: 1, z: 0 }
   shortDescription: drying ground
   keywords: [drying-ground, ground, lines, green]
@@ -15,4 +15,4 @@ data:
       media: [ground]
       edgeMinutes: 1
   props:
-    - { template: /stuff/thing/fixture/fitting/clothes-line, count: 3 }
+    - { template: /goods/furniture/thing/fixture/fitting/clothes-line, count: 3 }

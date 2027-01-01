@@ -63,7 +63,7 @@ async function barWith(funds: number): Promise<{
   barAcct: string;
 }> {
   const operator = avatar("/platform/agent/Avatar/operator");
-  const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+  const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
   ContainmentApi.move(card, operator as never);
   const barAcct = await asOwner(operator, () =>
     BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
@@ -101,7 +101,7 @@ describe("Demo sales tax", () => {
   /** A patron with a card and a funded account of their own. */
   async function patronWith(funds: number): Promise<TestAvatar> {
     const patron = avatar("/platform/agent/Avatar/patron");
-    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(card, patron as never);
     const acct = await asOwner(patron, () =>
       BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
@@ -232,7 +232,7 @@ describe("The floor — a house cannot run red (economic bootstrap D3)", () => {
     const worker = avatar("/platform/agent/Avatar/wenna");
     await asOwner(worker, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
     const patron = avatar("/platform/agent/Avatar/patron");
-    const patronCard = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    const patronCard = makeStuffAtPath(() => new PaymentCard(), "/platform/thing/issued/PaymentCard");
     ContainmentApi.move(patronCard, patron as never);
     const patronAcct = await asOwner(patron, () =>
       BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())

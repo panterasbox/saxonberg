@@ -64,11 +64,11 @@ declareFile({
     'trade-milling',
     'trade-fuel',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'tools',
+    'nature',
     'test-fixtures',
     'water',
-    ],
+  ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -84,11 +84,11 @@ const STORE = '/world/terminus/city/general-store/shop-floor';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 const CHARCOAL = '/trade/fuel/thing/charcoal';
-const PAIL = '/stuff/thing/vessel/pail';
-const FOULED_WATER = '/stuff/idea/material/bulk/fouled-water';
-const TAINTED_WATER = '/stuff/idea/material/bulk/tainted-water';
-const CAMPFIRE = '/stuff/thing/firebox/Campfire';
-const THERMOMETER = '/stuff/thing/instrument/thermometer';
+const PAIL = '/trade/coopering/thing/pail';
+const FOULED_WATER = '/system/water/idea/material/bulk/fouled-water';
+const TAINTED_WATER = '/system/water/idea/material/bulk/tainted-water';
+const CAMPFIRE = '/platform/thing/firebox/Campfire';
+const THERMOMETER = '/goods/tools/thing/instrument/thermometer';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
 const sessions: Session[] = [];
@@ -745,7 +745,7 @@ suite('⭐ 18 — glaze', () => {
     await say(potter, 'fill pail from butt');
     // ⚠ The lead is SETUP, handed: the shop's one pig went into the potter
     // NPC's own lead glaze, and `get lead` found only the tub (run 35).
-    const pig = await hand(potter, '/stuff/thing/lead-pig');
+    const pig = await hand(potter, '/trade/smelting/thing/bar/lead-pig');
     await say(potter, `put #${pig} in "lead tub"`);
     await say(potter, 'pour pail into "lead tub"');
     await act(potter, 'stir "lead tub"', '20 minutes');
@@ -967,7 +967,7 @@ suite('⭐ 21 — the weeping jar', () => {
     // a terracotta jar is handed — setup; the weep is the act.
     const full =
       bisque?.stuffId ??
-      (await hand(potter, '/trade/ceramics/thing/clay-vessel/jar', { _materialPath: '/stuff/idea/material/ceramic/terracotta' }));
+      (await hand(potter, '/trade/ceramics/thing/clay-vessel/jar', { _materialPath: '/nature/idea/material/ceramic/terracotta' }));
     await say(potter, `get #${full}`);
     await examine(potter, `#${full}`); // the record: what it was before the fill
     await say(potter, `fill #${full} from butt`);
@@ -1297,7 +1297,7 @@ suite('⭐ 20 — flame and body', () => {
     // 17's and 18's firings to a kiln that holds ~1345 K (B38 — the lining
     // is a wear part): the crock came out earthenware (run 28). Relined
     // first, with thirty firebricks handed over (setup).
-    for (let i = 0; i < 30; i++) await hand(potter, '/stuff/thing/firebrick');
+    for (let i = 0; i < 30; i++) await hand(potter, '/platform/thing/kind/firebrick');
     const relined = await act(potter, 'fit lining to kiln', '3 hours');
     expect(refusedFor(relined.r), `reline the kiln: ${relined.said}`).toBeNull();
     await freeHands(potter);
@@ -1350,9 +1350,9 @@ suite('⭐ 20 — flame and body', () => {
     // piece was wrong (runs 36–38). Setup: the fired mug row with a fused
     // ash glaze laid on it (the row's own `coats`, as a data overlay).
     const mug = await hand(potter, '/trade/ceramics/thing/clay-vessel/mug', {
-      coats: { outside: [{ material: '/stuff/idea/material/glaze/ash', thicknessM: 0.0003, state: 'set' }] },
+      coats: { outside: [{ material: '/nature/idea/material/glaze/ash', thicknessM: 0.0003, state: 'set' }] },
     });
-    const boiling = await hand(potter, PAIL, { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 1, stampedTemperatureK: 372 });
+    const boiling = await hand(potter, PAIL, { interiorMaterial: '/nature/idea/material/bulk/water', interiorAmount: 1, stampedTemperatureK: 372 });
     const poured = await say(potter, `pour #${boiling} into #${mug} --amount 250ml`);
     expect(poured).toMatch(/pour/i);
     expect(await examine(potter, `#${mug}`), 'the cold glazed mug, boiling water in').toMatch(/crack/i);

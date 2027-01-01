@@ -10,12 +10,12 @@
 # problems. Human (canon).
 class: /world/terminus/city/terminal/agent/TicketClerk
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Tootie
   keywords: [tootie, ticket, clerk]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames:
     - clerk
     - ticket clerk

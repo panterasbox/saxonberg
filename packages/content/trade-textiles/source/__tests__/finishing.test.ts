@@ -42,8 +42,8 @@ const setNow = (s: number): void => {
 
 const RAW = '/trade/sericulture/idea/material/raw-silk';
 const SILK = '/trade/sericulture/idea/material/silk';
-const LINEN = '/stuff/idea/material/textile/linen';
-const WATER = '/stuff/idea/material/bulk/water';
+const LINEN = '/nature/idea/material/textile/linen';
+const WATER = '/nature/idea/material/bulk/water';
 
 function fixtures(): void {
   const mat = (path: string, name: string, tags: string[], extra?: (m: Water) => void) => {

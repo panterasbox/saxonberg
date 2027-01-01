@@ -28,15 +28,15 @@ export function standMaterials(paths: Record<string, string[]> | string[]): void
 
 /** The tissue materials the test body plans cite — `bone` tagged as the shipped row is. */
 export const TEST_TISSUES: Record<string, string[]> = {
-  '/stuff/idea/material/tissue/flesh': ['tissue'],
-  '/stuff/idea/material/tissue/bone': ['tissue', 'bone'],
-  '/stuff/idea/material/tissue/muscle': ['tissue'],
+  '/nature/idea/material/tissue/flesh': ['tissue'],
+  '/nature/idea/material/tissue/bone': ['tissue', 'bone'],
+  '/nature/idea/material/tissue/muscle': ['tissue'],
 };
 
 /** The solvent every boiled-down solution gives off (`Solution.getSolvent`). */
-export const SOLVENT_WATER = '/stuff/idea/material/bulk/water';
+export const SOLVENT_WATER = '/nature/idea/material/bulk/water';
 /** Its vapor row — what a boil vents into the air. */
-export const SOLVENT_WATER_VAPOR = '/stuff/idea/material/gas/water-vapor';
+export const SOLVENT_WATER_VAPOR = '/nature/idea/material/gas/water-vapor';
 
 /**
  * ⭐ Stand the SOLVENT (water, and its vapor row) unless it is live. A

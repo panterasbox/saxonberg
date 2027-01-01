@@ -10,7 +10,7 @@ inputSlots:
   count: 1
 toolCapabilities:
 - pot
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a pale steaming mash
 outputApplication: edible
 outputPortionL: 0.35

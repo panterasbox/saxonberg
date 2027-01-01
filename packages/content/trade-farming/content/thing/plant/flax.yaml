@@ -14,7 +14,7 @@ data:
   keywords: [flax, linseed, stems, crop, stand]
   longDescription: |
     Slender blue-flowered stems standing close and straight, grown crowded on purpose so none of them branches. A branch is a break in the fiber, and a break in the fiber is a short line.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum
   seedTemplatePath: /trade/farming/thing/seed/flax
   harvestTemplatePath: /trade/farming/thing/flax-sheaf
   # A light feeder — half the carrot's draw. The rotation crop.

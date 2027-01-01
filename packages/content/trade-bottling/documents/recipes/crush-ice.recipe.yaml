@@ -12,6 +12,6 @@ inputSlots:
 toolCapabilities: [muddler]
 outputApplication: bulk
 outputTemplate: /trade/bottling/thing/ice-bag
-outputMaterial: /stuff/idea/material/bulk/ice
+outputMaterial: /nature/idea/material/bulk/ice
 massYield: 1
 outputAppearance: loose crushed ice, wet at the edges

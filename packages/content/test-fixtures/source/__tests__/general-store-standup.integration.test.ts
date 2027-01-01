@@ -65,7 +65,7 @@ const GARDEN_LINES = [
   // imports them to par.
   "/trade/ceramics/thing/plant-pot-small",
   "/trade/ceramics/thing/plant-pot-large",
-  "/stuff/thing/vessel/soil-sack",
+  "/goods/tableware/thing/vessel/soil-sack",
   "/trade/farming/thing/seed/snake-plant",
   // The produce packets (farming A5) — the ten grown families' seeds.
   "/goods/cuisine/thing/seed/lime",
@@ -93,7 +93,7 @@ const GARDEN_LINES = [
 
 /**
  * The furnishings line (residences D7/D11) — same rule as the gardening
- * line: the store stocks the GENERIC `/stuff/thing/fixture/` rows rather
+ * line: the store stocks the GENERIC `/goods/furniture/thing/fixture/` rows rather
  * than store-local copies, so there is one bed in the world and the shop
  * sells it.
  */
@@ -128,18 +128,18 @@ const APIARY_LINES = [
   "/trade/apiculture/thing/extractor",
   // ⭐ (ceramics W6) The pottery's empty jar, where the jar of honey was.
   "/trade/ceramics/thing/clay-vessel/jar",
-  "/stuff/thing/clothes/bee-veil",
-  "/stuff/thing/clothes/work-gloves",
+  "/goods/clothing/thing/bee-veil",
+  "/goods/clothing/thing/work-gloves",
   "/trade/apiculture/thing/nuc",
 ] as const;
 
 const FURNISH_LINES = [
   "/system/residence/thing/householders-kit",
-  "/stuff/thing/fixture/furniture/bed",
-  "/stuff/thing/fixture/wardrobe",
-  "/stuff/thing/fixture/fitting/table",
-  "/stuff/thing/fixture/furniture/armchair",
-  "/stuff/thing/fixture/sconce-lamp",
+  "/goods/furniture/thing/fixture/furniture/bed",
+  "/goods/furniture/thing/fixture/wardrobe",
+  "/goods/furniture/thing/fixture/fitting/table",
+  "/goods/furniture/thing/fixture/furniture/armchair",
+  "/goods/furniture/thing/fixture/sconce-lamp",
 ] as const;
 
 /**
@@ -147,8 +147,8 @@ const FURNISH_LINES = [
  * trades they miniaturize; the carboy and culture jar in the commons.
  */
 const HOMEBREW_LINES = [
-  "/stuff/thing/vessel/carboy",
-  "/stuff/thing/vessel/culture-jar",
+  "/goods/tableware/thing/vessel/carboy",
+  "/goods/tableware/thing/vessel/culture-jar",
   "/trade/winemaking/thing/small-press",
   "/trade/brewing/thing/small-mash-tun",
   "/trade/distilling/thing/small-still",
@@ -168,7 +168,7 @@ const MANA_LINES = [
 // RUNG: the encumbrance build's shipped class, placed nowhere and sold
 // nowhere until this build put it on a shelf inside a starting stipend.
 const HAULAGE_LINES = [
-  "/stuff/thing/gear/handcart",
+  "/goods/tools/thing/gear/handcart",
   "/system/transport/thing/sledge",
   "/system/transport/thing/dray",
   "/system/transport/thing/wagon",
@@ -196,15 +196,15 @@ const TACKLE_LINES = [
 // (arrow, musket-ball) the one STACKABLE good the store sells — a
 // quantity, not a chattel-stamped instance.
 const ARMS_LINES = [
-  "/stuff/thing/armor/padded-gambeson",
-  "/stuff/thing/armor/hide-jerkin",
-  "/stuff/thing/armor/mail-hauberk",
-  "/stuff/thing/armor/breastplate",
-  "/stuff/thing/arms/hunting-bow",
-  "/stuff/thing/arms/arrow",
-  "/stuff/thing/arms/flintlock-musket",
-  "/stuff/thing/arms/musket-ball",
-  "/stuff/thing/items/flask-of-vitriol",
+  "/goods/arms/thing/armor/padded-gambeson",
+  "/goods/arms/thing/armor/hide-jerkin",
+  "/goods/arms/thing/armor/mail-hauberk",
+  "/goods/arms/thing/armor/breastplate",
+  "/goods/arms/thing/hunting-bow",
+  "/goods/arms/thing/arrow",
+  "/goods/arms/thing/flintlock-musket",
+  "/goods/arms/thing/musket-ball",
+  "/goods/tools/thing/flask-of-vitriol",
 ] as const;
 
 /**
@@ -416,13 +416,13 @@ describe("general-store standup (real seeds)", () => {
     }
     // A home is the first thing worth saving for: the bed is the dearest
     // thing in the shop, and dearer than the sewing machine that used to be.
-    const bed = counter.priceFor("/stuff/thing/fixture/furniture/bed")!;
+    const bed = counter.priceFor("/goods/furniture/thing/fixture/furniture/bed")!;
     const machine = counter.priceFor(
       "/world/terminus/city/general-store/thing/sewing-machine",
     )!;
     expect(bed).toBeGreaterThan(machine);
     for (const path of FURNISH_LINES) {
-      if (path === "/stuff/thing/fixture/furniture/bed") continue;
+      if (path === "/goods/furniture/thing/fixture/furniture/bed") continue;
       expect(counter.priceFor(path)!, `${path} under the bed`).toBeLessThan(bed);
     }
   });
@@ -465,7 +465,7 @@ describe("general-store standup (real seeds)", () => {
     expect(MixinApi.isBulkable(sack)).toBe(true);
     expect(sack.getBulkAmount("interior").rawValue()).toBeGreaterThan(0);
     expect(sack.getBulkMaterialPath("interior")).toBe(
-      "/stuff/idea/material/bulk/potting-soil",
+      "/nature/idea/material/bulk/potting-soil",
     );
 
     // The seed names the plant it grows into (and is discrete, per above).

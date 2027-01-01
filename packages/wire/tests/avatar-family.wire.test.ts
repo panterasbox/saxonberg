@@ -73,7 +73,7 @@ import {
  */
 declareFile({
   file: 'avatar-family.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'wiki-starter', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'wiki-starter', 'furniture', 'nature'],
 });
 
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
@@ -81,7 +81,7 @@ declareFile({
 // each let unit is a zone of its own and its row refuses a room
 // (zone-instancing D4). The furnishing archetype is the same kind of row,
 // outside any copied zone.
-const DORM = '/stuff/place/room/bedroom';
+const DORM = '/goods/furniture/place/room/bedroom';
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
 

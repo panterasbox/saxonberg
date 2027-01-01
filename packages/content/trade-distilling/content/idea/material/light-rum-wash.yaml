@@ -1,7 +1,7 @@
 # Light rum wash — the fermented molasses, ready for the still (sugar D8).
 extends: /trade/distilling/idea/material/kind/wash
 data:
-  smells: [{ aroma: /base-library/aromas/food/sugar/molasses, strength: 300 }, { aroma: /base-library/aromas/food/alcohol, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/food/sugar/molasses, strength: 300 }, { aroma: /nature/aromas/food/alcohol, strength: 100 }]
   tastes: [{ type: sweet, amount: 15 }, { type: sour, amount: 3 }]
   name: light rum wash
   keywords: [wash, rum, "light rum wash"]
@@ -10,4 +10,4 @@ data:
     # ~9% ABV: the dose is grams of ethanol per serving (a liter × 0.09 × 789 g/L).
     - { type: alcohol, amount: 71 }
   tags: ["liquid", "light-rum-wash"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

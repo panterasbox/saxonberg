@@ -24,7 +24,7 @@ data:
   register: definite
   longDescription: |
     Gray granite flags, laid square and swept, with a diagonal track worn pale down the middle of them where a hundred thousand arrivals have crossed from the station mouth to the avenue without once looking down.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   worked: true
   onGrade: true
   details:

@@ -5,12 +5,12 @@
 # short, and racks onto the store's shelf whatever the carter leaves on the
 # receiving bench. The seat is the authority; every act is a literal verb.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Odell Rourke
   keywords: [warden, odell, rourke, ways, lamplighter]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["odell", "rourke"]
   shortDescription: "warden of the ways, a lamp-key on his belt"
   longDescription: |

@@ -61,7 +61,7 @@ function ceramic(name: string, absorbsPct: number): Ceramic {
     m.setSpecificHeat(Quantity.of(840, 'J/(kg·K)'));
     m.setWaterAbsorptionCapacity(Quantity.of(absorbsPct, '%'));
     return m;
-  }, `/stuff/idea/material/_wet-rain/${name}-${seq}`) as unknown as Ceramic;
+  }, `/nature/idea/material/_wet-rain/${name}-${seq}`) as unknown as Ceramic;
 }
 
 let terracotta: Ceramic;

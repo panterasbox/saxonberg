@@ -44,8 +44,8 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-const RAWHIDE = '/stuff/idea/material/organic/rawhide';
-const LEATHER = '/stuff/idea/material/organic/leather';
+const RAWHIDE = '/nature/idea/material/organic/rawhide';
+const LEATHER = '/nature/idea/material/organic/leather';
 const DAY = 24 * 60 * 60;
 
 class TestYard extends ContainerMixin(Idea) {
@@ -81,7 +81,7 @@ function pit(liters: number, barkKg: number): Tanpit {
     p.setBulkMaterial(
       'interior',
       StuffApi.findByTemplatePath(
-        '/stuff/idea/material/bulk/_test/water',
+        '/nature/idea/material/bulk/_test/water',
       ) as unknown as Material,
     );
     p.setInteriorAmount(Quantity.of(liters, 'L'));
@@ -129,7 +129,7 @@ beforeEach(() => {
   WorldClockApi.setScale(1);
   material(RAWHIDE, 'rawhide', ['organic', 'skin', 'rawhide', 'once-living'], () => new HideMaterial());
   material(LEATHER, 'leather', ['organic', 'leather', 'hide', 'flexible'], () => new HideMaterial());
-  material('/stuff/idea/material/bulk/_test/water', 'water', ['liquid', 'water'], () => new Water());
+  material('/nature/idea/material/bulk/_test/water', 'water', ['liquid', 'water'], () => new Water());
   yard = makeStuff(() => new TestYard());
 });
 
@@ -439,7 +439,7 @@ describe('the pit', () => {
     expect(data['barkKg']).toBeGreaterThan(0);
     // The liquor the bark is dissolved IN, without which the strength is
     // a ratio over zero.
-    expect(data['interiorMaterial']).toBe('/stuff/idea/material/bulk/water');
+    expect(data['interiorMaterial']).toBe('/nature/idea/material/bulk/water');
     expect(data['interiorAmount']).toBe(data['interiorCapacity']);
 
     // ⭐ And the arithmetic the two numbers have to satisfy together: a

@@ -614,8 +614,8 @@ and not an Idea: an aroma is authored metadata. Nothing writes one after it load
 nothing acts on one, and nothing should find one with MQL. ⭐⭐ **An aroma is named
 by its PATH**, a document's only identity (owner, 2026-11-08): a pack ships
 `documents/aromas/<word>.aroma.yaml` and the installer stores it under the pack's root, so
-base-library's `smoke` is `/base-library/aromas/works/smoke` and every reference names
-that — `smells: [{ aroma: /base-library/aromas/works/smoke, strength: 300 }]`, a dirt's
+nature's `smoke` is `/nature/aromas/works/smoke` and every reference names
+that — `smells: [{ aroma: /nature/aromas/works/smoke, strength: 300 }]`, a dirt's
 `odor: { aroma, ouPerLoad }`, an impart's `type:`, another pack's aroma `parent:`. Two
 packs may each ship a `smoke` and neither is the other. Its **word** is the
 path's last segment, a slug read with its hyphens as spaces.
@@ -627,12 +627,12 @@ folder that is neither a parent (its document beside it) nor a pure group, so a 
 
 ⭐ **The folder is the tree** (documents path identity, 2026-11). A child lives in
 its parent's directory — `aromas/works/smoke/peat-smoke.yaml` is
-`/base-library/aromas/works/smoke/peat-smoke`, and its parent is the aroma one segment
+`/nature/aromas/works/smoke/peat-smoke`, and its parent is the aroma one segment
 up (`Aroma.folderParentOf`); an aroma directly under `aromas/` is a root. An aroma
 takes what it leaves unstated (threshold, discipline, liking) from its parent, so
 a child that inherits everything is the empty mapping `{}`. An explicit `parent:`
 is only for a parent in **another** pack (`data.parent ?? folderParentOf(path)`),
-so a pack adds a child to base-library's tree with no kernel edit. `lint:aromas`
+so a pack adds a child to nature's tree with no kernel edit. `lint:aromas`
 holds the folder rule: a directory under `aromas/` must itself be an aroma, a
 `parent:` naming an aroma in the same pack is refused (move the file — the folder
 says it), and a `parent:` beside a parent folder is refused (one aroma, one

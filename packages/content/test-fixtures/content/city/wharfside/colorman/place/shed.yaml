@@ -1,6 +1,6 @@
 # The colorman's shed (paint D20) — a shut lean-to where the rags go: an
 # enclosed place that holds its own air, which is the point of it.
-extends: /stuff/place/timber-shed
+extends: /platform/place/timber-shed
 class: /platform/place/Hall
 data:
   coords: { x: 0, y: 2, z: 0 }

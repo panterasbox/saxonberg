@@ -146,9 +146,9 @@ class Ash extends AshBase {
   private alkaliKg(fromReach: number, toReach: number): number {
     const alkaliPath = (() => {
       try {
-        return AppApi.setting(AppSettingKeys.fireAshAlkaliMaterial) || '/stuff/idea/material/mineral/potash';
+        return AppApi.setting(AppSettingKeys.fireAshAlkaliMaterial) || '/nature/idea/material/mineral/potash';
       } catch {
-        return '/stuff/idea/material/mineral/potash';
+        return '/nature/idea/material/mineral/potash';
       }
     })();
     return this.getMass().rawValue() * this.fractionOf(alkaliPath) * (toReach - fromReach);

@@ -11,7 +11,7 @@ data:
   longDescription: >-
     A tarred barrel under the eaves of the lean-to, fed by a wooden gutter
     and brimming with rainwater the color of weak tea.
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   interiorCapacity: 220
   initialLevelL: 200
   fillsFrom: rain
@@ -19,4 +19,4 @@ data:
   # Rain: about as soft as water comes.
   hardnessDgh: 1
   mass: 220
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak

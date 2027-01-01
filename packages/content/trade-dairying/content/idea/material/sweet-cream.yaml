@@ -4,7 +4,7 @@
 # at 273 and will not do it; salted ice will.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/milk/cream, strength: 80 }]
+  smells: [{ aroma: /nature/aromas/food/milk/cream, strength: 80 }]
   name: sweet cream
   keywords: [cream, sweet-cream, "sweet cream"]
   appearance: thick, pale sweet cream
@@ -19,7 +19,7 @@ data:
   spoilActivationEnergy: 61000
   # Sugar binds a little of the water.
   waterActivity: 0.96
-  biologicalSource: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
+  biologicalSource: /nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
   meltingPoint: 273
   # Under half of it is water, and only the water freezes.
   latentHeatOfFusion: 152000

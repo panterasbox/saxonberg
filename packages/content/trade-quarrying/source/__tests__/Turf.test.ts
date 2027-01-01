@@ -30,7 +30,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const PEAT = '/stuff/idea/material/organic/peat';
+const PEAT = '/nature/idea/material/organic/peat';
 
 function rowData(absPath: string): Record<string, unknown> {
   const parsed = YAML.parse(readFileSync(absPath, 'utf8')) as Record<string, unknown>;
@@ -49,7 +49,7 @@ let peatRow: SolidFuel | null = null;
  */
 function peat(): SolidFuel {
   if (peatRow !== null) return peatRow;
-  const d = rowData(rowFile('/stuff/idea/material/organic/peat'));
+  const d = rowData(rowFile('/nature/idea/material/organic/peat'));
   peatRow = makeStuffAtPath(() => {
     const m = new SolidFuel();
     m.setName(String(d.name));
@@ -95,7 +95,7 @@ beforeEach(() => {
 });
 
 describe('⭐⭐ the shipped peat row carries a fuel column', () => {
-  const d = rowData(rowFile('/stuff/idea/material/organic/peat'));
+  const d = rowData(rowFile('/nature/idea/material/organic/peat'));
 
   it('⚠⚠ it is tagged `fuel` — and it was NOT, which is why this test exists', () => {
     // The ground build authored this row for the moor's floor and gave it no
@@ -145,7 +145,7 @@ describe('an as-cut turf will not catch; a dried one will', () => {
     const soaked = turf(1, 290).getEffectiveAutoignitionK();
     // At/below `dried` the fuel contributes no water of its own, so the
     // threshold is the material's own figure.
-    expect(at).toBeCloseTo(Number(rowData(rowFile('/stuff/idea/material/organic/peat')).autoignitionTemperature), 0);
+    expect(at).toBeCloseTo(Number(rowData(rowFile('/nature/idea/material/organic/peat')).autoignitionTemperature), 0);
     expect(half).toBeGreaterThan(at);
     expect(soaked).toBeGreaterThan(half);
   });

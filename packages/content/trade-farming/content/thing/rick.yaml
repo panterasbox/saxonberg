@@ -20,4 +20,4 @@ data:
   mass: 40
   # The bed of brush and the thatch — the HAY is what is put in it. ⚠ Not
   # the hay material: a rick that read as food would be eaten itself.
-  _materialPath: /stuff/idea/material/wood/oak-brash
+  _materialPath: /nature/idea/material/wood/oak-brash

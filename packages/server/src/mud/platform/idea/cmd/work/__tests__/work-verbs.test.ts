@@ -163,7 +163,7 @@ describe("work verbs", () => {
       m.setTags(["spirit", "gin"]);
       m.setDensity(Quantity.of(940, "kg/m³"));
       return m;
-    }, "/stuff/idea/material/spirit/gin") as unknown as Spirit;
+    }, "/nature/idea/material/spirit/gin") as unknown as Spirit;
     crate = makeStuffAtPath(() => new TestCrate(), CRATE);
     crate.setKeywords(["crate"]);
     ContainmentApi.move(board as never, room);

@@ -12,8 +12,8 @@ data:
   shortDescription: lean-to
   keywords: ["lean-to", shed, shelter]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/woodland
-  roof: { material: /stuff/idea/material/wood/oak, thicknessM: 0.03 }
+  _biomePath: /nature/idea/biome/outdoor/woodland
+  roof: { material: /nature/idea/material/wood/oak, thicknessM: 0.03 }
   ambientSource: sky
   ambientOpening: front
   ambientIntensity: 3000
@@ -25,17 +25,17 @@ data:
       destination: /world/terminus/hills/rejection/hanging-wood/ashery
       edgeMinutes: 1
   props:
-    - /stuff/thing/firebox/Hearth
+    - /platform/thing/firebox/Hearth
     # ⭐ Two pots on the one hearth (potash D16): a strong lye and a weak one
     # boiled over the SAME fire is how an ash-burner learns what weak lye
     # costs in wood (AC 5).
-    - { template: /trade/potash/thing/iron-pot, as: pot-1, on: /stuff/thing/firebox/Hearth }
-    - { template: /trade/potash/thing/iron-pot, as: pot-2, on: /stuff/thing/firebox/Hearth }
+    - { template: /trade/potash/thing/iron-pot, as: pot-1, on: /platform/thing/firebox/Hearth }
+    - { template: /trade/potash/thing/iron-pot, as: pot-2, on: /platform/thing/firebox/Hearth }
     - /trade/chandlery/thing/hopper
     - /trade/potash/thing/rain-butt
     - /trade/potash/thing/test-egg
     # A pail to carry the rain to the hopper and the lye to the pots.
-    - /stuff/thing/vessel/pail
+    - /trade/coopering/thing/pail
     - { template: /trade/chandlery/thing/lye-flask, as: flask-1 }
     - { template: /trade/chandlery/thing/lye-flask, as: flask-2 }
     # The ashery's store of ash, bought in from hearths and kept dry —

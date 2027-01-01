@@ -271,7 +271,7 @@ and `reconcileSupport` (no-op). The pool, bare `stand`, bare `swim`, the
 shore's `drawAt` gate and the animal's refusal all read this ONE typed
 protocol, never shapes.
 
-- **`platform/thing/WaterSurface`** (row `/stuff/thing/surface/water-surface`,
+- **`platform/thing/WaterSurface`** (row `/platform/thing/surface/water-surface`,
   `TemplatePaths.waterSurface`) answers it the other way round:
   `bears → false` while the water is open, `supportIsSlotted → true`
   (standing here is holding `ground:1`; whoever does not hold it is in

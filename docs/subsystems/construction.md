@@ -14,10 +14,10 @@ first, or the literal `none`:
 
 ```yaml
 enclosure:                              # the walls — a sawdust-filled double wall
-  - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
-  - { material: /stuff/idea/material/organic/sawdust, thicknessM: 0.3 }
-  - { material: /stuff/idea/material/wood/pine, thicknessM: 0.025 }
-roof: { material: /stuff/idea/material/glass/glass, thicknessM: 0.004 }
+  - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+  - { material: /nature/idea/material/organic/sawdust, thicknessM: 0.3 }
+  - { material: /nature/idea/material/wood/pine, thicknessM: 0.025 }
+roof: { material: /nature/idea/material/glass/glass, thicknessM: 0.004 }
 ```
 
 ⭐ **A window onto the sky is enclosure** — glass as a layer here; a

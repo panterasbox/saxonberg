@@ -9,7 +9,7 @@ data:
   longDescription: >-
     A standing press of oak with an iron screw and a long bar through it, a
     thick woolen felt laid on its bed for the wet sheets.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 200
   placements: [/platform/placements/on]
   newtonsPerTurn: 2000

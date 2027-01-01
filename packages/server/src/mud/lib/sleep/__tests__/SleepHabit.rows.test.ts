@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { effectiveRow, inheritanceIndex, isAbstractRow } from '../../../../../scripts/pack-roots';
 import { SHIPPED_SLEEP_DIALS as D, SleepHabit, type SleepDepth } from '../SleepHabit';
 
-const KIND = '/stuff/idea/species/kind/';
+const KIND = '/nature/idea/species/kind/';
 const C = '/platform/idea/species/';
 /** The species classes (each extends the base); the sleepers compose `Sleep` (species W1). */
 const SPECIES = new Set(['Insect', 'Animal', 'Domesticate', 'AquaticAnimal', 'Person', 'ConstructedPerson', 'Spirit', 'Plant', 'Fungus'].map((c) => C + c));
@@ -90,8 +90,8 @@ describe('species rows — how a kind sleeps', () => {
     const loose = animals.filter((r) => !r.chain.some(sleepKind)).map((r) => r.path);
     // The silkworm is a tray's state and the honeybee a colony: neither is a Creature.
     expect(loose.sort()).toEqual([
-      '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
-      '/stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
+      '/nature/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
+      '/nature/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
     ]);
   });
 
@@ -99,11 +99,11 @@ describe('species rows — how a kind sleeps', () => {
     for (const r of rows.filter((x) => x.path.includes('/hominidae/homo/'))) {
       expect(habitOf(r)?.depth, r.path).toBe('deep');
     }
-    expect(habitOf(rows.find((r) => r.path === '/stuff/idea/species/shade')!)).toBeNull();
+    expect(habitOf(rows.find((r) => r.path === '/nature/idea/species/shade')!)).toBeNull();
   });
 
   it('the wolf is crepuscular and beds in bracken', () => {
-    const w = habitOf(rows.find((r) => r.path === '/stuff/idea/species/wolf')!)!;
+    const w = habitOf(rows.find((r) => r.path === '/nature/idea/species/wolf')!)!;
     expect(w.band).toBe('crepuscular');
     expect(w.cover).toEqual(['bracken', 'den']);
   });
@@ -128,7 +128,7 @@ describe('species rows — how a kind sleeps', () => {
   // whose keyword is one of its species' `cover` words. A bedding row whose
   // words no species names is straw no animal ever lies in — silently.
   it('every authored bedding answers to a cover word some species names (W5)', () => {
-    const BEDDING = '/stuff/thing/fixture/furniture/straw-bedding';
+    const BEDDING = '/goods/furniture/thing/fixture/furniture/straw-bedding';
     const idx = inheritanceIndex();
     const words = new Set(rows.flatMap((r) => (r.data.cover as string[] | undefined) ?? []));
     const bedding: string[] = [];

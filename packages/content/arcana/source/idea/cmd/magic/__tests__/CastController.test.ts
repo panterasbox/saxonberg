@@ -45,10 +45,10 @@ import {
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { TestHarnessApi } from "@saxonberg/server/mud/api/test-harness";
 import Person from '@saxonberg/server/mud/platform/idea/species/Person';
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
 /** Where the commons' spell rows live, and the class every one names (the catalogue warms BY CLASS). */
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The competence read runs ON the caster since the OO sweep; pinned
@@ -99,7 +99,7 @@ function makeCaster(room: Room): TestCaster {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/cc-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/cc-${n}`);
   const actor = makeStuff(() => new TestCaster());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/cc-${n}`);
@@ -224,7 +224,7 @@ describe("CastController + CastActivity", () => {
     room = makeStuff(() => new Room());
     const caster = makeCaster(room);
     const beastSpecies = makeStuff(() => new Species());
-    stampTemplatePathForTest(beastSpecies, `/stuff/idea/species/test/cc-beast`);
+    stampTemplatePathForTest(beastSpecies, `/nature/idea/species/test/cc-beast`);
     const beast = makeStuff(() => new TestCaster());
     beast.setSpecies(beastSpecies);
 

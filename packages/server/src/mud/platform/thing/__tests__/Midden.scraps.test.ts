@@ -34,7 +34,7 @@ function pie(food: Material): Provision {
 describe('a bin for scraps', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
-    makeStuffAtPath(() => new Material(), '/stuff/idea/material/bulk/compost');
+    makeStuffAtPath(() => new Material(), '/nature/idea/material/bulk/compost');
   });
   afterEach(() => StuffApi.clearAll());
 

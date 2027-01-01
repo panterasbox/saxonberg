@@ -13,13 +13,13 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 
-const FLESH = '/stuff/idea/material/tissue/flesh';
-const KIDNEY = '/stuff/idea/material/tissue/kidney';
+const FLESH = '/nature/idea/material/tissue/flesh';
+const KIDNEY = '/nature/idea/material/tissue/kidney';
 
 afterEach(() => StuffApi.clearAll());
 
 function body(): Creature {
-  const plan = makeStuffAtPath(() => new BodyPlan(), '/stuff/idea/species/BodyPlan/_test-kidneys');
+  const plan = makeStuffAtPath(() => new BodyPlan(), '/nature/idea/species/BodyPlan/_test-kidneys');
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.9 }] },
     { key: 'body.torso.kidney.left', parent: 'body.torso', sustains: ['filtration'], tissues: [{ tissuePath: KIDNEY, share: 0.05 }] },
@@ -27,11 +27,11 @@ function body(): Creature {
   ]);
   makeStuffAtPath(() => {
     const s = new Species();
-    s._bodyPlanPath = '/stuff/idea/species/BodyPlan/_test-kidneys';
+    s._bodyPlanPath = '/nature/idea/species/BodyPlan/_test-kidneys';
     return s;
-  }, '/stuff/idea/species/_test/kidneyed');
+  }, '/nature/idea/species/_test/kidneyed');
   const c = makeStuff(() => new Creature());
-  c._speciesPath = '/stuff/idea/species/_test/kidneyed';
+  c._speciesPath = '/nature/idea/species/_test/kidneyed';
   c.setLifecycleState('alive');
   return c;
 }

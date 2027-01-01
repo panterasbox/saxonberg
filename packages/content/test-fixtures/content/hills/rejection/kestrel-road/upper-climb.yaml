@@ -11,7 +11,7 @@ data:
   register: definite
   alternateNames: [climb, road, water, trough]
   _address: terminus/rejection/road/upper-climb
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   # ⚠ Lux is lumens over the cell's AREA, and this zone's cells are 20 m:
   # the shipped 520–700 lm read as 1.5 lux — very-dim, by the light
   # model's own arithmetic, on an open road in daylight. 24000 lm is 60

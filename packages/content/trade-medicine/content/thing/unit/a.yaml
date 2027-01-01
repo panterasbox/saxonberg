@@ -10,7 +10,7 @@ data:
   longDescription: >-
     A flat, sealed pouch of waxed cloth, cold to the touch, its label
     marked A. A unit of donated blood.
-  interiorMaterial: /stuff/idea/material/tissue/blood
+  interiorMaterial: /nature/idea/material/tissue/blood
   interiorAmount: 0.45
   interiorCapacity: 0.5
   mass: 0.5

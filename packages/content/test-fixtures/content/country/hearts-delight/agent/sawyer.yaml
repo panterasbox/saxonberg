@@ -7,11 +7,11 @@
 # She keeps the frame running and the stacks dated, and she can tell you
 # to the week how long a board has stood.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
-  # (`/stuff/agent/person`).
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  # (`/platform/agent/person`).
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   name: Tamsin Rook
   keywords: [tamsin, rook, sawyer]
   shortDescription: sawdusty sawyer

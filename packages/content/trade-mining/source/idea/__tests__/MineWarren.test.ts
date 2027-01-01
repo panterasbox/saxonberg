@@ -54,10 +54,10 @@ const TYPE_ROWS = {
   stope: '/world/fx-mine/place/stope',
   fall: '/world/fx-mine/place/fall',
 };
-const SLATE = '/stuff/idea/material/rock/slate';
-const GRANITE = '/stuff/idea/material/rock/granite';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const QUARTZ = '/stuff/idea/material/mineral/quartz';
+const SLATE = '/nature/idea/material/rock/slate';
+const GRANITE = '/nature/idea/material/rock/granite';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const QUARTZ = '/nature/idea/material/mineral/quartz';
 const EXTENT = '/world/fx-mine/claims/1';
 /** A holder, keyed by identity (controller-liquidity D11). */
 const IRIS = { kind: 'player' as const, templatePath: '/platform/agent/Avatar/iris' };

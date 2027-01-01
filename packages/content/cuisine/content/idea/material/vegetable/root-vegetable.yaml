@@ -2,9 +2,9 @@
 # carrot and a turnip off the bed are materials of their own). Edible raw in a
 # pinch; its worth is what a pot makes of it. The cooking branch's staple input:
 # `vegetable` is what a stew asks for, `root-vegetable` what a mash does.
-extends: /stuff/idea/material/kind/vegetable
+extends: /nature/idea/material/kind/vegetable
 data:
-  smells: [{ aroma: /base-library/aromas/living/earth, strength: 10 }]
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 10 }]
   name: root vegetable
   keywords: [veg, vegetable, root, roots]
   appearance: knobbly root vegetables, earth still on them

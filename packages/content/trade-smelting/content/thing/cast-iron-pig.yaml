@@ -22,5 +22,5 @@ data:
     off the sow. The fracture is coarse and glittering, nothing like the
     gray silk a wrought bar breaks with, and the whole thing rings like a
     stone when you set it down.
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   mass: 1.0

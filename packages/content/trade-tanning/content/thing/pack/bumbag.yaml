@@ -8,8 +8,8 @@ data:
   longDescription: >
     A curved leather pouch on a strap that buckles round the waist, the
     flap held down by a brass stud.
-  _materialPath: /stuff/idea/material/organic/leather
+  _materialPath: /nature/idea/material/organic/leather
   mass: 0.25
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [waist]
+    "/nature/idea/species/BodyPlan/biped": [waist]
   dimensions: { width: 0.25, depth: 0.08, height: 0.13 }

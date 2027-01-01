@@ -20,7 +20,7 @@ data:
   longDescription: >-
     An open iron-bound box in two halves, packed with dark, damp molding
     sand that holds the print of a thumb.
-  _materialPath: /stuff/idea/material/earth/sand
+  _materialPath: /nature/idea/material/earth/sand
   mass: 12
   interiorBulk: true
   interiorCapacity: 3

@@ -10,7 +10,7 @@ data:
   keywords: [turnips, crop, field]
   longDescription: |
     Broad blue-green leaves standing shoulder-high over roots half out of the ground, purple where the sun has got at them.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa
   seedTemplatePath: /goods/cuisine/thing/seed/turnip
   harvestTemplatePath: /goods/cuisine/thing/crop/turnip
   nutrientDraw: 12

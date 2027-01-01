@@ -150,7 +150,7 @@ table (lux):
 | `>= 60`, `< 200`   | bright       |
 | `>= 200`           | blinding     |
 
-These thresholds are authored in `packages/content/base-library/quantity-tags.yaml`
+These thresholds are authored in `packages/content/nature/quantity-tags.yaml`
 under `lux/default` and load at boot via `QuantityApi.loadTagTables`.
 `light.intensity.tag()` and `bandAt(loc)` agree by construction —
 `bandFor` is a thin typed adapter that calls `Quantity.tag()` and
@@ -884,7 +884,7 @@ prop at **that** spot and every other place keeps the property.
   deferred.~~ Shipped (the combustion build); a fueled light is
   `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
   thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
-  by a hung lantern (the `/stuff/thing/kind/lantern` kind: the warming huts and
+  by a hung lantern (the `/platform/thing/kind/lantern` kind: the warming huts and
   Hollow Mere's shanties, the creamery floor and cellar, the silk house,
   the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
   lavoir) are lit by one that ships full (half a liter) and lit, burns
@@ -923,7 +923,7 @@ prop at **that** spot and every other place keeps the property.
 
 - [quantities.md](./quantities.md) — `Quantity<U>` substrate;
   the lux / lumen / Kelvin tag tables authored in
-  `packages/content/base-library/quantity-tags.yaml` and loaded via
+  `packages/content/nature/quantity-tags.yaml` and loaded via
   `QuantityApi.loadTagTables`.
 - [perception.md](./perception.md) — viewer-aware-query pattern.
 - [spatial.md](./spatial.md) — Exit, Sealable, Vessel,

@@ -95,7 +95,7 @@ help: |
   that size of your own people.
 
   `testharness hazard <row> here` lays a hazard on the floor you stand on
-  (`/stuff/thing/broken-glass`, `/stuff/thing/footing/loose-cobble`); with
+  (`/nature/thing/broken-glass`, `/platform/thing/footing/loose-cobble`); with
   `by <who>` it says that person left it, and a harm it does is on them.
 
   `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that

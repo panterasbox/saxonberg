@@ -8,7 +8,7 @@ data:
   register: definite
   woodName: the Hanging Wood
   areaM2: 100
-  _biomePath: /stuff/idea/biome/outdoor/woodland
+  _biomePath: /nature/idea/biome/outdoor/woodland
   # Lit — the canopy opened for the coppice.
   ambientIntensity: 3500
   longDescription: |
@@ -17,16 +17,16 @@ data:
     This is where the yard's cordwood comes from, and has for longer than the yard.
   coords: { x: -1, y: 1, z: 0 }
   mix:
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
       name: oak
-      woodMaterialPath: /stuff/idea/material/wood/oak
+      woodMaterialPath: /nature/idea/material/wood/oak
       seedPath: /trade/forestry/thing/seed/acorn
       standing: 4
       capacity: 6
       incrementPerYear: 1
-    - speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
+    - speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior
       name: ash
-      woodMaterialPath: /stuff/idea/material/wood/ash
+      woodMaterialPath: /nature/idea/material/wood/ash
       seedPath: /trade/forestry/thing/seed/ash-key
       standing: 4
       capacity: 4

@@ -6,14 +6,14 @@ data:
   shortDescription: Kittiwake's deck
   keywords: [deck, kittiwake deck, ship deck]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/open-water
+  _biomePath: /nature/idea/biome/outdoor/open-water
   longDescription: |
     A narrow deck crowded with hatch covers and coiled warps, a mainmast amidships and a mizzen aft, and a tiller with a worn compass box before it. The hatch to the hold is battened down and tarpaulined.
   coords: { x: 0, y: 0, z: 0 }
   props:
     - /world/terminus/city/harbor/ships/ketch/thing/helm
     - /system/water/thing/lead-line
-    - /stuff/thing/instrument/hand-compass
+    - /goods/tools/thing/instrument/hand-compass
     # ⭐ Her mooring lines: alongside, each goes ashore round a bollard.
     # ⭐ Her bitts: the lines kept AT them are her mooring lines.
     - { template: /platform/thing/bitts, as: bitts }

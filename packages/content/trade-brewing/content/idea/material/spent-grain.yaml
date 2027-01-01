@@ -4,7 +4,7 @@
 # it measurably recovers nitrogen. Real nutrient cycling.
 class: /platform/idea/material/Residue
 data:
-  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/food/grain/mash, strength: 300 }]
   name: spent grain
   keywords: [spent, grain, draff]
   appearance: "wet, sweet-smelling spent grain"
@@ -12,4 +12,4 @@ data:
   thermalConductivity: 0.4
   specificHeat: 3000
   tags: ["solid", "compost", "spent-grain"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

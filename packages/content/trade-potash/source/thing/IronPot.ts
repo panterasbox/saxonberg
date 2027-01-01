@@ -44,7 +44,7 @@ import type { BulkAffordance, BulkPayload } from '@saxonberg/server/mud/lib/bulk
 /** What a boiled-dry lye leaves. */
 const BLACK_SALTS = '/trade/potash/idea/material/black-salts';
 /** The commons potash, the cake's composition key. */
-const POTASH = '/stuff/idea/material/mineral/potash';
+const POTASH = '/nature/idea/material/mineral/potash';
 /** The share of a cake of black salts that is potash (the rest char, iron, damp). */
 const PURITY = 0.65;
 /**

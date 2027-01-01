@@ -1,11 +1,11 @@
 # The dive master (underwater C5) — Hob Morrow, who has been down in the
 # Kestrel more times than anybody living and sells the gear to do it.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/field-jacket
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+    - /trade/tailoring/thing/field-jacket
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.61
   name: Hob Morrow
   keywords: [hob, morrow, "dive master", diver]

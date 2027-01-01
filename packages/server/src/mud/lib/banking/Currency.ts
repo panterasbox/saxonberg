@@ -111,7 +111,7 @@ const ZORKMID: CurrencyRecord = {
   // ⭐ One piece worth one hundredth, weighing 0.02 g (PG1): ⊙20 is 40 g,
   // ⊙500 is 1 kg — the old one-zorkmid piece's weight per value.
   denominations: [{ valueMinor: 1, massKg: 0.00002 }],
-  coinRow: "/stuff/thing/Coin",
+  coinRow: "/platform/thing/issued/Coin",
 };
 
 export class Currency {

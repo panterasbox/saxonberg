@@ -124,7 +124,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paths.dirty.wire.test.ts',
   // `saxonberg` ships the guild, its roll, ad and hall; `compact-law` the bill
-  // kind; `arcana` + `arcane-library` the wand and its bank; the trade packs
+  // kind; `arcana` + `arcana` the wand and its bank; the trade packs
   // the felling axe's parts and recipe; the lounge the Volk neon and Dave's
   // Bar's house; `veshko` its mark; `eternal-city` Market Street, its grocer,
   // its 5% and its lampposts (with `energy`, `corpo-goodkin`, `trade-haulage`
@@ -135,9 +135,8 @@ declareFile({
     'saxonberg',
     'compact-law',
     'tpa',
-    'generic-objects',
+    'nature',
     'arcana',
-    'arcane-library',
     'trade-forestry',
     'trade-smithing',
     'trade-carpentry',
@@ -149,7 +148,6 @@ declareFile({
     'corpo-goodkin',
     'trade-haulage',
     'wiki-starter',
-    'species',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -558,7 +556,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
   // ── W1 — kept-apart data ──────────────────────────────────────────────────
 
   it("step 6 [instant · player] — a wand reads with its bank's descriptor; the bank is a document at the arcana pack's path", async () => {
-    await hand(alice, '/stuff/thing/magic/wand-of-firebolt');
+    await hand(alice, '/system/arcana/thing/magic/wand-of-firebolt');
     const look = await say(alice, 'look at wand');
     expectOk(look.r);
     expect(look.text, look.text).toMatch(

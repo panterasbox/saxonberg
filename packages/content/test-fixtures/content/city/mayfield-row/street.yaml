@@ -26,7 +26,7 @@ data:
   register: proper
   alternateNames: [street, mayfield]
   _address: terminus/mayfield-row
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 500
   coords:
     x: 0

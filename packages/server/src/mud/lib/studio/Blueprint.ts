@@ -74,7 +74,7 @@ export class Blueprint {
   /** `composition` (recomposable) | `concrete` (logic-bearing kind). */
   kind: BlueprintKind = 'composition';
 
-  /** Concrete kinds only: the backing class path (`/stuff/thing/firebox/Campfire`). */
+  /** Concrete kinds only: the backing class path (`/platform/thing/firebox/Campfire`). */
   classPath: string = '';
 
   /** Hierarchy grouping — a parent blueprintId or category key. */

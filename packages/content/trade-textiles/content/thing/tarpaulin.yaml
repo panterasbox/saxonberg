@@ -12,6 +12,6 @@ data:
     A big square of heavy canvas, tarred along the hems, with brass
     grommets at the corners for lashing. Folded, it is a heavy bundle;
     spread, it covers a cart bed and whatever is stacked on it.
-  _materialPath: /stuff/idea/material/textile/canvas
+  _materialPath: /nature/idea/material/textile/canvas
   mass: 4
   shape: sheet

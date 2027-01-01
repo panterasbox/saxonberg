@@ -15,5 +15,5 @@ data:
   interiorCapacity: 8
   castTemplate: /trade/sugar/thing/sugar-loaf
   discipline: sugar-refining
-  _materialPath: /stuff/idea/material/ceramic/ceramic
+  _materialPath: /nature/idea/material/ceramic/ceramic
   mass: 4

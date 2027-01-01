@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A flat poplar panel the size of a window pane, its face laid with a
     smooth bone-white ground.
-  _materialPath: /stuff/idea/material/wood/pine
+  _materialPath: /nature/idea/material/wood/pine
   mass: 2
   coats:
     outside:

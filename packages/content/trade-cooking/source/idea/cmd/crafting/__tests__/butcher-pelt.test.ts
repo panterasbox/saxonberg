@@ -52,10 +52,10 @@ import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import type { Flaw } from '@saxonberg/server/mud/lib/material/Flawed';
 
-const SPECIES = '/stuff/idea/species/_test/peltbeast';
-const PLAN = '/stuff/idea/species/BodyPlan/_test/peltplan';
-const LOIN_M = '/stuff/idea/material/tissue/muscles/_ploin';
-const SKIN_M = '/stuff/idea/material/organic/_rawhide';
+const SPECIES = '/nature/idea/species/_test/peltbeast';
+const PLAN = '/nature/idea/species/BodyPlan/_test/peltplan';
+const LOIN_M = '/nature/idea/material/tissue/muscles/_ploin';
+const SKIN_M = '/nature/idea/material/organic/_rawhide';
 const LOIN_ROW = '/trade/cooking/thing/_pcut-loin';
 const HIDE_ROW = '/trade/ranching/thing/_hide';
 

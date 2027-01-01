@@ -2,7 +2,7 @@
 # byproduct spirit, a margin lesson for a small house.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 800 }]
   name: grappa
   keywords: [grappa]
   appearance: "a sharp, grassy clear spirit"
@@ -16,4 +16,4 @@ data:
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "grappa"]
   autoignitionTemperature: 638
   heatOfCombustion: 26
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

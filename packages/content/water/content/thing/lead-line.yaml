@@ -10,5 +10,5 @@ data:
   longDescription: |
     A seven-pound lead on a coil of tarred line, marked off in fathoms with leather, calico and bunting so a leadsman can read it by feel in the dark. There is a hollow in the base of the lead for a plug of tallow, to bring up whatever the bottom is.
   capabilities: [sounding]
-  _materialPath: /stuff/idea/material/element/lead
+  _materialPath: /nature/idea/material/element/lead
   mass: 3.2

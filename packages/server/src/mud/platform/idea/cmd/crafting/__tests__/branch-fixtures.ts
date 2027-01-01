@@ -51,12 +51,12 @@ import {
   stampTemplatePathForTest,
 } from '../../../../../lib/security/__tests__/test-setup';
 
-export const IRON = '/stuff/idea/material/_test/mb-iron';
+export const IRON = '/nature/idea/material/_test/mb-iron';
 export const VEG = '/goods/cuisine/idea/material/vegetable/root-vegetable';
-export const MEAT = '/stuff/idea/material/food/meat/stew-meat';
+export const MEAT = '/nature/idea/material/food/meat/stew-meat';
 export const COOKED = '/platform/idea/material/cooked';
-export const KNIFE_T = '/stuff/thing/arms/belt-knife';
-export const DISH_T = '/stuff/thing/items/plated-dish';
+export const KNIFE_T = '/goods/arms/thing/belt-knife';
+export const DISH_T = '/goods/tableware/thing/plated-dish';
 /** A made food you can hold: a loaf. */
 export const LOAF_T = '/stuff/thing/_test/loaf';
 
@@ -147,8 +147,8 @@ export function mockPersistenceStore(
     async (col: string, query: Record<string, unknown>) => {
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;
@@ -318,8 +318,8 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
       // 2); the fixtures keep the legacy row shape and are wrapped here.
       if (col === 'documents' && query.kind === 'recipe') {
         return (store['recipes'] ?? []).map((d) => ({
-          path: `/generic-objects/recipes/${String(d.recipeId)}`,
-          owner: '/generic-objects',
+          path: `/goods/test/recipes/${String(d.recipeId)}`,
+          owner: '/goods/test',
           kind: 'recipe',
           data: d,
         })) as never;
@@ -378,7 +378,7 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
       const { default: AddressRegistry } = await import('../../../registry/AddressRegistry');
       return makeStuffAtPath(() => new AddressRegistry(), path) as never;
     }
-    if (path === KNIFE_T || path === '/stuff/thing/arms/fire-poker') {
+    if (path === KNIFE_T || path === '/goods/arms/thing/fire-poker') {
       return makeStuff(() => new TestKnife()) as never;
     }
     if (path === LOAF_T) {
@@ -394,11 +394,11 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
       d.setInteriorCapacity(Quantity.of(0.6, 'L'));
       return d as never;
     }
-    if (path === '/stuff/thing/casting/Casting') {
+    if (path === '/platform/thing/casting/Casting') {
       const { default: Casting } = await import('../../../../thing/Casting');
       return makeStuff(() => new Casting()) as never;
     }
-    if (path === '/stuff/thing/casting/metal-casting') {
+    if (path === '/platform/thing/casting/metal-casting') {
       const { default: MetalCasting } = await import('../../../../thing/MetalCasting');
       return makeStuff(() => new MetalCasting()) as never;
     }

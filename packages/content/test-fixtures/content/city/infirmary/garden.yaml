@@ -16,7 +16,7 @@ data:
   # the nearest authored light (beyond the propagation walk's MAX_HOPS=2),
   # which broke `harvest`/`steep` here (every object read "something").
   # Match the outdoor yard: full daylight (its color is the sky's).
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 520
   longDescription: |
     A small walled bed behind the infirmary, laid out in damp gray soil and cold stone. Graywort stands hooded in the wet corner; wardmoss spreads over a north-facing stone; a pollarded willow leans by the wall. An earthenware pot of water waits on a bench for steeping.

@@ -8,7 +8,7 @@ data:
   longDescription: >-
     A stout round brush of hog bristle set in a beech handle, the bristles
     worn to a slant by somebody's habit of hand.
-  _materialPath: /stuff/idea/material/wood/beech
+  _materialPath: /nature/idea/material/wood/beech
   mass: 0.15
   condition: 1
   capabilities:
@@ -18,7 +18,7 @@ data:
   # the glue line is what goes when a brush is left standing in water.
   bill:
     parts:
-      - { part: handle, template: /trade/painting/thing/brush-handle, count: 1, role: structural, material: /stuff/idea/material/wood/beech }
+      - { part: handle, template: /trade/painting/thing/brush-handle, count: 1, role: structural, material: /nature/idea/material/wood/beech }
       - { part: bristles, template: /trade/painting/thing/bristle, count: 1, role: wear, material: /trade/painting/idea/material/hog-bristle }
     joints:
       - { key: setting, method: /platform/joints/glued, members: [handle, bristles] }

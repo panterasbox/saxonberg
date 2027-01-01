@@ -153,7 +153,7 @@ paving never wears an unshod hoof short.
 
 ## Authoring a place's footing
 
-- List the hazards in the place's `props:`. The commons (`/stuff/thing/footing/`) has a loose cobble, a curb, a root,
+- List the hazards in the place's `props:`. The commons (`/platform/thing/footing/`) has a loose cobble, a curb, a root,
   a step down, wet stone and ice; a place that is worse or kinder extends one and states its `difficulty`.
 - ⭐ **Say it so it can be read first.** `look floor` says what lies there, while it lies there; a hazard nobody could
   have read is a trap.

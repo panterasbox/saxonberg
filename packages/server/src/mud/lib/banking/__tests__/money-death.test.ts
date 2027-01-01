@@ -42,7 +42,7 @@ import { Document } from "../../persistence/Document";
 
 class Room extends ContainerMixin(Idea) {}
 
-const COIN_ROW = "/stuff/thing/Coin";
+const COIN_ROW = "/platform/thing/issued/Coin";
 const PLAYER = "drive-8";
 let corpses: Stuff[] = [];
 let species: ReturnType<typeof handsSpecies>["species"];

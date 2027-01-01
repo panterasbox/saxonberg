@@ -8,4 +8,4 @@ data:
   longDescription: |
     A paper packet of orange pips.
   growsIntoPath: /goods/cuisine/thing/plant/orange
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis

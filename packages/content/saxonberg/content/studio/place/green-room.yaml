@@ -3,7 +3,7 @@
 # the padded door to the set, and the jar FOR THE CREW (pooled tips — a
 # `TipJar`, D16). The crew by a key with their seat (D12); the guests'
 # one-show pass is the show night's (non-goal). No public side.
-extends: /stuff/place/brick-and-slate
+extends: /platform/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 3, y: 2, z: 0 }

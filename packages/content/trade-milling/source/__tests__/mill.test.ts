@@ -74,12 +74,12 @@ function row(file: string): Record<string, unknown> {
 }
 
 const WHEAT = '/goods/cuisine/idea/material/cereal/wheat-grain';
-const MALT = '/stuff/idea/material/food/malt';
-const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
-const BRAN = '/stuff/idea/material/food/cereal/bran';
+const MALT = '/nature/idea/material/food/malt';
+const FLOUR = '/trade/milling/idea/material/food/cereal/wheat-flour';
+const BRAN = '/trade/milling/idea/material/food/cereal/bran';
 const FLOUR_SACK = '/trade/milling/thing/flour-sack';
 const BRAN_SACK = '/trade/milling/thing/bran-sack';
-const GRIST = '/stuff/idea/material/food/cereal/grist';
+const GRIST = '/trade/milling/idea/material/food/cereal/grist';
 const GRIST_SACK = '/trade/milling/thing/grist-sack';
 
 class TestActor extends CommandGiverMixin(
@@ -279,7 +279,7 @@ beforeEach(async () => {
   material(WHEAT, 'wheat grain', ['food', 'grain', 'cereal', 'wheat'], 780);
   material(MALT, 'malt', ['food', 'malt', 'brewing'], 560);
   // ⭐ The grist the malt grind makes — a real row in this pack
-  // (`/stuff/idea/material/food/cereal/grist`) that nothing could
+  // (`/trade/milling/idea/material/food/cereal/grist`) that nothing could
   // produce until the mill got a products table.
   material(GRIST, 'grist', ['food', 'grist', 'brewing', 'feed'], 560);
   material(FLOUR, 'wheat flour', ['food', 'flour', 'gluten'], 570, {
@@ -345,7 +345,7 @@ describe('the rows author what the trade needs', () => {
         extends?: string;
         data?: Record<string, unknown>;
       };
-      expect(doc.extends).toBe('/stuff/thing/kind/sack');
+      expect(doc.extends).toBe('/platform/thing/kind/sack');
       expect(doc.data?.shape).toBe('flexible');
       expect(doc.data?.interiorCapacity).toBe(25);
     }
@@ -355,19 +355,19 @@ describe('the rows author what the trade needs', () => {
 
   it('⭐ four materials: one flour per CEREAL, none per band', () => {
     for (const m of ['wheat-flour', 'barley-flour', 'bran', 'grist']) {
-      expect(() => rowFile(`/stuff/idea/material/food/cereal/${m}`)).not.toThrow();
+      expect(() => rowFile(`/nature/idea/material/food/cereal/${m}`)).not.toThrow();
     }
     // ⚠ No `wholemeal-flour`, no `white-flour`. Extraction is a payload
     // fact; a row per band would make 0.61 and 0.62 identical.
     const shipped = packFiles().filter((f) => f.tree === 'content').map((f) => f.address);
-    expect(shipped).toContain('/stuff/idea/material/food/cereal/wheat-flour');
-    expect(shipped).not.toContain('/stuff/idea/material/food/cereal/wholemeal-flour');
-    expect(shipped).not.toContain('/stuff/idea/material/food/cereal/white-flour');
+    expect(shipped).toContain('/trade/milling/idea/material/food/cereal/wheat-flour');
+    expect(shipped).not.toContain('/nature/idea/material/food/cereal/wholemeal-flour');
+    expect(shipped).not.toContain('/nature/idea/material/food/cereal/white-flour');
   });
 
   it('⭐ only WHEAT flour carries `gluten` — the honest reason barley bread is flat', () => {
-    const wheat = row(rowFile('/stuff/idea/material/food/cereal/wheat-flour')).tags as string[];
-    const barley = row(rowFile('/stuff/idea/material/food/cereal/barley-flour')).tags as string[];
+    const wheat = row(rowFile('/trade/milling/idea/material/food/cereal/wheat-flour')).tags as string[];
+    const barley = row(rowFile('/trade/milling/idea/material/food/cereal/barley-flour')).tags as string[];
     expect(wheat).toContain('gluten');
     expect(barley).not.toContain('gluten');
   });

@@ -11,13 +11,13 @@
 # nodes, and this room is the content behind one of them.
 class: /platform/place/Shore
 data:
-  floor: { material: /stuff/idea/material/earth/tidal-mud }
+  floor: { material: /nature/idea/material/earth/tidal-mud }
   shortDescription: mouth of the estuary
   keywords: [mouth, estuary]
   register: definite
   alternateNames: [estuary, saltings, marsh, water]
   _address: terminus/city/wharfside/estuary-mouth
-  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _biomePath: /nature/idea/biome/outdoor/baseline
   longDescription: |
     The banks give up. The river spreads into a mile of saltings and mud and channels that move between one season and the next, and the made path ends at a post with a lamp bracket on it and no lamp.
 

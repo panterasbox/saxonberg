@@ -2,12 +2,12 @@
 # the Circle parlor, on shift, by the dress code below: the criterion is
 # on this row, and he says it out loud.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   name: Mr Pruitt
   keywords: [pruitt, doorman, porter, door]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.87
   shortDescription: Mr Pruitt the doorman
   register: proper

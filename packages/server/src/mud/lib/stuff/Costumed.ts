@@ -9,8 +9,8 @@
  *
  * ```yaml
  * costume:
- *   - /stuff/thing/clothing/wool-coat
- *   - /stuff/thing/clothing/boots
+ *   - /goods/clothing/thing/greatcoat
+ *   - /goods/arms/thing/armor/leather-boots
  * ```
  *
  * ## ⚠⚠ Why this is here and not on `NPC`, where it shipped

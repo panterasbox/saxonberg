@@ -9,7 +9,7 @@ data:
   name: Bev Castellane
   keywords: [bev, castellane, human, bartender]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: brisk, warm human bartender
   longDescription: |
     A human woman of forty-one, twenty years behind one bar or another,

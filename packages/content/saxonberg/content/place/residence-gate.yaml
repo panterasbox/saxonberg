@@ -10,7 +10,7 @@ data:
   shortDescription: Residence Gate
   keywords: [gate, gates, residence, "residence gate"]
   register: definite
-  floor: { material: /stuff/idea/material/rock/granite }
+  floor: { material: /nature/idea/material/rock/granite }
   longDescription: |
     Tall iron gates hung between stone piers, painted black, each bar ending in a gilded spearhead. They stand open. Beyond them a gravel drive climbs a gentle rise to a modest white house behind six columns, its portico pale and quiet in the light. Two plates are set into the right-hand pier, one old and one newer. Nobody stands guard. The gravel crunches the same for everyone.
 

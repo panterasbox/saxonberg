@@ -20,7 +20,7 @@ import { ExecutionContextApi } from "../../../api/execution-context";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { makeStuffAtPath } from "../../security/__tests__/test-setup";
 
-const COIN_PATH = "/stuff/thing/Coin";
+const COIN_PATH = "/platform/thing/issued/Coin";
 
 function makeCoins(qty: number, denomination = 1, currency = "zorkmid"): Coin {
   const c = makeStuffAtPath(() => {

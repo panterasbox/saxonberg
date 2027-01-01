@@ -21,6 +21,6 @@ data:
   longDescription: >-
     A heavy lump of clay, cool and slick, holding the shape of the spade
     that cut it.
-  _materialPath: /stuff/idea/material/earth/clay
+  _materialPath: /nature/idea/material/earth/clay
   mass: 12
   quantity: 1

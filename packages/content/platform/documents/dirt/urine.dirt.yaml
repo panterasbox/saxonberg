@@ -10,5 +10,5 @@ answersTo:
 - alkali-strong
 waterLifts: 0.8
 odor:
-  aroma: /base-library/aromas/living/rot/stale-urine
+  aroma: /nature/aromas/living/rot/stale-urine
   ouPerLoad: 600

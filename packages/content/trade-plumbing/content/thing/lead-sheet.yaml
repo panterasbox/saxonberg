@@ -7,5 +7,5 @@ data:
   longDescription: >-
     A flexible sheet of lead a few millimeters thick, its underside pitted
     with the grain of the sand it was cast on.
-  _materialPath: /stuff/idea/material/element/lead
+  _materialPath: /nature/idea/material/element/lead
   mass: 8

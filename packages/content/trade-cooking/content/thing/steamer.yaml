@@ -6,5 +6,5 @@ data:
   longDescription: |
     A round basket of split wood with a slatted floor and a close lid, made to sit in the mouth of a pan. It smells of every dumpling it has ever held.
   capabilities: [steamer]
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 0.6

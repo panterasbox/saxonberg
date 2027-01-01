@@ -12,7 +12,7 @@ import { parse } from 'yaml';
 import { documentFile, shippedDocuments, packFiles } from '../../../../../scripts/pack-roots';
 
 const PAGES = '/wiki/main/';
-const SPECIES = '/stuff/idea/species/';
+const SPECIES = '/nature/idea/species/';
 
 interface Front {
   title: string;
@@ -42,7 +42,7 @@ describe('⭐ the species pages', () => {
 
   it('`wiki troll` names the troll', () => {
     expect(front('troll').front.subject?.ref).toBe(
-      '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius',
+      '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/trollius',
     );
   });
 
@@ -51,7 +51,7 @@ describe('⭐ the species pages', () => {
     for (const { file, address: path } of ROWS) {
       const text = readFileSync(file, 'utf8');
       const row = parse(text) as { extends?: string; class?: string; data?: { folkName?: string } };
-      const people = row.extends === '/stuff/idea/species/kind/hominid' || row.class === '/platform/idea/species/ConstructedPerson';
+      const people = row.extends === '/nature/idea/species/kind/hominid' || row.class === '/platform/idea/species/ConstructedPerson';
       const named = typeof row.data?.folkName === 'string';
       if (people || named) expect(subjects.get(path), `no page about ${path}`).toBeDefined();
     }

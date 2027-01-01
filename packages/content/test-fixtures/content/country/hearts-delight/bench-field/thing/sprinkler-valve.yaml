@@ -23,4 +23,4 @@ data:
   capacityM3S: 0.006
   open: false
   mass: 40
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron

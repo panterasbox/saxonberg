@@ -11,7 +11,7 @@ data:
   # under `electricity.pool.minConductivity` — the smithy floor still does
   # not ground you; a molten pool on it is a different question, and one the
   # surface slot below already answers.
-  _materialPath: /stuff/idea/material/rock/granite
+  _materialPath: /nature/idea/material/rock/granite
   # Dressed and laid, and the ground continues beneath it — so it reads as
   # `set-paving`, which is what a smithy floor is.
   worked: true

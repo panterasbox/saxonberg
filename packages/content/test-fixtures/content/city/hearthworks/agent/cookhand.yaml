@@ -13,7 +13,7 @@
 # `requires` arm still governs a PLAYER who applies, which is the point of
 # the seat (it is a real first job).
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   # ⚠ Named, not "the cookhand": `lint:identity` rule 2 refuses
   # `register: indefinite` on a nameless Cast, and rightly — a nameless Cast
@@ -22,7 +22,7 @@ data:
   name: Nev
   keywords: [nev, cookhand, hand]
   pronouns: she
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames:
     - cookhand
   shortDescription: Nev the kitchen hand

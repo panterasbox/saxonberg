@@ -38,10 +38,10 @@ data:
   # INTO a pit, and the scutch refusal for it is one of the better lines
   # in the trade ("It wants a pit and a fortnight before it wants a
   # knife").
-  _materialPath: /stuff/idea/material/textile/linen
+  _materialPath: /nature/idea/material/textile/linen
   mass: 6
   interiorCapacity: 14
-  interiorMaterial: /stuff/idea/material/textile/linen
+  interiorMaterial: /nature/idea/material/textile/linen
   interiorAmount: 12
   closure: open
   # ⚠ NO `censusKey` / `regionTarget` / `container`. That is the OTHER

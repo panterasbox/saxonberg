@@ -9,7 +9,7 @@ data:
     A bronze double-cylinder pump in a mahogany case, with a great flywheel
     and a handle at each side for two men to work, and a pressure gauge
     on its face.
-  _materialPath: /stuff/idea/material/alloy/bronze
+  _materialPath: /nature/idea/material/alloy/bronze
   mass: 80
   fixedInPlace: true
   litersPerSpell: 30

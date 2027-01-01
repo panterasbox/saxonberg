@@ -346,7 +346,7 @@ throw-everything case without anyone having to write a rule.
 
 | Thing | Where | Why it exists |
 |---|---|---|
-| blistering draught | `/stuff/idea/material/potion/` | `route: contact` — the potion that earns its throw |
+| blistering draught | `/nature/idea/material/potion/` | `route: contact` — the potion that earns its throw |
 | flask of blistering | `/stuff/thing/items/` | a glass vessel, so it breaks |
 | the long meadow | `/world/newbie-wilds/crossroads` | `extent: 12` — the first room affording `near` |
 

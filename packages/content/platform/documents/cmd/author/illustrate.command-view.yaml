@@ -32,7 +32,7 @@ help: |
                           hang a draft: it becomes the image everyone sees
 
   `<thing>` is anything you can name here, or a path
-  (`illustrate /stuff/idea/species/lambret`). Dates are YYYY-MM-DD.
+  (`illustrate /nature/idea/species/lambret`). Dates are YYYY-MM-DD.
 options:
   set:
     type: string
@@ -93,7 +93,7 @@ subcommands:
 examples:
   - cmd: illustrate the bar
     note: The bar's picture — who drew it, after whom, and why
-  - cmd: illustrate --set /stuff/idea/species
+  - cmd: illustrate --set /nature/idea/species
     note: Every species, captioned
   - cmd: illustrate pens
     note: The pens images are drawn in

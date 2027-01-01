@@ -11,5 +11,5 @@ data:
   # ⭐ (ceramics W6, D28) The row is the FIRED good: a bare clone is an
   # import nobody here made — finished, and no maker. `shape` restamps the
   # clay, its water and its maker, so the potter's own piece is born green.
-  _materialPath: /stuff/idea/material/ceramic/earthenware
+  _materialPath: /nature/idea/material/ceramic/earthenware
   mass: 1.9

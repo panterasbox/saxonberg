@@ -20,7 +20,7 @@ data:
     z: 0
   # ⭐ F4: a walk-in authors its own insulation — thick cork-lined panels
   # (pine, 0.15 m) hold the cold much longer than a thin fridge, for free.
-  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.15 }
+  enclosure: { material: /nature/idea/material/wood/pine, thicknessM: 0.15 }
   setpointK: 275
   coolingCapacityW: 1500
   # ⭐ Up to 1.5 kW while its compressor runs (power-utility): the meter
@@ -30,5 +30,5 @@ data:
     south:
       destination: /world/terminus/city/general-store/shop-floor
   props:
-    - /stuff/thing/items/prime-cut
+    - /nature/thing/prime-cut
     - /goods/cuisine/thing/larder/root-vegetables

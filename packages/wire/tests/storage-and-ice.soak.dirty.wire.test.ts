@@ -64,8 +64,7 @@ declareFile({
     'trade-forestry',
     'trade-fishing',
     'trade-shopkeeping',
-    'generic-objects',
-    'base-library',
+    'nature',
   ],
   dirtyReason: DIRTY_REASON,
 });

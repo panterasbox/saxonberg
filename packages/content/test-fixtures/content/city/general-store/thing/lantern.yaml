@@ -15,7 +15,7 @@ data:
   # ⚠ `BurnerMixin.lit` defaults TRUE. A lantern on a shop shelf is out.
   lit: false
   # TIN — the body is, and a whole's material is its outside's.
-  _materialPath: /stuff/idea/material/element/tin
+  _materialPath: /nature/idea/material/element/tin
   # ⭐⭐ What a lantern is MADE OF (assembly D3, AC 11): a tinsmith's
   # soldered body, a glass pane SEATED in its door and a linen wick SEATED
   # in its burner, all by hand. ⭐ The pane is the FACING — crack it and
@@ -25,9 +25,9 @@ data:
   # chandler sells it by the length.
   bill:
     parts:
-      - { part: lantern-body, template: /trade/smithing/thing/part/lantern-body, count: 1, role: structural, material: /stuff/idea/material/element/tin }
-      - { part: pane, template: /trade/glass/thing/pane, count: 1, role: facing, material: /stuff/idea/material/glass/glass }
-      - { part: wick, template: /trade/chandlery/thing/wick, count: 1, role: wear, material: /stuff/idea/material/textile/linen }
+      - { part: lantern-body, template: /trade/smithing/thing/part/lantern-body, count: 1, role: structural, material: /nature/idea/material/element/tin }
+      - { part: pane, template: /trade/glass/thing/pane, count: 1, role: facing, material: /nature/idea/material/glass/glass }
+      - { part: wick, template: /trade/chandlery/thing/wick, count: 1, role: wear, material: /nature/idea/material/textile/linen }
     joints:
       - { key: glazing, method: /platform/joints/seated, members: [pane, lantern-body] }
       - { key: wicking, method: /platform/joints/seated, members: [wick, lantern-body] }
@@ -58,7 +58,7 @@ data:
   # shape, which is the one that works.
   interiorBulk: true
   interiorCapacity: 0.5
-  interiorMaterial: /stuff/idea/material/bulk/lamp-oil
+  interiorMaterial: /trade/fuel/idea/material/bulk/lamp-oil
   # ⭐ Sold DRY — no `interiorAmount`. The oil is a separate purchase,
   # which is the point of selling a lamp in a shop that also sells oil,
   # and the refusal when you light it is the thing that tells you so.

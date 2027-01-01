@@ -52,9 +52,9 @@ import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
 import Person from '../../species/Person';
 import Fauna from '../../../../lib/species/Fauna';
 import { packFiles } from "../../../../../../scripts/pack-roots";
-/** A light source standing in for the arcane library's GlowlightMote — the executor clones whatever the row's `locus` names. */
+/** A light source standing in for arcana's GlowlightMote — the executor clones whatever the row's `locus` names. */
 class GlowlightOrb extends LightSourceMixin(Good) {}
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 // The band gate reads the caster's own competenceBandFor since the
@@ -76,7 +76,7 @@ let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === "content" && f.address.startsWith("/stuff/idea/magic/Spell/"))
+    .filter((f) => f.tree === "content" && f.address.startsWith("/system/arcana/idea/magic/Spell/"))
     .map(
       (f) =>
         (
@@ -113,7 +113,7 @@ function makeCaster(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: "mid", serenity: "mid", composure: "mid" });
   species.setInnateMixins(["CasterMixin"]);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/magic-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/magic-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/caster-${n}`);
@@ -124,7 +124,7 @@ function makeCaster(): TestCharacter {
 function makeBystander(sentient: boolean): TestCharacter {
   const n = seq++;
   const species = makeStuff(() => (sentient ? new Person() : new Fauna()));
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/by-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/by-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/by-${n}`);
@@ -144,13 +144,13 @@ function makeBodiedTarget(): Creature {
     {
       key: "body.torso",
       parent: null,
-      tissues: [{ tissuePath: "/stuff/idea/material/tissue/flesh", share: 1.0 }],
+      tissues: [{ tissuePath: "/nature/idea/material/tissue/flesh", share: 1.0 }],
     },
   ]);
-  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/mg-${n}`);
+  stampTemplatePathForTest(plan, `/nature/idea/species/BodyPlan/mg-${n}`);
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/mgt-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/mgt-${n}`);
   const c = makeStuff(() => new Creature());
   c.setSpecies(species);
   return c;
@@ -171,7 +171,7 @@ function steel(): Material {
   const m = makeStuff(() => new Material());
   m.setTags(["metal"]);
   m.setDensity(Quantity.of(7850, "kg/m³"));
-  stampTemplatePathForTest(m, `/stuff/idea/material/test/mg-steel-${seq++}`);
+  stampTemplatePathForTest(m, `/nature/idea/material/test/mg-steel-${seq++}`);
   return m;
 }
 
@@ -288,7 +288,7 @@ describe("MagicLogic — the cast pipeline", () => {
     const caster = makeCaster();
     const out = await caster.resolveCast("glowlight");
     expect(out.ok).toBe(true);
-    expect(clone).toHaveBeenCalledWith("/stuff/thing/magic/glowlight-mote");
+    expect(clone).toHaveBeenCalledWith("/system/arcana/thing/magic/glowlight-mote");
     const sustained = caster
       .getConditions()
       .find((c) => c.kind === "sustained");

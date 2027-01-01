@@ -6,8 +6,8 @@ data:
   keywords: [parsley]
   appearance: "crisp dark green curls on a pale stalk"
   density: 350
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves/parsley, strength: 120 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/parsley, strength: 120 }]
   tastes: [{ type: sweet, amount: 8 }, { type: bitter, amount: 0.015 }]
   nutrientAmounts: { water: 877000, fiber: 33000, carb: 21600, sugar: 8500, protein: 29700, fat: 7900, vitamin-c: 1330 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum, tissueType: leaf }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/petroselinum/crispum, tissueType: leaf }
   tags: [food, produce, herb, parsley]

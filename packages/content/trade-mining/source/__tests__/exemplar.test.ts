@@ -33,7 +33,7 @@ const REJECTION = '/world/terminus/hills/rejection';
 // ⭐ Rejection is its own subtree of `test-fixtures` (launch-world-fold W1);
 // `venueFiles` reads only what is Rejection's, so a scan never sweeps up the
 // rest of the test world.
-const SPECIES = '/stuff/idea/species/';
+const SPECIES = '/nature/idea/species/';
 const shippedBy = (pack: string): PackFile[] => packFiles().filter((f) => f.pack === pack);
 
 /** Rejection's own rows and documents: its locality subtree and its ecology. */
@@ -44,7 +44,7 @@ function venueFiles(): PackFile[] {
       (f.address === REJECTION ||
         f.address.startsWith(`${REJECTION}/`) ||
         f.address.startsWith(SPECIES) ||
-        f.address.startsWith('/stuff/idea/biome/')),
+        f.address.startsWith('/nature/idea/biome/')),
   );
 }
 
@@ -186,7 +186,7 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     const fixture = row('/world/terminus/hills/rejection/thing/glowcap-fixture');
     expect(fixture.class).toBe('/platform/thing/ColdLight');
     expect((fixture.data!.emittedIntensity as number)).toBeGreaterThan(0);
-    const species = row('/stuff/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera');
+    const species = row('/nature/idea/species/fungi/basidiomycota/agaricales/mycenaceae/mycena/lucifera');
     expect((species.data!.commonNames as string[])).toContain('glowcap');
   });
 
@@ -227,7 +227,7 @@ describe('⭐⭐ a second mining town needs zero pack code', () => {
     expect(venueSpecies.some((f) => f.includes('fodinae'))).toBe(true);
   });
 
-  it('⭐ ALL of it lands at the /stuff/idea/species COMMONS path — ownership ≠ namespace', () => {
+  it('⭐ ALL of it lands at the /nature/idea/species COMMONS path — ownership ≠ namespace', () => {
     // Relocating a row later is a file move plus a title-claim edit: no
     // path changes, and nothing to migrate. That is what makes it safe to
     // leave the content-architecture question open.

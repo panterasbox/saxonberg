@@ -19,5 +19,5 @@ data:
     cardReissueFee: 0
     loanRatePerGameYear: 0.05
     repaymentShare: 0.25
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 120

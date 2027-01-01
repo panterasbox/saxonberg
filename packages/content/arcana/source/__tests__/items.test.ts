@@ -73,7 +73,7 @@ describe('arcana — the ring tarnishes (decomposition D12)', () => {
     const { default: Metal } = await import('@saxonberg/server/mud/lib/material/Metal');
     const { default: TemplateApplier } = await import('@saxonberg/server/mud/platform/idea/TemplateApplier');
     const silver = makeStuff(() => new Metal());
-    stampTemplatePathForTest(silver, `/stuff/idea/material/_test/silver-${seq++}`);
+    stampTemplatePathForTest(silver, `/nature/idea/material/_test/silver-${seq++}`);
     silver.setName('silver');
     silver.setDegradation({ corrosion: { perYear: 0.01, product: 'tarnish' } });
     const ring = makeStuff(() => new Ring());

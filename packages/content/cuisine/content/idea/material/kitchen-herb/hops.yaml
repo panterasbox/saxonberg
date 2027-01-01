@@ -8,7 +8,7 @@ data:
   keywords: [hop, hops]
   appearance: "papery green cones dusted with gold inside"
   density: 150
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves/hops, strength: 900 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves/hops, strength: 900 }]
   tastes: [{ type: bitter, amount: 0.04 }]
   # Dried on the oast to a tenth water, or used the day it is picked.
   waterActivity: 0.95
@@ -34,7 +34,7 @@ data:
         gains:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
-          - { aroma: /base-library/aromas/food/burning, amount: 3000 }
+          - { aroma: /nature/aromas/food/burning, amount: 3000 }
   nutrientAmounts: { water: 750000, fiber: 80000, carb: 40000, protein: 45000, fat: 40000, vitamin-c: 500 }
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, tissueType: fruit }
   tags: [food, produce, herb, hops]

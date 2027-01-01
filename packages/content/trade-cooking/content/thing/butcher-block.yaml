@@ -10,5 +10,5 @@ data:
   keywords: [block, butcher, butchers-block, bench, "butcher's"]
   longDescription: |
     A squat block of end-grain elm on four legs, scrubbed pale and scored to a shallow dish in the middle. The near edge is darker than the rest, the way a thing goes when hands have rested on it for years.
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 60

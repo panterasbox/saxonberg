@@ -31,10 +31,10 @@ import type { Point } from '@saxonberg/content-ground/source/idea/Deposit';
 
 const REJECTION = '/world/terminus/hills/rejection';
 
-const GOETHITE = '/stuff/idea/material/mineral/goethite';
-const SIDERITE = '/stuff/idea/material/mineral/siderite';
-const MALACHITE = '/stuff/idea/material/mineral/malachite';
-const CHALCOPYRITE = '/stuff/idea/material/mineral/chalcopyrite';
+const GOETHITE = '/nature/idea/material/mineral/goethite';
+const SIDERITE = '/nature/idea/material/mineral/siderite';
+const MALACHITE = '/nature/idea/material/mineral/malachite';
+const CHALCOPYRITE = '/nature/idea/material/mineral/chalcopyrite';
 
 /** The cell size of Rejection's pithead zone — ten meters. */
 const CELL = 10;
@@ -81,8 +81,8 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   for (const [path, mpa] of [
-    ['/stuff/idea/material/rock/slate', 90],
-    ['/stuff/idea/material/rock/granite', 200],
+    ['/nature/idea/material/rock/slate', 90],
+    ['/nature/idea/material/rock/granite', 200],
     [MALACHITE, 200],
     [GOETHITE, 450],
   ] as const) {

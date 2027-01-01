@@ -2,10 +2,10 @@
 # is brought to him: iron well, wood and leather only well enough, and he
 # tells you which before he takes your money.
 class: /world/terminus/city/wharfside/agent/Tinker
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
   costume:
-    - /stuff/thing/clothes/tweed-jacket
+    - /goods/clothing/thing/tweed-jacket
     # ⭐ What his kit rides in (size and carrying, finalize): two hands take
     # the hook and the stone, and the sewing roll and the box of offcuts go
     # in the satchel at his side — ready, not packed.
@@ -13,7 +13,7 @@ data:
   name: Abel Thorne
   keywords: [tinker, abel, thorne, mender]
   pronouns: he
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["abel", "thorne"]
   shortDescription: "tinker with a grinding wheel on his back and soot to the elbow"
   longDescription: |

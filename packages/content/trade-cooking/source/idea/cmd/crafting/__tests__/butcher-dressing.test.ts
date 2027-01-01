@@ -69,11 +69,11 @@ import { setFlatCarcass } from '@saxonberg/server/mud/lib/species/__tests__/flat
 
 const MEAT = '/stuff/thing/items/_test/stew-meat';
 const HIDE = '/trade/ranching/thing/_test/hide';
-const SHEEP = '/stuff/idea/species/_test/sheep';
-const COW = '/stuff/idea/species/_test/cow';
-const HEN = '/stuff/idea/species/_test/hen';
-const DOG = '/stuff/idea/species/_test/collie';
-const PERSON = '/stuff/idea/species/_test/person';
+const SHEEP = '/nature/idea/species/_test/sheep';
+const COW = '/nature/idea/species/_test/cow';
+const HEN = '/nature/idea/species/_test/hen';
+const DOG = '/nature/idea/species/_test/collie';
+const PERSON = '/nature/idea/species/_test/person';
 
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'TestRoomDressing';
@@ -191,7 +191,7 @@ beforeEach(() => {
     m.setName('flesh');
     m.setTags(['meat', 'food']);
     return m;
-  }, '/stuff/idea/material/_test/dressing-flesh') as unknown as Material;
+  }, '/nature/idea/material/_test/dressing-flesh') as unknown as Material;
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     const cut = makeStuff(() => new Provision());
     cut.setShortDescription(path.split('/').pop() ?? 'cut');

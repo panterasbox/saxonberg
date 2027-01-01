@@ -6,7 +6,7 @@ data:
   keywords: [bay, laurel, tree, "bay tree", plant]
   longDescription: |
     Dark stiff leaves with wavy edges, packed so close that the light stops at the outside. It is as green in January as in June.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis
+  _speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis
   seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/bay
   harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/bay
   nutrientDraw: 4

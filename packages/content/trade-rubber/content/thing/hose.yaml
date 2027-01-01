@@ -10,6 +10,6 @@ data:
   longDescription: >
     A coil of black rubber hose as thick as a thumb, that kinks if you bend
     it too hard and straightens when you let it go.
-  _materialPath: /stuff/idea/material/organic/rubber
+  _materialPath: /nature/idea/material/organic/rubber
   mass: 1.5
   lengthM: 15

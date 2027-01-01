@@ -193,7 +193,7 @@ capability-magic-slate) — so it is modeled in full.
 - **Tissue composition** — each part carries named tissues with **shares
   of the whole body's mass** (`{ tissuePath, share }`), not a single
   material and not kilograms. Tissues are authored Materials under
-  `/stuff/idea/material/tissue/` (`flesh`, `muscle`, `bone`). A part's
+  `/nature/idea/material/tissue/` (`flesh`, `muscle`, `bone`). A part's
   mass is `share × the instance's own mass`, and the shares of a plan sum
   to **1** — an invariant `lint:anatomy` holds over shipped rows (an empty
   plan like `sessile` is exempt; a partial one is not).

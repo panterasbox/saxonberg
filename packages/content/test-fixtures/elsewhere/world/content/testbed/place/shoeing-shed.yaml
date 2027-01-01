@@ -1,10 +1,10 @@
 # The shoeing shed — the testbed works' farrier, open on the cobbled yard by a
 # way wide and high enough for a carthorse: a forge, an anvil, iron, and
 # whoever is waiting. ⚠ TEST-ONLY.
-extends: /stuff/place/stone-steading
+extends: /platform/place/stone-steading
 class: /platform/place/Hall
 data:
-  roof: { material: /stuff/idea/material/wood/oak, thicknessM: 0.04 }
+  roof: { material: /nature/idea/material/wood/oak, thicknessM: 0.04 }
   shortDescription: testbed shoeing shed
   keywords: [shed, forge, farrier, testbed]
   register: definite
@@ -21,7 +21,7 @@ data:
     - /world/testbed/thing/firebox/farriers-forge
     - /world/testbed/thing/tariff/farriers-slate
     - /trade/smithing/thing/anvil
-    - /stuff/thing/gear/smiths-hammer
+    - /trade/smithing/thing/smiths-hammer
     # The iron each bare hoof takes one of, and what keeps the fire.
     - { template: /trade/smithing/thing/spare-ingot, count: 14 }
     - { template: /trade/fuel/thing/charcoal, count: 3 }

@@ -92,15 +92,15 @@ export type TextureClass = (typeof TEXTURE_CLASSES)[number];
  * lost by naming three materials here.
  *
  * ⚠ Paths, not imports: a Material is resolved by template path through
- * `StuffApi`, and these three rows are `base-library`'s.
+ * `StuffApi`, and these three rows are `nature`'s.
  */
 export const TEXTURE_MATERIALS: Readonly<Record<TextureClass, string>> = {
-  sand: '/stuff/idea/material/earth/sand',
-  'sandy-loam': '/stuff/idea/material/earth/loam',
-  loam: '/stuff/idea/material/earth/loam',
-  'silt-loam': '/stuff/idea/material/earth/loam',
-  'clay-loam': '/stuff/idea/material/earth/clay',
-  clay: '/stuff/idea/material/earth/clay',
+  sand: '/nature/idea/material/earth/sand',
+  'sandy-loam': '/nature/idea/material/earth/loam',
+  loam: '/nature/idea/material/earth/loam',
+  'silt-loam': '/nature/idea/material/earth/loam',
+  'clay-loam': '/nature/idea/material/earth/clay',
+  clay: '/nature/idea/material/earth/clay',
 };
 
 /** A position on the ground, in zone cells. */

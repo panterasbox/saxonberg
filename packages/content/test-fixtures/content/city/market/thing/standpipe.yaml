@@ -19,7 +19,7 @@ data:
     with a brass tap on top and a worn stone set under it to stand a
     bucket on.
   mass: 40
-  _materialPath: /stuff/idea/material/alloy/cast-iron
+  _materialPath: /nature/idea/material/alloy/cast-iron
   interiorBulk: true
-  interiorMaterial: /stuff/idea/material/bulk/water
+  interiorMaterial: /nature/idea/material/bulk/water
   suppliedBy: /world/terminus/city/wharfside/thing/city-intake

@@ -5,8 +5,8 @@ class: /platform/idea/material/Fiber
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { rot: { perYear: 0.08 }, mold: { perYear: 0.06 } }
-  smells: [{ aroma: /base-library/aromas/living/wood, strength: 10 }]
-  burning: [{ aroma: /base-library/aromas/works/smoke/wood-smoke, strength: 300 }]
+  smells: [{ aroma: /nature/aromas/living/wood, strength: 10 }]
+  burning: [{ aroma: /nature/aromas/works/smoke/wood-smoke, strength: 300 }]
   name: brushwood
   keywords: [brushwood, brush, twigs]
   appearance: dry, twiggy brushwood
@@ -16,4 +16,4 @@ data:
   hardness: 2
   toughness: 2
   tags: ["wood", "plant", "organic", "mounting", "once-living"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba, tissueType: wood }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba, tissueType: wood }

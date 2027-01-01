@@ -18,7 +18,7 @@
  * — the identification model keys on class.
  *
  * Ships in the arcana pack (`/system/arcana/thing/Ring`); the exemplar row is
- * the arcane library's `ring-of-veil`.
+ * arcana's `ring-of-veil`.
  */
 
 import Good from '@saxonberg/server/mud/lib/stuff/Good';

@@ -17,7 +17,7 @@
 # concentrates the fire along with the alcohol.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]
+  smells: [{ aroma: /nature/aromas/food/alcohol/spirit, strength: 800 }]
   name: new-make spirit
   keywords: [new-make, "new make", spirit, newmake]
   appearance: "a raw, water-clear spirit, hot and grain-sweet"
@@ -35,6 +35,6 @@ data:
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "new-make"]
   autoignitionTemperature: 636
   heatOfCombustion: 27
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
   # 63 parts in 100: under half of it, by weight, is water.
   nutrientAmounts: { water: 446000 }

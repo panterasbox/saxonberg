@@ -30,7 +30,7 @@ references it**, with no fire in any of them, cascading to everything
 downstream. That is the dishonest-physics failure in its purest form,
 and it is the one that CASCADES. `lint:envelope` holds the line with two
 clauses: (c) no `Biome` row authors `enclosure`, `thicknessM` or any
-envelope key; (d) no row under the `/stuff/idea/biome/indoor/` admin
+envelope key; (d) no row under the `/nature/idea/biome/indoor/` admin
 subtree authors `_defaultTemperature` — *"indoor" is a folder that means
 an enclosure, and an enclosure's temperature is a structure's.*
 
@@ -70,7 +70,7 @@ ghost; (c) the root answers the six mandatory fields; (d) no
 `SkyExposedBiome` row authors `_defaultTemperature`; (e) every biome
 class loads.
 
-The water pack ships `/stuff/idea/biome/water/open` — a stub for
+The water pack ships `/nature/idea/biome/water/open` — a stub for
 maritime: saturated air over open water, breathable (the atmosphere tag
 is the medium a body is IN; `water` would drown a deck).
 
@@ -81,7 +81,7 @@ the `Biome` template:
 
 | Tree | Role | Where it lives | Mechanism |
 |---|---|---|---|
-| **Admin tree** | Ownership / write-access scoping ("biome team") | `FolderZone` templates at `/stuff/idea/biome/`, `/stuff/idea/biome/outdoor/`, `/stuff/idea/biome/indoor/`, etc. | templatePath organization |
+| **Admin tree** | Ownership / write-access scoping ("biome team") | `FolderZone` templates at `/nature/idea/biome/`, `/nature/idea/biome/outdoor/`, `/nature/idea/biome/indoor/`, etc. | templatePath organization |
 | **Inheritance tree** | Atmospheric defaults inherited from parent biomes | `Biome` leaf rows with `extends:` | explicit Pattern-A ref (independent of path) |
 
 Biomes are **leaves** in the admin tree — they're not folders; they
@@ -98,7 +98,7 @@ teams flesh out their own tree from here.
 ```
 admin tree (FolderZones — ownership/write-access):
 
-/stuff/idea/biome/                        FolderZone     ← biome team root
+/nature/idea/biome/                        FolderZone     ← biome team root
   universe.yaml                    Biome leaf     ← inheritance root
   outdoor/                         FolderZone     ← outdoor sub-team
     baseline.yaml                  SkyExposedBiome
@@ -109,7 +109,7 @@ admin tree (FolderZones — ownership/write-access):
     cafeteria-atrium.yaml          SkyExposedBiome ← scenario C
 ```
 
-> ⚠⚠ **The root is a `boot:` entry of `base-library`** — nothing else
+> ⚠⚠ **The root is a `boot:` entry of `nature`** — nothing else
 > clones it. `BiomeApi.getRootBiome()` is a synchronous read of a
 > resident singleton, and until 2026-09-17 no pack booted it: every
 > field resolve that fell through to step 6, and the water pack's
@@ -143,7 +143,7 @@ who can write to it." The inheritance tree answers "what defaults
 does this biome inherit." Those are different concerns — coupling
 them via path was the original design's mistake. A future "alien
 planet" biome can sit at any admin path and explicitly extend
-`/stuff/idea/biome/universe` (or any other biome); the path doesn't
+`/nature/idea/biome/universe` (or any other biome); the path doesn't
 constrain its inheritance.
 
 > ⭐ **2026-10-29 → [worlds-slate](../slates/world/worlds-slate.md)** — decided: a planet is a
@@ -388,8 +388,8 @@ at build time.
 the chain walk stuck at the room, open country read as an interior).
 `null` means only that the room names no biome.
 
-⭐ **The root is the one booted biome.** `base-library/pack.yaml` keeps a
-`boot:` line for `/stuff/idea/biome/universe` — the one biome nothing
+⭐ **The root is the one booted biome.** `nature/pack.yaml` keeps a
+`boot:` line for `/nature/idea/biome/universe` — the one biome nothing
 cites; `getRootBiome()` **throws** when it is cold. The root also carries
 the realm's **default wall**: `_enclosureMaterial` (`identity:constituent`,
 granite), read as `BiomeApi.defaultEnclosureMaterial()`, which replaced the
@@ -450,7 +450,7 @@ For any `(scope, detailKey?)` pair where `scope` is the innermost
    `Zone.lookupField`'s generic field-inheritance walk.
 
 3. **Universe terminal** — `BiomeApi.getRootBiome()` returns the
-   cached `/stuff/idea/biome/universe` template. Each `_defaultX` field
+   cached `/nature/idea/biome/universe` template. Each `_defaultX` field
    on it is mandatory; the resolver throws a boot-invariant error
    if a field is unset at the root.
 
@@ -482,10 +482,10 @@ in real life. See [watershed.md](./watershed.md).
 # Empty room with no biome — universe default.
 resolveTemperatureFor(room) → 295 K   (source: 'universe')
 
-# Room with biome /stuff/idea/biome/outdoor/temperate/quad (which extends
+# Room with biome /nature/idea/biome/outdoor/temperate/quad (which extends
 # temperate-baseline at 285 K).
 resolveTemperatureFor(room) → 285 K   (source: 'biome-ancestor',
-                                       sourcePath: '/stuff/idea/biome/outdoor/temperate/baseline')
+                                       sourcePath: '/nature/idea/biome/outdoor/temperate/baseline')
 
 # Room with biome AND room.setTemperature(Q(310, 'K')).
 resolveTemperatureFor(room) → 310 K   (source: 'room')
@@ -596,7 +596,7 @@ narrows the biome via `MixinApi.isSkyExposed(biome)`. Returns
 `false` when no biome resolves anywhere in the chain.
 
 The atrium-in-cafeteria scenario authors a sibling biome
-`/stuff/idea/biome/indoor/social/cafeteria-atrium` that extends
+`/nature/idea/biome/indoor/social/cafeteria-atrium` that extends
 `SkyExposedBiome` and `extends:` the cafeteria —
 inheriting all of the cafeteria's profile while adding the
 sky-exposed trait. The biome chain inherits shared defaults; the
@@ -711,7 +711,7 @@ module) overrides the same way.
 
 > ⚠⚠ **This section was rewritten by the instrumentation build
 > (2026-09-24). Its instruments are no longer this subsystem's.** They
-> were six `Thing` **classes** under `/stuff/thing/instrument/`, each
+> were six `Thing` **classes** under `/goods/tools/thing/instrument/`, each
 > contributing `measure.yaml` and each owning a `measure <x>` subcommand.
 > There are no such classes now: an instrument is a **row over
 > `/platform/thing/Tool`** declaring a capability, and the channel it
@@ -803,7 +803,7 @@ cross-cutting setting alongside sound's.
   `_biomePath` and `extends:` row links.
 - [docs/subsystems/shell-environment.md](./shell-environment.md) —
   the universe defaults are NOT settings; the chain's terminal
-  step reads from the root biome at `/stuff/idea/biome/universe`.
+  step reads from the root biome at `/nature/idea/biome/universe`.
 
 ## The planet's radius (sugar D12, 2026-10)
 
@@ -824,7 +824,7 @@ Three substantive design shifts during the biome substrate build
    this stretched Zone's meaning beyond its original "admin /
    ownership scope" intent. The refactor moved Biome to a leaf
    Idea whose rows name their parent with `extends:`, and
-   introduced `FolderZone` templates under `/stuff/idea/biome/` for the
+   introduced `FolderZone` templates under `/nature/idea/biome/` for the
    biome team's admin tree. Inheritance is now decoupled from
    templatePath organization. (Commits `2cc46c2` → `44ada01`.)
 2. **`getVolume` / `getCeilingHeight` live on `AtmosphericMixin`,
@@ -847,7 +847,7 @@ Three substantive design shifts during the biome substrate build
 
 The `extends:` walk + `FolderZone` separation is the
 shape that survives. Future biome content authoring extends from
-`/stuff/idea/biome/universe` (or any other biome) via the explicit ref;
+`/nature/idea/biome/universe` (or any other biome) via the explicit ref;
 the path tree organizes ownership, not inheritance.
 
 **2026-11-11 — load-on-use round two (MR !575).** `BiomeCatalogue` was
@@ -1003,7 +1003,7 @@ const t = await this.getTemperature(detailKey);   // delegates to BiomeApi
   async and reads via `atmosphere.<field>`; inline walks routinely
   skip the step.
 - **Root universe biome** (chain step 6). The terminal step reads
-  from `/stuff/idea/biome/universe`. Inline walks use hardcoded constants
+  from `/nature/idea/biome/universe`. Inline walks use hardcoded constants
   that drift out of sync with the seeded universe biome.
 
 See [biome.md](./biome.md) for the full chain.

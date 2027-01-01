@@ -77,7 +77,7 @@ const STUBS: Doc[] = [
   // butt — a bare-`Thing` stub keeps the cascade light rather than
   // dragging the real fixture's bulk + its quantity marshallers in behind
   // it, exactly as the clerk above is stubbed.
-  { path: "/stuff/thing/fixture/water-butt", class: "/platform/thing/Thing", data: { shortDescription: "a water butt" } },
+  { path: "/goods/furniture/thing/fixture/water-butt", class: "/platform/thing/Thing", data: { shortDescription: "a water butt" } },
   // ⭐⭐ The two ends of the Kestrel road (logistics W4). Terminus's
   // Delight road and the wilds crossroads both wire an exit into the
   // rejection pack now — the realm is one connected place — and

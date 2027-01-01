@@ -2,7 +2,7 @@
 # one substance, whoever pressed it. Tag `orange-juice` is what a slot asks for.
 extends: /trade/hospitality/idea/material/kind/fresh-juice
 data:
-  smells: [{ aroma: /base-library/aromas/food/fruit/citrus/orange, strength: 200 }]
+  smells: [{ aroma: /nature/aromas/food/fruit/citrus/orange, strength: 200 }]
   name: orange juice
   keywords: [orange, orange-juice, juice]
   appearance: bright fresh orange juice
@@ -21,4 +21,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.5
   tags: [liquid, beverage, drinkable, juice, citrus, fresh, orange-juice]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }

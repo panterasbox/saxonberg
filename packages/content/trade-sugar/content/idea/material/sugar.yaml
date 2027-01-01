@@ -1,5 +1,5 @@
 # Sugar — the pantry's; the syrup's input (tag `sugar`).
-extends: /stuff/idea/material/kind/sugar
+extends: /nature/idea/material/kind/sugar
 data:
   name: sugar
   keywords: [sugar]
@@ -21,4 +21,4 @@ data:
   nutrients: ["sugar"]
   nutrientAmounts: { sugar: 999000 }
   tags: ["solid", "food", "sugar", "sweetener"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

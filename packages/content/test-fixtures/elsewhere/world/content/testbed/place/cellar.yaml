@@ -10,8 +10,8 @@ data:
   shortDescription: testbed cellar
   keywords: [cellar, testbed]
   register: definite
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
+  roof: { material: /nature/idea/material/rock/granite, thicknessM: 0.45 }
   longDescription: |
     A small stone cellar under the shop. A door leads up and out, and a passage runs east.
   coords: { x: 1, y: 0, z: -1 }

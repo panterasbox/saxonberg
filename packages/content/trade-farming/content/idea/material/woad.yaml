@@ -10,7 +10,7 @@
 # because the point is that dyeing is TWO chemistries, not one.
 extends: /trade/farming/idea/material/kind/dyestuff
 data:
-  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 30 }, { aroma: /base-library/aromas/works/ammonia, strength: 100 }]
+  smells: [{ aroma: /nature/aromas/living/cut-leaves, strength: 30 }, { aroma: /nature/aromas/works/ammonia, strength: 100 }]
   name: woad
   keywords: [pastel, woad, indigotin]
   appearance: bruised blue-green woad
@@ -23,4 +23,4 @@ data:
   # shipped material left this null, so these are the first rows to
   # populate it — and the census caught the bare-path shape the moment
   # they did, which is the gate doing exactly its job.
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria, tissueType: leaf }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/isatis/tinctoria, tissueType: leaf }

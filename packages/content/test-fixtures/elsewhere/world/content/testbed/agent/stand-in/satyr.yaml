@@ -2,7 +2,7 @@
 # halves. ⚠ TEST-ONLY.
 extends: /world/testbed/agent/stand-in
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus
   keywords: [satyr, person]
   shortDescription: waiting satyr
   longDescription: |

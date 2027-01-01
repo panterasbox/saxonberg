@@ -17,7 +17,7 @@ data:
   register: definite
   alternateNames: [house, shed]
   _address: terminus/city/wharfside/salt-house
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # ⭐⭐ **No authored ambient, because this shed has two real causes and
   # neither of them is a number.** It authored 900 lumens — "indoors, one
   # lamp's worth" — which is an authored EFFECT on a room that is not

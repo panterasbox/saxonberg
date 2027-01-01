@@ -26,7 +26,7 @@ function rowsOf(planFile: string, added: string[] = []): Set<string> {
   return out;
 }
 
-const PLAN = (name: string): string => rowFile(`/stuff/idea/species/BodyPlan/${name}`);
+const PLAN = (name: string): string => rowFile(`/nature/idea/species/BodyPlan/${name}`);
 
 describe('the farm animals yield named joints, from their bodies', () => {
   it('a ewe and a bullock give shoulder, leg, loin, rib, neck, belly and shank', () => {
@@ -61,7 +61,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
   });
 
   it('⭐ cattle carry horns, and a horn comes off as one', () => {
-    const file = rowFile('/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus');
+    const file = rowFile('/nature/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus');
     const added = yaml<{ data: { body: { add: { module: string }[] } } }>(file).data.body.add.map((m) => m.module);
     expect(rowsOf(PLAN('quadruped'), added).has('horn')).toBe(true);
   });
@@ -78,7 +78,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
       // ⭐ The one Sus domesticus is the commons' (idea-rows D11).
       'mammalia/artiodactyla/suidae/sus/domesticus',
     ]) {
-      const file = rowFile(`/stuff/idea/species/animalia/chordata/${rel}`);
+      const file = rowFile(`/nature/idea/species/animalia/chordata/${rel}`);
       expect((yaml<{ data: Record<string, unknown> }>(file).data).butcheryYield, rel).toBeUndefined();
     }
   });

@@ -61,7 +61,7 @@ class TestEater extends SensorMixin(CommandGiverMixin(NamedMixin(CarryingMixin(C
   static _mixinName = "TestEaterCutlery";
 }
 
-const APPLE = "/stuff/idea/material/_test/cutlery-apple";
+const APPLE = "/nature/idea/material/_test/cutlery-apple";
 
 let self: string | null;
 let peers: string | null;

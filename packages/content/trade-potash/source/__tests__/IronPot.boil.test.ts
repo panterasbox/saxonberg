@@ -88,7 +88,7 @@ describe('an iron pot of lye on a lit hearth', () => {
       m.setDensity(Quantity.of(7200, 'kg/m³'));
       m.setSpecificHeat(Quantity.of(460, 'J/(kg·K)'));
       return m;
-    }, `/stuff/idea/material/_boil-iron-${++seq}`));
+    }, `/nature/idea/material/_boil-iron-${++seq}`));
     pot.setInteriorCapacity(Quantity.of(40, 'L'));
     pot.setBulkMaterial('interior', lye());
     pot.setBulkAmount('interior', Quantity.of(6, 'L'));

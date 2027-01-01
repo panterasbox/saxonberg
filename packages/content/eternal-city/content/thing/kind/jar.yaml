@@ -7,4 +7,4 @@ abstract: true
 class: /platform/thing/Vessel
 data:
   primaryKeyword: jar
-  _materialPath: /stuff/idea/material/glass/glass
+  _materialPath: /nature/idea/material/glass/glass

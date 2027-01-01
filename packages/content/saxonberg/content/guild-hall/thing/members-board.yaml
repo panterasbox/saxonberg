@@ -10,7 +10,7 @@
 # Gigs posted here are kept under it, at …/members-board/gigs/<n>.
 class: /platform/thing/JobBoard
 data:
-  _materialPath: /stuff/idea/material/wood/oak
+  _materialPath: /nature/idea/material/wood/oak
   mass: 12
   shortDescription: members' board
   keywords: [board, "members' board", "members board", noticeboard, jobs, cork]

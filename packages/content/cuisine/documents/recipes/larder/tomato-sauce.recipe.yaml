@@ -33,7 +33,7 @@ inputSlots:
   count: 1
   optional: true
 toolCapabilities: [pot]
-outputTemplate: /stuff/thing/items/bowl
+outputTemplate: /goods/tableware/thing/bowl
 outputAppearance: a thick glistening red sauce
 outputApplication: edible
 outputPortionL: 0.45

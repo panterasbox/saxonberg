@@ -14,7 +14,7 @@ inputSlots:
   count: 2
 toolCapabilities:
 - sheet
-outputTemplate: /stuff/thing/items/platter
+outputTemplate: /goods/tableware/thing/platter
 outputAppearance: sweet roots roasted dark at the edges
 outputApplication: edible
 outputPortionL: 0.4

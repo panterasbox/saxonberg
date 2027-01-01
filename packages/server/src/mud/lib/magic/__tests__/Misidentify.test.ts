@@ -49,7 +49,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { packFiles } from '../../../../../scripts/pack-roots';
-const SPELL_PATH_PREFIX = '/stuff/idea/magic/Spell/';
+const SPELL_PATH_PREFIX = '/system/arcana/idea/magic/Spell/';
 const SPELL_CLASS = '/platform/idea/magic/Spell';
 
 
@@ -71,7 +71,7 @@ let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
   const seeds = packFiles()
-    .filter((f) => f.tree === 'content' && f.address.startsWith('/stuff/idea/magic/Spell/'))
+    .filter((f) => f.tree === 'content' && f.address.startsWith('/system/arcana/idea/magic/Spell/'))
     .map(
       (f) =>
         (
@@ -103,7 +103,7 @@ function makeActor(): TestCharacter {
   const species = makeStuff(() => new Person());
   species.setFacultyProfile({ depth: 'mid', serenity: 'mid', composure: 'mid' });
   species.setInnateMixins(['CasterMixin']);
-  stampTemplatePathForTest(species, `/stuff/idea/species/test/mi-${n}`);
+  stampTemplatePathForTest(species, `/nature/idea/species/test/mi-${n}`);
   const actor = makeStuff(() => new TestCharacter());
   actor.setSpecies(species);
   stampTemplatePathForTest(actor, `/obj/test/mi-actor-${n}`);
@@ -123,7 +123,7 @@ function makeScroll(spellId: string): Scroll {
   const s = makeStuff(() => new Scroll());
   stampTemplatePathForTest(s, `/obj/test/mi-scroll-${seq++}`);
   s.setMarkText('a spiral of pressed characters');
-  s.setCarriedSpellPath(`/stuff/idea/magic/Spell/${spellId}`);
+  s.setCarriedSpellPath(`/system/arcana/idea/magic/Spell/${spellId}`);
   return s;
 }
 
@@ -180,10 +180,10 @@ describe('misidentify — the decoy is borrowed from the identifiable kinds', ()
     kindRows([
       // The thing's own kind is in the pool and must never be named.
       { path: subject.getTemplatePath()!, name: 'a wand of firebolt' },
-      { path: '/stuff/thing/magic/potion-of-healing', name: pool[0]! },
-      { path: '/stuff/thing/magic/ring-of-warmth', name: pool[1]! },
+      { path: '/system/arcana/thing/magic/potion-of-healing', name: pool[0]! },
+      { path: '/system/arcana/thing/magic/ring-of-warmth', name: pool[1]! },
       // A family left abstract is not a thing anyone holds.
-      { path: '/stuff/thing/magic/wand', name: 'a wand', abstract: true },
+      { path: '/system/arcana/thing/magic/wand', name: 'a wand', abstract: true },
     ]);
     const believed = await curseOf(subject);
     // ⚠ The assertion that can tell a working read from a broken one.
@@ -195,7 +195,7 @@ describe('misidentify — the decoy is borrowed from the identifiable kinds', ()
 
   it('⭐ the same item twice names the same decoy — seeded, never drawn', async () => {
     const names = Array.from({ length: 6 }, (_, i) => `a kind numbered ${i}`);
-    kindRows(names.map((name, i) => ({ path: `/stuff/thing/magic/k${i}`, name })));
+    kindRows(names.map((name, i) => ({ path: `/system/arcana/thing/magic/k${i}`, name })));
     const subject = makeItem('a wand of firebolt');
     const first = await curseOf(subject);
     expect(names).toContain(first);
@@ -205,13 +205,13 @@ describe('misidentify — the decoy is borrowed from the identifiable kinds', ()
   it('⭐ the kinds are tracked: a row written anywhere re-reads them, and nothing else does', async () => {
     const subject = makeItem('a wand of firebolt');
     const own = { path: subject.getTemplatePath()!, name: 'a wand of firebolt' };
-    kindRows([own, { path: '/stuff/thing/magic/old', name: 'an old kind' }]);
+    kindRows([own, { path: '/system/arcana/thing/magic/old', name: 'an old kind' }]);
     expect(await curseOf(subject)).toBe('an old kind');
     // The rows change, but nobody said so: the tracked answer stands.
-    kindRows([own, { path: '/stuff/thing/magic/new', name: 'a new kind' }]);
+    kindRows([own, { path: '/system/arcana/thing/magic/new', name: 'a new kind' }]);
     expect(await curseOf(subject)).toBe('an old kind');
     // A row write (the template funnel) marks the kinds cold.
-    asModule('/platform/idea/hooks/DomainHook', () => TrackedApi.rowWritten('/stuff/thing/magic/new'));
+    asModule('/platform/idea/hooks/DomainHook', () => TrackedApi.rowWritten('/system/arcana/thing/magic/new'));
     expect(await curseOf(subject)).toBe('a new kind');
   });
 

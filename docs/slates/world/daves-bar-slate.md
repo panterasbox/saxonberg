@@ -741,7 +741,7 @@ what changes because he is a machine marked ⚙. The robot substrate it needs is
 - **Row** — a `Cast`, `register: proper`, name *Steward 6*, keywords `stew · steward · robot`, pronouns *he* (a player
   calling him *it* is that player's own label), `lifecycleState: powered`. ⚙ Species: **one row per model line** under
   a shared parent — `constructa/metallica/steward` beside `tutor-bot` (template inheritance), his revision a row. ⚙ He
-  does **not** extend `/stuff/agent/person` as-is — that kind costumes every row in student clothes; he wears an
+  does **not** extend `/platform/agent/person` as-is — that kind costumes every row in student clothes; he wears an
   **apron** (clothing composes on any creature, and it keeps grime off the chassis).
 - **Traits** — diligence +70 (work done well is his *liking*) · sociability −70 (ruled) · candor +70 · patience +70.
   ⚙ **The archetype stamp `steward` is aevex's factory personality profile**; his dossier's drift from it is who he

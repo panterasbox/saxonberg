@@ -2,9 +2,9 @@
 # the quay and reads it: two tugs and she hauls; a line gone quiet in the
 # wrong way and she hauls anyway.
 class: /platform/agent/Cast
-extends: /stuff/agent/account-holder
+extends: /platform/agent/account-holder
 data:
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  _speciesPath: /nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.85
   name: Bet Carrow
   keywords: [bet, carrow, tender]

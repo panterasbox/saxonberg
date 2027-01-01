@@ -11,7 +11,7 @@ data:
   keywords: [barn, store, threshing]
   register: definite
   _address: terminus/hearts-delight/barn
-  _biomePath: /stuff/idea/biome/indoor/baseline
+  _biomePath: /nature/idea/biome/indoor/baseline
   # ⭐ No ambient of its own: this room is LIT BY SPILL from
   # the farmstead yard, through a doorway that stands open. The light walk
   # already carries daylight one hop at full strength, so the room is

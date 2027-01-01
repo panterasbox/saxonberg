@@ -11,7 +11,7 @@
 # to maroon, tannin softens it to brick.
 extends: /trade/farming/idea/material/kind/dyestuff
 data:
-  smells: [{ aroma: /base-library/aromas/living/earth, strength: 30 }]
+  smells: [{ aroma: /nature/aromas/living/earth, strength: 30 }]
   name: madder
   keywords: [alizarin, madder]
   appearance: gritty brick-colored madder
@@ -24,4 +24,4 @@ data:
   # shipped material left this null, so these are the first rows to
   # populate it — and the census caught the bare-path shape the moment
   # they did, which is the gate doing exactly its job.
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum, tissueType: root }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum, tissueType: root }

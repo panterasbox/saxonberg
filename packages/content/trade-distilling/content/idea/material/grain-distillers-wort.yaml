@@ -14,7 +14,7 @@
 # profile keys on `distillers-wort` — so sharing the tag would have a
 # grain wort fermenting on the malt schedule and both profiles claiming
 # the same matter (the double-match rule's warning case).
-extends: /stuff/idea/material/kind/wort
+extends: /nature/idea/material/kind/wort
 data:
   name: grain wort
   keywords: [wort, grain, "grain wort"]
@@ -24,4 +24,4 @@ data:
     sugar: 88600
     water: 905000
   tags: ["liquid", "grain-distillers-wort"]
-  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
+  biologicalSource: { speciesPath: /nature/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

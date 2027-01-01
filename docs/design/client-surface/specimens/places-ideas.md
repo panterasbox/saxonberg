@@ -314,7 +314,7 @@ I chose this one because it is under the sky, has a biome, has derived stand pro
 - `commandContributions.inventory = [fell.yaml, tap.yaml]` (`Stand.ts:258-264`). These are subject-sourced verbs for people standing here.
 
 ### b. Authored
-- `shortDescription: oak clearing`, `definite`, `keywords [clearing, "oak clearing", oaks, wood, "hanging wood"]`, `_biomePath: /stuff/idea/biome/outdoor/woodland`.
+- `shortDescription: oak clearing`, `definite`, `keywords [clearing, "oak clearing", oaks, wood, "hanging wood"]`, `_biomePath: /nature/idea/biome/outdoor/woodland`.
 - `ambientIntensity: 3500` (calibration), `ambientColorTemperature: 5800`, `areaM2: 100`.
 - Long description: *"The ride opens out into a clearing where the canopy has been let go, and the light comes all the way down. The oaks here are the old ones … a panel of hazel … You could stand here for an hour and not hear the yard."*
 - `mix`: oak 12 standing out of a capacity of 14, ash 4 out of 6.
@@ -423,7 +423,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
 - **No shortDescription or longDescription. No `appearance`.**
 
 ### c. Player-facing reads
-1. **`wiki oak`**: the only full read. `content/wiki-starter/documents/main/oak.wiki.yaml` has prose plus `<composition kind="template" of="/stuff/idea/material/wood/oak"/>`.
+1. **`wiki oak`**: the only full read. `content/wiki-starter/documents/main/oak.wiki.yaml` has prose plus `<composition kind="template" of="/nature/idea/material/wood/oak"/>`.
    - `describeTemplate` (`lib/wiki/components/composition.ts:~150-205`) emits a table. It has one row `class /platform/idea/material/Material` and one row `composes PerceptibleMixin, SingletonMixin`, then one row per *declared* field with a non-empty authored value, sorted.
    - Each row carries `SpoilerLevels.ofField` and `ofFieldName`.
    - **Level 0 (open):** biologicalSource ("speciesPath /stuff/…/quercus/robur, tissueType wood"), cleavability 0.9, greenShrinkage 0.1, keywords oak, name oak, seasoningDays 365, tags.
@@ -432,7 +432,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
    - Units are best-effort from the marshaller singleton.
    - **How a reader sees level 1:** an ordinary player's ceiling is 1 and their default appetite is 0, so level-1 values are **kept and wrapped `<spoiler level="1">`**, collapsed, one click (`docs/subsystems/wiki.md:162-245`). A guest's ceiling is 0, so the values are **deleted**.
    - **Inconsistency:** seasoningDays, greenShrinkage and cleavability are world measurements but sit at level 0. `docs/.../wiki.md` and `lib/mixin.ts:220-227` say to "collapse what the WORLD measures".
-2. **`look oak` or `look /stuff/idea/material/wood/oak`:**
+2. **`look oak` or `look /nature/idea/material/wood/oak`:**
    - A bareword won't find an Idea, because `look` scope is `["$focus","reachable"]` (`content/platform/documents/cmd/perception/look.command-view.yaml`).
    - A path seed is "open to everyone" (`docs/mql-grammar.md:222`; `api/mql/resolver.ts:823-830`). If it binds, LC:552-572 refuses with *"You can't see oak."*, because Material is not Visible. No card opens.
 3. **Indirectly**:

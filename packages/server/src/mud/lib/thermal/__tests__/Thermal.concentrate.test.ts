@@ -148,7 +148,7 @@ describe('⭐⭐ the staged boil (sugar D1)', () => {
     clockS = 1_200;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     seq += 1;
-    P = `/stuff/idea/material/_test/concentrate-${seq}`;
+    P = `/nature/idea/material/_test/concentrate-${seq}`;
     standSolvent();
     stagedMaterials();
   });

@@ -9,7 +9,7 @@ data:
   shortDescription: Mall (south)
   keywords: [mall, lawn, south]
   register: definite
-  floor: { material: /stuff/idea/material/earth/loam }
+  floor: { material: /nature/idea/material/earth/loam }
   longDescription: |
     A long green lawn, close-cut and very level, runs north between double rows of American elms whose crowns meet overhead in a single vault of leaves. Raked gravel paths edge the grass on either side, white as salt. To the west a row of lindens stands behind an iron fence where a street will one day open; for now there is no way through. Down the middle the grass is broken by nothing at all — whatever stands here will be the Compact's to place.
 

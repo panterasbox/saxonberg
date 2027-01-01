@@ -22,7 +22,7 @@ describe('a weapon leaves a long impression', () => {
       m.setName('steel');
       m.setDensity(Quantity.of(7850, 'kg/m³'));
       return m;
-    }, '/stuff/idea/material/_weapon/steel') as unknown as Metal;
+    }, '/nature/idea/material/_weapon/steel') as unknown as Metal;
     sword.setMaterial(steel);
     sword.setMass(Quantity.of(1, 'kg'));
     expect(sword.leaveImpression(0)).not.toBeNull();

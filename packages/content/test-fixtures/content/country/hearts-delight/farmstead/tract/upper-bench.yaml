@@ -13,7 +13,7 @@ data:
   shortDescription: "upper bench"
   keywords: [upper bench, bench, tract, ground]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/meadow
+  _biomePath: /nature/idea/biome/outdoor/meadow
   legumeFraction: 0.4
   longDescription: |
     Thin stony ground above the yard, open to the wind, the soil a hand's depth over rock.
