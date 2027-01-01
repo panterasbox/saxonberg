@@ -27,7 +27,8 @@ declare class Brain {
   urgency(): Urgency | Promise<Urgency>;
   act(who?: Person): void | Promise<void>;
 
-  /** Do anything a player in her place could type. */ do(command: string): Promise<void>;
+  /** Do anything a player in her place could type. Gives back what came of it: `ok`, `declined`, `not understood`. */
+  do(command: string): Promise<string>;
   look(): Room;
   clock(): Clock;
   /** The names of a culture's holidays that fall today. */ holidays(culture: string): Promise<string[]>;
@@ -42,7 +43,7 @@ declare class Brain {
   /** Buy what she would like best. */ orderRound(): Promise<string | null>;
   /** Eat or drink it, and clear up. */ haveServing(serving: string): Promise<void>;
 
-  say(line: string, how?: { to?: Person; language?: string }): Promise<void>;
-  emote(line: string): Promise<void>;
+  say(line: string, how?: { to?: Person; language?: string }): Promise<string>;
+  emote(line: string): Promise<string>;
   pick<T>(list: T[]): T;
 }

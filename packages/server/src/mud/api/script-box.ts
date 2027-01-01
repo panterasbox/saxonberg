@@ -49,6 +49,8 @@ interface Call {
   talk: BoxedConversation | null;
   opened: string[];
   boxMs: number;
+  /** Of that, ours: answering the doors that answer at once. */
+  doorMs: number;
   startedAt: number;
 }
 interface Waiting {
@@ -74,6 +76,7 @@ export class ScriptBox {
   private outstanding = 0;
   private deadline = 0;
   private current: Call | null = null;
+  private seen: unknown = null;
 
   /** The engine loads once, for the whole server. */
   static async warm(host: Stuff): Promise<void> {
@@ -228,7 +231,7 @@ export class ScriptBox {
   }
 
   private newCall(script: string, method: string, ctx: BrainContext | null, talk: BoxedConversation | null): Call {
-    return { script, method, ctx, talk, opened: [], boxMs: 0, startedAt: performance.now() };
+    return { script, method, ctx, talk, opened: [], boxMs: 0, doorMs: 0, startedAt: performance.now() };
   }
 
   private start(call: Call, args: unknown[], config: unknown): string | QuickJSHandle {
@@ -279,6 +282,7 @@ export class ScriptBox {
   private inBox<T>(call: Call, fn: () => T): T {
     const before = { current: this.current, deadline: this.deadline };
     this.current = call;
+    this.seen = null;
     const t = performance.now();
     this.deadline = t + SLICE_MS;
     try {
@@ -326,6 +330,9 @@ export class ScriptBox {
     const text = (v: unknown): QuickJSHandle => this.vm.newString(JSON.stringify(v ?? null));
     if (!ScriptBox.waits.has(name)) {
       const out = text(door(call, ...given));
+      const took = performance.now() - t;
+      call.doorMs += took;
+      if (took > 5) call.opened[call.opened.length - 1] += `[${took.toFixed(0)} ms]`;
       this.deadline += performance.now() - t; // our time is not the script's
       return out;
     }
@@ -355,9 +362,12 @@ export class ScriptBox {
     do: async (_: Call, command: string) => {
       if (typeof command !== 'string') throw new TypeError('do(command) wants the words she would type');
       // ⚠ `executeCommand`, not `forceCommand`: a forced command skips the checks a player's typing meets.
-      if (MixinApi.isCommandGiver(this.host)) await this.host.executeCommand(command);
+      let came = 'not understood';
+      if (MixinApi.isCommandGiver(this.host)) await this.host.executeCommand(command, { onOutcome: (s) => void (came = String(s)) });
+      return came;
     },
-    look: () => this.room(),
+    // The world cannot change while her script is running, so she looks once each time it is woken.
+    look: () => (this.seen ??= this.room()),
     clock: () => {
       const at = WorldClockApi.getNow();
       const d = DefaultCalendar.singleton().decompose(at);
@@ -378,6 +388,7 @@ export class ScriptBox {
       if (!who.isAgent()) throw new Error('she has no feelings about that');
       if (typeof change !== 'number' || !Number.isFinite(change)) throw new TypeError('feel(who, change) wants a number');
       if (MixinApi.isBeliefStore(this.host)) this.host.adjustRegard(who, change);
+      this.seen = null;
     },
     ask: (call: Call, id: string, line: string, answers: string[]) => {
       if (!call.talk) throw new Error('ask() works only in a conversation somebody started with her');
@@ -405,10 +416,13 @@ export class ScriptBox {
       const thing = this.setOut.get(id) ?? this.near(id);
       if (thing.isDestroyed()) return false;
       if (!(thing.getTemplatePath() ?? '').startsWith(GROUND) || !MixinApi.isContainable(thing)) throw new Error('that is not hers to take away');
-      if (MixinApi.isChattel(thing) && thing.stampedOwner() !== null) throw new Error('that belongs to somebody');
+      // What she makes is titled to her by itself; anybody else's title keeps it.
+      const owner = MixinApi.isChattel(thing) ? thing.stampedOwner() : null;
+      if (owner?.kind === 'player' && owner.templatePath !== this.host.getIdentityPath()) throw new Error('that belongs to somebody');
       if (!thing.isThing() || !thing.getPlacement()?.host) return false;
       this.setOut.delete(id);
       StuffApi.destruct(thing);
+      this.seen = null;
       return true;
     },
     orderRound: async () => {
@@ -490,7 +504,7 @@ export class ScriptBox {
 
   private logCall(c: Call): void {
     if (c.opened.length === 0 || (c.method === 'urgency' && c.opened.every((d) => !d.startsWith('do(')))) return;
-    this.note(`${c.script}.${c.method}  box ${c.boxMs.toFixed(2)} ms, ${(performance.now() - c.startedAt).toFixed(0)} ms in all  ${c.opened.join(' · ')}`);
+    this.note(`${c.script}.${c.method}  script ${(c.boxMs - c.doorMs).toFixed(2)} ms, quick doors ${c.doorMs.toFixed(1)} ms, ${(performance.now() - c.startedAt).toFixed(0)} ms in all  ${c.opened.join(' · ')}`);
   }
 
   private note(line: string): void {
