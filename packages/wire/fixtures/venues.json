@@ -33,28 +33,12 @@
         "menu",
         "inventory"
       ],
-      "stock": [
-        [
-          "/goods/cuisine/thing/drink/spirit-bottle/gin",
-          12
-        ],
-        [
-          "/goods/cuisine/thing/drink/mixer-bottle/tonic",
-          20
-        ],
-        [
-          "/goods/cuisine/thing/produce/lime",
-          20
-        ],
-        [
-          "/trade/bottling/thing/ice-bag",
-          12
-        ]
-      ],
       "coin": true,
       "spaced": {
         "acts": [
           "order \"gin-tonic\"",
+          "drink gin",
+          "drink gin",
           "drink gin",
           "drop highball"
         ],

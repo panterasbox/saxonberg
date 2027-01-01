@@ -830,7 +830,9 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       const row = acts[p.venue.name]![verb]!;
       if (row.why?.[text] === undefined) {
         const said = (await r.said()).replace(/\s+/g, ' ').trim().slice(0, 200);
-        (row.why ??= {})[text] = `${why(r)} — "${said}"`;
+        // A verb that is not understood is a player who is not where the venue is: say where.
+        const where = why(r) === 'unknown-verb' ? ` · standing in: ${(await (await p.s.cmd('look', answer)).said()).replace(/\s+/g, ' ').trim().slice(0, 160)}` : '';
+        (row.why ??= {})[text] = `${why(r)} — "${said}"${where}`;
       }
     }
     return ok;
