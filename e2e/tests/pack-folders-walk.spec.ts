@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { commandInput, enterWorld, mintSession, runCommand, uniqueHandle } from './helpers';
 
@@ -19,9 +19,31 @@ const WIDE = { viewport: { width: 1600, height: 1000 } };
 const TESTBED = '/world/testbed';
 const opened: BrowserContext[] = [];
 
+/** One of the test world's staging routes. */
+async function stage(route: string, data: object): Promise<Record<string, unknown>> {
+  const token = process.env.TEST_AUTH_TOKEN;
+  const ctx = await request.newContext({ baseURL: process.env.E2E_SERVER_URL ?? 'http://localhost:2010' });
+  try {
+    const res = await ctx.post(`/auth/${route}`, { data, headers: token ? { 'x-test-auth': token } : {}, timeout: 120_000 });
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(res.ok(), `${route}: ${JSON.stringify(body)}`).toBe(true);
+    return body;
+  } finally {
+    await ctx.dispose();
+  }
+}
+
+/** On to the afternoon, when somebody is behind the bar. */
+async function toAfternoon(): Promise<void> {
+  const day = 24 * 3600;
+  const now = Number((await stage('test-clock', {})).now);
+  const left = (((15 * 3600 - (now % day)) % day) + day) % day + 120;
+  for (let to = left; to > 0; to -= 5 * 3600) await stage('test-clock', { advance: `${Math.min(to, 5 * 3600)} seconds` });
+}
+
 async function person(browser: Browser, called: string, startLocation: string): Promise<Page> {
   const { state } = await mintSession({
-    handle: uniqueHandle(`pf-${called}`), withCharacter: true, startLocation, committees: [TESTBED],
+    handle: called, withCharacter: true, startLocation, committees: [TESTBED],
   });
   const { context, page } = await enterWorld(browser, state, WIDE);
   opened.push(context);
@@ -48,23 +70,28 @@ test.describe('three folders in every pack — walked', () => {
   });
 
   test('the bar, the lounge and Market Street are as they were', async ({ browser }) => {
-    const bar = await person(browser, 'bar', '/world/lounge/place/bar');
+    await toAfternoon();
+    const opener = uniqueHandle('pf-bar');
+    const bar = await person(browser, opener, '/world/lounge/place/bar');
     await type(bar, 'look', /Dave's Bar/i);
     await type(bar, 'menu', /daiquiri/i);
     await bar.screenshot({ path: 'test-results/pack-folders-1-bar.png' });
+    // Coin in hand, as a newcomer has it.
+    await stage('test-arrive', { handle: opener });
+    await type(bar, 'order gin-tonic', /is set down in front of you/, 120_000);
     await type(bar, ';smile', /You smile/i);
     await type(bar, 'help order', /order/i);
     await runCommand(bar, 'wiki guide:being-asked');
     await expect(bar.getByTestId('card-wiki').last()).toBeVisible({ timeout: 30_000 });
     await bar.screenshot({ path: 'test-results/pack-folders-2-wiki.png' });
 
-    const street = await person(browser, 'street', '/world/eternal-city/place/middle');
+    const street = await person(browser, uniqueHandle('pf-street'), '/world/eternal-city/place/middle');
     await type(street, 'look', /Market Street/i);
     await street.screenshot({ path: 'test-results/pack-folders-3-street.png' });
   });
 
   test('a new document says its folder, its name and its kind, and only its body is written', async ({ browser }) => {
-    const page = await person(browser, 'hester', '/world/testbed/place/plaza');
+    const page = await person(browser, uniqueHandle('pf-hester'), '/world/testbed/place/plaza');
     await runCommand(page, 'cms');
     // Down the documents tree, as a person goes: each folder opens the next.
     for (const path of ['/', '/world', TESTBED]) {

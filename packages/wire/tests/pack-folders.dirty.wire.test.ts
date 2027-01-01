@@ -6,7 +6,8 @@
  *
  *   4   what a player reaches by an address still answers: a row, a command's
  *       view and its help, a wiki page, a script, an emote; a good left in another
- *       place is found by its name, from the root it is kept under now
+ *       place is found by its name, from the root it is kept under now; a script of
+ *       one's own runs (the drink at Dave's Bar is the walk's)
  *   5   a row's file and a document's are edited, `pack sync`, and both are live
  *   6   a document whose name says no kind, and a row in documents/: each stops
  *       the pack, named, and what was installed stands
@@ -129,6 +130,18 @@ suite('step 4 — what a player reaches by an address is where it was', () => {
     await synced();
     const script = await editor(w).read('document', `${ROOT}/msh/hello-${RUN}`);
     expect([script.status, script.body.body]).toEqual([200, '# Hello.\ndef hello {\n  look\n}\n']);
+  });
+
+  it('a script saved in a person\'s own scripts folder runs by its name', async () => {
+    const home = /(\/home\/[^\s/]+)/.exec(await said(await w.cmd('cd ~')))?.[1];
+    expect(home, 'a home').toBeDefined();
+    const made = await editor(w).write({
+      backend: 'document', path: `${home}/scripts/hello${RUN}`, body: `def hello${RUN} {\n  say Hello from ${RUN}.\n}\n`, version: 'new', kind: 'msh',
+    });
+    expect(made.status, JSON.stringify(made.body)).toBe(200);
+    const ran = await w.cmd(`do hello${RUN}`);
+    expectOk(ran);
+    expect(await said(ran)).toContain(`Hello from ${RUN}.`);
   });
 });
 
