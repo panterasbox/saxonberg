@@ -219,7 +219,7 @@ describe('EmbodyController step model', () => {
     await run('');
     expect(field('species').options!.map((o) => o.value)).toContain('human');
     // No species yet → sex is not applicable. ⭐ The field is still
-    // EMITTED, carrying `applicable: false`, rather than being signalled
+    // EMITTED, carrying `applicable: false`, rather than being signaled
     // by an empty option array — the client needs to tell "no sexes for
     // this species" from "sexes not authored yet".
     expect(field('sex').applicable).toBe(false);
@@ -251,7 +251,7 @@ describe('EmbodyController step model', () => {
    * than asserted-about.
    */
   describe('the payload is projected from the FIELDS table', () => {
-    const ADDED = 'favourite_colour';
+    const ADDED = 'favorite_color';
 
     afterEach(() => {
       // The table is module state shared by every test in this file.
@@ -263,7 +263,7 @@ describe('EmbodyController step model', () => {
     it('a field added to the table reaches the wire with no emitter edit', async () => {
       (FIELDS as Record<string, unknown>)[ADDED] = {
         kind: 'choose-one',
-        label: 'favourite colour',
+        label: 'favorite color',
         applicable: () => true,
         isSet: () => false,
         display: () => undefined,
@@ -279,7 +279,7 @@ describe('EmbodyController step model', () => {
       // projector hardcodes neither the key, the kind, nor the label.
       const added = field(ADDED);
       expect(added.kind).toBe('choose-one');
-      expect(added.label).toBe('favourite colour');
+      expect(added.label).toBe('favorite color');
       expect(added.options!.map((o) => o.value)).toEqual(['red']);
       // And it gates confirm, because `missing` reads the same table.
       expect(frames.at(-1)!.missing).toContain(ADDED);

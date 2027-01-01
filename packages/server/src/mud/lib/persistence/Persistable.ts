@@ -86,7 +86,7 @@ export interface Persistable {
    * The load half of residency (`canEvict` is the unload half). Nearly
    * everything in the game is lazy and reconciles on read, so an unloaded
    * thing still *ages*; what it cannot do is **emit** — wander, come to a
-   * door, be fed by a neighbour, die in front of somebody. A host whose
+   * door, be fed by a neighbor, die in front of somebody. A host whose
    * brain must produce events while nobody is looking answers true, and
    * that is the only reason to.
    *
@@ -94,7 +94,7 @@ export interface Persistable {
    * persistence key** — the pin is stamped onto its `chattel` row at every
    * `place` write, and the residency pin roll reads that row, never a
    * kind scan. Default false: a chair does not pin; a named animal does.
-   * Who may honour the pin (the owner's activity tier, the parcel's
+   * Who may honor the pin (the owner's activity tier, the parcel's
    * allowance) is the eager-residency slate's; the roll admits every pin
    * today.
    *

@@ -27,7 +27,7 @@ help: |
   a separate question — a dorm's is the university's, a let unit's
   shell is the landlord's, a house you own is yours — and `analyze rooms`
   answers it. Nothing stops a tenant putting putty in their landlord's
-  window frames, or a neighbour doing it for you.
+  window frames, or a neighbor doing it for you.
 examples:
   - cmd: maintain
     note: Work over the building you're standing in

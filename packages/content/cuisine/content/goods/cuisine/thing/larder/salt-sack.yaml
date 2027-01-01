@@ -4,7 +4,7 @@ data:
   censusKey: pantry:salt
   shortDescription: "sack of salt"
   keywords: [salt, sack, "sack of salt"]
-  longDescription: "A ten-kilo hessian sack of salt, stencilled."
+  longDescription: "A ten-kilo hessian sack of salt, stenciled."
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/mineral/salt
   interiorAmount: 4.63

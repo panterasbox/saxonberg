@@ -40,6 +40,15 @@ which could have been any phase.)
 - Locate the requirements doc, plan doc, and seeding slate(s).
   Confirm with the user if any are ambiguous.
 
+⛔ **Then list what already ran on this code, and run only what is missing.** The checks below are what must be *true* at the
+merge, not a list to run from the top. For each one (tests by file, types, the lint family, each drive, the walk) write when
+it last ran and what source has changed since. A test file that passed and whose code has not changed since is done, whoever
+ran it and under whatever command; the suite is owed only the files nobody has run. Work out the time from **that** list, and
+say what you would skip and what the risk is, before the owner has to ask. Skipping a drive, the walk or the family is still
+the owner's word, quoted. *Evidence:* American spelling !957. The session quoted two hours. 1,882 server test files, 50 packs
+and all 160 gates had passed that afternoon. The owner: *"two hours?? … do we really want to wait 2 hours to make those
+changes since they're also going to need their own test runs?"* What was really missing took 25 minutes.
+
 ### 1. Code audit pass
 
 Diff the whole branch (`<target>...HEAD`) and review *as if you
@@ -187,6 +196,14 @@ the start of the sweep, run each on the branch, and run a red one on master at t
 on master too is still not green: repair the drive, or ask the owner. *Evidence:* sweep-2 !937. The plan had noted
 `grain-chain` as named and not run; it was found red, on master as well, at 11 pm, with the suite already on its last
 run. The repair took ten minutes and the suite had to start again.
+
+⭐ **A change that should alter no behavior is compared with master, not asked to be green.** For a rename, a move or a
+refactor, run the same drive on plain master and on the branch, each on a fresh database, and compare them step by step, the
+failures' own words included. A drive that has gone stale still answers this: the same step failing the same way on both
+sides is the proof you want. A step that differs is yours until shown otherwise: find where the two runs part, and run that
+step alone in a fresh world. The soak session can run master's side while you run yours. File the stale drive.
+*Evidence:* !957. Paint and cover were red on master too (#478); all 32 steps matched. One ceramics step differed because
+passers-by moved differently, and it passed alone.
 
 ⛔ **A failure that comes and goes is traced to its cause, never re-run until it is green.** A green re-run says it is
 rare, not that it is explained. Keep the failing run's whole log (a restart step overwrites the server's), make the step
@@ -412,11 +429,11 @@ drive and the walk only if it touches what they exercise** (owner, 2026-12-11:
 why?"* — first-hour re-drove three times, for a `Store` fallback, a roster
 station and a pocket-merge fix, none of which the testbed drive goes through) —
 judge it with the impact line ([build § *Merging master*](../build/SKILL.md)),
-the same judgement `/merge` § 1b makes, written in the plan at the moment of the
+the same judgment `/merge` § 1b makes, written in the plan at the moment of the
 merge. Never re-drive by reflex: master moves several times a day while four
 builds land, and a rule of "any source re-drives" backs every build up behind
 every other (owner, 2026-12-05: *"are you even looking at the content that's
-being merged in?"*). Write the judgement on the record line (`judged: …`), so
+being merged in?"*). Write the judgment on the record line (`judged: …`), so
 `/merge` shows why the record stands. The suite record is fingerprinted, so a
 changed fingerprint wants either a run or a waiver line — see § 5's *what
 could the suite catch?* (The which build, 2026-11-24, is the other side: persistence-

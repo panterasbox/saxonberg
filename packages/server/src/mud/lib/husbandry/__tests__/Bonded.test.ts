@@ -562,7 +562,7 @@ describe('feeding style — the rungs a species has', () => {
     expect(cat.feedsBy('trough')).toBe(false);
   });
 
-  it('⚠ a species declaring none feeds by no modelled way', () => {
+  it('⚠ a species declaring none feeds by no modeled way', () => {
     // Absent is "not in this conversation", the same rule as the dials.
     const wolf = animal(species({}));
     expect(wolf.feedsBy('ground')).toBe(false);

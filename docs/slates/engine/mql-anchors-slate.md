@@ -8,7 +8,7 @@
 > **Left:** `@name` (a player by name) · who is online as player-kept lists
 > (its own build) · offline people as targets (the person handle) · a relation
 > for a group you are not in · `mql:` notify subjects cannot be typed · `hail`
-> as an emission (signalling-slate's).
+> as an emission (signaling-slate's).
 > **Size:** a tail here; the who-list is its own build.
 
 ## What MQL is (owner, 2026-11-20)
@@ -42,7 +42,7 @@ and 10.) The decisions with something still open keep their numbers:
    whatever hears it decides (its controller's own history); `hail` was
    still a target picked from a list, and is rebuilt the same way — an
    emission whose receivers decide
-   ([signalling-slate](./signalling-slate.md)). Neither is MQL.
+   ([signaling-slate](./signaling-slate.md)). Neither is MQL.
 14. **`@` is a player address; `~` is the relation sigil** (owner,
     2026-11-20 — swapped from the first cut). `@abc123` names a player by
     id; `@bobalu` by name is the intent (the same player) but **not built
@@ -74,11 +74,11 @@ Carried from the build's deferred seams when its plan retired:
 
 > **When an MQL expression cannot be resolved — a set nobody can name, a
 > target no seed or relation reaches — first ask whether the MQL is
-> hiding content that is not modelled anywhere.**
+> hiding content that is not modeled anywhere.**
 
 `hail` was the case that taught it: the query it seemed to need (*things
 within signal range that answer a hail*) dissolved once the hail itself
-was modelled as an emission. `call` had already been through the same
+was modeled as an emission. `call` had already been through the same
 door. A query that is hard to write is often an act, a place or a thing
 that does not exist yet.
 

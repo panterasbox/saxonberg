@@ -150,7 +150,7 @@ in the `HARM_DEFAULTS` const-object (the driver `*_DEFAULTS` convention).
 - **fracture** — a slow natural heal. **The impairment is a derived read**,
   not a tick effect: `Vitals.isSlotImpairedByTrauma(slot)` folds into
   `Slotted.canOccupy` alongside the anatomy gate, so a fracture at a slot's
-  `bodyPart` above `FRACTURE_IMPAIR_SEVERITY` greys that slot's
+  `bodyPart` above `FRACTURE_IMPAIR_SEVERITY` grays that slot's
   affordances — and healing/clearing the fracture restores them with no
   separate un-impair step.
 - **burn** — real behavior: severity + a slow heal at its own rate.
@@ -301,7 +301,7 @@ resolves by `dressing` like any other bleed.
 
 ## ⭐⭐ The function axis — a wound costs a CAPACITY
 
-The build's centre. A wound stops costing a number and starts costing
+The build's center. A wound stops costing a number and starts costing
 grip, gait or consciousness.
 
 - **`VitalsMixin.functionAt(part)`** — `min` over the part's own tissue
@@ -340,7 +340,7 @@ and the shape of the curve is the teaching:
 
 - **Systolic holds, then falls.** Nothing moves until
   `SHOCK_COMPENSATED_LOSS` (15 %) is gone. That plateau is ATLS class II,
-  and it is the single most important fact about haemorrhage: *a patient
+  and it is the single most important fact about hemorrhage: *a patient
   can be seriously bled with a normal blood pressure right up until they
   are not.*
 - **Diastolic rises first.** Vasoconstriction pushes it up while the
@@ -454,7 +454,7 @@ Part 4); tolerance and local numbing (pharma-slate); NPCs acting on pain
 ## ⭐⭐ The effect channel — what a condition DOES
 
 `Condition.signature` shipped as `{sign, delta}[]`, persistent,
-authorable, spoiler-levelled, with a public accessor — **and nothing
+authorable, spoiler-leveled, with a public accessor — **and nothing
 anywhere read it.** All twenty-three shipped rows author `signature: []`
 because there was nothing else to author. The one effect any affliction
 had on a body was a hydration drain **hard-coded inside**
@@ -524,7 +524,7 @@ it: a driver outside the condition collection owns their clock (the
 metabolic collapse gate, respiration's `spo2`, thermal's temperature).
 
 ⚠⚠ **The `burden` law runs above the world-clock guard**, and that is
-load-bearing rather than an optimisation: a toxin's stage is a live
+load-bearing rather than an optimization: a toxin's stage is a live
 *read* of how much of it the body is carrying, not a counter that
 accumulates. Behind the clock guard — or behind the presence-freeze
 guards — a body that had just drunk would read sober until enough
@@ -591,7 +591,7 @@ command category plus `assess` in `perception`.
 - **Dressing is a capability, not a class.** `DressingMixin` (`lib/vitals/`,
   `Mixins.Dressing` + `MixinApi.isDressing`, the `ToolMixin` pattern)
   carries a 0..1 dressing quality — ⭐ DERIVED from its clean tier since
-  the cleanliness build (raw 0.3, washed 0.6, sanitised 0.8, boiled 1;
+  the cleanliness build (raw 0.3, washed 0.6, sanitized 0.8, boiled 1;
   [cleanliness.md](./cleanliness.md)) — and is **single-use**. `Bandage =
   DressingMixin(Good)` (`obj/Bandage.ts`, the `Coin`
   precedent) is the canonical concrete one; any dressing-capable item
@@ -666,10 +666,10 @@ dressing and instrument. A graded outcome mints an
 `VitalsMixin.operable(named, ops, hand)` is the ONE place an operation is
 matched and refused: the named operation, else the most urgent the
 body's wounds call for (the old controller's sort); then posture, the
-hand's medicine band, its kit's capability and the anaesthesia — in that
+hand's medicine band, its kit's capability and the anesthesia — in that
 order, each a reason row (`no-such-op` · `nothing-to-operate` ·
 `no-such-part` · `not-lying` · `unskilled` · `wrong-kit` ·
-`needs-anaesthesia`, platform rows because the body speaks them).
+`needs-anesthesia`, platform rows because the body speaks them).
 `OperateController` passes the answer on and words nothing.
 
 - An operation document may name a healthy PART (`addresses.part`) —
@@ -814,7 +814,7 @@ quietly edited.
 ⭐⭐ **`operate` is now the craft.** It is a **durative, blood-costing,
 interruptible** act over a **data catalogue of `operation` documents**
 (5 today, `trade-medicine`'s `content/operations/`), gated on **posture ·
-competence · kit · anaesthesia**, with the biology in `applyTreatment` /
+competence · kit · anesthesia**, with the biology in `applyTreatment` /
 `severPart`. ⭐ Each is a document named by its path
 (`/trade/medicine/operations/amputation`, value class
 `lib/vitals/Operation.ts`); a surgeon names it by its word — the path's
@@ -827,14 +827,14 @@ documents path identity build, 2026-11-09.)
 
 What is still deferred is the **richness**, not the mechanism →
 [surgery-specialty-slate](../slates/trades/surgery-specialty-slate.md):
-the theatre as a room that matters, the surgical team (anaesthetist +
+the theater as a room that matters, the surgical team (anesthetist +
 assistant), asepsis as a system, instrument grade (the
 `gradeConditionScale(kit)` hook left at 1.0), complications, and elective
 vs unsalvageable amputation.
 
 ⭐ **And the catalogue's first non-therapeutic consumer is the
 post-mortem examination** — the same machinery with its danger
-parameters zeroed (no anaesthesia to give, no blood to lose), where what
+parameters zeroed (no anesthesia to give, no blood to lose), where what
 is at stake is the **evidence** rather than the patient. See
 [autopsy-slate](../slates/trades/autopsy-slate.md).
 
@@ -964,7 +964,7 @@ table and by seventeen condition rows, `Vitals.feltPain()` / `painSign()`,
 the BODY row's fourth word and its cue, the alarm's 5-minute re-read, and
 `operable().strain` replacing `operate`'s binary analgesia rule. Its drive
 found five defects that predated it and fixed them here: the compound-fracture
-line equalled the blunt break line (no splint ever set a blunt break —
+line equaled the blunt break line (no splint ever set a blunt break —
 `COMPOUND_FRACTURE_SEVERITY` 1.5 → 2.5); `warm` bound only a burning thing,
 never a lit hearth; `introduceToxin` was cleared by the stale clock it landed
 on and derived no condition (so `dose` did nothing); analgesia cleared in a

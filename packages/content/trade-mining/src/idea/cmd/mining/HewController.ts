@@ -7,7 +7,7 @@
  * owner (the house on tutwork, else the hewer), a face that runs, the deed —
  * all the working's. This file words them.
  *
- * ⚠ **No deed gate.** Hewing is labour.
+ * ⚠ **No deed gate.** Hewing is labor.
  */
 
 import { MiningActController } from './MiningActController';

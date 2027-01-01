@@ -144,7 +144,7 @@ export interface Atmospheric {
 
   /**
    * ⭐⭐ What is IN the medium here, resolved outward — a list of
-   * `{type: <Material template path>, amount: <litres per litre>}`.
+   * `{type: <Material template path>, amount: <liters per liter>}`.
    *
    * The identity tag (`getAtmosphere`) says what the medium IS; this
    * says what it carries beside the air. Reading it reconciles the
@@ -153,14 +153,14 @@ export interface Atmospheric {
    */
   getAtmosphereContents(): Concentrate[];
   /**
-   * Put `litres` of a substance into this scope's medium. Returns the
-   * litres actually accepted — zero for a scope with no derivable
+   * Put `liters` of a substance into this scope's medium. Returns the
+   * liters actually accepted — zero for a scope with no derivable
    * volume (a plain `Location`) and zero when open to the
    * sky, because the sky is where it goes.
    */
-  addAtmosphereContent(materialPath: string, litres: number): number;
-  /** Take `litres` of a substance out of the medium; returns what was there. */
-  drawAtmosphereContent(materialPath: string, litres: number): number;
+  addAtmosphereContent(materialPath: string, liters: number): number;
+  /** Take `liters` of a substance out of the medium; returns what was there. */
+  drawAtmosphereContent(materialPath: string, liters: number): number;
   /**
    * Write through a DERIVED standing amount (the mine's firedamp): a
    * fraction some other mechanism recomputes every read. Standing
@@ -231,7 +231,7 @@ export interface Atmospheric {
   /**
    * Whether {@link weatherLocality} has an ANSWER (a Locality, or none)
    * rather than not having looked yet — the difference a reader that
-   * memoises must not blur (a floor's snow).
+   * memoizes must not blur (a floor's snow).
    */
   isWeatherLocalityResolved(): boolean;
 
@@ -434,8 +434,8 @@ export interface Atmospheric {
     hottestSource: string | null;
     /** The sun through its transparent faces right now, W. */
     solarW: number;
-    /** The warmest enclosed neighbour warmer than this room. */
-    warmestNeighbour: string | null;
+    /** The warmest enclosed neighbor warmer than this room. */
+    warmestNeighbor: string | null;
   } | null;
 
   /** The room's heat-loss coefficient and heat capacity, or `null`. */
@@ -540,7 +540,7 @@ export function AtmosphericMixin<
     public _atmosphere: string | null = null;
 
     /**
-     * ⭐ What this scope's medium carries, as litres per litre. Keyed by
+     * ⭐ What this scope's medium carries, as liters per liter. Keyed by
      * **Material template path** — never a kernel tag, so a pack adds a
      * gas by adding a material row.
      */
@@ -1114,22 +1114,22 @@ export function AtmosphericMixin<
     }
 
     /**
-     * ⭐ The volume this scope's medium occupies, in litres, or `null`
+     * ⭐ The volume this scope's medium occupies, in liters, or `null`
      * when it has none. The SAME discriminator the envelope uses
      * (`getVolume()`): a plain `Location` derives no
      * volume, so nothing accumulates in them — an off-stage parking
      * room is not a place, and the geometry already says so.
      */
-    private mediumLitres(): number | null {
+    private mediumLiters(): number | null {
       const v = this.getVolume();
       if (v === null) return null;
       const m3 = v.rawValue();
       return m3 > 0 ? m3 * 1000 : null;
     }
 
-    public addAtmosphereContent(materialPath: string, litres: number): number {
-      if (!(litres > 0)) return 0;
-      const volumeL = this.mediumLitres();
+    public addAtmosphereContent(materialPath: string, liters: number): number {
+      if (!(liters > 0)) return 0;
+      const volumeL = this.mediumLiters();
       if (volumeL === null) return 0;
       // Open to the sky: it goes up, and that is the whole lesson of
       // running a fire outdoors. An open top or no walls holds nothing:
@@ -1137,7 +1137,7 @@ export function AtmosphericMixin<
       if (!this.exposure().holdsAir()) return 0;
       this.reconcileAtmosphereContents();
       const headroom = Math.max(0, 1 - this.contentsSum());
-      const wanted = litres / volumeL;
+      const wanted = liters / volumeL;
       const applied = Math.min(wanted, headroom);
       if (!(applied > 0)) return 0;
       const existing = this._atmosphereContents.find(
@@ -1148,11 +1148,11 @@ export function AtmosphericMixin<
       return applied * volumeL;
     }
 
-    public drawAtmosphereContent(materialPath: string, litres: number): number {
-      const volumeL = this.mediumLitres();
-      if (volumeL === null || !(litres > 0)) return 0;
+    public drawAtmosphereContent(materialPath: string, liters: number): number {
+      const volumeL = this.mediumLiters();
+      if (volumeL === null || !(liters > 0)) return 0;
       this.reconcileAtmosphereContents();
-      let remaining = litres / volumeL;
+      let remaining = liters / volumeL;
       let taken = 0;
       const accumulated = this._atmosphereContents.find(
         (c) => c.type === materialPath,
@@ -1183,7 +1183,7 @@ export function AtmosphericMixin<
     }
 
     public setAtmosphereStanding(materialPath: string, fraction: number): void {
-      if (this.mediumLitres() === null) return;
+      if (this.mediumLiters() === null) return;
       const wanted = Math.max(0, Math.min(1, fraction));
       const scaled = wanted * this.standingRamp(materialPath);
       const existing = this._atmosphereStanding.find(
@@ -1291,7 +1291,7 @@ export function AtmosphericMixin<
 
     /**
      * The open doorways out of here, split by whether the far side is
-     * outside this scope's envelope. The generalisation of
+     * outside this scope's envelope. The generalization of
      * `openExteriorOpenings`, which keeps its own narrow contract
      * because the envelope's non-goal is still room-to-outside only.
      */
@@ -1300,12 +1300,12 @@ export function AtmosphericMixin<
       if (!MixinApi.isExitable(self)) return { exterior: 0, interior: 0 };
       let exterior = 0;
       let interior = 0;
-      // ⭐ The five guards are `ExitableMixin.getObviousNeighbours`'
+      // ⭐ The five guards are `ExitableMixin.getObviousNeighbors`'
       // now — this file's own comment said they were copied from the
       // light walk, which is the whole argument for not having a copy.
       // `open`: an opening is a doorway you can stand in, so a way with
       // a door counts when the door is open (a window never does).
-      for (const { dest } of self.getObviousNeighbours({ through: 'open' })) {
+      for (const { dest } of self.getObviousNeighbors({ through: 'open' })) {
         if (this.isThreshold(dest)) exterior += 1;
         else interior += 1;
       }
@@ -1371,11 +1371,11 @@ export function AtmosphericMixin<
       if (!MixinApi.isExitable(self)) return 0;
       let open = 0;
       // The five guards live on `ExitableMixin` now (see
-      // `getObviousNeighbours`): an exit may name no room, name a
+      // `getObviousNeighbors`): an exit may name no room, name a
       // template with many live clones, throw on resolve, or land on
-      // something reaped mid-walk, and a neighbour going wrong must
+      // something reaped mid-walk, and a neighbor going wrong must
       // not take the temperature down.
-      for (const { dest } of self.getObviousNeighbours({ through: 'open' })) {
+      for (const { dest } of self.getObviousNeighbors({ through: 'open' })) {
         if (this.isThreshold(dest)) open += 1;
       }
       return open;
@@ -1411,7 +1411,7 @@ export function AtmosphericMixin<
      */
     protected isThreshold(far: Stuff): boolean {
       // ⭐ The far side holds no air of its own — a street, a yard, an
-      // awning. An enclosed neighbour is interior whether or not it is
+      // awning. An enclosed neighbor is interior whether or not it is
       // of the same structure (a party threshold couples nothing yet).
       const e = BiomeApi.exposureOf(far);
       return e === null ? false : !e.holdsAir();
@@ -1577,7 +1577,7 @@ export function AtmosphericMixin<
      * place of the same structure.* See {@link Exposure}.
      *
      * Cached transiently and rebuilt when the structure this place
-     * belongs to, or its resident neighbours, change: a structure stands
+     * belongs to, or its resident neighbors, change: a structure stands
      * up asynchronously after its rooms, and a memo taken before it stood
      * would say *no structure* forever (the Floor snow precedent — re-run
      * until the place answers). Door state is never cached; it is read
@@ -1610,9 +1610,9 @@ export function AtmosphericMixin<
       // ⚠⚠ The hot path (found by the first wire run): the envelope's gate,
       // the air changes and every threshold test ask this, many times per
       // command. The structure and the legacy bit are cheap and read every
-      // call; resolving the NEIGHBOURS (a pass over the exits, each one's
+      // call; resolving the NEIGHBORS (a pass over the exits, each one's
       // destination resolved) is not, so it is re-checked at most once a
-      // real second — a neighbour that loads or an exit that opens shows
+      // real second — a neighbor that loads or an exit that opens shows
       // up within the second, which no reader can tell from immediately.
       const nowMs = Date.now();
       if (
@@ -1622,11 +1622,11 @@ export function AtmosphericMixin<
       ) {
         return this._exposure;
       }
-      const neighbours = MixinApi.isExitable(self)
-        ? self.getObviousNeighbours({ through: 'all' })
+      const neighbors = MixinApi.isExitable(self)
+        ? self.getObviousNeighbors({ through: 'all' })
         : [];
       let key = head;
-      for (const n of neighbours) key += `|${(n.dest as Stuff).stuffId}`;
+      for (const n of neighbors) key += `|${(n.dest as Stuff).stuffId}`;
       this._exposureCheckedMs = nowMs;
       this._exposureHead = head;
       if (this._exposure !== null && this._exposureKey === key) {
@@ -1635,7 +1635,7 @@ export function AtmosphericMixin<
       // The chain may have changed under it (a structure stood up, a biome
       // resolved): gravity is re-resolved, the last answer standing meanwhile.
       if (this._gravityMemo !== null) this.resolveGravityMemo();
-      const built = this.buildExposure(path, structure, neighbours);
+      const built = this.buildExposure(path, structure, neighbors);
       this._exposure = built;
       this._exposureKey = key;
       return built;
@@ -1644,7 +1644,7 @@ export function AtmosphericMixin<
     private buildExposure(
       path: string | null,
       structure: Structure | null,
-      neighbours: ReadonlyArray<{ exit: Exit; dest: Stuff }>,
+      neighbors: ReadonlyArray<{ exit: Exit; dest: Stuff }>,
     ): Exposure {
       const self = this as unknown as Stuff;
       const own = this.construction();
@@ -1652,8 +1652,8 @@ export function AtmosphericMixin<
       const side = volume > 0 ? Math.cbrt(volume) : 0;
       const faceArea = side * side;
 
-      const storey =
-        structure !== null && path !== null ? structure.storeyOf(path) : null;
+      const level =
+        structure !== null && path !== null ? structure.levelOf(path) : null;
       const enclosed = (m: Stuff): boolean => {
         if (!MixinApi.isAtmospheric(m)) return false;
         const c = m.construction();
@@ -1662,8 +1662,8 @@ export function AtmosphericMixin<
 
       // ── the top ──
       let top: 'open' | 'roof' | 'ceiling' = own.roof.none ? 'open' : 'roof';
-      if (structure !== null && storey !== null) {
-        for (const above of structure.storeysStandingOn(storey.key)) {
+      if (structure !== null && level !== null) {
+        for (const above of structure.levelsStandingOn(level.key)) {
           if (structure.membersOf(above.key).some(enclosed)) {
             top = 'ceiling';
             break;
@@ -1676,7 +1676,7 @@ export function AtmosphericMixin<
       const seen = new Set<string>();
       let openSides = 0;
       let wallsShared = 0;
-      for (const { exit, dest } of neighbours) {
+      for (const { exit, dest } of neighbors) {
         const vertical = AtmosphericMixin.isVertical(exit.getDirection());
         const destPath = dest.getIdentityPath();
         const sameStructure =
@@ -1690,7 +1690,7 @@ export function AtmosphericMixin<
             material: own.walls.none ? null : own.walls,
             areaM2: faceArea,
             exterior: false,
-            neighbour: dest,
+            neighbor: dest,
             exit,
           });
           if (!vertical) wallsShared += 1;
@@ -1718,11 +1718,11 @@ export function AtmosphericMixin<
       let floorIsRoofOf: Stuff | null = null;
       let onGrade: boolean;
       if (structure !== null) {
-        onGrade = storey === null || !storey.on;
-        if (storey?.on) {
-          const below = structure.membersOf(storey.on);
+        onGrade = level === null || !level.on;
+        if (level?.on) {
+          const below = structure.membersOf(level.on);
           floorIsRoofOf =
-            below.find((b) => neighbours.some((n) => n.dest === b)) ??
+            below.find((b) => neighbors.some((n) => n.dest === b)) ??
             below[0] ??
             null;
         }
@@ -1735,7 +1735,7 @@ export function AtmosphericMixin<
 
       return new Exposure({
         structure,
-        storey: storey?.key ?? null,
+        level: level?.key ?? null,
         declared: own.declared,
         top,
         roof:
@@ -1761,7 +1761,7 @@ export function AtmosphericMixin<
       }
     }
 
-    /** An exit up or down a storey couples, but consumes no wall. */
+    /** An exit up or down a level couples, but consumes no wall. */
     private static isVertical(direction: string): boolean {
       return direction === 'up' || direction === 'down';
     }
@@ -1908,7 +1908,7 @@ export function AtmosphericMixin<
     /**
      * ⭐ What this room is exchanging heat with besides its outside and
      * its occupants, at game-time `atS` — each a {@link RoomHeatExchange}
-     * term: the sun through a transparent face (D6). Neighbours of the
+     * term: the sun through a transparent face (D6). Neighbors of the
      * same building join in W3.
      */
     protected envelopeExchanges(atS: number): RoomHeatExchange[] {
@@ -1916,12 +1916,12 @@ export function AtmosphericMixin<
       const solarW = this.solarGainW(atS);
       if (solarW > 0) out.push({ fixedW: solarW, conductanceWperK: 0, anchorK: 0 });
       // ⭐⭐ (D7) The rooms of one building share heat through their
-      // interior faces: each neighbour is a conductance to its LAST
+      // interior faces: each neighbor is a conductance to its LAST
       // integrated temperature — read, never integrated here, so the
-      // coupling is bounded and recursion-free. A neighbour that has never
+      // coupling is bounded and recursion-free. A neighbor that has never
       // resolved contributes nothing (adiabatic, not exterior).
       for (const face of this.exposure().interiorFaces()) {
-        const n = face.neighbour;
+        const n = face.neighbor;
         if (!n || !MixinApi.isAtmospheric(n)) continue;
         const anchorK = n.envelopeTemperatureLast();
         if (anchorK === null) continue;
@@ -1963,14 +1963,14 @@ export function AtmosphericMixin<
     }
 
     /**
-     * The warmest enclosed neighbour of the same building, when it is
+     * The warmest enclosed neighbor of the same building, when it is
      * warmer than this room — what `feel` names as the warmth's source.
      */
-    private warmestNeighbour(insideK: number): string | null {
+    private warmestNeighbor(insideK: number): string | null {
       let best: string | null = null;
       let bestK = insideK + 0.5;
       for (const face of this.exposure().interiorFaces()) {
-        const n = face.neighbour;
+        const n = face.neighbor;
         if (!n || !MixinApi.isAtmospheric(n)) continue;
         const k = n.envelopeTemperatureLast();
         if (k === null || k <= bestK) continue;
@@ -2255,7 +2255,7 @@ export function AtmosphericMixin<
      * @hook Override where a class knows its own exposure. ⭐ The first
      *   honest candidate is a **buried** room: `SealedCellar` is cut
      *   into rock and exposes no wall to the air at all, and its
-     *   steadiness today comes from a metre of granite rather than from
+     *   steadiness today comes from a meter of granite rather than from
      *   the burial that is the real reason. Deliberately NOT changed
      *   here — it would move a shipped temperature the drive asserts on.
      */
@@ -2281,7 +2281,7 @@ export function AtmosphericMixin<
       const area = this.envelopeExposedAreaM2(volume);
       // ⭐ A room with no exterior face at all (every side a member of its
       // building, a ceiling over it) still has an envelope: it exchanges
-      // heat with its neighbours (D7), never with the weather.
+      // heat with its neighbors (D7), never with the weather.
       const coupled = this.exposure().interiorFaces().length > 0;
       if (!(area > 0) && !coupled) return null;
 
@@ -2358,7 +2358,7 @@ export function AtmosphericMixin<
       enclosureMaterialPath: string;
       hottestSource: string | null;
       solarW: number;
-      warmestNeighbour: string | null;
+      warmestNeighbor: string | null;
     } | null {
       const inside = this.envelopeTemperatureLast();
       const outsideK = this.envelopeOutsideK;
@@ -2390,7 +2390,7 @@ export function AtmosphericMixin<
             return 0;
           }
         })(),
-        warmestNeighbour: this.warmestNeighbour(inside),
+        warmestNeighbor: this.warmestNeighbor(inside),
       };
     }
 

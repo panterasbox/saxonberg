@@ -8,7 +8,7 @@
 # wheel, and the sewing kit against the machine: same capability kind,
 # different parameters, NO class beyond the tool.
 #
-# ⚠ `control` is load-bearing, not flavour — `cut` reads it and charges a
+# ⚠ `control` is load-bearing, not flavor — `cut` reads it and charges a
 # unit of cloth for a pattern laid out on your knee, and `CraftingLogic`
 # uses it to raise the output's grade floor.
 #

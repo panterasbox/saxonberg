@@ -9,7 +9,7 @@ description: "A herd's register — enter a head into another book"
 help: |
   A herd is a book as much as it is animals. `herd enter <animal> in <herd>`
   writes a head you have drafted out of one register into another of the
-  same kind of stock — a bull calf cut for the plough goes from the calf
+  same kind of stock — a bull calf cut for the plow goes from the calf
   register into the ox register, and is counted there from then on.
 validators:
   - /lib/command/validators/requiresAnimate

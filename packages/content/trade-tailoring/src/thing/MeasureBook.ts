@@ -56,7 +56,7 @@ export interface BookEntry {
   bodyPlan: string;
   statureM: number;
   girthIndex: number;
-  /** The foot, metres; absent for a body with none to measure. */
+  /** The foot, meters; absent for a body with none to measure. */
   footM?: number;
 }
 

@@ -25,21 +25,21 @@ import type { MixinConstructor } from '../mixin';
  * is computed by the pump and never by the source.
  */
 export interface LiftSource {
-  /** Metres from the draw point down to the standing fluid. */
+  /** Meters from the draw point down to the standing fluid. */
   standingDepthM(): number;
   /** Template path of the Material standing below, or `null` (nothing). */
   standingMaterial(): Promise<string | null>;
-  /** Litres standing below that a lift could take (`Infinity` = a body). */
+  /** Liters standing below that a lift could take (`Infinity` = a body). */
   standingAvailableL(): Promise<number>;
-  /** Litres the draw point could still receive before it is full. */
+  /** Liters the draw point could still receive before it is full. */
   receivableL(): number;
   /**
-   * Raise up to `litres` into the draw point. Returns litres moved.
+   * Raise up to `liters` into the draw point. Returns liters moved.
    * `by` is whoever worked the handle, when a hand did (a ship's bilge
    * well credits the pumping to them); a source that does
    * not care ignores it.
    */
-  liftInto(litres: number, by?: Stuff): Promise<number>;
+  liftInto(liters: number, by?: Stuff): Promise<number>;
   /** The place whose atmosphere presses on the draw point. */
   liftScope(): (Stuff & Container) | null;
   /**
@@ -72,11 +72,11 @@ export interface LiftSource {
 
 /** What one bucketful did, for a source's {@link LiftSource.bucketLanded}. */
 export interface BucketLanding {
-  /** Litres the bucket brought up (`0`: it came up empty). */
-  litres: number;
+  /** Liters the bucket brought up (`0`: it came up empty). */
+  liters: number;
   /** The vessel it was tipped into, or `null`. */
   vessel: Stuff | null;
-  /** Litres that went into the vessel. */
+  /** Liters that went into the vessel. */
   tipped: number;
   /** The vessel could not hold it (a gas in an open cask). */
   escaped: boolean;
@@ -115,7 +115,7 @@ export function LiftSourceMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       return 0;
     }
     /** @hook */
-    public async liftInto(_litres: number, _by?: Stuff): Promise<number> {
+    public async liftInto(_liters: number, _by?: Stuff): Promise<number> {
       return 0;
     }
     /** @hook */

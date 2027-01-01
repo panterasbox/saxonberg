@@ -133,7 +133,7 @@ describe('the ground fold — every row of the table', () => {
 });
 
 describe('the fold is total', () => {
-  it('an invented material nothing recognises → contrived, list unchanged', () => {
+  it('an invented material nothing recognizes → contrived, list unchanged', () => {
     const f = floorOf({ tags: ['rubbery', 'pink', 'limbo'] });
     expect(f.getGroundKind()).toBe('contrived');
     // AC 18: nothing had to change to allow it.
@@ -145,7 +145,7 @@ describe('the fold is total', () => {
   });
 
   it('⭐ granular beats earth — sand is loose, not bare earth', () => {
-    // The one judgement call in the precedence list, and the case it was
+    // The one judgment call in the precedence list, and the case it was
     // written for: `earth/sand` carries both tags.
     expect(floorOf({ tags: ['granular', 'earth', 'soil'] }).getGroundKind()).toBe(
       'loose'

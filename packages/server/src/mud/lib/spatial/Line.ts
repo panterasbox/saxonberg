@@ -263,7 +263,7 @@ export default class Line extends TossableMixin(PullableMixin(GoodBase)) {
     if (here === null) return null;
     const places: Stuff[] = [here];
     if (MixinApi.isExitable(here)) {
-      for (const { dest } of here.getObviousNeighbours()) places.push(dest);
+      for (const { dest } of here.getObviousNeighbors()) places.push(dest);
     }
     // ⭐ By what the HOLDER knows them as (found by the underwater browser
     // walk): a stranger is "a human", and the line went only to a real name
@@ -292,7 +292,7 @@ export default class Line extends TossableMixin(PullableMixin(GoodBase)) {
     if (here === null || there === null) return false;
     if (here === there) return true;
     if (!MixinApi.isExitable(here)) return false;
-    return here.getObviousNeighbours().some(({ dest }) => dest === there);
+    return here.getObviousNeighbors().some(({ dest }) => dest === there);
   }
 
   /* ─────────────────────────── tug ─────────────────────────── */
@@ -371,7 +371,7 @@ export default class Line extends TossableMixin(PullableMixin(GoodBase)) {
     }
     // …or straight to the puller, when they are one way away.
     if (next === null && MixinApi.isExitable(here) &&
-        here.getObviousNeighbours().some(({ dest }) => dest === where)) {
+        here.getObviousNeighbors().some(({ dest }) => dest === where)) {
       next = here as Stuff & Container;
     }
     if (next === null) {

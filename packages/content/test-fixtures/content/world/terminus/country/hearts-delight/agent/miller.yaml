@@ -26,7 +26,7 @@ data:
     - "Keeps the stones trued and the cloth clean, and takes a tenth."
   competence:
     - { discipline: milling, asserting: proficient }
-    # ⭐ The mill's seat fulfils `baking` — he bakes from his own flour —
+    # ⭐ The mill's seat fulfills `baking` — he bakes from his own flour —
     # and he claimed nothing in it. `competent` licenses the easy end.
     # (lint:dossiers rule 6.)
     - { discipline: baking, asserting: competent }

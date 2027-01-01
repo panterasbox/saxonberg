@@ -13,14 +13,14 @@
  * barge-in leaves the ground as it was.
  *
  * ⚠⚠ **None of these acts carries a deed gate**, the same decision the
- * mine's four labour acts made and for the same reason: they are LABOUR,
+ * mine's four labor acts made and for the same reason: they are LABOR,
  * not craft. A Discipline changes what you LEARN, never what the ground
  * GIVES. A man with no transcript grubs exactly as much thorn out of a
  * headland as a master does; what the master has is knowing which ground
  * was worth grubbing.
  *
  * ⭐ **What differs between two pieces of ground is the GROUND, not the
- * actor.** Each act banks one unit of labour against a job whose
+ * actor.** Each act banks one unit of labor against a job whose
  * requirement comes from the host's own `improvementBill()` — so stony
  * ground takes more grubbing, wet ground more ditching, sour ground more
  * lime, and two plots of different character demand measurably different
@@ -70,14 +70,14 @@ export const GROUND_TOPIC = 'act.deed';
 export const AGRICULTURE = 'agriculture';
 
 /**
- * Labour banked by one act, in the units `improvementBill()` speaks.
+ * Labor banked by one act, in the units `improvementBill()` speaks.
  *
  * ⭐ One unit per act is the whole calibration, and it is deliberately not
  * a dial: the *number of acts* a piece of ground takes is then read
  * straight off its bill, which is a number a player can see. Kind ground is
  * two or three acts a job; the worst ground in the game is a dozen.
  */
-export const LABOUR_PER_ACT = 1;
+export const LABOR_PER_ACT = 1;
 
 /**
  * One engaged ground step. ⚠ An alias of the promoted
@@ -142,7 +142,7 @@ export abstract class GroundWorkController<
   }
 
   /**
-   * Credit the labour.
+   * Credit the labor.
    *
    * ⚠⚠ **Static, and so is every act's `finish`.** A controller is one
    * clone per execution and the dispatcher destructs it the moment

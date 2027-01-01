@@ -28,11 +28,11 @@
  * not this module's.
  *
  * ⭐⭐ `penetration` **has its consumer now** (the injury build), and the
- * wait was the right call: it is a sectional-behaviour axis that only
- * earns its keep against armour, and until armour was reachable there
+ * wait was the right call: it is a sectional-behavior axis that only
+ * earns its keep against armor, and until armor was reachable there
  * was nothing to keep the number honest. It is **derived, never
  * authored** — `energyJ / area` against a reference — so an author
- * writes a calibre, which is a fact about the projectile they would
+ * writes a caliber, which is a fact about the projectile they would
  * write anyway.
  */
 
@@ -85,15 +85,15 @@ export interface DeliveryInputs {
   /** Projectile material hardness (MPa) — low deforms. */
   hardness?: number;
   /**
-   * ⭐⭐ **Projectile calibre (m)** — the diameter of what actually meets
-   * the armour, and the whole of what makes a bullet different from a
+   * ⭐⭐ **Projectile caliber (m)** — the diameter of what actually meets
+   * the armor, and the whole of what makes a bullet different from a
    * sword thrust.
    *
    * Absent for anything that is not a projectile shaped to concentrate
    * its energy (a thrown rock, a chair leg), which reads as penetration
-   * 1 — i.e. the shipped behaviour exactly.
+   * 1 — i.e. the shipped behavior exactly.
    */
-  calibreM?: number;
+  caliberM?: number;
   /** True when the projectile is purpose-made to fly (a thrown blade,
    * fletched arrow) rather than merely thrown (a flask, a chair leg). */
   balancedForFlight?: boolean;
@@ -130,7 +130,7 @@ export class DeliveryProfile {
     readonly beyondEnvelope: boolean,
     /**
      * ⭐⭐ **How concentrated the arrival is**, as a multiple of the
-     * reference. `1` is an ordinary blow; above that the armour's
+     * reference. `1` is an ordinary blow; above that the armor's
      * attenuation is divided by it.
      */
     readonly penetration: number,
@@ -164,17 +164,17 @@ export class DeliveryProfile {
   /**
    * ⭐⭐ **Energy per unit of cross-section, against a reference.**
    *
-   * `E / (π·(d/2)²)`, normalised by `response.penetration.referenceJPerM2`
+   * `E / (π·(d/2)²)`, normalized by `response.penetration.referenceJPerM2`
    * — which is to say **pressure**, and pressure is the entire reason a
    * musket ball goes through a breastplate that turns a sword. A sword
    * thrust is a few hundred joules over a broad tip; a 16 mm ball is one
-   * and a half kilojoules over two square centimetres, and the second
+   * and a half kilojoules over two square centimeters, and the second
    * number is two orders of magnitude larger.
    *
-   * ⚠ **Derived, never authored.** An author writes a `calibre`, which is
+   * ⚠ **Derived, never authored.** An author writes a `caliber`, which is
    * a fact about the projectile they would write anyway; nobody writes an
-   * "armour-piercing: 3" that has to be kept honest by hand. And a thing
-   * with no calibre — a rock, a chair leg — reads exactly `1`, so every
+   * "armor-piercing: 3" that has to be kept honest by hand. And a thing
+   * with no caliber — a rock, a chair leg — reads exactly `1`, so every
    * shipped thrown object is byte-identical.
    */
   private static derivePenetration(
@@ -182,7 +182,7 @@ export class DeliveryProfile {
     inputs: DeliveryInputs,
     config: DeliveryProfileConfig,
   ): number {
-    const d = inputs.calibreM ?? 0;
+    const d = inputs.caliberM ?? 0;
     if (!(d > 0) || !(energyJ > 0)) return 1;
     const areaM2 = Math.PI * (d / 2) * (d / 2);
     if (!(areaM2 > 0)) return 1;

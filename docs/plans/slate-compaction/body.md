@@ -149,7 +149,7 @@ its findings are folded in below (re-verified) — see
   targeted-measurement generalization and exertion→endurance wiring are
   both still unbuilt (confirmed: `measure.yaml` has no patient-targeting
   arg).
-- Open questions 6 (pain modelling — no `pain` concept anywhere in
+- Open questions 6 (pain modeling — no `pain` concept anywhere in
   `Vitals.ts`), 9 (contagion — disease-slate's), 12 (aging bands), 15
   (magic-healing pedagogy), 17 (consumption mechanics/portions — the
   food-payload-flip half now ships via spoilage.md, portions do not; kept
@@ -309,7 +309,7 @@ its findings are folded in below (re-verified) — see
 - `## ⭐ Hand-off from the consequence build` — re-verified independently
   (see Findings above): still true today.
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The differentiator` (the "healing as practice, not resource"
   thesis) and `## The clinical-reasoning trainer we built by accident`
   are argument/thesis sections, not backlog items — kept per the pilot's

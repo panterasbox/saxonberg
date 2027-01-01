@@ -80,19 +80,19 @@ describe('char-gen renders what the server sends', () => {
       fields: [
         field({}),
         field({
-          field: 'favourite_colour',
-          label: 'favourite colour',
+          field: 'favorite_color',
+          label: 'favorite color',
           options: [{ value: 'red', label: 'Red' }],
         }),
       ],
-      missing: ['favourite_colour'],
+      missing: ['favorite_color'],
     });
     renderStage();
 
     expect(screen.getByTestId('chargen-option-red')).toBeTruthy();
     // And its server-supplied label heads it, since there is no screen
     // title to lean on.
-    expect(document.body.textContent).toMatch(/favourite colour/);
+    expect(document.body.textContent).toMatch(/favorite color/);
   });
 
   /**

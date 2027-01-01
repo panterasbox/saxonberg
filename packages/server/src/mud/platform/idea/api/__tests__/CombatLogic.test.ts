@@ -884,7 +884,7 @@ describe("CombatLogic — guard → parry (a flail bypasses a steady guard)", ()
 
     // A guardless flail defender can't self-guard: the same strike is NOT
     // parried (no riposte), so the attacker takes no counter-wound — the
-    // guard-breaker bypasses the steady defence.
+    // guard-breaker bypasses the steady defense.
     const room2 = makeStuff(() => new TestRoom());
     const atkr2 = makeFighter(room2, { weaponForm: "bladed" });
     const flail = makeFighter(room2, {
@@ -903,7 +903,7 @@ describe("CombatLogic — guard → parry (a flail bypasses a steady guard)", ()
       CombatApi.advance(s2);
     }
     // The flail can't parry → never ripostes → the attacker is never
-    // counter-wounded (the guard-breaker bypasses the steady flail defence).
+    // counter-wounded (the guard-breaker bypasses the steady flail defense).
     expect(atkr2.getConditions().some((c) => c.kind === "trauma")).toBe(false);
   });
 });
@@ -2114,7 +2114,7 @@ describe("CombatLogic — command mints (the teaching payoff)", () => {
 });
 
 describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
-  /** The defenceless target: no weapon, no natural attack — it can't
+  /** The defenseless target: no weapon, no natural attack — it can't
    * parry (no instrument → no guard) and never inflicts, so every
    * `ConditionApi.inflict` call in the fight is the actor's strike. */
   function punchingBag(room: TestRoom): TestFighter {
@@ -2283,7 +2283,7 @@ describe("CombatLogic — the species combat vocabulary (DECISION L)", () => {
 });
 
 describe("CombatLogic — fisticuffs (the bar-fight build)", () => {
-  /** A defenceless target that can never strike back (no instrument), so
+  /** A defenseless target that can never strike back (no instrument), so
    * every `inflict` the session produces is the striker's — the clean
    * seam for reading a single strike's energy. */
   function bag(room: TestRoom): TestFighter {

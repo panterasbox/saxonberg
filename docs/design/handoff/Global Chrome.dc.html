@@ -244,13 +244,13 @@ class Component extends DCLogic {
 
   // Taken from what `score` actually reports — influence (play / make), renown,
   // traits, competence — plus the world-level figures a player might pin.
-  // There is no hit-point track in this game; a body is modelled, not scored.
+  // There is no hit-point track in this game; a body is modeled, not scored.
   CATALOG={
     play:      ['PLAY',   'influence · earned by living in the world', ()=>['74','var(--good)',true,'74%']],
     make:      ['MAKE',   'influence · earned by building',            ()=>['62','var(--good)',true,'62%']],
     renown:    ['RENOWN', 'how widely you are known, and for what',    ()=>['31','var(--accent)',true,'31%']],
     traits:    ['TRAIT',  'your most pronounced trait right now',      ()=>['exacting','var(--info)',false]],
-    competence:['SKILL',  'the competence you are practising',         ()=>['metalwork 3','var(--fg)',false]],
+    competence:['SKILL',  'the competence you are practicing',         ()=>['metalwork 3','var(--fg)',false]],
     status:    ['STATUS', 'the note others see beside your name',      ()=>['at the forge','var(--fg-dim)',false]],
     coin:      ['COIN',   'what you are carrying',                     ()=>['213','var(--accent)',false]],
     clock:     ['TIME',   'in-world clock and phase',                  ()=>['18:42 dusk','var(--fg)',false]],

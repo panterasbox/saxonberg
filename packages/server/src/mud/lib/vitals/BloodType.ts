@@ -15,7 +15,7 @@
  * iff their systems match — so a sapiens and a robustus who share the
  * `hominid` system can cross-transfuse, while two elves of the `fae` system
  * who mismatch ABO cannot. A species that declares no system is its own
- * system (its own path), which is the flat per-species behaviour every
+ * system (its own path), which is the flat per-species behavior every
  * unauthored species keeps. The field is called `system` for this reason;
  * it holds a species path only for the default (own-system) case.
  *
@@ -34,7 +34,7 @@
 /** The three ABO alleles an author may put in a species' frequency table. */
 export type AboAllele = "A" | "B" | "O";
 
-/** What a body (or a labelled unit) reads as. `mixed` is a spoiled label,
+/** What a body (or a labeled unit) reads as. `mixed` is a spoiled label,
  * not a genotype — a unit two different types were combined into. */
 export type AboPhenotype = "A" | "B" | "AB" | "O";
 export type BloodTypeLabel = AboPhenotype | "mixed";

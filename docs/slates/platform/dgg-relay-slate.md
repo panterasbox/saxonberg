@@ -144,7 +144,7 @@ conversation, and the existence of a developer dashboard suggests it is
 sanctioned.
 
 ⚠ **User-facing risk to surface in the UI:** posting through our client
-can get someone's **own dgg account** banned. Correct behaviour, and not
+can get someone's **own dgg account** banned. Correct behavior, and not
 obvious to a user who reads it as "the app's chat box."
 
 ### 4. The gate is a person, not a ToS
@@ -172,7 +172,7 @@ it is a precedent rather than a new pattern.
 his Kick/YouTube stream for video, then `tune` **both** dgg *and* the
 platform chat — `tune` is already **cardinality N** with per-line
 provenance, so the hardcore rump and the masses interleave in one card,
-labelled by service.
+labeled by service.
 
 ⭐ dgg is not a separate mode; it is one more `tune` target in an
 aggregation that already works without it. **That is the argument for

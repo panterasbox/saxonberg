@@ -1,4 +1,4 @@
-# A sheaf of flax straw — the harvest, and ⚠ NOT a fibre yet.
+# A sheaf of flax straw — the harvest, and ⚠ NOT a fiber yet.
 #
 # ⭐ A bulk holder rather than a discrete crop, because what comes off
 # the bed is a QUANTITY of straw and the whole chain downstream is
@@ -15,11 +15,11 @@ data:
   shortDescription: sheaf of flax straw
   keywords: [sheaf, flax, straw, bundle]
   longDescription: |
-    A waist-high bundle of flax stems tied twice, cut low so the fibre runs the whole length. Stiff, pale, and no use whatever until something has rotted the glue out of it.
+    A waist-high bundle of flax stems tied twice, cut low so the fiber runs the whole length. Stiff, pale, and no use whatever until something has rotted the glue out of it.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 4
-  # ⚠ LITRES — the bulk substrate is volumetric throughout. Eight
-  # litres of loose straw is about a sheaf you can get your arms round.
+  # ⚠ LITERS — the bulk substrate is volumetric throughout. Eight
+  # liters of loose straw is about a sheaf you can get your arms round.
   interiorCapacity: 8
   interiorMaterial: /trade/farming/idea/material/flax-straw
   interiorAmount: 6

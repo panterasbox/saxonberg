@@ -197,7 +197,7 @@ before, and each time by declining to model the many as agents. **This
 bounds the substrate permanently** — the addressable population is the
 carved cast, never the crowd:
 
-| the many | how it is modelled | the doctrine |
+| the many | how it is modeled | the doctrine |
 |---|---|---|
 | a herd | a **record** | *"There is no herd-object to `look` at, and there never will be."* The individual animal is the base case |
 | a school of fish | a **derived number** on a river reach | nothing is minted until one is landed |
@@ -283,10 +283,10 @@ and then:
 
 …alongside the already-flagged consequence that *"a recipe's discipline is
 credited, never gated — so a wrongly-picked maker crafts successfully and
-is credited with a trade they do not practise."*
+is credited with a trade they do not practice."*
 
 ⚠⚠ **And the reason `order` is exempt:** across all 70 NPC rows, 47
-author a competence band, 63 author behaviours, 44 author a costume, and
+author a competence band, 63 author behaviors, 44 author a costume, and
 **zero author any recipe knowledge whatsoever.** Gating `order` today
 would close every bar, kitchen and smithy in the realm. The output's grade
 derives from the inputs, the recipe's base and the *tools'* control bands
@@ -336,7 +336,7 @@ Eight questions a set of agents can be asked. Only one is unowned and real:
 
 | # | the question | verdict |
 |---|---|---|
-| 1 | who is **in** the set | ✅ shipped — the grouping facade; a crew **consumes** a provider (the contract is members + a coarse `owner\|admin\|member` role, with no room for behaviour) |
+| 1 | who is **in** the set | ✅ shipped — the grouping facade; a crew **consumes** a provider (the contract is members + a coarse `owner\|admin\|member` role, with no room for behavior) |
 | 2 | who **acts** on this request | ⭐ **this slate.** Per-request lifetime |
 | 3 | who **speaks** for us | same mechanism, standing lifetime. No consumer yet |
 | 4 | do we **all turn** at once | combat's inside a party, and it works; three constables are already routed to the shipped `vanguard`. The mob's pre-fight version is unowned and thin |
@@ -372,7 +372,7 @@ and its NPCs become routable with **no kernel list edit and no row
 change**.
 
 Two things come free: `requiresFree` already answers *is this member
-busy*, so first-free needs nothing new; and `busy` is already a modelled
+busy*, so first-free needs nothing new; and `busy` is already a modeled
 refusal reason, so *nobody is available* is already sayable.
 
 ⚠ **But of 24 kernel brains and 11 pack brains, none declares it can
@@ -387,7 +387,7 @@ build stops at.
 
 1. ~~**Is a crew a `GroupProvider`?**~~ **It consumes one.** The provider
    contract is members plus a coarse `owner | admin | member` role and has
-   no room for behaviour; bolting routing onto it would violate its
+   no room for behavior; bolting routing onto it would violate its
    designed leanness. The party provider (stateless, reading straight
    through its own object graph) is the shape to copy if a crew ever also
    wants to answer membership.
@@ -604,13 +604,13 @@ used: `props:`, `cast:` and `costume:` are **row keys an author writes**;
 staging purpose. In the fiction, props are objects and cast are people —
 nobody in Terminus says "prop."
 
-> ⭐⭐ **The theatre metaphor names the AUTHORING and STAGING layer. The
+> ⭐⭐ **The theater metaphor names the AUTHORING and STAGING layer. The
 > fiction gets plain words.**
 
 So **Troupe** would be right for a company an author assembles, and **Crew**
 would be right for the group as the fiction sees it — and this design needs
 **neither**, because the redesign decided the set **derives** from the
-roster and is not modelled as a thing. What a house authors is a **rule**.
+roster and is not modeled as a thing. What a house authors is a **rule**.
 ⚠ Which means this slate is named after an object it decided not to build;
 the nouns actually shipped are a *policy*, a *resolver*, a *candidate* and
 an *arbiter*.
@@ -674,7 +674,7 @@ caller-supplied*, for attribution.
 | **1** Pedagogy | ○ neutral |
 
 **And the cost was not only a field.** `ContractRecord` carries escrow and an
-append-only `contract_events` chain — money-adjacent code, in a behaviour
+append-only `contract_events` chain — money-adjacent code, in a behavior
 build.
 
 ### ⭐ Kept as the grain, with the attach point named

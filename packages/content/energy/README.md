@@ -9,10 +9,10 @@ nightly street-lighting settle, the storm fan-out. This pack owns what other
 packs' content *names*:
 
 - **`FuelStore`** — a town's oil store. A `Holder` that keeps casks and, at
-  each dusk settle, burns `fuelPerStreetNight` litres per street it can
+  each dusk settle, burns `fuelPerStreetNight` liters per street it can
   cover, in the seniority order handed in, until it runs dry. Implements the
   kernel's `StreetLightingSupply` shape (an oil-lit town's goods leg) and
-  `SupplyReporting` (so `analyze` reads its litres and nights of oil).
+  `SupplyReporting` (so `analyze` reads its liters and nights of oil).
 - **`Feeder`** *(B1)* — the data Idea a locality's grid is authored as: a
   source and a chain of nodes over the street graph.
 - **`GridCatalogue`** *(B1)* — compiles the feeders to a reachability set,

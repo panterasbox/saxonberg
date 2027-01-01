@@ -15,7 +15,7 @@
 > own class that is not a `Document`; a null-model static) · the unruled
 > async lookups `CirculationWarren.conditionOf` / `admitFor`,
 > `HoldingWarren.entryRowOf` · `Login.generateGuestName` · `readInt` ×3 →
-> `AppApi.settingInt` (a behaviour change to `SandboxLogic`) · the
+> `AppApi.settingInt` (a behavior change to `SandboxLogic`) · the
 > `linearToDb` false-friend rename · `scoreEvents` ×3 (a design change) · `Competence.derive` / `bandOf` / `seedRunFor` + `TraitPosition.derive` / `deriveAxis` / `pronounced` — pure-but-domain, ruled *move, but not yet* (absorbed from the lib-statics dossier § 4): destination is the face the normalization pass gives advancement / trait; until then they stay
 > **Size:** a tail
 
@@ -126,7 +126,7 @@ above are at home. The rest is [platform-shape-slate](platform-shape-slate.md) �
 ### 3 · Misclassified — probably belong with the 193 (4)
 
 `AimResolution.resolve`, `Sharpness.resolve`, `GroundCharacter.resolve`,
-`Sections.find` — caught by the **name** heuristic, not behaviour. Read
+`Sections.find` — caught by the **name** heuristic, not behavior. Read
 the bodies; if pure, they are settled and the count drops.
 
 ### 4 · The 36 vocabulary guards
@@ -167,7 +167,7 @@ the bodies; if pure, they are settled and the count drops.
   dial* per subsystem. Sharing a one-liner across two configs buys
   nothing.
 - `readInt` ×3 — two identical, one using `parseInt` and admitting
-  non-positive values. Merging would be a **behaviour change** to
+  non-positive values. Merging would be a **behavior change** to
   `SandboxLogic`, not a dedupe. Wants `AppApi.settingInt` and a decision.
 - `scoreEvents` ×3 — Consumer's is Producer's without `ev.weight`;
   Renown's is genuinely different. Unifying two subsystems' scoring is a

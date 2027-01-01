@@ -2,7 +2,7 @@
 # kind: merge-missing). ⭐ A good has faces and a face carries coats
 # (ceramics M6): these are the dials of what a coat does.
 settings:
-  # A glaze dipped on is a skin about a third of a millimetre thick.
+  # A glaze dipped on is a skin about a third of a millimeter thick.
   - key: faces.dipThicknessM
     value: "0.0003"
 
@@ -63,8 +63,8 @@ settings:
   # ⭐⭐ The ONE hole rule (D4): what an unmended crack or hole lets through
   # is `<kind>LPerHour × √head × scale` L/h — a vessel's head is its
   # liquid's depth and its scale one; a hull's head is her draft and her
-  # scale her length. A full ten-litre crock that has cracked loses nearly
-  # two litres in its first hour.
+  # scale her length. A full ten-liter crock that has cracked loses nearly
+  # two liters in its first hour.
   - key: flaws.leak.crackLPerHour
     value: "4"
   # Tuned so the shipped rowboat (4.5 m, 0.25 m draft) takes 0.4 L/s through
@@ -72,7 +72,7 @@ settings:
   # Hesper (30 m, 1.2 m) about 5.8 L/s, near the 7.5 she shipped with.
   - key: flaws.leak.holedLPerHour
     value: "640"
-  # A leaking vessel down to this many litres has run out: the rest goes,
+  # A leaking vessel down to this many liters has run out: the rest goes,
   # and that moment is the one wake its leak arms (D9).
   - key: flaws.leak.dregsL
     value: "0.05"

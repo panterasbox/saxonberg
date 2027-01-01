@@ -3,7 +3,7 @@
  * AC 16).
  *
  * `<key>.<factor>` → `<key>` → the schema default, one test per rung. A
- * player who wants the same behaviour everywhere sets one value; two
+ * player who wants the same behavior everywhere sets one value; two
  * independent keys guarantee eventual silent drift.
  *
  * ⚠⚠ **This does not break the no-`cockpit.formFactor` rule.** That key

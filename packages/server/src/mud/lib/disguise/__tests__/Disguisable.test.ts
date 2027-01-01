@@ -71,7 +71,7 @@ function makeWearer(name: string, appearance: string): Wearer {
 
 function makeHood(): Hood {
   const h = makeStuff(() => new Hood());
-  h.setShortDescription('deep grey hood');
+  h.setShortDescription('deep gray hood');
   h.setAppearsAs('hooded figure');
   h.setCovers(['face']);
   h.setMasksIdentity(true);

@@ -92,7 +92,7 @@ describe('the four reserves', () => {
     expect(PROTEIN_PER_NITROGEN).toBe(6.25);
   });
 
-  it('⭐⭐ ORGANIC MATTER is the long game: it mineralises into nitrogen', () => {
+  it('⭐⭐ ORGANIC MATTER is the long game: it mineralizes into nitrogen', () => {
     const g = ground({ nitrogen: 10, organicMatter: 60 });
     const n0 = g.nutrientFraction()!;
     const om0 = g.organicMatterFraction()!;
@@ -110,7 +110,7 @@ describe('the four reserves', () => {
     const immediate = g.nutrientFraction()! - n0;
     expect(immediate).toBeGreaterThan(0);
     // ⚠ Most of it is NOT available yet — that is what makes it muck
-    // rather than fertiliser.
+    // rather than fertilizer.
     expect(immediate).toBeLessThan(40 / 100 / 2);
     advance(300);
     expect(g.nutrientFraction()! - n0).toBeGreaterThan(immediate * 1.5);
@@ -135,7 +135,7 @@ describe('the four reserves', () => {
     const healed = g.structureFraction()!;
     expect(healed).toBeGreaterThan(wrecked);
     // ⚠ And it is still not what it was — a wet autumn is expensive for
-    // years, which is the asymmetry that makes the judgement matter.
+    // years, which is the asymmetry that makes the judgment matter.
     expect(healed).toBeLessThan(0.9);
   });
 
@@ -155,7 +155,7 @@ describe('the four reserves', () => {
   });
 
   it('⚠⚠ ground that models a reserve reads it; ground that does not reads NULL', () => {
-    // Unmodelled is not zero. A pot authors no nitrogen and is therefore
+    // Unmodeled is not zero. A pot authors no nitrogen and is therefore
     // never nutrient-limited, and the same rule has to hold for the two
     // reserves this wave added or every houseplant in the game would
     // suddenly be structureless.

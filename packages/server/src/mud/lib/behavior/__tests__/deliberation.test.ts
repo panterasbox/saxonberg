@@ -100,7 +100,7 @@ function d(): CandidateDial {
  * ⚠⚠ **The beat is a `DurativeActivity`, so starting one needs the
  * EventRegistry singleton** — the registry subscribes to
  * `Events.StuffDestructed` for any engagement with a host. Nothing in the
- * behaviour suite had ever started a durative engagement, so this is the
+ * behavior suite had ever started a durative engagement, so this is the
  * first time the witness beat's own machinery has run under test at all:
  * `Behaved.test.ts`'s slot-contention test hand-rolls a plain
  * `Engagement` with no `duration`, which takes a different path through

@@ -102,15 +102,15 @@ export default class IceReading extends Reading {
       this.report(ctx, Mml.compose`It is ice. Whether it would hold you, you cannot tell by looking.`);
       return;
     }
-    const judgement = ice.rotting
+    const judgment = ice.rotting
       ? 'it is rotten — honeycombed and dark'
       : ice.bearsKg >= 80
         ? 'it looks solid enough to walk on'
         : 'it would not bear you';
     if (!CompetenceBand.atOrAbove(band, 'proficient')) {
-      this.report(ctx, Mml.compose`It is ${gradeWords(ice)}; ${judgement}.`);
+      this.report(ctx, Mml.compose`It is ${gradeWords(ice)}; ${judgment}.`);
       return;
     }
-    this.report(ctx, Mml.compose`It is ${gradeWords(ice)}; ${judgement} — it would bear ${bearsWords(ice.bearsKg)}.`);
+    this.report(ctx, Mml.compose`It is ${gradeWords(ice)}; ${judgment} — it would bear ${bearsWords(ice.bearsKg)}.`);
   }
 }

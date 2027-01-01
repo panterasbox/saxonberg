@@ -11,7 +11,7 @@
  * made.
  *
  * `FormGrammar` parses what a player typed — `mug`, `tall jug holding 3
- * pints`, `open vessel holding 2 litres` — against the words an instrument
+ * pints`, `open vessel holding 2 liters` — against the words an instrument
  * knows (resolved by the caller from the instrument's `forms:` list, loaded
  * on use; nothing scans). ⚠ A word it does not know REFUSES naming the five
  * classes — it never binds silently.
@@ -57,7 +57,7 @@ export class ParsedForm {
     public readonly word: FormWord | null,
   ) {}
 
-  /** The phrase a made piece is described by — *tall jug*, *open vessel holding 2 litres*. */
+  /** The phrase a made piece is described by — *tall jug*, *open vessel holding 2 liters*. */
   public describe(): string {
     const base = this.word?.key ?? CLASS_NOUNS[this.formClass];
     const prop = this.proportion !== null && this.proportion !== this.word?.proportion
@@ -67,7 +67,7 @@ export class ParsedForm {
       this.formClass === 'block' || this.formClass === 'flat'
         ? ''
         : this.word === null || Math.abs(this.capacityL - nominal) > nominal * 0.15
-          ? ` holding ${formatLitres(this.capacityL)}`
+          ? ` holding ${formatLiters(this.capacityL)}`
           : '';
     return `${prop}${base}${holds}`;
   }
@@ -122,9 +122,9 @@ const CLASS_NOUNS: Readonly<Record<FormClass, string>> = {
 
 const PROPORTIONS: readonly FormProportion[] = ['tall', 'squat', 'wide', 'narrow'];
 
-/** Litres per unit, the old measures a potter is asked for in. */
+/** Liters per unit, the old measures a potter is asked for in. */
 const UNITS: Readonly<Record<string, number>> = {
-  l: 1, litre: 1, litres: 1, liter: 1, liters: 1,
+  l: 1, liter: 1, liters: 1,
   ml: 0.001,
   pint: 0.568, pints: 0.568, pt: 0.568,
   quart: 1.136, quarts: 1.136,
@@ -132,10 +132,10 @@ const UNITS: Readonly<Record<string, number>> = {
   cup: 0.25, cups: 0.25,
 };
 
-function formatLitres(l: number): string {
+function formatLiters(l: number): string {
   if (l >= 4.5) return `${Math.round((l / 4.546) * 10) / 10} gallons`;
   if (l >= 0.5) return `${Math.round((l / 0.568) * 10) / 10} pints`;
-  return `${Math.round(l * 1000)} millilitres`;
+  return `${Math.round(l * 1000)} milliliters`;
 }
 
 /**

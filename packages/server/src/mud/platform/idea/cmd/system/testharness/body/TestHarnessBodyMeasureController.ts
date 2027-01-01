@@ -1,7 +1,7 @@
 /**
  * TestHarnessBodyMeasureController — `testharness body-measure <body>
  * [<stature> <foot>]` — read a body's own height, foot and mass, or state
- * its size (metres). IO only; the logic writes and re-seeds the mass (over
+ * its size (meters). IO only; the logic writes and re-seeds the mass (over
  * {@link TestHarnessControllerBase}).
  */
 

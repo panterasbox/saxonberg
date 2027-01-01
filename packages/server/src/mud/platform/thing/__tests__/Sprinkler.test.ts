@@ -100,7 +100,7 @@ afterEach(() => {
 });
 
 describe('⭐ flow and throw are the head', () => {
-  it('a six-millimetre rose on 20 m of main throws ~0.35 L/s eight metres round; on a 3 m tank, a dribble', () => {
+  it('a six-millimeter rose on 20 m of main throws ~0.35 L/s eight meters round; on a 3 m tank, a dribble', () => {
     const s = makeStuff(() => new Sprinkler());
     expect(s.flowLps(20)).toBeCloseTo(1000 * 0.62 * Math.PI * 0.003 ** 2 * Math.sqrt(2 * 9.81 * 20), 6);
     expect(s.throwM(20)).toBe(8);

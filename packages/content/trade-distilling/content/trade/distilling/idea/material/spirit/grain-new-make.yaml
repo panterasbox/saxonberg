@@ -8,7 +8,7 @@
 #
 # ⚠ Tagged `grain-new-make`, NOT `new-make` — the whiskey-aging profile
 # keys on `new-make`, and the grain line has its own aging profile. Share
-# the tag and a cask of grain spirit would mature into malt whisky.
+# the tag and a cask of grain spirit would mature into malt whiskey.
 extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 800 }]

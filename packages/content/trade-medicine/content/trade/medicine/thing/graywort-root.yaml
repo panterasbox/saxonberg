@@ -1,0 +1,11 @@
+# A simple — a medicinal herb you steep into a draught (D10). Harvested
+# from the physic garden; `steep` turns it (in water) into gray-draught.
+class: /trade/medicine/thing/Simple
+data:
+  shortDescription: graywort root
+  keywords: [graywort,root, simple, herb]
+  longDescription: |
+    Somnaria pallida root, cut for steeping.
+  _materialPath: /trade/medicine/idea/material/graywort-root
+  mass: 0.05
+  steepsInto: /trade/medicine/idea/material/gray-draught

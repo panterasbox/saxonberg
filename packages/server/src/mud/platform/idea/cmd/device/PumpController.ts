@@ -15,12 +15,12 @@
  *   3. anything else — *"There is nothing to pump on the chair."*
  *
  * ⚠ No sentence here OPENS with a thing's name: the platform has no
- * sentence-initial capitalisation, so `a wooden pail has nothing to pump`
+ * sentence-initial capitalization, so `a wooden pail has nothing to pump`
  * rendered lowercase in a live browser (the shipped bellows line keeps
  * its form, verbatim, for AC 10).
  *
  * ⭐ Every refusal past that is the THING's sentence, never the verb's: the
- * bellows says it is cold, the pump says the water stands fourteen metres
+ * bellows says it is cold, the pump says the water stands fourteen meters
  * down. The controller knows nothing about atmospheres or bellows.
  *
  * A spell at a handle is an engagement on the hands with `effortW` the

@@ -48,7 +48,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/sickle, par: 2 }
     - { itemTemplatePath: /trade/sugar/thing/cane-knife, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/scythe, par: 1 }
-    # ⭐⭐ **Armour, finally BUYABLE.** Six armour rows shipped months ago
+    # ⭐⭐ **Armor, finally BUYABLE.** Six armor rows shipped months ago
     # and not one was referenced by any `props:`, `cast:` or stock line —
     # so the whole outside-in covering model (the resist fold, the layer
     # ladder, per-part insulation) had nothing a player could reach. The
@@ -167,14 +167,14 @@ data:
     - { itemTemplatePath: /stuff/thing/clothes/work-gloves, par: 3 }
     # ⭐ A wool jumper (cleanliness D26) — what the wash teaches with.
     - { itemTemplatePath: /stuff/thing/clothes/jumper, par: 3 }
-    # ⚠⚠ **ONE labelled faucet: the bees themselves.** A new beekeeping
+    # ⚠⚠ **ONE labeled faucet: the bees themselves.** A new beekeeping
     # district really does start by importing a colony, and after the
     # first one splits and swarms supply themselves — so this is one line
     # at par 1 rather than a par on every product, it is in a shop where
     # importing belongs, and this comment is what it is.
     - { itemTemplatePath: /trade/apiculture/thing/nuc, par: 1 }
     # ⭐ Sericulture. The trays, the brush and the sapling are goods anybody
-    # could make; ⚠⚠ the EGGS are the second labelled faucet, for the
+    # could make; ⚠⚠ the EGGS are the second labeled faucet, for the
     # nuc's reason: a valley starts rearing by importing a grainer's clean
     # lot, and after the first crop its own moths supply it (with whatever
     # disease they carry — which is why the clean lot stays worth buying).
@@ -192,9 +192,9 @@ data:
     # stocks copper"). The dyehouse's copper is a prop; a player's own is
     # the smith's to make.
     - { itemTemplatePath: /goods/cuisine/thing/seed/juniper, par: 2 }
-    # ⭐ The fibre and dye line (textiles B1). Flax is the chain's whole
+    # ⭐ The fiber and dye line (textiles B1). Flax is the chain's whole
     # left edge; the three dyestuffs are what makes cloth worth
-    # recolouring. Deliberately on the SAME counter as the pots and the
+    # recoloring. Deliberately on the SAME counter as the pots and the
     # soil: the suburban-garden path already starts here, and this is
     # one more thing to put in the bed you already own.
     #
@@ -376,7 +376,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
     - { itemTemplatePath: /stuff/thing/cutlery/table-fork, par: 6 }
-    # ⭐ The two trades you can practise at home, and both were unbuyable.
+    # ⭐ The two trades you can practice at home, and both were unbuyable.
     # A drop spindle is the hand version of the wheel and a household vat
     # is the hand version of the dyehouse — the same suburban-garden path
     # the seed and pot lines already start, with nothing to start it with.
@@ -453,7 +453,7 @@ data:
     # ⭐⭐⭐ The WEAR-PART line (assembly AC 13) — and the reason each is
     # here is the same as the haft's: the whole outlives a dozen of them,
     # so the part is what people come back for. A pane for the lantern on
-    # this shelf (crack it and the room goes dim); a share for the plough
+    # this shelf (crack it and the room goes dim); a share for the plow
     # (the ground eats one a season); a string and a pair of nocks for the
     # bow; soles for the boots; a shaft and a whorl for the spindle; a
     # bellows for the smoker; a cushion for the armchair. ⚠ A general
@@ -461,7 +461,7 @@ data:
     # smith, the stringmaker, the horner, the tanner — and this comment is
     # the record that it is one: somebody hauled them here.
     - { itemTemplatePath: /trade/glass/thing/pane, par: 3 }
-    - { itemTemplatePath: /trade/smithing/thing/part/plough-share, par: 2 }
+    - { itemTemplatePath: /trade/smithing/thing/part/plow-share, par: 2 }
     - { itemTemplatePath: /trade/textiles/thing/bowstring, par: 4 }
     - { itemTemplatePath: /stuff/thing/arms/nock, par: 4 }
     - { itemTemplatePath: /trade/tanning/thing/sole, par: 4 }
@@ -539,9 +539,9 @@ data:
     # butchery chain's whole economic argument standing in one place: the
     # same animal is worth four times as much cut well, which is why a
     # butcher is worth paying and why an unskilled hand's output is a real
-    # loss rather than a flavour note.
+    # loss rather than a flavor note.
     #
-    # ⚠ Not a balance claim — the shape is the claim, as with the armour
+    # ⚠ Not a balance claim — the shape is the claim, as with the armor
     # ladder below. Trim at 3 sits where rations do, because that is what
     # it is: the cheap protein a poor household eats. A loin at 12 sits
     # with a hide jerkin, because a prime cut is a luxury.
@@ -578,7 +578,7 @@ data:
     # ⚠ Priced against the shipped ladder (stipend 20, wages 4-6 per
     # game-hour, bed 45, wagon 95), not as a balance claim. The shape is
     # the claim: a gambeson is a few days' wages and a breastplate is a
-    # season's — armour is the most expensive thing a new player wants,
+    # season's — armor is the most expensive thing a new player wants,
     # which is why the gambeson exists at 14.
     /trade/rubber/thing/rubber-gloves: 6
     /trade/rubber/thing/rubberized-coat: 18
@@ -694,7 +694,7 @@ data:
     /system/residence/thing/householders-kit: 9
     # ⭐ Against the ladder (stipend 20; lantern 10, sconce-lamp 12): a
     # cell is an evening's wage and buys about fifteen level TPA hops, so
-    # the mana half of a fare is a real cost a traveller can choose to
+    # the mana half of a fare is a real cost a traveler can choose to
     # carry instead of paying. The lamp sits beside the ordinary sconce,
     # a little dearer for never needing oil.
     /system/arcana/thing/mana-cell: 6
@@ -736,7 +736,7 @@ data:
     # The wear parts, each a fraction of the whole it keeps going — which
     # is the arithmetic that makes mending cheaper than replacing (AC 9).
     /trade/glass/thing/pane: 3
-    /trade/smithing/thing/part/plough-share: 6
+    /trade/smithing/thing/part/plow-share: 6
     /trade/textiles/thing/bowstring: 2
     /stuff/thing/arms/nock: 1
     /trade/tanning/thing/sole: 2
@@ -839,7 +839,7 @@ data:
     # ⚠ The thick hive is roughly double the plain one, which is the
     # honest price of twice the timber — and whether it repays itself
     # depends on how cold the winters are where you keep bees. That
-    # judgement is the mechanism; the price is just wood.
+    # judgment is the mechanism; the price is just wood.
     /trade/apiculture/thing/hive: 12
     /trade/apiculture/thing/thick-hive: 25
     /trade/apiculture/thing/super: 5

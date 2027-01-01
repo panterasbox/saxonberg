@@ -1,5 +1,5 @@
 # A wand of stone-lance — a driven spike of stone, wielded by a non-caster. Carries the SHIPPED
-# `stone-lance` working; `zap` spends the maker's stored labour, not competence.
+# `stone-lance` working; `zap` spends the maker's stored labor, not competence.
 extends: /stuff/thing/kind/wand
 data:
   shortDescription: slender basalt rod, splintered to a point

@@ -28,7 +28,7 @@ content/trade-farming/src/place/Tract.ts	legumeFraction	Tract	PLACE-FACT		Initia
 content/trade-farming/src/place/Tract.ts	share	Tract	PLACE-FACT		Tract's share of its holding's open ground (sizing).
 content/trade-forestry/src/thing/Bole.ts	lengthsLeft	Bole	THING-NATURE		Cross-cut lengths of timber left in the bole (instance state).
 content/trade-glass/src/thing/Sheet.ts	form	Sheet	THING-NATURE		Glass sheet's form: cylinder or opened pane.
-content/trade-ice/src/thing/IceMarker.ts	draught	IceMarker	THING-NATURE		Whether the ice marker is hand- or horse-drawn.
+content/trade-ice/src/thing/IceMarker.ts	draft	IceMarker	THING-NATURE		Whether the ice marker is hand- or horse-drawn.
 content/trade-ice/src/thing/IceMarker.ts	gridM	IceMarker	THING-NATURE		Grid spacing the ice marker cuts.
 content/trade-mining/src/lib/Working.ts	airPhrases	WorkingMixin	EXPRESSION		How the air reads at each band; prose.
 content/trade-mining/src/lib/Working.ts	backPhrases	WorkingMixin	EXPRESSION		How the back reads; prose phrases.
@@ -37,7 +37,7 @@ content/trade-mining/src/lib/Working.ts	oreRow	WorkingMixin	PLACE-FACT	AMBIGUOUS
 content/trade-mining/src/lib/Working.ts	seamPhrases	WorkingMixin	EXPRESSION		How a seam reads when cut; prose.
 content/trade-papermaking/src/thing/Stamper.ts	powerFrom	Stamper	LINK		Path of the race that drives the stamper's shaft.
 content/trade-quarrying/src/lib/OpenWorking.ts	faceRunM	OpenWorkingMixin	PLACE-FACT		How far the pit may retreat a face inside its claim.
-content/trade-quarrying/src/lib/OpenWorking.ts	floorDepthM	OpenWorkingMixin	PLACE-FACT		Metres the quarry floor has been taken below the collar.
+content/trade-quarrying/src/lib/OpenWorking.ts	floorDepthM	OpenWorkingMixin	PLACE-FACT		Meters the quarry floor has been taken below the collar.
 content/trade-quarrying/src/lib/OpenWorking.ts	spoilTo	OpenWorkingMixin	LINK		Where the pit's spoil goes (a heap/place path).
 content/trade-quarrying/src/lib/OpenWorking.ts	wonByBand	OpenWorkingMixin	PLACE-FACT		Units won out of each band; the excavation state of the ground.
 content/trade-sericulture/src/thing/Cocoons.ts	_strainPath	Cocoons	THING-NATURE		The silkworm strain lineage of the cocoon lot.
@@ -61,7 +61,7 @@ content/transport/src/idea/Lane.ts	mode	Lane	PLACE-FACT		Locomotion mode whose a
 content/transport/src/idea/Lane.ts	name	Lane	EXPRESSION		Display name of the lane.
 content/transport/src/idea/Lane.ts	operator	Lane	LINK		Who runs the lane (templatePath/GroupRef) or null for public highway.
 content/transport/src/idea/Lane.ts	seeds	Lane	LINK		Room paths where the lane's induced walk starts.
-content/transport/src/idea/Lane.ts	stops	Lane	INSTITUTION-POLICY	AMBIGUOUS: board/alight points are the operator's service choice but on a public highway (operator null) they are governance's.	Where travellers may board or alight; empty = every node.
+content/transport/src/idea/Lane.ts	stops	Lane	INSTITUTION-POLICY	AMBIGUOUS: board/alight points are the operator's service choice but on a public highway (operator null) they are governance's.	Where travelers may board or alight; empty = every node.
 content/transport/src/thing/Propulsion.ts	crewPowered	Propulsion	THING-NATURE		Whether the boat is crew-powered.
 content/transport/src/thing/Propulsion.ts	efficiency	Propulsion	THING-NATURE		Fraction of paddler effort that becomes way.
 content/transport/src/thing/Propulsion.ts	needs	Propulsion	THING-NATURE		What the propulsion pushes against.
@@ -126,7 +126,7 @@ server/src/mud/lib/expanse/Positioned.ts	linePosition	PositionedMixin	PLACE-FACT
 server/src/mud/lib/ground/Improvable.ts	improvementWork	ImprovableMixin	PLACE-FACT	AMBIGUOUS: labor banked into ground stays with the land, but it was the tenant's work (compensation-for-improvements question).	Improvement labor banked per job on the ground.
 server/src/mud/lib/husbandry/Bonded.ts	home	BondedMixin	LINK		Where a kept animal returns to (place id).
 server/src/mud/lib/husbandry/Cultivable.ts	fixedGround	CultivableMixin	THING-NATURE		Whether the cultivable is fixed ground or a container of soil.
-server/src/mud/lib/husbandry/Cultivable.ts	landRequirementM2	CultivableMixin	LEVER	AMBIGUOUS: authored on the productive kind (thing-nature) but explicitly the number that makes production scarce (a lever).	Square metres of land a productive object draws from its parcel.
+server/src/mud/lib/husbandry/Cultivable.ts	landRequirementM2	CultivableMixin	LEVER	AMBIGUOUS: authored on the productive kind (thing-nature) but explicitly the number that makes production scarce (a lever).	Square meters of land a productive object draws from its parcel.
 server/src/mud/lib/husbandry/Growing.ts	_cycleCount	GrowingMixin	THING-NATURE		Ratoon cycles cut and regrown (instance state).
 server/src/mud/lib/husbandry/Growing.ts	discipline	GrowingMixin	THING-NATURE		Discipline the plant's keeping exercises.
 server/src/mud/lib/husbandry/Growing.ts	groundPart	GrowingMixin	LINK		Key of the ground part the plant stands in.
@@ -350,7 +350,7 @@ server/src/mud/lib/expanse/Expanse.ts	prevailingDeg	Expanse	PLACE-FACT		prevaili
 server/src/mud/lib/expanse/Expanse.ts	trafficDefault	Expanse	PLACE-FACT		seeded traffic density
 server/src/mud/lib/fire/Burner.ts	bellowsMultiplier	BurnerMixin	THING-NATURE		bellows temperature multiplier
 server/src/mud/lib/fire/Burner.ts	burnTemperatureK	BurnerMixin	THING-NATURE		vessel temperature ceiling
-server/src/mud/lib/fire/Burner.ts	draught	BurnerMixin	THING-NATURE		air control setting
+server/src/mud/lib/fire/Burner.ts	draft	BurnerMixin	THING-NATURE		air control setting
 server/src/mud/lib/fire/Burner.ts	flameEnclosed	BurnerMixin	THING-NATURE		construction fact of the lamp
 server/src/mud/lib/fire/Burner.ts	fuelBed	BurnerMixin	THING-NATURE	AMBIGUOUS	seeded starting fuel charge is instance state but also mints fuel from nothing (small faucet)
 server/src/mud/lib/fire/Burner.ts	fuelCapacityKg	BurnerMixin	THING-NATURE		fuel bed capacity
@@ -421,7 +421,7 @@ server/src/mud/lib/zone/SpatialZone.ts	climateOffsetK	SpatialZone	PLACE-FACT		cl
 server/src/mud/lib/zone/SpatialZone.ts	continentality	SpatialZone	PLACE-FACT		continentality
 server/src/mud/lib/zone/SpatialZone.ts	deposit	SpatialZone	PLACE-FACT	AMBIGUOUS	the orebody under the land is geology but sets the mining yield the economy takes as given
 server/src/mud/lib/zone/SpatialZone.ts	elevation	SpatialZone	PLACE-FACT		elevation
-server/src/mud/lib/zone/SpatialZone.ts	favours	SpatialZone	LEVER		spawn-table multiplier by material tag
+server/src/mud/lib/zone/SpatialZone.ts	favors	SpatialZone	LEVER		spawn-table multiplier by material tag
 server/src/mud/lib/zone/SpatialZone.ts	groundCharacter	SpatialZone	PLACE-FACT		soil character of the land
 server/src/mud/lib/zone/SpatialZone.ts	horizon	SpatialZone	PLACE-FACT	AMBIGUOUS	what may/must be seen from here: a sightline fact vs an author's presentational choice
 server/src/mud/lib/zone/SpatialZone.ts	latitude	SpatialZone	PLACE-FACT		latitude
@@ -447,7 +447,7 @@ server/src/mud/platform/idea/species/Species.ts	lifespanMin	Species	THING-NATURE
 server/src/mud/platform/idea/species/Species.ts	naturalAttacks	Species	THING-NATURE		species biology
 server/src/mud/platform/idea/species/Species.ts	production	Species	THING-NATURE		what the species yields while kept
 server/src/mud/platform/idea/species/Species.ts	stature	Species	THING-NATURE		species biology
-server/src/mud/platform/thing/Tariff.ts	labourIndexed	Tariff	INSTITUTION-POLICY		the house's pricing rule
+server/src/mud/platform/thing/Tariff.ts	laborIndexed	Tariff	INSTITUTION-POLICY		the house's pricing rule
 server/src/mud/platform/thing/Tariff.ts	serviceDisciplines	Tariff	INSTITUTION-POLICY		which trade a service's hand must hold
 server/src/mud/platform/thing/Tariff.ts	services	Tariff	INSTITUTION-POLICY		offer key to service mapping
 server/src/mud/platform/thing/WaterHose.ts	lengthM	WaterHose	THING-NATURE		hose length
@@ -480,11 +480,11 @@ content/trade-dairying/src/thing/Wheel.ts	wedgesPerWheel	Wheel	THING-NATURE		how
 content/trade-diving/src/thing/Hoist.ts	bell	Hoist	LINK		row of the diving bell this hoist carries
 content/trade-drilling/src/thing/Wellhead.ts	bodyKey	Wellhead	PLACE-FACT		the subsurface body an authored hole already stands in (venue history of the ground)
 content/trade-drilling/src/thing/Wellhead.ts	claimPath	Wellhead	LINK		the claim the hole was sited on
-content/trade-drilling/src/thing/Wellhead.ts	depthM	Wellhead	PLACE-FACT		metres sunk, the hole's physical fact in the ground
-content/trade-drilling/src/thing/Wellhead.ts	linedToM	Wellhead	PLACE-FACT		metres of casing in the hole
+content/trade-drilling/src/thing/Wellhead.ts	depthM	Wellhead	PLACE-FACT		meters sunk, the hole's physical fact in the ground
+content/trade-drilling/src/thing/Wellhead.ts	linedToM	Wellhead	PLACE-FACT		meters of casing in the hole
 content/trade-drilling/src/thing/Wellhead.ts	outfitPath	Wellhead	LINK		the outfit whose payroll is sinking the hole
 content/trade-forestry/src/lib/Stand.ts	mix	StandMixin	PLACE-FACT		the tree species that stand in a wood
-content/trade-forestry/src/place/Wood.ts	areaM2	Wood	PLACE-FACT		square metres of ground, rain catchment
+content/trade-forestry/src/place/Wood.ts	areaM2	Wood	PLACE-FACT		square meters of ground, rain catchment
 content/trade-forestry/src/place/Wood.ts	woodName	Wood	EXPRESSION		what the wood is called, for prose
 content/trade-haulage/src/thing/RateBoard.ts	carrierPath	RateBoard	LINK		whose tariff the board shows
 content/trade-ice/src/thing/Scraper.ts	sweepM2	Scraper	THING-NATURE		area one pass of the tool clears
@@ -515,7 +515,7 @@ content/transport/src/idea/Harbor.ts	book	Harbor	LINK		the berth book keeping th
 content/transport/src/idea/Harbor.ts	exempt	Harbor	LEVER	AMBIGUOUS	city craft exempt from the hail/dues: a privilege the governing committee posts, yet also the harbor institution's own criteria
 content/transport/src/idea/Harbor.ts	office	Harbor	LINK		the harbor office row
 content/transport/src/idea/Harbor.ts	quays	Harbor	PLACE-FACT	AMBIGUOUS	quay lengths/depths are physical, but maxDraftM per quay is harbormaster policy (grain)
-content/transport/src/idea/Harbor.ts	rates	Harbor	LEVER	AMBIGUOUS	posted dues per metre per day: money the world imposes on ships, posted by the works committee; also reads as the harbor institution's own price
+content/transport/src/idea/Harbor.ts	rates	Harbor	LEVER	AMBIGUOUS	posted dues per meter per day: money the world imposes on ships, posted by the works committee; also reads as the harbor institution's own price
 content/transport/src/idea/Harbor.ts	roads	Harbor	LINK		the roadstead ships are sent to
 content/transport/src/idea/Harbor.ts	seat	Harbor	INSTITUTION-POLICY		which business position keeps the harbor (office hours = its roster)
 content/transport/src/place/HarborOffice.ts	harbor	HarborOffice	LINK		the port this is the office of
@@ -534,7 +534,7 @@ content/water/src/thing/ControlStructure.ts	at	ControlStructure	PLACE-FACT		posi
 content/water/src/thing/ControlStructure.ts	controlKind	ControlStructure	EXPRESSION		presentation only (weir/gate/dam word)
 content/water/src/thing/ControlStructure.ts	divertsTo	ControlStructure	LINK		the reach the withheld share is sent to
 content/water/src/thing/ControlStructure.ts	generates	ControlStructure	PLACE-FACT		whether a turbine is fitted to the works
-content/water/src/thing/ControlStructure.ts	headM	ControlStructure	PLACE-FACT		metres of fall the structure commands
+content/water/src/thing/ControlStructure.ts	headM	ControlStructure	PLACE-FACT		meters of fall the structure commands
 content/water/src/thing/ControlStructure.ts	ownerRef	ControlStructure	LINK	AMBIGUOUS	who holds the works: a title record rather than a link owned by the source side
 content/water/src/thing/ControlStructure.ts	passFraction	ControlStructure	INSTITUTION-POLICY	AMBIGUOUS	gate setting is the operator's, but it allocates water downstream users depend on (a lever with a stake)
 content/water/src/thing/ControlStructure.ts	reachRef	ControlStructure	LINK		the reach it sits on
@@ -614,18 +614,18 @@ server/src/mud/lib/material/Solidity.ts	brokenTemplate	SolidityMixin	THING-NATUR
 server/src/mud/lib/material/Solidity.ts	thermalExpansion	SolidityMixin	THING-NATURE		linear thermal expansion
 server/src/mud/lib/material/Tempered.ts	temper	TemperedMixin	THING-NATURE		metal's temper state
 server/src/mud/lib/material/Volatility.ts	vaporizesAboveK	VolatilityMixin	THING-NATURE		vaporization temperature
-server/src/mud/lib/mould/Mould.ts	absorbent	MouldMixin	THING-NATURE		mould drinks water
-server/src/mud/lib/mould/Mould.ts	breaksTo	MouldMixin	THING-NATURE		what a consumed mould leaves
-server/src/mud/lib/mould/Mould.ts	castTemplate	MouldMixin	THING-NATURE		the shape a pool set in this mould becomes
-server/src/mud/lib/mould/Mould.ts	closedCavity	MouldMixin	THING-NATURE		cavity shut all round
-server/src/mud/lib/mould/Mould.ts	discipline	MouldMixin	THING-NATURE		the Discipline a pour exercises
-server/src/mud/lib/mould/Mould.ts	impressible	MouldMixin	THING-NATURE		soft medium a pattern can be pressed into
-server/src/mud/lib/mould/Mould.ts	impression	MouldMixin	THING-NATURE		impression the cavity holds (instance state)
-server/src/mud/lib/mould/Mould.ts	pourDurationS	MouldMixin	THING-NATURE		seconds a pour takes
-server/src/mud/lib/mould/Mould.ts	pressKind	MouldMixin	THING-NATURE		press behavior of the mould
-server/src/mud/lib/mould/Mould.ts	reusable	MouldMixin	THING-NATURE		reusable vs consumed mould
-server/src/mud/lib/mould/Mould.ts	riser	MouldMixin	THING-NATURE		has a riser feeding the freeze
-server/src/mud/lib/mould/Mould.ts	wearPerCast	MouldMixin	THING-NATURE		condition lost per cast
+server/src/mud/lib/mold/Mold.ts	absorbent	MoldMixin	THING-NATURE		mold drinks water
+server/src/mud/lib/mold/Mold.ts	breaksTo	MoldMixin	THING-NATURE		what a consumed mold leaves
+server/src/mud/lib/mold/Mold.ts	castTemplate	MoldMixin	THING-NATURE		the shape a pool set in this mold becomes
+server/src/mud/lib/mold/Mold.ts	closedCavity	MoldMixin	THING-NATURE		cavity shut all round
+server/src/mud/lib/mold/Mold.ts	discipline	MoldMixin	THING-NATURE		the Discipline a pour exercises
+server/src/mud/lib/mold/Mold.ts	impressible	MoldMixin	THING-NATURE		soft medium a pattern can be pressed into
+server/src/mud/lib/mold/Mold.ts	impression	MoldMixin	THING-NATURE		impression the cavity holds (instance state)
+server/src/mud/lib/mold/Mold.ts	pourDurationS	MoldMixin	THING-NATURE		seconds a pour takes
+server/src/mud/lib/mold/Mold.ts	pressKind	MoldMixin	THING-NATURE		press behavior of the mold
+server/src/mud/lib/mold/Mold.ts	reusable	MoldMixin	THING-NATURE		reusable vs consumed mold
+server/src/mud/lib/mold/Mold.ts	riser	MoldMixin	THING-NATURE		has a riser feeding the freeze
+server/src/mud/lib/mold/Mold.ts	wearPerCast	MoldMixin	THING-NATURE		condition lost per cast
 server/src/mud/lib/slot/Haulable.ts	draftFactor	HaulableMixin	THING-NATURE		rolling-resistance coupling of a cart
 server/src/mud/lib/slot/Haulable.ts	handedness	HaulableMixin	THING-NATURE		hands a cart takes to haul
 server/src/mud/lib/slot/Haulable.ts	passageMode	HaulableMixin	THING-NATURE		locomotion mode the cart's passage needs
@@ -640,7 +640,7 @@ server/src/mud/lib/structure/Structure.ts	extent	Structure	LINK		template-path p
 server/src/mud/lib/structure/Structure.ts	heightM	Structure	PLACE-FACT		height of the structure
 server/src/mud/lib/structure/Structure.ts	landmark	Structure	EXPRESSION		opt-in horizon emphasis, presentation not visibility
 server/src/mud/lib/structure/Structure.ts	showsLight	Structure	PLACE-FACT		shows a light by night
-server/src/mud/lib/structure/Structure.ts	storeys	Structure	PLACE-FACT		which places stand on which
+server/src/mud/lib/structure/Structure.ts	levels	Structure	PLACE-FACT		which places stand on which
 server/src/mud/lib/thermal/ClimateControl.ts	coolingCapacityW	ClimateControlMixin	THING-NATURE		cooling capacity of the unit
 server/src/mud/lib/thermal/ClimateControl.ts	setpointK	ClimateControlMixin	THING-NATURE		thermostat setpoint of the unit
 server/src/mud/lib/time/ClockDrifting.ts	beatError	ClockDriftingMixin	THING-NATURE		how far its beat is out: its regulation
@@ -686,7 +686,7 @@ server/src/mud/platform/thing/Sheet.ts	color	Sheet	THING-NATURE		paper color fro
 server/src/mud/platform/thing/Sheet.ts	page	Sheet	THING-NATURE		which page of the edition
 server/src/mud/platform/thing/Sheet.ts	sized	Sheet	THING-NATURE		sheet is sized
 server/src/mud/platform/thing/WaterSurface.ts	areaM2	WaterSurface	PLACE-FACT		water surface area
-server/src/mud/platform/thing/equipment/Projectile.ts	calibre	Projectile	THING-NATURE		diameter of the striking face
+server/src/mud/platform/thing/equipment/Projectile.ts	caliber	Projectile	THING-NATURE		diameter of the striking face
 server/src/mud/platform/thing/equipment/Weapon.ts	balanceFactor	Weapon	THING-NATURE		inert reserved balance override
 server/src/mud/platform/thing/equipment/Weapon.ts	exercises	Weapon	THING-NATURE		disciplines the weapon trains
 server/src/mud/platform/thing/equipment/Weapon.ts	length	Weapon	THING-NATURE		weapon length
@@ -709,7 +709,7 @@ content/trade-apiculture/src/thing/Hive.ts	broodVolumeM3	Hive	THING-NATURE		phys
 content/trade-apiculture/src/thing/Hive.ts	combDrawn	Hive	THING-NATURE		instance comb state
 content/trade-apiculture/src/thing/Hive.ts	superCapacityKg	Hive	THING-NATURE		box size bounding one rob
 content/trade-chandlery/src/thing/SoapKettle.ts	slakesTo	SoapKettle	THING-NATURE		chemistry: what quicklime slakes to
-content/trade-diving/src/thing/AirPump.ts	litresPerSpell	AirPump	THING-NATURE		pump's physical output per spell
+content/trade-diving/src/thing/AirPump.ts	litersPerSpell	AirPump	THING-NATURE		pump's physical output per spell
 content/trade-diving/src/thing/AirPump.ts	spellSeconds	AirPump	THING-NATURE		duration of one spell at the handles
 content/trade-farming/src/lib/CharacteredSoil.ts	areaM2	CharacteredSoilMixin	PLACE-FACT		ground area of the plot
 content/trade-farming/src/thing/HayBale.ts	baledMoistureFraction	HayBale	THING-NATURE		moisture stamped at baling
@@ -723,14 +723,14 @@ content/trade-haulage/src/thing/Warehouse.ts	baileePath	Warehouse	LINK		ref to t
 content/trade-medicine/src/thing/BloodUnit.ts	bloodSystem	BloodUnit	THING-NATURE		blood system compatibility is judged on
 content/trade-medicine/src/thing/BloodUnit.ts	bloodType	BloodUnit	THING-NATURE		true ABO phenotype of the unit
 content/trade-medicine/src/thing/BloodUnit.ts	donorKey	BloodUnit	LINK	AMBIGUOUS	ref to the donor, but it gates player gift credit (standing = LEVER)
-content/trade-medicine/src/thing/BloodUnit.ts	labelled	BloodUnit	THING-NATURE		whether the unit is tested/labelled
+content/trade-medicine/src/thing/BloodUnit.ts	labeled	BloodUnit	THING-NATURE		whether the unit is tested/labeled
 content/trade-mining/src/thing/instrument/AssayBench.ts	fee	AssayBench	INSTITUTION-POLICY	AMBIGUOUS	the house's own price, but on an NPC assay house nobody participates in it is a LEVER
 content/trade-mining/src/thing/instrument/AssayBench.ts	perSampleS	AssayBench	THING-NATURE		process time per sample
 content/trade-mining/src/thing/instrument/AssayBench.ts	setupS	AssayBench	THING-NATURE		muffle heat-up time
 content/trade-printing/src/thing/TypeCase.ts	font	TypeCase	THING-NATURE		sorts held in the case by glyph
 content/trade-quarrying/src/thing/Block.ts	piecesLeft	Block	THING-NATURE		pieces remaining in the block
 content/trade-sericulture/src/idea/Strain.ts	broods	Strain	THING-NATURE		biology: broods a year
-content/trade-sericulture/src/idea/Strain.ts	colour	Strain	THING-NATURE		cocoon colour of the race
+content/trade-sericulture/src/idea/Strain.ts	color	Strain	THING-NATURE		cocoon color of the race
 content/trade-sericulture/src/idea/Strain.ts	heritability	Strain	THING-NATURE		genetics h²
 content/trade-sericulture/src/idea/Strain.ts	key	Strain	SYSTEM		stable key
 content/trade-sericulture/src/idea/Strain.ts	label	Strain	EXPRESSION		what a keeper calls it
@@ -796,7 +796,7 @@ server/src/mud/lib/biome/Atmospheric.ts	enclosure	AtmosphericMixin	PLACE-FACT		c
 server/src/mud/lib/biome/Atmospheric.ts	roof	AtmosphericMixin	PLACE-FACT		what is over the place
 server/src/mud/lib/craft/Forming.ts	formTemplates	FormingMixin	THING-NATURE		fallback products the instrument makes
 server/src/mud/lib/craft/Forming.ts	forms	FormingMixin	THING-NATURE		the forms this instrument makes
-server/src/mud/lib/description/Labelled.ts	label	LabelledMixin	EXPRESSION		the player's own name for the thing
+server/src/mud/lib/description/Labeled.ts	label	LabeledMixin	EXPRESSION		the player's own name for the thing
 server/src/mud/lib/description/Named.ts	alternateNames	NamedMixin	EXPRESSION		nicknames/titles
 server/src/mud/lib/description/Named.ts	honorific	NamedMixin	EXPRESSION		formal address prefix
 server/src/mud/lib/description/Named.ts	name	NamedMixin	EXPRESSION		proper name
@@ -840,7 +840,7 @@ server/src/mud/lib/material/Combustion.ts	burning	CombustionMixin	THING-NATURE		
 server/src/mud/lib/material/Constructed.ts	constructionForm	ConstructedMixin	THING-NATURE		construction form word
 server/src/mud/lib/material/Edibility.ts	servingKg	EdibilityMixin	THING-NATURE		one serving's mass
 server/src/mud/lib/material/Fusion.ts	castTemplate	FusionMixin	THING-NATURE		what a frozen pool mints
-server/src/mud/lib/material/Fusion.ts	chillsTo	FusionMixin	THING-NATURE		what it sets as against a mould
+server/src/mud/lib/material/Fusion.ts	chillsTo	FusionMixin	THING-NATURE		what it sets as against a mold
 server/src/mud/lib/material/Fusion.ts	ruinedByFreezing	FusionMixin	THING-NATURE		freezing ruins it
 server/src/mud/lib/material/Porosity.ts	soddenTemplate	PorosityMixin	THING-NATURE		what a soaked good leaves
 server/src/mud/lib/material/Porosity.ts	wetStrength	PorosityMixin	THING-NATURE		strength retained when wet

@@ -9,7 +9,7 @@ answered the question a player asks by standing somewhere:
 | | owned by | answered |
 |---|---|---|
 | the **column** — strata, the orebody | `trade-mining`'s `Deposit` | only where a mine was cut |
-| the **surface character** — texture, drainage, pH | `trade-farming`'s `GroundCharacter` | only where a field was ploughed |
+| the **surface character** — texture, drainage, pH | `trade-farming`'s `GroundCharacter` | only where a field was plowed |
 | the **floor** — the thing you sit on | a `Floor` row 27 rooms authored | almost nowhere |
 
 ⭐ And the third was not merely sparse: `sit`, `lie` and `kneel` were
@@ -65,14 +65,14 @@ two authors to disagree in. The market square and the goods yards are the
 shipped proof, and they reach the same answer from *different rungs*.
 
 ⭐ And `contrived` is what lets the list stay closed: a material the fold
-does not recognise gets an honest answer and everything downstream keeps
+does not recognize gets an honest answer and everything downstream keeps
 working, so an author can invent matter without a kernel MR.
 
 ---
 
 ## The two questions that are NOT the same question
 
-> (rubber build) A storey standing `on:` another — a roof terrace — has
+> (rubber build) A level standing `on:` another — a roof terrace — has
 > the roof of the place below for a floor: `isOnGrade()` answers `false`
 > there. Every other floor keeps the derivation below unchanged.
 
@@ -236,8 +236,8 @@ floor's place — the same function the river's snowpack reads, so the
 snow on the ground and the snow in the catchment can never disagree.
 The gate is a fact about the PLACE (on grade and under the sky), never a
 class test: an indoor floor answers 0 because nothing falls on it.
-Memoised per weather segment; an unresolved site or weather locality
-answers 0 and is NOT memoised (unknown must never be cached as bare).
+Memoized per weather segment; an unresolved site or weather locality
+answers 0 and is NOT memoized (unknown must never be cached as bare).
 
 `getSnowBand()` reads `none · dusting · ankle-deep · knee-deep · deep`
 (dials `climate.snow.bandM.*`); a second markup augmenter appends the
@@ -252,7 +252,7 @@ at or below freezing (the sync air, `BiomeApi.airFor`) — and `look` says
 *"A skin of ice lies on the standing water."* The floor is not
 `Thermal` and does not become one for this.
 
-Seams: shovelled or trodden snow (a stored `snowRemovedMm` subtracting
+Seams: shoveled or trodden snow (a stored `snowRemovedMm` subtracting
 from the derivation → the locomotion-on-snow slate); meltwater into the
 room's soil (soil still discards `frozen` → field-substrate-slate).
 ⭐ The **per-area** form of the cleared-snow seam shipped on ONE floor —
@@ -417,10 +417,10 @@ the mixin and answers nothing is *visibly* broken instead of silently free.
 a kernel controller may know neither, which is what the other two hooks are
 for.
 
-⚠ **`plough` nearly went silent in the move.** It was listed in
-`ImprovableMixin`'s contributions, and ploughing is not improvement, so it
+⚠ **`plow` nearly went silent in the move.** It was listed in
+`ImprovableMixin`'s contributions, and plowing is not improvement, so it
 could not travel with them. The tract (`Tract`) now declares its own
-`commandContributions` naming `plow.yaml` (the view was `plough` until
+`commandContributions` naming `plow.yaml` (the view was `plow` until
 controllers-are-io's one view, one word) — mixins **union** with a class's
 own static, so it sits beside the mixin's three platform views. **Every
 controller test would still have passed.**
@@ -431,7 +431,7 @@ A `Deposit` holds `fluids: FluidBody[]` beside its lode — and the two
 share no field, which is the point. A lode is a **plane you cut**; a
 fluid body is a **volume you tap**.
 
-Modelling a reservoir as a flat-lying lode was considered and refused on
+Modeling a reservoir as a flat-lying lode was considered and refused on
 the geometry alone: `surfaceReadingAt` returns `null` for a flat plane (a
 horizontal lode has no horizontal normal, so there is no surface trace to
 stand beside), so a `dip: 0` slab would have had **no surface read at
@@ -443,7 +443,7 @@ that and not authored** — `legAt(body, x, y)` runs from the structure
 surface down to the spill depth, which is the full `closureM` directly
 over the crest and **nothing at the rim**. That is what makes a
 structural survey worth paying for rather than decorative: a bore at the
-rim of a charged trap finds a metre of it and the same money at the crest
+rim of a charged trap finds a meter of it and the same money at the crest
 finds forty. Capacity derives from the same shape (`π·a·b·closure / 3`).
 
 ⭐ Three reads, all pure, all seeded off `seedFor(address)`:

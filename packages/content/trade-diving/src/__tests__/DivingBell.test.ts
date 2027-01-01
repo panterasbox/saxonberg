@@ -51,10 +51,10 @@ describe('the diving bell (C2)', () => {
     const read = vi.spyOn(BiomeApi, 'mediumFor');
     read.mockReturnValue(at(0));
     expect(b.waterlineFraction()).toBeCloseTo(0, 5);
-    expect(b.airLitres()).toBeCloseTo(1500, 0);
+    expect(b.airLiters()).toBeCloseTo(1500, 0);
     read.mockReturnValue(at(10));
     expect(b.waterlineFraction()).toBeCloseTo(0.5, 5);
-    expect(b.airLitres()).toBeCloseTo(750, 0);
+    expect(b.airLiters()).toBeCloseTo(750, 0);
   });
 
   it('⭐ breathing in it fouls it; an air barrel freshens it', () => {

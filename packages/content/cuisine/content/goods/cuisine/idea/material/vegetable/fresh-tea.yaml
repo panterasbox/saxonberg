@@ -42,6 +42,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 760000, fibre: 60000, carb: 50000, protein: 60000, fat: 10000, vitamin-c: 2500, caffeine: 7000 }
+  nutrientAmounts: { water: 760000, fiber: 60000, carb: 50000, protein: 60000, fat: 10000, vitamin-c: 2500, caffeine: 7000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }
   tags: [food, fresh-tea, raw]

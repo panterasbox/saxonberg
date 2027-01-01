@@ -7,7 +7,7 @@
  *     `wAC / absorptionReference`, capped at 1.
  *  2. ⚠ Cloth's clo is UNCHANGED by the migration: for every shipped
  *     material above the cutoff, the old textiles arithmetic and the new
- *     law agree to 1e-12 at every wetness; and no shipped fibre or leather
+ *     law agree to 1e-12 at every wetness; and no shipped fiber or leather
  *     material sits at or under the cutoff (the only place the new cutoff
  *     could have changed a garment).
  */
@@ -92,14 +92,14 @@ describe('the one wet law', () => {
     }
   });
 
-  it('⚠ and no shipped fibre or leather sits at or under the cutoff', () => {
+  it('⚠ and no shipped fiber or leather sits at or under the cutoff', () => {
     // ⚠ An ELASTOMER-faced cloth (the rubber build's rubberized cloth) is
     // impermeable on purpose — that is what the rubber skin is for, and it
     // shipped after the migration, so it changed no garment's clo. So is an
     // OILED cloth (size and carrying W6's oilskin): the linseed is the point.
     const cloth = materialRows().filter(
       (r) =>
-        r.tags.some((t) => ['textile', 'fibre', 'leather', 'hide'].includes(t)) &&
+        r.tags.some((t) => ['textile', 'fiber', 'leather', 'hide'].includes(t)) &&
         !r.tags.includes('elastomer') &&
         !r.tags.includes('oiled'),
     );

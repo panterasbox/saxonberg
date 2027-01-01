@@ -9,7 +9,7 @@
  * service, so whether the lamps are burning is derived from the hour and
  * from whether the covering extent paid for this street tonight — not from
  * a premises' meter. There is deliberately no lamp OBJECT anywhere in the
- * world — nobody binds a street lamp, and minting one identical fuelled
+ * world — nobody binds a street lamp, and minting one identical fueled
  * thing per street would be forty-one fuel reserves reconciling to produce
  * the same number.
  *

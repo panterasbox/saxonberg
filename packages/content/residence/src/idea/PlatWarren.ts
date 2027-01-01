@@ -262,7 +262,7 @@ export default class PlatWarren extends PlatWarrenBase {
    *
    * ⭐ Directioned by the plat's **gate ring**: which side of the road
    * your house is on. It used to be directioned by the lot LEAF
-   * (`lot-7`, what is stencilled on the stake), which is not a
+   * (`lot-7`, what is stenciled on the stake), which is not a
    * direction — a grid refuses a non-cardinal exit into its own zone, so
    * every yard had to be pushed into a zone of its own to make the edge
    * legal at all. A road runs along one axis and leaves the other six

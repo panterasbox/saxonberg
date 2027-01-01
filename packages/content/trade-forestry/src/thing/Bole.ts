@@ -77,7 +77,7 @@ export type SawPlan = ActPlan<SawCharge, SawTaken, SawRefusal>;
 /** Kilograms one cross-cut length of timber takes off the bole. */
 export const TIMBER_MASS_KG = 24;
 
-/** Cubic metres of trunk a standard yields — what the mint sizes by. */
+/** Cubic meters of trunk a standard yields — what the mint sizes by. */
 export const BOLE_M3 = 0.9;
 
 /** Cross-cut lengths a standard's bole carries. */
@@ -112,7 +112,7 @@ export const RIVE_MS = 20_000;
 export const RIVE_EFFORT_W = 550;
 /**
  * ⭐ Below this `cleavability` a wood will not open along its grain at
- * all — the fibres interlock (elm) and the froe only bruises it. An
+ * all — the fibers interlock (elm) and the froe only bruises it. An
  * author's number, recorded (plan D17).
  */
 export const RIVE_FLOOR = 0.3;
@@ -197,7 +197,7 @@ export default class Bole extends BoleBase {
    *  - `cut` — the cross-cut: a length of round timber, to hand; it wants a
    *    felling axe among the bound tools;
    *  - `rive` — a length split into a stack of green billets, as many as
-   *    the wood's grain lets it open clean into; a wood whose fibres
+   *    the wood's grain lets it open clean into; a wood whose fibers
    *    interlock (`cleavability` under {@link RIVE_FLOOR}) will not rive;
    *  - `saw` — the charge on the carriage (one green length of wood); the
    *    SAW paces the cut, so the plan is driven by the verb and its

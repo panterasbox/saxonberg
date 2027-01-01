@@ -591,7 +591,7 @@ suite('⭐⭐ sugar grains by solubility (AC 6, 2)', () => {
     // now, and a due stamp written BEFORE the set drains the STRIKE (the
     // drain runs ahead of the set in a read). So: set first, re-stamp after.
     const cone = await hand(boiler, T.cone, {
-      keywords: ['cone', 'sugar cone', 'mould', TAG.cone2],
+      keywords: ['cone', 'sugar cone', 'mold', TAG.cone2],
       interiorMaterial: M.strike,
       interiorAmount: 6,
       interiorPayload: { dissolvedSolidsKgPerL: 1.3, purity: 0.92, grade: 'fine', nucleated: true },
@@ -640,7 +640,7 @@ suite('⭐⭐ sugar grains by solubility (AC 6, 2)', () => {
     await pocketJar(boiler);
     // (staged) A mold of maple strike, on the sugarbush's ground.
     const cone = await hand(boiler, T.cone, {
-      keywords: ['cone', 'mould', TAG.cone3],
+      keywords: ['cone', 'mold', TAG.cone3],
       interiorMaterial: M.mapleStrike,
       interiorAmount: 5,
       interiorPayload: { dissolvedSolidsKgPerL: 1.4, purity: 0.97 },
@@ -843,7 +843,7 @@ suite('⭐⭐ one wall exchange — a cask remembers (AC 3, 4)', () => {
     boiler = await at(boiler.handle, CURING);
     // (staged) A poor cone, on a pot; a fine strike in a pail.
     await pocketJar(boiler);
-    const cone = await hand(boiler, T.cone, { keywords: ['cone', 'mould', TAG.cone7], gradeBand: 'poor' });
+    const cone = await hand(boiler, T.cone, { keywords: ['cone', 'mold', TAG.cone7], gradeBand: 'poor' });
     const pots = await idsHere(boiler, 'pot');
     await take(boiler, `#${cone}`);
     expectOk(await boiler.cmd(`put #${cone} on #${pots[pots.length - 1]}`));
@@ -859,7 +859,7 @@ suite('⭐⭐ one wall exchange — a cask remembers (AC 3, 4)', () => {
     const loaf = await examine(boiler, `#${cone}:i`);
     expect(loaf, `the cast in the poor mold: ${loaf}`).toMatch(/loaf/i);
     expect(loaf).not.toMatch(/looks fine/i);
-    // ⚠ A loaf's `look` reads its COLOUR (head to foot, by grade, claying
+    // ⚠ A loaf's `look` reads its COLOR (head to foot, by grade, claying
     // lifts it), never a band word; the cast's grade is read back staged.
     const cast = (await evalOn(boiler, TERMINUS, TAG.cone7, `JSON.stringify(this.getContents().map((c) => c.getGrade?.()?.getBand?.() ?? null))`)) as Array<string | null>;
     note(`  [7] the cast's grade: ${JSON.stringify(cast)}`);
@@ -1204,9 +1204,9 @@ suite('⭐⭐ one vaporization — the kiln, the copper, the retort (AC 7, 8)', 
     await say(potter, 'light kiln');
     // ⚠ Eight hours, not ten, and every read inside the potter's night: she
     // is back at 06:00 and unloads a kiln (run 2 found the jug out of it).
-    // At a WIDE draught: run 4's kiln held 1395 K and fired the jug to
+    // At a WIDE damper: run 4's kiln held 1395 K and fired the jug to
     // earthenware, short of the stoneware rung the salt glaze is laid at.
-    const fired = await say(potter, 'fire kiln --draught wide for 8 hours');
+    const fired = await say(potter, 'fire kiln --damper wide for 8 hours');
     note(`  [12] fire: ${fired}`);
     // ⚠ Smelled within the hour: the salt goes to vapor minutes into the
     // firing (its own wake), the chamber keeps nine tenths, and the tenth

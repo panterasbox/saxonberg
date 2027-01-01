@@ -1,5 +1,5 @@
 /**
- * `useIsCompact` — and the one behaviour that makes it usable.
+ * `useIsCompact` — and the one behavior that makes it usable.
  *
  * ⚠ **It must SUBSCRIBE, not read once.** Dragging a desktop window
  * narrow is how anybody will actually test the mobile chrome, and a

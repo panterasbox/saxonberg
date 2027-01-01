@@ -71,7 +71,7 @@ naturally typed and the call sites unchanged. A real `WeakRef<>` is the
 wrong tool specifically: `StuffApi` holds strong refs in its registries
 while an object is registered, so a `WeakRef` could essentially never clear
 while the target is live, and after `unregister` it clears
-nondeterministically on GC timing — importing irreproducible behaviour
+nondeterministically on GC timing — importing irreproducible behavior
 into a residency story that is otherwise deterministic and tested.
 
 ### Declaring it
@@ -160,7 +160,7 @@ documentation value exactly as this paragraph anticipated. See
 axis from the resolving exemplars, and worth telling apart.
 
 ⭐⭐ **Since the scan sweep (2026-10-14) the identity axis names its
-KIND, and the kind is runtime behaviour.** The house rule is *content
+KIND, and the kind is runtime behavior.** The house rule is *content
 loads when a player's act forces it, by following authored references —
 never by searching, never at boot without a written reason* — and the
 kind of an identity reference is what says WHEN its target loads:
@@ -958,7 +958,7 @@ that wants "like that one, but different" uses `extends:`, never a
 per-subsystem parent field — which is exactly what biome's private
 `_extendsBiomePath` was, and it is gone.
 
-Two neighbours remain genuinely distinct and are not it: path-*ancestry*
+Two neighbors remain genuinely distinct and are not it: path-*ancestry*
 as taxonomy (species clades read the path chain, not field data), and
 `Zone.lookupField` (field inheritance through the *zone* tree, resolved
 per read — *what is true everywhere inside here*, versus `extends`'

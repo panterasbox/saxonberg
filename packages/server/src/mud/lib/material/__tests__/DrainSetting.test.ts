@@ -1,6 +1,6 @@
 /**
  * DrainSetting — the drain set's law is the MATTER's (B104): its rate under
- * a load, the moisture a pressing leaves, and what drains off. The mould
+ * a load, the moisture a pressing leaves, and what drains off. The mold
  * only integrates it.
  */
 import { describe, it, expect } from 'vitest';
@@ -29,8 +29,8 @@ describe('DrainSetting', () => {
     expect(d.moistureAt(4, 0.15)).toBeLessThan(0.4);
   });
 
-  it('⭐ an absorbed drain ignores the load and slows as the mould wets', () => {
-    const d = new DrainSetting({ ...CURD, absorbedByMould: true });
+  it('⭐ an absorbed drain ignores the load and slows as the mold wets', () => {
+    const d = new DrainSetting({ ...CURD, absorbedByMold: true });
     expect(d.loadRatio(1000, 10)).toBe(0);
     expect(d.ratePerDay(0, 0)).toBeCloseTo(0.5, 9);
     expect(d.ratePerDay(0, 0.5)).toBeCloseTo(0.25, 9);

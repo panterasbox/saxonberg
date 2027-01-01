@@ -23,14 +23,14 @@ data:
   longDescription: |
     Long low walls of green bricks set on edge with gaps between, row after row, each row roofed with a strip of tarred canvas on short poles. The wind comes through the gaps and the canvas flaps and the bricks go slowly from dark to pale.
 
-    The moulding shed is north. East is the clamp ground.
+    The molding shed is north. East is the clamp ground.
   coords: { x: 2, y: -1, z: 0 }
   props:
     # ⭐ The drying wall: bricks are set ON it (the air reaches every face).
     - /world/terminus/country/hearts-delight/brickfield/thing/hack
   exits:
     north:
-      destination: /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+      destination: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
       media: [ground]
       edgeMinutes: 1
     east:

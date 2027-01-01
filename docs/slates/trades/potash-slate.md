@@ -18,7 +18,7 @@
 
 **Sits on:** [mining.md](../../subsystems/mining.md) § the clamp (`trade-fuel`) ·
 [maturation.md](../../subsystems/maturation.md) § `evaporative` ·
-[mould.md](../../subsystems/mould.md) · [glass.md](../../subsystems/glass.md) ·
+[mold.md](../../subsystems/mold.md) · [glass.md](../../subsystems/glass.md) ·
 [forestry.md](../../subsystems/forestry.md) · [fire.md](../../subsystems/fire.md) ·
 [soil.md](../../subsystems/soil.md) · [instrumentation.md](../../subsystems/instrumentation.md) ·
 cleanliness (this MR).
@@ -44,7 +44,7 @@ chain](../../subsystems/potash.md); burnt ground is § 7 below.*
 controlled — the ash-burner (*Aschenbrenner*) and the clearing settler
 burned felled wood **in heaps or pits**, giving concentrated, high-grade ash
 (settlers' ash was often their first cash crop). Wildfire ash was never a
-potash source at scale: millimetres over the ground, mixed with soil and
+potash source at scale: millimeters over the ground, mixed with soil and
 char, ruined by the first heavy rains. So **big ash behaves like foraging,
 not an RGO** — and foraging is not designed yet.
 
@@ -58,8 +58,8 @@ process). Big ash is the forest converted.
 ## 2. The burn — the clamp's other end **[DECIDED]**
 
 *Superseded by the code: the heap shipped as `AshPit extends Firebox`, a
-big Burner driven by `stoke`/`ignite`/`draught`/`sweep` in game time — not
-the clamp at the open draught, and no `burn` alias of `char` —
+big Burner driven by `stoke`/`ignite`/`damper`/`sweep` in game time — not
+the clamp at the open draft, and no `burn` alias of `char` —
 [potash.md § The chain, "Why the pit is its own
 `Firebox`"](../../subsystems/potash.md). Strength carried on the ash:
 potash.md's blockquote + § The numbers.*
@@ -88,7 +88,7 @@ corrosion.*
 
 *Superseded by the code: the boil is the kernel latent-heat PLATEAU
 (`IronPot`), not a third `evaporative` profile — [maturation.md § Note —
-the potash build](../../subsystems/maturation.md). The pot as mould, the
+the potash build](../../subsystems/maturation.md). The pot as mold, the
 closed ash loop, `calcine` to pearl ash and grade end to end shipped —
 [potash.md § The numbers, § The places](../../subsystems/potash.md); the
 glass LEAN is resolved (the glass melt is ungraded — potash.md § Limits).*
@@ -102,9 +102,9 @@ glass LEAN is resolved (the glass melt is ungraded — potash.md § Limits).*
 | **caustic lye** | with slaked lime, for hard soap | ✅ **in this build** |
 | bucking | laundry: lye through packed linen | cleanliness's, when it wants it |
 | dyeing | the woad and indigo vat needs an alkali | a hook for the dye trade |
-| glazes | ash glaze | waits on pottery (the moulding slate puts it after brick) |
+| glazes | ash glaze | waits on pottery (the molding slate puts it after brick) |
 | fertilizer | potassium for the field | waits on **soil's potassium reserve** (§ 7) |
-| saltpetre | nitre-earth leached through wood ash | a hook for a powder epoch |
+| saltpetre | niter-earth leached through wood ash | a hook for a powder epoch |
 
 **Competition is the markets doctrine**: glass and soap bid on the same line
 (*dealing is a bid on a line of any counter*), and **imports set the
@@ -140,7 +140,7 @@ fire.md's deferred list and an unwatched fire freezes, so:
   integral soil and rivers use; the first heavy rains decide what remains.
 - ⭐ **Where the leached potash goes**: into **the soil**, which needs a
   **potassium reserve** it does not have (soil's four are moisture, nitrogen,
-  organic matter, structure — *unmodelled is not zero*; a burn really does
+  organic matter, structure — *unmodeled is not zero*; a burn really does
   fertilize, which is why swidden works), and into **the water** — a burnt
   catchment's runoff is alkaline and turbid, and post-fire fish kills are
   real.
@@ -160,7 +160,7 @@ fire.md's deferred list and an unwatched fire freezes, so:
 |---|---|---|
 | **kelp and glasswort ash** | seaweed or salt-marsh plants burned on the shore (the Scottish kelp boom, Spanish *barilla*) | ⭐ **in this build** — the same burn with **wrack** as feedstock; [underwater-slate](../engine/underwater-slate.md) § 13's strandline is the kelp-burner's input |
 | natron | mineral soda from dried lake beds | a deposit hook for a desert realm |
-| Leblanc (1791) | salt + sulphuric acid + limestone + coal | industrial; its acid gas killed the countryside and Britain's **Alkali Act (1863)** made the first pollution inspectorate — lens 4 and 7 for that epoch |
+| Leblanc (1791) | salt + sulfuric acid + limestone + coal | industrial; its acid gas killed the countryside and Britain's **Alkali Act (1863)** made the first pollution inspectorate — lens 4 and 7 for that epoch |
 | Solvay (1860s) | the ammonia process | the epoch after |
 
 ⭐ **Not interchangeable everywhere, by chemistry**: in glass both are flux
@@ -177,8 +177,8 @@ Tags](../../subsystems/potash.md).*
 The sugar build (its [slate](./sugar-slate.md),
 a draft to be talked through in its own session) shares: **the boil** (brine,
 sap, lye and cane juice — four `evaporative` profiles of one mechanism) ·
-**the set** (the pot cake here; the conical sugar-loaf mould that **drains**
-its molasses there, the mould subsystem's draining shape) · ⭐ **the fuel
+**the set** (the pot cake here; the conical sugar-loaf mold that **drains**
+its molasses there, the mold subsystem's draining shape) · ⭐ **the fuel
 loop** (bagasse fuels the sugar boil, and **its ash is little ash** for the
 ashery — cane-mill ash went back on the fields) · **lime** (causticizing
 here, tempering the juice there) · **grade by sequence** (raw → pearl here;
@@ -201,7 +201,7 @@ first boiling white → later darker there).
 4. **Values** — ⚠ forest glass consumed Europe's woods; colonial potash came
    from clearing; ⚠ **the kelp boom drove the Highland Clearances** (tenants
    moved to the coast to burn kelp for the landlord); Leblanc poisoned its
-   neighbours. *A forest or a glasshouse* has no right answer — lens 4 and
+   neighbors. *A forest or a glasshouse* has no right answer — lens 4 and
    the accountability ledger, never an engine rule.
 5. **Continuity** — ash → soda → Leblanc → Solvay fill the same roles;
    `burn` rides `char`.
@@ -212,7 +212,7 @@ first boiling white → later darker there).
    ordinance; later a pollution inspectorate for alkali works.
 
 **Altitude** — *invariant*: one material and one set of roles whatever the
-source; the draught decides what stays. *Grain*: ash fractions, the egg
+source; the draft decides what stays. *Grain*: ash fractions, the egg
 test's threshold, the leach rate. *Title*: Hanging Wood's ash-burner,
 Wharfside's ashery.
 

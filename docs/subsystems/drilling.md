@@ -35,7 +35,7 @@ be a room.
 
 ⭐ `GroundPointMixin` composes `GroundQueryMixin`, which is the
 place-based position trio — resolve the deposit through the zone
-citation, convert the cell to metres through `cellSize`, derive the seed
+citation, convert the cell to meters through `cellSize`, derive the seed
 from the covering Locality's address. That trio had been written three
 times privately (`trade-mining`'s `SurveyReading`, `trade-farming`'s
 `SoilReading`, and this build's channel would have been the fourth)
@@ -59,7 +59,7 @@ leg(x,y)  = topZ − spillZ = closureM × (1 − r)
 at all at the rim.** That is the single most load-bearing piece of
 arithmetic in the trade, because it is what makes the structural survey
 worth paying for rather than decorative: **a bore at the rim of a charged
-trap finds a metre of it and the same money at the crest finds forty.**
+trap finds a meter of it and the same money at the crest finds forty.**
 
 ⚠ The first cut of this was a SLAB — `topZ`/`baseZ` authored on the body,
 uniform wherever the trap covered you — and writing the channel's prose
@@ -101,7 +101,7 @@ prospector's first real gain is being able to chase deep ground at all.
 ⚠⚠ **And the quoted half-width is a fraction of the READING, never of
 the truth.** A bracket scaled off the truth would **leak the truth
 exactly**: quote *± 55 m* at a half fraction and the reader knows the
-crest is at 110 m to the metre, which makes an untrained eye the sharpest
+crest is at 110 m to the meter, which makes an untrained eye the sharpest
 instrument in the game. The reading is solved as
 
 ```
@@ -131,7 +131,7 @@ The piece of physics the whole Stage A → Stage C arc hangs on.
   before there was a pump.
 
 So a dead well's slot is empty not because of a gate but because the
-brine is a hundred metres down. ⭐ **`Wellhead.liftL()` is the pump
+brine is a hundred meters down. ⭐ **`Wellhead.liftL()` is the pump
 build's entire attach point** — one number and one act, and the half that
 matters is turning bucket-at-a-time into a continuous rate.
 
@@ -164,7 +164,7 @@ A body nobody has bored has no document at all.
 Engagements do not survive a server restart (the `restart` abort reason
 is unbuilt), and a bore is weeks of work — so nothing here may be an
 engagement longer than one swing. `swingBank` counts swings toward the
-next metre and survives everything; a restart costs at most one swing.
+next meter and survives everything; a restart costs at most one swing.
 
 Two things feed the bank:
 
@@ -181,7 +181,7 @@ Two things feed the bank:
 with nobody reading.
 
 `cutBill()` is the host hook — the `improvementBill` shape — and prices
-the next metre on the host rock's `hardnessMPa`, the field the mining
+the next meter on the host rock's `hardnessMPa`, the field the mining
 build documented as *what carve cost is priced on*. ⚠ `null` means *the
 ground has not said* and the acts refuse in words; silence treated as
 *nothing owed* is the failure mode this repo keeps paying for.
@@ -244,7 +244,7 @@ The owner earns the skill they **used**, never the skill they **bought**.
 | `measure structure` | `geology` | the reader |
 | `measure head` | `physics` | the reader |
 
-⭐ An owner who pays a crew for a month of beam work advances **no labour
+⭐ An owner who pays a crew for a month of beam work advances **no labor
 discipline at all**. And the *answer* credits success even when the
 answer is no: a dry hole is a fact somebody paid for, the judgment was
 exercised, and the world answered.
@@ -264,7 +264,7 @@ reason, and the reason the practice exists is that an operator's own word
 about a dry hole is worth nothing.
 
 ⚠ `fluid: null` is a **finding**, not a gap. *Nothing at two hundred and
-ten metres* is the sentence the payroll bought, and it is worth money to
+ten meters* is the sentence the payroll bought, and it is worth money to
 the next person who looks at that country.
 
 ⭐ What the owner MAY keep private is their own field book — the
@@ -325,7 +325,7 @@ matter of degree.
   is legitimate.
 - A **refinery column** separates one substance into DIFFERENT
   SUBSTANCES. Gasoline is not a grade of kerosene and no amount of
-  blending makes it one. ⚠ **You cannot distil crude and choose not to
+  blending makes it one. ⚠ **You cannot distill crude and choose not to
   make the light ends** — joint production, and the honest reason a
   player ends up holding something nobody will buy.
 
@@ -396,8 +396,8 @@ room what is `showing` and repeats the prose.
 ## ⚠⚠ Known-soft: the crew's RATE
 
 Measured live, 2026-10-09: **two roustabouts on shift, a full game day,
-one metre.** Against `CREW_SWINGS_PER_HOUR = 120` × 2 hands × 24 h and
-`SWINGS_PER_METRE_REF = 6` that is an order of magnitude light, and
+one meter.** Against `CREW_SWINGS_PER_HOUR = 120` × 2 hands × 24 h and
+`SWINGS_PER_METER_REF = 6` that is an order of magnitude light, and
 lining is **not** the gate — Rejection's deposit authors no `waterTable`,
 so the default −45 puts the liner threshold at 45 m.
 

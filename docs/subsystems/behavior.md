@@ -153,7 +153,7 @@ string to find them.
 ⚠⚠ **A brain can never hold a call-security gate keyed on the calling
 function.** `Behaved`'s dispatch is a plain `descriptor.act(ctx)` — not
 a method call through the proxy — so the brain runs inside the NPC's
-behaviour-tick frame and is attributed to it. Anything a brain needs
+behavior-tick frame and is attributed to it. Anything a brain needs
 that is gated must be reachable some other way: a pack catalogue, an Api
 static, an object it can see. This is doctrine, not a limitation to
 route around; see [call-security.md](./call-security.md) § *The calling
@@ -273,7 +273,7 @@ proof: `lib/behavior/__tests__/pack-brain.test.ts`.
 
 ## ⭐⭐⭐ The deliberation beat — one timer per agent, one decision, one act
 
-Until 2026-09-30 a Behaved host armed **one timer per behaviour spec**, and
+Until 2026-09-30 a Behaved host armed **one timer per behavior spec**, and
 each one fired in ignorance of the others. Two consequences, and the second
 is the one that mattered:
 
@@ -311,7 +311,7 @@ minutes on a full fire) was checked on the twenty-second beat (four game
 minutes; twenty-four unwatched) and missed its window every time. The
 debounce bounds the cost.
 
-⭐ Four bands because each is a **distinct arbiter behaviour** — that is the
+⭐ Four bands because each is a **distinct arbiter behavior** — that is the
 test a band vocabulary has to pass, and it is why there is no fifth.
 Competence has five and light has six; those are estimator thresholds and
 physical magnitudes, not a reason to copy a count. `TaskKind` (`threat ·
@@ -345,7 +345,7 @@ identity-path sort.
 ### Preemption, and the field nothing had ever read
 
 `host.preemptFor(reason)` cuts every engagement whose `interruptibleBy`
-contains `reason`, and says whether anything was cut. The two behavioural
+contains `reason`, and says whether anything was cut. The two behavioral
 reasons are **`called`** (somebody with a claim on your attention asked) and
 **`outranked`** (your own next beat found something that matters more).
 

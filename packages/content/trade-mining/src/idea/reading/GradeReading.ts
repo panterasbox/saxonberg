@@ -134,15 +134,15 @@ export default class GradeReading extends SurveyReading {
     if (typeof lump.getGrade !== 'function') return null;
     const truth = lump.getGrade() * 100;
     const stamp = MixinApi.isSampled(sample) ? sample.getSampling() : null;
-    const { centre, halfWidth } = this.observe(
+    const { center, halfWidth } = this.observe(
       truth,
       band,
       hashOf(`${stamp?.at ?? ''}|${sample.stuffId}`),
     );
-    const figure = `${centre.toFixed(1)} % ± ${halfWidth.toFixed(1)}`;
+    const figure = `${center.toFixed(1)} % ± ${halfWidth.toFixed(1)}`;
     return {
       prose: `${figure} metal by mass — ${richnessOf(truth / 100)}.`,
-      value: Number(centre.toFixed(2)),
+      value: Number(center.toFixed(2)),
       unit: '%',
     };
   }

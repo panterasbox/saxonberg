@@ -168,7 +168,7 @@ export interface CardDefinition {
    * ⚠ This card **cannot degrade to prose**. A Monaco editor has no
    * terminal rendering, and without the declaration a `terminal`-only
    * `shell.result` setting would silently take the authoring surface
-   * away. The filter honours it: `terminal` suppresses the card only
+   * away. The filter honors it: `terminal` suppresses the card only
    * where this is absent.
    */
   readonly noProse?: true;
@@ -638,5 +638,5 @@ export const SHELF_SUBSCRIPTION: {
   // `bodyState` joined when the body learned what working is
   // (nutrition-and-fitness W8): breath · hunger · thirst · the build, as
   // words, poked on a band crossing.
-  fields: ['playStanding', 'makeStanding', 'renown', 'practisingCompetence', 'bodyState', 'aetherState'],
+  fields: ['playStanding', 'makeStanding', 'renown', 'practicingCompetence', 'bodyState', 'aetherState'],
 };

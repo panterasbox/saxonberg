@@ -38,7 +38,7 @@ export interface DirtKindDescriptor {
   answersTo: CleanserAction[];
   /** Washing at or above this sets it (blood: 318 K); `null` never sets. */
   setsAboveK: number | null;
-  /** What a SET deposit still answers to (blood: `oxidiser` only). */
+  /** What a SET deposit still answers to (blood: `oxidizer` only). */
   setAnswersTo: CleanserAction[];
   /** A strewn absorbent turns this film into debris (blood, grease). */
   absorbedBy: boolean;

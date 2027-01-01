@@ -181,14 +181,14 @@ a settlement that throws pours the drink away.
 > till cannot take money* — which asserts the DEFECT, so it will start
 > failing when somebody fixes this, and that is the intended alarm.
 
-> ⭐⭐ **`Tariff.labourIndexed` — care priced by the labour it restores**
+> ⭐⭐ **`Tariff.laborIndexed` — care priced by the labor it restores**
 > (recovery build, D13). When authored true, a `treatment` service's
-> `priceFor` bends by `1 + LABOUR_INDEX × (wage / REFERENCE_WAGE) ×
+> `priceFor` bends by `1 + LABOR_INDEX × (wage / REFERENCE_WAGE) ×
 > shortfall`, read off the ACTING CUSTOMER (both the wage and the harm
 > shortfall `1 − Vitals.minCapacityScalar`), so `menu` quotes *your* price
 > and the clinic-near-the-mine emerges from who walks in. An unemployed or
 > unhurt body pays the base; the humane floor needs no code, because an
-> unpaid body still recovers at the free convalescence floor. `labourIndexFor(body)`
+> unpaid body still recovers at the free convalescence floor. `laborIndexFor(body)`
 > is the unit-tested multiplier; `priceFor` composes it.
 
 ### ⚠⚠ The customer is the one who asks

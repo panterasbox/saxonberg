@@ -193,7 +193,7 @@ export interface ReconcileResult {
  * {@link ReconcileResult} is *circulating*-value only: it walks live coin
  * instances, so it cannot see coin captured into `holder_snapshots`, and it
  * excludes vault float. Both are real reservoirs of durable value, and an
- * audit conducted with a gauge that cannot see them is theatre. This shape
+ * audit conducted with a gauge that cannot see them is theater. This shape
  * adds the two missing terms, at the cost of being async (the snapshot term
  * is a collection read).
  *

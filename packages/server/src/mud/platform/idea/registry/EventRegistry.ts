@@ -76,7 +76,7 @@ export default class EventRegistry extends EventRegistryBase {
    * Deny everything by default. Closes the bypass path where a
    * caller obtains the registry instance and runs
    * `reg.setProp('forged.event', ...)` directly: PropertiedMixin's
-   * `setProp` auto-initialises unknown props by calling
+   * `setProp` auto-initializes unknown props by calling
    * `initProp(prop)` with no options, which falls back here. With
    * deny-all defaults, the auto-init produces an inaccessible prop
    * and the setProp returns `false`.

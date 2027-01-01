@@ -458,7 +458,7 @@ describe("CombatLogic hooks — augmentInflict (the compute seam)", () => {
 
     strikeBeat(session, a, b);
 
-    // The non-mechanical relax: the flaming blade re-channelled its
+    // The non-mechanical relax: the flaming blade re-channeled its
     // primary — the defender carries a burn, not a laceration.
     expect(
       b.getConditions().some((c) => c.kind === "trauma" && c.type === "burn"),

@@ -54,7 +54,7 @@ voluntary**, into the room or at what you aimed it at:
 - **smoke** leaves a plume in the room (cleanliness and the air);
 - ⭐ **your breath steams in the cold** — a passive exhale is visible below about 7 °C,
   derived from the ambient temperature;
-- **breath carries smell** — whisky, garlic, tobacco; ⭐ a clue for the
+- **breath carries smell** — whiskey, garlic, tobacco; ⭐ a clue for the
   [deception-and-detection](./deception-and-detection-slate.md) detective;
 - **helium** — your next words come out squeaky: the speed of sound, derived.
 

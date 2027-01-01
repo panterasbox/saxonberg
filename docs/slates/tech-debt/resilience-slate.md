@@ -133,7 +133,7 @@ less observed of the two.
 
 Two consequences, and they govern the rest of this document:
 
-1. **Hardening one door is theatre.** A timeout on `eval`, or curating
+1. **Hardening one door is theater.** A timeout on `eval`, or curating
    its context, buys nothing in security terms while `write` sits
    unlogged next to it. Either the whole set is treated uniformly or the
    effort is wasted. *(The eval timeout is still worth doing — as
@@ -462,7 +462,7 @@ argument of Ch 6.
    a sixth appears would keep it that way.
 6. **Does the loader gate deny, or only flag, on first release?** §6 argues
    for graduated enforcement, but the split between *flagrant* (deny) and
-   *anomalous* (flag-and-load) is a judgement call that wants a first pass
+   *anomalous* (flag-and-load) is a judgment call that wants a first pass
    over the real tree before it is written down — including how much
    existing legitimate code would trip it.
 7. **Where do evasion findings land?** The `diagnostics` store is

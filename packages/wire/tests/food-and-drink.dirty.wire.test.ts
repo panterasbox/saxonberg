@@ -273,7 +273,7 @@ async function put(s: Session, path: string, data?: Record<string, unknown>): Pr
   return id;
 }
 /** So much of a thing that pours, in a pail of its own, set down in reach. */
-const pailOf = (s: Session, material: string, litres: number): Promise<string> => put(s, '/stuff/thing/vessel/pail', { interiorMaterial: material, interiorAmount: litres });
+const pailOf = (s: Session, material: string, liters: number): Promise<string> => put(s, '/stuff/thing/vessel/pail', { interiorMaterial: material, interiorAmount: liters });
 
 const STEW_MAKEUP = [
   { materialPath: `${MATTER}bulk/water`, fraction: 0.4 },
@@ -309,7 +309,7 @@ async function lit(s: Session, oven: string): Promise<void> {
     if ((await s.cmd(`stoke #${log} into ${oven}`)).status !== 'ok') await s.cmd(`drop #${log}`);
   }
   await say(s, `light ${oven}`, { ms: 1_000 });
-  await say(s, `draught wide at ${oven}`);
+  await say(s, `damper wide at ${oven}`);
   const look = await say(s, `look ${oven}`);
   log('the fire', look.text);
 }
@@ -524,8 +524,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const coupe = await put(s, '/trade/hospitality/thing/serving-vessel/coupe');
     const rum = await put(s, '/world/eternal-city/merchant/thing/spirit-bottle/light-rum');
     const lime = await put(s, '/trade/hospitality/thing/serving-vessel/juice-bottle', { interiorMaterial: '/trade/hospitality/idea/material/lime-juice', interiorAmount: 0.2 });
-    for (const [from, litres] of [[rum, '0.06L'], [lime, '0.025L'], [bottle, '0.015L']] as const) {
-      expectOk((await say(s, `pour #${from} into #${shaker} --amount ${litres}`)).r);
+    for (const [from, liters] of [[rum, '0.06L'], [lime, '0.025L'], [bottle, '0.015L']] as const) {
+      expectOk((await say(s, `pour #${from} into #${shaker} --amount ${liters}`)).r);
     }
     const made = await say(s, `strain #${shaker} into #${coupe}`, { ms: 3_000 });
     expectOk(made.r);
@@ -640,7 +640,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('onions', COOKHOUSE);
     await lit(s, 'oven');
     // A low fire: onions sweat for an hour, and burn on a high one.
-    await say(s, 'draught banked at oven');
+    await say(s, 'damper banked at oven');
     const onions = await hand(s, `${FOOD}crop/onion`);
     const raw = (await say(s, `taste #${onions}`)).text;
     const pan = await hand(s, `${COOK}cookware/skillet`);

@@ -208,7 +208,7 @@ record for the polity to read. → § 1 and § 2.
 - **[#93 Nameless quality](../../lenses/93-the-nameless-quality.md) —
   *does the substrate impose properties nobody asked for?*** ⚠
   `boltedByDefault()` is exactly that. The overridable seam is the
-  honest form and it preserves shipped behaviour, but it is an
+  honest form and it preserves shipped behavior, but it is an
   **imposition** and should be read as one rather than as a neutral
   default.
 - **[#7 Endogenous value](../../lenses/7-endogenous-value.md).** A key
@@ -295,7 +295,7 @@ substrate now exists:
   written**: the keyway/bolt split, the technology axis and the
   credential match are the mechanism it was waiting on.
 - [settlement-model.md](../../settlement-model.md) — a **locksmith** is
-  listed among the specialisations a city's general store fragments
+  listed among the specializations a city's general store fragments
   into, so the settlement model already has the hole.
 
 **What it would add, against the lenses it fixes:**
@@ -403,7 +403,7 @@ luck rather than method. A lens pass at the slate would have found
 - [credential.md](../../subsystems/credential.md) — the wallet, the
   `KeyCredential` match, `removeKey`.
 - [policing-slate.md](../society/policing-slate.md) — `lockcraft`, the
-  guild, and the levelling mechanic (§ 3's owner).
+  guild, and the leveling mechanic (§ 3's owner).
 - [parcel.md](../../subsystems/parcel.md) +
   [access.md](../../subsystems/access.md) — ⚠ read before reaching for
   title as a landlord proxy (§ 1).
@@ -512,7 +512,7 @@ accounts for every row — reuse, generalize, or argue *genuinely new*.
 | the pick | the **engaged durative act** (`activity.md`), seeded properties ([uncertainty.md](../../uncertainty.md)) | compose; time computed, nothing drawn |
 | who walks past | **concealment / stealth** (`HidingMixin`; motion degrades hiding) | compose |
 | manipulating a combination | sound as a sense channel ([senses.md](../../subsystems/senses.md)) | compose |
-| copying by impression | **`impress`** into a mould's soft medium ([mould.md](../../subsystems/mould.md)) | `impress key on wax`; no new verb |
+| copying by impression | **`impress`** into a mold's soft medium ([mold.md](../../subsystems/mold.md)) | `impress key on wax`; no new verb |
 | cutting a key | the **one `cut`** over a cut-plan protocol (cloth, ice) | a blank answers the protocol (`--from`, `--code`, `at <door>`) |
 | the register of issues | **`RegistrarMixin`** + `DocumentApi.saveToRegister` ([document-store.md](../../subsystems/document-store.md)) | each issuer keeps a key register |
 | seat-held keys | employment's seats and `GovernmentApi.holdsSeat` | a shape key issued to the holder *in capacity*; a record lock resolves the seat live |

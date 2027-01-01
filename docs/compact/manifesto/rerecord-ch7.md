@@ -178,7 +178,7 @@ Beat 7's "it just makes it safe to."
   never grows, only the standing does — a **vote**, not cash* (the firewall / startup
   equity pattern). **labor** — a pie
   at 100% founder, then wedges peeling off to new makers as it **dilutes**; **consumer**
-  — ~zero, greyed, "don't need it." Then the punchline: **2 of 3 = control** (capital +
+  — ~zero, grayed, "don't need it." Then the punchline: **2 of 3 = control** (capital +
   labor lit, consumer dark).
 - **5 — no-face.** Control of the chambers **hands over the branches** (callback,
   mechanics established in Ch 5): 2-of-3 carries the **executive** (the PM the

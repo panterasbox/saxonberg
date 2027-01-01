@@ -5,7 +5,7 @@
  * The requirements' drive in one sentence: *look at a fire and be told
  * what it is burning, stoke it with the wrong thing and be refused in
  * its own words, stoke it right and run it twice, open and shut its
- * draught and watch heat, light and smoke move together, cover it and
+ * draft and watch heat, light and smoke move together, cover it and
  * come back to it still in, run one in a sealed cellar and be warned
  * before it smothers, fire a retort bare and taste the room, fire it
  * with a condenser and get tar, boil the tar to pitch, coke a charge of
@@ -26,8 +26,8 @@
  *     (`fuelEnergyJ / burnPowerW`), which is the whole claim.
  *   - AC 5's middle — *bank it and come back* is twenty times the
  *     duration by construction. The ratio is asserted in
- *     `draught.test.ts`; what this file can see is that the
- *     fire is still lit and its draught is at the floor.
+ *     `damper.test.ts`; what this file can see is that the
+ *     fire is still lit and its draft is at the floor.
  *   - AC 12's *burns until doused or empty* — a lamp's 16 game hours.
  *     `Lamp.test.ts` walks it in game-hour steps.
  *
@@ -233,36 +233,36 @@ suite('⭐⭐ 1–2. a fire is its fuel, its air and its vessel', () => {
     expect(looked).toMatch(/burning|charcoal|flame/i);
   }, 180_000);
 
-  it('⭐⭐ drive 6–7 — the draught moves heat, soot and LIGHT together', async () => {
+  it('⭐⭐ drive 6–7 — the damper moves heat, soot and LIGHT together', async () => {
     // ⚠⚠ **Start it LOW and open it, not the other way round.** A forge
-    // ships at draught 1, so setting it wide and reading "wide" back
+    // ships at draft 1, so setting it wide and reading "wide" back
     // proves nothing — and that is how the first drive run passed this
     // checkpoint while the verb was binding no setting at all. ⭐ Read
     // the state you did NOT start in.
-    const low = await say(h, 'draught low');
-    understood(low, 'draught low');
-    const lowProse = await h.prose('draught');
-    expect(lowProse, 'the draught did not move').toMatch(/shut|nearly/i);
+    const low = await say(h, 'damper low');
+    understood(low, 'damper low');
+    const lowProse = await h.prose('damper');
+    expect(lowProse, 'the damper did not move').toMatch(/shut|nearly/i);
 
-    const wide = await say(h, 'draught wide');
-    understood(wide, 'draught wide');
-    const wideProse = await h.prose('draught');
+    const wide = await say(h, 'damper wide');
+    understood(wide, 'damper wide');
+    const wideProse = await h.prose('damper');
     expect(wideProse).toMatch(/wide/i);
     // ⚠ And no FIGURE in the read: a dial is read in words.
     expect(lowProse.replace(/<[^>]*>/g, '')).not.toMatch(/\d/);
   }, 180_000);
 
   it('⭐⭐ drive 8 — `cover` banks it, and it is still in', async () => {
-    await say(h, 'draught wide');
+    await say(h, 'damper wide');
     const covered = await say(h, 'cover forge');
     understood(covered, 'cover forge');
     expect(refusedFor(covered)).toBeNull();
     // ⭐ The word is the curfew bell's — `couvre-feu` — and the verb
     // collision with banking was resolved by taking the better word
     // rather than by conceding it. `banked` survives on the scale.
-    const read = await h.prose('draught');
+    const read = await h.prose('damper');
     expect(read).toMatch(/banked/i);
-    // Still lit: banking is the draught at its floor, not a mechanism.
+    // Still lit: banking is the damper at its floor, not a mechanism.
     const looked = await h.prose('look forge');
     expect(looked).toMatch(/banked|burning|glow/i);
   }, 180_000);
@@ -399,12 +399,12 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     // ⭐ A level, never a figure — which is why the thing is an object
     // rather than a number on a ledger, and why two players agree.
     expect(looked).toMatch(/bell|seal|rid|low|full/i);
-    expect(looked.replace(/<[^>]*>/g, '')).not.toMatch(/\d+\s*(L|litre)/i);
+    expect(looked.replace(/<[^>]*>/g, '')).not.toMatch(/\d+\s*(L|liter)/i);
   }, 120_000);
 
   it('⭐⭐ drive 15 — a gas will not stay in an open vessel, and it SAYS why', async () => {
     // ⚠ The escape branch: not a floor puddle (absurd for a gas) and not
-    // silence (dangerous in a shut room). The litres go into the air.
+    // silence (dangerous in a shut room). The liters go into the air.
     const poured = await say(f, 'fill bladder from gasometer');
     understood(poured, 'fill bladder from gasometer');
   }, 180_000);
@@ -501,7 +501,7 @@ suite('⭐⭐⭐ 21–22. down the winze, and the damp the canary sings through'
   it('⭐⭐⭐ drive 22 — the CANARY is not what tells you', async () => {
     // The whole design of the third damp: firedamp is breathable at the
     // fractions that will kill you by burning, so the bird sings right
-    // through it and a miner who has learnt to trust the bird learns
+    // through it and a miner who has learned to trust the bird learns
     // that the bird is answering a different question. ⭐ What this can
     // see live is that the room is survivable — no respiration crisis —
     // while the gas is there to be measured.

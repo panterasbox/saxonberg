@@ -262,7 +262,7 @@ suite('audience-shaped writes — the blocking drive', () => {
   });
 
   // AW_SKIP_BENCH=1 skips step 7's 11-minute bench on a re-run that changed nothing it measures (its last green
-  // run is the record; the judgement goes on the drive line).
+  // run is the record; the judgment goes on the drive line).
   it.skipIf(process.env.AW_SKIP_BENCH === '1')('step 7 [short · staged] — the after number: the same bench on HEAD — no group lookup reaches the database, at most one renown write per line said, growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
     const now = await lounge();
     printBench(`step 7 — after (${git('rev-parse --short HEAD')})`, now);

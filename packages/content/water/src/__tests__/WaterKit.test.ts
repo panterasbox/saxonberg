@@ -104,13 +104,13 @@ describe('⭐⭐ the kit, not the eye, says whether water is fit', () => {
     const kit = makeStuff(() => new Good()) as unknown as Stuff & Tooled;
     await makeStuff(() => new OpenWaterReading()).run(ctx(), main, kit);
     expect(said).toContain('(fouled)');
-    expect(said).toContain('lead in the water — 0.42 mg a litre');
+    expect(said).toContain('lead in the water — 0.42 mg a liter');
     expect(said).toContain('pH 6.3 — on the acid side');
   });
 });
 
 describe('⭐ the water table — only the observation well reads it', () => {
-  it('reads metres from the collar down to the aquifer surface, and falls as it is drawn', async () => {
+  it('reads meters from the collar down to the aquifer surface, and falls as it is drawn', async () => {
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue(Quantity.of(1000, 's'));
     vi.spyOn(WeatherApi, 'precipitationBetween').mockReturnValue({
       liquid: Quantity.of(0, 'mm'),

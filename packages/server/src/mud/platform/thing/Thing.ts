@@ -35,7 +35,7 @@
  *
  * ⭐ The word was also wanted elsewhere, and honestly: `StagedMixin`
  * spends `props:` on the set dressing against `cast:` for who is there.
- * That is the theatre sense, and it is the one worth keeping.
+ * That is the theater sense, and it is the one worth keeping.
  */
 
 import ThingBase from '../../lib/stuff/Thing';

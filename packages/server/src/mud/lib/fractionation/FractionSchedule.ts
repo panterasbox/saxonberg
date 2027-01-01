@@ -15,7 +15,7 @@
  * took something out of it, which is also why the skill is *where you
  * stop* rather than *when you look*. That makes the mechanism the lees
  * split's shape (amount-triggered, `maturation.md` § *the rack floor*)
- * generalised from one boundary to many.
+ * generalized from one boundary to many.
  *
  * ## One material, many payloads
  *
@@ -68,13 +68,13 @@ export interface FractionSpec {
    * ⭐ Authored prose — what a nose or a tongue reports while this is
    * what is coming off. ⚠ **No digit may appear in it** (the
    * requirements are explicit): the read is a character, not a gauge,
-   * and the moment it carries a number the cut stops being a judgement.
+   * and the moment it carries a number the cut stops being a judgment.
    */
   character: string;
   /** The grade band matter drawn over this span carries. */
   gradeBand: string;
   /**
-   * Toxin doses **per litre** of what comes off here, stamped onto the
+   * Toxin doses **per liter** of what comes off here, stamped onto the
    * drawn payload as `dissolvedToxins`. Absent ⇒ clean.
    */
   toxins?: ToxinTag[];
@@ -125,7 +125,7 @@ export interface FractionSpec {
    *    of it, and recombining them is legitimate.
    *  - A **refinery column** separates one substance into DIFFERENT
    *    SUBSTANCES. Gasoline is not a grade of kerosene and no amount of
-   *    blending makes it one; you cannot distil crude and choose not to
+   *    blending makes it one; you cannot distill crude and choose not to
    *    make the light ends, and you cannot pour the light ends back in
    *    and have crude again.
    *
@@ -208,7 +208,7 @@ export default class FractionSchedule {
    * ⭐ How much the toxic head of the run GROWS per grade band below
    * `masterful`, as a fraction of the charge. A poor wash really does
    * carry more of what you must throw away, and this is the reason the
-   * hearts are not a litre count anyone can memorise: the boundaries
+   * hearts are not a liter count anyone can memorize: the boundaries
    * move with the charge. Seeded from the charge's grade, never drawn.
    */
   public gradeStretch = 0;
@@ -411,7 +411,7 @@ export default class FractionSchedule {
       if (/\d/.test(spec.character)) {
         throw new RangeError(
           `FractionSchedule.setFractions: '${spec.key}' character carries a ` +
-            `digit; the cut is a judgement, not a gauge`,
+            `digit; the cut is a judgment, not a gauge`,
         );
       }
     }
@@ -431,7 +431,7 @@ export default class FractionSchedule {
    * They are ONE claim and a row that gets it half right is the
    * dangerous case — a `'fractions'` row missing one `material` would
    * hand that span out as `productMaterial`, which in a refinery means a
-   * cask labelled kerosene full of gasoline, at the completion of a
+   * cask labeled kerosene full of gasoline, at the completion of a
    * pour, with nobody watching.
    *
    * It lives in **`pnpm lint:fraction-schedules`**, and it got there by

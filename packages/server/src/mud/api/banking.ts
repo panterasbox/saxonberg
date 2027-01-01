@@ -397,7 +397,7 @@ export class BankingApi {
    * ⭐ `opts.fromOwnerPath` sources the money from **that owner's** primary
    * account instead of the realm treasury — a locality paying its own bill
    * from its own budget Business. Absent = the realm treasury (the default,
-   * envelope's behaviour). A transfer either way; the sealed chokepoint and
+   * envelope's behavior). A transfer either way; the sealed chokepoint and
    * conservation are untouched.
    */
   public static async appropriate(
@@ -988,7 +988,7 @@ export class BankingApi {
   }
 
   /**
-   * Enrol an owner's account at a `corpoKey`-affiliated bank into the Circle
+   * Enroll an owner's account at a `corpoKey`-affiliated bank into the Circle
    * (the Goodkin enrollment write) — the recognized-standing perk (raised
    * quota). Returns false when the owner has no such account yet (the officer
    * nudges instead of enrolling). The `bank-circle` dialogue effect.

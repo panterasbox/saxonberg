@@ -34,7 +34,7 @@ const PACK_TEST =
 const KERNEL_FILE = 'file:///proj/packages/server/src/mud/platform/thing/Thing.ts';
 
 describe('isPackSourcePath', () => {
-  it('recognises packages/content/<pkg>/src/', () => {
+  it('recognizes packages/content/<pkg>/src/', () => {
     expect(isPackSourcePath('/proj/packages/content/arcana/src/thing/Wand.ts')).toBe(true);
     expect(isPackSourcePath('/proj/packages/content/arcana/content/x.yaml')).toBe(false);
     expect(isPackSourcePath('/proj/packages/server/src/mud/api/stuff.ts')).toBe(false);

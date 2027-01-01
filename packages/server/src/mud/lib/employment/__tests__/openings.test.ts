@@ -162,7 +162,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
     const alice = applicant(ALICE);
     hold(alice, 'hand');
     // ⚠ The holder is told they hold it — not that they are short of
-    // something. `already-held` is not a judgement about worth.
+    // something. `already-held` is not a judgment about worth.
     expect(await biz.considerApplicant(alice, 'hand')).toEqual({
       ok: false,
       kind: 'already-held',
@@ -215,7 +215,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
       wanted: 'competent',
       held: 'untrained',
     });
-    // …and practising lifts it. At or above, never equal-only.
+    // …and practicing lifts it. At or above, never equal-only.
     alice.setBand('proficient');
     expect(await TestHarnessApi.actAs(alice, () => biz.considerApplicant(alice, 'tailor'))).toEqual({ ok: true });
   });

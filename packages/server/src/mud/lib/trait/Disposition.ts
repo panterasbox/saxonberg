@@ -54,7 +54,7 @@ export interface DispositionAxis {
  * for the same two words, which is the strongest evidence available that
  * the vocabulary was short rather than that the authors were careless.
  *
- * ⚠ Neither duplicates a neighbour, and the distinctions are the reason
+ * ⚠ Neither duplicates a neighbor, and the distinctions are the reason
  * they are separate axes rather than aliases:
  *
  *   - **`candor` is not `honesty`.** Honesty is truth vs lie; candor is

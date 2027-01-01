@@ -235,15 +235,15 @@ subcommands:
 
 describe('CommandApi.assemble — the ZERO-TOKEN fallthrough case', () => {
   // ⭐⭐ The fire drive's find. Phase 3a only fires when there IS a first
-  // word to fall through WITH, so a bare `draught` matched no
+  // word to fall through WITH, so a bare `damper` matched no
   // subcommand, fell past the fallthrough branch, and bound NOTHING —
   // not even its top-level args' `default:`. The verb's read answered
   // "There is no fire here." in a room with a lit forge, while
-  // `draught wide` worked, which is the hardest shape of this failure
+  // `damper wide` worked, which is the hardest shape of this failure
   // to see.
   const DEFAULTED_YAML = `
-verbs: [draughtish]
-controller: DraughtishController
+verbs: [damperish]
+controller: DamperishController
 description: a fallthrough verb whose top-level arg carries a default
 fallthrough: true
 args:
@@ -262,7 +262,7 @@ subcommands:
 
   it('a bare invocation fills the top-level default', () => {
     const def = defOf(DEFAULTED_YAML);
-    const r = assembleText('draughtish', def);
+    const r = assembleText('damperish', def);
     expect('error' in r).toBe(false);
     if (!('error' in r)) {
       // The expansion is the selector; what matters is that the slot
@@ -274,7 +274,7 @@ subcommands:
 
   it('a subcommand still wins over the flat path', () => {
     const def = defOf(DEFAULTED_YAML);
-    const r = assembleText('draughtish banked', def);
+    const r = assembleText('damperish banked', def);
     expect('error' in r).toBe(false);
     if (!('error' in r)) {
       expect(r.model.subcommand).toBe('banked');
@@ -283,7 +283,7 @@ subcommands:
 
   it('and the prepositional flat form still binds through Phase 3a', () => {
     const def = defOf(DEFAULTED_YAML);
-    const r = assembleText('draughtish at forge', def);
+    const r = assembleText('damperish at forge', def);
     expect('error' in r).toBe(false);
     if (!('error' in r)) {
       expect(r.model.subcommand).toBeUndefined();

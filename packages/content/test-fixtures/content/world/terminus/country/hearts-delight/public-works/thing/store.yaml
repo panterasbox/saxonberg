@@ -1,6 +1,6 @@
 # The valley's oil store — a `FuelStore`, the goods leg of Heart's Delight's
 # street-lighting bill. It holds casks of lamp oil and, at each dusk settle,
-# burns `fuelPerStreetNight` litres per street it can cover, in seniority
+# burns `fuelPerStreetNight` liters per street it can cover, in seniority
 # order, until it runs dry — so a store the warden has let run low darkens the
 # millsite first, then the bench lane, and the gate last.
 #

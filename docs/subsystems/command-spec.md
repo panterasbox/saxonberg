@@ -37,7 +37,7 @@ taxonomy. The ten categories: `perception`, `social`, `movement`,
 `charactergen`. (Later builds added more — see CLAUDE.md's category
 roster; the magic build added `magic` for `cast`/`spells`, the casting
 core's verb surface, and the work-contracts build added `work` for the
-labor market — the board-afforded `job` + the travelling `job fulfill`, see
+labor market — the board-afforded `job` + the traveling `job fulfill`, see
 [contract.md](./contract.md).) The category prefix is **load-bearing and uniform** — it
 appears in the YAML `controller:` field (`perception/LookController`),
 the seed `class:` path (`/platform/idea/cmd/perception/LookController`), and
@@ -330,7 +330,7 @@ glassblower's `shape bottle` binds as it always did.
   (`carve <part> [on <target>] [from <stock>] [with <edge>]`). The thing
   named ON, else FROM, is asked one request; a `CarvableMixin` plans its
   own carving (`carvePlanFor`) — a leather-hard pot turns a foot, trims,
-  cuts a design (`GreenwareMixin`), a mould cuts a riser, a board or a
+  cuts a design (`GreenwareMixin`), a mold cuts a riser, a board or a
   blank a founder's pattern (`PatternStockMixin`) — and says itself why
   not. When it has nothing to say (`null`) the controller runs the generic
   carving-RECIPE path (one item of wood, an edge, no heat) with that thing
@@ -341,7 +341,7 @@ glassblower's `shape bottle` binds as it always did.
 - **`impress`**, new: `impress <pattern> on|in|into <medium>`.
   The MEDIUM (`ImpressibleMixin`) answers `takeImpression` — a leather-hard pot takes
   the device the pattern's face bears (`MarkedMixin.takeDeviceFrom` — a
-  tool that bears none leaves a dent); moulding's media take a whole impression (W7). A press is a
+  tool that bears none leaves a dent); molding's media take a whole impression (W7). A press is a
   moment: it runs in the command, and a refusal is the medium's own words.
 - **`hammer <blank> on <die>`** stays smithing's: an anvil that is a
   `StrikingDieMixin` (the kernel's, because the die is smelting's and
@@ -394,7 +394,7 @@ vocabulary for one act: the player learns a word `help` never teaches, a
 script works with one and an alias table with the other, and every collision
 check has twice the surface. Which word: the plain English a player says;
 where the file's word was the rarer one, the file moves (`light`, not
-`ignite`; `plow`, not `plough` — American English).
+`ignite`; `plow`, not `plow` — American English).
 
 ⚠ When a word used to choose a behavior (`shake` vs `stir`, `dive` vs `swim`),
 the behavior moves to what it is ABOUT: the vessel names its own working (the
@@ -545,8 +545,8 @@ lacks. Work down these, in order; the order is the point.
    glass merge, twice:
    - `dip` as **dip-coating** — immerse to accrete a layer whose material
      is *derived from the bath*, the bath chosen by a recipe row
-     (galvanising, wax-sealing, lacquer, confection-enrobing,
-     dip-moulding all reuse it) — is the primitive. Glass's
+     (galvanizing, wax-sealing, lacquer, confection-enrobing,
+     dip-molding all reuse it) — is the primitive. Glass's
      *wind-a-gob-onto-a-pipe* is one trade's act. Chandlery keeps `dip`.
    - `gather` as a member of the **taps yield-verb vocabulary**
      (`milk` · `shear` · `rob` · `tap` · `gather`, one idiomatic verb per
@@ -558,13 +558,13 @@ lacks. Work down these, in order; the order is the point.
    **`gob`**. (⚠ Since reversed: once the bath planned the dip, glass's
    gather became a `dip` and `gob` an alias of it, and one view, one word
    deleted the alias — controllers-are-io W6. The rung still reads true.)
-   The lesson generalises: a trade's hand-gesture is rarely the
+   The lesson generalizes: a trade's hand-gesture is rarely the
    generative primitive — the system it feeds (dip-coating, the taps
    vocabulary) is, and the system should keep the plain word.
 
 3. ⭐⭐ **Accessibility — would the real practitioner accept how the game
    names their trade?** Not a consistency axis; a *player-expectation*
-   one. Would a glassblower, a chicken-keeper, a chandler recognise their
+   one. Would a glassblower, a chicken-keeper, a chandler recognize their
    craft and feel no friction? Three rules:
    - **Layman's language is the default, and usually right even for
      specialists.** *“dip candles”* and *“gather eggs”* are plain English
@@ -597,7 +597,7 @@ would have made one view carry both grammars (`as <share>` and `with
 boundary on held ground* is the primitive other content extends (pens,
 plots, claims), and scoring ice is one trade's gesture with a plain word
 of its own. Ice yielded — not to `score`, which the platform already
-claims (`social/score`), but to **`groove`**, what an ice plough did.
+claims (`social/score`), but to **`groove`**, what an ice plow did.
 `cut marked` keeps its word: "marked" is the ice's state.
 
 ### `async:` — detach the controller from the giver's input chain
@@ -1156,7 +1156,7 @@ fed `"dog loaf"` bound the quotes along with it. The rule now:
 ⚠⚠ The first cut of this rule unquoted a lone quoted token on ANY greedy
 field, and the full suite caught it on `say` —
 `command-assembly.test.ts > keeps quotes literal inside the greedy slice`
-had pinned the behaviour, correctly, and `collectLaterPrepositions` is
+had pinned the behavior, correctly, and `collectLaterPrepositions` is
 what tells the two rungs apart. ⭐ The test is whether the grammar CAN
 bound the field, never whether the player used the boundary.
 
@@ -1225,7 +1225,7 @@ branch needed.
 Only meaningful for `type: object` / `type: objects`.
 
 Accepts `string | string[]`. The runtime always sees an array (a bare
-string is normalised to a singleton). Each entry runs through
+string is normalized to a singleton). Each entry runs through
 `ShellApi.expandVariables`, then the dispatcher tries them in order.
 
 ⭐⭐ **The best keyword TIER wins, across tries; a tie goes to the earlier
@@ -1518,7 +1518,7 @@ args:
 ```
 
 The name is a **mixin** — from the `Mixins` registry in `lib/mixin.ts`,
-**or one a capability pack declares**. The framework synthesises the
+**or one a capability pack declares**. The framework synthesizes the
 check at spec-load and prepends it to the slot's validator chain; the
 refusal sentence comes from `MixinRefusals` in the same file, where `{}`
 stands for the target's presentation.
@@ -1582,7 +1582,7 @@ room holding a chest and a painting has always opened the chest and never
 mentioned the painting — which is exactly how a player fails to learn
 that `second box` exists.
 
-- `take` — **the default**, and exactly today's behaviour. Declaring the
+- `take` — **the default**, and exactly today's behavior. Declaring the
   policy changes nothing until an author asks it to; 183 slots declare
   `requires:` and none of them asked for a new voice.
 - `warn` — bind the admissible one AND emit a `candidates-filtered` note
@@ -1624,7 +1624,7 @@ thing can compose `BulkableMixin` and still expose no slot, so the
 refusal is `BulkableApi.slotFor(x) === null`, not the mixin.
 
 ⚠ The **state** axis is deliberately excluded. A thing unlit now is
-ignitable a second later; freezing that into a greyed-out menu row
+ignitable a second later; freezing that into a grayed-out menu row
 would be wrong within the second. State refusals belong to the
 controller where they can change.
 
@@ -1756,7 +1756,7 @@ subcommands:
 act under a verb whose bare reading is public). `office assign`/`vacate`
 was the first, until the archive build moved who-may-seat into the
 Compact and deleted `requiresFoundingAuthority`. A failing
-subcommand validator emits a `validator-failed` note labelled
+subcommand validator emits a `validator-failed` note labeled
 `subcommand:<name>` and the controller is never cloned.
 
 `mustBeVisible` was removed from the look/inspection verbs — see
@@ -2528,7 +2528,7 @@ that fits**:
    behind one protocol; one controller (`heat` → `Heated.takeHeat` on three
    hosts; `fell` → `Fellable`). A head that was really another verb's act
    retires into that verb (`heat pot` → `put pot on hearth`, `fell log` →
-   `cut`, `belay off` → `untie`, `char 0.5` → `draught`, `tan hide` as a check
+   `cut`, `belay off` → `untie`, `char 0.5` → `damper`, `tan hide` as a check
    → `look pit`).
 2. **A manner of the same act** → an option (`wash --hard`).
 3. **Different acts the player already groups** → subcommands of a noun, one
@@ -2690,7 +2690,7 @@ Every view now declares ONE verb (`lint:one-word`), a `category:`
 (`lint:command-views`) and, at most, a removable `defaultAliases:` list;
 77 extra words on 65 views were deleted or minted as the five default
 aliases (`l`, `i`, `h`, `?`, `'`) — W6, `831bff42b^..3f6a71578`. Where the
-rarer word held the file it moved (`ignite` → `light`, `plough` → `plow`);
+rarer word held the file it moved (`ignite` → `light`, `plow` → `plow`);
 `make` became the shell's `do`; silk's `reel` became `unwind`; mining's
 `drive` became `drift`. Institution transactions became subcommands of
 their noun (`house appoint`, `job apply`, `shelf consign`, `rack check`,
@@ -2718,7 +2718,7 @@ Build range `14af1e8ba..726c1f195`. What shifted between design and code:
   the remedy ladder (§ The remedy ladder); two rung-5 words were minted
   (`spud`, `paste`), and five heads retired into existing verbs (`heat
   <pot>` → `put … on`, `fell <bole>` → `cut`, `belay off` → `untie`,
-  `char <n>` → `draught`, `tan` as a check → `look`). W18–W19 undid two
+  `char <n>` → `damper`, `tan` as a check → `look`). W18–W19 undid two
   false unifications (`stir`/`knead`/`churn`, `sweep`/`rake`). `survey`
   retired in W17 (`analyze rooms`, `measure paint`).
 

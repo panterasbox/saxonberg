@@ -54,7 +54,7 @@ let oak: Material;
 let terracotta: Material;
 let glaze: Material;
 
-function holding<T extends Stuff>(v: T, body: Material, litres: number, capL: number): T {
+function holding<T extends Stuff>(v: T, body: Material, liters: number, capL: number): T {
   const b = v as unknown as {
     interiorBulk: boolean;
     setMass(q: Quantity<'kg'>): void;
@@ -67,9 +67,9 @@ function holding<T extends Stuff>(v: T, body: Material, litres: number, capL: nu
   b.setMaterial(body);
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(capL, 'L'));
-  if (litres > 0) {
+  if (liters > 0) {
     b.setBulkMaterial('interior', water);
-    b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   }
   return v;
 }

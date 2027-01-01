@@ -178,7 +178,7 @@ paraphrase: the reason is the teaching.*
 **The view is content; the controller is code; and that split is already
 right.** `suture.yaml` is pure declaration — verbs, controller path, help
 prose, three validators, and args with scopes and an MQL default
-`"me:i:[capability.suture]"`. No behaviour. The controller decides, so it
+`"me:i:[capability.suture]"`. No behavior. The controller decides, so it
 is TypeScript.
 
 **The binding is a third thing and it is neither:** a statement by a kind
@@ -248,7 +248,7 @@ genuinely know something the engine does not.
 1. **A property of the kind, not the instance** — template-level. Per-
    instance variance breaks the radial's fixed geometry, which exists for
    muscle memory across objects.
-2. ⚠ **Two templates of one class subtracting differently destabilises
+2. ⚠ **Two templates of one class subtracting differently destabilizes
    what the class means.** Much milder than the old drift (the upper bound
    is still one record) but it wants a census: *N classes have templates
    that disagree about their own verb set.*
@@ -299,7 +299,7 @@ band wants.
 
 ## 9. The lens pass
 
-**⭐⭐ 1 — pedagogy.** Categorisation is a real, teachable, transferable
+**⭐⭐ 1 — pedagogy.** Categorization is a real, teachable, transferable
 skill, and here it is graded by whether anyone reused the category.
 
 **⭐⭐⭐ 2 — expression.** The whole point: the ceiling on a non-wizard
@@ -310,7 +310,7 @@ taxonomy stops being a person.
 subtraction that could hide is an immersion weapon.
 
 **⭐ 3b — participation.** A naming committee is a polity doing something
-we did not script, over stakes small enough to practise on.
+we did not script, over stakes small enough to practice on.
 
 **⭐⭐ 4 — values.** Lens 4's own shape — a gauge (the signature) converts
 *are these the same kind?* into something calculable, and ⚠ § 3 is the

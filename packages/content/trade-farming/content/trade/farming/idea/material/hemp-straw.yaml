@@ -9,10 +9,10 @@ data:
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 15 }]
   name: hemp straw
   keywords: [hemp, straw, hemp-straw, stalks, hurds]
-  appearance: tall grey-green hemp stalks
+  appearance: tall gray-green hemp stalks
   density: 380
   hardness: 4
   toughness: 3
   waterAbsorptionCapacity: 60
-  tags: ["plant", "organic", "once-living", "fibre-stock", "retting-hemp"]
+  tags: ["plant", "organic", "once-living", "fiber-stock", "retting-hemp"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

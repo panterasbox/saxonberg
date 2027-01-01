@@ -1,7 +1,7 @@
 # Glass slate — the trade that eats everyone's leftovers
 
 > **Status: BUILT** — the trade ships as `trade-glass` at `/trade/glass`
-> (the four kernel seams: `Colour` on `Light`, the firing carries its
+> (the four kernel seams: `Color` on `Light`, the firing carries its
 > charge, the meltable-non-metal salvage, light-strike). Live reference
 > → [glass.md](../../subsystems/glass.md). Requirements + plan retired
 > (MR !338, 2026-10-08). Shipped: the sand deposit (clean/dirty faces) +
@@ -111,7 +111,7 @@ Two deposit types, two acts:
 ⭐ **This is why green bottles exist and why medieval forest glass is
 green.** Clear glass needs a genuinely pure deposit — worth hauling a
 long way — or a decolorizer (manganese dioxide, the trade's
-*glassmaker's soap*). **The grade is the colour, and the colour is
+*glassmaker's soap*). **The grade is the color, and the color is
 visible in the finished object**: a player can see, in the bottle, where
 the sand came from.
 
@@ -148,7 +148,7 @@ above anything a charcoal furnace reaches."*
 defect steel's comment was written about: `getMeltingPointK()` reads 0,
 so glass cannot melt, re-melt, or be honestly described as solid.
 
-## 4. ⭐⭐⭐ Colour — two halves, already built, never met
+## 4. ⭐⭐⭐ Color — two halves, already built, never met
 
 `platform/thing/Window.ts`, since the light build:
 
@@ -161,7 +161,7 @@ The comment says *stained glass*. ⚠ **Nothing reads it** — grep finds
 `getColorTint()` only in its own test. `Light.ts:34`: *"Today's only
 user is `Window.colorTint`."*
 
-Meanwhile the textiles build shipped `lib/perception/Colour.ts`:
+Meanwhile the textiles build shipped `lib/perception/Color.ts`:
 
 > ⭐⭐ **Stored as TRANSMITTANCE, not as RGB, and that is the whole
 > point.** … Transmittance multiplies — because that is what layered
@@ -171,26 +171,26 @@ Meanwhile the textiles build shipped `lib/perception/Colour.ts`:
 you see light reflected off, the other one you see it through; the
 arithmetic is identical, written, and tested (`stack()`, `over()`). And
 `Window.baseTransmissivity` — a scalar in [0,1] the light walk already
-multiplies — is the **one-channel greyscale version of `Colour`**.
+multiplies — is the **one-channel grayscale version of `Color`**.
 
 ⚠ `Window` has never been authored by any row (`light.md` § 632: *"The
 class is authorable and nothing authors it."*) — because **the game has
 no way to make glass.** Glass is the missing supply side of a demand
 that shipped two builds ago.
 
-### The one kernel change: `Light` carries a temperature, not a colour
+### The one kernel change: `Light` carries a temperature, not a color
 
 `Light` is `{intensity: Quantity<'lux'>, colorTemperature: Quantity<'K'>
-| null, sources}`. `Colour.ts` refuses to conflate them, correctly:
+| null, sources}`. `Color.ts` refuses to conflate them, correctly:
 
-> a blackbody's colour and a dye's colour are different physics and the
+> a blackbody's color and a dye's color are different physics and the
 > two must not be made to share a type.
 
 A 2200 K lamp is *warm*; a ruby window is *red*. So propagating stained
-glass means **`Light` gains a `Colour`**, and `attenuate(factor)` gains
+glass means **`Light` gains a `Color`**, and `attenuate(factor)` gains
 a per-channel sibling.
 
-⭐ Get this right: `Colour`'s "filters multiply" warning is about
+⭐ Get this right: `Color`'s "filters multiply" warning is about
 **filters**. Two *emitters* combine additively — a red window and a blue
 window on one room genuinely give magenta on the floor — so `Light.add()`
 stays as it is. The multiplication belongs on the way *through* the
@@ -213,14 +213,14 @@ model that glass is merely the thing which finds.
 
 ### The art, and two techniques worth the design
 
-Medieval colour is metal oxides **in the melt** — pot-metal glass.
+Medieval color is metal oxides **in the melt** — pot-metal glass.
 Cobalt blue, copper green, manganese purple, iron amber-green,
 lead-antimony yellow.
 
 - ⭐ **Thickness is exponential, which is why flashed glass exists.**
   Copper ruby at full thickness reads black, so glaziers blew a thin
-  ruby layer onto clear and **abraded through it** for two colours in
-  one piece. Beer–Lambert, and `Colour` stores linear transmittance, so
+  ruby layer onto clear and **abraded through it** for two colors in
+  one piece. Beer–Lambert, and `Color` stores linear transmittance, so
   `pow(t, thickness)` is honest. A real decision: thin flash or thick
   pour.
 - **Silver stain is the only actual stain in "stained glass"** — a 14c
@@ -228,12 +228,12 @@ lead-antimony yellow.
   proves a firing act is a recipe row.
 
 ⭐ **A panel is an assembly, and the honest model is an area-weighted
-average.** One `Colour` the light walk can multiply, with the art in the
+average.** One `Color` the light walk can multiply, with the art in the
 prose. That is lens 2's answer: ordinary case one `colorTint` on a row,
 bespoke case a composed piece with authored description, both resolving
 to one filter. **No tile editor is needed to get a nave at noon.**
 
-## 5. ⭐⭐ Why bottles are coloured — not decoration
+## 5. ⭐⭐ Why bottles are colored — not decoration
 
 **Beer is the headline.** Light + riboflavin + hop iso-alpha-acids →
 3-methyl-2-butene-1-thiol, almost the molecule a skunk sprays, which is
@@ -246,7 +246,7 @@ Same mechanism: **wine** (dark green, and it hides sediment) ·
 **apothecary amber** (`trade-medicine`'s draughts exactly) · **olive
 oil** (`trade-cooking` ships it).
 
-⭐⭐ **So the bottle's colour is a term in the spoilage clock, and it is
+⭐⭐ **So the bottle's color is a term in the spoilage clock, and it is
 the vessel's own property.** `spoilage.md` runs `μ = μ_max · f_T · f_aw`
 — temperature and water activity, both facts about *where* you put the
 thing. Light is the first driver governed by **what you put it in**,
@@ -320,11 +320,11 @@ only thing in this slate the platform does not already have.
 
 ## 8. ⛔ Molds are not glass's — extracted
 
-> **✅ BUILT (the dairy build, 2026-10)** — the kernel mould system:
-> [mould.md](../../subsystems/mould.md). The set site asks the container
-> first; three consumers (cheese hoop, ingot mould, ice pan); `reusable`
-> ships, no consumed mould yet. Glass's press- and blow-moulding remain
-> this slate's industrial rung, as a `Mould` row plus a set process.
+> **✅ BUILT (the dairy build, 2026-10)** — the kernel mold system:
+> [mold.md](../../subsystems/mold.md). The set site asks the container
+> first; three consumers (cheese hoop, ingot mold, ice pan); `reusable`
+> ships, no consumed mold yet. Glass's press- and blow-molding remain
+> this slate's industrial rung, as a `Mold` row plus a set process.
 
 ⭐⭐⭐ **The hook exists and reads the wrong host.**
 `Material.castTemplate` (`lib/material/Material.ts:468`, authorable,
@@ -361,7 +361,7 @@ and one of its standard US trade-catalogue patterns is literally called
 the look it imitates is the **crown-glass bullseye**, i.e. a punty scar.
 Two steps removed from a bottle.
 
-Three real neighbours: **genuine bottle-bottom walls** (Rhyolite NV
+Three real neighbors: **genuine bottle-bottom walls** (Rhyolite NV
 1906; a counterculture revival in exactly that window) · **dalle de
 verre** (thick *cast* slabs in concrete — the midcentury church window,
 and a mold product) · **rondels** (real spun discs, blown).
@@ -376,16 +376,16 @@ dissociation. Every ~10% cullet saves ~2.5–3% furnace energy, and real
 container furnaces run **50–90%** cullet.
 
 ⭐⭐ **Glass is the only common packaging material that recycles with no
-downgrade.** Aluminium drifts alloy (`aluminium-can-slate`'s own
-3004-body/5182-lid point); paper loses fibre length; plastic loses chain
+downgrade.** Aluminum drifts alloy (`aluminum-can-slate`'s own
+3004-body/5182-lid point); paper loses fiber length; plastic loses chain
 length. Glass does not degrade.
 
-⚠⚠ **Except in colour, which is the binding constraint.** Mixed cullet
+⚠⚠ **Except in color, which is the binding constraint.** Mixed cullet
 makes only green or amber — **you cannot make clear glass from mixed
 cullet.** Plus CSP contamination (ceramics, stones, porcelain, a metal
 lid) makes inclusions that reject a batch.
 
-⭐⭐⭐ **So colour is the grade arriving from the other direction, and it
+⭐⭐⭐ **So color is the grade arriving from the other direction, and it
 runs one way.** Dirty sand → green. Mixed cullet → green. **Glass moves
 toward green and amber and never back.** An entropy arrow with no new
 ledger, and it explains green bottles twice over — from the mine and
@@ -402,7 +402,7 @@ from the bin.
 Glass is the honest counterexample: cullet is not lossy, it is *better*
 than raw batch.
 
-⭐⭐⭐ **Resolution: glass pays its entropy in COLOUR, not in mass.** You
+⭐⭐⭐ **Resolution: glass pays its entropy in COLOR, not in mass.** You
 get all your glass back and it goes greener. That preserves exactly what
 the doctrine protects — a one-way sink, and standing demand for fresh
 extraction, because **clear glass still needs low-iron sand no amount of
@@ -544,7 +544,7 @@ the haul worth it?"* falls out of shipped machinery.
 
 ⭐⭐⭐ Same verb, same loop, **opposite answer** — and a player who
 learns "recycling good" from the can and applies it to glass gets it
-wrong, which is the lesson `aluminium-can-slate` was already worried
+wrong, which is the lesson `aluminum-can-slate` was already worried
 about and could not demonstrate with only one material.
 
 ## 11. Two places, not one — and ⭐⭐ two settlement types
@@ -582,7 +582,7 @@ furnace.
 | **flat / sheet** | crown & cylinder → rolled → float | windows, mirrors, glazing, blanks |
 | **container** | blown → mold-blown → IS machine | bottles, jars, vials |
 | **tube & rod** | hand-drawn → Danner / Vello | ⭐ instruments, lamps, ampoules, neon, sight glasses |
-| **fibre** | drawn / spun | insulation, composite reinforcement |
+| **fiber** | drawn / spun | insulation, composite reinforcement |
 | **pressed ware** | plunger | insulators, blocks, lenses, cheap tableware |
 
 ### ⭐⭐ The tube already has customers, with no supplier
@@ -671,7 +671,7 @@ not the person.** Two archetypes with different capital and siting.
 ## 12. Lens pass
 
 1. **Pedagogy.** A `glassblowing` Discipline row, as every trade ships
-   one. ⭐ Four things glass teaches that nothing else does: iron→colour
+   one. ⭐ Four things glass teaches that nothing else does: iron→color
    as a grade *you can see*; brittleness as one ratio read two ways;
    the cullet entropy arrow; primary-versus-converter as an epoch
    reorganization. Derivable throughout — nothing authored that physics
@@ -682,7 +682,7 @@ not the person.** Two archetypes with different capital and siting.
    description.
 3a. **Immersion.** ⚠ **The firewall**: a bottle must be green *because
    of* its sand or its cullet, never decoratively. If authors may set
-   colour free, the whole § 2/§ 9 convergence becomes a lie the player
+   color free, the whole § 2/§ 9 convergence becomes a lie the player
    can catch.
 3b. **Participation.** A deposit level is a polity choice; the
    glasshouse as a LULU makes siting a zoning fight. Both are things the
@@ -704,9 +704,9 @@ not the person.** Two archetypes with different capital and siting.
 
 ## 13. Open questions
 
-1. ⚑ **Does colour propagate into the room, or stay on the glass?**
+1. ⚑ **Does color propagate into the room, or stay on the glass?**
    Staying is cheap (the bottle's spoilage term only). Propagating costs
-   `Colour` on `Light` and buys the actual experience. ⭐ Lean:
+   `Color` on `Light` and buys the actual experience. ⭐ Lean:
    propagate — the arithmetic is written and tested, and lens 1 says the
    right answer is derivable.
 2. ⚑ **Is the light/sight split this build's or the boundary model's?**
@@ -733,7 +733,7 @@ not the person.** Two archetypes with different capital and siting.
 
 The build shipped the trade; these are the clean attach points it left,
 each with the slate/doc it lives on. ⭐ Most of § 13's open questions are
-now **answered by the build** (colour propagates · the first `Window`
+now **answered by the build** (color propagates · the first `Window`
 ships · light-strike is an additive driver · the sandstone crush is
 deferred); what stays open is this table.
 
@@ -745,7 +745,7 @@ deferred); what stays open is this table.
 | the returns/empties loop + the crate defect | same | the glass follow-on, after retail |
 | the converter / tube / instrument bench | `Gather.form` gains `tube`; a `lampwork` archetype with a bench torch; the thermometer/hydrometer/gas-analyzer rows are the customers | the glass follow-on |
 | the light/sight clarity split | `Window.canSeeThrough` untouched; `LineOfSight` is the interface that grows a clarity | `senses-slate` |
-| the composed stained panel (area-weighted filter) | `Window.setGlazing` takes one `Colour`; a panel act folds N grozed pieces by area and calls it once | the glass follow-on |
+| the composed stained panel (area-weighted filter) | `Window.setGlazing` takes one `Color`; a panel act folds N grozed pieces by area and calls it once | the glass follow-on |
 | decolorisers (manganese, the arrow's twin) | a third `Tinted` term with a negative sign; a batch row with `pyrolusite` | the glass follow-on |
 | the glasshouse outrunning its wood | `forestry.md`'s coppice `Panel`; the kiln's fuel reserve is the coupling point | `forestry.md` note / rgo-unification |
 | the crushed-sandstone route | a `sandstone` material row + a crushing act; the sand pit's `wins:` is the same field | the trade |
@@ -753,7 +753,7 @@ deferred); what stays open is this table.
 
 ---
 
-**See also:** [aluminium-can-slate](./aluminium-can-slate.md)
+**See also:** [aluminum-can-slate](./aluminum-can-slate.md)
 (the returnable/one-way axis; the inverted recycling lesson) ·
 [rgo-unification-slate](../tech-debt/rgo-unification-slate.md) (potash; the
 strategic-resource role) · [thermal-slate](../engine/thermal-slate.md)

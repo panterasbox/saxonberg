@@ -14,7 +14,7 @@ const VOCAB = { tags: new Set(["wax", "water"]), trades: new Set(["trade-glass"]
 const SRC = `
 import { Thing } from '/stuff/thing/Thing';
 declare module '../bulk/Bulkable' { interface BulkPayload { x?: number } }
-export class Mould {
+export class Mold {
   set(m: { hasTag(t: string): boolean; tags: string[] }) {
     const channel = 'water';
     if (m.hasTag('wax')) return channel;
@@ -26,7 +26,7 @@ export class Mould {
 `;
 
 describe("check-kernel-content — the classifier", () => {
-  const whats = scanFile("lib/mould/Mould.ts", SRC, VOCAB).map((s) => s.what);
+  const whats = scanFile("lib/mold/Mold.ts", SRC, VOCAB).map((s) => s.what);
 
   it("finds a tag in a tag read, a trade's name and a content path (a template head too)", () => {
     expect(whats).toEqual(
@@ -53,8 +53,8 @@ describe("check-kernel-content — the classifier", () => {
   });
 
   it("a file over its line fails", () => {
-    const sites = scanFile("lib/mould/Mould.ts", SRC, VOCAB);
-    expect(judge(sites, new Map([["lib/mould/Mould.ts", 1]])).over).toHaveLength(1);
+    const sites = scanFile("lib/mold/Mold.ts", SRC, VOCAB);
+    expect(judge(sites, new Map([["lib/mold/Mold.ts", 1]])).over).toHaveLength(1);
   });
 });
 

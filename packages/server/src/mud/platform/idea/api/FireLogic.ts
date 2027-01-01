@@ -116,7 +116,7 @@ export class FireLogic extends ApiLogic {
     room: Stuff & Container,
     kgBurnt: number,
     complete: boolean,
-    products: readonly { material: string; litres: number }[] = [],
+    products: readonly { material: string; liters: number }[] = [],
   ): void {
     emitExhaustInto(room, kgBurnt, complete);
     // ⭐ (cleanliness D22) What THIS fuel gives off besides — sulfur's
@@ -124,7 +124,7 @@ export class FireLogic extends ApiLogic {
     if (products.length > 0 && MixinApi.isAtmospheric(room)) {
       const atm = room as unknown as Atmospheric;
       for (const p of products) {
-        if (p.litres > 0) atm.addAtmosphereContent(p.material, p.litres);
+        if (p.liters > 0) atm.addAtmosphereContent(p.material, p.liters);
       }
     }
   }
@@ -319,8 +319,8 @@ function tryAutoigniteImpl(stuff: Stuff): boolean {
  * gate (ceramics R3). The chamber-air arm: a thing whose immediate
  * container is a `Burner` chamber burns only while that burner's
  * `completeness()` is at or above `fire.air.flamingCompleteness` — so
- * cordwood sealed in a clamp at draught 0.45 (≈ 0.53) or in a shut retort
- * chars by its material's transition and never catches, and at `draught
+ * cordwood sealed in a clamp at draft 0.45 (≈ 0.53) or in a shut retort
+ * chars by its material's transition and never catches, and at `draft
  * wide` it burns. The medium arm (underwater D29 seam 1): a thing under
  * the water, or in any medium that will not burn, never catches. Two arms,
  * ONE gate — never a second gate beside it.
@@ -373,7 +373,7 @@ function douseImpl(stuff: Stuff): boolean {
  * Advance one burning object one tick: reconcile the fuel drain (which
  * self-extinguishes + chars / latches burn-through at fuel exhaustion), then
  * destruct a structural object that has burned through. Phase 4 layers the
- * neighbour heat deposits + spread on top; Phase 5 the oxygen leg + smoke.
+ * neighbor heat deposits + spread on top; Phase 5 the oxygen leg + smoke.
  */
 function advanceImpl(stuff: Stuff): void {
   if (!MixinApi.isCombustible(stuff)) return;
@@ -386,7 +386,7 @@ function advanceImpl(stuff: Stuff): void {
 /**
  * The presence-gated fire tick — fan out over **occupied** scopes only (the
  * weather-boundary / storm-strike precedent), advancing each burning object
- * and spreading to neighbours. An unwatched fire freezes (zero server work in
+ * and spreading to neighbors. An unwatched fire freezes (zero server work in
  * empty rooms, no offline-arson grief surface).
  */
 function onFireTickImpl(): void {
@@ -398,7 +398,7 @@ function onFireTickImpl(): void {
  * chars / destructs at fuel exhaustion), then spread — radiate heat into
  * co-located combustibles and, through **open** boundaries only (a closed /
  * locked door is a firebreak), into the adjacent scope's combustibles. A
- * neighbour catches iff the delivered heat crossed its (wetness-adjusted)
+ * neighbor catches iff the delivered heat crossed its (wetness-adjusted)
  * ignition point — so a wet log resists, emergent from the energy balance.
  */
 function advanceFireInRoom(room: Stuff & Container): void {
@@ -504,7 +504,7 @@ function advanceFireInRoom(room: Stuff & Container): void {
     if (MixinApi.isThermal(cs)) cs.depositHeat(radiant);
     tryAutoigniteImpl(cs);
   }
-  for (const dest of openNeighboursOf(room)) {
+  for (const dest of openNeighborsOf(room)) {
     for (const c of liveCombustiblesIn(dest)) {
       if (c.isBurning()) continue;
       const cs = c as unknown as Stuff;
@@ -520,7 +520,7 @@ function advanceFireInRoom(room: Stuff & Container): void {
  *
  * Carbon dioxide always, for the mass burnt; soot additionally while
  * combustion is incomplete. The emission goes into the scope's medium as
- * litres of a MATERIAL, so the same mechanism serves a hearth, a retort
+ * liters of a MATERIAL, so the same mechanism serves a hearth, a retort
  * driving tar off a charge, and a ferment breathing in a cellar — and a
  * pack adds a new exhaust by adding a material row.
  *
@@ -562,7 +562,7 @@ function emitExhaustInto(
   );
   atm.addAtmosphereContent(
     co2,
-    dial(AppSettingKeys.fireExhaustLitresPerKg, 950) * kgBurnt,
+    dial(AppSettingKeys.fireExhaustLitersPerKg, 950) * kgBurnt,
   );
   if (complete) return;
   const smoke = dialStr(
@@ -571,14 +571,14 @@ function emitExhaustInto(
   );
   atm.addAtmosphereContent(
     smoke,
-    dial(AppSettingKeys.fireExhaustSmokeLitresPerKg, 300) * kgBurnt,
+    dial(AppSettingKeys.fireExhaustSmokeLitersPerKg, 300) * kgBurnt,
   );
   sootTheRoom(room, kgBurnt);
 }
 
 /**
  * Load of soot a kilogram of fuel burnt SMOKILY leaves on each thing in a
- * shut room (cleanliness D6, D19) — a winter of bad fires greys a pane.
+ * shut room (cleanliness D6, D19) — a winter of bad fires grays a pane.
  */
 const SOOT_PER_KG = 0.01;
 
@@ -692,8 +692,8 @@ function flammableMediumCheck(
   // is not — the measures are still giving it off.
   const atm = room as unknown as Atmospheric;
   const volume = atm.getVolume?.() ?? null;
-  const litres = volume === null ? 0 : worst.amount * volume.rawValue() * 1000;
-  atm.drawAtmosphereContent(worst.type, litres > 0 ? litres : Infinity);
+  const liters = volume === null ? 0 : worst.amount * volume.rawValue() * 1000;
+  atm.drawAtmosphereContent(worst.type, liters > 0 ? liters : Infinity);
 
   const energy =
     dial(AppSettingKeys.fireFlammableFlashEnergy, 90000) *
@@ -702,7 +702,7 @@ function flammableMediumCheck(
     const s = occ as unknown as Stuff;
     if (s.isDestroyed()) continue;
     if (MixinApi.isVitals(s)) {
-      // ⭐ The one heat channel, so armour inversion applies for free: a
+      // ⭐ The one heat channel, so armor inversion applies for free: a
       // mail shirt is no help against a flash and a wet coat is.
       void ConditionApi.inflict(s, {
         mechanism: 'heat',
@@ -809,7 +809,7 @@ function liveCombustiblesIn(room: Stuff & Container): (Stuff & Combustible)[] {
  * Skips an exit whose destination hasn't materialized (fire doesn't reach an
  * unbuilt room).
  */
-function openNeighboursOf(room: Stuff & Container): (Stuff & Container)[] {
+function openNeighborsOf(room: Stuff & Container): (Stuff & Container)[] {
   if (!MixinApi.isExitable(room)) return [];
   const out: (Stuff & Container)[] = [];
   for (const exit of room.getExits().values()) {

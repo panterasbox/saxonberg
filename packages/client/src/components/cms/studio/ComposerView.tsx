@@ -381,7 +381,7 @@ export function extendsClause(base: string, mixins: readonly string[]): string {
  * "<name> — <summary>" reads ONCE. Server summaries often begin with the
  * mixin's own name (`"NamedMixin — proper-name identity…"`); prepending the
  * name again doubles it. Conservative: only removes the name when it opens the
- * summary as a labelled prefix (name + separator/whitespace) or is the whole
+ * summary as a labeled prefix (name + separator/whitespace) or is the whole
  * summary. Returns the residual summary (`""` when the summary was just the
  * name).
  */

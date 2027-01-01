@@ -2,7 +2,7 @@
  * TemperedMixin — **what a heat treatment left in this piece of metal.**
  *
  * Split from {@link CompositionMixin} (2026-10-17): composition is true of
- * any re-meltable lump — glass keeps its iron, wax its colour — but a
+ * any re-meltable lump — glass keeps its iron, wax its color — but a
  * temper is a fact about steel, so only metal stock claims it.
  * {@link AlloyedMixin} composes both.
  *

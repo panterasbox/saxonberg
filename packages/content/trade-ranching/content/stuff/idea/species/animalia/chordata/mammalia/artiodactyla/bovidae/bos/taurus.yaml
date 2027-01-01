@@ -29,7 +29,7 @@ data:
       male: { commonNames: [bull], handlingRange: { floor: 0.05, ceiling: 0.8 }, body: { add: [{ module: /species/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
     # ⭐ A male cut young (D8, W7) — derived from the lost part, never
     # authored: a steer, and grown, an ox. Heavier than a bull of his age
-    # and steadier in hand, which is why oxen pulled the plough.
+    # and steadier in hand, which is why oxen pulled the plow.
     neutered:
       commonNames: [steer, bullock]
       massFactor: 1.15
@@ -73,7 +73,7 @@ data:
   diet: herbivore
   # ⚠ Twice the sheep's generation interval, compressed by the same
   # factor. The RATIO is the teachable term and it is exact.
-  # ⭐ Adult liveweight in kg. A grown cow in a working dairy-and-draught landrace — not a modern beef animal.
+  # ⭐ Adult liveweight in kg. A grown cow in a working dairy-and-draft landrace — not a modern beef animal.
   adultMass: 550
   # ⭐ How it is fed (cover build D9): it grazes the field it stands on,
   # and eats hay from a trough when the grass runs short. What it eats

@@ -6,7 +6,7 @@
 # ⭐ It exists because the sim already tells the practice apart: a hafted
 # head carries its mass at the far end, which is why it breaks a guard and
 # why it is slow to recover from. What it does NOT do is derive from that
-# — a discipline is how people organise knowledge, not a function of
+# — a discipline is how people organize knowledge, not a function of
 # kilograms, so the weapon row says which one it trains.
 class: /platform/idea/Discipline
 data:

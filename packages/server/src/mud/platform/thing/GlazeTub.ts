@@ -35,8 +35,8 @@ function tubDial(key: string, fallback: number): number {
   }
 }
 
-/** Litres a skin of `thicknessM` over one face of the good takes. */
-function skinLitres(target: Stuff, thicknessM: number): number {
+/** Liters a skin of `thicknessM` over one face of the good takes. */
+function skinLiters(target: Stuff, thicknessM: number): number {
   if (!MixinApi.isTangible(target)) return 0;
   const kg = target.getMass().rawValue();
   const density = target.getMaterial()?.getDensity().rawValue() || 2000;
@@ -70,10 +70,10 @@ export default class GlazeTub extends DipBathMixin(CompoundingVessel) {
     const onto: FaceName[] = (req.faces ?? target.faces()).filter((f) => target.faces().includes(f));
     if (onto.length === 0) return { ok: false, reason: 'no-such-face', facts: { target } };
     const thicknessM = tubDial(AppSettingKeys.facesDipThicknessM, 0.0003);
-    const litres = skinLitres(target, thicknessM) * onto.length;
+    const liters = skinLiters(target, thicknessM) * onto.length;
     // ⭐ A skin takes what it takes (B101): a bath with less than that left
     // coats nothing — it used to lay the whole coat and empty the tub to zero.
-    if (self.getBulkAmount('interior').rawValue() + 1e-9 < litres) {
+    if (self.getBulkAmount('interior').rawValue() + 1e-9 < liters) {
       return { ok: false, reason: 'bath-too-low', facts: { bath: self, target } };
     }
     // ⭐ A bath of PAINT lays its binder, the makeup kept for its color
@@ -91,8 +91,8 @@ export default class GlazeTub extends DipBathMixin(CompoundingVessel) {
           return { ok: true, facts: { kind: 'gone' } };
         }
         const have = self.getBulkAmount('interior').rawValue();
-        if (have + 1e-9 < litres) return { ok: false, reason: 'bath-ran-dry' };
-        self.setBulkAmount('interior', Quantity.of(have - litres, 'L'));
+        if (have + 1e-9 < liters) return { ok: false, reason: 'bath-ran-dry' };
+        self.setBulkAmount('interior', Quantity.of(have - liters, 'L'));
         for (const face of onto) {
           const soil = MixinApi.isSoilable(target) ? Math.max(target.soilAt(face), target.soilAt('')) : 0;
           target.layCoat(face, path, thicknessM, soil, makeup);

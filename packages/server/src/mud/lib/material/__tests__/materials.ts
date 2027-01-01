@@ -63,7 +63,7 @@ export function standSolvent(): Water {
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
     m.setBoilingPoint(Quantity.of(373, 'K'));
     m.setLatentHeatOfVaporization(Quantity.of(2_260_000, 'J/kg'));
-    m.setVapourMaterial(SOLVENT_WATER_VAPOR);
+    m.setVaporMaterial(SOLVENT_WATER_VAPOR);
     return m;
   }, SOLVENT_WATER) as unknown as Water;
 }

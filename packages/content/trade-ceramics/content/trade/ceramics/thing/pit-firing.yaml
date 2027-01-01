@@ -12,7 +12,7 @@ data:
   fixedInPlace: true
   burnTemperatureK: 1250
   bellowsMultiplier: 1.0
-  draught: 0.45
+  damper: 0.45
   lit: false
   emittedIntensity: 80
   emittedColorTemperature: 1500

@@ -48,7 +48,7 @@
  *      `Durable` composes `AssembledMixin` too. (A `bulk` recipe FILLS a
  *      vessel; it does not make one.) ⚠ Stock is exempt (a `Stackable`
  *      class — a stave is not a whole; it goes INTO one). This is what
- *      answers *is a mould a family?* the day a recipe makes one.
+ *      answers *is a mold a family?* the day a recipe makes one.
  * 8. ⭐ **every bill part is MADE by something** — its `template` is the
  *    `outputTemplate` of a shipped `tangible` recipe, so the trade that mends it is
  *    derivable (repair D1). Census-then-ratchet: {@link UNMADE_PARTS} names
@@ -59,7 +59,7 @@
  *    `DurableMixin` (anywhere else the key is never applied — an unapplied
  *    key is a warning nobody reads), and NEVER on a row a recipe outputs:
  *    the seed runs at every mint and a craft mints from the output row, so
- *    decay there would deliver every new plough rusty. A locality row that
+ *    decay there would deliver every new plow rusty. A locality row that
  *    `extends:` the kind carries the state instead. Skipped without the
  *    composition probes.
  * 5. ⛔ every `Joint` row's `competence.discipline` names a Discipline that
@@ -127,7 +127,7 @@ export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   // firebrick — no recipe, by design; it never wears (the valve is the wear
   // part, D103), so the mend never needs it made.
   ["/stuff/thing/toilet-bowl", "a porcelain bowl is shaped and fired — no recipe, by design; the valve is the wear part"],
-  ["/stuff/thing/firebrick", "a firebrick is moulded by `shape` at the brick table and fired — no recipe, by design"],
+  ["/stuff/thing/firebrick", "a firebrick is molded by `shape` at the brick table and fired — no recipe, by design"],
   ["/trade/ceramics/thing/handle", "a handle is pulled by `shape` and joined green with slip — no recipe, by design"],
   ["/trade/chandlery/thing/wick", "the lantern's wick — no maker"],
   ["/trade/glass/thing/pane", "a pane is made at the glass bench, not by a recipe"],

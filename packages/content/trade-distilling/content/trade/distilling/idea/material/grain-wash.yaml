@@ -16,7 +16,7 @@ data:
   # One serving, kg (the unit of its dose): a liter of wash at 1008 kg/m³.
   servingKg: 1.008
   toxicity:
-    # ~8% ABV: the dose is grams of ethanol per serving (a litre × 0.08 × 789 g/L).
+    # ~8% ABV: the dose is grams of ethanol per serving (a liter × 0.08 × 789 g/L).
     - { type: alcohol, amount: 63 }
   tags: ["liquid", "grain-wash"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

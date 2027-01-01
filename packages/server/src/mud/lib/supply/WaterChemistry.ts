@@ -30,13 +30,13 @@ export class WaterChemistry {
   ) {}
 
   /**
-   * This water (`litresA` of it) mixed with `litresB` of `b` — every term by
+   * This water (`litersA` of it) mixed with `litersB` of `b` — every term by
    * volume (pH by volume is the honest first cut).
    */
-  public blendWith(litresA: number, b: WaterChemistry, litresB: number): WaterChemistry {
-    const total = litresA + litresB;
+  public blendWith(litersA: number, b: WaterChemistry, litersB: number): WaterChemistry {
+    const total = litersA + litersB;
     if (!(total > 0)) return this;
-    const mix = (x: number, y: number): number => (x * litresA + y * litresB) / total;
+    const mix = (x: number, y: number): number => (x * litersA + y * litersB) / total;
     return new WaterChemistry(
       mix(this.pH, b.pH),
       mix(this.hardnessDgh, b.hardnessDgh),

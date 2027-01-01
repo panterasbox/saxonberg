@@ -9,10 +9,10 @@
 > ⚠ **W7 (building upkeep by layer) did not ship** — the paint build
 > (MR !513) put a different model in its place
 > ([painting.md § 2](../../subsystems/painting.md)); its spec lives in
-> [repair-plan.md § W7](../../plans/repair-plan.md). The moulds
-> conversation (2026-10-16) → [moulding-slate](./moulding-slate.md),
+> [repair-plan.md § W7](../../plans/repair-plan.md). The molds
+> conversation (2026-10-16) → [molding-slate](./molding-slate.md),
 > its own later build; this build took one seam from it — a cast part is
-> mended under the discipline its mould credits (shipped). — opened
+> mended under the discipline its mold credits (shipped). — opened
 > 2026-10-16, the day after the assembly build (MR !361) merged. *Repair*
 > is the framing device; the build is **assemblies, part two**: what a
 > mend asks of the hand that does it, who is paid to do it for you, which

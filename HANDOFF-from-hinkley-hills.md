@@ -44,7 +44,7 @@ If putting it on the zone template has come up (it is tempting, since
 > collection.** This replaces the **retired** `data.ownerGroupName` stamps on
 > the lounge / Terminus zone seeds."*
 
-Land use **gates behaviour**, which makes it access-check data. On an editable
+Land use **gates behavior**, which makes it access-check data. On an editable
 zone template **a content author could rezone their own land** — the exact
 forgery those stamps were removed to close.
 
@@ -54,7 +54,7 @@ editable content.
 
 ---
 
-## 3. The zone standard — adopted, and really yours to honour
+## 3. The zone standard — adopted, and really yours to honor
 
 **A building interior is always at least its own zone**, and may hold
 sub-zones.

@@ -177,7 +177,7 @@ lie."*)**
 
 The **substrate** cost of restoring a building is zero. The **in-world**
 cost is not, if the world is honest: rebuilding consumes **materials**
-that were extracted and **labour** that was spent, which trace back to
+that were extracted and **labor** that was spent, which trace back to
 the one genuinely irreducible resource —
 
 > **Player time.** Every in-world price is ultimately denominated in
@@ -216,7 +216,7 @@ accounting).
 > **Insurance is the first product whose price is a claim about the
 > FUTURE rather than a fact about the PRESENT.**
 
-A sword's price is anchored by materials and labour you can see. A
+A sword's price is anchored by materials and labor you can see. A
 premium is anchored by a statistical assertion **nobody can check
 today** — bounded below by expected loss and above by what risk
 aversion will bear, but unobservable from the product.
@@ -626,7 +626,7 @@ Someone with no income cannot service a loan, and lending to them anyway
 
 So the shape is **welfare as a floor that persists + credit as a ladder
 on top**, never welfare *then* credit. And the floor partly exists: the
-**onboarding coin is a CB mint** categorised `onboarding` — *that is
+**onboarding coin is a CB mint** categorized `onboarding` — *that is
 welfare* — with the **WPA public-works floor** as its ongoing form.
 
 ## ⭐⭐⭐ Ratings agencies own a METHOD, not data
@@ -661,13 +661,13 @@ EXCEPTION IS THE JOB.** Automated decisioning handles the routine; the
 referral queue — no history, changed circumstances, a fraud pattern — is
 the roleplay. Exactly how real lending runs.
 
-## ⭐⭐⭐⭐ The mortgage-crisis trap, and the defence only this world has
+## ⭐⭐⭐⭐ The mortgage-crisis trap, and the defense only this world has
 
 The real failure was **issuer-pays**: the issuer picks *and* pays the
 agency, so agencies compete by being generous and issuers shop for the
 best grade. **Nobody who relies on the rating pays for it.**
 
-Three defences:
+Three defenses:
 
 1. **Investor-pays / subscriber-pays** — the reader pays (the original
    model; undermined by free-riding, since ratings leak).
@@ -759,7 +759,7 @@ work: the terminal, the research subscription).
 
 | Product | Economics |
 |---|---|
-| **the published rating** | a **reputation asset** — monetised by **subscription + timeliness** |
+| **the published rating** | a **reputation asset** — monetized by **subscription + timeliness** |
 | **the bespoke report** (go and look at *this* counterparty) | **a service**, per job |
 
 > **The published rating builds the name; the bespoke report pays the
@@ -810,7 +810,7 @@ from the record, the publisher, the catalogue-as-publication —
   it is a legitimately hard thing for a player to sit with.
 - ⭐⭐ **Model capture** — if everyone uses the same method, everyone is
   wrong together (the crisis's deeper failure). **Method diversity is
-  the systemic defence** — another argument against chartering
+  the systemic defense** — another argument against chartering
   exclusivity: **you WANT disagreeing agencies.**
 - ⭐⭐ **False precision** — a letter grade hides uncertainty. Ratings
   should carry **confidence**, and confidence is **computable from
@@ -1130,7 +1130,7 @@ products rather than its excuse:
   requiring a register is how states track movement. A real
   civil-liberties object on the **camera-vs-witness** axis: a locality
   requiring registers catches more fugitives and **repels more
-  travellers**.
+  travelers**.
 
 ### Rungs, and where the skill is
 
@@ -1214,7 +1214,7 @@ unexplored half.
 > emergency is the failure case.**
 
 **Insurance PRICES prevention; the fire code MANDATES it; the vet
-PRACTISES it.** So the vet's routine work is inspection and advice, and
+PRACTICES it.** So the vet's routine work is inspection and advice, and
 the sick animal is **what happened because nobody called earlier.**
 
 ### ⭐⭐⭐⭐ The public face — and the biggest lever in the register
@@ -1399,7 +1399,7 @@ The weather is **public in the instant** — anyone present sees it. What
 is private is that **nobody else wrote it down.** Exactly how real
 climatology works: *anyone could have measured; nobody did.*
 
-**⭐⭐⭐ So the labour is DILIGENCE, not brilliance** — showing up every
+**⭐⭐⭐ So the labor is DILIGENCE, not brilliance** — showing up every
 day and recording it. Boring, valuable, **unshortcuttable**: a rare
 vocation shape and a good fit for a patient player, in contrast to the
 appraiser's judgment or the assayer's instrument.

@@ -755,7 +755,7 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
           // ⚠ **A type-learning act REPLACES what you believe the type
           // is**, including replacing a lie with nothing. `believedName`
           // is therefore assigned unconditionally here rather than
-          // guarded like its neighbours: an honest identification omits
+          // guarded like its neighbors: an honest identification omits
           // the field, and omitting it must CLEAR a planted name, not
           // leave it standing. Guarding it would make a curse permanent
           // — the one thing the design says it must not be, since
@@ -1202,7 +1202,7 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
      * A `false` host no-ops in {@link setRegard}, so nothing accumulates
      * even in memory — there is no record to write, flush or hydrate.
      * Recognition is untouched: an Extra may still learn who you are for
-     * the session and greet you, which is role behaviour, not an opinion.
+     * the session and greet you, which is role behavior, not an opinion.
      *
      * @hook
      */

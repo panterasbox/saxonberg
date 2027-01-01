@@ -48,7 +48,7 @@
  * `CommandContext`, opt controllers in.
  *
  * Content tree: writes a `LeafTemplate` at the resolved path via
- * `TemplateApi.saveTemplate`. The backing class is customisable per call
+ * `TemplateApi.saveTemplate`. The backing class is customizable per call
  * via `--class`, defaulting to `/lib/stuff/Idea` for a generic "data bag"
  * template. ⭐ There is no `--hydrator`: a row's data is applied because
  * it is there (the field retired 2026-10-01). Source tree: writes the

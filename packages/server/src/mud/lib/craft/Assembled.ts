@@ -207,7 +207,7 @@ export interface PartLine {
   mends?: MendRecord[];
   /** The recipe that made the member, when one did (repair D1). */
   recipe?: string;
-  /** The trade of the mould the member set in, when it was cast (D1). */
+  /** The trade of the mold the member set in, when it was cast (D1). */
   castDiscipline?: string;
   /**
    * ⭐ The line's decay marks (decomposition D2) — rust, rot, mold, frost.
@@ -262,7 +262,7 @@ export interface JointState {
 
 /** A gauger's record of a vessel's measure (assembly D13). */
 export interface GaugeRecord {
-  litres: number;
+  liters: number;
   /** Identity path of the gauger of record. */
   by: string;
   /** Game-time seconds. */
@@ -301,7 +301,7 @@ export interface Assembled {
    * (matter-model-overlaps D4): each slack joint ×
    * `crafting.joint.slackSharePerHour` plus each failed structural member
    * (a sprung stave) × `crafting.joint.failedSharePerHour`. `0` is tight.
-   * A share, not litres, so a sprung stave is over the liquid-tight line on
+   * A share, not liters, so a sprung stave is over the liquid-tight line on
    * a cask of any size. A thing of one piece has no joints, and answers 0.
    */
   jointLeakShare(): number;
@@ -392,7 +392,7 @@ export interface LineMend {
   ceiling: number;
   /** Grade bands lost to the hand. */
   gradeLoss: number;
-  /** An unpractised hand leaves the joints it touched slack. */
+  /** An unpracticed hand leaves the joints it touched slack. */
   slackens: boolean;
   record: MendRecord;
   /** The line was failed and is re-made (a reforge). */
@@ -630,7 +630,7 @@ function failureWordFor(host: Assembled, line: PartLine): string {
 // mixin-order: outside DurableMixin -- getMends, getCondition, setCondition, getDecayMarks, getLostMass, decayCeiling, seedDecay, scourDecay, decayFromHistory, isBroken, wear: this layer wraps the inner one's
 // mixin-order: outside PlacingMixin -- __validateComposition__: when both rules fail, the assembly's is the one reported
 // mixin-order: outside BulkableMixin -- getVolumeM3: this layer's answer stands over the inner one's
-// mixin-order: outside MaturingMixin, MouldMixin -- __validateComposition__: the framework walks this layer first
+// mixin-order: outside MaturingMixin, MoldMixin -- __validateComposition__: the framework walks this layer first
 // mixin-order: outside NamedMixin -- getName, setName: this layer wraps the inner one's
 export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class AssembledMixin extends NameTakingMixin(Base) implements Assembled {
@@ -1380,7 +1380,7 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
         ).getBand();
       }
       if (mend.slackens) {
-        // An unpractised hand leaves what it touched just short of tight.
+        // An unpracticed hand leaves what it touched just short of tight.
         const slack = dial(AppSettingKeys.craftingJointSlackThreshold, 0.5) - 0.01;
         for (const j of this.joints) {
           if (j.members.includes(part) || j.fastener === part) {

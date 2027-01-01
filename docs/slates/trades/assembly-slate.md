@@ -40,7 +40,7 @@ object is one whose parts remain distinguishable.
 ### ⭐⭐ The proof is in our own corpus
 
 **We shipped the glass bottle and not the wooden cask.** Same slot in the
-economy; a bottle is blown or moulded (a *transformation*) and the glass
+economy; a bottle is blown or molded (a *transformation*) and the glass
 build solved it completely, deposits and all. The cask is **assembled**,
 so it has rows and no maker.
 
@@ -69,7 +69,7 @@ parts, three failures, three repairs.**
 ## 2. ⭐⭐⭐ Why it is epoch-defining: the axis is the JOINT
 
 A factory is an assembly of assemblies; **interchangeable parts is *the*
-industrial innovation**; and the division of labour means nothing unless
+industrial innovation**; and the division of labor means nothing unless
 the thing divided is an assembly. So without this model there is no door
 to the industrial epoch — bigger furnaces and more chemistry, and still
 never a factory.
@@ -80,7 +80,7 @@ And the ladder is not in the parts:
 |---|---|---|
 | **medieval** | wedged · pegged · **hooped** · lashed · riveted · forge-welded | reversible with effort, **every joint bespoke** |
 | ⭐⭐ **industrial** | **the threaded fastener** — a bolt and a nut | **standardized, reversible, interchangeable** |
-| **modern** | welded · press-fit · glued · moulded-in-one | often **irreversible** |
+| **modern** | welded · press-fit · glued · molded-in-one | often **irreversible** |
 
 > ⭐⭐⭐⭐ **The standard screw thread is `logistics-slate` D11's
 > canonical case.** *"A standard is an agreement about a slot dimension,
@@ -244,13 +244,13 @@ than by name. **No new mechanism.**
 |---|---|---|
 | **by hand** | lash · tie · peg · cork · **splice** | **anywhere**, from prehistory |
 | **a hand tool** | wedge · rivet · **hoop** · bolt · stitch | **anywhere you can carry the tool** |
-| **a machine / fixed plant** | press · thread · weld · mould-in-one | ⭐⭐ **only on premises** |
+| **a machine / fixed plant** | press · thread · weld · mold-in-one | ⭐⭐ **only on premises** |
 
 > ⭐⭐⭐ **This is why the ship's four craftsmen exist.** A cooper can set
 > a hoop on a pitching deck. Nobody can press a bearing out there. **The
 > portability of the JOIN decides the portability of the TRADE.**
 
-⭐ It generalizes: what a travelling tinker can practise, what needs a
+⭐ It generalizes: what a traveling tinker can practice, what needs a
 town, what needs a city — which the settlement model and the logistics
 cost surface would both read. ⚠ And note it is `comms.md`'s portability
 ladder (*a place you go to → an object you carry → a device you operate →
@@ -293,7 +293,7 @@ variant.**
 *"spawning a barrel also spawns all of its parts, given someone can
 disassemble it."* An empty bill yields **nothing**, so a spawned barrel
 would salvage into nothing while a crafted one yields thirty staves — a
-**behavioural** divergence discovered at use time, which is worse than a
+**behavioral** divergence discovered at use time, which is worse than a
 compositional one.
 
 | | what it says | where it lives |
@@ -303,7 +303,7 @@ compositional one.
 
 > `salvage` reads the **kind** for *what comes out* and the **instance**
 > for *whose and what grade.* **A spawned barrel yields thirty generic oak
-> staves at default grade** — identical behaviour, and the only thing
+> staves at default grade** — identical behavior, and the only thing
 > missing is provenance detail, which is **honestly** missing because
 > nobody knows who made it.
 
@@ -355,7 +355,7 @@ worse than the usual vendor arbitrage, because floor stock's price is
 > competence.**
 
 ⭐ **And the precedent is the glass build's own resolution: *entropy paid
-in colour*** — recycling made lossy in a **quality** dimension, with
+in color*** — recycling made lossy in a **quality** dimension, with
 cullet one-way-toward-green. **Salvage already costs grade by established
 doctrine.**
 
@@ -461,7 +461,7 @@ seed branch is the staged cellar; the restore branch is the
 player-supplied one.
 
 ⭐ **Mode A already has its vocabulary and its metaphor**: `props:` is the
-author's staging, `_propsStaged` is the flag, and `StagedMixin`'s theatre
+author's staging, `_propsStaged` is the flag, and `StagedMixin`'s theater
 model supplies the words — **a set is restored between performances.**
 Which names a benefit nobody would list: ⭐⭐ **a prop a player breaks is a
 prop the author gets back. You cannot grief a set.**
@@ -601,7 +601,7 @@ restart, read it again), ⛔ not from the `master` worktree.
 ## 12. The lens pass — and almost none of it is about barrels
 
 - **1 Pedagogy** — ⭐⭐⭐ assembly teaches what transformation cannot:
-  **a system's behaviour comes from how its parts are CONNECTED, not only
+  **a system's behavior comes from how its parts are CONNECTED, not only
   what they are made of.** And localized failure teaches **diagnosis** —
   *which part broke* — which is how you fix anything, ever.
 - **2 Creative expression** — the strongest hit. *Personalization is a
@@ -614,17 +614,17 @@ restart, read it again), ⛔ not from the `master` worktree.
   new stave, a hammer with a replacement haft of different wood.
   **Repair becomes visible**, which a transformation can never be.
 - **3b Participation** — ⭐⭐ **a player can supply an industry they do
-  not practise.** And a polity that agrees a thread pitch has done
+  not practice.** And a polity that agrees a thread pitch has done
   something arithmetic and real.
 - **4 Values** — ⭐⭐ **repair versus replace**, a genuine undecidable:
   the engine prices both exactly and cannot say which, because the answer
   depends on whether the object's history is worth anything to you.
   ⭐ The charred cask sharpens it — **a rejuvenated cask is cheaper and
-  makes worse whisky.**
+  makes worse whiskey.**
 - **5 Continuity** — ⭐⭐⭐ § 2. And the test passes: **`fit` answers the
   same command whether the method is a hoop or a bolt.**
 - **6 Economy** — § 10, plus **interchangeability becomes an economic
-  fact rather than flavour.**
+  fact rather than flavor.**
 - **7 Governance** — ⭐⭐⭐ **who certifies a standard?** A thread pitch,
   a cask capacity — and the historical office is **the GAUGER**, an excise
   officer whose entire job was *measuring your casks to tax their
@@ -681,7 +681,7 @@ service is **shaving and re-charring the inside**, which restores it.
 
 > **Re-charring a spent cask is literally recharging a depleted
 > reservoir** — the only maintainable depleting asset in the realm, and
-> the only place maintenance restores a **flavour** rather than a
+> the only place maintenance restores a **flavor** rather than a
 > function.
 
 ⭐ So a distiller's cask inventory **depreciates** on books nobody keeps,
@@ -720,7 +720,7 @@ a shipped subsystem.**
 5. ⚠ **The verb name**, via the collision ladder (§ 7).
 6. **Does `Vat` compose `Crafted`/`Grade`?** It would need to.
 7. ⭐ **Is the three-rung portability ladder general?** If it holds it
-   answers *where can this trade be practised*, which the settlement model
+   answers *where can this trade be practiced*, which the settlement model
    and the logistics cost surface both want.
 
 ## 15. Sequencing
@@ -757,7 +757,7 @@ parts.**
 - [chattel.md](../../subsystems/chattel.md) ·
   [persistence.md](../../subsystems/persistence.md) — § 11's constraint
 - [glass.md](../../subsystems/glass.md) ·
-  [glass-slate](./glass-slate.md) — *entropy paid in colour*, and the
+  [glass-slate](./glass-slate.md) — *entropy paid in color*, and the
   bottle we shipped instead of the cask
 - [logistics-slate](./logistics-slate.md) — **D11**, the standard as an
   agreement about a slot dimension

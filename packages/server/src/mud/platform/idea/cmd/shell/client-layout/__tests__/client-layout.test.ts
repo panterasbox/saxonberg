@@ -188,7 +188,7 @@ describe('the client-layout controllers', () => {
 
   /*
    * Shadowing is refused at SAVE time, where it can still be explained,
-   * rather than resolved silently at recall time in favour of whichever
+   * rather than resolved silently at recall time in favor of whichever
    * happened to be checked first.
    */
   it('⭐ save records each card\'s shape and place, in units — never a subject card (client-surface D5)', async () => {

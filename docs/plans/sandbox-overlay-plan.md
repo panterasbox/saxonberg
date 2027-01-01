@@ -342,11 +342,11 @@ module scope (pure value construction — the shape PM uses today):
 `SCOPED_ROW_COLLECTIONS = STAMP ∪ COPY` — *every collection whose rows
 may carry a `circleScope` that exit must sweep* (`pass(mark)` rows
 carry the mark and are never swept, by doctrine). PM's two private sets
-and `SandboxLogic`'s `STAMP_COLLECTIONS` are deleted in favour of the
+and `SandboxLogic`'s `STAMP_COLLECTIONS` are deleted in favor of the
 imports. One derivation, four consumers (read filter, derived index,
 discard, sweep). The gate is a unit test over the whole table
 (§ Test & gate strategy), not a lint: there is no census to ratchet,
-and the test derives the expectation from *behaviour* — a policy that
+and the test derives the expectation from *behavior* — a policy that
 writes a scoped row must be in the discard set — so a future mode that
 stamps rows and skips discard fails it without anyone listing anything.
 

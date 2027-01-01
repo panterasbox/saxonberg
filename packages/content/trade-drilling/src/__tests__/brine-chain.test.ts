@@ -172,7 +172,7 @@ describe('the recipes name rows that exist', () => {
   });
 });
 
-describe('the labour pool is content, and the hands have no brain', () => {
+describe('the labor pool is content, and the hands have no brain', () => {
   it('⭐⭐ two roustabouts stand AT THE WORK, cast rather than propped', () => {
     // ⭐ The requirement's own words: *a bore crew is hired at the bore,
     // out of whoever has walked up to it.* They stood in the Dry for one
@@ -215,7 +215,7 @@ describe('the labour pool is content, and the hands have no brain', () => {
     expect(new Set(props).size).toBe(props.length);
   });
 
-  it('⚠⚠ neither has a BEHAVIOUR, and that is deliberate', () => {
+  it('⚠⚠ neither has a BEHAVIOR, and that is deliberate', () => {
     // What a crew contributes is PRESENCE: rostered, on shift, standing
     // at the rig with hands free, and the rig counts them. A brain would
     // be a second mechanism doing the same job worse — and would make

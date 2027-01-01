@@ -7,7 +7,7 @@
  * still dirtied by the meal, still washed, still counted.
  *
  * ⚠⚠ **Why it had to come out of `CraftVessel`.** The cutlery was made a
- * `CraftVessel` to get exactly this behaviour, and paid for it by
+ * `CraftVessel` to get exactly this behavior, and paid for it by
  * becoming a bulk vessel it is not — an interior slot it never fills, an
  * ice charge, and a `wash()` that opened with *"⚠ Serviceware without
  * contents is still washed … `getBulk` THROWS on a host that has no such

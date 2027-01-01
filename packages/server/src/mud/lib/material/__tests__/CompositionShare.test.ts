@@ -38,7 +38,7 @@ describe('CompositionShare', () => {
     expect(cream.evaluate(cow)).toBeCloseTo(0.085, 6);
   });
 
-  it('honours the floor and the cap', () => {
+  it('honors the floor and the cap', () => {
     const tiny = new CompositionShare({ nutrients: { fat: 0.01 }, floor: 0.05 });
     expect(tiny.evaluate(cow)).toBe(0.05);
     const huge = new CompositionShare({ nutrients: { fat: 100 }, cap: 0.4 });

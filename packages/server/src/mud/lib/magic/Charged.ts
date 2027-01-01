@@ -5,7 +5,7 @@
  * The first of D5's three item classes. A charged item supplies **energy
  * *and* specification**, so a novice can fire a working they could never
  * cast: the maker passed the competence gate at manufacture, and the
- * user is spending stored labour. Bounded by energy density, which is
+ * user is spending stored labor. Bounded by energy density, which is
  * ordinary physics — the magic was in getting the energy in there, never
  * in the storage.
  *
@@ -29,7 +29,7 @@
  * the *item* rather than the user. That gives the classes opposite
  * ergonomics for free: a focus that shoves recoils onto **you**; a
  * charged item's recoil lands on **the item**. Consequences that are
- * requirements, not flavour — a 100 g wand delivering 200 J recoils at
+ * requirements, not flavor — a 100 g wand delivering 200 J recoils at
  * ~1.7 km/s and destroys itself, so **kinetic charged items must be
  * braced** (gun-shaped, recoil through a stock into the ground);
  * handheld wands are not kinetic delivery devices. A charged cooling
@@ -439,7 +439,7 @@ export function ChargedMixin<TBase extends MixinConstructor>(Base: TBase) {
         );
       }
       this.capacityTau = n;
-      // Re-seat the reserve so an authored capacity change is honoured
+      // Re-seat the reserve so an authored capacity change is honored
       // rather than silently ignored on an already-installed shell.
       const reserved = this as unknown as Reserved;
       const pool = reserved.getReserve(Charge.RESERVE_KEY);

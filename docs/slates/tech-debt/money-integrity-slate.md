@@ -98,7 +98,7 @@ as well double-counts it by exactly the float.
 
 The currency build "fixed" the non-bug, and the live audit immediately
 reported a bottom-up **exceeding** supply — which is how the error was
-caught. Vault float is now *reported* (labelled "backed on-ledger") and
+caught. Vault float is now *reported* (labeled "backed on-ledger") and
 excluded from the identity, which is what the original `continue` was
 doing all along.
 
@@ -525,8 +525,8 @@ census work.
 | Surface | Finding |
 |---|---|
 | `StuffApi.destruct` on a coin | ⛔ **Nothing drains.** `drainCoins` is internal to `BankingLogic` with a single caller — the cash-bridge deposit. Any other destruct of a coin stack is an **unaudited sink reachable from ordinary object lifecycle.** |
-| Room / container destruction | ⭐ **Mostly right, one hole.** `ContainerMixin.cleanupOnDestruct` re-parents every direct content item to the **outer** container when there is one — the spill-up behaviour, already shipped. ⚠ But when the outer is **null** (a host at top-of-containment) and the item is not `HasInteractive`, the policy is **cascade-destruct** — so coin is silently destroyed. Defensible for a sword; an unauthorized sink for money. |
-| A corpse decaying | ✅ **Already correct, and argued in the same terms.** [mortality.md](../../subsystems/mortality.md): at `spent` the corpse *"stops vetoing `canEvict` rather than destructing — withdrawing an objection, so goods on it evacuate through shipped container behaviour instead of dying with it."* ⚠ Note this fixes **containment**, not durability: `Corpse extends Creature {}` composes no `PersistableMixin`, so the spilled coin is still RAM-only. |
+| Room / container destruction | ⭐ **Mostly right, one hole.** `ContainerMixin.cleanupOnDestruct` re-parents every direct content item to the **outer** container when there is one — the spill-up behavior, already shipped. ⚠ But when the outer is **null** (a host at top-of-containment) and the item is not `HasInteractive`, the policy is **cascade-destruct** — so coin is silently destroyed. Defensible for a sword; an unauthorized sink for money. |
+| A corpse decaying | ✅ **Already correct, and argued in the same terms.** [mortality.md](../../subsystems/mortality.md): at `spent` the corpse *"stops vetoing `canEvict` rather than destructing — withdrawing an objection, so goods on it evacuate through shipped container behavior instead of dying with it."* ⚠ Note this fixes **containment**, not durability: `Corpse extends Creature {}` composes no `PersistableMixin`, so the spilled coin is still RAM-only. |
 | Residency self-eviction | Partially answered. `Coin` is `StackableMixin(Thing)` and declares no `canEvict` veto of its own; `Container.canEvict` vetoes while non-empty **and** not a persistence host, so a container holding coin pins itself in memory rather than losing it. ⚠ The location cases are census work. |
 | Who runs the audit | ⛔ **`fullReconcile` has exactly ONE caller** — `ReserveController`, the governor-gated `reserve supply` verb. Nothing runs it at boot, on a schedule, or on any trigger. **It is an instrument, not a control.** |
 
@@ -693,7 +693,7 @@ Shape it as **three passes**:
    hypothesis into a work list.
 2. **The gates** — apply the call-security discipline to every
    value-bearing mutation the census flags. Mostly decorators.
-3. **The property tests** — the durable defence: conservation as an
+3. **The property tests** — the durable defense: conservation as an
    invariant test over the *object* layer, the way `assertConserving`
    already covers the ledger layer.
 

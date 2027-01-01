@@ -165,7 +165,7 @@ describe("the panel", () => {
     /*
      * Chips named after the shipped views used to sit at the top of
      * this panel and overwrite the filter being edited. Inside an
-     * editor titled *Filter — Forge watch*, buttons labelled `All` /
+     * editor titled *Filter — Forge watch*, buttons labeled `All` /
      * `Chat` / `Diag` are neither the view you are editing nor the
      * strip you selected it from. The shipped views are ordinary views
      * in that strip.
@@ -229,9 +229,9 @@ describe("the topic allowlist", () => {
     expect(facetFilterPasses(aether, facets("speech.channel.guild"))).toBe(
       true,
     );
-    // ⚠ Prefix, not `startsWith` — `speech.channelling` is a different
+    // ⚠ Prefix, not `startsWith` — `speech.channeling` is a different
     // topic and must not ride in on the shared stem.
-    expect(facetFilterPasses(aether, facets("speech.channelling"))).toBe(
+    expect(facetFilterPasses(aether, facets("speech.channeling"))).toBe(
       false,
     );
   });

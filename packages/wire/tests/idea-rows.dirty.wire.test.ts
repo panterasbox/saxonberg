@@ -4,7 +4,7 @@
  * recorded at W0 and is in the plan). The build renamed and merged idea
  * classes, gave placeholder physics its honest figures, read a species'
  * kingdom from what it inherits, and changed what a few ideas DO where the
- * old row lied: a shade, a cat and a fish are animate; whisky doses like
+ * old row lied: a shade, a cat and a fish are animate; whiskey doses like
  * gin; a dram holds its strength's heat; a liqueur and varnish burn and a
  * glaze slip does not; butter melts above its point; raw skin rots and ash
  * does not burn; the cookhouse carcass is a pig; a bee and a silkworm age
@@ -510,8 +510,8 @@ let lastBac: [number, number] = [0, 0];
 const DRAM_WAIT = '90 minutes';
 
 suite('4 — a dram’s strength', () => {
-  it('⭐ a dram of whisky and a dram of gin leave two like bodies equally affected', async () => {
-    const a = uniqueHandle('irwhisky');
+  it('⭐ a dram of whiskey and a dram of gin leave two like bodies equally affected', async () => {
+    const a = uniqueHandle('irwhiskey');
     const b = uniqueHandle('irgin');
     // Two like bodies: the same species (mass re-seeded from it) and sex.
     const sa = await Session.open(a, { startLocation: HALL });
@@ -541,7 +541,7 @@ suite('4 — a dram’s strength', () => {
     }
     sa.close();
     sb.close();
-    note(`4: ${DRAM_WAIT} on — whisky BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
+    note(`4: ${DRAM_WAIT} on — whiskey BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
       sameBand(x, y);
   }, 900_000);
 });
@@ -578,7 +578,7 @@ suite('5 — a spirit’s heat', () => {
       const read = { w: w1.k, n: n1.k };
       const dt = w1.at - w0.at;
       const want = w1.amb + (w0.k - w1.amb) * Math.exp(-dt / dram.tau);
-      note(`5: from ${w0.k.toFixed(2)} K, after ${dt} s — whisky ${read.w.toFixed(2)} K (τ ${dram.tau.toFixed(0)} s, figure ${want.toFixed(2)} K); neutral spirit ${read.n.toFixed(2)} K (τ ${neat.tau.toFixed(0)} s)`);
+      note(`5: from ${w0.k.toFixed(2)} K, after ${dt} s — whiskey ${read.w.toFixed(2)} K (τ ${dram.tau.toFixed(0)} s, figure ${want.toFixed(2)} K); neutral spirit ${read.n.toFixed(2)} K (τ ${neat.tau.toFixed(0)} s)`);
       const measured = await act(s, `measure temperature #${dram.id}`);
       note(`5: measure → ${measured.said.slice(0, 200)}`);
       readsItsFigure(read.w, want);
@@ -689,7 +689,7 @@ suite('9 — turpentine vapor', () => {
     // (cleanliness D22): only into a vessel whose closure is `open` — a pail
     // is liquid-tight (run 4's finding), so the dish is a trough staged open.
     // Enough is poured to read: the vent is a quarter-hour's evaporation
-    // (20 L of vapor per litre per hour × ¼ = 5 L per litre), and the
+    // (20 L of vapor per liter per hour × ¼ = 5 L per liter), and the
     // analyzer lists anything at 0.2% of the room's air.
     await wizAt(SHUT_CELLAR);
     const volumeL = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getVolume().rawValue() * 1000`);
@@ -704,7 +704,7 @@ suite('9 — turpentine vapor', () => {
     const vapor = contents.find((c) => /turpentine/.test(c.type));
     const fuel = await ev<{ cls: string; burns: boolean }>(
       HEARTHWORKS,
-      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapour')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0 }; })()`,
+      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapor')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0 }; })()`,
     );
     // A trained eye, and the instrument.
     for (let i = 0; i < 8; i++) await act(s, 'practice awareness formidable success');
@@ -715,7 +715,7 @@ suite('9 — turpentine vapor', () => {
     if (!(vapor?.amount ?? 0)) {
       const diag = await ev<unknown>(HEARTHWORKS, `({ closure: ${byId(dish)}.getClosure(), heldL: ${byId(dish)}.getBulkAmount('interior').rawValue(), leftL: ${byId(jar)}.getBulkAmount('interior').rawValue() })`).catch((e) => String(e).slice(0, 200));
       // 0.5% of the room's air: over the analyzer's 0.2% line.
-      const kept = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapour', ${Math.round(volumeL * 0.005)})`);
+      const kept = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapor', ${Math.round(volumeL * 0.005)})`);
       note(`9: ⚠ the pour into an open dish vented nothing — ${JSON.stringify(diag)}; ${kept} L of vapor staged into the shut air instead`);
       read = (await act(s, 'measure atmosphere')).said;
     }
@@ -840,18 +840,18 @@ suite('12 — ash', () => {
     // the proof is the player's: draw from the spigot into a pail.
     const drawn = await hand(back, R.pail);
     note(`12: pour hopper → ${(await act(back, `pour hopper into #${drawn}`)).said.slice(0, 200)}`);
-    const drew = await ev<{ material: string | null; litres: number }>(
+    const drew = await ev<{ material: string | null; liters: number }>(
       REJECTION,
-      `(() => { const p = ${byId(drawn)}; const m = p.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, litres: p.getBulkAmount('interior').rawValue() }; })()`,
+      `(() => { const p = ${byId(drawn)}; const m = p.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, liters: p.getBulkAmount('interior').rawValue() }; })()`,
     );
     note(`12: drawn off — ${JSON.stringify(drew)}`);
     // A vat matures on its own reads: the player's look and smell are them.
     note(`12: look hopper → ${(await act(back, 'look hopper')).said.slice(0, 200)}`);
     note(`12: smell hopper → ${(await act(back, 'smell hopper')).said.slice(0, 200)}`);
     await wizAt(LEAN_TO);
-    const lye = await ev<{ material: string | null; litres: number }>(
+    const lye = await ev<{ material: string | null; liters: number }>(
       REJECTION,
-      `this.reconcileFerment(); const m = this.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, litres: this.getBulkAmount('interior').rawValue() };`,
+      `this.reconcileFerment(); const m = this.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, liters: this.getBulkAmount('interior').rawValue() };`,
       'hopper',
     );
     note(`12: the hopper fourteen hours on — ${JSON.stringify(lye)}`);

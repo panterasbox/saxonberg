@@ -45,7 +45,7 @@ export function PorosityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
      * Water **absorption capacity** — the real, tabulated material property
      * (ASTM D570 / ISO 62): the mass of water the material holds at
      * saturation, as a **percent of its dry mass** (`Quantity<'%'>`). Real
-     * figures: wool ≈ 33 %, wood ≈ 28 % (fibre-saturation point), cotton ≈
+     * figures: wool ≈ 33 %, wood ≈ 28 % (fiber-saturation point), cotton ≈
      * 25 %, leather ≈ 15 %, ceramic ≈ 8 %, and metals / glass ≈ 0 (a surface
      * film only). Quantity-typed and strict on unit like the other measured
      * properties (`hardness`, `electricalConductivity`) — **not** a fake 0–1

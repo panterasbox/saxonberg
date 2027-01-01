@@ -282,7 +282,7 @@ alone.
 Each layer is a `DressingStep` (`lib/slot/DressingStep.ts`) occupying
 `hands` — voice stays free — for a duration **derived from the garment's
 mass** (`equip.baseMs` + `equip.msPerKg`), never authored per row. So a
-shirt is seconds and a hauberk is minutes, and **you cannot armour up in
+shirt is seconds and a hauberk is minutes, and **you cannot armor up in
 an ambush**.
 
 ⚠ Layers **chain**: the next starts from the previous one's completion,

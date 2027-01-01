@@ -25,7 +25,7 @@ data:
   ph: 6.4
   # One serving: 30 g, the label's figure for nuts.
   servingKg: 0.03
-  nutrients: [fat, protein, fibre]
+  nutrients: [fat, protein, fiber]
   smells: [{ aroma: /base-library/aromas/food/nuts, strength: 6 }]
   # What heat does to it: see the soft-tissue kind. ⭐ It
   # browns sooner than bread does, and its own oil carries the heat in: ten minutes

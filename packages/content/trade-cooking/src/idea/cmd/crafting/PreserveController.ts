@@ -18,7 +18,7 @@
  * rather than `cook`. When a by-hand preserving path lands, the gate is
  * one `requireDeed` call away.
  *
- * The target is **named and honoured**: `dry the cut I just salted` has to
+ * The target is **named and honored**: `dry the cut I just salted` has to
  * reach that cut, or the hurdles could never be stacked deliberately. It
  * rides `CraftRequest.target`, which prefers it for any input slot it
  * satisfies.

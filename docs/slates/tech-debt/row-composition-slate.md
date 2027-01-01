@@ -18,7 +18,7 @@
 > inheriting **one field** (`costume`), on **47 children of one parent**,
 > and the repetition it was built to kill — `hydratorClass` on 1,528 rows
 > — is **engine boilerplate the hydration build deletes at the source**.
-> **Left:** ⭐⭐ fix `/stuff/agent/costume/student`, a modelling error that
+> **Left:** ⭐⭐ fix `/stuff/agent/costume/student`, a modeling error that
 > is cheap now and entrenches with every child (a wave, not gated on
 > anything) · decide whether a row may be **abstract** (owed since
 > 2026-09-24, deferred to a build that has since shipped) · ⏸ **a
@@ -189,7 +189,7 @@ person because a person was the only noun available.
 > garments are not a kind of person; they are a thing with a name that
 > several people reference. That is `has-a`, and rows only speak `is-a`.
 
-This is the real reason the modelling went wrong, and it is why fixing
+This is the real reason the modeling went wrong, and it is why fixing
 the row and designing the primitive are **related but separable**: the
 row can be fixed with the class system we have, and the primitive should
 wait for volume.
@@ -208,7 +208,7 @@ prefix, and the widest common prefix is almost never the right
 abstraction** — the right one is usually narrower and needs a name that
 does not exist yet. Minting a name is the expensive part, so a survey
 reuses one lying nearby. That is also why the class narrowing took three
-passes: the ask was specificity, the search was optimising coverage.
+passes: the ask was specificity, the search was optimizing coverage.
 
 ⚠⚠ **CLAUDE.md has this rule, and it is written for classes only.**
 *"Name a class for what it IS, and check the prose you already wrote"* —
@@ -386,7 +386,7 @@ For the place-rows build (requirements and plan retired at its sweep, 2026-12-02
 | gates that read a raw row | `effectiveDoc` (agent-rows fixed five gates) | reuse — census the place readers: `lint:envelope`, `lint:biome-sky`, `lint:light-sources`, `lint:ground`, `lint:location-graph`, construction's own |
 | a realm-wide sky value | `light.sky.noonLux` (AppSetting read by `AmbientLitMixin.skyNoonFlux`) | generalize — a sibling setting for daylight's color, read where `VisionModality` takes a sky-lit place's color |
 | walls and roof | `enclosure:` / `roof:` on the place (construction.md) | reuse — the kinds carry the same keys |
-| a building as one thing | `Structure` / `Building` (membership, storeys) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
+| a building as one thing | `Structure` / `Building` (membership, levels) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
 
 ## Reuse ledger for the plan (thing rows, 2026-12-02)
 
@@ -498,13 +498,13 @@ The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) �
 - **chalk stays a `Finish`**: paint's white reads a pigment off a coating material, and on `Stone` chalk would stop painting;
 - **bone meal stays `Soil`**: a trade-milling test pins its class as a soil amendment;
 - **the silkworm egg** stays a material (a living egg as a material → [sericulture.md](../../subsystems/sericulture.md));
-- **`cooked` is the one row left on `Food`** (cooked fare is neither solid, poured nor boiled down by any one rule); rennet, yoghurt, clover nectar and `blend` went to `LiquidFood` by the texture rule;
+- **`cooked` is the one row left on `Food`** (cooked fare is neither solid, poured nor boiled down by any one rule); rennet, yogurt, clover nectar and `blend` went to `LiquidFood` by the texture rule;
 - **nineteen soft rows keep hardness 1** — no sourced figure on the game's MPa scale: peat, loam, tidal mud, the flours, the doughs, saffron, woad, paper, sawdust, the retted fibers, black pudding, sausage, cane stalk, the kok-saghyz root, animal fat, leaf fat, organ, raw sugar. Each wants a measured indentation value. Sand stays 1 / 1 on purpose (its readers price the loose aggregate);
 - **the ship register `terminus-city`** and its four filed entries stay in the platform pack (a document cannot leave its pack's root; [content-packs.md](../../subsystems/content-packs.md)), with the reserve's Terminus counters, the constabulary's Terminus lines, `DEFAULT_STAGE_FLAG` and `Gus.ts`.
 
 **Found and left:**
 
-- **The four washes carry their strength's percent as grams** (`wash` doses 8 for a litre at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
+- **The four washes carry their strength's percent as grams** (`wash` doses 8 for a liter at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
 - **Two tables for one sex vocabulary** — `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM`.
 - **The dossier now shows "Vision: baseline / Smell: normal acuity"** on about fifty animals that never stated a sense — true (perception already gave them that eye), and new on the card.
 - **trade-fishing depends on trade-tanning**: fish skins are tanning `Hide`s (they rot until tanned).
@@ -537,7 +537,7 @@ The thing-rows build armed arm P for `thing` at **994** (3,729 at its census), r
 - the winemaking pomace cake stays a `Receptacle`: `feed <bed> with pomace` draws bulk, and as a solid `Lump` it could not feed a bed;
 - a trap a player sets is not fixed: `TrapKit.armBy` unfixes it so its setter can take it back; only authored traps take `Hazard`'s fixed default.
 
-**C5c — unanimous values not moved to a class.** The requirements' list of class defaults stopped short of: `Mould`'s `gradeBand: fine`, `SpiritBottle`'s `category` (a kind took it), `HaulageRig`'s `travelMode`, the fishing tools' `capabilities`. And four the build measured and skipped, because an initializer reaches the whole subtree: **`Locker`** `fixedInPlace` (its `CheckRack` is movable), **`GlazeTub`** `fixedInPlace` (its `PaintPot` is movable), **`Mould`** and **`CraftVessel`** `interiorBulk` (ceramics' `Cone` and `ClayVessel` hold none). Each wants either a split class or a kind.
+**C5c — unanimous values not moved to a class.** The requirements' list of class defaults stopped short of: `Mold`'s `gradeBand: fine`, `SpiritBottle`'s `category` (a kind took it), `HaulageRig`'s `travelMode`, the fishing tools' `capabilities`. And four the build measured and skipped, because an initializer reaches the whole subtree: **`Locker`** `fixedInPlace` (its `CheckRack` is movable), **`GlazeTub`** `fixedInPlace` (its `PaintPot` is movable), **`Mold`** and **`CraftVessel`** `interiorBulk` (ceramics' `Cone` and `ClayVessel` hold none). Each wants either a split class or a kind.
 
 **Rows on the wrong class, left as found:**
 
@@ -565,7 +565,7 @@ The place-rows build armed arm P for `place` (433), added seven construction kin
 - **The testbed's granite rooms** (cellar, passage, shaft-foot) share granite all round but are not one working; left stated.
 - **The trade-field tail, ~94 lines** — `fields`, `oreRow`, `legumeFraction`, `groundSpotX/Y`, `harbor`, `faceRunM`, `areaM2`, `woodName`, `waters`, `publicLighting`, a shared `details` entry. Which of these are measurements (per-individual) and which want a parent (a tract kind, a working kind, the harbor) is each trade's question.
 - **Dead sub-keys in `details`** — still top-level keys only.
-- **C4 — a Structure supplying its rooms' fabric.** A `Building` row already knows its storeys; if it ever supplies its rooms' walls and roof, it replaces the premises row.
+- **C4 — a Structure supplying its rooms' fabric.** A `Building` row already knows its levels; if it ever supplies its rooms' walls and roof, it replaces the premises row.
 
 ## What the agent-rows build left (2026-11-30)
 

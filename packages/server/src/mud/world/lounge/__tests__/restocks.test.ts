@@ -487,7 +487,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     // ⭐ One bottle at the counter's price — the goods alone (D83).
     expect(lines).toEqual([
       'wallet use house',
-      `job post supply 0.75 litres of gin to ${BENCH} for ${ORDER} ` +
+      `job post supply 0.75 liters of gin to ${BENCH} for ${ORDER} ` +
         `--bounty --business --from ${CASH_AND_CARRY}`,
     ]);
     expect(posted).toEqual([]);
@@ -497,7 +497,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect(open).toHaveLength(1);
     const condition = open[0]!.clause?.condition;
     // ⭐ KIND-bound, not instance-bound — any bottle of gin will do.
-    // ⭐ The order names what the BAR WANTS — gin, by the litre — not a
+    // ⭐ The order names what the BAR WANTS — gin, by the liter — not a
     // particular bottle. A hauler may fill it however they like.
     expect(condition?.item).toEqual({
       kind: 'category',
@@ -604,7 +604,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     // Two bottles cover 1.5 L: 2 × 10, the goods alone.
     expect(lines).toEqual([
       'wallet use house',
-      `job post supply 1.5 litres of gin to ${BENCH} ` +
+      `job post supply 1.5 liters of gin to ${BENCH} ` +
         `for ${2 * GIN_PRICE} --bounty --business --from ${CASH_AND_CARRY}`,
     ]);
     expect(posted).toEqual([]);
@@ -626,7 +626,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
      * PACKAGING dressed as a requirement, and a bad exemplar made the
      * whole line unorderable.
      *
-     * ⭐ The order now says what the par sheet says: six litres of gin.
+     * ⭐ The order now says what the par sheet says: six liters of gin.
      * The exemplar is irrelevant, a hauler may fill it with a demijohn
      * or eight bottles or one keg, and *"the player solved it their own
      * way"* stops being a failure mode.
@@ -656,7 +656,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       category: 'gin',
       unit: 'L',
     });
-    expect(lines[1]).toContain('supply 1.5 litres of gin');
+    expect(lines[1]).toContain('supply 1.5 liters of gin');
   });
 
   it('⭐ a line orders only what the house can fund — the goods, with the carriage kept for the run (sugar W6, D83)', async () => {
@@ -670,7 +670,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
 
     expect(lines, JSON.stringify(lines)).toHaveLength(2);
     expect(lines[1]).toBe(
-      `job post supply 0.75 litres of gin to ${BENCH} for ${ORDER} ` +
+      `job post supply 0.75 liters of gin to ${BENCH} for ${ORDER} ` +
         `--bounty --business --from ${CASH_AND_CARRY}`,
     );
     expect(await gigs()).toHaveLength(1);

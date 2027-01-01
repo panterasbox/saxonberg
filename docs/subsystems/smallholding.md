@@ -33,7 +33,7 @@ own state.
 shipped pot seeds needed no change to become the degenerate case of the
 new thing.
 
-Every generalization in this phase reduces to phase 1's behaviour at
+Every generalization in this phase reduces to phase 1's behavior at
 N = 1, and the phase-1 suite passing untouched is how that is known.
 
 ### The one structural difference, and where it is NOT
@@ -104,7 +104,7 @@ plant and into the ground; a fourth limiting factor arrived with it.
 
 A `Cultivable` host owns:
 
-- a **`moisture`** reserve (litres) — what the earth is holding;
+- a **`moisture`** reserve (liters) — what the earth is holding;
 - a **`nitrogen`** reserve (percentage points) — **beds only**;
 - its own **`soilClockStamp`**, **`reconcileSoil()`** and **reentry
   guard**.
@@ -128,7 +128,7 @@ because it *reverses* a decision recorded there.
 with its own cause line (*"The soil is spent."*). It reads `null` when the
 ground declares no nitrogen reserve, and `null` means 1 — **so a
 houseplant is never nutrient-limited, because a pot authors none.** That
-is the seam that keeps phase 1's behaviour intact while the axis exists.
+is the seam that keeps phase 1's behavior intact while the axis exists.
 
 Harvesting **exports** nitrogen; `feed` puts it back. An unfed bed yields
 worse each round, which is the whole loop.
@@ -180,7 +180,7 @@ on every branch nobody thought to zone. Stewardship's own gloss agrees —
 
 ### ⚠ It lives on the parcel row, never on the zone
 
-Land use **gates behaviour**, which makes it access-check data, and
+Land use **gates behavior**, which makes it access-check data, and
 [parcel.md](./parcel.md)'s governing invariant is explicit: title is
 declared in a pack manifest's `requires.title` and granted into the
 gated `parcels` collection — **never on the editable zone template**;
@@ -190,13 +190,13 @@ On an editable zone template a content author could rezone their own land
 — the precise forgery the retired `data.ownerGroupName` stamps were
 removed to close.
 
-### ⚠ Unparcelled ground is NOT policed — the hermit test
+### ⚠ Unparceled ground is NOT policed — the hermit test
 
 `landUseOf` is total and answers `wild` for ground nobody claims, but the
 gate asks whether a parcel **covers** the ground before it asks what that
 parcel permits.
 
-> *A hermit in a forest. A shack, maybe a garden. Nothing parcelled.*
+> *A hermit in a forest. A shack, maybe a garden. Nothing parceled.*
 > **That works, with zero numbers.**
 
 "Nobody has zoned this" is not the same statement as "this is zoned
@@ -255,7 +255,7 @@ unfurnishable.
 
 `ParcelRecord.area: number` (m², `0` = undeclared), set at provision.
 `subdivide` refuses a child outside its effective use's band — measured
-against ground area, never `area × storeys`. It is a plain scalar because
+against ground area, never `area × levels`. It is a plain scalar because
 the furnishing build's `ParcelApi.spaceOf` does arithmetic on it; the
 `Quantity<'m²'>` display banding still exists and wraps it at read time
 (`Quantity.of(area, 'm²').tag('lot')` → `"a quarter-acre lot"`).
@@ -429,7 +429,7 @@ materializes no yards until somebody walks in.
 **Direction is the plat's GATE RING** — *which side of the road your
 house is on*. `go north`, and `south` brings you back out.
 
-It used to be the lot's leaf (`lot-1`, what is stencilled on the stake),
+It used to be the lot's leaf (`lot-1`, what is stenciled on the stake),
 on the reasoning that `north` collides the moment a second lot sells. It
 does — but only if you think a reach has one usable compass point. It
 has six: **a road runs along ONE axis and leaves the other six planar
@@ -512,7 +512,7 @@ structure in would be pretending. (Which is also why the city's records
 office takes the payment for a lot: a paper government's finances look
 exactly like that.)
 
-Three rooms: the stop, the lane, the yard. The **unbuilt neighbouring
+Three rooms: the stop, the lane, the yard. The **unbuilt neighboring
 lots** are `details:` prose on the lane, not nine empty rooms — their
 emptiness is the story, and prose tells it better at a hundredth the cost.
 The **house is prose too**, deliberately: the residence build is furnishing
@@ -549,7 +549,7 @@ and green alone, and the cause is content shape rather than test code.
 Lot-1 is **pre-sold**, so its yard is provisioned exactly once and never
 reset. Every run that plants leaves a crop behind, the bed's slots fill
 permanently, and the soil bulk sits at capacity — so the drive's
-behaviour depends on the age of the database instead of on the code. A
+behavior depends on the age of the database instead of on the code. A
 crop in a bed slot is also not targetable by keyword (`destruct carrots`
 → "no match"), so the spec cannot tidy up after itself either.
 
@@ -583,7 +583,7 @@ rule that landed while it was in flight.
   `rainClockStamp` beside the soil's own checkpoint, and
   `integrateRainfall()` crediting the moisture reserve on the next read
   with `precipitationBetween(stamp, now, locality).liquid ×
-  getLandRequirementM2()` litres (1 mm over 1 m² is 1 L, so no field had
+  getLandRequirementM2()` liters (1 mm over 1 m² is 1 L, so no field had
   to be invented) — but only for a bed whose locality is **sky-exposed**,
   so a greenhouse bed stays the gardener's problem. ⚠ **Liquid only**:
   snow banks at altitude and releases on melt, which is the watershed's

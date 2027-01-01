@@ -21,7 +21,7 @@ data:
   # gives a cell swap a schedule and gives the Teleport Authority its
   # first real job: somebody walks the frontier line changing cells.
   # Below `armingFloorTau` the gate is not a gate — it goes dark and
-  # refuses even a traveller offering their own mana, because there is
+  # refuses even a traveler offering their own mana, because there is
   # nothing left for the mana to arrive INTO.
   capacityTau: 1200
   armingFloorTau: 150

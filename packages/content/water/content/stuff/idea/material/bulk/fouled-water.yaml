@@ -3,7 +3,7 @@
 #
 # ⭐ It is a **material**, not a state on a vessel, because a `Material`
 # is a shared reference Idea and that is exactly the right shape here:
-# one row backs every litre of the stuff in the world, and the way to
+# one row backs every liter of the stuff in the world, and the way to
 # say "this water is different now" is to name a **different material**
 # (the closed-material doctrine — materials are a fixed set and blends
 # derive).

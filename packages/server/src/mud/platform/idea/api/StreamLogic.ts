@@ -1831,7 +1831,7 @@ function openSignalWatches(playerId: string): void {
 
 /**
  * Sum each act's rise since its last delta, by emote, and note it against
- * every on-air streamer's reaction watch, labelled by the emote.
+ * every on-air streamer's reaction watch, labeled by the emote.
  */
 function noteReactions(acts: ReactionScopeDeltaPayload['acts']): void {
   const rises = new Map<string, number>();

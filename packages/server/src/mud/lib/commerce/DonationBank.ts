@@ -3,7 +3,7 @@
  * read BY LOT over a configured store (blood build D2).
  *
  * The substrate is deliberately not blood-specific: a donation bank keeps
- * a stock of gifts somebody may draw on, organised into *lots*, with an
+ * a stock of gifts somebody may draw on, organized into *lots*, with an
  * un-withdrawable floor set by whoever operates it. Blood is its first
  * (and today only) content; the ONE blood-aware line is {@link lotKeyOf},
  * which reads a `BulkPayload.blood` unit's ABO type — the single place a
@@ -48,13 +48,13 @@ export type TakeUnitAnswer =
   | ActRefusal<"lot-empty", { lot: string }>
   | { ok: true; unit: Stuff };
 
-/** One lot's on-hand total: how many litres, across how many units (bags). */
+/** One lot's on-hand total: how many liters, across how many units (bags). */
 export interface LotTotal {
-  litres: number;
+  liters: number;
   units: number;
 }
 
-/** The ABO lots a blood bank's own system is organised into. */
+/** The ABO lots a blood bank's own system is organized into. */
 export const BLOOD_LOTS = ["O", "A", "B", "AB"] as const;
 
 /** The default par category a donation bank reads its level from. */
@@ -69,9 +69,9 @@ export interface DonationBank {
   getVaults(): Stuff[];
   /** On-hand totals per lot key (today: ABO type), derived from the vault. */
   getLots(): Map<string, LotTotal>;
-  /** The operating business's par level in litres (0 when none). */
+  /** The operating business's par level in liters (0 when none). */
   parLevel(): number;
-  /** Litres short of par (never negative). */
+  /** Liters short of par (never negative). */
   shortfall(): number;
   /** Lot keys of this bank's system that currently hold NO unit. */
   shortLots(): string[];
@@ -175,28 +175,28 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * The bulk holders in the vaults that carry a blood unit with litres.
+     * The bulk holders in the vaults that carry a blood unit with liters.
      * A closed sealable vault is read THROUGH (its own contents), not via
      * the perception sheet — the registrar knows her own fridge (D1).
      */
-    private unitHolders(): { holder: Stuff; unit: BloodUnit; litres: number }[] {
-      const out: { holder: Stuff; unit: BloodUnit; litres: number }[] = [];
+    private unitHolders(): { holder: Stuff; unit: BloodUnit; liters: number }[] {
+      const out: { holder: Stuff; unit: BloodUnit; liters: number }[] = [];
       for (const vault of this.getVaults()) {
         if (!MixinApi.isContainer(vault)) continue;
         for (const item of vault.getContents()) {
           const holder = item as unknown as Stuff;
           if (!MixinApi.isBulkable(holder)) continue;
           let unit: BloodUnit | undefined;
-          let litres = 0;
+          let liters = 0;
           try {
             const slot = holder.getBulk();
             const payload = slot.getPayload();
             unit = payload?.blood;
-            litres = slot.getAmount().rawValue();
+            liters = slot.getAmount().rawValue();
           } catch {
             continue; // a holder with no single slot is not a unit
           }
-          if (unit && litres > 0) out.push({ holder, unit, litres });
+          if (unit && liters > 0) out.push({ holder, unit, liters });
         }
       }
       return out;
@@ -210,10 +210,10 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public getLots(): Map<string, LotTotal> {
       const lots = new Map<string, LotTotal>();
-      for (const { unit, litres } of this.unitHolders()) {
+      for (const { unit, liters } of this.unitHolders()) {
         const key = this.lotKeyOf(unit);
-        const cur = lots.get(key) ?? { litres: 0, units: 0 };
-        cur.litres += litres;
+        const cur = lots.get(key) ?? { liters: 0, units: 0 };
+        cur.liters += liters;
         cur.units += 1;
         lots.set(key, cur);
       }
@@ -234,7 +234,7 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public shortfall(): number {
       let total = 0;
-      for (const { litres } of this.unitHolders()) total += litres;
+      for (const { liters } of this.unitHolders()) total += liters;
       return Math.max(0, this.parLevel() - total);
     }
 
@@ -347,7 +347,7 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
       const unit = await this.takeCompatibleUnitFor(patient, issuer);
       if (!unit) return null;
       const result = patient.receiveBlood({
-        litres: BLOOD_DEFAULTS.UNIT_LITRES,
+        liters: BLOOD_DEFAULTS.UNIT_LITERS,
         blood: {
           speciesPath: unit.speciesPath,
           system: unit.system,

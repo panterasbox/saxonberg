@@ -49,7 +49,7 @@ added has a shape above the Muscle epoch. This slate is the question
    `bornAt`. Should `pregnant` → birth → `with-young` make lactation follow
    a birth, and the dam be recorded?
 3. **Tap rate and tool by epoch.** `Producing.planTap` ignores the tool,
-   and `takeMs` is per tap, so pail → machine → parlour and hand shears →
+   and `takeMs` is per tap, so pail → machine → parlor and hand shears →
    powered shears cannot be rows. (Pre-existing: shearing needs no
    shears.) Should a tap's rate be an instrument capability?
 4. **Bloodless castration.** The ring and the crush are later-epoch

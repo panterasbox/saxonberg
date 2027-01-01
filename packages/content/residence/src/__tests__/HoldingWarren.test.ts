@@ -813,7 +813,7 @@ describe('the maintenance act (D4/D5)', () => {
   it('⭐ ANYBODY may do it — the term says who OWES, not who MAY', async () => {
     // The owner of record is iris; a passing stranger with a kit puts
     // her window frames right, and the world lets them. Refusing would
-    // be modelling permission where the world models work.
+    // be modeling permission where the world models work.
     const { holding, hall } = await wornHolding();
     const stranger = withHands(makeStuffAtPath(
       () => new Avatar(),

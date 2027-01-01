@@ -42,7 +42,7 @@
  *    the place `bar`, which the warren's rooms open off;
  *  - `serves`: the warren whose rooms are owed; `setsOn`: the table's row;
  *  - `dishes`: `{ recipe, by }`, in turn: the recipe, and the command that makes
- *    it (`cook pizza with olives`); `prepares`: `{ want, by, litres }`, what a
+ *    it (`cook pizza with olives`); `prepares`: `{ want, by, liters }`, what a
  *    dish is made of that is itself made, and how much one dish takes;
  *  - `leaven`: `{ into, from, amount }`: a splash of this into that once made;
  *  - `pantry`: what the kitchen works from, by material tag, and the kilograms it
@@ -86,7 +86,7 @@ interface Dish {
 interface Preparation {
   want: string;
   by: string;
-  litres: number;
+  liters: number;
 }
 
 /** Runtime scratch, never persisted: a restart begins the turn again at the first pie. */
@@ -355,14 +355,14 @@ function inHand(ctx: BrainContext, cook: Cook, pie: Pie, room: Room | null): Pie
  * what it wanted could not be made.
  */
 async function prepare(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<boolean> {
-  for (const { want, by, litres } of preparesOf(ctx)) {
-    if (litresOf(kitchen, want) >= litres) continue;
+  for (const { want, by, liters } of preparesOf(ctx)) {
+    if (litersOf(kitchen, want) >= liters) continue;
     // Too little for another dish, and standing in the vessel the next is made in.
     for (const left of within(kitchen).filter((t) => isBatchOf(t, want))) await pourAway(ctx, cook, kitchen, left);
     await washUp(cook, kitchen);
     await cook.executeCommand(by);
     for (const held of cook.getContents()) if (isBatchOf(held, want)) ContainmentApi.move(held, surfaceIn(kitchen, ctx.config.counter) ?? kitchen);
-    if (litresOf(kitchen, want) < litres) continue;
+    if (litersOf(kitchen, want) < liters) continue;
     const leaven = record(ctx.config.leaven);
     const [culture, made] = [within(kitchen).find((t) => holds(t, String(leaven.from))), within(kitchen).find((t) => isBatchOf(t, want))];
     if (leaven.into === want && culture && made) {
@@ -543,7 +543,7 @@ function isBatchOf(thing: Stuff, word: string): thing is Stuff & Containable & B
   );
 }
 
-function litresOf(room: Room, word: string): number {
+function litersOf(room: Room, word: string): number {
   return within(room).reduce((sum, t) => sum + (isBatchOf(t, word) ? t.getBulkAmount('interior').rawValue() : 0), 0);
 }
 
@@ -581,8 +581,8 @@ function dishesOf(ctx: BrainContext): Dish[] {
 
 function preparesOf(ctx: BrainContext): Preparation[] {
   return (Array.isArray(ctx.config.prepares) ? (ctx.config.prepares as unknown[]) : []).flatMap((d) => {
-    const { want, by, litres } = record(d);
-    return typeof want === 'string' && typeof by === 'string' ? [{ want, by, litres: positive(litres) }] : [];
+    const { want, by, liters } = record(d);
+    return typeof want === 'string' && typeof by === 'string' ? [{ want, by, liters: positive(liters) }] : [];
   });
 }
 

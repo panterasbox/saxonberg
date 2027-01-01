@@ -60,19 +60,19 @@ function seedBloodMaterial(): Material {
   return m;
 }
 
-function bag(type: BloodUnit['type'], litres = 0.45): Stuff & Containable {
+function bag(type: BloodUnit['type'], liters = 0.45): Stuff & Containable {
   const b = makeStuff(() => new Receptacle());
   (b as unknown as { interiorBulk: boolean }).interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(0.5, 'L'));
   const slot = BulkableApi.slotFor(b, undefined)!;
   slot.setMaterial(seedBloodMaterial());
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   slot.setPayload({
     blood: {
       speciesPath: '',
       system: '',
       type,
-      labelled: true,
+      labeled: true,
       donorIdentityPath: `/who/${type}-${seq++}`,
     },
   });
@@ -133,7 +133,7 @@ describe('DonationBankMixin — reading the vault', () => {
     const lots = w.getLots();
     expect(lots.get('O')?.units).toBe(2);
     expect(lots.get('A')?.units).toBe(1);
-    expect(lots.get('O')?.litres).toBeCloseTo(0.9, 5);
+    expect(lots.get('O')?.liters).toBeCloseTo(0.9, 5);
   });
 
   it('shortLots names the ABO lots with no unit', () => {

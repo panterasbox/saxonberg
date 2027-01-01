@@ -26,7 +26,7 @@ data:
   trafficDefault: 0.12
   depthM: 70
   fetchKm: 400
-  bottom: grey mud
+  bottom: gray mud
   waterTemperatureK: 286
   salinityPpt: 35
   # ⭐ The tide (underwater D25): three meters low to high, on the moon's

@@ -4,11 +4,11 @@
  *
  * Three things are pinned, and the third is the design:
  *
- *  1. the bird's behaviour TRACKS the air value, monotonically, so its
+ *  1. the bird's behavior TRACKS the air value, monotonically, so its
  *     silence is a reading and not a mood;
  *  2. it reports whether or not anyone is watching (`presenceGated:
  *     false`), so you walk in on a bird that has ALREADY stopped;
- *  3. ⭐ **it is not redundant with a nose.** Blackdamp is odourless —
+ *  3. ⭐ **it is not redundant with a nose.** Blackdamp is odorless —
  *     the atmosphere a spent working actually holds — and the bird is
  *     the only thing that catches it. Stinkdamp reeks and a nose catches
  *     that. The two senses cover different gases, which is the
@@ -118,7 +118,7 @@ describe('the canary', () => {
     StuffApi.clearAll();
   });
 
-  it('⭐ the bird’s behaviour tracks the air, and its silence is the reading', async () => {
+  it('⭐ the bird’s behavior tracks the air, and its silence is the reading', async () => {
     const chain = await heading(11);
     const lines: string[] = [];
     vi.spyOn(MessageApi, 'scene').mockImplementation(((): unknown => ({
@@ -148,7 +148,7 @@ describe('the canary', () => {
     expect(readsAir.ambient).toBe(false);
   });
 
-  it('⭐ blackdamp is ODOURLESS, so the bird is not redundant with a nose', () => {
+  it('⭐ blackdamp is ODORLESS, so the bird is not redundant with a nose', () => {
     // The two gases the mine deals in, read off the shipped vocabulary:
     // both kill, and only one announces itself.
     expect(BiomeApi.breathableOf('blackdamp')).toBe(false);

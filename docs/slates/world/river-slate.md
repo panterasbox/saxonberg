@@ -71,10 +71,10 @@ corpse.
    log driver, the miller who argues about the weir.
 4. **Values** — the dam that drowns a valley for the town below; who may
    block the river (a weir stops fish and boats); the river delivering your
-   problem — and your body — to your neighbour.
+   problem — and your body — to your neighbor.
 5. **Continuity** — ford → ferry → bridge; poling → towing → steam; the
    same acts at every rung: *cross*, *go upriver*.
-6. **Economy** — downstream freight is nearly free, upstream costs labour
+6. **Economy** — downstream freight is nearly free, upstream costs labor
    per mile, and **that asymmetry is why towns sit where they do**;
    forestry's bole you cannot lift floats (the log drive); hydro and mill
    power ship.
@@ -160,7 +160,7 @@ RiverWarren that consumes some data model for the river's makeup."*
 - **The current carries you through them** — time to pass is length ÷ the
   current there; everyone in one stretch is together and the current takes
   the party at once.
-- **Authored places are external neighbours** (the ford, five rooms of gorge,
+- **Authored places are external neighbors** (the ford, five rooms of gorge,
   the mill's tailrace) — they cite a position and the Warren stitches its
   stretches to them, as the lounge is stitched to Dave's Bar.
 - **The drift ends** at an authored place, an obstruction (a strainer, a

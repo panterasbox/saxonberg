@@ -14,7 +14,7 @@ extends: /stuff/idea/material/kind/flour
 data:
   name: barley flour
   keywords: [flour, barley, meal]
-  appearance: soft grey-brown, a little coarse
+  appearance: soft gray-brown, a little coarse
   density: 560
   waterAbsorptionCapacity: 60
   nutrientAmounts: { carb: 795000, protein: 78000 }

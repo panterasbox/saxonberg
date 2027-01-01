@@ -383,7 +383,7 @@ describe('the detail-key augmenter', () => {
   it('…and DOES anchor it once you know what the thing is', () => {
     const viewer = makeStuff(() => new Viewer());
     const scroll = makeScroll();
-    scroll.setLongDescription('Vellum, and a practised hand.');
+    scroll.setLongDescription('Vellum, and a practiced hand.');
     viewer.know(IDENTIFICATION, scroll.getTemplatePath()!, { typeKnown: true });
     const markup = (
       scroll as unknown as { getMarkupLong(v: Stuff): string }

@@ -23,7 +23,7 @@ data:
   longDescription: |
     A wide trodden yard of red clay on the flats, rutted by barrows, with long low heaps of dug clay lying in rows across it like graves in a churchyard. The older heaps have slumped and gone pale and crumbly at the edges; the newest are still slick and dark where the spade cut them.
 
-    The pit is down the slope to the south. East, a temper pit and the moulding shed; beyond them the hacks and the smoke of a clamp. The road back to the valley gate goes off northwest.
+    The pit is down the slope to the south. East, a temper pit and the molding shed; beyond them the hacks and the smoke of a clamp. The road back to the valley gate goes off northwest.
   coords: { x: 0, y: 0, z: 0 }
   exits:
     northwest:

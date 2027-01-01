@@ -5,9 +5,9 @@ data:
   keywords: [miller, tomas, mule, mill]
   pronouns: he
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  shortDescription: grey-haired miller walking behind the mule
+  shortDescription: gray-haired miller walking behind the mule
   longDescription: |
-    A grey-haired man who walks behind the mill mule all day and talks to it more than to anyone.
+    A gray-haired man who walks behind the mill mule all day and talks to it more than to anyone.
   dispositions:
     - { disposition: diligence, valence: 60 }
   archetype: hand

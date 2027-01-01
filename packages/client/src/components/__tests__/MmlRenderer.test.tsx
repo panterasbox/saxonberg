@@ -48,7 +48,7 @@ describe("MmlRenderer", () => {
   });
 
   it("renders truly unknown tags as their label text without a clickable affordance (forward-compat)", () => {
-    // `<quantity>` is a tag the renderer doesn't recognise (not an
+    // `<quantity>` is a tag the renderer doesn't recognize (not an
     // exit, not an identity tag, not a non-actionable narrative tag).
     // Forward-compatibility: it renders as plain label text, no span.
     const { container } = renderRenderer(
@@ -100,7 +100,7 @@ describe("MmlRenderer", () => {
     const { onCommandPreview, container } = renderRenderer(
       'You hold <quantity n="3">three apples</quantity>.'
     );
-    // No span rendered for unrecognised tag — nothing to hover.
+    // No span rendered for unrecognized tag — nothing to hover.
     expect(container.querySelector("span")).toBeNull();
     expect(onCommandPreview).not.toHaveBeenCalled();
   });
@@ -113,10 +113,10 @@ describe("MmlRenderer", () => {
 
     it("decodes &lt; &gt; &quot; &apos; in plain text", () => {
       const { container } = renderRenderer(
-        "5 &lt; 7 &gt; 3, said &quot;Bob&apos;s neighbour&quot;"
+        "5 &lt; 7 &gt; 3, said &quot;Bob&apos;s neighbor&quot;"
       );
       expect(container.textContent).toBe(
-        "5 < 7 > 3, said \"Bob's neighbour\""
+        "5 < 7 > 3, said \"Bob's neighbor\""
       );
     });
 
@@ -343,11 +343,11 @@ describe("⭐ the quote hint is a tappable suggestion (controller-liquidity D3)"
   });
 });
 
-describe("⚠⚠ the dye colour vocabulary resolves — no silent grey", () => {
+describe("⚠⚠ the dye color vocabulary resolves — no silent gray", () => {
   /*
    * `paletteFor` falls through to `neutral` for a token it does not
-   * know, and says nothing. So a colour word the server can emit but
-   * the client has never heard of renders GREY, and the only symptom
+   * know, and says nothing. So a color word the server can emit but
+   * the client has never heard of renders GRAY, and the only symptom
    * is that a whole textile economy looks drab — which reads as a
    * design choice, not a bug. `DYE_COLOR_TAGS` is shared so both ends
    * can be checked against it; this is the client end.

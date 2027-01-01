@@ -6,7 +6,7 @@
  * poll as it stands now: its question, then its tally — to everyone who may
  * read the poll (an open jury's tally stays hidden, as everywhere: its
  * answers are listed instead) — and, to a reader who may vote in it now, a
- * vote button per answer, labelled with the answer. ⭐ A button is a link
+ * vote button per answer, labeled with the answer. ⭐ A button is a link
  * that sends the existing `poll vote <n> <answer> --in <parent>` (bus
  * primacy): the embed casts nothing itself, and the vote is refused or
  * taken exactly as typed.

@@ -139,14 +139,14 @@ export default class SugarCopper extends ContainerMixin(Vat) {
   public onContainableAdded(thing: Stuff & Containable): void {
     if (!isRawSugar(thing) || !MixinApi.isTangible(thing)) return;
     const kg = thing.getMass().rawValue();
-    const litres = this.getBulkAmount('interior').rawValue();
+    const liters = this.getBulkAmount('interior').rawValue();
     const held = this.getBulkMaterial('interior');
     const payload = this.getBulkPayload('interior') ?? {};
     const solidsBefore =
       payload.dissolvedSolidsKgPerL ??
       (held !== null && MixinApi.hasSolution(held) ? held.getSolidsKgPerL() : 0);
-    const after = litres + kg / SUGAR_KG_PER_L;
-    const solids = (solidsBefore * litres + kg) / after;
+    const after = liters + kg / SUGAR_KG_PER_L;
+    const solids = (solidsBefore * liters + kg) / after;
     const fresh = held === null || !MixinApi.hasSolution(held) || held.getSolidsKgPerL() <= 0;
     if (fresh) {
       const liquor = MaterialApi.materials().need(this.boilsTo);
@@ -156,7 +156,7 @@ export default class SugarCopper extends ContainerMixin(Vat) {
     // by mass into what the liquor already held (D12).
     const liquorMat = this.getBulkMaterial('interior');
     const rowPurity = liquorMat !== null && MixinApi.hasSolution(liquorMat) ? liquorMat.getPurity() : 1;
-    const heldKg = fresh ? 0 : solidsBefore * litres;
+    const heldKg = fresh ? 0 : solidsBefore * liters;
     const purityBefore = payload.purity ?? rowPurity;
     const purity = heldKg + kg > 0 ? (heldKg * purityBefore + kg * rowPurity) / (heldKg + kg) : rowPurity;
     this.setBulkAmount('interior', Quantity.of(after, 'L'));

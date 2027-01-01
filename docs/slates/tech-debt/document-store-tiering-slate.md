@@ -9,7 +9,7 @@
 > [content-packs.md](../../subsystems/content-packs.md)
 > **Left:** a compound index for time-paged reads by kind (the press
 > archive full-scans and sorts in JS today) · `release`'s
-> `onVanish: 'delete'`, which its own neighbours' comments argue against ·
+> `onVanish: 'delete'`, which its own neighbors' comments argue against ·
 > `descriptor-bank`, the one unit the collapse programme skipped · the
 > **counter-test** — the written rule says what belongs in the store and
 > never what has outgrown it
@@ -160,7 +160,7 @@ Three independent pieces; any order, none blocking.
    partial on kind, and `archiveImpl` querying it instead of filtering
    a full read. The only one with a measurable payoff today.
 2. **`release` → `onVanish: 'keep'`.** A one-line table edit, and the
-   argument is already written in its neighbours.
+   argument is already written in its neighbors.
 3. **`descriptor-bank` folded into a declared kind** — ⚠ verify
    `lint:descriptors` first. ⭐ Its next sweep should also add a pointer
    to this slate from the `descriptor-bank` row in

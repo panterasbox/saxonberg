@@ -81,7 +81,7 @@ value→field binder, no streaming); no `on`-event hook builtin (only
   brain ladder, authoring intelligence) — each still points at a
   separate, still-open slate
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `The load-bearing decisions` (1-6, ~48 lines) — the thesis for why a
   designed language beats eval-or-menu, why it conducts the bus, why
   timing is control flow, why conditions are MQL, why `improv` unifies

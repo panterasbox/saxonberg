@@ -5,7 +5,7 @@ extends: /stuff/idea/material/kind/wort
 data:
   name: distiller's wort
   keywords: [wort, "distiller's", distiller]
-  appearance: "a rough, grey-amber wort"
+  appearance: "a rough, gray-amber wort"
   density: 1042
   nutrientAmounts:
     sugar: 91200

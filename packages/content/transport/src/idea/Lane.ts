@@ -23,7 +23,7 @@
  * ## Two independent numbers, and why they are separate
  *
  * A lane's **stop density** (where you may board or alight) and its
- * **duration** (game time per edge) are independent, and the traveller's
+ * **duration** (game time per edge) are independent, and the traveler's
  * whole experience falls out of them. Duration lives on the EDGE
  * (`Exit.edgeMinutes`), not here — two lanes share edges, since the
  * towpath is both walked and barged, and the number belongs to the
@@ -84,7 +84,7 @@ export interface LaneDescriptor {
   /** Authored edges, for a lane that induces none. */
   edges: LaneEdge[];
   /**
-   * Where a traveller may board or alight. **Empty means every node is a
+   * Where a traveler may board or alight. **Empty means every node is a
    * stop** — the ordinary road. A short list is a trunk line whose
    * traffic passes through the places between, which is what lets people
    * at a crossroads watch traffic go by without boarding it.
@@ -194,7 +194,7 @@ export default class Lane extends Idea {
   }
 
   /**
-   * True iff `path` is a place a traveller may board or alight at. An
+   * True iff `path` is a place a traveler may board or alight at. An
    * empty stop list means every node is a stop — the ordinary road.
    */
   public isStop(path: string): boolean {

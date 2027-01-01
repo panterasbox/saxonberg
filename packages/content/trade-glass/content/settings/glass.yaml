@@ -2,24 +2,24 @@
 # key here has a seeded literal at its call site, so the trade works with
 # this file absent and these only ever RETUNE it.
 settings:
-  # ── colour: iron and carbon absorption, per PER CENT by mass, per
+  # ── color: iron and carbon absorption, per PER CENT by mass, per
   #    channel (Beer–Lambert). Iron absorbs red and blue but barely green
   #    (→ green); carbon absorbs blue hardest (→ amber). These are the
   #    whole of why dirty sand makes green bottles. ───────────────────
-  - { key: glass.colour.iron.r, value: "1.6" }
-  - { key: glass.colour.iron.g, value: "0.35" }
-  - { key: glass.colour.iron.b, value: "1.1" }
-  - { key: glass.colour.carbon.r, value: "0.3" }
-  - { key: glass.colour.carbon.g, value: "1.2" }
-  - { key: glass.colour.carbon.b, value: "6.0" }
+  - { key: glass.color.iron.r, value: "1.6" }
+  - { key: glass.color.iron.g, value: "0.35" }
+  - { key: glass.color.iron.b, value: "1.1" }
+  - { key: glass.color.carbon.r, value: "0.3" }
+  - { key: glass.color.carbon.g, value: "1.2" }
+  - { key: glass.color.carbon.b, value: "6.0" }
 
-  # ── colour BAND edges, in PER CENT (the figures a glassmaker names).
+  # ── color BAND edges, in PER CENT (the figures a glassmaker names).
   #    Below paleAt the glass takes clear ware; past bottleAt it is only
   #    good for bottles; any carbon past amberAt reads amber. ──────────
-  - { key: glass.colour.band.paleAt, value: "0.08" }
-  - { key: glass.colour.band.greenAt, value: "0.2" }
-  - { key: glass.colour.band.bottleAt, value: "0.6" }
-  - { key: glass.colour.band.amberAt, value: "0.1" }
+  - { key: glass.color.band.paleAt, value: "0.08" }
+  - { key: glass.color.band.greenAt, value: "0.2" }
+  - { key: glass.color.band.bottleAt, value: "0.6" }
+  - { key: glass.color.band.amberAt, value: "0.1" }
 
   # ── the hot-work window (D10) ──────────────────────────────────────
   # The fraction of the glass's melting point at or above which a gather

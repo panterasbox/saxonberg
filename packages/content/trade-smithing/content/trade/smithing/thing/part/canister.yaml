@@ -1,6 +1,6 @@
 # A smoker canister — tinplate, cut, rolled and soldered round, with a
 # hinged spout for a lid. The fire box of a bee smoker: the part that
-# holds the smoulder, and the part that lasts. A tinsmith's work, like
+# holds the smolder, and the part that lasts. A tinsmith's work, like
 # the lantern body beside it.
 class: /platform/thing/Part
 data:

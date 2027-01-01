@@ -6,7 +6,7 @@ data:
   keywords: [basin, flat, scrub]
   register: definite
   longDescription: |
-    A wide basin of cracked pale ground and grey scrub under a hard sky, mountains standing round the edge of it like the rim of a dish. West, a day toward the sea, the wet coast.
+    A wide basin of cracked pale ground and gray scrub under a hard sky, mountains standing round the edge of it like the rim of a dish. West, a day toward the sea, the wet coast.
   _biomePath: /stuff/idea/biome/outdoor/baseline
   coords:
     x: 0

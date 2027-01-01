@@ -201,7 +201,7 @@ presence into this would make every login a durable event.
 A producer emits and forgets. The registration surface is one call; the
 event kinds are a vocabulary with one template each.
 
-⚠ **The Api question is deferred.** The Api layer is being reorganised
+⚠ **The Api question is deferred.** The Api layer is being reorganized
 before go-live, so this slate deliberately does not name a `NotifyApi`.
 The *shape* is what matters here: producers emit typed events, and the
 delivery surface is queried. Where that lands is the reorg's business.
@@ -223,7 +223,7 @@ delivery surface is queried. Where that lands is the reorg's business.
 5. **Digest delivery outside the game** — email is a whole other consent
    and deliverability problem. Almost certainly not.
 6. **Do NPCs subscribe?** A shopkeeper watching their consignments is a
-   real behaviour and would ride the same substrate.
+   real behavior and would ride the same substrate.
 
 ---
 

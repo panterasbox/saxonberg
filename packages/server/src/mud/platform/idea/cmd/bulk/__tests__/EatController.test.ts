@@ -63,7 +63,7 @@ function edibleItem(label: string, mat: Material): Stuff {
     t.setShortDescription(label);
     t.setMaterial(mat);
     // One portion: what a sitting takes (its matter states no density).
-    t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, "kg"));
+    t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITERS, "kg"));
     return t;
   }) as unknown as Stuff;
 }
@@ -109,7 +109,7 @@ describe("EatController", () => {
 
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new EatController()).execute({ target: one(item, "apple") } as never, ctx$)))(ctxFor(eater, loc));
 
-    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITRES);
+    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITERS);
     expect((eater.digestionPools.sugar ?? 0)).toBeGreaterThan(0);
     expect(eater.lastMealLabel).toBe("apple");
     // The whole item is consumed.
@@ -120,13 +120,13 @@ describe("EatController", () => {
   });
 
   it("refuses when too full to eat: the item survives", async () => {
-    eater.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITRES); // stomach full
+    eater.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITERS); // stomach full
     const item = edibleItem("an apple", apple);
     ContainmentApi.move(item as never, loc as never);
 
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new EatController()).execute({ target: one(item, "apple") } as never, ctx$)))(ctxFor(eater, loc));
 
-    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.SOLID_CAP_LITRES);
+    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.SOLID_CAP_LITERS);
     const stillHere = (loc as unknown as { getContents(): Stuff[] })
       .getContents()
       .includes(item);

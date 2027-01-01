@@ -10,8 +10,8 @@ import { openWorldAs, runCommand } from './helpers';
  * ⭐ This spec exists because the unit suite **structurally cannot**
  * check the thing that matters. jsdom does not substitute `var()`:
  * `getComputedStyle(el).color` on a `var(--sx-fg)` element returns the
- * literal string, so every jsdom assertion about a themed colour is an
- * assertion about a reference, not a colour. A real browser resolves the
+ * literal string, so every jsdom assertion about a themed color is an
+ * assertion about a reference, not a color. A real browser resolves the
  * custom property, so this is the only place the cascade is observed
  * end to end — server verb → overlay → push → store → `useGround` →
  * `:root` → a painted pixel.
@@ -111,8 +111,8 @@ test('high-contrast: no chrome control is unreadable against its own field', asy
   // all. Only a real cascade over real DOM can see an inherited default.
   //
   // Scoped to high-contrast because that is the theme with a stated
-  // legibility contract, and to short-labelled controls because chrome
-  // is what this build owns — world prose carries author colour.
+  // legibility contract, and to short-labeled controls because chrome
+  // is what this build owns — world prose carries author color.
   const { page, close } = await openWorldAs(browser, 'theme-contrast');
   try {
     await runCommand(page, 'client-style theme high-contrast');

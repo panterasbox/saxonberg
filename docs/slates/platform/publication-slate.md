@@ -189,6 +189,9 @@ pack, all absolute; **two** relative. So nothing can be installed anywhere but w
 
 ### Names **[PROPOSED 2026-12-30, in conversation]**
 
+> ⚖ **Changed 2026-12-31:** `./` and `../` count from the file's own folder and not the pack's root, and our own packs are changed over, the owner's ruling:
+> [packs-and-homes-requirements](../../requirements/packs-and-homes-requirements.md) § *How one file points at another*.
+
 | I mean | I write |
 |---|---|
 | a row of my own pack | `./thing/oven` (from the pack's root, not the file) |
@@ -424,7 +427,7 @@ an emergency · a receiver taking over · a version struck by the court.
 
 > **A stranger opens their first place, and nobody else in the game notices anything except a new door.**
 
-**How far off it is** *(read in the code 2026-12-31, not tried)*. Nearer than it looked, for a place with no code of its own:
+**How far off it is** *(read in the code 2026-12-31; then tried the same day, § *The hut* below, which corrects two rows)*. Nearer than it looked, for a place with no code of its own:
 
 | a new place needs | today |
 |---|---|
@@ -441,6 +444,20 @@ the start-up reads. **Try it first with a hut**: one room, one lamp, one person,
 standing next door. What breaks is the work.
 
 ⚠ A pack that ships TypeScript for the platform's side is not this. It is engine code and goes the engine's way.
+
+**The hut** *(build-2, branch `spike/hut`, never merges; times are sizes, other builds were running)*. One room, a lamp, a person, a
+recipe, an emote and a house rule, in a folder outside the repo, put into a running game.
+
+- **It went in without a restart, and was there after one.** Both ⛔ rows above were wrong: rows live in the database, so a list
+  at the start-up is only for picking up newer versions.
+- **The neighbor's yes works today**: they save their own room with the new way in it.
+- **What broke**, worst first: only the executive may, and no command takes a folder · **the whole game stops for 4 to 6 seconds** when
+  the pack is told of the others, which it must be to use a shared row (reading every pack from disk; alone, 0.16 s) · the
+  second publish is refused, since the first gave the ground to a group with nobody in it · a thing added to a standing room
+  never arrives until a restart, and it says it did · a changed row undoes what players did (a lit lamp went out) · taking the place away strands whoever is inside, silently · the neighbor's door then breaks, and does not mend when
+  the place comes back · closing the ground moves people out and tells them nothing.
+- **The neighbor saw nothing**, not even the door, until they next looked. The hut's emote worked for everybody at once.
+- *Not tried:* scripts, and cooking the recipe.
 
 ## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
 

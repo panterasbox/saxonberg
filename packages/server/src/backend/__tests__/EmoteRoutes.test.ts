@@ -2,7 +2,7 @@
  * EmoteRoutes REST surface — supertest against a minimal Express app
  * mirroring Server's auth middleware + `EmoteRoutes.setup`.
  *
- * ⭐⭐ The load-bearing behaviour is the **ETag**, because that is the
+ * ⭐⭐ The load-bearing behavior is the **ETag**, because that is the
  * whole reason the catalogue moved off `ConnectionEstablishedPayload`.
  * It shipped there first, beside `topicCatalogue`, and `Avatar.enter()`
  * runs on RECONNECT as well as fresh login — so a flaky connection

@@ -1,7 +1,7 @@
 /**
  * Nutrition & fitness, driven — ⭐⭐ **the build's exit criterion.**
  *
- * Two bodies of one species, enrolled fresh: **H** works a dialled
+ * Two bodies of one species, enrolled fresh: **H** works a dialed
  * season and **L** does nothing. What a person sees — the body line on
  * `look`, the run that breaks and then holds, the climb with and
  * without the rest, the bar on the floor that makes a room a gym, the
@@ -11,7 +11,7 @@
  * defined".
  *
  * ⚠ Nothing renders a reserve — that is the measurement doctrine, not an
- * omission — so every checkpoint here is a BEHAVIOUR: a `pace-broken`
+ * omission — so every checkpoint here is a BEHAVIOR: a `pace-broken`
  * note, a band in words, a line that is or is not there, a mass that
  * moved.
  *
@@ -243,7 +243,7 @@ suite('4 · a fresh body cannot sustain a run', () => {
   }, 240_000);
 });
 
-/* ───────────────── Part 3 — the season, dialled ───────────────── */
+/* ───────────────── Part 3 — the season, dialed ───────────────── */
 
 suite('5 · the Prime Minister turns the season up', () => {
   it('⭐ the body-rate dials are visible in `config`, and the drive records what it changes', async () => {
@@ -377,7 +377,7 @@ suite('7 · heat', () => {
     // `Exerting.heat.test.ts` (a 1-clo body sheds slower and spends more
     // water over the same shift). And cold air does not stop the
     // sweating: the internal load sheds through the cold branch too,
-    // which is right — you sweat shovelling snow.
+    // which is right — you sweat shoveling snow.
   }, 300_000);
 });
 

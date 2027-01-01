@@ -23,7 +23,7 @@
 ## ⭐⭐⭐ Why this is one object with the pump and not a sequel to it
 
 The pump build ships a wall: a suction pump cannot lift water past about
-ten metres, because that is one atmosphere expressed as a column of
+ten meters, because that is one atmosphere expressed as a column of
 water, and the player is told the water stops coming and never told why.
 
 **The steam engine is the answer, and the answer is not a stronger
@@ -85,7 +85,7 @@ hotter fire, which is the whole reason high-pressure steam was worth the
 danger.
 
 ⚠ **Check before building, the way the pump build should have.** The
-pump slate asserted that atmospheric pressure was modelled nowhere and it
+pump slate asserted that atmospheric pressure was modeled nowhere and it
 had six consumers. Before this build designs a temperature, read
 [thermal.md](../../subsystems/thermal.md) and
 [fire.md](../../subsystems/fire.md) and find out what already resolves.
@@ -155,7 +155,7 @@ spoil at the pithead and worth nothing to carry. Make it four times as
 efficient and the engine can go where the *work* is instead of where the
 *fuel* is.
 
-> ⭐⭐⭐ **That is the geography of industrialisation, derivable, in one
+> ⭐⭐⭐ **That is the geography of industrialization, derivable, in one
 > mechanism.** A water wheel ties a mill to a fall. The steam engine
 > unties it — and the realm already ships the lesson's other half, since
 > the millsite's own prose says a mill can only be *"at the FALL, which
@@ -220,7 +220,7 @@ because it is the only body that was allocating the water.
 
 The engine's version is the nearest thing to hand and the realm already
 has him: **the man on the windlass.** Bailing a well is slow and
-labour-hungry and *it is somebody's job* — and the engine's whole
+labor-hungry and *it is somebody's job* — and the engine's whole
 proposition is continuous and unattended. ⭐ So the first engine in the
 realm is also the realm's first redundancy, and the design should know
 whose it is before it ships one.
@@ -257,7 +257,7 @@ the machine, and so does the man.**
    the precedent and it cuts both ways: a hand pump is a bodily act and
    got the verb, a powered conduit is machinery that runs and got none.
    An engine is machinery — so lean **no new verb**: it is switched,
-   fuelled, and read. `stoke` and `switch` both ship.
+   fueled, and read. `stoke` and `switch` both ship.
 
 ---
 

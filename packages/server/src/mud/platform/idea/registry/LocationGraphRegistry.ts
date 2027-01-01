@@ -97,7 +97,7 @@ export default class LocationGraphRegistry extends Idea {
 
   /** `classPath → what kind of thing it is`, for one boot. */
   private readonly classKinds = new Map<string, ClassKind>();
-  /** Exit class path → its `static conditional` (idea-rows D13), memoised. */
+  /** Exit class path → its `static conditional` (idea-rows D13), memoized. */
   private readonly conditionalClasses = new Map<string, boolean>();
 
   /** Residency veto — a culled registry re-warms nothing. */
@@ -361,7 +361,7 @@ export default class LocationGraphRegistry extends Idea {
    *
    * ⚠ The whole-table read is deliberate and is inside the owner,
    * which is `lint:whole-table`'s stated exemption: 128 nodes today,
-   * materialised once per generation rather than once per search.
+   * materialized once per generation rather than once per search.
    */
   @CallSecurity(NavigationLogicOnly)
   public async graphView(extent?: string): Promise<KnowledgeGraph> {
@@ -640,7 +640,7 @@ export default class LocationGraphRegistry extends Idea {
   private liveMarks = new Map<string, SkylineMark>();
   /** The last derivation's row data, for addressing a runtime structure. */
   private rowData = new Map<string, Record<string, unknown>>();
-  /** The kept skylines, keyed by point owner `|` eye metres. */
+  /** The kept skylines, keyed by point owner `|` eye meters. */
   private skylines = new Map<string, SkylineEntry[]>();
   /** Bumped whenever the marks change; the kept skylines go with it. */
   private skylineGeneration = 0;
@@ -984,7 +984,7 @@ export default class LocationGraphRegistry extends Idea {
   }
 
   /** Every node — the rebuild's and the full check's input. */
-  /** Materialised views, keyed by extent, valid for one generation. */
+  /** Materialized views, keyed by extent, valid for one generation. */
   private views = new Map<string, KnowledgeGraph>();
   private viewGeneration = -1;
 

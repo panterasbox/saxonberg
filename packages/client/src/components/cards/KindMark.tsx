@@ -1,8 +1,8 @@
 /**
  * KindMark — what class of thing a card is about, at a glance: an icon
- * in the kind's colour.
+ * in the kind's color.
  *
- * ⭐ The colours are the design's (`docs/design/client-surface/`):
+ * ⭐ The colors are the design's (`docs/design/client-surface/`):
  * location teal, agent blue, thing brass, idea violet — `tokens.kind`,
  * so every theme carries them. The ICONS come from the one icon map
  * (`ui/icons`, keys `kind.<branch>`) — Lucide placeholders until the four

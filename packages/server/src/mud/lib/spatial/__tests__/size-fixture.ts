@@ -88,7 +88,7 @@ export function place(
   vi.spyOn(room, 'exposure').mockReturnValue(
     new Exposure({
       structure: null,
-      storey: null,
+      level: null,
       declared: true,
       top,
       roof: null,

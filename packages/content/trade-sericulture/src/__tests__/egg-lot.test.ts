@@ -39,7 +39,7 @@ beforeEach(() => {
       const s = new Strain();
       s.setKey('white-one-brood');
       s.setLabel('one-brood white');
-      s.setColour('white');
+      s.setColor('white');
       s.setBroods(1);
       return s;
     }, WHITE);

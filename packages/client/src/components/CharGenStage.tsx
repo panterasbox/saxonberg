@@ -9,7 +9,7 @@
  * Three columns on a wide viewport, stacking to one when narrow:
  *
  *   1. **The form** — every field the payload carries, in server order,
- *      each as a labelled group of compact chips (closed choices) or
+ *      each as a labeled group of compact chips (closed choices) or
  *      text inputs. Inapplicable fields render dimmed with the server's
  *      own reason rather than vanishing.
  *   2. **The plate** — the species illustration and dossier, plus the
@@ -76,7 +76,7 @@ const StageBody = styled.div`
  * species plate + certificate in the middle, and "what you are typing"
  * as a full right column.
  *
- * ⚠ An earlier cut was a single narrow centred column with the command
+ * ⚠ An earlier cut was a single narrow centered column with the command
  * log squeezed into a strip at the foot. That buried the teaching
  * surface — the log is not a footnote, it is half the point of the
  * screen.
@@ -948,7 +948,7 @@ export function CharGenStage({
             <ArticlesPanel>
               <ArticlesTitle>
                 <Seal size={26} id="sx-seal-intake" />
-                <span>Articles of Enrolment</span>
+                <span>Articles of Enrollment</span>
               </ArticlesTitle>
               {accountName ? (
                 <RecordLine data-testid="chargen-record-line">

@@ -40,7 +40,7 @@ data:
   # ── the dossier ─────────────────────────────────────────────────
   # ⚠ `lint:dossiers` (identity-ledgers): a Cast row is a named person,
   # and a named person the ledgers cannot attribute to is the gate's
-  # whole reason. `hand` is the shipped archetype for floor labour.
+  # whole reason. `hand` is the shipped archetype for floor labor.
   #
   # ⭐ Competent, not proficient. She is good at the wheel and the mill
   # is where she does it; the build's own bench says the spinner is the

@@ -93,7 +93,7 @@ function covering(
         // ⚠ The transmittance triple is what a dye act copies off the
         // dyestuff row at dye time, and `conspicuityOf` reads DEPTH off
         // the folded mix — not `strength`. A stack without it is a
-        // legible application of no colour, so loud and quiet came out
+        // legible application of no color, so loud and quiet came out
         // identical. These are the shipped madder/alum numbers.
         transmitR: 0.74,
         transmitG: 0.1,
@@ -230,7 +230,7 @@ describe('the covering contribution', () => {
   });
 
   it('⭐ a bright covering RAISES conspicuity; a quiet one LOWERS it', () => {
-    // AC 18. And the sign comes from CONTENT — the colour on it and the
+    // AC 18. And the sign comes from CONTENT — the color on it and the
     // weave — never from an `isCamouflage` flag.
     const loud = wearer();
     loud.occupyAll(covering(['torso'], { dye: 1 }), ['torso']);

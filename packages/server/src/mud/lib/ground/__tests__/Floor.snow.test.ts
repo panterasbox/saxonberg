@@ -188,7 +188,7 @@ describe('snow lies on a sky-exposed floor', () => {
     expect(text).toMatch(/Snow lies deep/);
   });
 
-  it('⚠⚠ a read before the room has a sky is NOT memoised either (found by the climate drive)', async () => {
+  it('⚠⚠ a read before the room has a sky is NOT memoized either (found by the climate drive)', async () => {
     // The first read of a floor happens as its room materializes — before
     // the room's biome resolves — and a cached "not under the sky" read a
     // snowfield bare for a whole segment.
@@ -202,7 +202,7 @@ describe('snow lies on a sky-exposed floor', () => {
     expect(floor.getSnowDepthM()).toBeGreaterThan(0); // same segment
   });
 
-  it('⚠ an unresolved place reads 0 and is NOT memoised as bare', async () => {
+  it('⚠ an unresolved place reads 0 and is NOT memoized as bare', async () => {
     const { room, floor } = await floorAt(CIRCLE);
     setDay(721);
     // No settle: the site memo has not landed.

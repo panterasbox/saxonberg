@@ -93,7 +93,7 @@ than banned:
 | | the act | the test |
 |---|---|---|
 | ⛔ **laundering** | bulk-export generated households with their references intact | **fails** — the rows name local identities |
-| ⭐ **authoring** | build a neighbourhood in a sandbox, graduate it, polish it, share the *design* | **passes** — an authored household names nobody |
+| ⭐ **authoring** | build a neighborhood in a sandbox, graduate it, polish it, share the *design* | **passes** — an authored household names nobody |
 
 > **One mechanical test does both jobs: it blocks laundering, and it is
 > the spec for doing it properly.**
@@ -132,7 +132,7 @@ content meet:**
 occupied lots does not vanish. There is precedent in the vocabulary
 already (`settings` → `keep`, `subjects` → `archive`), so the new idea is
 only *the condition*, not a new outcome. And it is diegetically obvious:
-**you cannot uninstall a neighbourhood people live in.**
+**you cannot uninstall a neighborhood people live in.**
 
 ⚠ Alternatives to weigh at requirements, because the lean is not
 obviously right:
@@ -150,7 +150,7 @@ obviously right:
    and it is the same move as a human editing a stamped row and taking
    ownership of it.
 
-⚠ **Do not decide this from the neighbourhood case alone** — it is
+⚠ **Do not decide this from the neighborhood case alone** — it is
 general. The same shape covers a pack shipping a venue archetype somebody
 built a business on, a trade whose Discipline rows somebody's Transcript
 cites, and a locality whose rooms hold a player's furniture.

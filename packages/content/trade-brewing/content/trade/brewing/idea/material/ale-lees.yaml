@@ -28,4 +28,4 @@ data:
   latentHeatOfVaporization: 1900000
   # It boils as the water it mostly is, and that is the end of the yeast.
   boilingPoint: 373
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor

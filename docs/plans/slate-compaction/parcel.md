@@ -35,7 +35,7 @@ instrument, the docket sweep, the denominators, the ops seat, the standing
 ladder, disclosure, Part 8). Grep: no `Statute`/`Instrument`/`bound`
 kind/`docket`/`enactment`/`quarantine` under `packages/server/src/mud`
 outside forums/sandbox; `ParcelRecord` carries no class-per-matter field
-(`lib/parcel/ParcelRecord.ts:132–142`: extent · zonePath · area · storeys ·
+(`lib/parcel/ParcelRecord.ts:132–142`: extent · zonePath · area · levels ·
 owner · parentParcel · grants · allowance · keyway · landUse · reach);
 `allowance` has no consumer (`ResidencyLogic.ts:254` says so). `LICENSE`
 is plain AGPL-3. Cuts are three.
@@ -153,7 +153,7 @@ leg"*), and the release gate for unreleased power.
 
 ### Status block
 - Status line: *the title substrate, chattel, and the first land market … all ship* → *the title substrate, chattel, the use-grant, the wardrobe and the first land market … all ship*
-- Left: *the compute-allowance scarcity (the field is inert) · dormancy-as-reclamation · un-fusing author from owner · real-estate above one lot (resale, leases, valuation)* → *the compute economy (Phase 1 — predicted heartbeat budget, measured degradation, cost-owner attribution; `allowance` is inert) · dormancy-as-reclamation for insolvency / over-deficit · governance allocation (Phase 2 — fiscal cycle, commons subsidy, frontier/center curve, over-subscription) · tenancy economics (Phase 3 — rent as a recurring charge, sublet, valuation + resale) · the general `give`/`sell`/`claim` surface + lease-on-chattel · the release gate for unreleased power + home-personalization Tier 2 · coord-region parcels + zone-proliferation perf · prestige-as-allowance + the safer-neighbourhood policy attribute · credit routing on a furnished sale*. ⚠ **`un-fusing author from owner` is REMOVED from Left** — it shipped (`parcel.md § ownerOf`: no author rung; the slate's own re-slice table said so at 0a). *leases* removed from the Phase-3 gloss (the use-grant is live); *rent as a recurring charge* is what remains
+- Left: *the compute-allowance scarcity (the field is inert) · dormancy-as-reclamation · un-fusing author from owner · real-estate above one lot (resale, leases, valuation)* → *the compute economy (Phase 1 — predicted heartbeat budget, measured degradation, cost-owner attribution; `allowance` is inert) · dormancy-as-reclamation for insolvency / over-deficit · governance allocation (Phase 2 — fiscal cycle, commons subsidy, frontier/center curve, over-subscription) · tenancy economics (Phase 3 — rent as a recurring charge, sublet, valuation + resale) · the general `give`/`sell`/`claim` surface + lease-on-chattel · the release gate for unreleased power + home-personalization Tier 2 · coord-region parcels + zone-proliferation perf · prestige-as-allowance + the safer-neighborhood policy attribute · credit routing on a furnished sale*. ⚠ **`un-fusing author from owner` is REMOVED from Left** — it shipped (`parcel.md § ownerOf`: no author rung; the slate's own re-slice table said so at 0a). *leases* removed from the Phase-3 gloss (the use-grant is live); *rent as a recurring charge* is what remains
 - Size: a build → a build
 
 ---
@@ -270,12 +270,12 @@ bullets only.
 
 ### Kept (UNBUILT)
 - Movement 1 → the three-things-a-parcel-carries bullet (compute inert; publish-state design), the publish-gate bullet (see Uncertain), public vs private land (see Uncertain), *Why it's federalism*, *due process not exclusivity*, *the frontier term drops away*
-- all of **Movement 2** (Levels 0–2, over-budget, felt/legible scarcity, the admission taxonomy, subsidiarity) · all of **Movement 3** (the license regime; the distribution bullet is mixed — content-packs shipped, the licence split did not) · `## The kernel/necessity refinement` · `## Open questions` · `## Cross-refs`
+- all of **Movement 2** (Levels 0–2, over-budget, felt/legible scarcity, the admission taxonomy, subsidiarity) · all of **Movement 3** (the license regime; the distribution bullet is mixed — content-packs shipped, the license split did not) · `## The kernel/necessity refinement` · `## Open questions` · `## Cross-refs`
 
 ### Uncertain — kept
 - Movement 1 → *public / commons = the kernel … "The `core` default in the parcel `ownerOf` walk"* — contradicted: content-packs wave 3 deleted `core`; `ownerOf` returns `null` on an untitled path and the platform's roots are explicit claims held by `/compact/executive` (`parcel.md § ownerOf`, `access.md § History`). The public/private doctrine stands; the mechanism clause is stale
 - Movement 1 → *The publish gate … pre-gate / sandbox (`/home/<playerid>/`) … powerless by design* — shipped in a different shape: the holodeck's circle-scope taint (`sandbox.md`), with `/home/<self>` as the self-home title; kept because the bullet's point is the *boundary being security, not compute*, which is design
-- Movement 3 → *Distribution — content-packs + code-modules* — content-packs shipped (36 packs, capability packs with `src/` — `content-packs.md`); *AGPL if it touches the core, the author's license if it composes* has no licence text behind it. One bullet, kept
+- Movement 3 → *Distribution — content-packs + code-modules* — content-packs shipped (36 packs, capability packs with `src/` — `content-packs.md`); *AGPL if it touches the core, the author's license if it composes* has no license text behind it. One bullet, kept
 - Overlap for the cluster pass: Movement 2 ↔ `property-slate` Phase 1 / §C (the same compute economy from two ends — the slate says so); the takings path ↔ `courts-judiciary-primitive` (memory); the eternity-clause framing ↔ `amendment-library-slate`
 
 ### Handoff

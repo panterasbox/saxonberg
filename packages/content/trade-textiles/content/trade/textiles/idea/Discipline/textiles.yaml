@@ -1,8 +1,8 @@
-# Textiles — the discipline of turning fibre into cloth.
+# Textiles — the discipline of turning fiber into cloth.
 #
 # ⭐⭐ What competence buys: **how fine you can go before it breaks.**
 #
-# A master spins a finer, evener yarn from the same fibre, and weaves it
+# A master spins a finer, evener yarn from the same fiber, and weaves it
 # closer without a flaw. A novice reaching for a fine count does not get
 # a worse yarn — they get LESS yarn, because the thread parts and the
 # stock is wasted.
@@ -22,9 +22,9 @@ data:
   label: Textiles
   iscedf: "0723"  # ISCED-F 2013: textiles (clothes, footwear and leather)
   description: >-
-    Preparing fibre and making cloth of it. Working the straw clean,
+    Preparing fiber and making cloth of it. Working the straw clean,
     drawing a thread fine and even, and setting a web close. It never
-    makes more fibre than the field grew — what it buys is how far you
+    makes more fiber than the field grew — what it buys is how far you
     can push what you have before it parts.
   requires: [recipe-knowledge]
   synergizes: [appraisal]

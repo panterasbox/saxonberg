@@ -14,7 +14,7 @@ data:
     # is buying knowledge about a specific body, and a first-day arrival
     # does not have it.
     #
-    # ⭐⭐ It is still not a wall: practising LIFTS it, the refusal says
+    # ⭐⭐ It is still not a wall: practicing LIFTS it, the refusal says
     # which band is asked and which is held, and the discipline is one
     # anybody can take up. That is the difference between a criterion and
     # a gate — a bare COUNT nothing can move is the harshest rule with no
@@ -73,7 +73,7 @@ data:
   #
   # ⚠⚠ The category is `textile`, not `cloth`. A par line matches a good
   # by `getCategory()` or a MATERIAL TAG, and linen's tags are
-  # `textile · fibre · organic · plant · cellulose · greige · once-living`
+  # `textile · fiber · organic · plant · cellulose · greige · once-living`
   # — there is no `cloth` among them and no class answers `cloth`, so
   # `cloth` counted nothing on the cutting table and nothing delivered to
   # it would ever have satisfied the line either.

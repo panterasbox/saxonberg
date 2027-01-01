@@ -68,7 +68,7 @@ describe("PersistentLocation", () => {
     expect(room.getPostedAs()).toBe(UNRESTRICTED);
   });
 
-  it("a posted room says so — and that is the entire behaviour (D14)", () => {
+  it("a posted room says so — and that is the entire behavior (D14)", () => {
     const room = makeStuffAtPath(() => new PersistentLocation(), ROOM_PATH);
     room.setPostedAs("gendered: women");
     expect(room.getPostedAs()).toBe("gendered: women");
@@ -86,7 +86,7 @@ describe("PersistentLocation", () => {
   });
 
   it("actually SEEDS its fixtures — populates fires end to end", async () => {
-    // The behavioural half of "four archetypes seed their own fixture set".
+    // The behavioral half of "four archetypes seed their own fixture set".
     // Parsing the seed row proves the row says so; this proves the class
     // does it. Both are needed — the first version of this class parsed
     // green and seeded nothing.

@@ -63,7 +63,7 @@ keeps the fluid on the right side of the piston).
 
 ### ⭐⭐⭐ The limit, which is the best pedagogical object in the backlog
 
-> **A suction pump cannot lift water more than about 10 metres.** It works
+> **A suction pump cannot lift water more than about 10 meters.** It works
 > by atmospheric pressure pushing water up into a vacuum, and a 10.3 m
 > water column is exactly one atmosphere. Miners knew it empirically for
 > centuries, and it was a **hard ceiling on how deep a mine could go.**
@@ -83,7 +83,7 @@ depth — it is a **measurable number**, and understanding it unlocks **a
 different machine** rather than a recipe. The world announces a law *by
 refusing, with a number*: not *"you lack the Law of Vulcanization"* but
 *"the water stops coming at thirty feet and nobody knows why."*
-⚠ **Not free: atmospheric pressure is modelled NOWHERE** — one constant
+⚠ **Not free: atmospheric pressure is modeled NOWHERE** — one constant
 has to be introduced. Cheap, honest physics, but not zero.
 
 ## ⚠⚠ The bailer is the rung below — so this does NOT block drilling
@@ -103,7 +103,7 @@ of the hole.
 > wells were produced by bailing before anybody fitted a pump.
 
 So drilling ships **complete** — bail to clear, bail to produce, slow and
-labour-hungry and functional at any depth — and the pump is a
+labor-hungry and functional at any depth — and the pump is a
 **throughput upgrade**: continuous and unattended instead of a man on a
 windlass. ⭐ Which also preserves the decline curve as designed: flowing →
 **bailed** → pumped → stripper → abandoned, with the pump *extending* the
@@ -249,7 +249,7 @@ hearth or campfire with no built-in bellows can never be blown hotter.
 - It is the first bellows that **wears**: leather and a flap valve — the
   packing's story again, and the same tanner's demand.
 
-**The open question it carries:** how a burner reads draught from a tool
+**The open question it carries:** how a burner reads draft from a tool
 rather than a field. Today a built-in bellows multiplies the held
 temperature by `bellowsMultiplier`; a hand bellows would want that
 multiplier to come from the instrument and to lapse when nobody is

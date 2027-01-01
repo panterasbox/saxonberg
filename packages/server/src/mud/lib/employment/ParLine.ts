@@ -23,7 +23,7 @@
  * `category` is matched against a **material tag** (a bottle of gin
  * carries the `gin` tag on its interior material; a crate of limes the
  * `lime` tag on the fruit's material) or, for glassware, the glass row's
- * own `category` field. Units: `L` sums bulk litres, `count` counts
+ * own `category` field. Units: `L` sums bulk liters, `count` counts
  * discrete items, `kg` sums bulk mass.
  *
  * ⭐ A line carries no price: what an order of it pays is the goods at

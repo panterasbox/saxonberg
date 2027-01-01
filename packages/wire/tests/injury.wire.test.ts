@@ -17,7 +17,7 @@
  *   - **`assess` renders the anatomy.** The unit test proves the strings;
  *     only a live `assess` proves they reach the card. Textiles found
  *     three defects at exactly this seam.
- *   - ⭐⭐ **The armour is BUYABLE.** Six armour rows shipped months ago
+ *   - ⭐⭐ **The armor is BUYABLE.** Six armor rows shipped months ago
  *     and not one was named by any `props:`, `cast:` or stock line — so
  *     the entire outside-in covering model had nothing a player could
  *     reach. A stock line resolving is four links (row on disk, path

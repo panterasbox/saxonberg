@@ -49,9 +49,9 @@ class TestRoom extends Place {}
 /** A retort's shape: a chamber that takes what leaves its charge. */
 class TestRetort extends Oven {
   public caught: Record<string, number> = {};
-  public override receiveVolatiles(materialPath: string, litres: number): number {
-    this.caught[materialPath] = (this.caught[materialPath] ?? 0) + litres;
-    return litres;
+  public override receiveVolatiles(materialPath: string, liters: number): number {
+    this.caught[materialPath] = (this.caught[materialPath] ?? 0) + liters;
+    return liters;
   }
 }
 
@@ -88,7 +88,7 @@ function lumpOf(mat: Material, kg = 2): Lump {
   });
 }
 
-async function litChamber<T extends Oven>(make: () => T, heldK: number, draught = 1): Promise<T> {
+async function litChamber<T extends Oven>(make: () => T, heldK: number, damper = 1): Promise<T> {
   const room = makeStuff(() => {
     const r = new TestRoom();
     r.setTemperature(Quantity.of(293, 'K'));
@@ -97,7 +97,7 @@ async function litChamber<T extends Oven>(make: () => T, heldK: number, draught 
   const o = makeStuff(make);
   chargeHot(o as unknown as Stuff & Burner, 400);
   o.setBurnTemperatureK(heldK);
-  o.setDraught(draught);
+  o.setDamper(damper);
   await ContainmentApi.move(o, room);
   if (!o.isLit()) o.ignite();
   return o;
@@ -215,7 +215,7 @@ describe('pyrolysis — a flame needs air', () => {
           rate: { referenceK: 650, zK: 40, fullDoseS: 90_000 },
           massRetained: 0.25,
           requiresStarvedAir: true,
-          volatiles: [{ material: '/stuff/idea/material/bulk/wood-tar', litresPerKg: 0.08 }],
+          volatiles: [{ material: '/stuff/idea/material/bulk/wood-tar', litersPerKg: 0.08 }],
           ladder: [{ atDegree: 0.8, becomes: charcoal.getTemplatePath()!, describes: 'charred' }],
         },
       ],
@@ -248,7 +248,7 @@ describe('pyrolysis — a flame needs air', () => {
     const oven = makeStuff(() => new Oven());
     chargeHot(oven as unknown as Stuff & Burner, 400);
     oven.setBurnTemperatureK(720);
-    oven.setDraught(0.45);
+    oven.setDamper(0.45);
     await ContainmentApi.move(oven, yard as never);
     if (!oven.isLit()) oven.ignite();
     const length = lumpOf(wood, 4);
@@ -378,7 +378,7 @@ describe('vapor in the chamber’s air', () => {
     expect(pot.getCoats('outside')[0]?.material).toBe(glaze.getTemplatePath());
   });
 
-  it('⭐ a lump of salt at the peak becomes salt vapor in the kiln\'s air — litres by the vapor row (D16)', async () => {
+  it('⭐ a lump of salt at the peak becomes salt vapor in the kiln\'s air — liters by the vapor row (D16)', async () => {
     const vaporPath = '/stuff/idea/material/gas/_heatwork-salt-vapor-2';
     makeStuffAtPath(() => {
       const g = new Gas();
@@ -393,7 +393,7 @@ describe('vapor in the chamber’s air', () => {
       m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
       m.setDensity(Quantity.of(2160, 'kg/m³'));
       m.setVaporizesAboveK(1350);
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     const kiln = await litChamber(() => new Oven(), 1500);
@@ -421,7 +421,7 @@ describe('vapor in the chamber’s air', () => {
       m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
       m.setDensity(Quantity.of(2160, 'kg/m³'));
       m.setVaporizesAboveK(1350);
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     // The world's clock stands (a wake is set on it).

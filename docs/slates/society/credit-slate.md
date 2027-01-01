@@ -121,10 +121,10 @@ land prices fall, in a world where anyone can check.
 
 Follow the location logic (Part 7) and this stops being a problem to solve.
 **Entitlement rises with demand; demand is footfall; footfall is your
-neighbours.** So parcel value is an **agglomeration** effect — your land is
+neighbors.** So parcel value is an **agglomeration** effect — your land is
 worth what the people around you make it worth. Therefore:
 
-- **Neighbours hold a direct, measurable stake in each other's success.** A
+- **Neighbors hold a direct, measurable stake in each other's success.** A
   dead shop on the main drag costs everyone on that drag.
 - **A committee is not administering abstract zoning — it is managing the
   value of everyone's land.** Which is what municipal government *is*, and
@@ -132,7 +132,7 @@ worth what the people around you make it worth. Therefore:
 - ⭐⭐ **A locality is the natural buyer of distressed debt**, because it
   wants the shop revived for reasons a corpo bank does not have.
 
-> ⭐⭐⭐⭐ **You do not need a risk model if the lender is the neighbour.
+> ⭐⭐⭐⭐ **You do not need a risk model if the lender is the neighbor.
 > Local knowledge substitutes for credit scoring.**
 
 Not an invention — **Raiffeisen credit unions, building societies, Grameen
@@ -233,7 +233,7 @@ is a claim, [auction-slate](./auction-slate.md) rides contracts, and
 ⭐ The matching real-world default is **equity of redemption** — after
 default and before foreclosure the borrower may redeem. Give the author
 right of first refusal on their own work and **the humane case becomes the
-legal case rather than a favour.**
+legal case rather than a favor.**
 
 ## ⭐⭐⭐ Where the content goes: a personal pack
 

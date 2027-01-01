@@ -8,20 +8,20 @@
 # - `solidsKgPerL` is a fresh liquor's strength; the plateau rewrites the
 #   pan's own figure as it boils water off.
 # - `boilingPointElevation` is sucrose's: the boil climbs from 100 °C to
-#   about 122 °C at the strike and past 140 °C as it caramelises, which
+#   about 122 °C at the strike and past 140 °C as it caramelizes, which
 #   is what `measure temperature copper` reads rising.
 # - `concentratesTo` is the syllabus — syrup at two-thirds sugar, the
 #   strike at nine-tenths (and only from a liquor pure enough to grain: an
 #   untempered one goes to blackstrap), caramel, burnt. Names only: no
 #   sugar leaves the liquor at an arrow.
 # - ⭐ `solubility` + `crystallizesTo` are what makes sugar SET
-#   (matter-model-overlaps D12): sucrose's solubility in kg per litre of
+#   (matter-model-overlaps D12): sucrose's solubility in kg per liter of
 #   solution, held above the boil's own concentration all the way up the
 #   elevation curve (the pan never grains on the fire), so a strike sets
 #   only as it cools — and only once something STARTS it (D14): a piece of
 #   sugar put in, a stir, or cooled past `metastableRatio` on its own (a
 #   coarse mass). The crop is loaf sugar (raw sugar in a hogshead); the
-#   mother liquor is molasses, and it runs out of the mould over four days.
+#   mother liquor is molasses, and it runs out of the mold over four days.
 # - ⭐ `purity` is sucrose's share of the dissolved solids — a fresh
 #   liquor's 0.8; tempering and skimming raise the liquor's own (its
 #   payload's), and every crop lowers what is left by the mass balance, so
@@ -70,7 +70,7 @@ data:
     - { fromW: 0.9, becomes: /trade/sugar/idea/material/strike, minPurity: 0.86, elseBecomes: /trade/sugar/idea/material/blackstrap }
     - { fromW: 0.985, becomes: /trade/sugar/idea/material/caramel }
     - { fromW: 0.995, becomes: /trade/sugar/idea/material/burnt-sugar }
-  # Sucrose, kg per litre of solution by `s = w / (1 − 0.375 w)`: 0.89 at
+  # Sucrose, kg per liter of solution by `s = w / (1 − 0.375 w)`: 0.89 at
   # 20 °C, 1.20 at the water's boil, and past each boiling point the
   # elevation curve reaches (a strike boils at 395 K holding 1.36).
   solubility:

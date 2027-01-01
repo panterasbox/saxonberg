@@ -206,7 +206,7 @@ export function ArcaneMixin<TBase extends MixinConstructor>(Base: TBase) {
         // Resident with the item (its setter loaded the dictionary).
         const spell = MagicApi.spellAt(this.carriedSpellPath);
         // A carried spell the catalogue does not know is an authoring
-        // error, not a licence to fall back on a stale declaration —
+        // error, not a license to fall back on a stale declaration —
         // an empty footprint is suppressible by nothing and priced as
         // nothing, which is the legible failure.
         return spell ? [{ verb: spell.verb, noun: spell.noun }] : [];

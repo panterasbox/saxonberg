@@ -24,7 +24,7 @@
 
 > **User: "so you get burned? so what? is it just a counter to 0 like
 > hitpoints or is there something more dynamic at work… basically we have
-> a really cool simulation modelled now we have to make an actual game
+> a really cool simulation modeled now we have to make an actual game
 > out of it. and players have some very specific expectations for gameplay
 > on a multiplayer RPG. we have to either meet them or explicitly defy
 > them, but as far as I know, we've never even had the conversation."**
@@ -90,7 +90,7 @@ metric) is graduated into
 ("Poise stays combat-scoped — rejected, not merely undone") along with
 **the three clocks** doctrine this slate also argued. Cut here.
 
-The **player-expectations table**, the **armour failure mode** (armour
+The **player-expectations table**, the **armor failure mode** (armor
 buys a margin in the poise contest, never immunity — the exact finding
 now in `combat.md`'s wound-ceiling section), and **the lens pass** are
 cut: every row/claim maps to a decision documented above.

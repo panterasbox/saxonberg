@@ -18,7 +18,7 @@ data:
   longDescription: |
     A zinc-lined chest on short legs, its walls packed thick with sawdust and its lid heavy enough to seal on its own weight. A shallow tray sits under the grating inside, for the melt.
   open: false
-  # A five-centimetre softwood box packed with sawdust. ⚠ A CONTENT
+  # A five-centimeter softwood box packed with sawdust. ⚠ A CONTENT
   # dial: a thicker box keeps longer. If the ice is gone before the
   # food shows it, the answer is a bigger R or a bigger block.
   insulationR: 6.0

@@ -48,8 +48,8 @@ class TestSource extends LiftSourceMixin(Good) implements LiftSource {
   async standingMaterial(): Promise<string | null> { return '/stuff/idea/material/bulk/water'; }
   async standingAvailableL(): Promise<number> { return this.standingL; }
   receivableL(): number { return Infinity; }
-  async liftInto(litres: number): Promise<number> {
-    const moved = Math.min(litres, this.standingL);
+  async liftInto(liters: number): Promise<number> {
+    const moved = Math.min(liters, this.standingL);
     this.standingL -= moved;
     this.lifted.push(moved);
     return moved;
@@ -129,7 +129,7 @@ describe('BailController — the bucket over any lift source', () => {
     for (const e of engaged) e.onComplete();
     await new Promise((r) => setTimeout(r, 0));
     expect(src.lifted).toEqual([10, 12]);
-    expect(src.landed.map((l) => l.litres)).toEqual([10, 12]);
+    expect(src.landed.map((l) => l.liters)).toEqual([10, 12]);
     expect(said.join(' ')).toMatch(/Over the side/);
   });
 

@@ -383,7 +383,7 @@ you can drop, ring or break:
   overlaps D4, shared with the boat): her **seams** — her `Durable` WEAR
   condition in five **seam bands** (≥0.9 sound, ≥0.7 weathered, ≥0.5 worn,
   ≥0.25 shabby, else dilapidated; `SEAM_BANDS` lives on `Bilge` now) as
-  litres a second per meter of length (`ship.leak.<band>`) — plus her
+  liters a second per meter of length (`ship.leak.<band>`) — plus her
   **flaws**, the ONE hole rule `Flawed.flawLeakLPerHour(hullDraftM(),
   hullLengthM())` (`flaws.leak.holedLPerHour` 640 L/h × √draft × length: the
   Hesper's hole ≈ 5.8 L/s, near the 7.5 she shipped with). `getCondition()`
@@ -411,7 +411,7 @@ you can drop, ring or break:
 ## The bilge, the pump well, `measure bilge`
 
 `lib/expanse/Bilge.ts` (`BilgeMixin`, shared with `Boat`) holds the
-litres and the stamp (`bilgeAt`, `integrateBilge`, `takeBilge`,
+liters and the stamp (`bilgeAt`, `integrateBilge`, `takeBilge`,
 `resetBilge`, `bilgeCapacityL`). Each composer says where the water comes
 from (`leakedBetween`). A ship's is `null` while her warren is down, so
 the stamp waits. Her capacity is her hull's box to the deck (`L × B × 0.7
@@ -577,7 +577,7 @@ The ship is named by row, identity, or her registered name (`flag`
 picks the register, Terminus by default). `hull <band>` stages the band
 she READS (`Ship.stageHull`, mid-band). `slept <days>` moves the bilge
 stamp back and integrates over the hull's line extrapolated backward.
-`bilge <L>` sets the litres (`stageBilge`). `settling` opens the window.
+`bilge <L>` sets the liters (`stageBilge`). `settling` opens the window.
 
 ## Settings (grain)
 

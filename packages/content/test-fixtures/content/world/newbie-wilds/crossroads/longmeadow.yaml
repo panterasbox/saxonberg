@@ -3,7 +3,7 @@
 # Its whole reason for existing is one authored number: `extent: 12`.
 # Every other room in this zone inherits the zone's 3 m cell, which
 # affords only the melee bands — bar fights stay knife fights, by
-# physics. Twelve metres of open ground affords `near`, so this is the
+# physics. Twelve meters of open ground affords `near`, so this is the
 # first place in the world where a fight can OPEN at a distance and
 # closing it is a beat somebody has to spend.
 #

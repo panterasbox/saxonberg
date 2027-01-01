@@ -18,7 +18,7 @@ export default class WaterBand extends Band {
     bottom: { persistent: true, authorable: true },
   };
 
-  /** Depth of water, metres; `null` to take the expanse's. */
+  /** Depth of water, meters; `null` to take the expanse's. */
   protected depthM: number | null = null;
   /** How far the wind blows over open water to reach here, km; `null` = the expanse's. */
   protected fetchKm: number | null = null;

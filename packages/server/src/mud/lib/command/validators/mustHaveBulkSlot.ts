@@ -5,7 +5,7 @@
  * `fill`, `pour`, and the liquid *source* of `feed` / `water`. ⭐ This
  * is what stops `drink` being offered on a room.
  *
- * ⚠ Unlike its neighbours this is not a mixin predicate, and that is
+ * ⚠ Unlike its neighbors this is not a mixin predicate, and that is
  * the point. The controllers do not refuse on `isBulkable` — they
  * refuse on `BulkableApi.slotFor(x) === null` (`not-a-holder`,
  * `nothing-to-sip`, `nothing-to-spill`), because a thing can compose

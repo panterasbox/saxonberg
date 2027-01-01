@@ -2,12 +2,12 @@
 # a pipe pattern and its core: pour cast iron and a hub-and-spigot length
 # of pipe comes out. Iron pipe is a FOUNDER's work, not a plumber's — so the
 # city's iron pipe comes from Rejection's foundry, where the flask stands.
-class: /platform/thing/Mould
+class: /platform/thing/Mold
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: pipe flask
-  keywords: [flask, "pipe flask", mould, mold]
+  keywords: [flask, "pipe flask", mold]
   longDescription: >-
     A long iron box of rammed black sand in two halves, the impression of a
     hubbed pipe and its dry-sand core inside.

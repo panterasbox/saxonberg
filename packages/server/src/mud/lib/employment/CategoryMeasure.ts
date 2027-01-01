@@ -9,7 +9,7 @@
  * |---|---|
  * | `house stock` / the par sheet | *how much gin is on hand here?* |
  * | the `restocks` keeper | *what do I point at to order more?* |
- * | ⭐ a `supply` contract | *has six litres of gin arrived yet?* |
+ * | ⭐ a `supply` contract | *has six liters of gin arrived yet?* |
  *
  * ## ⚠⚠ Why it exists: the same confusion, twice, in one build
  *
@@ -22,12 +22,12 @@
  *   line ever matched and the flagship order silently never went out;
  * - a `supply` gig bound a **template path**, so eight-of-that-exact-row
  *   was the only way to satisfy it. A player bringing one demijohn
- *   holding six litres had done the job in every sense the bar cares
+ *   holding six liters had done the job in every sense the bar cares
  *   about, and the engine counted **zero**.
  *
  * ⭐ The second is the one that matters, because it is about **player
  * agency**. A contract should say what the business WANTS, not the shape
- * the author happened to imagine it arriving in. *Six litres of gin, in
+ * the author happened to imagine it arriving in. *Six liters of gin, in
  * whatever you like* is the honest sentence; *eight of row X* is an
  * opinion about packaging masquerading as a requirement.
  *
@@ -39,7 +39,7 @@
  * demijohn and a bottle all contribute, in proportion to what is in them.
  *
  * ⚠ Still engine-verifiable end to end, which is what keeps it legal
- * inside an escrowed contract: tags, litres and a density are all facts
+ * inside an escrowed contract: tags, liters and a density are all facts
  * the engine reads, with nobody adjudicating.
  */
 
@@ -63,7 +63,7 @@ export class CategoryMeasure {
   private category: string | null | undefined;
   private material: Material | null | undefined;
   private held: Material | null | undefined;
-  private litres: number | undefined;
+  private liters: number | undefined;
 
   /**
    * One thing, measured against a whole sheet of lines ({@link towards}): a
@@ -130,8 +130,8 @@ export class CategoryMeasure {
     if (this.held === undefined) this.held = item.hasInteriorBulk() ? item.getBulkMaterial('interior') : null;
     const material = this.held;
     if (!material?.hasTag(category)) return 0;
-    const litres = (this.litres ??= item.getBulkAmount('interior').rawValue());
-    if (unit === 'L') return litres;
-    return (litres / 1000) * material.getDensity().rawValue();
+    const liters = (this.liters ??= item.getBulkAmount('interior').rawValue());
+    if (unit === 'L') return liters;
+    return (liters / 1000) * material.getDensity().rawValue();
   }
 }

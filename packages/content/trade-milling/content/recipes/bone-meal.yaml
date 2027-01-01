@@ -36,4 +36,4 @@ outputTemplate: /trade/cooking/thing/package/sack
 outputMaterial: /stuff/idea/material/mineral/bone-meal
 # An 8 kg heap of bone at ~1,100 kg/m³ dry-ground is a bit over 7 L.
 outputPortionL: 7
-outputAppearance: a fine grey-white meal, gritty between the fingers
+outputAppearance: a fine gray-white meal, gritty between the fingers

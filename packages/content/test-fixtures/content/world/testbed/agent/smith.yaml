@@ -14,7 +14,7 @@ data:
   shortDescription: smith
   longDescription: |
     A broad-shouldered smith with soot to the elbows.
-  # A seat that fulfils `smithing` is one only a smith can serve
+  # A seat that fulfills `smithing` is one only a smith can serve
   # (lint:dossiers): the claim is who she is, not what the seat gives.
   archetype: smith
   # ⭐ Off shift she stays at the forge — the unseated kind's

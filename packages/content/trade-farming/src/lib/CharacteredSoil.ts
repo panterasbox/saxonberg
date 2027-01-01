@@ -10,7 +10,7 @@
  *
  * What it carries, and nothing else:
  *
- *  - **`areaM2`** — the square metres of ground: the land draw and the
+ *  - **`areaM2`** — the square meters of ground: the land draw and the
  *    rain catchment ({@link soilCatchmentAreaM2});
  *  - **`installSoilReserves(sample, depthFactor)`** — the four soil
  *    reserves a piece of ground of this area and this character calls
@@ -20,7 +20,7 @@
  *  - **`soilLeachRate()`** — sand leaks and clay holds, off that sample.
  *
  * ⭐ `depthFactor` is the one new term (D14): a part of a field whose
- * topsoil is a third as deep holds a third of the water per square metre
+ * topsoil is a third as deep holds a third of the water per square meter
  * and dries first. Every whole field passes `1`, so every shipped field's
  * capacity is what it was.
  *
@@ -46,23 +46,23 @@ import GroundCharacter, {
 } from '@saxonberg/content-ground/src/idea/GroundCharacter';
 
 /**
- * Litres of plant-available water one square metre of LOAM holds in its
+ * Liters of plant-available water one square meter of LOAM holds in its
  * root zone. Texture scales it (`GroundCharacter.waterHoldingFactor`).
  *
  * ⭐ Roughly right rather than invented: a loam holds about 150 mm of
- * available water per metre of depth, and a root zone is a few hundred
- * millimetres, so a square metre carries tens of litres. The number is
+ * available water per meter of depth, and a root zone is a few hundred
+ * millimeters, so a square meter carries tens of liters. The number is
  * a real soil-physics figure and the derivation is one line, which is
  * what stops it being a balance dial pretending to be physics.
  */
-const LITRES_PER_M2_LOAM = 45;
+const LITERS_PER_M2_LOAM = 45;
 
 /**
- * Litres a square metre of standing crop transpires a game day — a full
+ * Liters a square meter of standing crop transpires a game day — a full
  * sward's figure (0.3 kg/m² × 4 L/kg), because a field of wheat in leaf
  * drinks the ground about as hard as a full pasture does. A crop row's
- * `litresPerGameDay` is a single plant's and cannot be read per square
- * metre. Read by the tract and by each of its fields.
+ * `litersPerGameDay` is a single plant's and cannot be read per square
+ * meter. Read by the tract and by each of its fields.
  */
 export const CROP_TRANSPIRATION_L_PER_M2_DAY = 1.2;
 
@@ -92,7 +92,7 @@ export function CharacteredSoilMixin<
       areaM2: { persistent: true, authorable: true },
     };
 
-    /** Square metres of ground. The land draw, and the rain catchment. */
+    /** Square meters of ground. The land draw, and the rain catchment. */
     public areaM2 = 0;
 
     public getAreaM2(): number {
@@ -121,7 +121,7 @@ export function CharacteredSoilMixin<
       return 0.0006 * GroundCharacter.leachFactor(sample.texture);
     }
 
-    /** Every square metre of it catches rain. That is what ground is. */
+    /** Every square meter of it catches rain. That is what ground is. */
     public soilCatchmentAreaM2(): number {
       return this.areaM2;
     }
@@ -142,7 +142,7 @@ export function CharacteredSoilMixin<
      */
     /**
      * ⭐ Change size keeping every fraction (tracts build D27): the one
-     * EXTENSIVE reserve — the moisture, in litres — scales by `ratio`,
+     * EXTENSIVE reserve — the moisture, in liters — scales by `ratio`,
      * capacity and current alike; the per-cent reserves are fractions of
      * the ground already and do not move. What marking, resizing and
      * unmarking a field does to the ground on either side of the line.
@@ -192,19 +192,19 @@ export function CharacteredSoilMixin<
       const host = this as unknown as Stuff & Reserved;
       if (!host.hasReserve(SOIL_MOISTURE_RESERVE_KEY)) {
         const depth = Number.isFinite(depthFactor) && depthFactor > 0 ? depthFactor : 1;
-        const litres =
+        const liters =
           this.areaM2 *
-          LITRES_PER_M2_LOAM *
+          LITERS_PER_M2_LOAM *
           GroundCharacter.waterHoldingFactor(sample.texture) *
           depth;
         host.setReserve(
           new Reserve(
             SOIL_MOISTURE_RESERVE_KEY,
-            Quantity.of(litres, 'L'),
+            Quantity.of(liters, 'L'),
             // ⭐ Half full at the moment it is plotted, and that is not a
             // kindness: ground you have just cut the sod off is neither
             // saturated nor a dust bowl, and the sky takes it from there.
-            Quantity.of(litres / 2, 'L'),
+            Quantity.of(liters / 2, 'L'),
             SOIL_RESERVE_THEME,
             null,
           ),

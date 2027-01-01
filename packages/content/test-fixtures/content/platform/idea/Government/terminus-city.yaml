@@ -61,7 +61,7 @@ data:
   standards:
     - { key: cask, value: 25, unit: L }
     # ⭐ The statute brick (ceramics S11): 9 × 4½ × 2¼ inches. `measure
-    # size` reads a brick against it; a brick from an oversize mould is
+    # size` reads a brick against it; a brick from an oversize mold is
     # off standard.
     - { key: brick-length, value: 9, unit: in }
     - { key: brick-width, value: 4.5, unit: in }

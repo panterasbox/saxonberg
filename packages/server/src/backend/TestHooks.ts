@@ -510,7 +510,7 @@ export class TestHooks {
    * TEST-ONLY: seat the character on the committee over each extent —
    * `<extent>` as member, `<extent>:owner` holding the group's pen too. ⭐ A
    * SEAT, NOT A BYPASS: the roll written is the group's, the one the
-   * installer's enrolment and the `group` verb write.
+   * installer's enrollment and the `group` verb write.
    */
   static async #seatOnCommittees(
     playerId: string,

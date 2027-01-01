@@ -3,7 +3,7 @@
 # it is inside), eats the crumbs put in it (a feeder of its rung), and
 # earns its home there (three fed days), on entirely shipped machinery.
 #
-# `interiorCapacity: 4` litres; fill it from a tank or a standpipe. A
+# `interiorCapacity: 4` liters; fill it from a tank or a standpipe. A
 # bowl of fouled water is a bowl a fish does not breathe in.
 class: /platform/thing/Feeder
 data:

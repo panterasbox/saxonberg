@@ -1,0 +1,20 @@
+# An ingot mold (dairy D19) — ⭐ a MOLD: molten metal poured into it
+# (`pour crucible into mold`) sets as it cools into an ingot, IN the
+# mold, until you take it out (`get ingot from mold`). Fired clay,
+# reusable, wears with each cast; a pour into it is the smelter's act and
+# credits smelting. It holds about five kilos of copper.
+class: /platform/thing/Mold
+data:
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
+  gradeBand: fine
+  shortDescription: ingot mold
+  keywords: [mold, "ingot mold"]
+  longDescription: >-
+    A heavy block of fired clay with a single oblong trough in its top,
+    blackened inside from the metal that has been poured into it.
+  interiorBulk: true
+  interiorCapacity: 0.6
+  castTemplate: /trade/smelting/thing/ingot
+  discipline: smelting
+  _materialPath: /stuff/idea/material/ceramic/refractory
+  mass: 6

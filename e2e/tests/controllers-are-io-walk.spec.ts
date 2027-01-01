@@ -12,7 +12,7 @@ import { openWorldAs, runCommand } from './helpers';
  * `me:i:watch::wind` survives the input box, that the other-offer line is a
  * sentence with a form you can type back, that the usage line's `<item>` is
  * not eaten by the renderer, that `help` reads by category, that the card's
- * chip says *answers: dip*, that a greyed offer in the radial says why, and
+ * chip says *answers: dip*, that a grayed offer in the radial says why, and
  * that `l` and `'hello` are the default player aliases the build says they
  * are, until `alias unset l`.
  *
@@ -272,7 +272,7 @@ test.describe('controllers are IO, in a browser', () => {
     }
   });
 
-  test('⭐⭐ the dip pot: the card reads *answers: dip*, and a greyed offer says why', async ({ browser }) => {
+  test('⭐⭐ the dip pot: the card reads *answers: dip*, and a grayed offer says why', async ({ browser }) => {
     test.setTimeout(300_000);
     const w = await openWorldAs(browser, 'caio-card', SEATED);
     const { page, handle } = w;
@@ -301,12 +301,12 @@ test.describe('controllers are IO, in a browser', () => {
       const radial = page.getByTestId('affordance-radial');
       await expect(radial).toBeVisible({ timeout: 30_000 });
 
-      // ── Greyed, and in words: each refusal carries more than its verb ──
-      const greyed = radial.locator('button[data-state="disabled"]');
+      // ── Grayed, and in words: each refusal carries more than its verb ──
+      const grayed = radial.locator('button[data-state="disabled"]');
       await expect
-        .poll(() => greyed.count(), { timeout: 30_000, message: 'something here is greyed' })
+        .poll(() => grayed.count(), { timeout: 30_000, message: 'something here is grayed' })
         .toBeGreaterThan(0);
-      for (const b of await greyed.all()) {
+      for (const b of await grayed.all()) {
         await expect(b).toBeDisabled();
         const verb = (await b.getAttribute('data-verb')) ?? '';
         const text = (await b.innerText()).trim();

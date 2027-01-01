@@ -1,5 +1,5 @@
 # A lump of ebonite — rubber over-cured with a great deal of sulfur, with
-# no mould to shape it: hard, black, and it rings when tapped.
+# no mold to shape it: hard, black, and it rings when tapped.
 class: /platform/thing/Casting
 data:
   shortDescription: lump of ebonite

@@ -3,7 +3,7 @@
  * (thing-rows W6).
  *
  *  - **`Lump` rows carry no freshness.** Slag, marl, field stone and bone
- *    were `Provision` (a spoilage clock, a maker's mark); moulding sand and
+ *    were `Provision` (a spoilage clock, a maker's mark); molding sand and
  *    a lump of pulp were bare `Thing`. As `Lump` none of them spoils, and
  *    none is `Crafted` — which is what makes them recipe stock.
  *  - **A beeswax cake melts.** It was bare `Thing`, with no temperature at
@@ -74,7 +74,7 @@ describe('raw matter is a Lump, and a Lump carries no freshness', () => {
     '/trade/farming/thing/marl',
     '/trade/farming/thing/field-stone',
     '/trade/ranching/thing/bone',
-    '/trade/smelting/thing/moulding-sand',
+    '/trade/smelting/thing/molding-sand',
     '/stuff/thing/pulp',
   ];
   for (const path of LUMPS) {

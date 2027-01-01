@@ -5,7 +5,7 @@
  * Three facts are under test and each one is a decision:
  *
  *   1. **The arithmetic**, computed in the test rather than read off the
- *      implementation (the subtractive-colour lesson: a blend you did not
+ *      implementation (the subtractive-color lesson: a blend you did not
  *      work out by hand is a blend you are asserting from the code you are
  *      checking).
  *   2. **The laundering case** — tipping a poisoned bottle into a clean
@@ -56,10 +56,10 @@ function slotOf(v: Jar) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function pour(from: Jar, to: Jar | null, litres: number) {
+function pour(from: Jar, to: Jar | null, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -186,7 +186,7 @@ describe('the pour — through the real transfer primitive', () => {
 });
 
 describe('the payloadForDraw seam', () => {
-  it('base policy answers with the slot payload, whatever the litres', () => {
+  it('base policy answers with the slot payload, whatever the liters', () => {
     makeMaterial();
     const jar = prime(makeStuff(() => new Jar()), 1);
     new DissolvedToxins(slotOf(jar)).stamp([{ type: 'methanol', amount: 50 }]);

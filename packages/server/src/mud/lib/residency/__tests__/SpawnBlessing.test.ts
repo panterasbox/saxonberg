@@ -1,7 +1,7 @@
 /**
  * **The spawn sweep stamps a band on what it mints.**
  *
- * The unit behaviour lives in `magic/__tests__/BlessingOdds.test.ts`;
+ * The unit behavior lives in `magic/__tests__/BlessingOdds.test.ts`;
  * this covers the two lines of *wiring* in `ResidencyLogic` that a unit
  * test cannot see — that the sweep calls the roll on the freshly cloned
  * object at all, and that it hands over the zone's table rather than the

@@ -170,7 +170,7 @@ describe('ContaminableMixin — the population no sense reports', () => {
     expect(p.pathogenClockStamp).toBe(0);
   });
 
-  it('a zero load integrates to zero however favourable the conditions', () => {
+  it('a zero load integrates to zero however favorable the conditions', () => {
     expect(
       Contamination.advance(0, 1000 * HOUR, VEGETATIVE, 303, 0.99),
     ).toBe(0);

@@ -12,7 +12,7 @@
  * AC 18 — a record learned in a prior generation displays as a hedge.
  * AC 19 — a label survives a generation change.
  * AC 20 — consumables stack; per-instance continuous state does not.
- * AC 22 — a labelled item does not auto-merge.
+ * AC 22 — a labeled item does not auto-merge.
  * AC 23 — a stack flips as a unit at its own window position.
  * AC 25 — banks are deep enough and name no material.
  */
@@ -30,7 +30,7 @@ import type { DescriptorBank } from '../DescriptorBank';
 import { MagicApi } from '../../../api/magic';
 import { DocumentApi } from '../../../api/document';
 import { IdentifiableMixin } from '../Identifiable';
-import { LabelledMixin } from '../../description/Labelled';
+import { LabeledMixin } from '../../description/Labeled';
 import { StackableMixin } from '../../stuff/Stackable';
 import { ChargedMixin } from '../../magic/Charged';
 import { ReservedMixin } from '../../reserve/Reserved';
@@ -48,8 +48,8 @@ import {
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
-/** A stackable, labellable, identifiable consumable — the potion shape. */
-class Flask extends LabelledMixin(
+/** A stackable, labelable, identifiable consumable — the potion shape. */
+class Flask extends LabeledMixin(
   IdentifiableMixin(StackableMixin(VisibleMixin(ContainableMixin(Idea)))),
 ) {}
 /** A charged item: continuous per-instance state, so it must NOT stack. */
@@ -352,7 +352,7 @@ describe('Identification — per-viewer, per-class', () => {
     // Losing the tail of a note beats losing the note.
     expect(flask.getLabel().length).toBe(120);
     flask.setLabel('');
-    expect(flask.isLabelled()).toBe(false);
+    expect(flask.isLabeled()).toBe(false);
   });
 });
 
@@ -387,16 +387,16 @@ describe('Globbing — what merges and what must not', () => {
     ).toBe(false);
   });
 
-  it('AC22 — a LABELLED item does not auto-merge', () => {
+  it('AC22 — a LABELED item does not auto-merge', () => {
     const plain = makeFlask('/obj/test/flask-lab');
-    const labelled = makeFlask('/obj/test/flask-lab');
-    labelled.setLabel('do not drink');
+    const labeled = makeFlask('/obj/test/flask-lab');
+    labeled.setLabel('do not drink');
     // A player wrote on that one on purpose; folding it silently into a
     // pile would throw away information they created.
-    expect(plain.canMergeWith(labelled)).toBe(false);
-    expect(labelled.canMergeWith(plain)).toBe(false);
-    labelled.setLabel('');
-    expect(plain.canMergeWith(labelled)).toBe(true);
+    expect(plain.canMergeWith(labeled)).toBe(false);
+    expect(labeled.canMergeWith(plain)).toBe(false);
+    labeled.setLabel('');
+    expect(plain.canMergeWith(labeled)).toBe(true);
   });
 
   it('AC23 — stacks at different window positions do NOT merge, then DO', () => {

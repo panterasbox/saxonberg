@@ -23,7 +23,7 @@
  *
  * A row that changes for any other reason is a regression.
  *
- * The article dialect's own behaviour is asserted in
+ * The article dialect's own behavior is asserted in
  * `mml.longform.test.ts`. Nothing here passes `longForm`.
  */
 

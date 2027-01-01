@@ -24,8 +24,8 @@ its zone:
 
 | Read | Derived from |
 |---|---|
-| `facesOf()` | the neighbour cells' geology — a zone lookup by coordinate |
-| `stabilityAt()` | span (which neighbours are open rooms — **a zone lookup, not a ledger scan**) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
+| `facesOf()` | the neighbor cells' geology — a zone lookup by coordinate |
+| `stabilityAt()` | span (which neighbors are open rooms — **a zone lookup, not a ledger scan**) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
 | `airAt()` | a walk over the exit graph to a room that breathes |
 | `groundTelegraph()` | the same number `stabilityAt` returns |
 
@@ -132,9 +132,9 @@ that will later make a bottle green or leave it clear. The grade is the
 ground's, read once at the face — competence never touches the figure,
 only whether a `measure`/`analyze` reader can make it out.
 
-⚠ **The deposit speaks METRES**, not grid cells — rock does not know what
+⚠ **The deposit speaks METERS**, not grid cells — rock does not know what
 cell size somebody chose for the workings cut through it.
-`Working.metresOf` is the single conversion and reads the zone's own
+`Working.metersOf` is the single conversion and reads the zone's own
 `cellSize`.
 
 ⭐ The `deposit:` field goes on the **shared parent zone**, not the mine
@@ -158,7 +158,7 @@ an oxide cap and left the sulfides below the water table. That is
 **Along** is magmatic zonation: the metals dropped out of one fluid at
 different distances from its source, so a body has a **heart** and a
 **distal fringe** carrying different metals. That is
-`GradeBand.alongFrom` / `alongTo` (metallurgy, 2026-09) — metres of
+`GradeBand.alongFrom` / `alongTo` (metallurgy, 2026-09) — meters of
 |distance along strike from `lode.through`|, symmetric, because a body is
 lean at both ends. `bandAt(z, along)` filters by window and then applies
 the shipped depth rule unchanged, so a deposit that authors neither
@@ -182,7 +182,7 @@ the geology, not a rule somebody wrote.
 ⭐ `Lode.halo` is the **disseminated margin**: ground that far outside the
 plane's thickness and extents still carries the band's mineral, at a
 grade tapering linearly to zero. The wall rock around a real orebody is
-weakly mineralized, and modelling that is what makes a heading that
+weakly mineralized, and modeling that is what makes a heading that
 misses come back **thin rather than empty** — thin tells you which way to
 turn. ⚠ Widening `thickness` instead would have made the miss free.
 
@@ -208,7 +208,7 @@ and the common case.
 
 ⭐⭐ **A pin can name a PLACE, and the place gets its own zone.** The
 Ferrow's `hush-mouth` pin lands you in the Hush, a `SphericalZone`,
-because *the grid represents what labour cut and a cavern was not cut* —
+because *the grid represents what labor cut and a cavern was not cut* —
 the zone boundary sits exactly where the authorship of the space
 changes. Both sides of the seam are explicit (the counting-houses
 precedent): the mouth is an authored `AuthoredWorking` singleton, not a
@@ -302,7 +302,7 @@ undercut face in unquiet ground is the one that runs — so the free
 telegraph (which rides the **same number** as the refusal) has already
 fired, and an attentive player is never hurt.
 
-### The acts are labour
+### The acts are labor
 
 The five acts are **engagements over game time**, paced by the face's
 hardness (`paceForGround`) and costing endurance — the cap on a shift is
@@ -317,7 +317,7 @@ expensive and yields only the room. A winze is **climbed, not walked** —
 `WinzeController` hands the vertical medium to the completion as a
 VALUE, since the controller is destructed before the heading breaks
 through. ⚠ **None of the acts carries a deed gate, and that is a
-decision**: they are labour, not craft, and gating labour on a can-make
+decision**: they are labor, not craft, and gating labor on a can-make
 deed is the band-gate violation wearing a different hat; a test reads
 the views and asserts no `requires`-a-deed appears.
 
@@ -344,7 +344,7 @@ continuous warning, an obvious unilateral escape, and **no rescue
 required**. Ground cannot kill; air can.
 
 ⭐⭐ **The canary is not redundant with a nose.** `stinkdamp` reeks and
-smell catches it; **`blackdamp` is odourless**, and the only free reading
+smell catches it; **`blackdamp` is odorless**, and the only free reading
 of it is a bird that stops singing. Nothing makes the canary die
 specially — it breathes what everybody breathes and succumbs first
 because its species row puts `spo2` survivable at 82 against a person's
@@ -439,17 +439,17 @@ you can take a sample to the scale and the answer means something.
 
 ⭐ **And the metal gets a shape next door** (ceramics W7): Rejection's
 **foundry**, east of the smelter, is where a crucible of the smelter's metal
-is poured into a rammed sand flask, a wax block, the iron chill mould or —
+is poured into a rammed sand flask, a wax block, the iron chill mold or —
 from the casting yard — the bell pit; the `founding` Discipline
 (`/trade/smelting`, specializing `smelting`) is credited by the pour. See
-[mould.md](./mould.md).
+[mold.md](./mold.md).
 
 ## Fuel — pyrolysis, and the clamp
 
 `trade-fuel` is **one craft, not a product list**: burn matter in starved
 air, the volatiles leave, the carbon stays — wood in, charcoal out (coal
-in, coke out, later). The judgment is the draught: too much air and the
-charge burns through to **ash**, too little and it never carbonises and
+in, coke out, later). The judgment is the damper: too much air and the
+charge burns through to **ash**, too little and it never carbonizes and
 you open the clamp on half-burnt **brands**; the band between chars. It
 runs for a game-day and is read at the end (`CharController`), which
 gives the trade what most crafting lacks — **you can lose a whole burn**.
@@ -490,9 +490,9 @@ never derived from geometry: parcels are titled over PATHS and a claim is
 a region of coordinate space. ⭐ A static mine needs none of it — authored
 rooms have real paths and longest-prefix resolution answers directly.
 
-⚠⚠ **First come is a test against the BLOCK, not the centre.** `stake`
+⚠⚠ **First come is a test against the BLOCK, not the center.** `stake`
 records a 7×7×3 block around the cell you named, and its refusal asked
-only whether that *centre cell* sat inside a recorded claim — so two
+only whether that *center cell* sat inside a recorded claim — so two
 claims four cells apart overlapped by three and both were registered, and
 `claimFor` then answered with whichever block it found first. The
 question a register has to answer is *does the parcel I am about to write
@@ -652,7 +652,7 @@ the shelf's headroom. ⭐⭐ **Nothing the brain does is unavailable to a
 player**: every act is a forced literal verb, so the hand is subject to
 exactly the rules a person is — bad ground refuses it, a worked-out face
 refuses it, foul air will kill it. Its sibling `reads-air` is the canary:
-an **instrument whose readout is an animal's behaviour** — it sings in
+an **instrument whose readout is an animal's behavior** — it sings in
 good air, goes quiet as it thins, stops before a person feels anything,
 and dies through the ordinary respiration driver, never a script.
 
@@ -668,10 +668,10 @@ places Stage A deliberately shaped itself for a later one:
   residential residue to leave behind or make optional is the shell
   condition and its weathering clock; the keyed-member convention, the
   tenure/promotion split and the reconcile are already the shared shape.
-- ⚠ **High-grading ships as pooling and an honest assay; the OFFENCE
+- ⚠ **High-grading ships as pooling and an honest assay; the OFFENSE
   does not.** A miner can already pool a rich lump with lean ones and the
   scale reads the pooled figure — so the lie has moved from physics to
-  declaration, which is where an offence can be defined. What is missing
+  declaration, which is where an offense can be defined. What is missing
   is an adjudicator, and that is not a mining problem.
 
 ⏳ And the boundary of the whole stage is a fact about the ground rather
@@ -722,12 +722,12 @@ worth asking about the finding below.
 ### ⛔ OPEN — the Ferrow delve's NPC hewers cannot hew
 
 A live browser walk found the delve's hewers logging refusals on a repeating
-cadence, **two hewers, ten refusals in one short boot**. The mine's NPC labour
+cadence, **two hewers, ten refusals in one short boot**. The mine's NPC labor
 loop stands still.
 
 ⭐ **The build revealed this rather than caused it** — the hewers were hewing
 bare-handed all along, which is exactly what D16 set out to stop. But the
-consequence is a behaviour regression in the world, and it is unfixed.
+consequence is a behavior regression in the world, and it is unfixed.
 
 ⚠ **What has been eliminated, so nobody redoes it:** the verb, the binder and
 the default query are sound (a *player* with a pick hews fine); `capability.` is
@@ -755,7 +755,7 @@ from the path** rather than authored. Same counter, same clerk, a second book.
 ## ⭐ The column's second consumer, and a `stake` fix (2026-10)
 
 The drilling trade reads the same `Deposit` the mine does — `fluids[]`
-beside the lode, `hardnessMPa` pricing a bore's metre exactly as it
+beside the lode, `hardnessMPa` pricing a bore's meter exactly as it
 prices a heading — and depends on **`ground`**, never on this pack. The
 two trades meet in the ground system and nowhere else; the only thing
 crossing between them is a Discipline NAME and a tool CAPABILITY
@@ -787,7 +787,7 @@ catch is somebody who already staked this exact ground.
 Limestone's smelting tag is `smelting-flux` (bare `flux` is the
 glassmaker's, the potash family's); `burn-lime` burns a `carbonate`. The
 clamp's ash is sized to the charge (kg × the wood's ash fraction), in heaps,
-not one fixed drift. `char` lights the burn and `draught clamp low`
-sets its air (the `char <n>` figure retired into `draught`,
+not one fixed drift. `char` lights the burn and `damper clamp low`
+sets its air (the `char <n>` figure retired into `damper`,
 controller-liquidity W7b). See
 [potash.md](potash.md).

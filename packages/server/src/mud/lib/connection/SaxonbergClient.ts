@@ -978,7 +978,7 @@ export function SaxonbergClientMixin<
      * would make `client-layout viewer` ambiguous with no way for the
      * player to say which they meant — so the collision is refused at
      * save time, where it can still be explained, rather than resolved
-     * silently at recall time in favour of whichever we happened to
+     * silently at recall time in favor of whichever we happened to
      * check first.
      */
     public validateArrangementName(
@@ -1159,7 +1159,7 @@ export function SaxonbergClientMixin<
        * from, not a live channel, and a separate envelope would cost a
        * round trip to say the same thing.
        *
-       * ⚠ The read is owner-derived, never owner-parameterised, so the
+       * ⚠ The read is owner-derived, never owner-parameterized, so the
        * call has to say WHO is acting — and `enter` runs outside any
        * command frame. `RecordApi.backfill` opens that frame inside the
        * Api tier, because only framework files may push or tag one; a

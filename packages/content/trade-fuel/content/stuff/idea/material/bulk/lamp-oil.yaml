@@ -2,8 +2,8 @@
 # street-lighting bill was missing.
 #
 # A refined burning oil: light, thin, cleaner than a tallow dip and far
-# hotter per litre than the wood a hearth wants. It is a MATERIAL (one row
-# backs every litre of the stuff), carried in casks (`lamp-oil-cask`), bought
+# hotter per liter than the wood a hearth wants. It is a MATERIAL (one row
+# backs every liter of the stuff), carried in casks (`lamp-oil-cask`), bought
 # by a town's public-works department and burned a street-night at a time by
 # `/system/energy/thing/FuelStore`.
 #
@@ -33,7 +33,7 @@ data:
   latentHeatOfFusion: 120000
   latentHeatOfVaporization: 290000
   # MJ/kg — comfortably above coal (28) and charcoal: this is why one small
-  # lamp outlasts a night on a few litres.
+  # lamp outlasts a night on a few liters.
   heatOfCombustion: 43
   # It catches from a wick's flame readily — a flammable liquid, not a solid
   # that wants an ember.

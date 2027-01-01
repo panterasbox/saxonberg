@@ -103,7 +103,7 @@ export class ZoneApi {
   }
 
   /**
-   * **Metres above sea level at a place** — the watershed's one input,
+   * **Meters above sea level at a place** — the watershed's one input,
    * resolved through the zone chain with an authored value anywhere in
    * the chain winning over anything above it. `null` when nothing in the
    * chain declares one.

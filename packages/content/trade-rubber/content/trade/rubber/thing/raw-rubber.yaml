@@ -1,7 +1,7 @@
 # A lump of raw rubber — coagulated latex or the rubber floated off milled
 # dandelion root, as it comes: tacky when it is warm and stiff when it is
 # cold. Raw rubber's own cast shape (its material's `castTemplate`), so an
-# under-cured charge fired with no mould comes out as one of these.
+# under-cured charge fired with no mold comes out as one of these.
 # Mass is stamped by whatever made it.
 class: /platform/thing/Casting
 data:

@@ -207,8 +207,8 @@ verb's clothes.* The ceramics eight, sorted:
 | protocol | hosts | verdict |
 |---|---|---|
 | `DipBathMixin` | dip pot, compounding tubs, glass melt | earned |
-| `CarvableMixin` | mould, green ware, the carpentry pack's pattern stock (board, blank) | earned |
-| `ImpressibleMixin` | mould, green ware | earned |
+| `CarvableMixin` | mold, green ware, the carpentry pack's pattern stock (board, blank) | earned |
+| `ImpressibleMixin` | mold, green ware | earned |
 | `KneadVesselMixin` | compounding tub, dough trough | earned |
 | `TurnableMixin` | screw press; a windlass, a capstan by its own docstring | earned once a second host lands; hold |
 | `ShapeableMixin` | clay | ⚠ check the VERB: should `shape` take anything plastic (wax, dough, putty)? |

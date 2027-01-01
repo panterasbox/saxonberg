@@ -588,7 +588,7 @@ async function worldRetry(
  *
  * Every candidate that matched the player's word and failed the kind is
  * counted, across every scope tried. `onFiltered` then decides whether
- * that is silent (`take`, the default and today's behaviour), spoken
+ * that is silent (`take`, the default and today's behavior), spoken
  * (`warn`), or refused (`error`).
  *
  * ⚠ The `firstRaw` fallback is unchanged: when NOTHING anywhere is
@@ -1459,7 +1459,7 @@ export class CommandLogic extends ApiLogic {
     } else {
       // ⭐⭐ A stanza, a flat verb, or a fallthrough verb with no word
       // to fall through WITH — the fire drive is why the last one
-      // binds: a bare `draught` reached the subcommand branch and bound
+      // binds: a bare `damper` reached the subcommand branch and bound
       // nothing at all, not even its top-level args' `default:`. The
       // verb opted into the flat path; with no subcommand matched it
       // owns the invocation, and binding an empty positional list
@@ -1848,8 +1848,8 @@ export class CommandLogic extends ApiLogic {
       // chain stops resolving (typically after the player walks into
       // a different room and the old chain doesn't make sense).
       //
-      // `def.scope` is normalised to `string[] | undefined` by
-      // CommandDefinition.normaliseShape, so no Array.isArray here.
+      // `def.scope` is normalized to `string[] | undefined` by
+      // CommandDefinition.normalizeShape, so no Array.isArray here.
       const yamlScopes = (def.scope as string[] | undefined) ?? ['$focus'];
       const tries: string[] = scopeTries(yamlScopes, giver);
 
@@ -2465,7 +2465,7 @@ function verbsRequiringImpl(mixinName: string): string[] {
 /**
  * Execution/command id stamped on a resolution probe's context.
  *
- * ⚠ A fixed, recognisable sentinel rather than a fresh id per probe:
+ * ⚠ A fixed, recognizable sentinel rather than a fresh id per probe:
  * a menu opening is not a command, and anything downstream that
  * correlates by command id (attribution, the accountability ledger,
  * `causingCommandId`) must never mistake a probe for one.
@@ -2649,7 +2649,7 @@ async function evaluateAffordance(
    * with THIS*). `which` passes false — the source GIVES the verb and is not
    * its object (a hearth gives `heat`; the hearth is not what is heated), so
    * an object slot is an operand still to choose, and only verb-level
-   * refusals grey a verb (the which drive found the hearth refusing itself).
+   * refusals gray a verb (the which drive found the hearth refusing itself).
    */
   bindTarget = true,
 ): Promise<AffordanceEntry> {
@@ -3063,7 +3063,7 @@ function collisionsOf(verbs: string[], givers: Givers, viewer: Stuff): WhichColl
 
 /**
  * ⭐ The line section (the Exchange build, D8): your apps' verbs as groups,
- * under *Your line, through your Hollis Pal* — greyed with its mark when no
+ * under *Your line, through your Hollis Pal* — grayed with its mark when no
  * carrier shows the line, so the verbs (and the fix) are still listed.
  */
 async function whichLine(
@@ -3618,9 +3618,9 @@ function bindPositionalsImpl(
    * number that is not one) is the VIEW's refusal — but only once the
    * line's SHAPE fits this view (controller-liquidity W7b). It is held
    * here and said at the end, so a missing slot or a leftover word still
-   * moves the chain on to the next shape: `draught low at forge` is not
-   * `draught <fire> <setting>` with the setting `at`; it is the next view's
-   * `draught <setting> at <fire>`.
+   * moves the chain on to the next shape: `damper low at forge` is not
+   * `damper <fire> <setting>` with the setting `at`; it is the next view's
+   * `damper <setting> at <fire>`.
    */
   let unread: { error: 'bind'; summary: string; refusal?: { reason: string; facts: Record<string, string> } } | undefined;
   /**
@@ -3798,7 +3798,7 @@ function bindPositionalsImpl(
        * ⚠⚠ **The first cut of this rule was too broad and the suite said
        * so.** It unquoted a lone quoted token on ANY greedy field, which
        * broke `say "hello world"` — a shipped, documented, tested
-       * behaviour where the quotes are the point: if you say *she said
+       * behavior where the quotes are the point: if you say *she said
        * "no"* you want the quotes in your speech.
        * `command-assembly.test.ts` pins it, correctly.
        *
@@ -5212,7 +5212,7 @@ function applyContainmentDeltaImpl(
   // failures in one boot, every hand, after all ten cards were dealt.
   //
   // For the moved root `ancestorsOf(m)` IS `[to, ...ancestorsOf(to)]`,
-  // so this is a strict generalisation, not a change of rule.
+  // so this is a strict generalization, not a change of rule.
   // ⚠ Computed as "holders INSIDE the moved subtree, then the shared
   // destination chain" rather than a fresh `ancestorsOf(m)` per item.
   // They give the same answer, but `ancestorsOf` walks containment

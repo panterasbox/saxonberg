@@ -1,4 +1,4 @@
-# A saline bag — half a litre of salt water, the untyped volume floor
+# A saline bag — half a liter of salt water, the untyped volume floor
 # (blood build). `transfuse` reads salt-water as an expander.
 class: /platform/thing/Receptacle
 data:

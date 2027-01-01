@@ -343,7 +343,7 @@ export function BusinessMixin<
      * ⭐ The charters this business holds (economic bootstrap D19) — a
      * closed vocabulary, `bank` the only member: it may lend, take
      * deposits and present secured paper at the reserve's window. Only a
-     * chartered lender's loans are recognised; an unlicensed in-world bank
+     * chartered lender's loans are recognized; an unlicensed in-world bank
      * that took deposits and promised returns would be a Ponzi by default
      * (the Ginko lesson). Every Business may be chartered; empty claims
      * nothing.

@@ -12,7 +12,7 @@ data:
   keywords: [break, hole, mouth, rock]
   oreRow: /world/terminus/hills/rejection/thing/copper-ore
   longDescription: |
-    A heading that stops because the rock did. The face has gone through into a void — a ragged hole a person could get through, with a draught coming out of it that is colder than the drift and smells of nothing whatsoever.
+    A heading that stops because the rock did. The face has gone through into a void — a ragged hole a person could get through, with a draft coming out of it that is colder than the drift and smells of nothing whatsoever.
 
     Green runs right up to the edge of the break and stops.
   coords: { x: -3, y: -1, z: -1 }

@@ -9,7 +9,7 @@ competence:
   band: competent
 bloodCostL: 0.3
 baseDurationS: 300
-anaesthesia: required
+anesthesia: required
 resolution: surgery
 difficulty: formidable
 # ⭐ An operation relieves another's harm: care, `aid` (tropes D11).

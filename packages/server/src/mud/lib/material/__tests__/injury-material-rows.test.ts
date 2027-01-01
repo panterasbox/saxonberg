@@ -2,7 +2,7 @@
  * ⭐⭐ Hydration guard for the injury MR's new material rows.
  *
  * `lead.yaml` shipped `toxicity: [lead]` — a bare string, not a
- * `ToxinTag` — and travelled the whole build undetected. The reason is a
+ * `ToxinTag` — and traveled the whole build undetected. The reason is a
  * real coverage gap: the server suite hydrates **synthetic** materials
  * (`new Material()`), never real content rows, and `PackLogic` checks
  * class resolution, not field hydration. The one test that strictly

@@ -46,7 +46,7 @@
  * a ratchet over a content-scaling figure always has. The structural
  * checks above are the ones that can honestly sit at 0 forever.
  *
- * `lint:family` derives its roster from package.json, so this enrols
+ * `lint:family` derives its roster from package.json, so this enrolls
  * itself.
  */
 

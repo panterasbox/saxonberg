@@ -8,17 +8,17 @@
 #
 # Everything below is STRUCTURE: the stratigraphy, the water table, the
 # lode's plane, the grade bands, the depletion lean, the feature pins.
-# The per-cell detail — is there ore in THIS ten metres of rock, and how
+# The per-cell detail — is there ore in THIS ten meters of rock, and how
 # much — is computed from position and stored nowhere, seeded from this
 # locality's own address. ⚠ There is no seed field here on purpose:
 # rename the mine and its ore moves, and no author manages a magic
 # number.
 #
-# ## The numbers, in METRES
+# ## The numbers, in METERS
 #
-# ⚠ Metres, not grid cells. A deposit is a fact about the rock, and the
+# ⚠ Meters, not grid cells. A deposit is a fact about the rock, and the
 # rock does not know what cell size somebody chose for the workings cut
-# through it; `Working.metresOf` is the single conversion and reads the
+# through it; `Working.metersOf` is the single conversion and reads the
 # zone's `cellSize` (10 m here).
 #
 # **The water table at −45 m is the whole of Stage A's scope boundary.**
@@ -37,7 +37,7 @@ data:
     - { toZ: -400, host: /stuff/idea/material/rock/granite }
   waterTable: -45
   # The lode: one plane, striking 041 and dipping 62 to the southeast,
-  # twelve metres thick, running 180 m along strike and 90 m down dip
+  # twelve meters thick, running 180 m along strike and 90 m down dip
   # from a point 20 m below the yard.
   #
   # ⭐ `strike` and `dip` ARE theta and phi. That is why the survey can
@@ -52,7 +52,7 @@ data:
     dipExtent: 90
     gangue: /stuff/idea/material/mineral/quartz
     # ⭐ The disseminated margin. The wall rock around a real orebody is
-    # weakly mineralized, and fifteen metres of taper is what makes a
+    # weakly mineralized, and fifteen meters of taper is what makes a
     # heading that misses come back THIN rather than empty — thin tells
     # you which way to turn, and empty tells you nothing. ⚠ Widening
     # `thickness` instead would have made the miss free.
@@ -66,12 +66,12 @@ data:
   # ALONG — magmatic zonation: the metals dropped out of one fluid at
   # different distances from its source, so the body has a COPPER HEART
   # and an IRON-RICH DISTAL FRINGE. That is the `alongFrom`/`alongTo`
-  # window, measured in metres of |distance along strike| from the lode's
+  # window, measured in meters of |distance along strike| from the lode's
   # `through` point, and symmetric — a body is lean at both ends, so both
   # ends of this strike are fringe.
   #
   # ⭐ Which is why iron is a walk and not a shaft. The fringe outcrops
-  # at the surface seventy-five metres out along the strike, ABOVE the
+  # at the surface seventy-five meters out along the strike, ABOVE the
   # water table, OUTSIDE the old men's depletion box — so the whole iron
   # rung is reachable without the co-op's adit, without a pump, and
   # without anybody's permission. *Iron is the metal you can get on your
@@ -159,7 +159,7 @@ data:
   # is DERIVED from that — it is the full closure directly over the crest
   # and nothing at all at the rim — which is why the structural survey is
   # worth paying for instead of decorative: bore at the rim of a charged
-  # trap and you find a metre of it, bore at the crest and you find the
+  # trap and you find a meter of it, bore at the crest and you find the
   # column.
   #
   # ⚠⚠ **`charge: true` here is a PIN, and it is deliberate.** The first
@@ -174,14 +174,14 @@ data:
   # folding made both. A hill with structures at right angles to its own
   # grain would be an authoring tell.
   fluids:
-    # The salt leg. The crest is under the flat at (6,1) — sixty metres
+    # The salt leg. The crest is under the flat at (6,1) — sixty meters
     # east, ten north of the yard — and the trap's rim passes under the
     # spring at (3,5), which is exactly why there is a spring there: a
     # trap leaks at its edge, and what reaches daylight is what the
     # ground failed to keep.
     #
     # `headAtm0: 0` — ⭐ **it does not come up by itself**, which is the
-    # ordinary and honest case. Brine at a hundred and ten metres has to
+    # ordinary and honest case. Brine at a hundred and ten meters has to
     # be lifted, and that is what the bailer is for and what the pump is
     # eventually for.
     - key: salt-leg
@@ -253,7 +253,7 @@ data:
     # deposit.**
     #
     # It reads PERFECTLY. It is a real closed structure with a real
-    # crest and thirty metres of closure under it; `measure structure`
+    # crest and thirty meters of closure under it; `measure structure`
     # reports it exactly as it reports the charged ones, field for field,
     # at every band and with every instrument. And there is nothing in
     # it.

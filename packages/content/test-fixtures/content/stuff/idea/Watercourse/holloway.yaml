@@ -1,4 +1,4 @@
-# The Holloway — the SECOND basin, a neighbouring drainage over the
+# The Holloway — the SECOND basin, a neighboring drainage over the
 # northern watershed.
 #
 # ⭐ Its whole job is to be UNRELATED. Two places on the Kestrel resolve
@@ -25,4 +25,4 @@ data:
   nodes:
     - { name: head, km: 45, elevation: 1100, catchmentKm2: 300, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }] }
     - { name: vale, km: 25, elevation: 300, channelWidthM: 14, catchmentKm2: 180, stocks: [{ species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }] }
-    - { name: mouth, km: 0, elevation: 0, channelWidthM: 70, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/grey-mullet }, { species: /stuff/idea/species/shore-crab }, { species: /stuff/idea/species/sturgeon }] }
+    - { name: mouth, km: 0, elevation: 0, channelWidthM: 70, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/gray-mullet }, { species: /stuff/idea/species/shore-crab }, { species: /stuff/idea/species/sturgeon }] }

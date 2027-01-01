@@ -38,7 +38,7 @@ export default class BloodUnit extends BloodUnitBase {
     bloodType: { persistent: true, authorable: true, seed: true },
     bloodSystem: { persistent: true, authorable: true },
     donorKey: { persistent: true, authorable: true },
-    labelled: { persistent: true, authorable: true },
+    labeled: { persistent: true, authorable: true },
   };
 
   /** The TRUE ABO phenotype of what this bag holds. */
@@ -49,8 +49,8 @@ export default class BloodUnit extends BloodUnitBase {
    * upstream's units ('' = unattributed, which never earns a player gift
    * credit). */
   public donorKey: string = '';
-  /** Institutional units ship labelled (tested); a player's draw is not. */
-  public labelled: boolean = true;
+  /** Institutional units ship labeled (tested); a player's draw is not. */
+  public labeled: boolean = true;
 
   // A unit is a bag of bulk — give it the interior slot its material
   // rides in. A row still authors the material/amount/capacity.
@@ -80,7 +80,7 @@ export default class BloodUnit extends BloodUnitBase {
           speciesPath: '',
           system: this.bloodSystem,
           type: this.bloodType,
-          labelled: this.labelled,
+          labeled: this.labeled,
           donorIdentityPath: this.donorKey,
         },
       });

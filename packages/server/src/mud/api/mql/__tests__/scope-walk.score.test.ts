@@ -145,8 +145,8 @@ describe('⛔ ceramics drive C, run 28 — a mid-word substring is no match', ()
   });
 
   it('`get 1 brick` is the bricks, not the brick table — and no word is reached by its tail', () => {
-    // brick-table.yaml: [table, "brick table", "moulding table", bench].
-    const table = cand(['table', 'brick table', 'moulding table', 'bench']);
+    // brick-table.yaml: [table, "brick table", "molding table", bench].
+    const table = cand(['table', 'brick table', 'molding table', 'bench']);
     const bricks = cand(['brick', 'bricks']);
     expect(scoreCandidates([table, bricks], ['brick']).map((m) => m.stuff)).toEqual([bricks.stuff]);
     expect(scoreCandidate(table, ['ble'])).toBe(0);

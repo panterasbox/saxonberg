@@ -113,8 +113,8 @@ duplicates nothing in the other four.
 | `## ⭐⭐ Standing — who may do this` | KEPT — own. Names *a constable (an office)* among candidates; policing-slate models the constable as a **position in a department** (Business/Organization roster), not an office, and this slate itself concludes *"the cheaper answer is positions"* — consistent; noted so requirements do not read *office* as a governance seat. |
 | `## ⚠ What must not happen` | KEPT — own. |
 | `## Open questions` Q1–Q7 | KEPT — own (all combat-shaped; Q6's `guards` brain is `combat-slate`'s, out of cluster). |
-| `## What this slate does NOT cover` — *The law after the fact* bullet | KEPT verbatim, **pointer appended**: the bullet says *"⚠ There is no courts/judiciary slate in the tree, and this build will hand one a reason to exist"* — there is one since 2026-09-18; a parenthetical link to [courts-slate](./courts-slate.md) is appended after the sentence (original words kept; the `legal-code-slate` pointer for adjudication stays, since legal-code is still where the offence would be defined and courts-slate is where it would be heard). |
-| … the other five bullets (de-escalation, group morale, pursuit, crowd behaviour, the bar's staffing) | KEPT — own; pointers to out-of-cluster combat slates and shipped `employment.md`. |
+| `## What this slate does NOT cover` — *The law after the fact* bullet | KEPT verbatim, **pointer appended**: the bullet says *"⚠ There is no courts/judiciary slate in the tree, and this build will hand one a reason to exist"* — there is one since 2026-09-18; a parenthetical link to [courts-slate](./courts-slate.md) is appended after the sentence (original words kept; the `legal-code-slate` pointer for adjudication stays, since legal-code is still where the offense would be defined and courts-slate is where it would be heard). |
+| … the other five bullets (de-escalation, group morale, pursuit, crowd behavior, the bar's staffing) | KEPT — own; pointers to out-of-cluster combat slates and shipped `employment.md`. |
 | `## Cross-references` | KEPT — spine. |
 
 Nothing lost: every heading is KEPT. Not retired. Status block
@@ -132,7 +132,7 @@ tiers. Confirmed on a whole read.
 | secondary heading / item | outcome |
 |---|---|
 | Title, status block, *Captured 2026-07-31* paragraph, the siblings paragraph | KEPT — spine, unchanged. |
-| **Part I** `## Organized vs. ordinary: the difference is governance, not violence` | KEPT — own (doctrine, already labelled so by the compaction pass). legal-code § *Each charter declares its own enactment process* (*"a gang → whatever the boss says (unchartered, but written)"*) and § *The substrate* (*"a gang keeping a written code is mechanically identical to a guild keeping one"*) are the law-side consequences of this thesis, not restatements. |
+| **Part I** `## Organized vs. ordinary: the difference is governance, not violence` | KEPT — own (doctrine, already labeled so by the compaction pass). legal-code § *Each charter declares its own enactment process* (*"a gang → whatever the boss says (unchartered, but written)"*) and § *The substrate* (*"a gang keeping a written code is mechanically identical to a guild keeping one"*) are the law-side consequences of this thesis, not restatements. |
 | `## The insulation structure — mechanically true here` | KEPT — own (kept-but-contradicted per the compaction ledger: `killerFor` now blames a declared institution; unchanged here). |
 | `## Corpos and white-collar crime` | KEPT — own. *"you cannot forge the record, but you can enter lies into it — the testimony model applied to business records"* cites enforcement § Testimony; *wage theft* is one item in legal-code's minimal criminal code list — a citation each way. |
 | `## Is crime evil, or chaotic? Neither — it is a *social* fact` | KEPT — own; applies enforcement's intrinsic/social split to the alignment axes by citation (*"opposite sides of the enforcement slate's firewall"*). |
@@ -161,7 +161,7 @@ tiers. Confirmed on a whole read.
 | `## Five ways to play it, all live` (incl. naming) | KEPT — own. |
 | **Part VI** `## A guild is chartered; a gang is not` | KEPT — own; ↔ `guild-slate` (out of cluster; pointers only). legal-code's `charter` instrument row is the law-side object; the petition is this slate's. |
 | `## Policing is a Discipline; crime is not` | KEPT — own (the `guarding` Discipline question is in the compaction ledger). |
-| `## The levelling mechanic — police don't need to win, they need to not lose` | KEPT — own. |
+| `## The leveling mechanic — police don't need to win, they need to not lose` | KEPT — own. |
 | `## The kit — denial, not damage` | KEPT — own (see Q10 / intervention §3 for the restraint seam). |
 | `## Aesthetics — multi-genre without incoherence` | KEPT — own. |
 

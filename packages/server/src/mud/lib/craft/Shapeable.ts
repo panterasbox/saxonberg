@@ -4,7 +4,7 @@
  * interface), and the MATERIAL a hand shapes, declared as what the thing IS.
  *
  * `shape` is one act — forming a plastic material into a form, by hand or
- * with an instrument: clay on a wheel, clay in a brick mould, a gather of
+ * with an instrument: clay on a wheel, clay in a brick mold, a gather of
  * glass on a pipe. The verb is dumb. The INSTRUMENT plans first
  * (`FormingMixin.shapePlanFor` — the wheel, the brick table, the blowpipe);
  * when no instrument has anything to say, the MATERIAL plans
@@ -67,8 +67,8 @@ export type ShapeRefusal =
 export type ShapeBegin =
   /** A pot thrown on a wheel, `form` its description. */
   | { kind: 'throw'; instrument: Stuff; form: string }
-  /** A day's moulding at a table. */
-  | { kind: 'mould'; instrument: Stuff }
+  /** A day's molding at a table. */
+  | { kind: 'mold'; instrument: Stuff }
   /** A gather blown on a pipe, `form` its description (markup). */
   | { kind: 'blow'; form: string }
   /** A pot coiled by hand. */
@@ -77,7 +77,7 @@ export type ShapeBegin =
 /** What a shape came to. */
 export type ShapeFacts =
   | { kind: 'thrown'; made: Stuff }
-  | { kind: 'moulded'; made: Stuff }
+  | { kind: 'molded'; made: Stuff }
   | { kind: 'coiled'; made: Stuff }
   /** The gather took the form `form` (markup). */
   | { kind: 'blown'; form: string }

@@ -5,7 +5,7 @@ data:
   censusKey: mixer:grapefruit-soda
   shortDescription: "bottle of grapefruit soda"
   keywords: [grapefruit-soda, soda, bottle, mixer, grapefruit, "bottle of grapefruit soda"]
-  longDescription: "A one-litre screw-capped bottle of grapefruit soda, the bottling floor's plain label."
+  longDescription: "A one-liter screw-capped bottle of grapefruit soda, the bottling floor's plain label."
   interiorMaterial: /trade/bottling/idea/material/grapefruit-soda
   interiorAmount: 1
   materialTags: ["mixer", "grapefruit-soda"]

@@ -12,7 +12,7 @@ data:
   register: definite
   longDescription: >-
     The lead supply pipe, where it comes up through the floor and along the
-    wall to the taps: dull grey, dressed neatly round the corners, with the
+    wall to the taps: dull gray, dressed neatly round the corners, with the
     smooth bulb of a wiped joint at every bend.
   _materialPath: /stuff/idea/material/element/lead
   lengthM: 6

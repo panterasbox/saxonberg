@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { classify, isAgentPath, viewOf, NPC_COMMITTEE_CEILING } from '../check-committees-are-players';
 
 describe('check-committees-are-players', () => {
-  it('⭐ fires on the 1.0 shape (Walter): a pack claims an extent for a group and enrols its own NPC in it', () => {
+  it('⭐ fires on the 1.0 shape (Walter): a pack claims an extent for a group and enrolls its own NPC in it', () => {
     const landlordPack = viewOf(
       {
         id: 'p',
@@ -29,7 +29,7 @@ describe('check-committees-are-players', () => {
     ]);
   });
 
-  it('a claim may name a HOST\'s group: the enrolment is caught wherever it is declared', () => {
+  it('a claim may name a HOST\'s group: the enrollment is caught wherever it is declared', () => {
     const host = viewOf(
       { id: 'host', requires: { groups: [{ name: 'g', members: [{ id: '/test/x/agent/npc' }] }] } },
       'host',

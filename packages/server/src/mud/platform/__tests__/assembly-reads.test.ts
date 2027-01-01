@@ -92,7 +92,7 @@ describe('a part moves another subsystem', () => {
     expect(stool.getMarkupLong(stool)).not.toMatch(/one piece/);
   });
 
-  it('⚠ a SAWN board is neither armour nor a weapon — every look line runs without throwing', () => {
+  it('⚠ a SAWN board is neither armor nor a weapon — every look line runs without throwing', () => {
     // The drive's first board: the protection-pips augmenter asked a stock
     // form for its weapon delivery and the whole query died.
     const board = makeStuff(() => new Timber());

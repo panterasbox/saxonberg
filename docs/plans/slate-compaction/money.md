@@ -25,7 +25,7 @@ dir `money/orig/` for diffing. Code was verified in
 2. **`banking.md` and `holding.md` cite the economy slate as the HOME of
    Law 1 / Law 2** (`banking.md` l.29, l.81, l.432; `holding.md` l.305).
    The two-laws section therefore cannot leave the slate until a doc owns
-   it — a `docs/design-philosophy.md` candidate. Labelled Doctrine below.
+   it — a `docs/design-philosophy.md` candidate. Labeled Doctrine below.
 3. **`banking.md § Module layout` names `obj/Coin.ts` / `obj/CentralBank.ts`**;
    the files are at `platform/thing/Coin.ts` and `platform/idea/CentralBank.ts`
    (the obj→platform move). A stale path, not a false decision — left for
@@ -64,10 +64,10 @@ requirements doc's.
 - `### Crafting venues — the concrete value-add (Dave's Bar)` (654–680, 27) — by the code: `crafting.md § The model: crafting is location-agnostic` (no venue concept, no `CraftingVenueMixin`, Dave's Bar emergent from `Menu` + on-shift maker + reachable matter); the DIY path shipped as the by-hand manual build. Heading + note left
 - `### Substrate` (719–729, 11) — by the code: `lib/employment/Employed.ts` (actor-agnostic), `lib/behavior/shifts.ts` / `covers.ts`, and a gig board that DID ship (`work/job.yaml`, `fulfill.yaml`, `contract.md § The board`) against *"no labor market to build"*. Heading + note left
 - `## Open problems` → *The whole advancement / skill system* bullet (764–766, 3) — by `advancement.md` (Discipline catalog, Transcript, Competence bands shipped); the seam's `_control` stays open in `§ The skill seam`. Note left
-- `## Open problems` → *Banking beyond custodial rails* bullet (779–786, 8) — by `economic-bootstrap-requirements` (the ladder; banks lend what they hold; runs / failure / deposit insurance / interest on deposits → *"a later banking build, deliberately"*) and `banking.md § Deferred seams` (player-run banks, the grey market). Note left
+- `## Open problems` → *Banking beyond custodial rails* bullet (779–786, 8) — by `economic-bootstrap-requirements` (the ladder; banks lend what they hold; runs / failure / deposit insurance / interest on deposits → *"a later banking build, deliberately"*) and `banking.md § Deferred seams` (player-run banks, the gray market). Note left
 
 ### Kept (UNBUILT)
-- `## Banking` → *The payoff / grey market* bullet (mixed: anti-laundering-by-mass shipped; the frictional grey market is `banking.md § Deferred seams`) · *Commercial banks = corpo-run* (the affiliation key ships; the standing-approval consequence is a named deferred seam; player-run banks deferred) · *Later: lending* (the runs / failure / insurance science — the requirements' *later banking build*)
+- `## Banking` → *The payoff / gray market* bullet (mixed: anti-laundering-by-mass shipped; the frictional gray market is `banking.md § Deferred seams`) · *Commercial banks = corpo-run* (the affiliation key ships; the standing-approval consequence is a named deferred seam; player-run banks deferred) · *Later: lending* (the runs / failure / insurance science — the requirements' *later banking build*)
 - `### The skill seam` paras 1–2 + the ordinal-grade blockquote — `Grade.deriveAtFixedControl(_control?)` takes the parameter and nothing supplies it (`crafting.md § Deferred`: *"the declared next crafting wave"*)
 - `### Pricing is characterization` — every shipped price is a flat authored `PricedOffer` / `Menu.priceFor`; no stance varies by who-you-are
 - `### Speech is free; settlement is sacred` → the *Maybe-build* handshake para — no `trade` verb anywhere under `packages/content/**/cmd/`
@@ -80,7 +80,7 @@ requirements doc's.
 - `### Wages as monetary policy — the dual mandate, and paying for roles` — see Uncertain
 - `## Open problems` → faucet/sink balance · standalone vs education-vertical anchoring · P2P at scale / the directory watch item · *Multiple currencies* (mixed — the refinement is `banking.md § The money model` + the currency slate; the **currency-reset event** lives ONLY here, nowhere in `currency-slate.md`) · *Capital markets — bonds before equity* (overlaps `auction-slate` § the debt market and `institutions-slate`; cluster pass)
 
-### Doctrine — kept and labelled
+### Doctrine — kept and labeled
 - `## The two laws` (Law 1 · Law 2 · `### The two scarcities`) — the house style `banking.md` and `holding.md` cite by name (finding 2). ⚠ Law 2's *no upkeep-or-it-decays* is contradicted by the shipped shell clock (finding 1)
 - `## The economy is a closed conservation loop` (stages 1–4) — stage 3's *bounded merchant* is `retail.md § Deferred` (S2); consignment shipped
 - `## Currency: hybrid (soft coin + barter)` — soft coin shipped; barter is the bespoke path, unbuilt
@@ -142,7 +142,7 @@ found cooperative-slate does not yet contain that material (grepped
 - Open questions 1 (one institution or two — *two*), 2 (debt ceiling — none, stated), 3 (denominator — money per active member), 5 (limited liability — on), 6 (debt market rides auction-slate — confirmed non-goal), 7 (benchmark rate — confirmed never) — all resolved by name in `economic-bootstrap-requirements`. Questions 4 (parcel pledgeability) and 8 (taxes) kept — both still genuinely open per the requirements' own non-goals (collateral is inventory-only for now; taxes stay the demo tax, a fiscal build is separately seeded)
 
 ### Kept (UNBUILT)
-- `# Part 6 — Local underwriting is the primary channel` (full, ~50 lines) — `economic-bootstrap-requirements § Non-goals` explicitly defers this to the cooperative slate, but the substantive design (neighbours-as-underwriters, Raiffeisen/Grameen precedent, the joint-liability guard) is not yet written anywhere else — checked `cooperative-slate.md` directly, no hits
+- `# Part 6 — Local underwriting is the primary channel` (full, ~50 lines) — `economic-bootstrap-requirements § Non-goals` explicitly defers this to the cooperative slate, but the substantive design (neighbors-as-underwriters, Raiffeisen/Grameen precedent, the joint-liability guard) is not yet written anywhere else — checked `cooperative-slate.md` directly, no hits
 - Part 3b's final subsection, *the reason the rate matters more than lending does* (land value = rent ÷ rate, the collateral bridge)
 - Part 7's *What the market actually is: location*, *Land vs. improvements*, *Where the content goes: a personal pack* (~95 lines) — the requirements doc's non-goals explicitly exclude foreclosure-on-content and the personal pack; `content-packs.md` has no personal-pack concept yet (grepped)
 - Part 10's *An NPC cannot hold an office* + the principal-path-offices fix proposal + the NPC-eligibility guard note — verified still true in code: `packages/server/src/mud/platform/idea/api/CompactLogic.ts:45` still has `playerIdOfQuick`, unchanged; `economic-bootstrap-requirements § Non-goals` names this as the governance backlog, not this build's
@@ -264,7 +264,7 @@ anywhere in code.
 - `# Scope recommendation` (the three-pass plan) — none of the three passes has run
 - Open Q1 (uncloneable Coin), Q2 (value-bearing marker), Q4 (unbalanced-reconcile response), Q5 (hostile wizard vs. mistakes-only boundary) — none decided or built; Q5's "leaning mistakes-only" view isn't contradicted by anything in `access.md` but isn't stated there either
 
-### Doctrine — kept and labelled
+### Doctrine — kept and labeled
 - Finding 3's retrospective paragraph (*"a term that looks like a missing reservoir may be a duplicate of one already counted elsewhere"*) — a general conservation-identity design lesson, not itself a backlog item; kept inside the Finding-3 subsection rather than pulled out, since it's short and load-bearing context for why the finding was withdrawn
 
 ### Handoff (belongs in a doc outside my list)

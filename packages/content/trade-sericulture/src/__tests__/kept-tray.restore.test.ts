@@ -104,7 +104,7 @@ describe('the kept rearing tray (D4)', () => {
 
     expect(reborn.getRearingState()).toBe('feeding');
     expect(reborn.hasLiveRearing()).toBe(true);
-    // 120 degree-days is past the first moult: the worms are as old as they were.
+    // 120 degree-days is past the first molt: the worms are as old as they were.
     expect(reborn.currentAge()).toBeGreaterThan(1);
   });
 });

@@ -129,7 +129,7 @@ export class Ingredient implements SlotMatter {
    * lard gone hard in a cold pantry, butter in any room. `0` for anything
    * else. A recipe that asks for a measure of fat takes a knob off it.
    */
-  public setLitres(): number {
+  public setLiters(): number {
     const { stuff, material } = this;
     if (this.slot !== null || !MixinApi.isMeltable(stuff) || !MixinApi.isTangible(stuff)) return 0;
     if (!MixinApi.hasEdibility(material) || !MixinApi.hasFusion(material)) return 0;
@@ -138,11 +138,11 @@ export class Ingredient implements SlotMatter {
   }
 
   /**
-   * ⭐ The record a build keeps of it: all of a thing you carry, or `litres` of
+   * ⭐ The record a build keeps of it: all of a thing you carry, or `liters` of
    * a pour. Read while it is still there, before the bottle is drained or the
    * onion is gone: how far gone it is, what lives in it, what it was made of.
    */
-  public banked(litres = 0): BuildContribution {
+  public banked(liters = 0): BuildContribution {
     const said = {
       // The material's authored tags are the vocabulary a recipe slot
       // matches on, never a keyword or the display name.
@@ -158,7 +158,7 @@ export class Ingredient implements SlotMatter {
       const { dissolvedToxins, dissolvedAromatics, formedToxins } = payload ?? {};
       return {
         ...said,
-        measureL: litres,
+        measureL: liters,
         from: slot,
         freshnessLoad: new Freshness(slot).load(),
         pathogenLoads: new Contamination(slot).loads(),
@@ -176,7 +176,7 @@ export class Ingredient implements SlotMatter {
       count,
       // Every unit's mass: `getMass()` is one unit's.
       massKg: MixinApi.isTangible(stuff) ? stuff.getMass().rawValue() * count : 0,
-      ...(this.setLitres() > 0 ? { setL: this.setLitres() } : {}),
+      ...(this.setLiters() > 0 ? { setL: this.setLiters() } : {}),
       freshnessLoad: MixinApi.isFresh(stuff) ? stuff.getMicrobialLoad() : 0,
       pathogenLoads: MixinApi.isContaminable(stuff) ? stuff.getPathogenLoads() : {},
       ...(MixinApi.isFresh(stuff) ? { imparted: stuff.getImparted() } : {}),
@@ -205,7 +205,7 @@ export class Ingredient implements SlotMatter {
         : material.kilogramsIn(asked.measure.to('L').rawValue());
     const kg = Math.min(wants, there);
     if (!(kg > 0)) return 'empty';
-    return new Pinch(this, measure, kg, this.banked(slot !== null ? material.litresIn(kg) : 0), asked);
+    return new Pinch(this, measure, kg, this.banked(slot !== null ? material.litersIn(kg) : 0), asked);
   }
 
   /** ⭐ A material says its own pinch; a sauce has no material and its recipe says it. */

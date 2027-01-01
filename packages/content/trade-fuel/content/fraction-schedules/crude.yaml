@@ -10,7 +10,7 @@
 #
 # A refinery column separates one substance into DIFFERENT SUBSTANCES.
 # Gasoline is not a grade of kerosene and no amount of blending makes it
-# one. ⚠⚠ **You cannot distil crude and choose not to make the light
+# one. ⚠⚠ **You cannot distill crude and choose not to make the light
 # ends** — that is joint production, and it is the honest reason a player
 # ends up holding something nobody will buy. So every span names its own
 # material, the schedule names none, and `getBulkAvailable` clamps at
@@ -34,7 +34,7 @@
 # fraction's KEY is `kerosene` (what a refiner calls it) and its MATERIAL
 # is `lamp-oil` (what the realm already knows) — and the lamp, the store
 # and the bill needed nothing at all. Renaming the row would have been a
-# rename across five packs for no new behaviour.
+# rename across five packs for no new behavior.
 #
 # ⚠ `discipline: chemistry` — the platform's row, not a new one. Cutting
 # a barrel is knowing what comes over at what temperature, which is what

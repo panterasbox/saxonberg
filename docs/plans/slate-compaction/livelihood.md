@@ -252,7 +252,7 @@ lines) unless marked original.
   still makes sense once real credit exists, or whether it becomes one
   more rung *below* rung 0.
 
-#### Doctrine (kept, labelled — not counted in Left)
+#### Doctrine (kept, labeled — not counted in Left)
 - The `## Load-bearing decisions (the spine)` section (6 numbered
   items) — left untouched throughout this stage. It is explicitly
   self-labeled "(the spine)" by the slate's own author and functions as

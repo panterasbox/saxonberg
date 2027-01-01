@@ -71,7 +71,7 @@ describe("the three evidence tests together", () => {
       "      for (const n of frontier) {",
       "        if (seen.has(n.id)) continue;",
       "        seen.add(n.id);",
-      "        for (const f of this.neighboursOf(n)) next.push(f);",
+      "        for (const f of this.neighborsOf(n)) next.push(f);",
       "      }",
       "      frontier = next;",
       "    }",
@@ -81,7 +81,7 @@ describe("the three evidence tests together", () => {
     ].join("\n");
     const [walk] = scan(src);
     expect(walk?.frontier).toBe("for over frontier ← next");
-    expect(walk?.adjacency).toBe("neighboursOf()");
+    expect(walk?.adjacency).toBe("neighborsOf()");
   });
 });
 

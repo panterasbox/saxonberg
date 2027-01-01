@@ -7,7 +7,7 @@
  * price. The producer-annex edge the whole build leans on was inert.
  *
  * ⭐⭐ The reason a brain answers that rather than a faucet on the
- * finished goods: **cloth must exist because somebody worked fibre into
+ * finished goods: **cloth must exist because somebody worked fiber into
  * it.** The `delves` lesson from the metal chain says the other half —
  * *supply must not be a function of concurrency*, a smelter whose input
  * dries up on a quiet night is not an economy — and between them they
@@ -26,7 +26,7 @@
  *   - every loop is bounded by `batch` AND carries a no-progress guard,
  *     so a declined act cannot grind the beat against a refusal;
  *   - the floor is the AUTHORED room, not "wherever the hand woke up";
- *   - ⚠ retting is NOT a stage — the one act whose craft is judgement
+ *   - ⚠ retting is NOT a stage — the one act whose craft is judgment
  *     stays a player's.
  *
  * What each verb then does is its own controller's contract, tested
@@ -133,7 +133,7 @@ describe('the weaves beat is bounded and literal', () => {
     // it mis-resolves: `spin line` with no line found the bale.
     expect(CODE).toContain('held(hand, YARN) >= WEAVE_CHARGE');
     expect(CODE).toContain('held(hand, LINE) >= SPIN_CHARGE');
-    expect(CODE).toContain('bale !== null && baleHasFibre(bale)');
+    expect(CODE).toContain('bale !== null && baleHasFiber(bale)');
   });
 
   it('measures a stack by QUANTITY, not by object count', () => {
@@ -147,7 +147,7 @@ describe('the weaves beat is bounded and literal', () => {
     expect(SRC).toContain('hand.teleport(floor as Stuff & Container, { errand: true })');
   });
 
-  it('⚠⚠ does NOT ret — judgement stays the player\'s', () => {
+  it('⚠⚠ does NOT ret — judgment stays the player\'s', () => {
     expect(CODE).not.toContain('pour bale into pit');
     expect(CODE).not.toContain('fill bale from pit');
     expect(weaves.label).toBe('weaves');
@@ -161,7 +161,7 @@ describe('the weaves beat is bounded and literal', () => {
 
 describe('the mill has an input, and it is at the RAW end', () => {
   it('⭐ the bale holds the retting PRODUCT — what `scutch` gates on', () => {
-    // `scutch` wants a `fibre` material; flax-straw is what goes into a
+    // `scutch` wants a `fiber` material; flax-straw is what goes into a
     // pit, and the refusal for it is one of the trade's better lines.
     expect(BALE.data.interiorMaterial).toBe('/stuff/idea/material/textile/linen');
     expect(BALE.data._materialPath).toBe('/stuff/idea/material/textile/linen');

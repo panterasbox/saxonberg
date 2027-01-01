@@ -101,15 +101,15 @@ const SOIL_FRACTION_KEYS = [
 ] as const;
 
 /**
- * Game-days a ploughed seedbed stays fit to sow (cover build D4) — about
+ * Game-days a plowed seedbed stays fit to sow (cover build D4) — about
  * a season. Past it the sward has crept back and the ground wants
- * ploughing again.
+ * plowing again.
  */
 const SEEDBED_DAYS = 90;
 
 /**
- * Percentage points of organic matter one kilogram per square metre of
- * sward adds when it is ploughed under (cover build D4): a full sward
+ * Percentage points of organic matter one kilogram per square meter of
+ * sward adds when it is plowed under (cover build D4): a full sward
  * (0.3 kg/m²) turned in is about one point — the green manure that
  * feeds the next crop, and why breaking a ley grows a good first crop.
  */
@@ -247,14 +247,14 @@ export default class Field extends FieldBase {
 
   /**
    * Game-seconds the sward was last turned under for a seedbed; `0` =
-   * never ploughed for a crop (cover build D4).
+   * never plowed for a crop (cover build D4).
    */
   public seedbedStamp = 0;
 
   /**
    * Game-seconds the last crop ended (cut down or grubbed out), `0` when
    * none has — what lets the field read *stubble* rather than bare grass.
-   * Cleared by the next ploughing.
+   * Cleared by the next plowing.
    */
   public stubbleStamp = 0;
 
@@ -307,7 +307,7 @@ export default class Field extends FieldBase {
   }
 
   /**
-   * What drinks this field: the crops rooted in it, per square metre still
+   * What drinks this field: the crops rooted in it, per square meter still
    * standing, and its own grass.
    */
   public override soilWaterDemandPerGameDay(): number {
@@ -335,7 +335,7 @@ export default class Field extends FieldBase {
 
   // ---------- ⭐ the seedbed and the crop (cover build D4–D6) ----------
 
-  /** Whether this field was ploughed within the season. */
+  /** Whether this field was plowed within the season. */
   public isSeedbedFresh(): boolean {
     if (this.seedbedStamp <= 0) return false;
     const now = nowSeconds();
@@ -345,7 +345,7 @@ export default class Field extends FieldBase {
 
   /**
    * ⭐ The field answers `sow`: a crop of the same kind may always be
-   * widened; otherwise this field must have been ploughed this season.
+   * widened; otherwise this field must have been plowed this season.
    * The verb refuses a DIFFERENT crop itself.
    */
   public override sowingRefusal(): string | null {
@@ -359,7 +359,7 @@ export default class Field extends FieldBase {
   /**
    * ⭐ **Turn the sward under** (cover build D4): the standing grass goes
    * into this field's ground as organic matter and the seedbed is
-   * stamped. What a plough does to a field once its tract is cleared.
+   * stamped. What a plow does to a field once its tract is cleared.
    */
   public turnUnder(): void {
     const kg = this.drawSward(this.standingDryMatterKg());
@@ -412,7 +412,7 @@ export default class Field extends FieldBase {
   /**
    * Size this part's soil from its own sample (the tract's, nudged by its
    * lean) against the tract's: ⭐ a part whose topsoil runs a third as deep
-   * holds a third of the water per square metre (D14). The material is
+   * holds a third of the water per square meter (D14). The material is
    * what the sample says the ground is. Then its grass, at `swardStart`
    * of its ceiling (a kept pasture's good cover, or the residual of
    * ground just marked).
@@ -438,7 +438,7 @@ export default class Field extends FieldBase {
 
   /**
    * ⭐ Change size keeping every fraction (tracts build D27): a field's
-   * line moved. The soil's litres and the grass's kilos scale with the
+   * line moved. The soil's liters and the grass's kilos scale with the
    * ground; the per-cent reserves are fractions already.
    */
   public resizeTo(areaM2: number): void {
@@ -480,7 +480,7 @@ export default class Field extends FieldBase {
     return this.plantsOn().filter((c) => c.isAreaCrop());
   }
 
-  /** Square metres the crops here stand over (sown, cut or not). */
+  /** Square meters the crops here stand over (sown, cut or not). */
   public cropAreaM2(): number {
     const sown = this.cropsOn().reduce((n, c) => n + c.getSownAreaM2(), 0);
     return Math.min(this.areaM2, sown);
@@ -518,7 +518,7 @@ export default class Field extends FieldBase {
 
   // ---------- the hooks the sward asks of its host ----------
 
-  /** Every square metre of the field is sward, until a crop is sown on it. */
+  /** Every square meter of the field is sward, until a crop is sown on it. */
   public override swardAreaM2(): number {
     return Math.max(0, this.areaM2 - this.cropAreaM2());
   }
@@ -716,7 +716,7 @@ export default class Field extends FieldBase {
   /**
    * ⚠⚠ **Poaching** (D17): hooves on wet clay destroy this field's
    * structure — what makes *"put the herd on the tired field"* a
-   * judgement rather than a free move.
+   * judgment rather than a free move.
    */
   public poachByOccupants(intensity: number): number {
     const sample = this.lastSample;
@@ -749,7 +749,7 @@ export default class Field extends FieldBase {
       ];
     }
     if (this.isSeedbedFresh()) {
-      return ['It is ploughed for the season, the furrows waiting for seed.'];
+      return ['It is plowed for the season, the furrows waiting for seed.'];
     }
     return this.swardAreaM2() >= 1 ? [`The grass is ${this.swardPhrase()}.`] : [];
   }
@@ -803,7 +803,7 @@ export default class Field extends FieldBase {
     }
     lines.push(...this.groundStateLines(), ...this.grazerLines());
     for (const plant of this.plantsOn()) {
-      if (plant.isAreaCrop() || !MixinApi.isLabelled(plant)) continue;
+      if (plant.isAreaCrop() || !MixinApi.isLabeled(plant)) continue;
       const label = plant.getLabel();
       if (label) lines.push(`${capitalize(label)} stands here, labeled.`);
     }

@@ -90,13 +90,13 @@ function food(name: string, path: string, where: Stuff | null = room, kg = 0.2):
   return p;
 }
 
-function bottle(path: string, litres: number, payload?: BulkPayload): Receptacle {
+function bottle(path: string, liters: number, payload?: BulkPayload): Receptacle {
   const b = makeStuff(() => new Receptacle());
   (b as unknown as { interiorBulk: boolean }).interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(5, 'L'));
   const slot = BulkableApi.slotFor(b, undefined)!;
   slot.setMaterial(mat(path));
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   if (payload) slot.setPayload(payload);
   ContainmentApi.move(b, room);
   return b;
@@ -110,7 +110,7 @@ function bowl(): CraftVessel {
   return v;
 }
 const held = (v: Stuff): BulkPayload => BulkableApi.slotFor(v, undefined)!.getPayload() ?? {};
-const litres = (v: Stuff): number => BulkableApi.slotFor(v, undefined)!.getAmount().rawValue();
+const liters = (v: Stuff): number => BulkableApi.slotFor(v, undefined)!.getAmount().rawValue();
 /** What it is made of, in one order: a pot fills in the order it was filled. */
 const record = (v: Stuff): BulkPayload['makeup'] =>
   held(v).makeup!.map((e) => ({ ...e, fraction: Number(e.fraction.toFixed(9)) })).sort((a, b) => a.materialPath.localeCompare(b.materialPath));
@@ -156,7 +156,7 @@ function put(thing: Stuff, from?: number): BuildContribution {
     makeup: slot?.getPayload()?.makeup,
     ...(slot ? { from: slot } : { count: 1, massKg: kg }),
   };
-  if (slot) BulkableApi.transfer(slot, null, { kind: 'measure', litres: from!, mode: 'strict' });
+  if (slot) BulkableApi.transfer(slot, null, { kind: 'measure', liters: from!, mode: 'strict' });
   return c;
 }
 async function byHand(contributions: BuildContribution[], heats: BuildHeat[]): Promise<{ dish: CraftVessel; recipeId: string }> {
@@ -377,7 +377,7 @@ describe('⭐⭐ cooking with choices', () => {
     const stew = await made('stew', chosen(['wine', wine]));
     expect(held(stew)).toMatchObject({ choices: ['red wine'], appearance: 'a brown stew with red wine' });
     expect(CraftingApi.blendName(held(stew), mat(COOKED))).toBe('Stew with red wine');
-    expect(litres(wine)).toBeCloseTo(0.9, 9);
+    expect(liters(wine)).toBeCloseTo(0.9, 9);
   });
 
   it('⭐ each refusal, and nothing is spent on one', async () => {
@@ -572,7 +572,7 @@ describe('⭐⭐ a dish as an ingredient', () => {
     bowl();
     const dish = await made('sauced-egg');
     expect(shares(held(dish).makeup)).toEqual({ egg: 0.5, tomato: 0.5 });
-    expect(litres(pot)).toBeCloseTo(0.2, 9);
+    expect(liters(pot)).toBeCloseTo(0.2, 9);
   });
 
   it('⛔ a thing its own maker names is that and no other: two breads are not one another', async () => {
@@ -636,20 +636,20 @@ describe('⭐⭐ a dish as an ingredient', () => {
   it('⭐ topping up a bottle cooks what is new and never what stood in it', async () => {
     const jar = bowl();
     bottle(`${M}oil`, 1);
-    const more = async (): Promise<{ browned: number; smoke: number; litres: number }> => {
+    const more = async (): Promise<{ browned: number; smoke: number; liters: number }> => {
       food('cut of beef', `${M}meat`);
       expect(await made('gravy')).toBe(jar);
       const { makeup, dissolvedAromatics } = held(jar);
       return {
         browned: makeup!.find((e) => e.materialPath === `${M}meat`)!.changes!.browning!,
         smoke: dissolvedAromatics![0]!.amount,
-        litres: litres(jar),
+        liters: liters(jar),
       };
     };
     const once = await more();
     expect(once.browned).toBeGreaterThan(0);
     const thrice = [await more(), await more()][1]!;
-    expect(thrice.litres).toBeCloseTo(once.litres * 3, 6);
+    expect(thrice.liters).toBeCloseTo(once.liters * 3, 6);
     expect(thrice.browned).toBeCloseTo(once.browned, 6);
     expect(thrice.smoke).toBeCloseTo(once.smoke, 6);
   });
@@ -682,7 +682,7 @@ describe('⭐ the fat a dish is fried in goes back', () => {
     const oil = bottle(`${M}oil`, 2);
     bowl();
     const dish = await made('fry-up');
-    expect(litres(oil)).toBeCloseTo(1.9, 9);
+    expect(liters(oil)).toBeCloseTo(1.9, 9);
     // 0.2 kg of egg and the 0.1 L that stayed.
     expect(shares(held(dish).makeup)).toEqual({ egg: 0.666667, oil: 0.333333 });
     const back = shares(held(oil).makeup);
@@ -695,7 +695,7 @@ describe('⭐ the fat a dish is fried in goes back', () => {
     const water = bottle(`${M}water`, 2);
     bowl();
     expect(shares(held(await made('poached')).makeup)).toEqual({ egg: 0.666667, water: 0.333333 });
-    expect(litres(water)).toBeCloseTo(1, 9);
+    expect(liters(water)).toBeCloseTo(1, 9);
     expect(held(water).makeup).toBeUndefined();
   });
 
@@ -706,7 +706,7 @@ describe('⭐ the fat a dish is fried in goes back', () => {
       [{ heatK: 500, after: 2 }],
     );
     expect(recipeId).toBe('fry-up');
-    expect(litres(oil)).toBeCloseTo(1.9, 9);
+    expect(liters(oil)).toBeCloseTo(1.9, 9);
     expect(shares(held(dish).makeup)).toEqual({ egg: 0.666667, oil: 0.333333 });
     expect(shares(held(oil).makeup).egg).toBeGreaterThan(0);
   });

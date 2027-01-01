@@ -18,7 +18,7 @@
  * ## The ready line
  *
  * A panel says when it will be ready to cut again — in words, never a
- * number a player could optimise against: *"cut to the stool and
+ * number a player could optimize against: *"cut to the stool and
  * regrowing; at this rate they will be ready to cut again in about three
  * hundred and sixty days — a year, near enough."* The polycarp fill is
  * linear at full satisfaction, so the estimate is the honest one.

@@ -118,11 +118,11 @@ But it is sequenced **third** anyway, on two grounds:
 3. Is "worked one step further" a **material** (`dressed-granite`) or a
    **grade on the good** (`GradedMixin` on a block)? W4's lesson says let the
    material carry the outcome — but a grade is already there.
-4. Exterior vs interior — does a frontage read differently from a parlour?
+4. Exterior vs interior — does a frontage read differently from a parlor?
    Cheap to say no; the settlement model's *a city is where the general store
    fragments* argues it eventually matters.
 5. ⚠ **Nothing here may write a player's trait** (narration slate's rule).
-   A visitor's *choice* is a behaviour, not a disposition event.
+   A visitor's *choice* is a behavior, not a disposition event.
 
 - **Painting interior walls, and distemper (glue paint) on them** (from the
   paint build, 2026-11): `paint` lays a coat on a BUILDING's outside and on

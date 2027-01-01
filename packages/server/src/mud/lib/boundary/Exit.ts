@@ -347,7 +347,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     // `inverse` was HALF-symmetric: cleared on its own destruct, never
     // on its partner's, so destructing one exit left the other pointing
     // at a dead Exit. Declaring it makes the relationship whole — a
-    // behaviour change, which is why it is here and not in W6.
+    // behavior change, which is why it is here and not in W6.
     inverse: { ref: 'instance', lifetime: 'symmetric', inverse: 'inverse' },
     // The boundary standing in this way — shared with the far side, owned
     // by neither (a row singleton or its minter's). Weak: a destroyed
@@ -624,7 +624,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * ⚠⚠ **The SOURCE, never the destination.** An exit has two ends and
    * the far one may sit in somebody else's extent; answering with the
    * source means *you own the door on your side of the wall*, and
-   * keeps this hook from becoming a way to reach into a neighbouring
+   * keeps this hook from becoming a way to reach into a neighboring
    * parcel. It is also the same end `getDiscoveryKey` already keys on,
    * for the same reason.
    */
@@ -923,7 +923,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
 
   /**
    * ⭐ **The size of the gap this way passes through** — `{ width, height }`
-   * in metres, from the way's kind row or per site; `null` = the whole face
+   * in meters, from the way's kind row or per site; `null` = the whole face
    * (open ground between two cells). It is the WAY's, not the door's
    * (boundary build, owner's call 2026-11-10): an empty archway has a size
    * too, and what carries what through it (size and carrying) asks here. A
@@ -945,7 +945,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       !(typeof value.height === 'number' && value.height > 0)
     ) {
       throw new TypeError(
-        `Exit.opening must be { width, height } in metres, both positive; got ${JSON.stringify(value)}.`,
+        `Exit.opening must be { width, height } in meters, both positive; got ${JSON.stringify(value)}.`,
       );
     }
     this._opening = { width: value.width, height: value.height };
@@ -968,7 +968,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       return;
     }
     if (!(typeof value === 'number' && Number.isFinite(value) && value > 0)) {
-      throw new TypeError(`Exit.turn must be a positive number of metres; got ${JSON.stringify(value)}.`);
+      throw new TypeError(`Exit.turn must be a positive number of meters; got ${JSON.stringify(value)}.`);
     }
     this._turn = value;
   }

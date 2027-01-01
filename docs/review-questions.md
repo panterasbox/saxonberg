@@ -36,8 +36,8 @@ worktree list`; read each branch's requirements and plan). Product-level
 conclusions go in *What already exists*; the ledger itself, which may name
 mixins and classes, goes in the **slate** (a requirements doc may not name
 code). It ends with the short list of what is genuinely new.
-*Evidence:* ceramics !437 (*"the review kept finding this MR re-modelling
-something the engine already modelled"* — 20 overlaps in one survey), paint
+*Evidence:* ceramics !437 (*"the review kept finding this MR re-modeling
+something the engine already modeled"* — 20 overlaps in one survey), paint
 !513 (*"no new mixins"*), cleanliness !380, scan-sweep !362, climate !360,
 location-graph !335; paper found harbors' register book and water supply's
 rights on the flats only because the owner asked.
@@ -208,6 +208,14 @@ the shipped thing, say what the new one adds and what reusing it would cost, and
 divergence is not an answer. *Evidence:* inbox !946. The plan named the record layer, which already keeps every line a
 player is sent, and argued itself into a `LogMixin` with a store of its own; the owner was asked only where to host it. In
 review: *"whats the difference between LoggedMixin and just SensorMixin"*. The mixin went, and `log` reads the stored lines.
+
+⭐ **A field, a type or a flag in a command definition is substrate too, and so is a new meaning for one that is there.**
+Every view may state it from then on, so it is the owner's question before it is built, with its users counted: one user
+is a method in the wrong place, and a second meaning is a new thing under an old name. An approved line of player syntax
+does not approve the field that parses it. *Evidence:* food and drink !936. `measures:` was added to every definition so
+that `season` could take *3 pinches of salt* (`3 salt` already worked), and `multiple`, a repeated option, was made to
+mean a list of names on an argument. The plan listed neither; the owner found both in the file list at the end (*"you
+created a new data type"*). One was cut, the other became a type with a name of its own, `object-list`.
 
 ### P2. Host placement: does every host on it *mean* it?
 The shipped test — *a guard that re-narrows the host set means the host is
@@ -606,7 +614,7 @@ was to reach. `lint:mixin-clusters` asks it of every class now, one line each in
 2. **Trade physics on a kernel mixin.** One trade's rule is written into the general matter or vessel mixin, naming its
    tag or its path, and a second pack wanting it needs a kernel edit. A capability of the material, or a mixin of the
    pack's, says it (`lint:kernel-content`).
-3. **A branch on the host's kind instead of a hook.** `if (isMould(this))` inside the general mixin. The host answers
+3. **A branch on the host's kind instead of a hook.** `if (isMold(this))` inside the general mixin. The host answers
    by overriding, or its own mixin answers a hook with an honest default (`lint:host-branches`).
 4. **A subsystem with no Logic of its own lands in its neighbor.** Combat's or crafting's logic grows a second subject
    because that one had a file. A second subject is a second home: say so in the plan's host table, and carve it.
@@ -668,6 +676,32 @@ unit test that mocks `activeBodyFor` to null, or never veils anybody, proves not
 one person was in a circle, a live security alert reached nobody online; stored messages and replies named hooded senders.
 The unit tests and the whole drive were green; two audits found them.
 
+### P40. For a sweep that renames or moves many things: what becomes the same, and which tests are about the old form?
+A mechanical change passes the compiler and still changes what the code does. Before running it, the plan lists:
+- **what merges**: two names, keys or paths that are different today and equal afterwards. A script can compute it from the
+  map. The compiler sees only two names in one scope; a table with the same key twice, a list that says a word twice, and an
+  inner name that now hides an outer one pass in silence;
+- **which tests are about the old form**: a test that a misspelling is refused, or that a similar word does not match. After
+  the change it still passes, or fails, about nothing;
+- **both ends of every contract** the script edits separately: a view's option key and its `field:`, a setting key and its
+  row, a list of allowed paths and the files.
+
+*Evidence:* the American spelling sweep (!957). Two constants, one in each spelling of *armor*, became one; a color table
+listed `gray` twice; a door test whose point was refusing the misspelled key began offering the right one; `fire`'s option
+key and its field were renamed differently, with every type check green; and a test that a longer word does not wake a
+sleeper by name went on passing after the name inside it had changed.
+
+### P41. For anything an NPC picks up, uses or gives away, what if it belongs to a player?
+
+A player can leave a thing of theirs anywhere they can walk. For every duty that takes up, uses, sells, clears or hands
+out goods, say in the plan what it does with one that is somebody's: leave it, use it, or see that it goes back. Then
+follow the title into what is **made** of it, because a dish takes its owner from its ingredients. And read the duties of
+one NPC, and of one place, **against each other**: what one sets out, another may tidy away. A test hands each duty a
+player's thing. *Evidence:* food and drink !936. Of a player's tomatoes Stew baked that player's pizza. His cook's duty set
+it out in the lounge, his cleaner's duty took it for lost property, and he brought it back, announcing it each time, for
+ever. An audit had already stopped him giving away a pizza a player left in his kitchen, and nobody asked about the
+ingredients; the drive met it by accident, on the last morning.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
@@ -693,6 +727,9 @@ that test — never map a step to a file by its subject. Every older drive the m
 **during the build**, not first at /finalize. *Evidence:* front page !927. Step 9 asked that `chat` post from a new
 player's phone and was mapped to `aether-devices`, which only ever types `dm` and had never been run on the branch;
 both came out in the last hour of /finalize, along with a step in that file that could not pass on master (#419).
+
+⭐ **And does a refused staging command fail the step?** A setup command that was refused has set nothing up, and the step
+goes on to test luck. See [testing.md § A staging command that was refused](./testing.md#a-staging-command-that-was-refused-fails-the-step).
 
 ### B3. Walk it in a browser — once, at code-complete, not first at /finalize
 The wire drive proves the flow; the browser walk proves a person can use it.

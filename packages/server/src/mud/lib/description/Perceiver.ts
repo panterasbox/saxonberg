@@ -457,7 +457,7 @@ export function PerceiverMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * The building you are in: its name, the storey you are on and how many,
+     * The building you are in: its name, the level you are on and how many,
      * whether this is its entrance, its height, a landmark, whether its
      * title is sold. Outside one: the buildings standing here.
      */
@@ -466,14 +466,14 @@ export function PerceiverMixin<TBase extends MixinConstructor>(Base: TBase) {
       const structure = place.isPlace() ? await (place as unknown as Place).structure() : null;
       if (structure) {
         const path = place.getTemplatePath() ?? '';
-        const storeys = structure.getStoreys();
-        const at = storeys.findIndex((st) => st.key === structure.storeyOf(path)?.key);
+        const levels = structure.getLevels();
+        const at = levels.findIndex((st) => st.key === structure.levelOf(path)?.key);
         const entrance = structure.getEntrance();
         return {
           v: 0,
           name: structure.getPresentation(),
-          ...(at >= 0 ? { storey: at } : {}),
-          ...(storeys.length > 0 ? { storeys: storeys.length } : {}),
+          ...(at >= 0 ? { level: at } : {}),
+          ...(levels.length > 0 ? { levels: levels.length } : {}),
           ...(entrance !== null && (entrance === path || entrance === place.getDurableHandle()) ? { entrance: { here: true as const } } : {}),
           heightM: structure.getHeightM(),
           landmark: structure.isLandmark(),

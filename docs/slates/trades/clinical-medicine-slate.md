@@ -44,7 +44,7 @@ Found by the pain drive, left for this trade:
   injects the row's amount straight to the burden) works; drinking the same
   tea does nothing. One `toxicity.amount` field means two things — per dose
   for `dose`, per kg for a drink.
-- **`antibiosis` (1/min) and `anaesthesia` (3/min) clear in game MINUTES**,
+- **`antibiosis` (1/min) and `anesthesia` (3/min) clear in game MINUTES**,
   as analgesia did (1.5/min — fixed to 0.008/min by the pain build, so a dose
   holds about two game hours). Check each against how long the remedy should
   last.
@@ -63,10 +63,10 @@ Three claims that make this one build, not three:
    finish. Build either alone and it is half a mechanic. The combat payoff —
    a medic with compatible blood on hand keeps a bleeding fighter in the
    fight — is the reason blood matters here and not just in a clinic.
-2. **Surgery is a *catalogue of operations*, not a theatre.** We are
-   **not** building the abstract operating-theatre/team meta as a system
+2. **Surgery is a *catalogue of operations*, not a theater.** We are
+   **not** building the abstract operating-theater/team meta as a system
    (user direction, 2026-09-24). We are building concrete operations, each a
-   gameplay loop with real inputs and a real during-state. Anaesthesia,
+   gameplay loop with real inputs and a real during-state. Anesthesia,
    asepsis and instrument grade enter as **per-operation inputs**, not as a
    designed subsystem.
 3. **Nursing is its own Discipline.** Recovery already shipped the seam:
@@ -84,7 +84,7 @@ Three claims that make this one build, not three:
   Platform. The transfusion *door* does not exist yet.
 - **The `PLASMA_RESTORE_CEILING_FRAC = 0.85` seam** (`Metabolic.ts`) — rest
   restores lost blood only part-way, ON PURPOSE, so transfusion has a reason
-  to exist. ⚠ This build honours it: transfusion is how you close the last
+  to exist. ⚠ This build honors it: transfusion is how you close the last
   15%, not rest.
 - **`operate`** (recovery, `trade-medicine`) — the one-tick field act that
   closes a rupture. The honest minimum; this build deepens it into the first
@@ -116,13 +116,13 @@ Three claims that make this one build, not three:
   is `trigger: cadence:20s`; `trade-ranching`'s `farm-dog.yaml` already
   carries a comment diagnosing exactly this key, so the infirmary is
   the copy that was never fixed. Left here rather than fixed at a sweep
-  because turning two never-run brains on is a behaviour change this
+  because turning two never-run brains on is a behavior change this
   build should own, not a docs pass.
 
 > **Therefore what is genuinely new here is:** blood you can draw, store and
 > transfuse (with type + a real incompatibility reaction); a catalogue of
 > concrete operations over a durative, blood-costing `operate`; and the
-> `nursing` Discipline + the nurse position that formalises the shipped
+> `nursing` Discipline + the nurse position that formalizes the shipped
 > carer seam — all filed into the right namespaces.
 
 ---
@@ -154,7 +154,7 @@ economy* is a later cut.
 
 ---
 
-## Leg 2 — Operations (concrete, not the theatre)
+## Leg 2 — Operations (concrete, not the theater)
 
 **Deepen `operate`** from the one-tick stub into a **durative, interruptible
 engaged step with a during-clock that consumes blood** — the patient keeps
@@ -166,7 +166,7 @@ of operations**, each a row, not a new engine per operation.
 *the wound/condition it addresses · the instrument · the competence gate
 (which Discipline, which band) · the blood it costs · the during-clock /
 duration · the failure mode (interrupted, under-skilled, dirty field) · the
-anaesthesia input (conscious vs not — pain and thrash if not).*
+anesthesia input (conscious vs not — pain and thrash if not).*
 
 **The starting catalogue** (combat-adjacent; refine at requirements):
 | operation | addresses | seam |
@@ -177,10 +177,10 @@ anaesthesia input (conscious vs not — pain and thrash if not).*
 | **rupture repair** | the internal bleed `operate` shipped for | deepen the shipped verb into row #1 |
 | **compound-fracture setting** | a break that broke the skin | beyond a `splint`; the surgical version |
 
-**Out (deferred):** the abstract theatre/team/anaesthesia *meta as a
-system*. Anaesthesia is a per-operation input here, not a designed subsystem;
+**Out (deferred):** the abstract theater/team/anesthesia *meta as a
+system*. Anesthesia is a per-operation input here, not a designed subsystem;
 the surgical *team* (an assistant passing instruments, a dedicated
-anaesthetist) is a richness a later build can add on top of the catalogue.
+anesthetist) is a richness a later build can add on top of the catalogue.
 ⭐ This is the deliberate re-pitch of the earlier surgery draft: operations
 that game out, not surgery as a concept.
 
@@ -247,11 +247,11 @@ pack; the pack only holds the acts and the instruments.
    blood as a cost borne for another.
 5. **Technology & magic (epochs)** — blood transfusion and asepsis are
    modern markers; the arcane fork already exists (the `mend` spell). The
-   dials (type known/unknown, anaesthesia available or not) sit per-operation,
+   dials (type known/unknown, anesthesia available or not) sit per-operation,
    so one engine spans battlefield-crude to modern.
 6. **Economy & governance** — blood as a produced/consumed resource
    (donation → store → transfuse); the surgeon and nurse as two scarce
-   `employment` vocations; care priced by the shipped `labourIndexed` tariff.
+   `employment` vocations; care priced by the shipped `laborIndexed` tariff.
 
 ---
 
@@ -296,7 +296,7 @@ pack; the pack only holds the acts and the instruments.
    (both?).
 5. **The during-clock's floor** — how deep before it becomes a dexterity
    minigame? Hold the line: a situation the sim resolves from honest inputs
-   (skill, blood, field, anaesthesia, severity), never a twitch/QTE
+   (skill, blood, field, anesthesia, severity), never a twitch/QTE
    ([uncertainty.md](../../uncertainty.md)).
 
 ---
@@ -311,7 +311,7 @@ pack; the pack only holds the acts and the instruments.
   personhood. Its own future slate; collides with husbandry/ranching/pets.
 - **The pedagogy anchor (an ed-tech partner).** ⭐ Nursing here is the
   **NGN/NCLEX clinical-judgment cycle** (recognize cues → prioritize → act
-  → evaluate), and it honours the teachability boundary — the sim teaches
+  → evaluate), and it honors the teachability boundary — the sim teaches
   the **decision**, the real practicum owns the **motor** (phlebotomy/
   surgical hands), and the partner's catalog owns the **referent** (real pharmacology;
   our drugs are invented on purpose). A `nursing` competence is a portable
@@ -328,7 +328,7 @@ pack; the pack only holds the acts and the instruments.
 - [recovery-slate](../engine/recovery-slate.md) — where `operate`, the carer/treater
   seam, `medicine`, and the 0.85 plasma ceiling shipped.
 - [health-vertical-slate](./health-vertical-slate.md) — the College of
-  Physic (who may cut), public health, the teaching theatre.
+  Physic (who may cut), public health, the teaching theater.
 - [medic-judgment-slate](./medic-judgment-slate.md) — diagnosis (not this
   build's).
 - [augmentation-slate](../engine/augmentation-slate.md) — the prosthetics the

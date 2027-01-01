@@ -399,7 +399,7 @@ describe('`unequip`', () => {
 
 describe('⭐⭐ the VERB is real input — `wear` vs `wield` on one object', () => {
   /*
-   * The behavioural half of "keep the verbs distinct". A gauntlet is
+   * The behavioral half of "keep the verbs distinct". A gauntlet is
    * `Wearable` and `Wieldable` both, and only the word the player typed
    * says which they meant. The gates follow the READING: fit and the
    * covering ladder belong to the worn one, and a thing taken up in the
@@ -409,7 +409,7 @@ describe('⭐⭐ the VERB is real input — `wear` vs `wield` on one object', ()
    * be no word to read — one arg spanning both mixins gives the
    * controller no way to tell the two intentions apart.
    */
-  function armoured(): { body: Wearer; loc: Place; gauntlet: Gauntlet } {
+  function armored(): { body: Wearer; loc: Place; gauntlet: Gauntlet } {
     const { body, loc, plan } = standUp();
     // Plate on the torso first: band 3, so nothing woven goes over it.
     const cuirass = garment(plan, 'plate', 'cuirass');
@@ -428,7 +428,7 @@ describe('⭐⭐ the VERB is real input — `wear` vs `wield` on one object', ()
   }
 
   it('⚠ `wear` runs the covering ladder and refuses under the plate', async () => {
-    const { body, loc, gauntlet } = armoured();
+    const { body, loc, gauntlet } = armored();
     const c = ctx(body, loc, 'wear');
     await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new WearController()).execute(
       { target: { stuff: gauntlet as never, raw: 'gauntlet' } } as never,
@@ -444,7 +444,7 @@ describe('⭐⭐ the VERB is real input — `wear` vs `wield` on one object', ()
   });
 
   it('⭐ `wield` skips it — a thing in your hand covers nothing', async () => {
-    const { body, loc, gauntlet } = armoured();
+    const { body, loc, gauntlet } = armored();
     const c = ctx(body, loc, 'wield');
     await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new WieldController()).execute(
       { target: { stuff: gauntlet as never, raw: 'gauntlet' } } as never,

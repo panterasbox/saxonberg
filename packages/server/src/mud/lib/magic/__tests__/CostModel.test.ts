@@ -205,7 +205,7 @@ describe('the computed cost — the two doors', () => {
     ContainmentApi.move(bystander as never, here as never);
     const there = room(0);
 
-    // The mark names the DESTINATION; the traveller is always the actor.
+    // The mark names the DESTINATION; the traveler is always the actor.
     const out = await c.resolveCast('teleport', there as unknown as Stuff);
     expect(out.ok).toBe(true);
     expect((c as unknown as { getContainer(): unknown }).getContainer()).toBe(

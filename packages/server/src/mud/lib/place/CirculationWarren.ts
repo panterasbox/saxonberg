@@ -613,9 +613,9 @@ export abstract class CirculationWarren extends Warren {
     this._circulationByNode.set(nodeId, room);
     await this.wireCirculationNode(nodeId, room);
     // ⭐ Every place has coordinates: a minted node takes the cell its
-    // wiring says it is in — one step from the neighbour it was wired to.
+    // wiring says it is in — one step from the neighbor it was wired to.
     // An authored node authors its own `coords:`.
-    if (!authoredPath && room instanceof Location) room.plotBesideNeighbour();
+    if (!authoredPath && room instanceof Location) room.plotBesideNeighbor();
 
     // Entry edges for every provisioned holding on this node.
     for (const key of this._provisionedKeys) {

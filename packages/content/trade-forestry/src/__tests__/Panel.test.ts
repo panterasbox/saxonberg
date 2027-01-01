@@ -79,7 +79,7 @@ function newStool(): Plant {
   p.setProfile({
     moistureHappyAt: 0.2,
     moistureWiltAt: 0.03,
-    litresPerGameDay: 0.15,
+    litersPerGameDay: 0.15,
     luxHappyAt: 15,
     luxDarkAt: 2,
     rootDemand: { seedling: 0.4, young: 2, established: 6, mature: 14 },
@@ -295,7 +295,7 @@ function newStandard(opts: { stool?: boolean } = {}): Standard {
   p.setDiscipline('silviculture');
   p.setHarvestTemplatePath(opts.stool ? '/trade/forestry/thing/cordwood' : null);
   p.setProfile({
-    moistureHappyAt: 0.25, moistureWiltAt: 0.05, litresPerGameDay: 0.3, luxHappyAt: 20, luxDarkAt: 3,
+    moistureHappyAt: 0.25, moistureWiltAt: 0.05, litersPerGameDay: 0.3, luxHappyAt: 20, luxDarkAt: 3,
     rootDemand: { seedling: 0.5, young: 3, established: 10, mature: 20 },
     daysToStage: { young: 360, established: 1800, mature: 5400 },
   });

@@ -18,7 +18,7 @@ data:
   keywords: [oak]
   density: 750
   thermalConductivity: 0.17
-  # Water absorption capacity (% of dry mass, ASTM D570): wood at its fibre-saturation point.
+  # Water absorption capacity (% of dry mass, ASTM D570): wood at its fiber-saturation point.
   waterAbsorptionCapacity: 28
   # Fire (combustion driver): wood ignites at ~570 K and releases ~16 MJ/kg
   # — the wood kind's figures, which oak shares.
@@ -76,7 +76,7 @@ data:
       massRetained: 0.25
       requiresStarvedAir: true
       volatiles:
-        - { material: /stuff/idea/material/bulk/wood-tar, litresPerKg: 0.08 }
+        - { material: /stuff/idea/material/bulk/wood-tar, litersPerKg: 0.08 }
       ladder:
         - { atDegree: 0.08, becomes: /stuff/idea/material/organic/half-burnt-wood, describes: half-burnt }
         - { atDegree: 0.8, becomes: /stuff/idea/material/organic/charcoal, describes: charred }

@@ -76,7 +76,7 @@ both tiers were deleted at review.
 ## The `Reading` class
 
 `lib/instrument/Reading.ts` — an abstract `Idea`, one singleton per
-channel, carrying both the row's data and the rungs' behaviour. **A
+channel, carrying both the row's data and the rungs' behavior. **A
 reading is an act performed by a channel, not a function of a
 subsystem**, which is why everything about it lives here rather than on
 an Api.
@@ -232,8 +232,8 @@ channel's own discipline is empty because a nose bands per word
   Over a band that authors its own depth it is a FIX. No eye rung.
 - **`latitude`** (`/platform/idea/reading/here/latitude`) — `measure latitude`
   on the SAME `sighting` capability the shipped sextant offers `measure
-  elevation`: a second reading on one tool is a row. The centre is the
-  true latitude and the bracket is by band, so a novice and a practised
+  elevation`: a second reading on one tool is a row. The center is the
+  true latitude and the bracket is by band, so a novice and a practiced
   hand get the same answer with a different bracket. Refused under any
   non-`clear` sky in the sky's own word, and with the sun down.
   ⭐ Ashore too (geography D11): under an open sky it reads the latitude
@@ -263,7 +263,7 @@ in kind from shallow rather than merely dearer.
 
 ⚠⚠ **And the half-width is quoted off the READING, never the truth.** A
 bracket scaled off the truth leaks the truth exactly — quote *± 55 m* at
-a half fraction and the reader knows the crest is at 110 m to the metre,
+a half fraction and the reader knows the crest is at 110 m to the meter,
 which makes an untrained eye the sharpest instrument in the game. The
 reading is solved as `R = T / (1 − u·f)` and the quoted half-width is
 `f·R`, which contains the truth for every `u` and is computable from what
@@ -305,7 +305,7 @@ The `condition` channel (`ConditionReading`, eye rung only,
 code reader): competence resolves detail, never access. Every band reads
 the condition word and whether it was mended (what `look` already says);
 a novice how many times; a competent eye the worst hand in it, in words
-(*an unpractised hand*), and the grade; a proficient one part by part; an
+(*an unpracticed hand*), and the grade; a proficient one part by part; an
 expert the menders by name. Never a digit. See
 [assembly.md](./assembly.md) and [crafting.md § The lifecycle](./crafting.md).
 
@@ -355,7 +355,7 @@ and soil survey ladders keep it). What it reported moved onto this ladder:
   `subjectRequires: [FacedMixin, DurableMixin]`, an **instrument** rung —
   `gauging`, *a rule or a gauging rod* — unbanded): `measure paint
   <building>` says the area to the weather, what it is (*wall and roof*; a
-  ship's *hull* — `Structure.weatherSurface`) and the litres one coat
+  ship's *hull* — `Structure.weatherSurface`) and the liters one coat
   takes. The coat itself is `look`'s.
 
 The floor line `survey` carried is `analyze cleanliness floor`'s: on a

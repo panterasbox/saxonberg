@@ -35,7 +35,7 @@ articles:
           board and the blade at a severity of max(0.15, 1 − r), r the
           butcher's competence rank over the expert's; the gut itself at 1.
           No hand spills nothing. (b) A working puts staph aureus on its
-          food: {kitchen.surfaceInoculum} for each tool short of sanitised
+          food: {kitchen.surfaceInoculum} for each tool short of sanitized
           (three quarters of it for a merely clean one), and
           {kitchen.surfaceInoculum} × (1 − hand cleanliness) from a maker
           whose hands are more than 0.05 dirty. (c) Milking with hands below

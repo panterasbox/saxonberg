@@ -73,7 +73,7 @@ function lilyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.08,
+    litersPerGameDay: 0.08,
     luxHappyAt: 25,
     luxDarkAt: 3,
     rootDemand: { seedling: 0.15, young: 1.2, established: 2.0, mature: 3.0 },
@@ -86,7 +86,7 @@ function snakeProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.15,
     moistureWiltAt: 0.02,
-    litresPerGameDay: 0.03,
+    litersPerGameDay: 0.03,
     luxHappyAt: 8,
     luxDarkAt: 0.5,
     rootDemand: { seedling: 0.1, young: 0.5, established: 1.2, mature: 2.0 },
@@ -116,7 +116,7 @@ function makePlant(
 }
 
 let potSeq = 0;
-/** A pot with `soil` litres already in it. */
+/** A pot with `soil` liters already in it. */
 function makePot(soil: number, capacity = soil): PlantPot {
   potSeq += 1;
   return makeStuffAtPath(() => {
@@ -350,7 +350,7 @@ describe('Plant — the growing object', () => {
     const another = makePot(3);
     expect(p.fitsSlot(thimble, PLANT_SLOT)).toBe(false);
     expect(p.fitsSlot(another, PLANT_SLOT)).toBe(true);
-    // …and the slot chokepoint honours it.
+    // …and the slot chokepoint honors it.
     expect(thimble.canOccupy(p, PLANT_SLOT)).toBe(false);
     expect(another.canOccupy(p, PLANT_SLOT)).toBe(true);
   });
@@ -565,8 +565,8 @@ describe('Plant — the root zone', () => {
   }
 
   /** A mature plant that drinks nothing — so only the exchange moves it. */
-  function standing(g: Ground, litresPerGameDay = 0): Plant {
-    const p = makePlant({ ...lilyProfile(), litresPerGameDay });
+  function standing(g: Ground, litersPerGameDay = 0): Plant {
+    const p = makePlant({ ...lilyProfile(), litersPerGameDay });
     p.growthStage = 'mature';
     ContainmentApi.move(p, g);
     p.getVigor(); // first touch seeds the clocks
@@ -672,7 +672,7 @@ describe('Plant — the root zone', () => {
     const wheat: GrowthProfileData = {
       moistureHappyAt: 0.35,
       moistureWiltAt: 0.08,
-      litresPerGameDay: 0.16,
+      litersPerGameDay: 0.16,
       luxHappyAt: 200,
       luxDarkAt: 20,
       rootDemand: { seedling: 0.2, young: 1, established: 2, mature: 3 },

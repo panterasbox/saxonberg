@@ -29,7 +29,7 @@ data:
   # ⭐ The drying loft over the saw floor (assembly D15, AC 25): a
   # compartment with its own air, minted with the sawmill and standing
   # beside it. Boards stacked IN it season at the loft's warm, dry,
-  # draughty air — and rain cannot reach them.
+  # drafty air — and rain cannot reach them.
   chambers:
     - { key: loft, template: /trade/carpentry/thing/drying-loft }
   # The kerf: what the blade turns to sawdust (storage-and-ice D18).

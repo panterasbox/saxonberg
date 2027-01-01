@@ -41,7 +41,7 @@ while she is in milk; ask too soon and she will tell you so.
 A young male can be cut for castration with a knife, by someone who knows
 some medicine: `operate <animal> for castration with <knife>`. A bull calf
 cut young grows into a steer and then an ox — heavier than a bull, and
-steadier in hand, which is why oxen pull the plough. A boar cut young is a
+steadier in hand, which is why oxen pull the plow. A boar cut young is a
 barrow; a cockerel, a capon. A male cut young does not serve.
 
 ## Coats and the cold {#coats}
@@ -57,7 +57,7 @@ they go torpid.
 A wound costs what the wounded part did. An animal hurt in an eye sees
 less; one that loses a leg moves worse; a body with two kidneys can lose
 one and live. A part that comes off lies on the ground as a thing. A crab
-grows a lost claw back at its next moult — unless the stump was burned.
+grows a lost claw back at its next molt — unless the stump was burned.
 
 ## Butchering {#butchering}
 

@@ -5,12 +5,12 @@
 > 10-15 ruling that a Structure is only for what is seen over the horizon
 > is **reversed** — but narrower than first written (corrected the same
 > day): **places own their materials** (walls and roof, layered, on the
-> room), and a Structure owns only **membership and storeys as a tree**
-> (each names the storey it stands `on:`; a roof terrace is a member with
+> room), and a Structure owns only **membership and levels as a tree**
+> (each names the level it stands `on:`; a roof terrace is a member with
 > no walls and no roof, and its floor is the roof below). A place in no
 > structure is complete on its own; a structure with no places stays
 > valid. The census counts interiors whose construction still comes from
-> the biome, not unhoused rooms. This takes the Left list's roof, storeys
+> the biome, not unhoused rooms. This takes the Left list's roof, levels
 > and envelope between rooms (heat moves between rooms of one building;
 > the threshold is `structureOf(this) !== structureOf(far)`). Air mixing
 > between rooms and fire spread stay here. ⚠ Zone was tried as the owner
@@ -36,7 +36,7 @@
 > open questions below were closed by it: (1) **not a Parcel** — a
 > parcel is title in a gated collection, a structure is content anybody
 > holding the ground authors; (3) **no address effect**; (4) **the
-> content author writes one**, nothing derives it from `storeys`; (2)
+> content author writes one**, nothing derives it from `levels`; (2)
 > the ship needed it first. ⚠ It **reversed** this slate's companion
 > ruling in `navigable-water-slate` § 7a, *"the whole difference between
 > a building and a ship is ONE FIELD"*: in review every Structure carried
@@ -45,7 +45,7 @@
 > See [expanse.md](../../subsystems/expanse.md).
 > **Left:** what a BUILDING owns beyond the ship's case — the roof, the
 > stack, the envelope between rooms (the flue below), fire spread and
-> storeys.
+> levels.
 > **Size:** a build, when a building case needs it.
 
 > ⭐⭐⭐ **JUSTIFIED 2026-10-09 — the SHIP is what earns it.** See § *The
@@ -57,8 +57,8 @@
 > in the address namespace (*"any kind of place, at any depth… **never a
 > street-address model**"* → [address.md](../../subsystems/address.md));
 > a **Parcel** is an ownable titled extent, a **sparse** hierarchy, whose
-> `storeys` exists only to compute the furnishing ceiling `area ×
-> storeys` ([parcel.md](../../subsystems/parcel.md),
+> `levels` exists only to compute the furnishing ceiling `area ×
+> levels` ([parcel.md](../../subsystems/parcel.md),
 > [furnishing.md](../../subsystems/furnishing.md)); a **Zone** guarantees
 > only that its Locations are internally contiguous and share a
 > coordinate system ([zone.md](../../subsystems/zone.md)); and a
@@ -121,7 +121,7 @@ The same pattern holds elsewhere:
 | the "building" question | already answered by |
 |---|---|
 | *what is this place called / where is it* | the address namespace — and *"one-building-one-address is how people think"* is already its stated rationale |
-| *who owns it, how big, how many floors* | `ParcelRecord` — `owner`, `area`, `storeys` |
+| *who owns it, how big, how many floors* | `ParcelRecord` — `owner`, `area`, `levels` |
 | *what is it built of, how does it hold heat* | the room's own fabric + the material table (the envelope build) |
 | *does fire spread through it* | it already does — heat crosses **open boundaries only**, and a closed door is a firebreak ([fire.md](../../subsystems/fire.md)). A fire consuming a building **emerges** from the boundary graph without the concept |
 | *can this set of rooms grow and shrink* | `Warren`, for the homogeneous case |
@@ -197,7 +197,7 @@ coordinator holding spatial data — the only new thing is that it changes.
 ⛔ An earlier draft split the position onto a separate **"hull" Thing**
 and was refused; the audit is recorded at § 7a.
 
-⭐ **Draught is the same test a third time** — it gates shallow water, it
+⭐ **Draft is the same test a third time** — it gates shallow water, it
 is `f(size, load)`, and the cargo lives in the **holds**, so the load is a
 **sum over membership.** A ship rides higher as it empties.
 
@@ -262,18 +262,18 @@ Sketch only, to be argued with rather than implemented:
    being a parcel — but this is the first fork to settle, because if the
    answer is yes then most of this slate is a parcel wave.
 2. **Does it need to exist before the vertical questions do?** Every
-   passing candidate is fire, weather or storeys. If those stay deferred,
+   passing candidate is fire, weather or levels. If those stay deferred,
    so does this.
 3. **What does it do to the address?** *"One address per place, shared by
    every service"* is settled doctrine. A structure must not become a
    second naming scheme.
 4. **Who authors one** — the content author, or does it derive from a
-   parcel's `storeys > 1`?
+   parcel's `levels > 1`?
 
 ## Cross-references
 
 - [address.md](../../subsystems/address.md) — the Locality tier; a node is any place at any depth, never a street-address model
-- [parcel.md](../../subsystems/parcel.md) · [furnishing.md](../../subsystems/furnishing.md) — `area`, `storeys`, and what they are actually for
+- [parcel.md](../../subsystems/parcel.md) · [furnishing.md](../../subsystems/furnishing.md) — `area`, `levels`, and what they are actually for
 - [zone.md](../../subsystems/zone.md) — contiguity and a coordinate system, and nothing else
 - [location.md](../../subsystems/location.md) — the Warren substrate, and why it is not this
 - [thermal.md](../../subsystems/thermal.md) — inter-room ventilation as a deliberate non-goal; the envelope narrowed it, it did not lift it

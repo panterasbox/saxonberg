@@ -298,12 +298,12 @@ export class CelestialApi {
    * off lay in short days, and the breeding season — ewes are short-day
    * breeders and lamb in late winter, cattle are near-aseasonal, horses
    * are long-day. **Lambing in spring is a consequence of the calendar,
-   * not a flavour decision anybody authors.**
+   * not a flavor decision anybody authors.**
    *
    * ⭐ And it is arithmetic on two calls this Api already had: the
    * declination comes from real orbital geometry, the hour angle at
    * altitude 0 falls out of it, and daylength is `2·H0/360` of a
-   * rotation. Nothing new is modelled; the number was derivable all
+   * rotation. Nothing new is modeled; the number was derivable all
    * along and nobody had ever asked for it.
    */
   public static async daylightAt(

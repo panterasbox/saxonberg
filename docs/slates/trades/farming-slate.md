@@ -26,11 +26,11 @@
 > · ⭐ **three cereals the distillers want and the fields do not grow**
 > (salvaged from the whiskey plans, 2026-10-06): **corn, rye and oats**
 > exist nowhere — no crop row, no plant row, no material. ⚠ So bourbon,
-> rye whisky and Canadian whisky are **unreachable**, and the whiskey
+> rye whiskey and Canadian whiskey are **unreachable**, and the whiskey
 > build said so plainly rather than faking any of them with a renamed
 > barley: *"a renamed barley would be a lie on a platform that
 > teaches."* Each is a crop + a plant + a material, after which the
-> whisky itself is the shipped grain-whisky shape in rows.
+> whiskey itself is the shipped grain-whiskey shape in rows.
 > **Size:** a build
 
 Working slate for **farming** — how a player grows crops, breeds
@@ -784,7 +784,7 @@ the platform's reason for being, and farming is a clean first vehicle.
 | Farming need | Shipped substrate |
 |---|---|
 | crop maturing over time | metabolism's reconcile-on-read over game-time |
-| weather driving growth | weather's stateless procedural field — ⚠ **via the resolved read, NOT `weatherAt`** (that would drop authored pins); needs the time-parameterised resolve, see *The clock* |
+| weather driving growth | weather's stateless procedural field — ⚠ **via the resolved read, NOT `weatherAt`** (that would drop authored pins); needs the time-parameterized resolve, see *The clock* |
 | **temperature** | thermal — **real** (GDD = `∫thermal`, Q10); `AtmosphericMixin` even gives a room-scope override that fans out a restamp |
 | **sun → light** | ⚠ **NET-NEW, farming owns it.** `setAmbientFlux` has **zero non-test callers**; `CelestialApi.sunAltitude`/`isDayAt` are fully implemented but consumed only by readout verbs and weather generation. **Nothing derives a room's ambient light from the sun.** `obj/Lamp.ts` (an hourly `WorldClockApi.every` flipping a light at dusk/dawn) is the pattern to copy. Crops need light, so this is a hard prerequisite — and it also blocks the greenhouse glass story (`Window`/`LightConduit` propagates flux *from an adjacent room*, and no room has sun-derived flux to propagate) |
 | **seasons** | built but **unused** — `CelestialApi.currentSeason` has two consumers (a readout verb, weather generation); **no object's state is keyed to a season**, and `atNextSunrise`/`atNextSunset`/`atNextFullMoon` have **zero callers**. Cheap wiring, but not free |
@@ -809,9 +809,9 @@ the platform's reason for being, and farming is a clean first vehicle.
 > *Compacted 2026-09-19 — shipped, in three stages and a different shape.*
 > The houseplant pre-v1 → [husbandry.md](../../subsystems/husbandry.md); the bed on ground you
 > own, `feed`, the weakest-link harvest → [smallholding.md](../../subsystems/smallholding.md); the
-> field, `plot`/`grub`/`ditch`/`lime`/`plough`/`mow`, four soil reserves,
+> field, `plot`/`grub`/`ditch`/`lime`/`plow`/`mow`, four soil reserves,
 > the survey ladder → [soil.md](../../subsystems/soil.md). `till` did not ship (clearing is
-> `grub`/`plough`); `sow` is an alias of `plant`; the "hard prerequisite"
+> `grub`/`plow`); `sow` is an alias of `plant`; the "hard prerequisite"
 > sun→ambient light driver was NOT needed — rooms author `ambientIntensity`
 > and the field reads photoperiod for its sward — and it is still open
 > (see *Substrate mapping*).
@@ -995,14 +995,14 @@ biome expressible *as a climate* rather than as a room class by another name.
 one unresolved root after salt shipped), and `coffee` + `tea`, whose
 **materials ship with no plant and no producer** (no `coffea`, no `camellia`
 species row). `tobacco`, `cotton`, `cocoa` and spices do not exist at all —
-and **cotton is the industrial revolution's fibre**, while textiles ships wool
+and **cotton is the industrial revolution's fiber**, while textiles ships wool
 and flax only.
 
 ⚠ The family carries the same authoring sensitivity as sugar (plantation
-labour), which is an argument for treating it as **one family with one
+labor), which is an argument for treating it as **one family with one
 decision** rather than five separate content gaps. The honest mechanism — a
 crop that must be processed within hours, so the works and the field must be
-co-located, so labour concentrates — is what drove the history, and it is
+co-located, so labor concentrates — is what drove the history, and it is
 already expressible.
 
 ## Pots nobody sells (from the water-supply review, 2026-11-06)

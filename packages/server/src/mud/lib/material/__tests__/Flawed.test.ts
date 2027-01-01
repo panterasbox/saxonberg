@@ -32,7 +32,7 @@ describe('⭐⭐ FlawedMixin — the flaw record and the one hole rule', () => {
   it('⭐ one rule at a vessel’s, a boat’s and a ship’s scale', () => {
     const crock = makeStuff(() => new Good());
     crock.addFlaw('crack', true);
-    // A full ten-litre crock: head ∛(10/1000) m, scale one.
+    // A full ten-liter crock: head ∛(10/1000) m, scale one.
     expect(crock.flawLeakLPerHour(Math.cbrt(0.01), 1)).toBeCloseTo(4 * Math.sqrt(Math.cbrt(0.01)), 9);
 
     const rowboat = makeStuff(() => new Good());

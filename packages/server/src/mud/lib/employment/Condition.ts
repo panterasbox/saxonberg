@@ -66,7 +66,7 @@ import { AppSettingKeys } from "../config/AppSettings";
  * ⭐ What makes it checkable is **giving up on intent entirely**. The
  * engine cannot verify that you *protected* anything: whether a theft was
  * deterred is counterfactual, and whether you were "attentive" is not a
- * modelled fact. What it CAN verify is that you were **present, for N
+ * modeled fact. What it CAN verify is that you were **present, for N
  * hours, with your hands free** — and that turns out to be what a guard
  * actually sells. Somebody standing in the door is the product; the
  * absence of trouble is the hoped-for consequence, not the deliverable.
@@ -86,7 +86,7 @@ import { AppSettingKeys } from "../config/AppSettings";
  * a completer at the moment one of that house's open goods orders settles
  * to them with pieces that are kinds the order's supplier sells on its
  * counter — the goods came from the supplier, which is what a run is.
- * Engine-verifiable over modelled state (the order's own settle, the
+ * Engine-verifiable over modeled state (the order's own settle, the
  * delivered pieces' kinds, the supplier's posted prices); never at a
  * bench on its own, so {@link CONDITION_TEMPLATES}' other predicates never
  * hold for it.
@@ -108,12 +108,12 @@ export type ConditionTemplate = (typeof CONDITION_TEMPLATES)[number];
  * |---|---|
  * | `chattel` | **that** object — the one you pointed at, marked as somebody's |
  * | `template` | anything cloned from that row |
- * | ⭐ `category` | **what the business actually wants** — six litres of gin, in whatever you like |
+ * | ⭐ `category` | **what the business actually wants** — six liters of gin, in whatever you like |
  *
  * ⚠⚠ The third exists because the first two are opinions about
  * PACKAGING. A `supply` gig bound to a template path means "eight of
  * that exact row", so a player who brings one demijohn holding six
- * litres has done the job in every sense the bar cares about and the
+ * liters has done the job in every sense the bar cares about and the
  * engine counts zero. A business is denominated in category and unit;
  * saying so directly is what lets somebody solve the problem their own
  * way.
@@ -233,8 +233,8 @@ export class Condition {
     }
     if (d.template === "supply") {
       const n = d.count;
-      // ⚠ Whole things are counted in wholes; litres and kilos are not.
-      // "Six litres" is a perfectly good order and 6.5 is too.
+      // ⚠ Whole things are counted in wholes; liters and kilos are not.
+      // "Six liters" is a perfectly good order and 6.5 is too.
       const wholeOnly =
         item.kind !== "category" || item.unit === "count";
       if (typeof n !== "number" || !Number.isFinite(n) || n <= 0) {

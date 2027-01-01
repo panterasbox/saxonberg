@@ -11,7 +11,7 @@
  * inert — and it is plainly matter. So: `Thing`.
  *
  * ⚠⚠ **It lived on the `Agent` branch until 2026-10-05, and three
- * behaviours were wrong for it the whole time** — all three being
+ * behaviors were wrong for it the whole time** — all three being
  * consumers of `Stuff.isAgent()`:
  *
  * - `MixinApi.isOpenContainer` excludes agents, because *you cannot reach

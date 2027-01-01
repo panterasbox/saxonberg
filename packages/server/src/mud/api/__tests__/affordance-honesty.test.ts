@@ -193,7 +193,7 @@ describe('the verb menu stops lying', () => {
 
   /*
    * ⚠ A disabled verb must carry the validator's own words. A verb that
-   * greys out with no reason is a worse figure than one wrongly
+   * grays out with no reason is a worse figure than one wrongly
    * offered: the player cannot tell a rule from a bug.
    */
   it('gives a reason whenever it disables one', async () => {

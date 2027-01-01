@@ -132,7 +132,7 @@ welcome payload. Before it, the client buffer was **the only copy**:
 clearing site data destroyed your scrollback and a second device started
 empty.
 
-This **changes the meaning of an existing behaviour** rather than adding
+This **changes the meaning of an existing behavior** rather than adding
 one — the same category as Build C's reconnect fix. `clearFrames` on
 disconnect is deliberately left in place until the backfill has been
 driven live. On a fresh entry the buffer seeds from the backfill; on a

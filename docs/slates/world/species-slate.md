@@ -1,7 +1,7 @@
 # Species slate — making species play differently, without ranking them
 
 > **Status: PARTIAL** — the species decomposition (base + capabilities + classes, `lint:species-classes`), the basic kit (eight playable, half species retired, binomials renamed, four new peoples, sizes and anatomy), hearing and touch as a kind's, the species temperament, identifying a creature to a rung (marks, folk names, `known-by-sight`, natural history, `point`), no species on a channel, and the image genealogy's data half shipped (species build, !889, 2026-12) → [race.md](../../subsystems/race.md)
-> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolise-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
+> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolize-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
 > **Size:** a build
 > **Maturity:** designed · 2026-12-17 (the decomposition, the kit, identification and the image data half built; the differences themselves remain)
 
@@ -58,8 +58,8 @@ community in a way nobody else is. Not a supremacy note — **a minority
 medical burden**, which is a real phenomenon with a real consequence:
 **those communities run their own donor drives.**
 
-> ⭐⭐⭐⭐ **A species that must organise its own blood supply is a diaspora
-> practising MUTUAL AID** — true, specific, and exactly the register the
+> ⭐⭐⭐⭐ **A species that must organize its own blood supply is a diaspora
+> practicing MUTUAL AID** — true, specific, and exactly the register the
 > defamiliarized-prejudice thread wants. *The burden falls on the
 > minority; the answer is solidarity.*
 
@@ -123,7 +123,7 @@ Belief is **per-viewer**, so a species that identifies people by smell
 - **an entire subsystem behaves differently for one group without
   touching a number.**
 
-### ⭐⭐⭐ Cannot metabolise a staple
+### ⭐⭐⭐ Cannot metabolize a staple
 
 **One toxin row** and a species **cannot drink with you at the bar.**
 Social, daily, felt, completely un-rankable — the kind of small thing that
@@ -374,7 +374,7 @@ Ghoul and satyr are outside the kit and carry no seed; any author may add one.
 
 The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
 themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
-variance is modelled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
+variance is modeled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
 that completed it: *"why is it easy to know a troll is a troll … in this fantasy world different species walk around and everyone
 knows who's a what, even if they can't tell a daisy from a rose or an owl from an eagle."*
 
@@ -585,7 +585,7 @@ Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
 | what a viewer calls a thing | `Stuff.describeFor` → `RecognitionLogic` (`recognitionOf` → `renderForm`); `Stuff.presentationPhrase` rung 4 (the species) | **generalize** rung 4 to the viewer's rung; no second naming path |
 | the anonymous handle | `Stuff.handlePhrase()` (keyword → job → species → stem) | **cut** the species rung |
 | telling | `introduce` (`IntroduceController`, `SoulMixin.introduceSelf`, `BeliefStoreMixin.learnIdentityOf`), `social.autoIntroduce`, `Mobile.autoIntroduceOnArrival`, the `introduces` brain | **extend** to any living subject and to channels; one sink |
-| marking | `label` + `LabelledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
+| marking | `label` + `LabeledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
 | knowing creatures as a skill | Disciplines (`horticulture`, `stockmanship`), `AdvancementMixin`, derive-on-read bands | **reuse** — one new row, `natural-history` |
 | the reading that competence deepens | instrumentation's ladder (*competence resolves detail, never access*) | **reuse the rule**; identification is the eye rung of it |
 | an image's record | `MediaAsset` (`media_assets`: key, prompt, model, …), `tools/illustrate.ts` (`ILLUSTRATE_SKIP_IMAGE=1` backfill) | **extend** with `depicts`, a recipe and its parent |
@@ -600,7 +600,7 @@ names on the tree's rungs, the rung read itself, the known-by-sight list, `depic
 
 1. **How many differences per species?** *Leans few and legible* — one
    opening, one burden. The NetHack recognizability gate applies: a
-   species you cannot summarise in a sentence is not a species, it is a
+   species you cannot summarize in a sentence is not a species, it is a
    spreadsheet.
 2. **Where is this communicated?** The **species dossier** in char-gen
    already exists and is the obvious home — but a difference you only

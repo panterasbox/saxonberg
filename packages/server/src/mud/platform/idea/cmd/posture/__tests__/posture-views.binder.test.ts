@@ -9,7 +9,7 @@
  * `CommandLogic` consumes `on` AS the positional and the leftover word
  * trips *"too many arguments"* → `command-rejected: shape-fall-through`.
  * A brand-new player typing `sit on the ground` got nothing. The fix is
- * both flags — `prepositions` so `on` is recognised, `greedy` so the
+ * both flags — `prepositions` so `on` is recognized, `greedy` so the
  * multi-word tail arrives whole — and the MQL desugar's article drop
  * then leaves `ground` at the keyword match.
  */
@@ -63,7 +63,7 @@ describe('the posture views take a preposition', () => {
         expect(boundTarget(`${verb} on the ground`, verb)).toBe('ground');
       });
 
-      it('binds every recognised preposition', () => {
+      it('binds every recognized preposition', () => {
         expect(boundTarget(`${verb} upon the bench`, verb)).toBe('bench');
         expect(boundTarget(`${verb} at the table`, verb)).toBe('table');
         expect(boundTarget(`${verb} in the chair`, verb)).toBe('chair');

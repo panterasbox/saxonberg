@@ -13,7 +13,7 @@
 # left is bittern, which runs off into the tub the pan stands on. Salt
 # crystals in the pan, bittern beneath: the shape of a saltern.
 #
-# ⚠ A `SaltPan` (`MaturingMixin` over the kernel `Mould`): the mold keeps
+# ⚠ A `SaltPan` (`MaturingMixin` over the kernel `Mold`): the mold keeps
 # the crop and drains the bittern; the maturation takes the water. Neither
 # kernel class is both, and a second saltern anywhere is this row again.
 #
@@ -23,7 +23,7 @@
 # (`liquidTight` is the engine default, so the row no longer states it.)
 class: /trade/quarrying/thing/SaltPan
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: salt pan
   keywords: [pan, "salt pan", saltpan, saltern, lead]

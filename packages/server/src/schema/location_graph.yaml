@@ -38,7 +38,7 @@ purpose: |
   collection gets each back at its copy's next wake. The invariant check
   ignores them — a copy's soundness is its plan's, checked from the rows.
 
-  `published` is denormalised from the covering parcel so the traversal
+  `published` is denormalized from the covering parcel so the traversal
   gate can read it synchronously without resolving a destination. The
   parcel remains the source of truth; a flip re-projects the extent.
 

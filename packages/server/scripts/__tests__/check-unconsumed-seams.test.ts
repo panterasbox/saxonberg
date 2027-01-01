@@ -124,7 +124,7 @@ describe('check-unconsumed-seams — must NOT fire', () => {
 
   it('does not count a SETTER as a read', () => {
     // The applier writes every persistent field by reflection, so a
-    // write proves nothing about whether the seam is honoured.
+    // write proves nothing about whether the seam is honored.
     const onlySetter = new Map<string, string>([
       [DECL, src()],
       [

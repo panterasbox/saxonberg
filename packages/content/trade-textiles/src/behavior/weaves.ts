@@ -4,7 +4,7 @@
  *
  * The `farms` shape applied to a manufactory. Each beat, at the mill:
  * take a bale of retted flax off the input shelf, `scutch` it into line (and
- * tow, and shive — the byproducts are objects, not vapour), `spin` the
+ * tow, and shive — the byproducts are objects, not vapor), `spin` the
  * line into yarn, `weave` the yarn into a bolt, and `put` the bolt in
  * the mill's stock, where the weaver's `consigns` beat already finds it
  * and carries it to the general store's counter.
@@ -14,7 +14,7 @@
  * `spin`, `weave`, `put` — resolved and gated exactly as a typed line
  * is. There is no NPC-only path, no `StuffApi.clone` of a finished
  * bolt, and no faucet at the OUTPUT end: cloth exists in this world
- * only because somebody, player or hand, worked fibre into it.
+ * only because somebody, player or hand, worked fiber into it.
  *
  * ⭐⭐ **The stage ladder is where the bottleneck lives, and it is not
  * flattened here.** One `scutch` yields a couple of units of line; a
@@ -32,7 +32,7 @@
  * would grind the beat against a refusal forever.
  *
  * ⚠⚠ Retting is deliberately NOT a stage. It is the one act in the
- * chain whose craft is judgement — ready at a fortnight, ruined four
+ * chain whose craft is judgment — ready at a fortnight, ruined four
  * days later — so the pit on this floor stays a player's tool and the
  * mill buys its flax already retted (see `flax-bale`). An NPC that
  * never misjudges a pit would quietly retire the only decision
@@ -104,8 +104,8 @@ function held(hand: Hand, path: string): number {
   return total;
 }
 
-/** Is there still fibre in this bale to work? */
-function baleHasFibre(bale: Stuff): boolean {
+/** Is there still fiber in this bale to work? */
+function baleHasFiber(bale: Stuff): boolean {
   if (!MixinApi.isBulkable(bale)) return false;
   return bale.getBulkAmount('interior').rawValue() > 0;
 }
@@ -222,14 +222,14 @@ export const brain = class {
        * the word nothing else answers to.
        */
       await hand.forceCommand('spin strick');
-    } else if (stages.has('scutch') && bale !== null && baleHasFibre(bale)) {
+    } else if (stages.has('scutch') && bale !== null && baleHasFiber(bale)) {
       await hand.forceCommand('scutch bale');
     } else if (stages.has('scutch') && bale === null) {
       // ⚠ `from bales` names the INPUT shelf. A bare `get bale` is the
       // greedy-get hazard `consigns` documents, and this floor has two
       // shelves on it — the one this fills and the one it draws from.
       await hand.forceCommand('get bale from bales');
-    } else if (bale !== null && !baleHasFibre(bale)) {
+    } else if (bale !== null && !baleHasFiber(bale)) {
       // A worked-out bale is litter on a working floor; put the cord
       // back on the pile and take a fresh one next beat.
       await hand.forceCommand('put bale in bales');

@@ -24,7 +24,7 @@ Seeding facts (verified in source, 2026-07-28):
   exits: `MAX_HOPS = 2`, `EXIT_TAU = 1.0` (open exits pass at full
   amplitude), Door/Window participate via per-modality Conduits.
   ⚠ **Amended 2026-09-25 (the envelope sweep): VISION now CAPS what
-  arrives from other scopes** at the brightest neighbour's illuminance —
+  arrives from other scopes** at the brightest neighbor's illuminance —
   *an opening cannot make you brighter than what is through it, and more
   openings onto the same day do not stack.* `EXIT_TAU` is still `1.0`;
   the cap sits above it. ⭐ Sound and smell are untouched and **may want
@@ -110,7 +110,7 @@ This is recorded as a constraint in
 > Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
 
 - `look north` = the **exit itself** (door, obstruction, state).
-- Through: a chain operator (strawman `:x`). `here:x` = the rooms beyond every exit; `here:x:east`; `here:x:waterfall` (a neighbour keyword, which never collides with a detail, since the bare keyword stays in the room).
+- Through: a chain operator (strawman `:x`). `here:x` = the rooms beyond every exit; `here:x:east`; `here:x:waterfall` (a neighbor keyword, which never collides with a detail, since the bare keyword stays in the room).
 - `look` refuses anything past **one hop** and any exit that blocks sight (closed door, dark). The grammar stays general.
 - Ship a default **alias** (e.g. `peer east` → `look here:x:east`) rather than a verb.
 

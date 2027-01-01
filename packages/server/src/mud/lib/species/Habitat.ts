@@ -61,7 +61,7 @@ export type HabitatRole = (typeof HABITAT_ROLES)[number];
 /**
  * Where in the column a species feeds — what a float rig, a free line
  * and a ledger rig each put a bait in front of (fishing B8). Absent =
- * anywhere (unmodelled is not zero).
+ * anywhere (unmodeled is not zero).
  */
 export const WATER_LAYERS = ['surface', 'mid', 'bottom'] as const;
 export type WaterLayer = (typeof WATER_LAYERS)[number];
@@ -69,7 +69,7 @@ export type WaterLayer = (typeof WATER_LAYERS)[number];
 /**
  * What a species needs of a water, and what it is worth in one. A
  * species authors ONLY what distinguishes it: an absent parameter is
- * factor 1 (soil's rule — *unmodelled is not zero*).
+ * factor 1 (soil's rule — *unmodeled is not zero*).
  */
 export interface Habitat {
   tolerances: Partial<Record<WaterParameter, Tolerance>>;

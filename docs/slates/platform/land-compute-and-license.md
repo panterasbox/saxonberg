@@ -201,7 +201,7 @@ That distinction is the whole rule, and three drafts failed on it:
 | rejected | why |
 |---|---|
 | ⛔ **the template's origin parcel** | charges the **author** for other people's volume → a **tax on contribution**. Produces the abstract-common-torch workaround, and then enclosure: Narnia restricts who may use Narnia's torch, Middle-earth clones it rather than paying, Narnia restricts cloning and export. ⭐ Good for its shipwrights, bad for everyone who wants a boat |
-| ⛔ **where the thing IS** (the host) | ⚠⚠ **a griefing vector**: carry the most expensive item in the game into the parcel of somebody you dislike and run up their bill. Their only defence is **restricting whose content they host** — which is the *same enclosure*, relocated onto the bystander, and it punishes exactly the openness the project is built to encourage |
+| ⛔ **where the thing IS** (the host) | ⚠⚠ **a griefing vector**: carry the most expensive item in the game into the parcel of somebody you dislike and run up their bill. Their only defense is **restricting whose content they host** — which is the *same enclosure*, relocated onto the bystander, and it punishes exactly the openness the project is built to encourage |
 | ⛔ **the owner, always** | most of the world is **unowned**. `props:` and `cast:` clone set dressing with no owner and often never acquire one; and ⭐ **there is no slavery in this game**, so an NPC cannot be owned at all. Self-owning NPCs would be a free lunch — clone a thousand guards and they foot the bill |
 
 ⭐⭐⭐ **The rule: volume is charged to the chattel owner if there is one,
@@ -226,7 +226,7 @@ definition of it (*lists are not wrong, they are unbounded*):
 |---|---|
 | a **staging host** | the millsite's `props:` and `cast:` — ⭐ **so the miller's volume is the millsite's parcel, and nobody owns a person** |
 | a **Warren** | a budded `MultiLocation` — the Warren's own budding policy caused it |
-| a **`SpatialZone`'s spawn sweep** | `stocks` / `favours` / `blessingOdds`, ⭐ *"because only a region in space can stock goods"* |
+| a **`SpatialZone`'s spawn sweep** | `stocks` / `favors` / `blessingOdds`, ⭐ *"because only a region in space can stock goods"* |
 | an **explicit clone** | a wizard's `clone` — and a player cannot clone, so the vector does not exist |
 | a **brain acting as a business** | `restocks` buying as the house, exactly as `wallet use house` already stamps |
 | ⭐ a **chattel owner** | **overrides the minter** once a stamp exists |

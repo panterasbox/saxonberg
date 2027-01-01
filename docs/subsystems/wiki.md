@@ -18,11 +18,11 @@ A **community-maintained encyclopedia of the world's nouns** — materials,
 biomes, species, places — plus lore, guides and system pages.
 
 The difference from the help system is not subject matter but
-**substance**: in this engine a thing's behaviour *is* its mixin
+**substance**: in this engine a thing's behavior *is* its mixin
 composition, so an article can carry a **live architecture panel**
 beside its authored prose. Help tells you what `plant` does; the wiki
 tells you what oak *is*, and therefore what you can do with it as a
-consumer and how you work it as labour. The panel is derived at read
+consumer and how you work it as labor. The panel is derived at read
 time and cannot go stale.
 
 ---
@@ -65,7 +65,7 @@ shipped shape for a gated, state-owning singleton with no Api face
 > ⚠ **`@CallSecurity` is INERT on a `Document`.** `ProxyApi.wrap` is
 > called only from `StuffApi.create`/`clone`/`createSync`; a Document is
 > constructed with `new`, never wrapped, and instance-method gating is
-> enforced *by that proxy*. This is why behaviour lives on two `Idea`
+> enforced *by that proxy*. This is why behavior lives on two `Idea`
 > singletons rather than on `WikiPage` — a gate there would silently do
 > nothing.
 
@@ -118,7 +118,7 @@ Typed rather than a bare `domain` path because **not everything is
 Stuff**. A Template describes Stuff; the things that are not are other
 Documents and *compilation units* — YAML files, modules, and interfaces,
 which is what a mixin is. The case this design started from (a player
-understanding a thing's architecture as consumer and as labour) is a
+understanding a thing's architecture as consumer and as labor) is a
 **mixin**, which has no `domain` row at all. The kind set is open: a new
 kind adds a resolver rather than reinterpreting a string.
 
@@ -172,7 +172,7 @@ nothing authored:
 - **Install** validates a page's subject: an unknown kind, a missing ref,
   or a composition under two members is refused, naming the file.
 - **The reference block** (`<help id="mixin.X"/>`): the summary, the
-  conferred methods with signatures, then lines labelled with help's
+  conferred methods with signatures, then lines labeled with help's
   relation words — *requires · composes · consumed-by* — each a link
   ([help.md](./help.md)).
 
@@ -250,12 +250,12 @@ two different numbers:
 
 | axis | what it is | what happens above it |
 |---|---|---|
-| **capability** | the reader's *ceiling*, derived from identity | **DELETED server-side** — never serialised, never on the wire |
+| **capability** | the reader's *ceiling*, derived from identity | **DELETED server-side** — never serialized, never on the wire |
 | **appetite** | the reader's declared *preference* | **KEPT and TAGGED** `<spoiler level="n">` for the client to collapse |
 
 Conflating them leaks. `level > ceiling` deletes; `ceiling >= level >
 appetite` keeps and wraps. **Every test asserts on the emitted string** —
-a tree can carry the right levels and still serialise the wrong bytes.
+a tree can carry the right levels and still serialize the wrong bytes.
 
 ### ⚠⚠ What reveal does NOT answer — appetite is not epistemics
 
@@ -415,7 +415,7 @@ render(body):
   3. resolveLinks       [[Page]] → <link> / redlink
   4. resolveComponents  path-resolved, budgeted
   5. gate               MAXIMUM levels → omit / tag
-  6. emit               serialise back to MML
+  6. emit               serialize back to MML
 ```
 
 ### ⭐ Stage 1 is a **conversion**, and it lives at READ time
@@ -555,14 +555,14 @@ Above the ceiling a fragment is **absent** — not redacted, not counted,
 no "1 change hidden". A redaction marker is the leak in miniature.
 
 It returns its input **byte-identical when nothing was removed**: parse
-/serialise normalise entities, so re-emitting would rewrite bodies it
+/serialize normalize entities, so re-emitting would rewrite bodies it
 was only meant to filter.
 
 ---
 
 ## Components and snippets — the capability line
 
-**Snippets compose and parameterise; only components reach live state.**
+**Snippets compose and parameterize; only components reach live state.**
 An author can build any presentation they like and cannot reach game
 state except through a component a developer wrote.
 
@@ -589,7 +589,7 @@ export const component = class WikiInfobox {
 > component *cannot* leak because it never learns what the reader may
 > see. **Do not add a reader field.**
 
-Returns **nodes, never a string** — a string would bypass sanitisation.
+Returns **nodes, never a string** — a string would bypass sanitization.
 A throwing component yields an inline error naming it and the rest of
 the page renders.
 
@@ -839,7 +839,7 @@ reads. A second guild's handbook is a zone row and a claim.
 
 `snippet` is the one namespace that tightens to `editors`, and the
 reason is **blast radius**: an article is read by whoever opens it, but
-a snippet is *transcluded*, so vandalising one vandalises every page
+a snippet is *transcluded*, so vandalizing one vandalizes every page
 using it.
 
 ### ⚠ The guest floor — beneath every rung
@@ -917,7 +917,7 @@ the chat one silently.
 Added: `<h1>`–`<h3>` with **sticky `{#anchor}` suffixes**, indent-nested
 lists, pipe tables, `<spoiler level="n">`. Every tag defines `flatten`.
 
-**Tag passthrough.** The article dialect emits a recognised tag
+**Tag passthrough.** The article dialect emits a recognized tag
 verbatim instead of escaping it, so markdown and MML mix in one body —
 which is what lets an author write `<composition of="…"/>` or wrap a
 paragraph in `<spoiler level="2">` while writing markdown everywhere
@@ -976,7 +976,7 @@ still strip it.
 > composer emits on the server's authority, so a player who could write
 > `<speech>` could attribute words to somebody else. `<color>` is mere
 > presentation and still excluded: staff and system styling are
-> recognisable by it.
+> recognizable by it.
 
 Two conversational surfaces take `spoiler` because **chat is where a
 spoiler gets blurted** — a channel hears "the boss is a mimic" long
@@ -1048,7 +1048,7 @@ or a `# comment` in a shell sample acquires an anchor.
 ## The client — one card, everything a command
 
 ⭐ **One reading card** (cms W5): the wiki and `help` share it. The `wiki`
-card is a singleton labelled *the wiki* that also carries the help topic
+card is a singleton labeled *the wiki* that also carries the help topic
 payload (`alsoCarries: ['helpTopic']`); the `help` card row is gone.
 `help mixin.Container` and `wiki container` show the same page (the
 help→wiki hand-off is one registry read, `WikiRegistry.readingOf`). A link

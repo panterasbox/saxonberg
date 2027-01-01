@@ -54,7 +54,7 @@ the quotes off, the reply says there were too many words and shows you
 the quoted form. Words you are *saying* or *writing* — `say`, `dm`, a
 post — never need quotes.
 
-Some slots take one of a fixed set of words, like a fire's draught:
+Some slots take one of a fixed set of words, like a fire's draft:
 `help <verb>` lists them, and a word not on the list is refused with the
 list.
 

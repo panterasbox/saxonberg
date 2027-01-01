@@ -15,7 +15,7 @@
  * reading empty forever while hand-constructed tests stayed green, so
  * there is deliberately no "warmed vs cold" state to get wrong: the
  * first caller loads, everyone after that hits the cache, and HMR drops
- * it. A `boot:` entry in the pack manifest would be an optimisation,
+ * it. A `boot:` entry in the pack manifest would be an optimization,
  * never a correctness requirement.
  *
  * ## Why a compiled reachability SET rather than a graph walk
@@ -30,7 +30,7 @@
  *
  * A **set**, rather than the interval labels a tree would allow,
  * because a delta is not a tree: a distributary gives one reach two
- * downstream neighbours, and nested-set labels cannot express that.
+ * downstream neighbors, and nested-set labels cannot express that.
  * The set is exact for any DAG and costs the same to read.
  *
  * ## Direction is derived, including at a junction
@@ -40,7 +40,7 @@
  * endpoints sits closest to the junction's height is the junction.
  * A branch attached by its **last** node is a tributary joining; one
  * attached by its **first** node is a distributary leaving. One authored
- * structure, both behaviours, and no arrow anywhere.
+ * structure, both behaviors, and no arrow anywhere.
  *
  * See [docs/subsystems/watershed.md].
  */
@@ -180,7 +180,7 @@ export interface CompiledReach {
   /** This node's km from its own course's mouth. */
   km: number;
   /**
-   * ⭐ Kilometres of river to the sea (river review): how far the salt
+   * ⭐ Kilometers of river to the sea (river review): how far the salt
    * reaches is a distance, not a count of the nodes an author drew.
    */
   kmToSea: number;
@@ -374,7 +374,7 @@ export interface FlowReading {
   meltM3S: number;
   /** Total upstream withdrawal, in m³/s. */
   drawnM3S: number;
-  /** Water-equivalent millimetres still banked as snow on the catchment. */
+  /** Water-equivalent millimeters still banked as snow on the catchment. */
   snowpackMm: number;
   /** Whether a boat gets through — derived, never authored. */
   navigable: boolean;
@@ -392,11 +392,11 @@ interface CompiledIndex {
   reaches: Map<ReachRef, CompiledReach>;
   /** For each reach, every reach downstream of it. */
   downstream: Map<ReachRef, Set<ReachRef>>;
-  /** Immediate downstream neighbours (a delta has more than one). */
+  /** Immediate downstream neighbors (a delta has more than one). */
   successors: Map<ReachRef, ReachRef[]>;
   /** Course key → its reaches, source-first. */
   byCourse: Map<string, ReachRef[]>;
-  /** Immediate upstream neighbours — the inverse of `successors`, for the chemistry mix. */
+  /** Immediate upstream neighbors — the inverse of `successors`, for the chemistry mix. */
   predecessors: Map<ReachRef, ReachRef[]>;
   /** Course key → its authored water chemistry seed (fishing D22). */
   waterByCourse: Map<string, WatercourseWater>;
@@ -479,7 +479,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   private iceCacheSegment = -1;
   /** The compiled index once loaded — what the sync ice read uses. */
   private loaded: CompiledIndex | null = null;
-  /** Reaches the async read found running (the sync read honours it). */
+  /** Reaches the async read found running (the sync read honors it). */
   private runningRefs = new Set<ReachRef>();
   /** Staged flows, m³/s, by reach — see {@link setFlowPin}. A test world's only. */
   private flowPins = new Map<ReachRef, number>();
@@ -676,7 +676,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * union of every node's authored `works:`, read off the compiled index.
    * Authored content, so it changes only at install, and the installer's
    * go-live fires {@link invalidateCache}. The rows behind them are read
-   * with ONE exact query (`findByPaths`) and memoised the same way; what is
+   * with ONE exact query (`findByPaths`) and memoized the same way; what is
    * STANDING is still read live on every scan.
    */
   private async works(): Promise<string[]> {
@@ -844,7 +844,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     return [...(index.downstream.get(ref) ?? [])];
   }
 
-  /** The immediate downstream neighbours (a delta has more than one). */
+  /** The immediate downstream neighbors (a delta has more than one). */
   public async successorsOf(ref: ReachRef): Promise<ReachRef[]> {
     const index = await this.index();
     return [...(index.successors.get(ref) ?? [])];
@@ -871,8 +871,8 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * Everything about the water passing a reach right now.
    *
    * ⭐ **The second consumer of the precipitation integral.** A bed
-   * multiplies the millimetres by its land area to get litres of soil
-   * moisture; a reach multiplies the same millimetres by its catchment
+   * multiplies the millimeters by its land area to get liters of soil
+   * moisture; a reach multiplies the same millimeters by its catchment
    * area to get cubic meters of river. One walk, two scales — that is
    * the whole spine of this build, and this method is the half of it
    * that makes a diversion matter.
@@ -1254,10 +1254,10 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * Who is taking water out and who is putting dirt in are the same
    * question asked of the same objects, so they share one pass.
    *
-   * ⚠ **Deliberately NOT memoised**, unlike natural flow. The walk
+   * ⚠ **Deliberately NOT memoized**, unlike natural flow. The walk
    * itself is a `typeof` check per resident object and costs
    * microseconds; the expensive part is the snowpack integral it calls
-   * per withdrawer, and that is *already* memoised per reach per
+   * per withdrawer, and that is *already* memoized per reach per
    * weather segment. Caching the walk on top bought nothing and cost
    * correctness: a player who shut a sluice would have watched the
    * river stay dirty for up to six game-hours, because the closed
@@ -1276,7 +1276,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * template table) — five objects rather than eighteen hundred — reading
    * each LIVE when standing and from its ROW when not.
    *
-   * ⭐ Nothing in the paragraphs above changes: the ROW list is memoised
+   * ⭐ Nothing in the paragraphs above changes: the ROW list is memoized
    * (authored content only moves at install), the LIVE resolution is
    * not (so a shut sluice stops drawing on the very next query), and
    * there is still no registry to go stale.
@@ -1379,7 +1379,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   }
 
   /**
-   * Natural flow, memoised per weather **segment**.
+   * Natural flow, memoized per weather **segment**.
    *
    * Weather is piecewise-constant over six-hour segments, so flow only
    * changes when the segment does — which makes the segment index a
@@ -1750,7 +1750,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
 
   /**
    * ⭐⭐ **The river at a position, now** (river D1/D17) — what a body in
-   * it feels and a boatman reads. Memoised per weather segment beside the
+   * it feels and a boatman reads. Memoized per weather segment beside the
    * flow memo (flow changes only when the segment does).
    *
    * - **Flow** interpolated by km between the node pair that brackets it.
@@ -2567,7 +2567,7 @@ function interpolate(
 }
 
 /**
- * Immediate downstream neighbours. Within a course, node `i` runs to
+ * Immediate downstream neighbors. Within a course, node `i` runs to
  * node `i + 1`. Across courses, `branchesFrom` attaches one end of the
  * branch to a node of its parent — and **which end is derived from
  * elevation**, so a tributary and a distributary need no separate
@@ -2628,7 +2628,7 @@ function buildSuccessors(
 
 /**
  * For every reach, the full set of reaches downstream of it — a
- * memoised DFS with a visiting guard, so an author who somehow wrote a
+ * memoized DFS with a visiting guard, so an author who somehow wrote a
  * loop gets a named error instead of a hang.
  */
 function compileDownstream(
@@ -2755,7 +2755,7 @@ function assignDepths(
   };
   for (const [ref, reach] of reaches) reach.depthToSea = depth(ref, new Set());
 
-  // ⭐ The same walk in kilometres: along a course, the km between its
+  // ⭐ The same walk in kilometers: along a course, the km between its
   // nodes; across a junction (a branch's mouth onto the trunk) nothing.
   const kmMemo = new Map<ReachRef, number>();
   const kmTo = (ref: ReachRef, guard: Set<ReachRef>): number => {
@@ -2859,13 +2859,13 @@ function physicalRead(state: ReachReadState): string[] {
     out.push('An outfall discharges into this water.');
   }
   // ⭐ The ice, for everyone and with no number in it (the climate build).
-  // Whether it would bear you is a judgement, and `analyze water` is where
+  // Whether it would bear you is a judgment, and `analyze water` is where
   // a trained eye makes it.
   const ice = state.ice;
   if (ice !== null && ice.thicknessM > 0) {
     out.push(
       ice.rotting
-        ? 'Ice lies on it from bank to bank, grey and rotten.'
+        ? 'Ice lies on it from bank to bank, gray and rotten.'
         : 'Ice lies on it from bank to bank.',
     );
   } else if (ice !== null && ice.reason === 'warm') {

@@ -134,7 +134,7 @@ The jungle is unforgettable as a *place* and **unquotable as a
 sentence**. Gnomelands repeats **named specifics** — Babblebobbin,
 Dorblebait, Flaxena Flailthighs, Bubo Sparkytoes, Forky Tablescrap,
 Milquetoast Gagwagon — across 439 files in one register, with
-**institutions satirised rather than places described**:
+**institutions satirized rather than places described**:
 
 > The brass plaque at the Gnomish Parliament:
 > *Gnomish officials shall be selected based on the following criteria:*
@@ -227,7 +227,7 @@ talkers / 214 askable gap:
 > **ask them questions about things they have heard from the other
 > people on the streets.**"*
 
-**Shallow ambient rumour from a shared list; depth only where you carry a
+**Shallow ambient rumor from a shared list; depth only where you carry a
 topic and `ask`.** The chatter doubles as navigation, so it is never
 wasted. *Derive the crowd, simulate the cast* — applied to information
 rather than to characters.
@@ -374,39 +374,39 @@ prose.** The town never got a name.
 
 ## ⚠⚠ The checklist city
 
-Across the 21 areas with a recognisable town, institution presence
+Across the 21 areas with a recognizable town, institution presence
 splits cleanly:
 
 ```
 temple 81% · bank 76% · inn 71% · weapons 71% ·
-armoury 67% · general 67% · market 62%        ← the checklist
+armory 67% · general 67% · market 62%        ← the checklist
 --------------------------------------------------------
 smith 48% · jail 48% · bar 43%                ← the shelf
 --------------------------------------------------------
 library 29% · magic 19% · tailor 19% · healer 14% ·
-stable 14% · bakery 14% · pawn 10% · jeweller 10% ·
+stable 14% · bakery 14% · pawn 10% · jeweler 10% ·
 food 5% · casino 5%                           ← the tail
 ```
 
 Mean pairwise overlap **0.39**. Two cities in the entire game have a pawn
-shop. Two have a jeweller. **One has a casino.** The agreement is almost
+shop. Two have a jeweler. **One has a casino.** The agreement is almost
 entirely the top seven; the differentiation lives in a tail nearly
 nobody built. These authors derived their building list **by looking at
 each other.**
 
 ⭐⭐⭐ **And this is measurably why Gnomelands does not blend in.** Its
-institutions are `bakery bank bar inn jeweller library` — **no temple, no
-weapons shop, no armoury, no general store, no market**, and three of the
+institutions are `bakery bank bar inn jeweler library` — **no temple, no
+weapons shop, no armory, no general store, no market**, and three of the
 four rarest institutions in the corpus.
 
-> **You cannot buy armour in Gnomelands.** The 89% detail is what makes
+> **You cannot buy armor in Gnomelands.** The 89% detail is what makes
 > it *good*; the missing checklist is what makes it *itself*.
 >
 > ⚠⚠ **This is the trap `settlement-model.md` is exposed to.** Its
 > sixteen needs are a demand model and they are right — but the map entry
 > calls them *"also the archetype list"*, and **a needs list that becomes
 > a building list reproduces this failure faster and more uniformly than
-> imitation ever could.** The defence is the inverse rule: **a settlement
+> imitation ever could.** The defense is the inverse rule: **a settlement
 > is distinctive in proportion to how many of its institutions appear
 > nowhere else.**
 
@@ -417,7 +417,7 @@ gone and whose **design documents survive** (`zone/.attic/africa/doc/`, 20
 files, the rooms deleted). It is worth reading because **it shows the
 cause rather than the symptom.**
 
-`doc/GeneralPlan`, in full, is six lines apologising for a missing map,
+`doc/GeneralPlan`, in full, is six lines apologizing for a missing map,
 plus:
 
 > *"Africa is about the many adventures that you can have in a vast range
@@ -533,7 +533,7 @@ the curse **cannot leave you**. And `anticurse.c` deletes any
 > anywhere.** A change to how you are presented to everyone else, that
 > you cannot see, shipped with a `/* buggy */` annotation. Lens 62's
 > verdict was *"a constitution over people who cannot see what they
-> govern is theatre."* This is the theatre.
+> govern is theater."* This is the theater.
 
 ## ⚠ The connective tissue rots first
 
@@ -552,7 +552,7 @@ credits thank eight people *"for letting me put exits in their areas."*
 
 ⚠⚠ And the starkest case: **the Africa cabal does not exist.** Its only
 surviving record is a planning package inside the Underworld's sewer
-directory — a surface city map with sixteen labelled institutions
+directory — a surface city map with sixteen labeled institutions
 (including **`CHR = Church for Weddings`**), a 21-room sewer plan aligned
 to it *"for aligning purposes"*, and one room built.
 
@@ -620,7 +620,7 @@ someday..** )"*.
 ⭐⭐⭐ **And its shape is a real datum: 4.5 of the 9 months is shops**, *"a
 week apiece, which includes coding up the items to be sold."* **The
 expensive unit of content is a shop** — a building plus an inventory plus
-the behaviour of everything in it. Not rooms. Not NPCs. Commerce.
+the behavior of everything in it. Not rooms. Not NPCs. Commerce.
 
 ---
 
@@ -689,7 +689,7 @@ The town adds a vertical axis — `falling1` · `falling2` · `mid_air` ·
 And the factory is a **candy** factory: `candy_garden` · `taffy_pond` ·
 `sody_pop` · `vat` · `barrel_room` · `catwalk` · `lab01–03`. Which is
 what makes the clockwork read as whimsy rather than steampunk — ⭐ the
-industry being industrialised is *sweets*.
+industry being industrialized is *sweets*.
 
 ### ⭐⭐⭐ The shared pulse — tone is TEMPO, not just register
 
@@ -725,7 +725,7 @@ cadence to what the place is.
 
 ⭐⭐ The wave line is the best ambient sentence in the corpus. It gives
 the beach its slow pulse, **implies you left tracks** — which the game
-never modelled and never needed to — and then **takes something away.**
+never modeled and never needed to — and then **takes something away.**
 An ambient message whose content is a deletion: refrain-plus-absence
 (technique 2) in one sentence, on the slowest clock in the area.
 
@@ -881,7 +881,7 @@ the word *gnome* ever appearing: `aviator_cap` `goggles` `parachute` ·
 `labcoat` `battery` `magnetic_armor` `steam_armor` `toolbelt` ·
 `denim_overalls` `plaid_overalls` `wafflestompers` · `taffy_armor`
 `stew_pot` `cone` `veil` `tux`. Flight, tinkering, working clothes,
-whimsy. ⭐ A **stew pot** as armour is technique 5 at full strength.
+whimsy. ⭐ A **stew pot** as armor is technique 5 at full strength.
 
 ### ⚠ What it lacks, and why that matters
 
@@ -1024,7 +1024,7 @@ seam is audible.
 ### ⭐⭐⭐ Hannah's seven moves, stripped of the mechanic
 
 Almost every player in the game has a memory of this area, and most never
-returned after levelling. Its creative mandate *was* being the premiere
+returned after leveling. Its creative mandate *was* being the premiere
 content, and it is expressed in every choice. What ports:
 
 1. **Put the player's own values under load in the first ninety
@@ -1186,7 +1186,7 @@ set("day_long","a diner");
 set("exits", ([ "east" : ROOM "road2" ]) );
 ```
 
-**Eighty-five lines of characterized behaviour in Sue. "A diner" for the
+**Eighty-five lines of characterized behavior in Sue. "A diner" for the
 room she lives in.**
 
 ⭐⭐⭐ Which makes five instances of one failure, in five orientations,

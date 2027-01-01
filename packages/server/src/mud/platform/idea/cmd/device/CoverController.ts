@@ -6,7 +6,7 @@
  * curfew, so it is the right word rather than the free one. See
  * `cover.yaml`'s header for the collision it resolves and how.
  *
- * ⭐ There is no banking MECHANISM: this sets the draught to its floor,
+ * ⭐ There is no banking MECHANISM: this sets the draft to its floor,
  * which is all banking has ever been. *Bank it, leave, come back to it
  * still in* is therefore arithmetic — a twentieth of the rate for twenty
  * times as long — and not a feature anybody has to maintain.

@@ -18,7 +18,7 @@ hidden be revealed?**
 
 > **From the book.** ⭐ **This is a *puzzle* lens**, not a progression
 > one: it sits in the puzzles chapter as *Puzzle Principle #3: Give a
-> Sense of Progress*, and its immediate neighbour is *Puzzle Principle
+> Sense of Progress*, and its immediate neighbor is *Puzzle Principle
 > #4: Give a Sense of Solvability* — *"If players begin to suspect that
 > your puzzle is not solvable, they will become afraid that they are
 > hopelessly wasting their time and give up in disgust. You need to
@@ -138,7 +138,7 @@ where a decimal claims more than it can), not on this one.
 > is derived, the state space the design declares *is* the band
 > vocabulary. ⚠ This does not make theta secret — B3 stands, and
 > `advancement.md` says theta may be read; the claim is that **the band is
-> the modelled state**, so showing it first is honesty about the model
+> the modeled state**, so showing it first is honesty about the model
 > rather than a restriction on the reader.
 
 ⚠ **Altitude:** the four delivery modes and the declared-standard
@@ -187,7 +187,7 @@ something to read never asks.
     3rd ed. (CRC Press, 2020) — **Lens #55, the Lens of Visible
     Progress** (≈ pp. 258–259), from the puzzles chapter, section
     *Puzzle Principle #3: Give a Sense of Progress*. The three
-    questions, the pay-raise aside, and the neighbouring *Puzzle
+    questions, the pay-raise aside, and the neighboring *Puzzle
     Principle #4: Give a Sense of Solvability* with its Rubik's Cube
     example are Schell's; all analysis ours. Read from the author's
     Google Play edition, 2026-09. Lens numbers are stable across

@@ -39,7 +39,7 @@ so each was a round trip to learn nothing. See
 
 Warm boot 270 s → 35 s; fresh boot 5.7 min → 109 s.
 
-**The general form:** before optimising a slow phase, check whether it
+**The general form:** before optimizing a slow phase, check whether it
 is *busy* or *waiting*. An idle-dominated profile means round trips, and
 no amount of per-call work removes a round trip.
 
@@ -599,7 +599,7 @@ minted scaffolding got one that way.
 
 ⚠ **Two identical compositions are not the same class.** The rule is
 about what a class INHERITS, and re-listing a mixin stack instead of
-extending the class that owns the behaviour produces something that
+extending the class that owns the behavior produces something that
 type-checks, passes every test, and has quietly dropped an override.
 `platform/place/Location` shipped re-composed for one commit
 and had lost `Location.addExit` — the cardinal-only-intra-zone
@@ -715,7 +715,7 @@ const key = actor.getIdentityPath() ?? "";
 
 `getIdentityPath()` returns the stamped instance identity when one was
 minted and `getTemplatePath()` otherwise, so switching is
-**behaviour-preserving for everything that is not a player** — which is
+**behavior-preserving for everything that is not a player** — which is
 why it is the right default for any durable person key: bank account
 owners, contract parties, chattel stamps, grants, group memberships,
 chronicle subjects.

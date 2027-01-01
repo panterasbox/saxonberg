@@ -478,7 +478,7 @@ spirit and costs more.
   corpos and each other there, by grade and price. The well is not a market.
 
 **⛔ The works board leaves the bar.** It was hung in the bar by the logistics switchover so the
-keeper could get goods moved without travelling, because the lounge is off the map: a cargo
+keeper could get goods moved without traveling, because the lounge is off the map: a cargo
 workaround, not a bar. No bar posts its inventory. (On the industrial floors it is a carriage job
 board on connected ground; that is a separate call.) **The receiving bench stays**: deliveries come
 through the back and land somewhere that is not the shelf, because an order aimed at a shelf that
@@ -534,7 +534,7 @@ capture."* Everything in §§ 14–19 was designed from the staff and supply sid
 - **There is no menu. You call your drink**, and the bartender knows it or doesn't. The refusal
   already ships: *"Nobody here knows how to make that. Mara could."* A menu, where there is one, is a
   small board of **house specials** being promoted. The bar's own description already has it: *"a
-  chalkboard menu has been wiped and rewritten so many times it's gone soft and grey."* ⚠
+  chalkboard menu has been wiped and rewritten so many times it's gone soft and gray."* ⚠
   Dependency: today `order` is "off the menu" and prices live on the menu, so the price list moves
   behind the bar, known to staff and not posted.
 - **The usual is something the bartender remembers about you**, in the same per-person memory

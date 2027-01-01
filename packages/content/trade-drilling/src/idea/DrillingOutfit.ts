@@ -16,7 +16,7 @@
  *
  * ⭐ So NPCs satisfy it completely, and that is not a concession — it is
  * the correct answer. Two roustabouts standing at a derrick and drawing
- * four a day are exactly the thing being modelled. A player who wants to
+ * four a day are exactly the thing being modeled. A player who wants to
  * be on the crew `apply`s and `clock on` like any other job, gets the
  * same wage, and counts for the same swings, because the engine measures
  * presence and never asks who is behind the eyes.

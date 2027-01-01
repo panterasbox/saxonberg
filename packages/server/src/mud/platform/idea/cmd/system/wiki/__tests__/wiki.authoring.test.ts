@@ -142,7 +142,7 @@ async function seedArticle(): Promise<void> {
     title: 'Oak',
     body:
       '<h2 anchor="uses">Uses</h2>furniture' +
-      '<h2 anchor="working">Working</h2>labour',
+      '<h2 anchor="working">Working</h2>labor',
   });
 }
 
@@ -367,7 +367,7 @@ describe('sticky anchors survive an edit (45)', () => {
     await run({
       subcommand: 'edit',
       page: 'oak',
-      body: '<h2>Uses</h2>furniture<h2>What It Costs</h2>labour',
+      body: '<h2>Uses</h2>furniture<h2>What It Costs</h2>labor',
     });
     // Two headings before, two after, so anchors carry positionally.
     expect(Sections.list(String(row().body)).map((s) => s.anchor)).toEqual([

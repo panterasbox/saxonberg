@@ -26,6 +26,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 53000, carb: 91000, fibre: 122000, sugar: 68000, protein: 261000, fat: 362000, vitamin-c: 71 }
+  nutrientAmounts: { water: 53000, carb: 91000, fiber: 122000, sugar: 68000, protein: 261000, fat: 362000, vitamin-c: 71 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba, tissueType: seed }
   tags: [food, spice, mustard]

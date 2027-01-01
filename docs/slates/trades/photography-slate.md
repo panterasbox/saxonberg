@@ -24,7 +24,7 @@ bar, Saturday night, these people, that spilled drink.
    and the archive ([record-layer.md](../../subsystems/record-layer.md),
    [archive.md](../../subsystems/archive.md)) — so a photograph can be **evidence in court**
    ([court.md](../../subsystems/court.md)): it can be shown to have been taken there, then. The fakeable part, the
-   rendering, is labelled honestly as interpretation; the fact under it is checkable.
+   rendering, is labeled honestly as interpretation; the fact under it is checkable.
 2. **Two halves — fact and interpretation.** The state is fixed; the rendering is the photographer's craft (framing,
    subject, light, mood). It is the instrumentation rule applied to art — **competence resolves detail and
    composition, never access** ([instrumentation.md](../../subsystems/instrumentation.md)). A better photographer takes

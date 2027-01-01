@@ -9,7 +9,7 @@
 > (Val, Earl, Rhonda) + the LLM tiers over the mute town · the seismic network,
 > hazard-pay clauses and claim-price risk premia · the Veshko buyout arc (the
 > temporal mirror) · jurisdictional isolation of the claim field · tribute
-> pitches and the setting-day auction · high-grading as an OFFENCE (needs an
+> pitches and the setting-day auction · high-grading as an OFFENSE (needs an
 > the on-site governance surface · the old prospector ·
 > ⭐⭐ **the quarry column's DENSITY (added 2026-09-23, extraction build)** —
 > the extraction build authors ONE pit whose column stacks granite over
@@ -62,7 +62,7 @@ Substrate: [parcel](../../subsystems/parcel.md) ·
 *(Placement SHIPPED — a Terminus venue at `terminus/rejection/…`, walked in by
 Kestrel Road.)*
 
-**What it costs, and the fix.** Rejection's flavour was *geographic*
+**What it costs, and the fix.** Rejection's flavor was *geographic*
 isolation — a dead-end valley, one road out. On the city's edge that's gone,
 so the isolation becomes **jurisdictional**, which is stronger:
 
@@ -125,7 +125,7 @@ The storekeeper doesn't reason about the cave-in; he says the assay shed is
 shut and *"ask Earl, he did the timbering."* That hides the capability
 boundary inside a social convention, funnels players toward the characters
 worth spending money on, and turns the mute residents into the town's
-**rumour layer** — they generate facts and half-truths; the three speaking
+**rumor layer** — they generate facts and half-truths; the three speaking
 characters are the town's mouth.
 
 ---
@@ -338,7 +338,7 @@ no new mechanics and no dice.
 |---|---|---|---|---|
 | **Dirt dragon** | underground, soft ground only | vibration | be still, be quiet, be on rock | locomotion, encumbrance |
 | **Whelps** | surface, daylight | **heat / infrared** | be cold; they overheat and must shed it | [thermal](../../subsystems/thermal.md) |
-| **Firedrakes** | airborne, night | smell + heat | be indoors, be odourless | [fire](../../subsystems/fire.md), [ranged](../../subsystems/ranged.md) far band |
+| **Firedrakes** | airborne, night | smell + heat | be indoors, be odorless | [fire](../../subsystems/fire.md), [ranged](../../subsystems/ranged.md) far band |
 
 Concealment is already **per-sense and band-based**, so these are three
 genuinely different problems over one shipped mechanic: a player who just
@@ -475,7 +475,7 @@ became a belief row, and a *speaking* NPC is who can voice it.
 
 ```
 say "Station three's been running fourteen events in six hours since
-     Tuesday. Shallow — under forty metres. And periodic."
+     Tuesday. Shallow — under forty meters. And periodic."
 emote frowns at the drum
 ```
 
@@ -584,10 +584,10 @@ and windlass. Rock: the seam, the carve-face, ore.
   approach? *Leaning both: TPA for return trips, a road for the felt first
   arrival.*
 - **Does the co-operative have a governance surface on-site** — deep-law
-  as a mini-Assembly — or is that flavour for v1? *Bible leaned flavour;*
+  as a mini-Assembly — or is that flavor for v1? *Bible leaned flavor;*
   ⚠ *the metal-chain session's commons ruling (the district as a voluntary
   `Organization` with a register, and the pump levy) makes this a real
-  surface rather than flavour. Revisit.*
+  surface rather than flavor. Revisit.*
 
 ---
 
@@ -598,7 +598,7 @@ and windlass. Rock: the seam, the carve-face, ore.
    (`lib/employment/`). Platform work a mining build may not be sizing.
 5. **Cast names** — how far off the originals to move them.
 6. **How much of the collapse is knowable.** If the old workings hold the
-   answer that's an investigation vertical; if it stays rumour the town is
+   answer that's an investigation vertical; if it stays rumor the town is
    cheaper and spookier.
 7. **Whether the full life cycle runs here** or whelps and firedrakes are a
    later escalation the town only dreads at first.

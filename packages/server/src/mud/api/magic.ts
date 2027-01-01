@@ -119,7 +119,7 @@ export class MagicApi {
   }
 
   /**
-   * **What moving `spec.traveller` from one place to another costs, in
+   * **What moving `spec.traveler` from one place to another costs, in
    * τ** — `m·g·Δh`, and nothing else.
    *
    * A subjectless physics service folding two zones and one body: it
@@ -138,7 +138,7 @@ export class MagicApi {
 
   /**
    * ⭐ **The appearance generation, derived on read** — which cohort of
-   * randomised descriptors the world is currently showing, and how far
+   * randomized descriptors the world is currently showing, and how far
    * through the changeover it is.
    *
    * Outside the transition window `progress` is 0 and every item of a

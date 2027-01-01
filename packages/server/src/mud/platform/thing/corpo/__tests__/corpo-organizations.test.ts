@@ -138,7 +138,7 @@ describe('the five corpo organizations, as authored', () => {
     const group = m.requires?.groups?.find((g) => g.path === `/corpo/${key}/groups/committee`);
     expect(group, `/corpo/${key}/groups/committee is not declared`).toBeDefined();
     expect(group!.holder).toEqual({ office: 'registrar-of-corporations' });
-    // ⚠ Players only: a title-holding group enrols no NPC row.
+    // ⚠ Players only: a title-holding group enrolls no NPC row.
     expect(group!.members ?? []).toEqual([]);
     const claim = m.requires?.title?.find((t) => t.extent === `/corpo/${key}`);
     expect(claim, `/corpo/${key} is not claimed`).toBeDefined();

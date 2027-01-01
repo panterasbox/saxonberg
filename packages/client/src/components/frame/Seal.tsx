@@ -29,26 +29,26 @@
  *
  * ## The casing is structural, not styling
  *
- * Each ring carries a ground-coloured stroke beneath its ink stroke.
+ * Each ring carries a ground-colored stroke beneath its ink stroke.
  * That casing is what interrupts the ring passing underneath — without
- * it three same-colour rings simply stack and no crossing reads at all.
+ * it three same-color rings simply stack and no crossing reads at all.
  * Inside the seal the rings sit on the RED field, so the casing is red
  * and the ink is white.
  *
  * ⭐ **The topology is a genuine Borromean link** and the final
  * clip-path redraw is what makes it one: each ring passes over one
- * neighbour and under the other, so no two are linked yet all three
+ * neighbor and under the other, so no two are linked yet all three
  * hold — cut any one and the remaining two fall apart untouched. That
  * is the Make / Fund / Play argument, and it is only true if each pair
  * is *consistently* one-over-the-other. **If you edit these paths, both
  * crossings of a given pair must stay the same way round**; alternating
  * them links that pair and the claim becomes false.
  *
- * ## Colour goes through CSS, never through SVG attributes
+ * ## Color goes through CSS, never through SVG attributes
  *
  * `tokens.color.*` are `var(--sx-…)` strings, and a `var()` in an SVG
  * *presentation attribute* (`fill="…"`) does not resolve — it silently
- * paints nothing. So every colour here is applied through a CSS rule on
+ * paints nothing. So every color here is applied through a CSS rule on
  * a class, which is a real CSS-valued position. This is the hazard
  * `tokens.ts` warns about, in the one place it actually bites.
  */

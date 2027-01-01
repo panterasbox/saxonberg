@@ -11,7 +11,7 @@ from inflating, the blessed/uncursed/cursed axis, the identification
 substrate, the spellbook/memory loop, and the distribution channels.
 
 Governed throughout by [arcane-science.md](../arcane-science.md): **an
-item is not a new physics, it is stored labour** — a maker paid earlier,
+item is not a new physics, it is stored labor** — a maker paid earlier,
 and the user spends it.
 
 ## Why items exist — access, not loot
@@ -24,7 +24,7 @@ gates what you can DO; an item gates nothing.** The wand does not make
 you a caster: you are not casting at all, you are using a thing.
 
 The randomness in distribution is the point, not a concession. **In a
-game where competence is hours practised, randomness is the only thing
+game where competence is hours practiced, randomness is the only thing
 that produces UPSETS** — a found wand is the only way a newcomer does
 something a veteran cannot, a brief inversion of a hierarchy that is
 otherwise strictly monotonic in time spent.
@@ -214,7 +214,7 @@ cast — the wand is in the circuit and the user is not.
 > cast*, rather than one that casts using your mana. See
 > [implements-slate.md](../slates/engine/implements-slate.md).
 
-Consequences that are requirements rather than flavour:
+Consequences that are requirements rather than flavor:
 
 - A 100 g wand delivering 200 J recoils at ~1.7 km/s and destroys
   itself, so **kinetic charged items must be braced** — gun-shaped, with
@@ -265,7 +265,7 @@ new mechanism at all.
 ### Route is declared; delivery is not
 
 Every potion says whether it acts **orally**, **on contact**, or **as
-vapour**. The delivery half — throwing, vessel breakage, splash —
+vapor**. The delivery half — throwing, vessel breakage, splash —
 defers whole to the ranged build, because there is no `throw` verb to
 hang it on. Route lands now because retrofitting it later is expensive,
 and because it kills the throw-everything case without a rule: an
@@ -303,7 +303,7 @@ the honest value is the identity. ⓘ **No shipped number moved** in the
 renomination (`1 τ ≡ 1 kJ`), which the four charge suites assert by
 passing with every expected value untouched.
 
-**Decay is load-bearing, not flavour.** A depleted wand is a paperweight
+**Decay is load-bearing, not flavor.** A depleted wand is a paperweight
 with a socket, so the item *count* is the wrong quantity to bound.
 Throttling inflow alone cannot work — stock grows without bound at any
 throttle, because nothing ever leaves. With decay:
@@ -318,7 +318,7 @@ instead of inflating. Everything the item economy wants falls out of it:
 - **Recharging is a service** — a recurring business, and competence
   stays valuable when items are common.
 - **You find shells and buy charge.** Wealth cannot corner the found
-  channel, because what money buys is caster-labour, which is capped.
+  channel, because what money buys is caster-labor, which is capped.
 - **Shell inflation is harmless**, so distribution can be generous.
 
 ### ⭐ `ChargedMixin`'s second consumer: the wall socket
@@ -769,7 +769,7 @@ Precedence is the stock-target shape exactly (`regionTarget` ←
 
 The zone form is the interesting one: a haunted delve skewing everything
 it spawns is one authored line. No shipped zone declares it yet — the
-same status as `stocks` and `favours`, whose zone half also ships
+same status as `stocks` and `favors`, whose zone half also ships
 unexercised.
 
 > ⭐ **The roll happens at the random mint and nowhere else.** A
@@ -932,7 +932,7 @@ Each bank is the **product of two orthogonal axes**: ten words on each
 gives a hundred distinguishable descriptors from twenty authored words,
 and every word stays meaningful. A class with N item types needs
 `N × (reuseDelay + 1)` overall — about 80 at N = 20 — which no flat list
-of colours supplies without descending into *pale blue* versus *light
+of colors supplies without descending into *pale blue* versus *light
 blue*.
 
 > **The invariant, CI-gating:**
@@ -941,7 +941,7 @@ blue*.
 
 A collision is a **parser ambiguity bug**, not a stylistic wobble — if
 *amber* is both a wand descriptor and a material keyword, `look at amber`
-has two answers. And it is a modelling lie besides: material is a closed
+has two answers. And it is a modeling lie besides: material is a closed
 curated set with real physical consequences.
 
 ⚠ **The lint runs in both directions.** Adding *amber* as a gemstone
@@ -1062,14 +1062,14 @@ back with `<detail key="hand">` in it. Nothing in the text revealed
 anything; the anchor did, by asserting the thing has a part called that.
 It took driving the game.
 
-### BUC and merge behaviour
+### BUC and merge behavior
 
 Stack identity keys on the per-instance **bucket** (`unknown` until
 revealed), never the true band. Two unknown items merge regardless of
-their true state, so **merge behaviour leaks nothing** — a stack that
+their true state, so **merge behavior leaks nothing** — a stack that
 silently refused to merge would be a free curse detector.
 
-A **labelled** item does not auto-merge: a player wrote on that one on
+A **labeled** item does not auto-merge: a player wrote on that one on
 purpose.
 
 ---
@@ -1167,7 +1167,7 @@ blessing odds and the census — never a player. *(Graduated from the
 discovery slate, 2026-09.)*
 
 **Rarity derives; there is no authored rarity table.** Spawn weight is
-the **inverse of stored labour**, read off the grid cell through
+the **inverse of stored labor**, read off the grid cell through
 `lib/magic/PriceList.ts`. An authored table would let the economy and the
 physics disagree — something expensive to make and common to find.
 Multi-effect items take rarity from their **most expensive cell**.
@@ -1296,7 +1296,7 @@ dark, with no sense of touch, and the "a sightless reader is not
 excluded" payoff came from a gate being **skipped** rather than from a
 model.
 
-> ⚠ **Touch is not organ-modelled.** `sensoryPorts` describes organs
+> ⚠ **Touch is not organ-modeled.** `sensoryPorts` describes organs
 > (count, position — eyes, ears, a nose), so **no shipped body plan
 > declares touch**; it is the integument and the schema cannot say it.
 > A gate that required it in the sensorium made every embossed text
@@ -1354,7 +1354,7 @@ the **arcane library**: `packages/content/arcane-library/src/thing/{GlowlightMot
 `ring-of-veil.yaml` · `amulet-of-glowlight.yaml` (the worn exemplars)
 
 **Identification** — `lib/identification/Appearance.ts` ·
-`DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labelled.ts` ·
+`DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labeled.ts` ·
 `Marked.ts` · `platform/idea/catalogue/DescriptorBankCatalogue.ts` ·
 `content/kinds/craft/descriptor-bank.yaml` (platform) ·
 `packages/content/arcana/content/descriptor-banks/` ·

@@ -12,7 +12,7 @@
  * is magic's. A cursed *mundane* blade, if ever wanted, is a different
  * mechanic (a curse condition on an item), not this.
  *
- * Modelled as a direct copy of {@link Grade}: an ascending band tuple, a
+ * Modeled as a direct copy of {@link Grade}: an ascending band tuple, a
  * private ordinal, `of()` / `isBand()`, persisted as the band word. Not
  * a coincidence — quality and blessing are the same *shape* of fact (an
  * ordinal verdict, never a slider), and reusing the shape means the two
@@ -48,7 +48,7 @@
  *
  * **Hidden until identified.** BUC is the paradigm hidden-state axis, so
  * it is also the paradigm leak risk: it must not escape through merge
- * behaviour, through an affordance list, or through anything else nobody
+ * behavior, through an affordance list, or through anything else nobody
  * thought of as a channel. Wave 5's `stackIdentityFields` uses the
  * **bucket**, never the true band, for exactly this reason.
  *
@@ -75,7 +75,7 @@ export type BlessingBand = (typeof BLESSING_BANDS)[number];
  * What a viewer who has not identified an item knows about its BUC.
  * `unknown` is the honest answer, and it is what stack identity keys on
  * — two unknown items merge regardless of their true state, so merge
- * behaviour leaks nothing.
+ * behavior leaks nothing.
  */
 export type BlessingBucket = 'unknown' | BlessingBand;
 

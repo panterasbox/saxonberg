@@ -4,7 +4,7 @@
  * Composition: `Behaved(Actor)` — the `NPC` shape one
  * rung down, and without `Costumed`, because an animal is not dressed.
  *
- * A rangy grey wolf. A fox in the yard, a boar in the wood. It has a
+ * A rangy gray wolf. A fox in the yard, a boar in the wood. It has a
  * brain, it fights back when you hit it, it answers to nobody, it has no
  * name and it never will — `lint:identity` rule 6 refuses a `name:` on
  * it, and that refusal is the point rather than a limitation.
@@ -15,7 +15,7 @@
  * role is still somebody filling a post. So the wolf composed
  * `CasterMixin`, `MemorizedMixin`, `EmployedMixin`, `PersonaMixin`,
  * `CommandGiverMixin`, `AdvancementMixin`, `SoulMixin` and
- * `VocalMixin`: it could cast spells, memorise them, hold a job, claim
+ * `VocalMixin`: it could cast spells, memorize them, hold a job, claim
  * a written bio, and type commands. ⭐ The tell was in
  * `Extra`'s own docstring, which had grown the sentence *"An animal
  * answers to nobody forever"* — a line about animals living in a class

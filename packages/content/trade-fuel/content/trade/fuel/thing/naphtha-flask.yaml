@@ -1,5 +1,5 @@
 # A flask of naphtha (cleanliness D25) — the solvent for grease water will
-# not move. ⚠ Keep it from a flame: the vapour flashes.
+# not move. ⚠ Keep it from a flame: the vapor flashes.
 class: /platform/thing/Package
 data:
   shortDescription: flask of naphtha

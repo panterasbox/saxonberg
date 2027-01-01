@@ -1,5 +1,5 @@
 # `reboot cancel`, or a `reboot in` / `reboot at` later than the stop already
-# counting down, while the box itself is restarting (a signalled stop): the
+# counting down, while the box itself is restarting (a signaled stop): the
 # process exits at that zero whatever is scheduled, so a reboot can only
 # come sooner.
 facts: {}

@@ -18,7 +18,7 @@ data:
   label: Physics
   iscedf: "0533"  # ISCED-F 2013: physics
   description: >-
-    The measurable behaviour of matter and energy — pressure, density,
+    The measurable behavior of matter and energy — pressure, density,
     weight, current, the head on a water course. Reading an instrument and
     knowing what its answer is worth: which figure is a fact about the
     world and which is a fact about the dial.

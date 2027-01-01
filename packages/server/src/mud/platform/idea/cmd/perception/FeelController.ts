@@ -110,7 +110,7 @@ export default class FeelController extends SingleSenseControllerBase {
      * "an ice bin", "the well", or a bare proper name — so a literal
      * "The " in front of it produced "**The an ice bin** feels
      * comfortable." and, feeling yourself, "**The senses** feels
-     * comfortable." Capitalise what comes back instead.
+     * comfortable." Capitalize what comes back instead.
      *
      * Nobody had seen either sentence: `feel` was gated on a `touch`
      * modality no body plan granted, so the verb had never once run.
@@ -220,8 +220,8 @@ export default class FeelController extends SingleSenseControllerBase {
     if (env.solarW > 0 && inside > env.outsideK + 0.5) {
       return `the sun through the ${material} warms it.`;
     }
-    if (env.warmestNeighbour && inside > env.outsideK + 0.5) {
-      return `warmth comes through from ${env.warmestNeighbour}.`;
+    if (env.warmestNeighbor && inside > env.outsideK + 0.5) {
+      return `warmth comes through from ${env.warmestNeighbor}.`;
     }
     // Within a degree of outside AND standing open: the door is the
     // reason, and it is the one a player can do something about.

@@ -1,6 +1,6 @@
 # The dairywoman (dairy D14) — keeps the herd and does the milking. The
 # household exists so the herd is somebody's; staffing the hourly tap is
-# the ranching slate's (a seat that fulfils nothing here).
+# the ranching slate's (a seat that fulfills nothing here).
 class: /platform/agent/Cast
 extends: /stuff/agent/account-holder
 data:

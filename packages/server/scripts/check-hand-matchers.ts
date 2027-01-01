@@ -40,7 +40,7 @@
  *
  * `EXEMPT` names a file and a symbol, with the slate that retires it. A
  * search is not a name (`help search`, `who --country`); `hail` waits on
- * the signalling slate; the stream verbs read the wall clock (owner,
+ * the signaling slate; the stream verbs read the wall clock (owner,
  * 2026-11-20).
  */
 
@@ -66,7 +66,7 @@ export const ARTICLE_STRIP_CEILING = 0; // C5: 0 — every recorded name and slu
 // C6: 0 — records, labels, social and the controller leftovers through the
 // rule; the keyword substrate, parsers and validation exempt with reasons.
 // C5: 46 — the holders name their own entries (harbor, herds, fields,
-// bands, claims, ice, landings, loads, lines, moulds, cuts, metals, parts).
+// bands, claims, ice, landings, loads, lines, molds, cuts, metals, parts).
 export const HAND_COMPARE_CEILING = 0;
 /**
  * Measured at C0 (2026-11-21): 6. C1: 0 — rent, fire, the script `wait`, the
@@ -92,8 +92,8 @@ export interface MatcherSite {
  * and the slate or ruling that retires or keeps it.
  */
 export const EXEMPT: ReadonlyArray<{ file: string; symbol: string; why: string }> = [
-  { file: "lib/expanse/Hailable.ts", symbol: "*", why: "signalling-slate — hail's matchers" },
-  { file: "platform/idea/cmd/social/speech/HailController.ts", symbol: "*", why: "signalling-slate — hail's matchers" },
+  { file: "lib/expanse/Hailable.ts", symbol: "*", why: "signaling-slate — hail's matchers" },
+  { file: "platform/idea/cmd/social/speech/HailController.ts", symbol: "*", why: "signaling-slate — hail's matchers" },
   { file: "platform/idea/catalogue/HelpCatalogue.ts", symbol: "HelpCatalogue.search", why: "a search is not a name" },
   { file: "platform/idea/catalogue/HelpCatalogue.ts", symbol: "HelpCatalogue.typeaheadMatch", why: "a search is not a name" },
   { file: "platform/idea/cmd/social/people/WhoController.ts", symbol: "*", why: "`who --country` is a search, not a name" },

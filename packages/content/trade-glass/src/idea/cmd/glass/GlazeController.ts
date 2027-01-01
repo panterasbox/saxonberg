@@ -1,7 +1,7 @@
 /**
  * GlazeController — `glaze <pane> in <window>`: set a blown pane in a
  * window. The pane sets itself (`GlassSheet.glazeInto`): the window takes its
- * derived transmittance — a green pane colours the room green — and the
+ * derived transmittance — a green pane colors the room green — and the
  * pane is consumed. A window already glazed refuses (C14).
  */
 

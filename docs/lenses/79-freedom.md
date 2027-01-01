@@ -154,7 +154,7 @@ should therefore not ask *how free does this make the player* but
 
 **Lens 2 manufactures this problem on purpose.** *Build whatever you
 want and show it off* is a blank canvas, and a blank canvas is
-paralysing to most people most of the time. Nothing in the rubric asks
+paralyzing to most people most of the time. Nothing in the rubric asks
 whether an expressive surface is *enterable* — only whether it is
 expressive. A sandbox nobody knows how to start using scores full marks
 on lens 2 and produces nothing.

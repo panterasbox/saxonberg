@@ -61,8 +61,8 @@ import { MaterialApi } from '../../api/material';
 const SOUND_CONDITION = 0.5;
 /** What a lead run's bulge leaves it at — mendable. */
 const LEAD_BURST_CONDITION = 0.4;
-/** Litres a metre of house pipe holds (half-inch bore, near enough). */
-const LITRES_PER_M = 0.2;
+/** Liters a meter of house pipe holds (half-inch bore, near enough). */
+const LITERS_PER_M = 0.2;
 
 export type PipeRunKind = 'room' | 'service';
 
@@ -269,8 +269,8 @@ export default class PipeRun extends PipeRunBase {
     // dries: the one drip (matter-model-overlaps D10), so it is a TRANSFER
     // that never mixes into another liquid lying there. What the surface
     // cannot hold, or a floor already wet with something else, soaks away.
-    const litres = Math.max(1, this.lengthM * LITRES_PER_M) * 20;
-    BulkableApi.drip({ off: this as unknown as Stuff, material: this.carried(), litres, payload: null });
+    const liters = Math.max(1, this.lengthM * LITERS_PER_M) * 20;
+    BulkableApi.drip({ off: this as unknown as Stuff, material: this.carried(), liters, payload: null });
   }
 
   /**
@@ -301,7 +301,7 @@ export default class PipeRun extends PipeRunBase {
     const water = this.carried();
     if (this.isBulkEmpty('interior')) {
       this.setBulkMaterial('interior', water);
-      this.setBulkAmount('interior', Quantity.of(this.lengthM * LITRES_PER_M, 'L'));
+      this.setBulkAmount('interior', Quantity.of(this.lengthM * LITERS_PER_M, 'L'));
     }
     if (chemistry !== null) {
       const p = this.getBulkPayload('interior') ?? {};

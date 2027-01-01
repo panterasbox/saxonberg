@@ -81,8 +81,8 @@ import {
  * What left the set is `/trade/distilling/thing/still`, which authored
  * neither a mass nor a material for the whole life of the pack. It has
  * one now (240 kg of copper and fieldstone) because the whiskey build
- * made it a vessel that holds sixty litres, and a thing that holds sixty
- * litres of anything had better have a weight.
+ * made it a vessel that holds sixty liters, and a thing that holds sixty
+ * liters of anything had better have a weight.
  */
 /**
  * ⭐ **Lowered 241 → 240 by the reachability sweep (2026-10-07)**, and

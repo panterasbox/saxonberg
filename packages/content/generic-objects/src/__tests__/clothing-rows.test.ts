@@ -56,8 +56,8 @@ function rows(dir: string): Row[] {
 }
 
 const CLOTHING = rows(CLOTHES);
-const ARMOUR = rows(ARMOR);
-const ALL = [...CLOTHING, ...ARMOUR];
+const ARMOR_ROWS = rows(ARMOR);
+const ALL = [...CLOTHING, ...ARMOR_ROWS];
 
 describe("every worn row is a real physical object", () => {
   it("there are twenty clothing rows and six armor rows", () => {
@@ -78,7 +78,7 @@ describe("every worn row is a real physical object", () => {
     // mittens, oilskin, work shirt, work jacket).
     // ⚠ 20 → 21: the sleep build's nightshirt.
     expect(CLOTHING).toHaveLength(21);
-    expect(ARMOUR).toHaveLength(6);
+    expect(ARMOR_ROWS).toHaveLength(6);
   });
 
   it.each(ALL.map((r) => [r.file, r] as const))(
@@ -144,7 +144,7 @@ describe("every worn row is a real physical object", () => {
 });
 
 describe("⚠ a material must not assert a CONSTRUCTION", () => {
-  it("no fibre row's appearance names a weave", () => {
+  it("no fiber row's appearance names a weave", () => {
     // `appearance: thick woven wool` said wool could only ever be
     // woven, which is false — wool is also felted, knitted and fulled,
     // and `woven` is a form a garment carries, not something the
@@ -162,9 +162,9 @@ describe("⚠ a material must not assert a CONSTRUCTION", () => {
     }
   });
 
-  it("every fibre is classified cellulose or protein — the dyeing axis", () => {
+  it("every fiber is classified cellulose or protein — the dyeing axis", () => {
     // Not decoration: cellulose does not hold metal ions, so a plant
-    // fibre needs a tannin pre-mordant where wool takes alum directly.
+    // fiber needs a tannin pre-mordant where wool takes alum directly.
     // Nothing else in the model distinguishes the two.
     const textiles = join(
       here, "..", "..", "..", "base-library",
@@ -175,7 +175,7 @@ describe("⚠ a material must not assert a CONSTRUCTION", () => {
         data?: { tags?: string[] };
       };
       const tags = doc.data?.tags ?? [];
-      if (!tags.includes("fibre")) continue;
+      if (!tags.includes("fiber")) continue;
       expect(
         tags.includes("cellulose") || tags.includes("protein"),
       ).toBe(true);

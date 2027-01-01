@@ -21,7 +21,7 @@ data:
   shortDescription: maple sapling
   keywords: [sapling, maple, tree, standard, "maple sapling"]
   longDescription: |
-    A maple sapling, straight and grey-barked, with leaves too big for it.
+    A maple sapling, straight and gray-barked, with leaves too big for it.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum
   mass: 2
   standardMaterialPath: /stuff/idea/material/wood/maple
@@ -29,7 +29,7 @@ data:
   profile:
     moistureHappyAt: 0.25
     moistureWiltAt: 0.05
-    litresPerGameDay: 0.35
+    litersPerGameDay: 0.35
     luxHappyAt: 20
     luxDarkAt: 3
     rootDemand:

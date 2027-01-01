@@ -2,7 +2,7 @@
  * ⭐⭐ **Salt has three sources, and this file is the wiring that makes that
  * one good rather than three.**
  *
- * A face you cut (capital and labour) · pans the sun works (patience, and rain
+ * A face you cut (capital and labor) · pans the sun works (patience, and rain
  * sets you back) · brine you boil (fast, and the fuel is what the charcoal
  * burner also wants). One good, three cost structures, and **where a person
  * lives decides which one they use** — which is only true if all three end in
@@ -10,7 +10,7 @@
  *
  * ⚠ So this test reads the shipped ROWS rather than the mechanism. The
  * arithmetic is the kernel's (`lib/maturation/__tests__/Evaporative.test.ts`
- * pins the concentrate/dilute/finish/boil behaviour on a synthetic profile);
+ * pins the concentrate/dilute/finish/boil behavior on a synthetic profile);
  * what only a pack test can see is whether the profile's `inputCategory`
  * actually matches the tag the sea water carries, and whether the three
  * sources name one path.
@@ -100,7 +100,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
 
   it('the face — the halite band `wins:` the material, as BULK', () => {
     // ⭐ A material path rather than a row path, which is what says *bulk into
-    // a vessel*: rock salt is shovelled into something you carry, exactly as
+    // a vessel*: rock salt is shoveled into something you carry, exactly as
     // pan salt ends up in the pan. One shape, so `cure` never learns which
     // source its salt came from.
     const column = data(
@@ -110,7 +110,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     const halite = bands.find((b) => b.host?.includes('halite'));
     expect(halite).toBeDefined();
     expect(halite!.wins).toBe(SALT_MATERIAL);
-    // ⚠ And it is recognised as bulk by the `/idea/material/` infix, which is
+    // ⚠ And it is recognized as bulk by the `/idea/material/` infix, which is
     // the discriminator the working reads. If the path shape changed, this is
     // the assertion that would notice.
     expect(halite!.wins).toContain('/idea/material/');
@@ -129,7 +129,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
 describe('the two apparatuses are ROWS, and neither is a class', () => {
   it('⭐ the pan is a `SaltPan` — maturing, and the mold its salt sets in', () => {
     const pan = row(`${PACK}content/trade/quarrying/thing/salt-pan.yaml`);
-    // ⭐ (ceramics W8) A `SaltPan`: the kernel `Mould` keeps the crop and
+    // ⭐ (ceramics W8) A `SaltPan`: the kernel `Mold` keeps the crop and
     // drains the bittern below; `MaturingMixin` takes the water.
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
     const d = (pan.data ?? {}) as Record<string, unknown>;

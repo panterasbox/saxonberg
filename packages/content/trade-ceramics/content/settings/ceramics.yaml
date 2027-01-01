@@ -12,7 +12,7 @@ settings:
     value: "40"
 
   # Kneading a temper pit's clay: game-minutes of both hands in it, and the
-  # litres of the pit's water a kilogram of clay takes up to the window.
+  # liters of the pit's water a kilogram of clay takes up to the window.
   - key: ceramics.temper.minutes
     value: "20"
 
@@ -33,7 +33,7 @@ settings:
   - key: ceramics.wall.factor.expert
     value: "0.85"
 
-  # The largest vessel a band can raise, litres — asked for more, the
+  # The largest vessel a band can raise, liters — asked for more, the
   # refusal names the band.
   - key: ceramics.wall.maxL.untrained
     value: "0.5"
@@ -47,7 +47,7 @@ settings:
     value: "30"
 
   # A day at the brick table: its hours, and the bricks an hour a band
-  # moulds (a master's gang makes thousands).
+  # molds (a master's gang makes thousands).
   - key: ceramics.brickTable.hours
     value: "8"
   - key: ceramics.brickTable.rate.untrained
@@ -66,11 +66,11 @@ settings:
     value: "30"
 
   # ⭐ The clamp (ceramics D15): one burn, three bodies by where each brick
-  # sat. At the clamp row's burn (1474 K, draught 0.6) the middle holds
+  # sat. At the clamp row's burn (1474 K, draft 0.6) the middle holds
   # ≈ 1366 K — sound earthenware after three days; the fire channels run
   # × 1.25 ≈ 1707 K, past the clay's 1560 K scorch — clinker; the casing
   # × 0.9 ≈ 1229 K — terracotta, the soft place brick. A starved burn
-  # (`--draught half`) is reducing: the middle comes out blue.
+  # (`--damper half`) is reducing: the middle comes out blue.
   - key: ceramics.clamp.channelFactor
     value: "1.25"
   - key: ceramics.clamp.skinFactor

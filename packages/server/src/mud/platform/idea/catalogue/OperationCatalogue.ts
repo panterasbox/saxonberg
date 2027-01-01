@@ -13,7 +13,7 @@ import { CompetenceBand } from "../../../lib/advancement/CompetenceBand";
 import type { BoundaryRole } from "../../../lib/security/BoundaryRole";
 import {
   OPERATION_RESOLUTIONS,
-  type AnaesthesiaNeed,
+  type AnesthesiaNeed,
   type OperationAddresses,
   type OperationDescriptor,
   type OperationResolution,
@@ -75,9 +75,9 @@ function buildDescriptor(d: Record<string, unknown>, key: string): OperationDesc
   )
     ? (d.resolution as OperationResolution)
     : "surgery";
-  const anaesthesia: AnaesthesiaNeed =
-    d.anaesthesia === "required" || d.anaesthesia === "none"
-      ? d.anaesthesia
+  const anesthesia: AnesthesiaNeed =
+    d.anesthesia === "required" || d.anesthesia === "none"
+      ? d.anesthesia
       : "advised";
   return {
     key,
@@ -91,7 +91,7 @@ function buildDescriptor(d: Record<string, unknown>, key: string): OperationDesc
     },
     bloodCostL: typeof d.bloodCostL === "number" ? d.bloodCostL : 0,
     baseDurationS: typeof d.baseDurationS === "number" ? d.baseDurationS : 120,
-    anaesthesia,
+    anesthesia,
     resolution,
     posture: d.posture === "any" ? "any" : "lying",
     difficulty:

@@ -6,7 +6,7 @@
  * or the identification surface. A thing is blessable when its author
  * says so.
  *
- * ## The two behaviours, and why they are here rather than elsewhere
+ * ## The two behaviors, and why they are here rather than elsewhere
  *
  * **Hidden until revealed.** The true band is the item's own fact; what
  * the world knows about it is a separate, also-per-instance fact. The
@@ -14,7 +14,7 @@
  * ground truth (engine-side only), `getBlessingBucket()` is what
  * anything player-facing may act on. Stack identity keys on the
  * **bucket**, so two unknown items merge regardless of their true state
- * and merge behaviour leaks nothing.
+ * and merge behavior leaks nothing.
  *
  * Note that BUC's revelation is **per-instance**, unlike wave 5's
  * per-class identification: knowing what a potion of healing *is* tells
@@ -74,7 +74,7 @@ export interface Blessable {
    *
    * Keying identity on this rather than on {@link getBlessing} is what
    * closes the leak: two *unknown* items merge regardless of their true
-   * state, so merge behaviour carries no information. A stack that
+   * state, so merge behavior carries no information. A stack that
    * silently refused to merge would be a free curse detector.
    */
   getBlessingBucket(): BlessingBucket;

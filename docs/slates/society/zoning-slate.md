@@ -91,7 +91,7 @@ money, and the existing geography leaves one answer:
   warehousing, the abattoir. Effluent flows *away* from the sacred
   Confluence and out to sea.
 - **West bank** — and **Wharfside is already proto-industrial**:
-  dockers, fish market, river-trade broker, labelled *labor +
+  dockers, fish market, river-trade broker, labeled *labor +
   logistics* in the existing design.
 - **Up-valley** stays extraction and agriculture, already off-map on
   purpose.
@@ -245,7 +245,7 @@ real one at the edges.**
 > propagates.**
 
 A foundry is a heat source + a sound source + a smoke source; a tannery
-is odour + water contamination; a stockyard is smell + sound + disease.
+is odor + water contamination; a stockyard is smell + sound + disease.
 **Nothing new emits — things that already emit are sited badly.**
 
 ### ⭐⭐ Three kinds of externality, three regulatory forms
@@ -296,19 +296,19 @@ is the first thing to build.**
 > from the city) is still this slate's to make; only the underlying
 > relation was the open dependency.
 
-### ⭐⭐ Odour is the nuisance you can only prove by testimony
+### ⭐⭐ Odor is the nuisance you can only prove by testimony
 
 Carve it out deliberately. An instrument reads **concentration**; it
 cannot read **offensiveness**, which is a human judgment — and real
-odour disputes genuinely turn on **witness panels**, not meters.
+odor disputes genuinely turn on **witness panels**, not meters.
 
-So odour is the one channel that **does not yield to instrumentation**,
+So odor is the one channel that **does not yield to instrumentation**,
 sending its cases to the [enforcement slate](./enforcement-slate.md)'s
 testimony machinery instead: **claims not queries, with corroboration
 as the mechanic.**
 
 > **One channel that resists measurement keeps the courts from becoming
-> a readout** — and it is honest rather than cute: this is how odour
+> a readout** — and it is honest rather than cute: this is how odor
 > nuisance actually litigates.
 
 ### ⭐ The activity emits, not the building

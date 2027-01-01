@@ -77,7 +77,7 @@ const FELLING = 'felling';
 const BOLE_PATH = '/trade/forestry/thing/bole';
 const LOG_PATH = '/trade/forestry/thing/log';
 const BRASH_PATH = '/trade/forestry/thing/brash';
-/** Cubic metres of trunk a standard yields — what the mint sizes by. */
+/** Cubic meters of trunk a standard yields — what the mint sizes by. */
 const BOLE_M3 = 0.9;
 /** Cross-cut lengths a standard's bole carries. */
 const BOLE_LENGTHS = 6;

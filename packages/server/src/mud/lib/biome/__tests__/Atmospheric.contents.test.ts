@@ -2,7 +2,7 @@
  * What the medium CARRIES — the contents substrate.
  *
  * ⭐⭐ The identity tag says what the medium IS; the contents say what is
- * in it, as litres per litre keyed by Material template path. The two are
+ * in it, as liters per liter keyed by Material template path. The two are
  * independent on purpose: a room full of smoke still reads `air`, because
  * that is what is actually true of a room full of smoke.
  *
@@ -97,7 +97,7 @@ describe('AtmosphericMixin — what the medium carries', () => {
     StuffApi.clearAll();
   });
 
-  it('litres go in as a fraction of the scope volume, and the air share falls', () => {
+  it('liters go in as a fraction of the scope volume, and the air share falls', () => {
     const zone = makeStuff(() => new CartesianZone());
     const r = room(zone, 0); // 3 m cells → 27 m³ → 27 000 L
     expect(r.getVolume()?.rawValue()).toBe(27);
@@ -247,7 +247,7 @@ describe('AtmosphericMixin — what the medium carries', () => {
     expect(BiomeApi.isBreathableMixture('air', [])).toBe(true);
     expect(BiomeApi.isBreathableMixture('water', [])).toBe(false);
     // ⚠ The threshold is a DISPLACEMENT figure: 0.76 air share leaves
-    // about 16 % oxygen, which is where a person starts labouring. 20 %
+    // about 16 % oxygen, which is where a person starts laboring. 20 %
     // exhaust is still breathable; 30 % is not.
     //
     // ⭐ It is NOT a toxicity figure, and the difference is load-bearing:

@@ -51,12 +51,12 @@ function makeCoffee(): Material {
   }, `/stuff/idea/material/_flask/coffee-${coffeeCounter}`) as unknown as Material;
 }
 
-function flask(litres: number, tempK: number, sealed = true): Flask {
+function flask(liters: number, tempK: number, sealed = true): Flask {
   return makeStuff(() => {
     const f = new Flask();
     f.interiorBulk = true;
     f.setBulkMaterial("interior", coffee);
-    f.setBulkAmount("interior", Quantity.of(litres, "L"));
+    f.setBulkAmount("interior", Quantity.of(liters, "L"));
     f.setOpen(!sealed);
     f.setLastAmbientK(295);
     f.setContentsTemperature(tempK);
@@ -64,13 +64,13 @@ function flask(litres: number, tempK: number, sealed = true): Flask {
   });
 }
 
-function mug(litres: number, tempK: number): Receptacle {
+function mug(liters: number, tempK: number): Receptacle {
   return makeStuff(() => {
     const m = new Receptacle();
     m.interiorBulk = true;
-    if (litres > 0) {
+    if (liters > 0) {
       m.setBulkMaterial("interior", coffee);
-      m.setBulkAmount("interior", Quantity.of(litres, "L"));
+      m.setBulkAmount("interior", Quantity.of(liters, "L"));
     }
     m.setLastAmbientK(295);
     m.setContentsTemperature(tempK);
@@ -127,14 +127,14 @@ describe("Flask — thermos acceptance battery", () => {
   // keeps the contents in; it does not keep the heat in.
   function shutOrOpen<T extends Package | Vat>(
     make: () => T,
-    litres: number,
+    liters: number,
     tempK: number,
     shut: boolean,
   ): T {
     return makeStuff(() => {
       const v = make();
       v.setBulkMaterial("interior", coffee);
-      v.setBulkAmount("interior", Quantity.of(litres, "L"));
+      v.setBulkAmount("interior", Quantity.of(liters, "L"));
       v.setOpen(!shut);
       v.setLastAmbientK(295);
       v.setContentsTemperature(tempK);
@@ -171,7 +171,7 @@ describe("Flask — thermos acceptance battery", () => {
     const m = mug(0, 295); // empty, cold
     BulkableApi.transfer(t.getBulk("interior"), m.getBulk("interior"), {
       kind: "measure",
-      litres: 0.2,
+      liters: 0.2,
       mode: "lenient",
     });
     expect(tempOf(m)).toBeCloseTo(360, 0); // took the thermos's heat
@@ -184,7 +184,7 @@ describe("Flask — thermos acceptance battery", () => {
     const sink = mug(0, 295);
     BulkableApi.transfer(half.getBulk("interior"), sink.getBulk("interior"), {
       kind: "measure",
-      litres: 0.3,
+      liters: 0.3,
       mode: "lenient",
     });
     tick(600);
@@ -197,7 +197,7 @@ describe("Flask — thermos acceptance battery", () => {
     const cold = flask(0.3, 300, false); // more cold coffee
     BulkableApi.transfer(cold.getBulk("interior"), hot.getBulk("interior"), {
       kind: "measure",
-      litres: 0.3,
+      liters: 0.3,
       mode: "lenient",
     });
     // 0.1 L @ 360 + 0.3 L @ 300 → (0.1*360 + 0.3*300)/0.4 = 315 K.
@@ -218,9 +218,9 @@ describe("Flask — thermos acceptance battery", () => {
     }, `/stuff/idea/material/_flask/clay-${coffeeCounter}`) as unknown as Material;
   }
 
-  function pot(kg: number, tempK: number, litres = 0): Receptacle {
+  function pot(kg: number, tempK: number, liters = 0): Receptacle {
     const body = clay();
-    const p = mug(litres, tempK);
+    const p = mug(liters, tempK);
     p.setMaterial(body);
     p.setMass(Quantity.of(kg, "kg"));
     return p;
@@ -231,7 +231,7 @@ describe("Flask — thermos acceptance battery", () => {
     const p = pot(4, 295); // 4 kg of clay: 3520 J/K
     BulkableApi.transfer(hot.getBulk("interior"), p.getBulk("interior"), {
       kind: "measure",
-      litres: 0.005, // 5 g of coffee: ~21 J/K
+      liters: 0.005, // 5 g of coffee: ~21 J/K
       mode: "lenient",
     });
     // (21·330 + 3520·295) / 3541 ≈ 295.2 K — a drip, not a 35 K step.
@@ -244,7 +244,7 @@ describe("Flask — thermos acceptance battery", () => {
     const p = pot(4, 295);
     BulkableApi.transfer(hot.getBulk("interior"), p.getBulk("interior"), {
       kind: "measure",
-      litres: 1, // 4186 J/K
+      liters: 1, // 4186 J/K
       mode: "lenient",
     });
     // (4186·360 + 3520·295) / 7706 ≈ 330.3 K: the cold pot chilled the pour.
@@ -256,7 +256,7 @@ describe("Flask — thermos acceptance battery", () => {
     const p = pot(2, 300, 0.5); // 0.5 L @ 300 (2093 J/K) + 2 kg clay (1760 J/K)
     BulkableApi.transfer(hot.getBulk("interior"), p.getBulk("interior"), {
       kind: "measure",
-      litres: 0.5, // 2093 J/K @ 360
+      liters: 0.5, // 2093 J/K @ 360
       mode: "lenient",
     });
     const expected = (2093 * 360 + (2093 + 1760) * 300) / (2093 + 2093 + 1760);

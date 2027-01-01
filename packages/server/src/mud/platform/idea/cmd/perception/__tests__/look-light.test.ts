@@ -3,7 +3,7 @@
  * acceptance 1 true with nothing authored anywhere: the same room at
  * noon and at midnight renders two different things.
  *
- * Three behaviours, and the second is the one that matters:
+ * Three behaviors, and the second is the one that matters:
  *
  *   1. At `lit` and `bright` the room says nothing about its light.
  *      Light you only notice when there is too little of it or too much.
@@ -17,7 +17,7 @@
  * ⚠⚠ The light line rides its own UNCARDED scene, which is why the
  * bodies are collected separately here rather than joined. Everything
  * folded into the room body is handed to `CardApi.open` as `prose` and
- * then suppressed from the transcript in favour of a card that renders
+ * then suppressed from the transcript in favor of a card that renders
  * FIELDS and never the handed prose — so a room-level line folded in
  * reaches the wire and is invisible in a browser. The trades-and-labor
  * drive found that for the help-wanted sign; it is not repeated here.
@@ -191,7 +191,7 @@ describe('⭐⭐ a dark room withholds its description', () => {
     };
   }
 
-  it('⭐ a fire seen in the dark you cannot see BY — its glow, by its colour, and its way (ceramics runs 31–32)', async () => {
+  it('⭐ a fire seen in the dark you cannot see BY — its glow, by its color, and its way (ceramics runs 31–32)', async () => {
     // A burning clamp next door lights this place too faintly to see by;
     // by moonlight the walk's three strongest sources were all sky, so the
     // glow is read off the emitter itself.
@@ -203,7 +203,7 @@ describe('⭐⭐ a dark room withholds its description', () => {
 
   it('⭐ a burning clamp glows by its OWN heat, on the one incandescence scale (R2-B3)', async () => {
     // Authored light 1700 K, but the clamp's chamber is at 1250 K: orange,
-    // the colour a kiln at that heat reads through its spy-hole.
+    // the color a kiln at that heat reads through its spy-hole.
     const { MixinApi } = await import('../../../../../api/mixin');
     const clamp = Object.assign(fire(120, 1700), { isLit: () => true, getHeldTemperatureK: () => 1250 });
     await eastTo([clamp]);

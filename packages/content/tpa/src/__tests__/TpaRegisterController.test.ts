@@ -55,12 +55,12 @@ const NODE = "/system/tpa/thing/test-gate";
 class Node extends FastTravelMixin(NamedMixin(Good)) {
   static _mixinName = "Node";
 }
-class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
+class Traveler extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   SensorMixin(
     CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
   ),
 )))) {
-  static _mixinName = "Traveller";
+  static _mixinName = "Traveler";
 }
 
 function ctx(giver: Stuff, location: Stuff, source: Stuff): CommandContext {
@@ -79,10 +79,10 @@ function ctx(giver: Stuff, location: Stuff, source: Stuff): CommandContext {
   });
 }
 
-/** A traveller with a line — their own credentials, where `register` writes. */
-async function makeTraveller(): Promise<Traveller> {
+/** A traveler with a line — their own credentials, where `register` writes. */
+async function makeTraveler(): Promise<Traveler> {
   const t = makeStuff(() => {
-    const a = new Traveller();
+    const a = new Traveler();
     a.setName("alice");
     return a;
   });
@@ -94,8 +94,8 @@ async function makeTraveller(): Promise<Traveller> {
   return t;
 }
 
-/** The traveller's line — the one holder of their credentials. */
-function travelCredential(t: Traveller): CredentialWallet {
+/** The traveler's line — the one holder of their credentials. */
+function travelCredential(t: Traveler): CredentialWallet {
   return t;
 }
 
@@ -107,7 +107,7 @@ describe("tpa register — AC14, registering costs nothing", () => {
     "a %s node registers for FREE — no money leaves by any door",
     async (directionality) => {
       const loc = makeStuff(() => new Place());
-      const giver = await makeTraveller();
+      const giver = await makeTraveler();
       const node = makeStuff(() => {
         const n = new Node();
         n.setName("the test gate");
@@ -141,7 +141,7 @@ describe("tpa register — AC14, registering costs nothing", () => {
 
   it("a departures-only node has nothing to register, and still charges nothing", async () => {
     const loc = makeStuff(() => new Place());
-    const giver = await makeTraveller();
+    const giver = await makeTraveler();
     const node = makeStuff(() => {
       const n = new Node();
       n.setName("the one-way gate");
@@ -174,7 +174,7 @@ describe("tpa register — what it says", () => {
 
   it("records, then says the pass already has it", async () => {
     const loc = makeStuff(() => new Place());
-    const giver = await makeTraveller();
+    const giver = await makeTraveler();
     const node = makeStuff(() => {
       const n = new Node();
       n.setName("the test gate");
@@ -205,7 +205,7 @@ describe("tpa register — what it says", () => {
 
   it("with no terminal as the source, refuses by its row", async () => {
     const loc = makeStuff(() => new Place());
-    const giver = await makeTraveller();
+    const giver = await makeTraveler();
     ContainmentApi.move(giver, loc);
     const c = ctx(giver, loc, loc);
     await TestHarnessApi.actAs(c.commandGiver, () =>

@@ -1,7 +1,7 @@
 /**
  * `measure size` — a brick against the statute brick (ceramics D30, S11):
  * a brick of the statute's volume reads true; one struck from an oversize
- * mould reads OVER, off standard, by the polity's own unit.
+ * mold reads OVER, off standard, by the polity's own unit.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -81,7 +81,7 @@ let seq = 0;
 
 beforeEach(() => {
   StuffApi.clearAll();
-  // A practised hand with a good rule: the blur is a hair's breadth.
+  // A practiced hand with a good rule: the blur is a hair's breadth.
   vi.spyOn(SizeReading.prototype as never, 'bandOf').mockResolvedValue('proficient' as never);
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
@@ -103,7 +103,7 @@ describe('measure size', () => {
     expect(await measureBrick(2.99)).toMatch(/true brick by Testtown/);
   });
 
-  it('⭐ a brick from an oversize mould is OVER the statute — off standard', async () => {
+  it('⭐ a brick from an oversize mold is OVER the statute — off standard', async () => {
     expect(await measureBrick(3.6)).toMatch(/OVER Testtown's statute brick.*off standard/);
   });
 

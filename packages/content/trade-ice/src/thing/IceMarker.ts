@@ -2,7 +2,7 @@
  * IceMarker — the marker that scores a grid across the ice so it can be
  * cut into blocks of one size (storage-and-ice D19). ⭐ ONE class, two
  * rungs, both rows: a hand marker (a 30 cm grid, a person pushing it) and
- * an ice plough (a 56 cm grid, a horse in the traces — refused unless a
+ * an ice plow (a 56 cm grid, a horse in the traces — refused unless a
  * draft animal is out on the ice with you). Affords `groove`.
  */
 
@@ -15,7 +15,7 @@ const GROOVE = ['trade/ice/cmd/ice/groove.yaml'];
 export default class IceMarker extends Tool {
   static fieldMeta: FieldMeta = {
     gridM: { persistent: true, authorable: true },
-    draught: { persistent: true, authorable: true },
+    draft: { persistent: true, authorable: true },
   };
 
   static commandContributions: CommandContributions = {
@@ -26,13 +26,13 @@ export default class IceMarker extends Tool {
   /** The grid's spacing, m: the side of the block it marks out. */
   public gridM = 0.3;
   /** Who pulls it: a person, or a horse. */
-  public draught: 'hand' | 'horse' = 'hand';
+  public draft: 'hand' | 'horse' = 'hand';
 
   public getGridM(): number {
     return this.gridM > 0 ? this.gridM : 0.3;
   }
 
-  public getDraught(): 'hand' | 'horse' {
-    return this.draught === 'horse' ? 'horse' : 'hand';
+  public getDraft(): 'hand' | 'horse' {
+    return this.draft === 'horse' ? 'horse' : 'hand';
   }
 }

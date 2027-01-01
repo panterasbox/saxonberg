@@ -147,7 +147,7 @@ Hinkley both score 4 of 16, and need completely different lists.
 ## 3. ⭐⭐⭐ Specialization — a city is where the general store fragments
 
 The difference between a village and a city is not *more*. It is Adam
-Smith: **the division of labour is limited by the extent of the market.**
+Smith: **the division of labor is limited by the extent of the market.**
 
 > **In a village one shop meets many needs. In a city many shops each meet
 > one.**
@@ -403,7 +403,7 @@ nothing invented. What changes is only which is *cheapest*:
 > ⭐⭐⭐ **The driver of the whole progression is TRANSACTION COST — which is
 > literally Coase.** The firm exists because using the market has costs.
 > Here the commission and the haul **are** those costs, so vertical
-> integration emerges exactly when organising internally is cheaper than
+> integration emerges exactly when organizing internally is cheaper than
 > transacting. **Not a metaphor — the actual mechanism, and it will be
 > observable.**
 
@@ -456,7 +456,7 @@ the room they meet in — which is what makes the market square
 load-bearing rather than scenery: it is not where you shop, it is where
 the realm clears.
 
-Three ways the city is already the centre in **shipped** content, none of
+Three ways the city is already the center in **shipped** content, none of
 them said out loud until now:
 
 - **Capital.** Rejection's businesses declare `banksAt: goodkin` — the
@@ -502,7 +502,7 @@ von Thünen** — nobody has cashed it:
   right, and it happened by good instinct rather than by rule.
 - perishable, high-value, short window → **preserve, or be close.** Heart's
   Delight gets the cannery and the drying yards for exactly this reason.
-- residential outbids agriculture near the centre → **Hinkley is the near
+- residential outbids agriculture near the center → **Hinkley is the near
   ring** and grows gardens, not fields.
 
 Freight is the *optimization*, not the prerequisite:
@@ -742,7 +742,7 @@ no law needed) → **Heart's Delight** (seasonal, custom-governed) →
 
 | game | the lesson |
 |---|---|
-| **Banished** | ⭐ **no tools = everyone works at 25 %.** Tools are a multiplier on *all* labour, which makes the smithy the most load-bearing building in a settlement. And there is no money at all — the economy is **time**. |
+| **Banished** | ⭐ **no tools = everyone works at 25 %.** Tools are a multiplier on *all* labor, which makes the smithy the most load-bearing building in a settlement. And there is no money at all — the economy is **time**. |
 | **Farthest Frontier** | **food variety** — a monotonous diet sickens. That single rule is why a settlement needs more than one farm type, and it is an argument for the six farm shapes that is not "realism". Also per-field soil and rotation. |
 | **Manor Lords** | ⭐⭐ **the burgage plot** — the residential parcel *is* the production unit. And **housing tiers gate on reachable services**, which is a far better residence ladder than square footage: the support venues are what upgrade your home. |
 | **Foundation** | ⭐ **paint a zone, let individuals build in it** — the only one of the five whose model matches our doctrine. Plus the **monument builder** (freeform authored construction as *expression* inside a sim — our version is facades + furnishing + studio) and the **three estates** (development as a *political* choice: which power the settlement serves). |
@@ -850,5 +850,5 @@ Rejection's is **pay Friday**, or setting day. Hinkley's is the District's
 - **Does a locality set its own zoning, and who decides?** The answer
   should be *the polity*, which makes it civics rather than authoring —
   and makes Hinkley's never-used District the obvious first test.
-- **What is a business worth?** Unmodelled; `appraisal` is a shipped
+- **What is a business worth?** Unmodeled; `appraisal` is a shipped
   Discipline with nothing to appraise.

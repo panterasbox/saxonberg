@@ -5,7 +5,7 @@
 # piece. Carved from a riven blank (`carve bowstave`); a bowyer buys
 # them seasoned and keeps them years.
 #
-# Riven, never sawn: a stave whose fibres are cut across snaps at the
+# Riven, never sawn: a stave whose fibers are cut across snaps at the
 # first full draw. The bill names this row with `material: yew`; one
 # carved from an ash blank is an ash bow, and a worse one.
 extends: /stuff/thing/kind/riven-timber

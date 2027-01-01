@@ -113,7 +113,7 @@ function animal(o: AnimalOpts = {}) {
     },
     rememberFollowed: (p: Stuff) => followed.push(p),
     // ⭐ Memory, not navigation: the animal walks toward the earliest
-    // place it still recognises. See `BondedMixin.rememberPlace`.
+    // place it still recognizes. See `BondedMixin.rememberPlace`.
     getTrail: () => o.trail ?? [],
     rememberPlace: (p: string) => remembered.push(p),
     creditHomeCandidate: (place: string, day: number) =>
@@ -494,7 +494,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
 
   it('⭐⭐ steps toward the earliest place it REMEMBERS', async () => {
     // Home is three rooms off and not adjacent. It heads for the oldest
-    // thing it recognises, which is the one nearest home — so it never
+    // thing it recognizes, which is the one nearest home — so it never
     // walks away from home, and takes any shortcut it knows.
     const here = room('here');
     const known = room('known');

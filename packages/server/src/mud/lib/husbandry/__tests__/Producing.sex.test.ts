@@ -26,12 +26,12 @@ const TAPS: TapSpec[] = [
     key: 'milk',
     yieldRow: '/x/milk',
     perGameDay: 20,
-    behaviour: 'expire',
+    behavior: 'expire',
     windowDays: 1,
     restDays: 3,
   },
   // Wool authors no sex: either gives it.
-  { key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behaviour: 'continuous', windowDays: 0 },
+  { key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behavior: 'continuous', windowDays: 0 },
 ];
 
 class TestBeast extends ProducingMixin(Creature) {}

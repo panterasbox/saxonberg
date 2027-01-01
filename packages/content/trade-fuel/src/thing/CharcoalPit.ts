@@ -7,7 +7,7 @@
  * Charring is not lighting a fire — it is running a fire that is
  * deliberately starving. The volatiles cook out and leave, the carbon
  * stays, and the collier's whole job for three days is holding the
- * draught between two ways of losing everything:
+ * draft between two ways of losing everything:
  *
  *  - **too much air** and the charge CATCHES: at or above
  *    `fire.air.flamingCompleteness` a flame can burn in the heap, so the
@@ -24,7 +24,7 @@
  * (`FireLogic.mediumBurns`), and a burn that took too much air is ordinary
  * combustion. The lengths themselves BECOME charcoal — the same lengths,
  * a quarter of their mass. What stays here is the trade's verb and the
- * heap's dials (`draught`, its ceiling heat), authored on the row.
+ * heap's dials (`damper`, its ceiling heat), authored on the row.
  *
  * Nothing rolls: a collier who learns the number gets it right every time.
  * What competence is FOR here is knowing what to set, not being allowed to.
@@ -65,7 +65,7 @@ export type CharRefusal =
 export interface CharBegin {
   /** A spent chimney was relaid from the charge. */
   laid: boolean;
-  draught: number;
+  damper: number;
 }
 
 /** What the clamp opened on — every length is what the heat made of it. */
@@ -149,7 +149,7 @@ export default class CharcoalPit extends CharcoalPitBase {
       effortW: 0,
       slots: ['attention'],
       host: this as unknown as Stuff,
-      facts: { laid, draught: this.getDraught() },
+      facts: { laid, damper: this.getDamper() },
       onComplete: async () => ({ ok: true, facts: await this.openClamp(actor, lengths) }),
     };
   }

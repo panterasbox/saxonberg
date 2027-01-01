@@ -31,7 +31,7 @@ help: |
   ⭐ **Getting dressed takes time.** A shirt is a moment; a mail hauberk
   is minutes, and the difference is the weight of the thing. Your hands
   are busy while you do it — your voice is not — and if you are
-  interrupted, whatever went on stays on. You cannot armour up once the
+  interrupted, whatever went on stays on. You cannot armor up once the
   fighting has started.
 
   `equip <thing> --from <container>` reaches into a chest or a wardrobe

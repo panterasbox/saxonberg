@@ -74,7 +74,7 @@ and the exit is always *bring it in*.
 | corrosion (oxidation) | metals | water + oxygen, salt accelerates; ~0 in dry air or anoxic water | wetness · dissolved oxygen (underwater § 15) · salinity |
 | rot (fungi, bacteria) | wood, cloth, leather, paper | moisture above a threshold (wood above ~20 % MC), oxygen, warmth | ⭐ wood's equilibrium moisture from humidity (assembly's seasoning, `Evaporation`) |
 | organisms | specific materials | shipworm (salt, warm), woodworm, moths on wool | salinity, temperature, a material tag |
-| light (UV) | dyes, fibres, rubber | sun exposure | ✅ textiles' photochemical fade; sky exposure and daylight |
+| light (UV) | dyes, fibers, rubber | sun exposure | ✅ textiles' photochemical fade; sky exposure and daylight |
 | ⭐ frost | porous wet stone, brick | freeze–thaw cycles while saturated | ✅ the freeze–thaw count (brickmaking § 2) |
 | ⭐ abrasion | anything | windblown sand, flowing water, foot traffic | the river's current, the weather |
 

@@ -131,7 +131,7 @@ describe('ConditionApi.die — one transition', () => {
     expect(corpse.isDestroyed()).toBe(false);
     expect(corpse.getCauseOfDeath()).toBe('hypothermia');
     expect(corpse.getLifecycleState()).toBe('dead');
-    // The forensic record travelled — the vital signs as they stood. This
+    // The forensic record traveled — the vital signs as they stood. This
     // is the assertion the old test made on the same object.
     expect(corpse.getVitalSign('coreTemperature').rawValue()).toBe(
       temperatureAtDeath,

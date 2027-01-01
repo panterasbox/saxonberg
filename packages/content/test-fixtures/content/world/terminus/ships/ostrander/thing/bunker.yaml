@@ -11,7 +11,7 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
   # She lies at the quay with her bin full: enough wood to make the woodyard
-  # twelve kilometres up, and some over (the drive found her fire dying a
-  # kilometre out with an empty bin).
+  # twelve kilometers up, and some over (the drive found her fire dying a
+  # kilometer out with an empty bin).
   props:
     - { template: /trade/forestry/thing/cordwood, count: 40 }

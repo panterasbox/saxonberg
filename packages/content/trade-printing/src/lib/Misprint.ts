@@ -8,7 +8,7 @@
  * A value object: what it decides is a function of its salt.
  */
 
-/** The letters a compositor confuses — the turned and the neighbouring sorts. */
+/** The letters a compositor confuses — the turned and the neighboring sorts. */
 const CONFUSED: Readonly<Record<string, string>> = {
   b: 'd', d: 'b', p: 'q', q: 'p', n: 'u', u: 'n', e: 'c', c: 'e', i: 'l', l: 'i', m: 'n', h: 'b',
   a: 'o', o: 'a', s: 'z', t: 'f', f: 't', r: 'n', g: 'q', v: 'y', y: 'v', w: 'v', k: 'h', j: 'i', x: 'z', z: 's',

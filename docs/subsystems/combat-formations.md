@@ -175,7 +175,7 @@ has no reward knobs**: each actor banks their own signatures; the economy
 holds because defense is generative, openings are ally-exploitable, and
 competence is the exchange rate — the gym proves the mentored apprentice
 survives a foe the same apprentice cannot beat alone. Master-Apprentice
-exists to **codify emergent behaviour rather than fight it**: players
+exists to **codify emergent behavior rather than fight it**: players
 will power-level, kite and exploit, and in a multiplayer world that
 cannot be stopped — so the preset names the practice and rules it, and
 the mentored pair does it by the engine's rules instead of around them.

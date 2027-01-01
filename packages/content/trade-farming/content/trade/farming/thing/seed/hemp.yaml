@@ -5,7 +5,7 @@ data:
   shortDescription: packet of hemp seed
   keywords: [seed, seeds, packet, "hemp seed", hemp]
   longDescription: |
-    Round grey-green seeds with a marbled shell, hard as shot.
+    Round gray-green seeds with a marbled shell, hard as shot.
   growsIntoPath: /trade/farming/thing/plant/hemp
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa
   mass: 0.05

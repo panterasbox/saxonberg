@@ -18,7 +18,7 @@ out against two consumers that turn out to need different instruments.
 
 ---
 
-## 1. The asymmetry that organises everything
+## 1. The asymmetry that organizes everything
 
 | | **the automata** | **the NPC brain** |
 |---|---|---|
@@ -30,7 +30,7 @@ out against two consumers that turn out to need different instruments.
 An allowance is the wrong tool for the brain because **demand
 concentrates** — a handful of named characters absorb nearly all of it,
 and most NPCs should never be listening anyway (the witness gate is a
-design decision, not an optimisation).
+design decision, not an optimization).
 
 ### The brain's ladder
 
@@ -44,7 +44,7 @@ design decision, not an optimisation).
   better, so allocation hits a **per-character ceiling and spills over.**
   That is how money at the high end buys **breadth instead of depth.**
 
-## 2. ⭐⭐⭐ Narration is PARCELLED — a correction
+## 2. ⭐⭐⭐ Narration is PARCELED — a correction
 
 An earlier pass argued ambient narration is non-excludable and should be
 commons-funded as a separate line. **Wrong**, and
@@ -66,12 +66,12 @@ Three things the correction buys:
 3. ⭐⭐⭐ **It makes the declaration a creative decision with a budget
    behind it: the author chooses the mix.** A sparse wilderness declares
    a slow narrator and no NPCs; a tavern declares two NPCs and no
-   narrator. **That only exists because narration is parcelled**, and it
+   narrator. **That only exists because narration is parceled**, and it
    is lens 2 with teeth.
 
 ⭐ **And narration-for-the-player is a different product**: the automata
 in *narrator mode* — scoped to you, funded from the automata line,
-colouring your experience anywhere. The player's voice over the world's
+coloring your experience anywhere. The player's voice over the world's
 voice, and the lines stay apart because the deciders do.
 
 ## 3. ⭐⭐⭐ Three units, one per layer
@@ -180,7 +180,7 @@ people's keys at all is a real decision rather than a solved one.
 
 1. ⭐⭐ **The style is a shared asset.** A style row declares a prompt
    block, palette, avoid list, model floor and supported channels — and
-   **a different provider cannot honour it.** BYO breaks the one
+   **a different provider cannot honor it.** BYO breaks the one
    mechanism [illustration-slate](./illustration-slate.md)'s gallery
    depends on.
 2. The output is a **durable shared artifact** — it lands in our bucket
@@ -252,7 +252,7 @@ would be write amplification for data the warehouse holds better.
 > **You cannot sell what you never held.** There is no balance; the share
 > is recomputed on every read and the quota expires.
 
-⚠⚠ **And a tradeable share inverts the behaviour we want: the optimal
+⚠⚠ **And a tradeable share inverts the behavior we want: the optimal
 play becomes acquire-and-hold-for-resale.** You would get a quiet world
 with a liquid market in its own voice.
 
@@ -343,7 +343,7 @@ problem returns in the other currency.
 
 ## 9. The cap stack
 
-| | guard | behaviour when hit |
+| | guard | behavior when hit |
 |---|---|---|
 | **A** | **per-actor rate** (token bucket) | ⭐ the burst guard — a week's quota cannot go in ten minutes |
 | **B** | **per-actor soft cap** (~80%) | ⭐ **a report, not a block.** You learn the declaration was low *before* the throttle |
@@ -363,7 +363,7 @@ TPA's **arming floor and amber band** over a derived rate
 
 A–E are **our** logic, and our logic can be wrong: a retry loop, a cache
 that stops hitting, a brain stuck in a tool loop. **The last line of
-defence must not live inside the thing that might be causing the
+defense must not live inside the thing that might be causing the
 problem.**
 
 > ⭐⭐ **And give each budget line its own provider workspace with its own
@@ -445,7 +445,7 @@ Error rate, 429s, p99 latency. And the reason it is a *cost* guard:
 consult is worse than no consult.* "Your automaton is thinking slowly
 today" beats a twelve-second hang.
 
-### Behaviour
+### Behavior
 
 - **tool-loop detection** for the brain — task budgets are *advisory*; a
   breaker is enforcement;

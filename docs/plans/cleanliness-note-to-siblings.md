@@ -23,7 +23,7 @@ build's review-log entry kept, `pnpm install` for the lock,
   `CraftingApi.fulfillingHand(giver, venue, discipline?)` with the
   discipline read off the Tariff row (`serviceDisciplines: {wash:
   textiles}`), `Tariff.quoteFor(lines)`, `collectMinor`, one collector,
-  one durative helper, one refusal constant; Soilable/Labelled composed
+  one durative helper, one refusal constant; Soilable/Labeled composed
   OUTERMOST on your recomposed `Chair`/`Garment`; `seasonPhrase()` added
   to your `Timber` chain; bleach rot and vitriol burns call
   `wear(dose, 'corrosion')`; the dead Flued `wear()` deleted; the survey
@@ -54,7 +54,7 @@ build's review-log entry kept, `pnpm install` for the lock,
 1. **`onGrade`.** Keep floor MATERIAL resolution (rung 3 ground-beneath,
    rung 4 `floorDefaults`) on today's answer, or prove the ground kind
    byte-identical for every structure member — as written, the
-   terminal's six rooms and every `Ship` cabin (one implicit storey) flip
+   terminal's six rooms and every `Ship` cabin (one implicit level) flip
    from boards to earth, which changes our `cleaningMethod` and
    `soilFeetOf`. We pin the drive floors' kinds after your merge either way.
 2. **`ambientSource: sky`.** Say in D4/W1 that an AUTHORED `ambientSource`
@@ -113,12 +113,12 @@ build's review-log entry kept, `pnpm install` for the lock,
    enclosure/roof authoring; rebase on our `kitchen.yaml` Window (and its
    dropped `ambientSource: sky`) if we landed first.
 5. **W7 `Material.ts` / `wood/oak.yaml`:** expect our `ashFraction`,
-   `combustionProducts`, `flammableLimit`, `vapourLPerLPerHour`; union.
+   `combustionProducts`, `flammableLimit`, `vaporLPerLPerHour`; union.
    ⚠ `wood/ash.yaml` is the TREE; our residue is `organic/ash.yaml`.
 6. **W7 `SurveyController`:** put `fabricReport` lines after the holding
    line and before our floor line; the digit regex covers both.
 7. Optional: a spread form of `wear()` on `AssembledMixin` for chemistry
-   that soaks every line of one fibre; otherwise we document the
+   that soaks every line of one fiber; otherwise we document the
    single-line limit.
 8. Cobbler shop: consider `PersistentLocale` once we land
    (its traffic-soiled floor survives a restart); author `enclosure:` +

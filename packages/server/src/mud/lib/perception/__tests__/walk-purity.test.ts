@@ -19,7 +19,7 @@ import Good from '../../stuff/Good';
 import Location from '../../place/Location';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Syrup from '../../../platform/idea/material/Syrup';
-import { MouldMixin } from '../../mould/Mould';
+import { MoldMixin } from '../../mold/Mold';
 import { DurableMixin } from '../../material/Durable';
 import { CraftedMixin } from '../../craft/Crafted';
 import { ThermalMixin } from '../../thermal/Thermal';
@@ -50,7 +50,7 @@ import { Creature } from '../../creature/Creature';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import '../../../platform/idea/registry/WorldClockRegistry';
 
-class PurityHoop extends MouldMixin(
+class PurityHoop extends MoldMixin(
   DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),
 ) {
   static _mixinName = 'PurityHoop';
@@ -81,7 +81,7 @@ function syrup(path: string, setup: (m: Syrup) => void): Syrup {
   }, path) as unknown as Syrup;
 }
 
-function fill<T extends Stuff>(v: T, mat: Syrup, litres: number, tempK: number): T {
+function fill<T extends Stuff>(v: T, mat: Syrup, liters: number, tempK: number): T {
   const b = v as unknown as {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -93,7 +93,7 @@ function fill<T extends Stuff>(v: T, mat: Syrup, litres: number, tempK: number):
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(10, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   b.setStampedTemperatureK(tempK);
   b.setLastAmbientK(tempK);
   return v;

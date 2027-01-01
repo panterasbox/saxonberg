@@ -110,7 +110,7 @@ describe("shell.result", () => {
  * ⚠⚠ **The rule lives in ONE place, and this is why.**
  *
  * Both filters lived inside `CardFeed` — the DESKTOP rail — so the
- * phone's inline stack honoured neither. Decision 11's entire payoff is
+ * phone's inline stack honored neither. Decision 11's entire payoff is
  * *mobile may default to filtering `shell.result` out of the terminal*,
  * and the mobile path was the one that ignored it. Found by driving at
  * 390px; every component test passed, because they all render the path

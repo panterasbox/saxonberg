@@ -7,7 +7,7 @@
  * never named by a template's `class:`, so the lib/obj taxonomy leaves
  * it here in `lib/`.
  *
- * ⚠ **Behaviour does not live here.** `@CallSecurity` is inert on a
+ * ⚠ **Behavior does not live here.** `@CallSecurity` is inert on a
  * Document — one is constructed with `new` and never passes through
  * `ProxyApi.wrap`, and instance-method gating is enforced by that
  * proxy. So every mutation lives on the gated `WikiRegistry` singleton
@@ -45,7 +45,7 @@ import type { SpoilerLevel } from './render';
  * are other Documents and **compilation units** — YAML files,
  * TypeScript modules, and interfaces, which is what a mixin is. The
  * case this design started from (a player understanding a thing's
- * architecture as a consumer and as labour) is a MIXIN, which has no
+ * architecture as a consumer and as labor) is a MIXIN, which has no
  * `domain` row at all.
  */
 export type SubjectKind = 'template' | 'mixin' | 'command' | 'composition';
@@ -120,7 +120,7 @@ export class WikiPage extends Document {
   /** The renameable name within {@link namespace}. Unique with aliases. */
   slug = '';
 
-  /** The access + organisation axis. Anchors to a `WikiNamespaceZone`. */
+  /** The access + organization axis. Anchors to a `WikiNamespaceZone`. */
   namespace = '';
 
   /** Display title. The slug is the NAME; this is what a reader sees. */
@@ -316,7 +316,7 @@ export class WikiPage extends Document {
   }
 
   /**
-   * Normalise a name for the uniqueness index. Slugs and aliases share
+   * Normalize a name for the uniqueness index. Slugs and aliases share
    * ONE name space within a namespace (a name resolves to at most one
    * page), so the comparison has to be the same in both directions:
    * case-folded, whitespace collapsed to hyphens.
@@ -386,7 +386,7 @@ export class WikiPage extends Document {
   }
 
   /**
-   * Every `[[Page]]` reference in a body, normalised, deduplicated.
+   * Every `[[Page]]` reference in a body, normalized, deduplicated.
    *
    * The input to all four maintenance reports — backlinks, wanted
    * pages, orphans — which are the reports that keep a wiki from

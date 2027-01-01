@@ -5,7 +5,7 @@ data:
   censusKey: mixer:cranberry-juice
   shortDescription: "bottle of cranberry juice"
   keywords: [cranberry, juice, bottle, mixer, "bottle of cranberry juice"]
-  longDescription: "A one-litre screw-capped bottle of cranberry juice, the bottling floor's plain label."
+  longDescription: "A one-liter screw-capped bottle of cranberry juice, the bottling floor's plain label."
   interiorMaterial: /trade/bottling/idea/material/cranberry-juice
   interiorAmount: 1
   materialTags: ["mixer", "cranberry-juice"]

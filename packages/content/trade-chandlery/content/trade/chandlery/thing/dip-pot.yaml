@@ -19,7 +19,7 @@ data:
     that nobody has ever scraped off.
   category: dip-pot
   interiorBulk: true
-  # Two litres — enough for a long afternoon's dipping, which is about
+  # Two liters — enough for a long afternoon's dipping, which is about
   # sixteen candles.
   interiorCapacity: 2
   _materialPath: /stuff/idea/material/element/iron

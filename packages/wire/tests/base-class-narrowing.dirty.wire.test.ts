@@ -7,7 +7,7 @@
  * stops having weather. So the drive reads the surface where a claim IS
  * visible — the wiki's `<composition>` panel, which derives itself from
  * the running world every time somebody opens the page — and then drives
- * the two behaviours the subtraction paid for:
+ * the two behaviors the subtraction paid for:
  *
  *  - **a thing in a bag is no longer frozen in time**, which it was, for
  *    every perishable any player has ever carried;
@@ -170,7 +170,7 @@ async function at(where: string, tag: string, seated = false): Promise<Session> 
  *
  * Whether bare `look` SHOULD fill an optional target from focus is a
  * live question for the perception subsystem and not this build's; the
- * drive states the behaviour rather than working around it silently.
+ * drive states the behavior rather than working around it silently.
  */
 async function roomText(s: Session): Promise<string> {
   await s.drainProse();
@@ -507,7 +507,7 @@ suite('C — the coach', () => {
   it('⭐⭐ inside a shut coach, the air is the COACH’S and says why', async () => {
     /*
      * ⚠⚠ **The band does not move, and that is the honest answer.**
-     * Five cubic metres behind a centimetre of oak is U ≈ 250 W/K and
+     * Five cubic meters behind a centimeter of oak is U ≈ 250 W/K and
      * τ ≈ 75 s: an EMPTY shut coach genuinely IS at street temperature
      * within a minute or two. To move the band you light something —
      * a carriage foot-warmer, historically exact, and what the plan
@@ -663,7 +663,7 @@ suite('D — the containers that lost their weather still hold things', () => {
  *
  * ⚠⚠ **Nothing ever stamped one, so nothing behaved differently**, which
  * is precisely why this part is written against the inverse panel and
- * not against a behaviour: there is no behaviour to catch. The defect
+ * not against a behavior: there is no behavior to catch. The defect
  * was entirely in what the classes CLAIMED, the claim is the documented
  * author surface, and the panel is where a player reads it.
  *
@@ -989,7 +989,7 @@ suite('F — a key the applier never writes is a key nobody wrote', () => {
  *
  * ⚠ Nothing ever called any of it — the defect was in what the classes
  * CLAIMED — so like part E this reads the panel for the claim, and
- * drives the two behaviours the move had to keep and the one it nearly
+ * drives the two behaviors the move had to keep and the one it nearly
  * broke.
  */
 
@@ -1063,7 +1063,7 @@ suite('G — a horse is not a person, and a wolf fights back', () => {
     // proved by the next checkpoint binding it, which is a stronger
     // statement than a render anyway.
     // ⚠ Matched on the long description, not the presentation: the
-    // unlit yard renders an unrecognised agent as *"someone"*, so the
+    // unlit yard renders an unrecognized agent as *"someone"*, so the
     // noun phrase is no evidence here and the prose is.
     const said = squash(plain(await (await carter.cmd('look horse')).said()));
     expect(said, 'the horse renders at all').toMatch(
@@ -1085,7 +1085,7 @@ suite('G — a horse is not a person, and a wolf fights back', () => {
      * competence band (`HaulageRig.canHitch` — *"the ACTOR's competence
      * decides, not the hauler's"*), and a fresh founder has no
      * transcript, so the act legitimately refuses. That is shipped
-     * behaviour and not this build's. ⭐⭐ But `hitch-refused` is the
+     * behavior and not this build's. ⭐⭐ But `hitch-refused` is the
      * CONTROLLER's veto, and reaching it means the binder had already
      * resolved the horse against `requires: HaulerMixin` — which is the
      * whole question. A horse that had lost `Hauler` refuses EARLIER,

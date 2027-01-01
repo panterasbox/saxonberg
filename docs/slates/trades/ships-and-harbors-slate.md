@@ -12,11 +12,11 @@
 > where they stand. Compacted 2026-11-04 against the harbors build's code.
 > **Left:** a hove-to ship's water drifting with the set · `course` refused
 > for her own BOATS in the water · a ship among an authored water's places
-> (room to room, admission by draught and beam) · boats as Durable chattel
+> (room to room, admission by draft and beam) · boats as Durable chattel
 > assemblies · a building naming the warren inside it · how else a ship is
 > got (commissioned, claimed abandoned, inherited) · a second register,
 > re-flagging, flags of convenience, the stateless ship · false and struck
-> colours, the horizon reading the flown flag · letters of marque,
+> colors, the horizon reading the flown flag · letters of marque,
 > navigation acts · archetypes on all three Structure kinds, media by
 > parts, the hovercraft · the craft catalogue · the anchorage reached by
 > boat, anchorage dues · leased berths and the liveaboard's address ·
@@ -51,7 +51,7 @@ clock) · [location.md](../../subsystems/location.md) (Warrens) ·
 (marks) · [content-packs.md](../../subsystems/content-packs.md) (the
 `archetype` document kind) · [assembly.md](../../subsystems/assembly.md) ·
 [underwater-slate](../engine/underwater-slate.md) (and build-4's plan: the
-`ColumnWarren`, D7 neighbours, D9 sinking) · [river-slate](../world/river-slate.md)
+`ColumnWarren`, D7 neighbors, D9 sinking) · [river-slate](../world/river-slate.md)
 § 10 · [construction-slate](./construction-slate.md) ·
 [decomposition-slate](../engine/decomposition-slate.md) ·
 [wellbeing-slate](../engine/wellbeing-slate.md) · the sleep slate (cleanliness
@@ -78,7 +78,7 @@ A survey of what shipped found:
 
 **What holds**: *a boat is a thing you are in, a ship a place you are aboard*;
 the hull-as-Thing refusal; stations as `Chamber`s (*the station is where the
-gear is*); draught derived from the holds; one `Ship` across frames (river
+gear is*); draft derived from the holds; one `Ship` across frames (river
 slate); the berth as the liveaboard's address.
 
 ## 1. ⭐⭐⭐ Boats and ships — where each can be **[DECIDED]**
@@ -117,7 +117,7 @@ her PEOPLE in the water, `--leaving-them` records `abandonment`.*
 |---|---|---|
 | the expanse (or a lake you cannot see across) | budded where she stops | a course across the field; under way she is alongside nothing |
 | a river | the `RiverWarren`'s stretches + authored places | the river voyage — a distance along |
-| ⭐ a fully authored water (a mere, a basin, a canal, a lagoon) | the authored water places | **room to room through their water exits**; her position IS which room she is alongside; admission = her draught against the room's `depthM`, her beam against an exit's width |
+| ⭐ a fully authored water (a mere, a basin, a canal, a lagoon) | the authored water places | **room to room through their water exits**; her position IS which room she is alongside; admission = her draft against the room's `depthM`, her beam against an exit's width |
 
 *⚠ The river row is superseded by the river build → [river.md](../../subsystems/river.md) § Ships on a river: no `RiverWarren`, no stretch rooms — she is positioned on the LINE, alongside a landing when she lies within a rope's throw of it, and the landing's `aboard` is authored and names one ship.*
 
@@ -136,7 +136,7 @@ the degenerate case … there is no singleton-vs-multi branch."*
   singleton; a **kind** (a rowboat, a coracle) is cloned many times, **keyed
   by its chattel id**. `Boat` loses its singleton marker; owned boats ride
   chattel and the estate. Boats become **`Durable`**, **assemblies** (hull +
-  propulsion, the river slate), with **capacity** and **draught derived from
+  propulsion, the river slate), with **capacity** and **draft derived from
   load** (an overloaded boat rides low and swamps).
 - *Ships — shipped by the harbors build in another shape → [ship.md](../../subsystems/ship.md),
   [holding.md](../../subsystems/holding.md) § The lift landed, § Plans: the kernel
@@ -170,8 +170,8 @@ the degenerate case … there is no singleton-vs-multi branch."*
   **both** the port's and the flag's in harbor; **flags of convenience** —
   a polity can compete for registrations (lens 4 and 7); **an unregistered
   ship is stateless** and unprotected.
-- **The flown flag is a Thing; the registered flag a record** — false colours
-  (a ruse of war), striking colours (surrender), and the horizon reads the
+- **The flown flag is a Thing; the registered flag a record** — false colors
+  (a ruse of war), striking colors (surrender), and the horizon reads the
   flown flag at signal range. **A flag is a government's brand row** (the corpo
   subsystem's marks).
 - **Hooks**: letters of marque (privateering); navigation acts and
@@ -228,7 +228,7 @@ Singletons are **institutions afloat**; minted craft are **property**.
 | carrying | the coaster or packet (a kind; the *Hesper* its singleton) · the lighter · the barge (horse-drawn on the towpath) · the ferry (a singleton on its crossing) · the wherry · ⭐ the **bumboat** (a shop afloat, selling to ships at anchor) |
 | taking from the water | the fishing boat, then the smack · the whaler and her whaleboats · ⭐ the **dredger** (keeps channels deep — a public-works gig) |
 | ⭐ knowing the water | the **university's research vessel** (soundings, sampling, dredging, currents — and **charts that publish to the location graph**: the survey makes the sea known) · the **training ship** (*the university only teaches*: seamanship taught aboard) |
-| leisure and spectacle | ⭐ the **punt** · the excursion boat (tourism) · ⭐ **racing** (the regatta, a rowing eight) · ⭐ the **state barge** (ceremony) · ⭐ the **showboat** (a theatre afloat; possibly a floating studio) |
+| leisure and spectacle | ⭐ the **punt** · the excursion boat (tourism) · ⭐ **racing** (the regatta, a rowing eight) · ⭐ the **state barge** (ceremony) · ⭐ the **showboat** (a theater afloat; possibly a floating studio) |
 | service and the state | the pilot cutter · ⭐ the **lifeboat** (rescue — drowning is the most rescuable death) · ⭐ the **lightship** · the revenue cutter and the smuggler's lugger · the gunboat (at-sea mechanics) |
 | living and ending | the narrowboat and houseboat · ⭐ the **hulk** (warehouse, quarantine, ⚠ prison) · ⭐ the **funeral boat** (mortality's passage, a rite) · ⭐ the **iceboat** (winter on Hollow Mere's sheet) · the submarine (underwater's trench) · ⭐ the **hovercraft** |
 
@@ -259,7 +259,7 @@ address** (*your post goes to the berth*).
   harbor office, ⭐ the **harbormaster** (a seat, NPC or player) assigns a
   berth or sends you to the roads; **a leased berth** is its holder's.
 - The harbormaster keeps the **queue**, charges **dues** (banking's Terms),
-  and **refuses entry on a posted criterion** — draught, ⭐ **quarantine** (the
+  and **refuses entry on a posted criterion** — draft, ⭐ **quarantine** (the
   yellow flag), unpaid debt, an enemy flag — with an appeal (lens 7).
 - **Ownership is adjacent, never nested**: the water's holder holds the water
   (navigable § 5 stands); **quays and berths** belong to a **harbor
@@ -290,7 +290,7 @@ the bed band by *the wreck of the …*, her rooms under water, cargo and title
 intact; a boat sinks with what is in her. What remains:*
 
 - ⭐⭐ **Sinking** — build-4's plan supplies the pieces (the `ColumnWarren`'s
-  bands keyed `<surface>/<band>`; D7's authored neighbours beside a band; D9's
+  bands keyed `<surface>/<band>`; D7's authored neighbors beside a band; D9's
   *sinking goes to the bed band*):
   - ⭐ **Air pockets** — a sealed upper compartment holds trapped air (build-4's
     air pocket, Boyle).
@@ -363,7 +363,7 @@ What falls out of shipped and designed work:
 | how the world works | `/system/water` ✅ | the expanse Warren; water rooms knowing their ships; tides (underwater build) |
 | | `/system/transport` ✅ | ⭐ the watercraft and harbor mechanism — minted Durable boats; **berths, moorings, slipways** as fixtures; davits; mooring by `course` |
 | | the kernel | `Ship` (floorplan, keyed rooms, `(extent, key)` membership); **civics' ship registers** and the flag state's law |
-| who makes | ⭐ **`trade-seafaring`** (new) | the mariner's trade — crews, masters, mates, the watch, seamanship and navigation (pilotage its discipline), shipping businesses, the sailor's labour market |
+| who makes | ⭐ **`trade-seafaring`** (new) | the mariner's trade — crews, masters, mates, the watch, seamanship and navigation (pilotage its discipline), shipping businesses, the sailor's labor market |
 | | `trade-haulage` ✅ | ⭐ widened to **carrying by any conveyance** — the **lighterman**, **stevedores and porters**, sea freight as hauls, the **waterman** and **the ferryman** (London's watermen and lightermen were one guild) |
 | | `trade-fishing` ✅ | the fleet's boats, the fish quay and market |
 | | `trade-diving` (build-4) | harbor works below the waterline |
@@ -395,7 +395,7 @@ estuary mouth (harbors P26, P4).*
 
 ## 12. The lens pass (2026-10-19)
 
-1. **Pedagogy** — buoyancy, draught and freeboard; leak against pump;
+1. **Pedagogy** — buoyancy, draft and freeboard; leak against pump;
    construction sequencing and load paths; the ship's geography as class;
    seasickness and sea legs; watches breaking sleep; flag-state law; lofting,
    clinker vs carvel, why caulking wears.
@@ -407,7 +407,7 @@ estuary mouth (harbors P26, P4).*
    foul air, the scaffold and the saw pit, the wreck with her cargo still in her
    hold. **Participation** — seafaring, watermen and lightermen, the
    harbormaster, the pilot, the shipwright, boatbuilder and caulker, the
-   builder, architect and labourer, the lifeboat crew; *can the polity do
+   builder, architect and laborer, the lifeboat crew; *can the polity do
    something we didn't want?* — flags of convenience, quarantine, jerry-building.
 4. **Values** — ⚠ crimping and the press gang, steerage and emigrant ships,
    prison hulks, collapse: **coercion is never a mechanic**; stranding someone is
@@ -613,7 +613,7 @@ stories lean on it (Monte Cristo's Morrel, Moby-Dick's lay):
   the whole ship — the university's research vessel).
 - ⭐ **The sea's financial instruments** — **insurance** began here (Lloyd's,
   1680s: underwriters take shares of a ship's risk; the premium is their
-  judgement, never an engine gauge); ⭐ **general average** (Rhodian law: cargo
+  judgment, never an engine gauge); ⭐ **general average** (Rhodian law: cargo
   jettisoned to save the ship is a loss **every owner shares in proportion** —
   derivable); ⭐ **bottomry** (a loan secured on the ship, **repaid only if she
   arrives** — credit's Terms with a verifiable arrival condition).
@@ -629,7 +629,7 @@ almshouses) and **the Company of Watermen and Lightermen** (1555 — the river's
 boatmen; licensing who may ply for hire, regulated fares, seven-year
 apprenticeship). The guild slate's own rules: *the grain of a guild is a
 career* (deep-sea and river are two careers, two trades); *wings, never forks*
-is for flavours of one vocation, not two vocations. So: **the mariners' guild
+is for flavors of one vocation, not two vocations. So: **the mariners' guild
 lives** (the proving case — public functions, the map room, the call to
 distress, recognition in any port); **the watermen's charter ships as a RUIN**
 — a shuttered Watermen's Hall in the harbor district, its charter readable on
@@ -641,7 +641,7 @@ monopoly) by archaeology, reopenable when the river has the traffic.
 ### The harbormaster's day **[DECIDED]**
 
 A day run **on the tide**. An arrival **hails** the harbor office and is worked
-through **health** (quarantine), **draught against the bar** (in now, or wait for
+through **health** (quarantine), **draft against the bar** (in now, or wait for
 the flood), **a pilot** if required, and **a berth or the anchorage** (by length,
 archetype — fish to the fish quay — and the queue). **Dues are derived**: tonnage
 dues from her kind's dimensions, wharfage by cargo landed, at posted rates. **The
@@ -705,7 +705,7 @@ never rolled. Lightering and kedging stay deferred.
 **The pilot's work**: ⭐ the **pilot cutter** waits outside the bar; an incoming
 ship meets it (an encounter, a budded room) and the pilot boards — ⭐ cutters
 **raced** to be first, the first aboard taking the fee; **the pilot takes the
-conn** (her course follows his claims); the fee by draught and size at posted
+conn** (her course follows his claims); the fee by draft and size at posted
 rates; ⭐ **compulsory pilotage** above a size, by the harbormaster's posted
 criterion; **licensing** by the flag state or the mariners' guild; ⚠ **the
 master keeps legal responsibility** — fault is the accountability ledger's,
@@ -870,7 +870,7 @@ deep dredged, 4,700 new species, oceanography founded.
 
 *"Pedagogy of what? 'The sea' isn't one thing… you're teaching a little bit of
 everything — the slice of everything that matters at sea."* **No oceanography
-discipline.** The sea is where many disciplines are practised under one set of
+discipline.** The sea is where many disciplines are practiced under one set of
 conditions — physics (waves, pressure, buoyancy, sound in water), chemistry (salinity,
 dissolved oxygen, corrosion), geology (the bed), life by band, navigation (astronomy's
 slice), weather-reading, and every trade aboard. **The research ship is a rotation of
@@ -895,7 +895,7 @@ are rows adapted to four conditions, and the adaptation is derivable:**
 ⭐ **A land instrument still works at sea, only worse** — its error bracket **widens with
 the ship's motion**, derived from the sea state: the shipped instrumentation model
 (*competence resolves detail, never access*; **the instrument sets a ceiling**) — a
-gimballed instrument's ceiling holds in a seaway, a lab instrument's collapses. Lens 1:
+gimbaled instrument's ceiling holds in a seaway, a lab instrument's collapses. Lens 1:
 *why every instrument on a ship looks the way it does* is the sea's physics.
 
 ## 23. Drill-down: the passenger's voyage, and the cruise ship (2026-10-19) **[DECIDED]**

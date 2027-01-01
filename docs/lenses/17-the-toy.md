@@ -123,7 +123,7 @@ We derive everything. Lens 1 makes that a virtue at the level of the
 
 > ⚠ **Lens 1's derive-everything discipline governs the toy. It does not
 > obviously govern the game built on top of it.** A borrowed
-> known-good game layer over an honestly-modelled medium is what GTA
+> known-good game layer over an honestly-modeled medium is what GTA
 > actually is, and it is not a compromise of the model.
 
 That is a live question for the quest and progression work, and the

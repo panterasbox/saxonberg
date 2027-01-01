@@ -23,7 +23,7 @@ const SPECIES = '/stuff/idea/species/_test/glanded';
 const PLAN = '/stuff/idea/species/BodyPlan/_test-glanded';
 const FLESH = '/stuff/idea/material/tissue/flesh';
 
-const MILK: TapSpec = { key: 'milk', yieldRow: '/x/milk', perGameDay: 10, behaviour: 'accrue', windowDays: 10 };
+const MILK: TapSpec = { key: 'milk', yieldRow: '/x/milk', perGameDay: 10, behavior: 'accrue', windowDays: 10 };
 
 class TestBeast extends ProducingMixin(Creature) {}
 

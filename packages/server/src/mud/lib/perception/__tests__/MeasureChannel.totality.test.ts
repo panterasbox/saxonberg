@@ -5,8 +5,8 @@
  * measurement verb carries a channel.*
  *
  * It is written as a **source scan over the perception controllers**
- * rather than as per-controller behavioural assertions, and that is
- * deliberate. A behavioural test only covers the verbs someone
+ * rather than as per-controller behavioral assertions, and that is
+ * deliberate. A behavioral test only covers the verbs someone
  * remembered to write a test for; the defect this build fixes was
  * precisely a reading nobody had looked at (`analyze electrical`
  * rendered conductivity, resistance and potential through bare
@@ -175,7 +175,7 @@ describe('measurement readings — no bare numerics', () => {
     for (const { name, src } of controllerSources()) {
       // Each call's argument list, up to the closing paren. Channels
       // always ride an inline object literal, so a call with no
-      // `channel:` in it is un-channelled.
+      // `channel:` in it is un-channeled.
       for (const m of src.matchAll(/\.formatMml\(([^;]*?)\)\s*\}/g)) {
         if (!/channel:/.test(m[1]!)) offenders.push(`${name}: ${m[0]}`);
       }

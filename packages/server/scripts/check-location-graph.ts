@@ -38,7 +38,7 @@
  * room are COUNTED against ceilings that may fall and never rise. The
  * three error rules have no ceiling: they are not questions.
  *
- * CI-gating; self-enrols, because `lint:family` derives its roster from
+ * CI-gating; self-enrolls, because `lint:family` derives its roster from
  * `package.json`.
  */
 
@@ -407,7 +407,7 @@ export function scanLocationGraph(idx: InheritanceIndex = inheritanceIndex()): G
 function conditionalKindFindings(idx: InheritanceIndex): string[] {
   const sources = packSources();
   const out: string[] = [];
-  // ⚠ Memoised BY CLASS PATH: 1,500-odd rows name a couple of hundred
+  // ⚠ Memoized BY CLASS PATH: 1,500-odd rows name a couple of hundred
   // distinct classes, so a read per ROW would be an order of magnitude
   // of wasted I/O.
   const seen = new Set<string>();

@@ -1,6 +1,6 @@
 /**
- * The brand palette — docs/design/handoff/DESIGN-SYSTEM.md § Colour, the
- * Ink (dark) theme. The three official colours are exact:
+ * The brand palette — docs/design/handoff/DESIGN-SYSTEM.md § Color, the
+ * Ink (dark) theme. The three official colors are exact:
  * Old Glory Blue #002868 · Old Glory Red #BF0A30 · White.
  *
  * ⚠ Red never touches blue: every red element carries white between it and

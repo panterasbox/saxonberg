@@ -27,14 +27,14 @@
  *
  * ## What a draw carries
  *
- * `getBulkPayloadForDraw(affordance, litres)` is the seam this mixin
+ * `getBulkPayloadForDraw(affordance, liters)` is the seam this mixin
  * exists to override. It answers with the **span** `[drawnL, drawnL + l]`
  * blended by volume: the dose (`dissolvedToxins`), the grade (the worst
  * band in the span — weakest-link, because a pour that caught the tails
- * is a pour with tails in it) and the maker. ⚠ Without the litres a
+ * is a pour with tails in it) and the maker. ⚠ Without the liters a
  * single pour started at the first drop would be stamped wholly as its
- * first fraction: three quarters of a litre of foreshots instead of the
- * honest thirty millilitres of them.
+ * first fraction: three quarters of a liter of foreshots instead of the
+ * honest thirty milliliters of them.
  *
  * ## The read is BLURRED — and the blur is optimistic
  *
@@ -64,7 +64,7 @@
  *
  * ⚠ **And nothing announces a boundary.** No note, no scene line, no
  * push. The character changes on the next `smell` and that is the whole
- * signal; a message would turn a judgement into a prompt.
+ * signal; a message would turn a judgment into a prompt.
  *
  * See `docs/subsystems/fractionation.md`.
  */
@@ -116,9 +116,9 @@ export const BLUR_BY_BAND: Record<CompetenceBandName, number> = {
 
 /** Public shape contributed by FractionatingMixin. */
 export interface Fractionating {
-  /** Litres the charge started at; `0` when idle. */
+  /** Liters the charge started at; `0` when idle. */
   getChargeL(): number;
-  /** Litres drawn off since the run started. */
+  /** Liters drawn off since the run started. */
   getDrawnL(): number;
   /** The run phase (reconciles on read). */
   getRunPhase(): RunPhase;
@@ -275,9 +275,9 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public runResidueFraction = 0;
 
-    /** Litres the charge started at. */
+    /** Liters the charge started at. */
     public chargeL = 0;
-    /** Litres drawn since the run began. */
+    /** Liters drawn since the run began. */
     public drawnL = 0;
     /** The phase. */
     public runPhase: RunPhase = 'idle';
@@ -423,7 +423,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       if (!MixinApi.isBulkable(self)) return;
       // ⭐⭐ **A column has no product to swap to** (found by the dairy
       // build): `separation: fractions` names a material per SPAN, and the
-      // read override below answers with the span the next litre is in. So
+      // read override below answers with the span the next liter is in. So
       // the stored interior stays the CHARGE and the run starts with no
       // swap. ⚠ This used to require a live `productMaterial` and return
       // otherwise — and the shipped refinery column authors `''`, so a
@@ -475,7 +475,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       self.setBulkPayload('interior', null);
     }
 
-    /** Litres at which the last fraction is exhausted. */
+    /** Liters at which the last fraction is exhausted. */
     protected residueFloorL(schedule: FractionSchedule): number {
       return this.chargeL * this.residueFractionOf(schedule);
     }
@@ -563,7 +563,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       return out;
     }
 
-    /** The fraction at cumulative drawn-litres `atL`, or `null` (residue). */
+    /** The fraction at cumulative drawn-liters `atL`, or `null` (residue). */
     protected fractionAtL(
       schedule: FractionSchedule,
       atL: number,
@@ -627,7 +627,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ The best-graded fraction anywhere in the window — the nose
       // hears what it wants to hear. Three samples are enough because a
       // fraction cannot be narrower than the window without the window
-      // already covering its neighbours.
+      // already covering its neighbors.
       const candidates = [
         here,
         this.fractionAtL(schedule, Math.max(0, this.drawnL - blur)),
@@ -670,7 +670,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
         this.reconcileRun();
       }
       // ⭐⭐⭐ In a COLUMN, what is in the slot is the material of the
-      // fraction the next litre is in — because a column separates one
+      // fraction the next liter is in — because a column separates one
       // substance into DIFFERENT substances and there is no such thing
       // as *the* product of it.
       //
@@ -721,10 +721,10 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       const floor = this.residueFloorL(schedule);
       let ceiling = Math.max(0, amount - floor);
       // ⭐⭐⭐ **A column will not hand you two substances in one cask.**
-      // Clamp at the boundary of the fraction the next litre is in, so a
+      // Clamp at the boundary of the fraction the next liter is in, so a
       // draw stops where the substance changes: you draw until the
       // character changes and you change casks. That is what *joint
-      // production* means at the tap, and it is the one behaviour that
+      // production* means at the tap, and it is the one behavior that
       // makes the barrel a sequence of decisions rather than a number.
       //
       // ⚠ A pot still does the opposite on purpose — a pour that
@@ -760,18 +760,18 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
      * this is where it moves — and the residue swap happens on the next
      * reconcile rather than here, so one code path owns the transition.
      */
-    public debitBulk(affordance: BulkAffordance, litres: number): void {
-      super.debitBulk(affordance, litres);
+    public debitBulk(affordance: BulkAffordance, liters: number): void {
+      super.debitBulk(affordance, liters);
       if (affordance !== 'interior') return;
-      if (this.runPhase === 'running' && litres > 0) {
-        this.drawnL += litres;
+      if (this.runPhase === 'running' && liters > 0) {
+        this.drawnL += liters;
       }
       this.reconcileRun();
     }
 
     /**
-     * ⭐⭐ **What `litres` drawn right now actually is** — the span
-     * `[drawnL, drawnL + litres]` of the schedule, blended by volume.
+     * ⭐⭐ **What `liters` drawn right now actually is** — the span
+     * `[drawnL, drawnL + liters]` of the schedule, blended by volume.
      *
      * A pour that straddles a boundary carries both sides in proportion:
      * the dose is the volume-weighted mean of the fractions' doses, and
@@ -781,7 +781,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public getBulkPayloadForDraw(
       affordance: BulkAffordance,
-      litres: number,
+      liters: number,
     ): BulkPayload | null {
       const self0 = this as unknown as Stuff;
       const base = MixinApi.isBulkable(self0)
@@ -792,7 +792,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       if (this.runPhase !== 'running' || this.chargeL <= 0) return base;
       const schedule = this.runSchedule();
       if (!schedule) return base;
-      const span = Math.max(0, litres);
+      const span = Math.max(0, liters);
       const fractions = this.effectiveFractions(schedule);
       let dose: ToxinTag[] = [];
       // ⭐⭐ The charge's own aromatics, carried over at each fraction's
@@ -824,7 +824,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
         startL = endL;
         if (startL >= end) break;
       }
-      // A zero-litre read (or a draw entirely past the last fraction)
+      // A zero-liter read (or a draw entirely past the last fraction)
       // reports the fraction at the cursor rather than nothing, so a
       // caller asking "what is coming off" gets an answer.
       if (covered <= 0) {

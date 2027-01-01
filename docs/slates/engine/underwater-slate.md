@@ -61,7 +61,7 @@ the namespace test (*is it true whether or not anyone participates?*):
 - **The physics is `/system/water`** and kernel seams: water as a state,
   the column, the body, the medium, buoyancy, tides. Rivers flow and people
   drown with nobody employed.
-- ⭐ **Diving is a trade, `/trade/diving`** (§ 11) — practised and
+- ⭐ **Diving is a trade, `/trade/diving`** (§ 11) — practiced and
   quittable. It owns gear, a discipline and services, and **no resource**:
   it is the alternate SITE for RGOs that already exist. *"Diving as a means
   to an end"* (2026-10-08) and *"diving is its own trade with its own
@@ -78,7 +78,7 @@ Kept from `Pool`, because it was right:
 - the floor IS the support state — the water's surface, ice, or ground —
   and holding its slot is standing on it; no per-occupant flag;
 - you swim iff you are in the water; a body in the water leaves by swimming;
-- ⭐ the build-4 principle, generalised: **a phase change never creates or
+- ⭐ the build-4 principle, generalized: **a phase change never creates or
   removes space.** Nor does a tide, a flood or a dive. What changes is what
   is underfoot, and what you are in.
 
@@ -92,7 +92,7 @@ water: { of: /stuff/idea/Watercourse/hollowmere, depthM: 4 }
 
 - **The datum** is the water's normal level — mean sea level, a mere's
   summer level, a river's normal stage. A tidepool is `depthM: -0.5`; at a
-  +1.5 m tide it is a metre deep.
+  +1.5 m tide it is a meter deep.
 - **The current medium derives** from the water's level now + `depthM`:
   dry · wading (up to about the chest) · swimming at the surface · a
   **column** below if deeper still · or frozen, the floor the ice sheet.
@@ -129,7 +129,7 @@ the sea.
 - **Sideways at depth follows the surface's water exits**, copied by the
   Warren — dive at the north cell, walk the bed south, surface in the south
   cell, whatever zone it is in.
-- **Authored rooms below are external neighbours** (the Warren's own test:
+- **Authored rooms below are external neighbors** (the Warren's own test:
   their existence does not depend on its policy) — a wreck, a reef,
   Atlantis's airlock, joined by ordinary exits.
 - **A band can appear or vanish** as the depth changes; the Warren reaps an
@@ -227,7 +227,7 @@ ranking body type is a productivity stat.
 
 A `Medium` row carries **physical properties** — density, thermal
 conductivity, how sound carries, whether it supports combustion, light
-attenuation and colour transmittance per metre, breathability — and the
+attenuation and color transmittance per meter, breathability — and the
 water's own row supplies per-water numbers (clarity, temperature, salinity,
 dissolved oxygen). Vacuum and smoke are later rows on the same shape.
 
@@ -268,10 +268,10 @@ collapse onto these seams, and the drive proves the list empty:
 7. **The airway is never consulted** — `eat`, `drink`, `sip`, `dose`,
    `smell`, `taste`, `blow`.
 8. **No drag** — combat, ranged, every swung tool (`hew`, `fell`, `rive`,
-   `plough`).
+   `plow`).
 9. **Posture and floor** — `sit`, `kneel`, `dig`, `plant`, `ditch` work in
    mid-water; § 3's floorless bands fix most.
-10. **Sight has no attenuation or colour filter** — `look`, `search`,
+10. **Sight has no attenuation or color filter** — `look`, `search`,
     `survey`, `sense` should degrade.
 11. **An exit with no `media` admits walking anywhere** — the gate must read
     the destination's medium (maritime's far-side rule).
@@ -292,7 +292,7 @@ kelp, and money (the implant).
 |---|---|
 | no fire, no lamp, no forge | combustion's air share (seam 2) |
 | no speech; sound carries far and **without direction** | `Vocal` and the medium's sound property |
-| sight to turbidity; **red goes first, blood looks black** | attenuation + `Colour` transmittance (the glass build) |
+| sight to turbidity; **red goes first, blood looks black** | attenuation + `Color` transmittance (the glass build) |
 | cold as a clock | conductivity, ~25× air |
 | spears work, swords do not | drag (§ 6) |
 | shock catches everyone touching the water | electricity's conduction spread (shipped) |
@@ -318,7 +318,7 @@ from depth. `lint:locations` is satisfied either way.
 - **Drag in the weapon profile.** A weapon is already a derived bundle from
   form × material × mass × length; water adds the **area presented along
   the motion**. Swung edges and clubs collapse (energy ∝ v²); **thrusts
-  survive** — spears, daggers, harpoons. Thrown weapons die within a metre;
+  survive** — spears, daggers, harpoons. Thrown weapons die within a meter;
   a bow will not fire; a speargun fires short range through ranged's
   `energySource`.
 - **Footing in poise.** A swimmer has none — push someone and you push
@@ -347,7 +347,7 @@ Each rung changes **what the water is to you**:
 | rung | epoch | practical depth | the water is | it kills you by |
 |---|---|---|---|---|
 | **breath-hold** | medieval and before | 10–30 m (Statti, 1913: ~80 m) | a place you visit | **staying** |
-| **the bell** | early modern (bells are ancient) | tens of metres (Halley ~18 m) | a place you work from | the air fouling |
+| **the bell** | early modern (bells are ancient) | tens of meters (Halley ~18 m) | a place you work from | the air fouling |
 | **pump and helmet** | 1830s → | ~50–60 m on air | a place you work in | **ascending wrong** |
 | **tank** [LEAN] | 1940s → | as helmet on air | a place you inhabit | running out far from up |
 | **submersible** [LEAN] | 1930s → the trench | the hull's rating | a place you look at through a window | implosion — the one death with no clock |
@@ -491,7 +491,7 @@ elasticity and toughness (rubber).
   beat, wash, bleach); cellulose and foam are later rows.
 - **Insulation in water** by epoch: grease (a coating on the body — channel
   swimmers' goose fat), **wool** (the shipped wet-clo carve-out; the hard-hat
-  diver's woollens), sealskin; the **drysuit** (an outer layer of
+  diver's woolens), sealskin; the **drysuit** (an outer layer of
   permeability 0 over wool); the **wetsuit** — ⭐ **fit decides flushing**
   (textiles' fit, so a loose wetsuit is cold) and ⭐ **foam compresses with
   depth** (Boyle again, so neoprene insulates less deep). ⚠ Neoprene is
@@ -502,7 +502,7 @@ elasticity and toughness (rubber).
 ## 9. Domes and air pockets **[LEAN]**
 
 Atlantis's dominant shape is **a town that happens to be underwater** —
-EotL's 490 rooms are mostly a theatre, shops, a whodunit and a shuttle.
+EotL's 490 rooms are mostly a theater, shops, a whodunit and a shuttle.
 
 - **A dome is a Structure on the bed whose rooms are dry by ENVELOPE**, not
   elevation — the room envelope (`enclosure:` material + thickness, the
@@ -595,7 +595,7 @@ waterline on a schedule physics sets**. *Upkeep is somebody's income.*
 - Wet welding and riveting (1930s →) are the same job at a later rung.
 
 Kept from the audit: **the pumped diver is dependent** — his life held by a
-man turning a crank, paid by the hour — the most interesting labour
+man turning a crank, paid by the hour — the most interesting labor
 relationship in it, and ⚠ **who goes down** (pearling fleets ran on
 indentured and Indigenous divers) is lens 4's, recorded on the
 **accountability ledger** (*you sent him down*), never resolved by it.
@@ -635,7 +635,7 @@ me is tidepools, not tides, but it's all one thing."*
 
 **The mechanism is small**: a **level term on the moon clock** —
 semi-diurnal, springs at new and full moon, neaps at the quarters — with a
-**range per water** (a funnelling estuary huge, a sheltered sea small; lakes
+**range per water** (a funneling estuary huge, a sheltered sea small; lakes
 and rivers above the tidal reach none), feeding § 2's depth read.
 `CelestialLogic` has computed the moon for months and nothing asked it for a
 tide.
@@ -773,7 +773,7 @@ it off like it's one thing."* Walked case by case:
 2. ⭐ **Apparatus and locomotion belong to the current FORM**, read per
    lifecycle stage or shape — the tadpole and the frog, the larva and the
    fly, the selkie's two shapes. One seam.
-3. **Every sense reads apparatus × medium** — `Vocal`'s rule generalised:
+3. **Every sense reads apparatus × medium** — `Vocal`'s rule generalized:
    human smell fails underwater (you would inhale), a shark's works; the
    **lateral line** and **electroreception** are new channels that work only
    in water; echolocation sees through murk.
@@ -810,7 +810,7 @@ human diver beside them cannot, and cannot be heard on the dock.
    speed (a float and log) and water temperature (a thermometer); competence
    sharpens them.
 2. **Expression** — the ordinary case is a row citing a water with a
-   `depthM`; the bespoke is authored rooms as external neighbours; boats and
+   `depthM`; the bespoke is authored rooms as external neighbors; boats and
    gear are assembly rows with supply-chain depth.
 3. **Immersion** — the census was this lens working. ⚠ The new risk is ours:
    **derived band and stretch rooms will read generic** — *"you are in a
@@ -829,7 +829,7 @@ human diver beside them cannot, and cannot be heard on the dock.
    salvage is the only demand that existed first; **repair of submerged
    works** (§ 11) is demand that physics creates on content that exists;
    river craft are supply waiting for destinations.
-7. **Governance** — thin, correctly: the bed licence, the right of wreck,
+7. **Governance** — thin, correctly: the bed license, the right of wreck,
    the foreshore, the guide's seat, whether a tender answers for a diver —
    criterion, appeal and tier as each is designed.
 
@@ -871,7 +871,7 @@ are folded in so its merge resolves to this text.
   is fixed never sinks) with `Pool.sink(thing)` on arrival in open water and
   at the thaw. The pool is the ONE seam, so § 3's bed band changes
   `Pool.sink` and the row and nothing else. Floaters stay in the place;
-  hollow things are not modelled.
+  hollow things are not modeled.
 - **The bed is LISTED** — `pool-bottom` is an ordinary prop, so the pool's
   `look` shows "the bottom of the pool" under HERE in summer and on 7 cm of
   black ice alike. Whether the bed is seen from the surface (clear water, a

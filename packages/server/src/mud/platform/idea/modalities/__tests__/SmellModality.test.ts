@@ -215,7 +215,7 @@ describe('⭐ SmellModality — the air carries a smell (D18)', () => {
     const gasPath = '/stuff/idea/material/gas/_smell-naphtha';
     const gas = makeStuffAtPath(() => {
       const g = new Gas();
-      g.setName('naphtha vapour');
+      g.setName('naphtha vapor');
       g.setDensity(Quantity.of(3.5, 'kg/m³'));
       return g;
     }, gasPath) as unknown as Gas;

@@ -28,7 +28,7 @@ describe('CartesianZone', () => {
   });
 
   it('the grid does NOT synthesize exits — a room connects only to what it declares', () => {
-    // A neighbour placed one cell north creates NO exit on its own; exits are
+    // A neighbor placed one cell north creates NO exit on its own; exits are
     // authored explicitly. `getExit('north')` is undefined until declared.
     const north = makeStuff(() => new Location());
     zone.addLocation(north, 0, 1, 0);

@@ -172,7 +172,7 @@ suite('⭐⭐ the pit above the old workings — one face, worked down', () => {
 
   it('…and the WALL reads as a section, in words, with no figure in it', async () => {
     // ⭐ Banded on the reader's own `quarrying`: an untrained eye gets the
-    // colour and a quarryman gets the section top-down. A fresh character is
+    // color and a quarryman gets the section top-down. A fresh character is
     // untrained, so this is the vague read — which is the progression UI.
     const said = await q.prose('look');
     expect(said).toMatch(/cut of bare earth|pale rock|face/i);
@@ -318,7 +318,7 @@ suite('⭐⭐ the pit above the old workings — one face, worked down', () => {
      * own recipe row and asserts a bare `Oven` fires it, which is the actual
      * claim (*the charge decides, and the recipes do the work*). Driving the
      * full limestone→quicklime and clay→pot loops over the wire means cutting
-     * six to twelve metres of column at half a metre a swing, and the drive ran
+     * six to twelve meters of column at half a meter a swing, and the drive ran
      * it: it works, and it is twenty minutes of engagements to watch.
      *
      * ⚠ So what only the drive can see is what is asserted here: that the verb

@@ -393,7 +393,7 @@ describe('analyze rooms', () => {
     const ctx = await analyzeRooms(here);
     expect(captured).toContain('a way: no');
     expect(captured).toContain('wants shelter');
-    // Reported, never enforced: nothing was rejected and nothing penalised.
+    // Reported, never enforced: nothing was rejected and nothing penalized.
     expect(ctx.note).not.toHaveBeenCalled();
   });
 

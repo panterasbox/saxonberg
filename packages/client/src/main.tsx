@@ -26,7 +26,7 @@ if (!answerOpener()) ReactDOM.createRoot(document.getElementById("root")!).rende
         silently never lands. Outside StrictMode it injects once and
         stays. App keeps StrictMode.
 
-        The colour ground does NOT need this treatment — it is emitted
+        The color ground does NOT need this treatment — it is emitted
         imperatively via setProperty rather than injected as a global
         style sheet, so it has nothing to be removed. That is why
         useGround() can live inside StrictMode and read the store. */}

@@ -16,7 +16,7 @@
  * for a finer judgment at the act and found there isn't one: lactation
  * is demand-driven, so a take always empties her and holding some back
  * would suppress her rather than save it. What the player trades is
- * **attendance against her rate** — labour — which is why the standing
+ * **attendance against her rate** — labor — which is why the standing
  * instruction is milk's answer and not a second dial.
  *
  * The body of the act is the kernel's {@link TapActController}; the

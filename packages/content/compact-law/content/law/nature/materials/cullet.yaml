@@ -13,7 +13,7 @@ enactment:
   body: the founder
   when: ""
   deliberation:
-    - docs/subsystems/glass.md § Cullet goes one way toward green, § Colour is a grade, never a choice
+    - docs/subsystems/glass.md § Cullet goes one way toward green, § Color is a grade, never a choice
 departs:
   - The pot adds no iron of its own to what melts in it.
   - There is no decolorizer, so nothing makes green glass clearer.

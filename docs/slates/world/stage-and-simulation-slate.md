@@ -45,7 +45,7 @@ registry or catalog for time zones and such."*
   profile, read off MTC. The registry is a catalog of these, the same shape as every other
   catalogue (rows, warmed on read).
 - **One arrow** — nothing in the design moves MTC backward. measurement.md's A16 (every
-  reconcile-on-read consumer tolerates a backward clock) stays as a *defence* against test seams
+  reconcile-on-read consumer tolerates a backward clock) stays as a *defense* against test seams
   and restores, never a design permission.
 - ⭐ **"Ten years later" is a derived clock, not time travel** (§ 5): MTC still runs one way.
 

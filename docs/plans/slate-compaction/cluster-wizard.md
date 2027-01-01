@@ -62,7 +62,7 @@ through agency.
 Secondary to `wizard-axis-cleanup-slate` for ONE section (§ *Axis
 hygiene*); canonical for everything else (wizard-bar's parent). Moves
 went verbatim into `wizard-axis-cleanup-slate § The inventory` as two
-labelled subsections placed directly after the *✗ Must lose the axis*
+labeled subsections placed directly after the *✗ Must lose the axis*
 table (the provision row they detail): `### Absorbed from
 wizard-duty-slate — ⚠⚠ Axis hygiene (the 2026-08-04 classification)`
 and `### Absorbed from wizard-duty-slate — ⚠⚠⚠ And one of them is a
@@ -75,7 +75,7 @@ diffed: identical.
 | secondary heading / item | outcome |
 |---|---|
 | Title · status block · *Captured 2026-08-04* + the tetrad paragraph · *Related* | KEPT — spine. Status block RE-STAMPED (below). |
-| `# ⭐ The premise, stated without comfort` · `## ⭐⭐ And the case that matters most here is not snooping` | KEPT — this slate's own doctrine (the prior pass labelled it *Doctrine*). |
+| `# ⭐ The premise, stated without comfort` · `## ⭐⭐ And the case that matters most here is not snooping` | KEPT — this slate's own doctrine (the prior pass labeled it *Doctrine*). |
 | `# ⭐⭐⭐⭐ The law the technology suggests: constrain by DUTY` · `## ⭐⭐ A wizard is a wizard regardless of position` · `### ⚠ And the recursion has an answer, up to a point` | KEPT — own; wizard-bar cites the recursion (*"the recursion still bottoms out in exit"*) and the second half of that bar bullet is the bar's own argument, so the bar keeps its bullet (see the wizard-bar table). |
 | `# ⭐⭐⭐ Carve-outs: prohibition is the wrong shape` | KEPT — own. |
 | `## ⭐⭐ Break-glass already is the corpus's vocabulary` (extend break-glass to READS and IMPERSONATION; the four-row table; approval-before is the trap) | KEPT — own and canonical: wizard-bar's *"the conspicuous record"* `Left` item was this item counted twice; the bar's `Left` now points here (see the wizard-bar table). |
@@ -87,7 +87,7 @@ diffed: identical.
 | `# ⚠⚠ Axis hygiene` → heading + *Captured 2026-08-04, found while designing credit-slate* | KEPT — heading + provenance line, followed by the one pointer paragraph *Merged 2026-09-21 (cluster pass)…* naming the canonical's sections. |
 | § Axis hygiene → the user quote *"none of this shit should be using `requiresWizard`… exactly one thing — writing TypeScript code"* (2 lines) | DUPLICATE → `wizard-axis-cleanup-slate § The rule, as stated by the user` (*wizardness is TypeScript access, that is all it is* — same rule, the user's fuller statement, with the write/eval/file-ops enumeration). Cut; covered by the pointer paragraph. |
 | § Axis hygiene → *⭐ The correction already has a precedent in the codebase* (banking.md `reserve`, Governor-gated; *"the template; it was simply never generalized"*) (4 lines) | MOVED → `wizard-axis-cleanup-slate § The inventory › Absorbed from wizard-duty-slate — Axis hygiene`, verbatim. The canonical lacked it (the prior wizard-axis ledger noted *"`requiresGovernor` is the shipped precedent … and is not cited by the slate"*). |
-| § Axis hygiene → *Every `requiresWizard` call site, classified* + the 8-row table (12 lines) | MOVED → same subsection, verbatim, whole (a table is one paragraph). Row-level accounting: `eval` / `reload` / `git` / `practice` / `provision` rows DUPLICATE the canonical's *Keeps the axis* / *Must lose* tables; `pack` and `house` rows are RESOLVED (status line says so; `pack.yaml:43` `requiresPackInstaller`, `house.yaml` seat-gated) and travel as history; the `config` row carries a verdict that DIFFERS from the canonical (*an administrative axis (PM / ops)* vs the canonical's Tier B stays behind `config` / Tier C → an office) — the differing detail is why the table moved rather than being cut, and the labelling blockquote above it says so. |
+| § Axis hygiene → *Every `requiresWizard` call site, classified* + the 8-row table (12 lines) | MOVED → same subsection, verbatim, whole (a table is one paragraph). Row-level accounting: `eval` / `reload` / `git` / `practice` / `provision` rows DUPLICATE the canonical's *Keeps the axis* / *Must lose* tables; `pack` and `house` rows are RESOLVED (status line says so; `pack.yaml:43` `requiresPackInstaller`, `house.yaml` seat-gated) and travel as history; the `config` row carries a verdict that DIFFERS from the canonical (*an administrative axis (PM / ops)* vs the canonical's Tier B stays behind `config` / Tier C → an office) — the differing detail is why the table moved rather than being cut, and the labeling blockquote above it says so. |
 | § Axis hygiene → the *⭐⭐ The tell: four of the eight…* blockquote | KEPT — mixed paragraph: its first half is the canonical's *"the seat is missing"* finding, its second half (*a duty attaches to a capability; it cannot if the capability means four different things*) is this slate's own bridge from axis hygiene to the duty. Kept whole in place. |
 | `## ⚠⚠⚠ And one of them is a probable live defect` (heading + 3 paragraphs: Katie is not a wizard and `dispatch`es `provision`; forced dispatch does NOT skip validators; the fix is the re-gate, not deleting the validator; needs live-driving) (16 lines) | MOVED → `wizard-axis-cleanup-slate § The inventory › Absorbed from wizard-duty-slate — ⚠⚠⚠ And one of them is a probable live defect`, verbatim. The canonical's *Must lose* row named only the controller bypass (since re-homed to `AccessLogic.isAgentOf`) and lacked the Katie path, the *re-gate not delete* rule and the live-drive requirement. Still live in code: `provision.yaml:19` carries `requiresWizard`; `npc-dialogue.md § The dispatch effect` says validators run on a forced dispatch; `ProvisionController.ts:20-30`'s docblock still asserts the bypass. ⚠ `residence.md:225` linked *wizard-duty-slate § Axis hygiene* for the re-gate — RE-POINTED to the canonical (below). |
 | `# Open questions` 1 (one duty or two) · 0 (`su` before/after agency) · 3 (constitution or grant) · 4 (JIT) · 5 (client witnesses) | KEPT — own, verbatim. |
@@ -138,13 +138,13 @@ counted and why the size changed.
 Receives; nothing cut. Grew by 50 lines: 46 lines of insertion
 (the two `### Absorbed from wizard-duty-slate — …` subsections under
 `## The inventory`, placed after the *✗ Must lose the axis* table — 4 +
-12 + 16 lines of verbatim text, an 8-line labelling blockquote and
+12 + 16 lines of verbatim text, an 8-line labeling blockquote and
 headings/blank lines) and a `Left` that grew by two lines.
 
 - Received (verbatim): the `reserve` precedent paragraph · the
   *Every `requiresWizard` call site, classified* table · the *⚠⚠⚠ And one
   of them is a probable live defect* subsection (3 paragraphs). The
-  labelling blockquote states what the moved table is (the earlier
+  labeling blockquote states what the moved table is (the earlier
   form; `house`/`pack` since resolved; `lease`/`unlease`/`cms`/`studio`
   absent) and the one verdict that differs from the canonical's own
   (`config` → *an administrative axis* vs the Tier B/C split) — for
@@ -251,7 +251,7 @@ subsection). No other file touched. `docs/slates/README.md` /
    with the bar.
 2. The moved table's `config` verdict (*an administrative axis — PM /
    ops*) vs wizard-axis's Tier B stays behind `config` / Tier C → an
-   office — both now sit in one file, labelled; requirements picks.
+   office — both now sit in one file, labeled; requirements picks.
 3. access-slate's *tier* residue (above) contradicts the axis rule and
    was not cut here (a contradiction is not a duplicate).
 4. `ProvisionController.ts:20-30`'s docblock still asserts *"`forced`

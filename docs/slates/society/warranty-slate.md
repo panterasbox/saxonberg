@@ -102,7 +102,7 @@ difference has learned something that works outside the game.
 
 ⭐⭐ **The damages rung is where farmstead makes this vivid.** D48: hay baled wet
 self-heats and burns the barn it is stored in. So *"the hay was baled dry"* is a
-representation whose failure **costs a neighbour their barn, their winter feed
+representation whose failure **costs a neighbor their barn, their winter feed
 and possibly their animals** — orders of magnitude beyond the price of the hay.
 
 **Consequential damages are the reason warranties are frightening**, and this

@@ -1,5 +1,5 @@
 # Iron-gall ink — galls steeped to tannin, copperas and gum
-# arabic: purple-grey wet, darkening to black on the page. The pen's ink.
+# arabic: purple-gray wet, darkening to black on the page. The pen's ink.
 class: /platform/idea/material/Finish
 data:
   smells: [{ aroma: /base-library/aromas/works/ink, strength: 60 }]

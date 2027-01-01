@@ -16,14 +16,14 @@ data:
   costume:
     - /stuff/thing/clothes/tweed-jacket
   name: Odell Marrow
-  keywords: [keeper, odell, marrow, "store's", store, grey-haired]
+  keywords: [keeper, odell, marrow, "store's", store, gray-haired]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [odell, marrow, owner, proprietor]
-  shortDescription: store's grey-haired keeper
+  shortDescription: store's gray-haired keeper
   register: definite
   longDescription: |
-    A small, square woman with iron-grey hair scraped back hard and reading glasses on a cord, watching the floor from a stool by the strongbox. She has sold gear to three generations of delvers and has no illusions left about the trade or the odds; what she has instead is a straight price, an honest weight, and a way of looking at a green arrival's kit that tells them exactly what they've forgotten.
+    A small, square woman with iron-gray hair scraped back hard and reading glasses on a cord, watching the floor from a stool by the strongbox. She has sold gear to three generations of delvers and has no illusions left about the trade or the odds; what she has instead is a straight price, an honest weight, and a way of looking at a green arrival's kit that tells them exactly what they've forgotten.
   dispositions:
     - { disposition: diligence, valence: 70 }
     - { disposition: temperance, valence: 55 }

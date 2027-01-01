@@ -1,4 +1,4 @@
-# The potter's shop door into the moulding shed — the same weighted door as
+# The potter's shop door into the molding shed — the same weighted door as
 # the one onto the clamp ground (`closesBehind`): the shed is open along its
 # south side, so for the shop's warmth it is the outside.
 extends: /platform/thing/boundaries/door

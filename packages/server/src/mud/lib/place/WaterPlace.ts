@@ -27,7 +27,7 @@
  * {@link WaterPlace.mediumFor} is how `BiomeApi.mediumFor` asks.
  *
  * The host must also compose `ShoreMixin` (the water as a source to draw
- * from, the memoised read) and `SwimmableMixin` (the swim enablement) —
+ * from, the memoized read) and `SwimmableMixin` (the swim enablement) —
  * a class rule a test pins, never a runtime guard. The place's own water
  * is registered in `waters` under its own key, so `fill`, `drink`, `wash`
  * and `look water` find it with no `details:` feature: the place IS the
@@ -148,7 +148,7 @@ export type WaterState = 'dry' | 'wading' | 'swimming' | 'frozen';
  * mouth beside the basin's dark band. *The bespoke case is authored
  * rooms beside the column.*
  */
-export interface ColumnNeighbour {
+export interface ColumnNeighbor {
   band: ColumnBand;
   /** The direction from the band to the room. */
   direction: string;
@@ -160,7 +160,7 @@ export interface ColumnNeighbour {
 
 /** What a surface says about the column under it. */
 export interface ColumnSpec {
-  neighbors?: ColumnNeighbour[];
+  neighbors?: ColumnNeighbor[];
 }
 
 /** Public shape added by WaterPlaceMixin. */
@@ -521,7 +521,7 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
     }
 
     public setColumn(value: ColumnSpec | null): void {
-      const out: ColumnNeighbour[] = [];
+      const out: ColumnNeighbor[] = [];
       for (const n of value?.neighbors ?? []) {
         if (!n || !(COLUMN_BANDS.includes(n.band) || /^dark-[2-9]\d*$/.test(n.band))) continue;
         if (typeof n.direction !== 'string' || typeof n.destination !== 'string') continue;
@@ -985,7 +985,7 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
         if (from === null || from.isEmpty()) return;
         const remaining = to.remaining();
         BulkableApi.transfer(from, to, Number.isFinite(remaining)
-          ? { kind: 'measure', litres: remaining, mode: 'lenient' }
+          ? { kind: 'measure', liters: remaining, mode: 'lenient' }
           : { kind: 'all' });
       } catch {
         // A vessel that will not take water simply stays dry.

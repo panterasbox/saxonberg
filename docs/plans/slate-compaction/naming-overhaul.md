@@ -81,7 +81,7 @@ Compacted against the code on `build/naming-overhaul`, 2026-11-23.
 - `## ⭐ The standing question for an unresolved expression`
 
 ### Uncertain — kept
-- `## Decided` 5 overlaps `signalling-slate` (the owner of the `hail` rebuild) — same open item in two slates; left for the cluster pass.
+- `## Decided` 5 overlaps `signaling-slate` (the owner of the `hail` rebuild) — same open item in two slates; left for the cluster pass.
 - `## Decided` 21 overlaps `person-targeting-slate § 3` — same.
 - `## Decided` 14 still says *"the first build makes the id work"* — it did; kept verbatim because `@name` is in the same paragraph.
 
@@ -137,14 +137,14 @@ Compacted against the code on `build/naming-overhaul`, 2026-11-23.
 - `## 7` *Brand, Locality, Organization compose `NamedMixin`* — plan C3 note: *the Organization `name` field is unchanged*. Kept.
 - `## 7` *Organizations are reached by relation … No global name search* — `EmploymentApi.organizationNamed(text, paths)` scopes to the houses in hand, but `~employers`/`~business` were not minted and `EmploymentLogic.findOrganizationImpl` (`:428`) is still a global name read. Partly shipped in a different shape; kept because the stated end (no global search) is not met.
 - `## 7` *Collection records* — channels, subjects, groups and parties name through `GrammarApi` (plan C6 ✅); did not find the *published directory to join*. Kept whole (one bullet).
-- `## 7` *real objects out of reach* — everything but `hail` shipped; kept whole (one bullet). Overlaps `signalling-slate` and `mql-anchors-slate § 5`.
+- `## 7` *real objects out of reach* — everything but `hail` shipped; kept whole (one bullet). Overlaps `signaling-slate` and `mql-anchors-slate § 5`.
 - `## 7` intro still says *"as settled so far"* and the closing line *"Every family in § 7 is settled"* — true of the design, kept verbatim.
 - `## The build` step 5 still names rows 5, 7 beside row 9 (its own note marks them ✅ W2). Kept verbatim.
 - Table rows were cut individually in §§ 3 and 5 (a row replaced by one pointer row). That is row granularity inside a table — finer than a section, coarser than a rewrite; flagged so the coordinator can restore the tables whole from git if it prefers.
 
 ### Handoff (belongs in a doc outside my list)
 - → `employment.md` (naming a house): The naming overhaul left two things open here. `job apply`, `job quit` and `clock` name a house among the ones in hand (`EmploymentApi.organizationNamed(text, paths)` — the openings here, your employers), but the `~employers` / `~business` relations were not minted, and `findOrganization` is still a global name read for the record verbs (`chronicle`, `competence`) and `house appoint`. The slate's end state is *organizations are reached by relation, else by path; no global name search* (one-resolution-rule-slate § 7).
-- → `lint-family.md § lint:hand-matchers`: the gate's three named exemptions and what retires each — `hail`'s matchers (signalling-slate), the stream verbs' `StreamApi.parseDuration` (the wall clock; nothing retires it until something else shows what real time needs), and a search (`help search`, `who --country` — not a name). (Check whether the section already lists them; the gate's header does.)
+- → `lint-family.md § lint:hand-matchers`: the gate's three named exemptions and what retires each — `hail`'s matchers (signaling-slate), the stream verbs' `StreamApi.parseDuration` (the wall clock; nothing retires it until something else shows what real time needs), and a search (`help search`, `who --country` — not a name). (Check whether the section already lists them; the gate's header does.)
 
 ### Status block
 - Left: dropped — the `defaulted` fact · one listing protocol + one scorer for entries (eleven matchers) · a `type: quantity` time arg for `rent` · the `lint:controller-resolution` census of `.raw`/`.via`/lower-casing. Kept — `look` renders what MQL bound (§ 2) · § 3 row 9's slow path + the tract candidate (§ 5 row 3) · the recognition tokens, `[keyword.x]`, a mid-chain literal (§ 5 row 4). Added (in the body, unrepresented) — § 7's unfinished families: Ideas by `PerceptibleMixin` keywords · Brand/Locality/Organization `NamedMixin` · organizations by relation · a published directory for collection records · `hail`'s matchers.

@@ -180,6 +180,6 @@ describe('CraftedMixin', () => {
 });
 
 // ⚠ `MakerMixin` used to be tested here. It retired with the
-// trades-and-labor build: *who fulfils an order* is the SEAT's
+// trades-and-labor build: *who fulfills an order* is the SEAT's
 // (`Position.fulfills`, read off the shift), so its proof is the truth
 // table in `lib/employment/__tests__/conferral.test.ts`.

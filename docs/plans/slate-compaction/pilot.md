@@ -106,7 +106,7 @@ The slate is a large PARTIAL. Re-stamped with a plain `**Left:**`.
 - `## Inbound (Twitch → game)` (109–127) — code: `mud/platform/idea/StreamRelay.ts` (`deliver` via the `onMessage` chokepoint), `backend/TwitchRelayReader.ts`; doc: `streaming.md § The relay state` (*"external speakers have no `Stuff` actor, so not `.scene`"* — the stringly-speaker wrinkle, stated), `§ The transports`
 - `## Outbound (game → Twitch)` (129–149) — code: `backend/TwitchClient.ts:29,354` (`HELIX_CHAT_MESSAGES_URL`, `sendChatMessage`), `TwitchRelayReader.ts:116`; doc: `twitch-relay.md` (Helix, the incremental-scope reauth flow), `streaming.md § The transports`
 - `## The echo problem` (151–167) — code: `StreamRelay.ts:51,256` (`ECHO_TTL_MS = 15_000`, `noteEcho` — tag-and-suppress, the recommended option); doc: `streaming.md § The transports` (*echo-suppress*)
-- `## Provenance rendering` (169–178) — doc: `streaming.md § Identity / rendering` (service-coloured glyph on `relayTemplate`)
+- `## Provenance rendering` (169–178) — doc: `streaming.md § Identity / rendering` (service-colored glyph on `relayTemplate`)
 - `## Transport choices` (180–188) — code: `TwitchClient` EventSub session; doc: `streaming.md § The transports`
 - `## Rate limits & flooding` (190–200) — doc: `streaming.md § The transports` (*token-bucket throttle*), `youtube-relay-slate` inherits *per-player + global token-bucket*
 - `## Build waves` (247–259) — W1/W2 shipped; W3 is `youtube-relay-slate.md`

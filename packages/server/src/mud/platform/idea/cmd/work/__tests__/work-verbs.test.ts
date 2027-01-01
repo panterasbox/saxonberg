@@ -586,17 +586,17 @@ describe("work verbs", () => {
  * about packaging dressed as a requirement: it means *eight of that
  * exact row*, so somebody who solves the problem their own way — one big
  * vessel instead of eight small ones — has done the job and gets
- * nothing. A business wants six litres of gin; how it arrives is the
+ * nothing. A business wants six liters of gin; how it arrives is the
  * hauler's business.
  */
 
-  /** A vessel holding `litres` of a material tagged `gin`. */
-  function vesselOf(litres: number): Stuff {
+  /** A vessel holding `liters` of a material tagged `gin`. */
+  function vesselOf(liters: number): Stuff {
     const v = makeStuff(() => new TestVessel());
     v.interiorBulk = true;
-    v.setInteriorCapacity(Quantity.of(Math.max(litres, 1), "L"));
+    v.setInteriorCapacity(Quantity.of(Math.max(liters, 1), "L"));
     v.setBulkMaterial("interior", ginMaterial);
-    v.setBulkAmount("interior", Quantity.of(litres, "L"));
+    v.setBulkAmount("interior", Quantity.of(liters, "L"));
     return v as unknown as Stuff;
   }
 
@@ -622,13 +622,13 @@ describe("work verbs", () => {
     });
   });
 
-  it("⭐ ONE demijohn of six litres satisfies `supply 6 litres of gin`", async () => {
+  it("⭐ ONE demijohn of six liters satisfies `supply 6 liters of gin`", async () => {
     const c = ctx(poster);
     await asGiver(poster, () =>
       TestHarnessApi.actAs(c.commandGiver, () => job().execute(
         {
           subcommand: "post",
-          condition: `supply 6 litres of gin to ${DEST}`,
+          condition: `supply 6 liters of gin to ${DEST}`,
           reward: 40,
           bounty: true,
         } as never,
@@ -645,7 +645,7 @@ describe("work verbs", () => {
       unit: "L",
     });
 
-    // ⭐ One vessel, six litres. Nothing about the packaging matched a
+    // ⭐ One vessel, six liters. Nothing about the packaging matched a
     // template path, and it is still exactly what was ordered.
     ContainmentApi.move(vesselOf(6) as never, dest);
     const done = ctx(courier);
@@ -655,13 +655,13 @@ describe("work verbs", () => {
     expect(done.note).not.toHaveBeenCalled();
   });
 
-  it("⚠ four litres is not six — the tally is a measure, not a count", async () => {
+  it("⚠ four liters is not six — the tally is a measure, not a count", async () => {
     const c = ctx(poster);
     await asGiver(poster, () =>
       TestHarnessApi.actAs(c.commandGiver, () => job().execute(
         {
           subcommand: "post",
-          condition: `supply 6 litres of gin to ${DEST}`,
+          condition: `supply 6 liters of gin to ${DEST}`,
           reward: 40,
           bounty: true,
         } as never,
@@ -672,7 +672,7 @@ describe("work verbs", () => {
     const id = gigs[gigs.length - 1]!.contractId;
     numbers.set(id, gigs[gigs.length - 1]!.n ?? 0);
 
-    // Two vessels, two litres each — four. Short is short.
+    // Two vessels, two liters each — four. Short is short.
     ContainmentApi.move(vesselOf(2) as never, dest);
     ContainmentApi.move(vesselOf(2) as never, dest);
     const short = ctx(courier);

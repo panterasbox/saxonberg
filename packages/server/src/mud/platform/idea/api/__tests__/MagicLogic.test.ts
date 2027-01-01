@@ -524,7 +524,7 @@ describe("MagicLogic — the cast pipeline", () => {
 
   // ⭐⭐ The magic-expression seams — magic now reaches every mechanical
   // channel and, through the substance-contact seam, corrosion. Each cast
-  // goes through the ONE injury door and the ONE fold, so armour answers a
+  // goes through the ONE injury door and the ONE fold, so armor answers a
   // magic blow exactly as it answers a weapon.
   describe("magic reaches every damage channel", () => {
     it("stonefist → a BLUNT wound (a contusion on flesh)", async () => {
@@ -565,7 +565,7 @@ describe("MagicLogic — the cast pipeline", () => {
       }
     });
 
-    it("⭐ armour answers a MAGIC blunt blow — a steel plate blunts it", async () => {
+    it("⭐ armor answers a MAGIC blunt blow — a steel plate blunts it", async () => {
       stubBands("novice");
       const caster = makeCaster();
       const bare = makeBodiedTarget();

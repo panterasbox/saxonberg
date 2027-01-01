@@ -11,7 +11,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 8 }]
   tastes: [{ type: sweet, amount: 22 }, { type: bitter, amount: 0.004 }]
   nutrients: [carb, water, vitamin-c]
-  nutrientAmounts: { water: 864000, carb: 75000, sugar: 22000, fibre: 20000, protein: 10000, fat: 1000, vitamin-c: 210 }
+  nutrientAmounts: { water: 864000, carb: 75000, sugar: 22000, fiber: 20000, protein: 10000, fat: 1000, vitamin-c: 210 }
   # Winter squash, cooked, 5.2 to 6.2 (the FDA table).
   ph: 5.8
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata, tissueType: fruit }

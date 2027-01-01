@@ -1,6 +1,6 @@
 /**
  * The capability-pack source table on ModuleApi (content-packs, the
- * capability rung): a registered pack `src/` normalises a file under it
+ * capability rung): a registered pack `src/` normalizes a file under it
  * to `/<root>/<rel>` — the same string as the template path a pack row
  * names — before the kernel root hints are consulted; the kernel's own
  * files are untouched by the table.
@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { ModuleApi } from '../module';
 
 describe('ModuleApi pack sources', () => {
-  it('a file under a registered pack src/ normalises to /<root>/<rel>', () => {
+  it('a file under a registered pack src/ normalizes to /<root>/<rel>', () => {
     ModuleApi.registerPackSource('/proj/packages/content/fixture-a/src', '/fixture-a');
     expect(
       ModuleApi.moduleIdOfUrl('file:///proj/packages/content/fixture-a/src/thing/Wand.ts'),
@@ -30,7 +30,7 @@ describe('ModuleApi pack sources', () => {
     expect(ModuleApi.packSources().filter((e) => e.dir.includes('fixture-b'))).toHaveLength(2);
   });
 
-  it('the kernel tree still normalises through the root hints', () => {
+  it('the kernel tree still normalizes through the root hints', () => {
     expect(
       ModuleApi.moduleIdOfUrl('file:///proj/packages/server/src/mud/lib/stuff/Thing.ts'),
     ).toBe('/lib/stuff/Thing');

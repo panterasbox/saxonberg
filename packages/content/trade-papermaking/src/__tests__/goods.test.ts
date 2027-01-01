@@ -105,7 +105,7 @@ describe('⭐ a paper bag', () => {
 });
 
 describe('⭐ a pasted label stands the damp as its glue does', () => {
-  async function labelled(glue: string): Promise<Good> {
+  async function labeled(glue: string): Promise<Good> {
     const jar = makeStuff(() => new Good());
     const pot = makeStuff(() => {
       const p = new Pot();
@@ -125,8 +125,8 @@ describe('⭐ a pasted label stands the damp as its glue does', () => {
   }
 
   it('starch paste lets go when the jar is wet; casein holds', async () => {
-    const paste = await labelled(PASTE);
-    const casein = await labelled(CASEIN);
+    const paste = await labeled(PASTE);
+    const casein = await labeled(CASEIN);
     paste.wet(0.6);
     casein.wet(0.6);
     expect(paste.releaseDampGlue()).toBe(1);

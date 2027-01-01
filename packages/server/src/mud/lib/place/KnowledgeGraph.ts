@@ -1,16 +1,16 @@
 /**
- * KnowledgeGraph — what a traveller knows of the world's shape, as
+ * KnowledgeGraph — what a traveler knows of the world's shape, as
  * something walkable.
  *
  * ⭐⭐⭐ **This is where the evidence firewall becomes structural.**
  * Routing takes TWO knowledge sources, and the whole design turns on
  * their never being the same object:
  *
- * - **the world index**, materialised from `location_graph`. An
+ * - **the world index**, materialized from `location_graph`. An
  *   omniscient view of every authored place and edge. Legitimate for a
  *   brain whose author declared what it knows, and for a compile; ⛔
  *   never for a person.
- * - **a person's own map claims**, materialised from their map
+ * - **a person's own map claims**, materialized from their map
  *   document. Append-only, never corrected, possibly stale, possibly
  *   self-contradictory. *Rot is the feature.*
  *
@@ -21,9 +21,9 @@
  * leads to the index, and `lint:graph-walks`' second check enforces
  * it with no ceiling. ⭐ The map **writer** (`Cartographer`) already
  * had this property, deliberately; this extends it to the reader,
- * because a firewall honoured by the careful is not a firewall.
+ * because a firewall honored by the careful is not a firewall.
  *
- * ⚠ So the materialisers take **plain arrays**, and the caller — the
+ * ⚠ So the materializers take **plain arrays**, and the caller — the
  * registry for the world, `NavigationLogic` for the map — does the
  * reading. That is the seam, and it is the only seam.
  */
@@ -33,7 +33,7 @@ import type { RouteClaimChannel } from './RoutePlan';
 
 /**
  * One way out of a place, as knowledge. ⭐ Structurally satisfied by a
- * projected `StoredEdge`, which is how the world source materialises
+ * projected `StoredEdge`, which is how the world source materializes
  * with no import of `PlaceNode`.
  */
 export interface KnownWay extends AdmissibleWay {
@@ -64,7 +64,7 @@ export interface KnownPlace {
   published: boolean;
 }
 
-/** What a materialiser is handed for the world source. */
+/** What a materializer is handed for the world source. */
 export interface NodeLike {
   identity: string;
   edges: readonly (AdmissibleWay & {
@@ -78,7 +78,7 @@ export interface NodeLike {
   published: boolean;
 }
 
-/** What a materialiser is handed for the map source. */
+/** What a materializer is handed for the map source. */
 export interface ClaimLike {
   kind: 'place' | 'edge';
   place: string;
@@ -129,7 +129,7 @@ export class KnowledgeGraph {
   }
 
   /**
-   * The world index, materialised. `extent` prefixes identity, because
+   * The world index, materialized. `extent` prefixes identity, because
    * ⭐ *scoping a search to an extent is a thing an author may choose*
    * — an NPC that only knows its own quarter is the author saying so,
    * never the engine assuming it.
@@ -181,7 +181,7 @@ export class KnowledgeGraph {
    * authors no `media` at all, so planning a wheeled tram over the
    * index would refuse the only way the lane has.
    *
-   * ⚠⚠ Every edge here is ADMITTED for every traveller, deliberately.
+   * ⚠⚠ Every edge here is ADMITTED for every traveler, deliberately.
    * An authored edge is the author saying *this way is for this lane*;
    * there is nothing left to admit, and applying the medium rule to it
    * would mean a lane could declare a way its own vehicles cannot
@@ -218,7 +218,7 @@ export class KnowledgeGraph {
   }
 
   /**
-   * One person's map claims, materialised.
+   * One person's map claims, materialized.
    *
    * ⭐⭐ **The join this is allowed to make, and why it is not a join
    * to the index.** An edge claim records `toLabel` — the far side's

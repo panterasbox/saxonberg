@@ -242,7 +242,7 @@ collision slate. **v1 tracks discrete and bulk capacity independently.**
 
 ## Material fidelity — demand-driven, not aspirational
 
-> **Graduated** to [bulk.md § Why a Material is modelled at the granularity its interactions read](../../subsystems/bulk.md#why-a-material-is-modelled-at-the-granularity-its-interactions-read)
+> **Graduated** to [bulk.md § Why a Material is modeled at the granularity its interactions read](../../subsystems/bulk.md#why-a-material-is-modeled-at-the-granularity-its-interactions-read)
 > (the rule, substance-vs-phase, capacity ≠ mandate, the three-layer stack, the design DNA).
 
 ---
@@ -354,13 +354,13 @@ Salvaged from the two whiskey plans at their sweep; the live reference is
 pour: freshness, water activity, pathogens, blood identity, thermal, the
 payload copy, the batch-identity carry, and the dissolved-concentration
 fold. Both `bulk.md` and `maturation.md` named poisons as the moment to
-generalise this to a **host-side participant hook**, and two builds in a
+generalize this to a **host-side participant hook**, and two builds in a
 row filed the count rather than doing the refactor — correctly, per
 *census then ratchet*: refactoring four shipped blends inside a feature
 build would have hidden the feature.
 
 ⭐ **The first piece is now extracted**, which makes the rest cheaper:
-`BulkableApi.blendPayloads` folds the per-litre payload domains
+`BulkableApi.blendPayloads` folds the per-liter payload domains
 (`dissolvedToxins`, `dissolvedAromatics`, and `maturedDays` as a MINIMUM)
 and is called from **three** sites — a pour, a recipe's bulk output, and
 a grind. ⚠ The insertion count did not rise doing it: one inline block

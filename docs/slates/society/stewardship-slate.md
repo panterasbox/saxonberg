@@ -100,7 +100,7 @@ its home parcel *plus adjacent public space*, so land use also declares
 **whether unattended animals are permitted in public**. A dense residential
 district may forbid it; the frontier obviously does not.
 
-This is worth having because it is a *behavioural* consequence rather than
+This is worth having because it is a *behavioral* consequence rather than
 another ceiling: it makes **urban and rural pet-keeping genuinely different**,
 and it gives pets' "someone else has been feeding your cat" outcome an actual
 **place** to happen. See
@@ -181,7 +181,7 @@ policy: a city that lavishes allowance on civic vanity gets cheap rent and dead
 homes. Real political economy, genuinely teachable.
 
 > **Dependency: this needs a second city to be alive.** With one city there is
-> no exit and no competition, and the politics is theatre. Civics already
+> no exit and no competition, and the politics is theater. Civics already
 > supports plural governments ("mintable per city"); the *content* is the gap.
 
 ### The guardrail — never give it a costume
@@ -329,7 +329,7 @@ use**:
   price, first come, a land agent at one counter (the box above) →
   [holding.md](../../subsystems/holding.md).
 - **One city.** The political layer needs a rival locality to be more than
-  theatre.
+  theater.
 
 ---
 

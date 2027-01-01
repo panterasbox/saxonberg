@@ -6,7 +6,7 @@
 # from the cut until the spring without a microbe getting a foothold,
 # which is exactly why anybody ever went to the trouble of making it.
 # Grass that was not dried is not hay — it is silage, a different
-# endeavour on a different mechanism, and this row does not model it.
+# endeavor on a different mechanism, and this row does not model it.
 #
 # ⚠ Hay's failure is therefore NOT rot. Baled above a moisture threshold
 # it self-heats and fires the barn (`SelfHeatingMixin`) — a physical

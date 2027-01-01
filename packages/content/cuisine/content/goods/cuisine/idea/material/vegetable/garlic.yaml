@@ -11,7 +11,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/vegetables/garlic, strength: 1200 }]
   tastes: [{ type: sweet, amount: 6 }, { type: bitter, amount: 0.12 }, { type: umami, amount: 0.6 }]
   nutrients: [carb, protein, vitamin-c]
-  nutrientAmounts: { water: 586000, carb: 299000, protein: 64000, fibre: 21000, sugar: 10000, fat: 5000, vitamin-c: 312 }
+  nutrientAmounts: { water: 586000, carb: 299000, protein: 64000, fiber: 21000, sugar: 10000, fat: 5000, vitamin-c: 312 }
   # Garlic, 5.8 or a little over (the FDA table).
   ph: 5.8
   # One clove, near enough: 4 g.

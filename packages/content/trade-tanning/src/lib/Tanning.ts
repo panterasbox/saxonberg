@@ -31,8 +31,8 @@
  * set, which is what keeps this a condition read rather than a guard:
  * a hide on a shelf simply advances at zero.
  *
- *   - **strength** — bark per litre. Under-barked liquor is weak and slow.
- *   - **coverage** — litres per kilogram of hide. ⭐ A pit crammed with
+ *   - **strength** — bark per liter. Under-barked liquor is weak and slow.
+ *   - **coverage** — liters per kilogram of hide. ⭐ A pit crammed with
  *     skins tans all of them badly, which is the real failure of a
  *     greedy tanner and needs no rule of its own: the hides divide the
  *     same water.
@@ -85,10 +85,10 @@ const SECONDS_PER_GAME_DAY = 24 * 60 * 60;
 
 /** What a tanpit has to answer for the reconcile to read it. */
 export interface TanLiquor {
-  /** Bark per litre, normalized `[0, 1]`; `1` is a full charge. */
+  /** Bark per liter, normalized `[0, 1]`; `1` is a full charge. */
   strength: number;
-  /** Litres of liquor standing over each kilogram of hide, raw. */
-  litresPerKg: number;
+  /** Liters of liquor standing over each kilogram of hide, raw. */
+  litersPerKg: number;
   /** Liquor temperature in kelvin. */
   temperatureK: number;
 }
@@ -106,10 +106,10 @@ export interface TanLiquor {
 export const TANNING = {
   /** Game days to full tannage in a strong, uncrowded pit. */
   FULL_DAYS: 21,
-  /** Kilograms of bark that fully charges one litre of liquor. */
-  BARK_KG_PER_LITRE: 0.05,
-  /** Litres of liquor a kilogram of hide needs for full coverage. */
-  LITRES_PER_KG: 4,
+  /** Kilograms of bark that fully charges one liter of liquor. */
+  BARK_KG_PER_LITER: 0.05,
+  /** Liters of liquor a kilogram of hide needs for full coverage. */
+  LITERS_PER_KG: 4,
   /** Below this the liquor is frozen and nothing happens at all. */
   FROZEN_K: 275,
   /** Tannage past `1` at which the skin has lost a whole grade band. */
@@ -149,7 +149,7 @@ const BAND_LINES: Record<TanBand, string> = {
   nearly:
     'Most of the way. A thumbnail still finds soft grain near the spine, and another week would see it right.',
   ready:
-    'Tanned through — firm, even-coloured, and it has stopped being something that rots.',
+    'Tanned through — firm, even-colored, and it has stopped being something that rots.',
   overdone:
     'It has had far too long. The grain has gone hard and dark and it cracks rather than folds. Nothing will bring it back.',
 };
@@ -179,7 +179,7 @@ export interface TanPit {
 
 export interface Tanning {
   /**
-   * ⭐⭐ **Lifted out of a pit** (controllers-are-io D10): the judgement half of
+   * ⭐⭐ **Lifted out of a pit** (controllers-are-io D10): the judgment half of
    * the trade, however the hand got there — `get hide from pit` is the whole
    * verb. Tanned through, it is leather, the pit pays for it in bark, and the
    * grade falls by whatever the pit cost it. Pulled early it is the same green
@@ -331,7 +331,7 @@ export function TanningMixin<TBase extends MixinConstructor<Stuff>>(
 
       const days = (nowS - last) / SECONDS_PER_GAME_DAY;
       const strength = clamp01(liquor.strength);
-      const coverage = clamp01(liquor.litresPerKg / TANNING.LITRES_PER_KG);
+      const coverage = clamp01(liquor.litersPerKg / TANNING.LITERS_PER_KG);
       if (strength <= 0 || coverage <= 0) return;
 
       this._reconcilingTan = true;

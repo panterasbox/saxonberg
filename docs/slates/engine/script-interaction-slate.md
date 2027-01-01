@@ -95,4 +95,4 @@ Scripts fail CLOSED. Cut 2026-11-07.*
   listener.
 - **Auditing every controller's fallback.** That is the sweep (1)
   implies, and it should be one commit per subsystem with the
-  behaviour change stated, not a silent global.
+  behavior change stated, not a silent global.

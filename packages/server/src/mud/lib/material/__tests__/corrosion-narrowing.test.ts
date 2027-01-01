@@ -59,7 +59,7 @@ const ELASTOMERS = new Set([
   '/stuff/idea/material/organic/ebonite.yaml',
   '/stuff/idea/material/organic/rubber-scorched.yaml',
   // ⭐ (ceramics W0) raw rubber milled with sulfur, before its cure — an
-  // elastomer like its neighbours, which lime does not eat.
+  // elastomer like its neighbors, which lime does not eat.
   '/stuff/idea/material/organic/compounded-rubber.yaml',
 ]);
 

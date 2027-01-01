@@ -11,7 +11,7 @@ extends: /stuff/idea/material/earth/clay
 data:
   name: fireclay
   keywords: [fireclay, clay, "seat earth", underclay]
-  appearance: pale grey, gritty fireclay
+  appearance: pale gray, gritty fireclay
   composition:
     - { materialPath: /stuff/idea/material/mineral/clay-mineral, fraction: 0.78 }
     - { materialPath: /stuff/idea/material/earth/sand, fraction: 0.18 }

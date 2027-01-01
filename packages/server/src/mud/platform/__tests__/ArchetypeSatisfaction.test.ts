@@ -335,17 +335,17 @@ describe('archetype satisfaction', () => {
 
   it('a HOLDING answers as a whole — the bed in one room, the seats in another', () => {
     const bedroom = room();
-    const parlour = room();
+    const parlor = room();
     put(bed(), bedroom);
-    put(seat(), parlour);
-    put(seat(), parlour);
-    const holding = [bedroom, parlour] as unknown as (Stuff & Container)[];
+    put(seat(), parlor);
+    put(seat(), parlor);
+    const holding = [bedroom, parlor] as unknown as (Stuff & Container)[];
 
     expect(verdict('bedroom', holding).satisfied).toBe(true);
     expect(verdict('living', holding).satisfied).toBe(true);
     // …and neither room answers both on its own.
     expect(verdict('living', bedroom as unknown as Stuff & Container).satisfied).toBe(false);
-    expect(verdict('bedroom', parlour as unknown as Stuff & Container).satisfied).toBe(false);
+    expect(verdict('bedroom', parlor as unknown as Stuff & Container).satisfied).toBe(false);
   });
 
   it('counts what is HUNG as readily as what is standing (D11)', () => {

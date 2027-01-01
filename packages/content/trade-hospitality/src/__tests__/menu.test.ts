@@ -224,7 +224,7 @@ let now = 1000;
 let tickMs = 0;
 
 const slot = (o: Stuff) => BulkableApi.slotFor(o, undefined)!;
-const litres = (o: Stuff) => slot(o).getAmount().rawValue();
+const liters = (o: Stuff) => slot(o).getAmount().rawValue();
 
 async function craftAs(principal: Stuff, req: CraftRequest) {
   return ExecutionContextApi.runRoot(null, 'menu.test', () => {
@@ -401,7 +401,7 @@ describe('trade-hospitality — the tasting flight', () => {
 
   it('is refused whole, with nothing spent, while a glass or the board is wanting', async () => {
     const rum = venue.getContents().find((c) => c.getTemplatePath() === '/goods/cuisine/thing/drink/spirit-bottle/rum-light')!;
-    const before = litres(rum);
+    const before = liters(rum);
     expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({
       ok: false,
       reason: 'missing-tool',
@@ -410,7 +410,7 @@ describe('trade-hospitality — the tasting flight', () => {
     await stock(`${ROOT}/thing/flight-board`);
     for (let i = 0; i < 3; i++) await stock(`${ROOT}/thing/serving-vessel/taster`);
     expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({ ok: false, reason: 'no-glass' });
-    expect(litres(rum)).toBe(before);
+    expect(liters(rum)).toBe(before);
   });
 
   it('⭐ is four small glasses on a board, each its own drink, and the board says so word for word', async () => {
@@ -427,8 +427,8 @@ describe('trade-hospitality — the tasting flight', () => {
     expect(glasses.map((g) => slot(g).getPayload()?.maker ?? '')).toEqual(glasses.map(() => maker.getIdentityPath() ?? ''));
     // Three centiliters of each; the shaken one has its share of the shaker's ice in it, and no more.
     for (const [i, g] of glasses.entries()) {
-      expect(litres(g), String(i)).toBeGreaterThanOrEqual(0.03 - 1e-9);
-      expect(litres(g), String(i)).toBeLessThan(0.04);
+      expect(liters(g), String(i)).toBeGreaterThanOrEqual(0.03 - 1e-9);
+      expect(liters(g), String(i)).toBeLessThan(0.04);
     }
     // The ale, never the lager: `of` says which beer.
     expect(slot(glasses[0]!).getPayload()?.makeup?.map((e) => e.materialPath)).toEqual(['/trade/brewing/idea/material/ale']);
@@ -467,17 +467,17 @@ describe('trade-hospitality — the menu, every line', () => {
       const out = await craftAs(maker, { recipeRef: id, makerMode: 'self' });
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       const bottle = (out as { output: Stuff }).output;
-      expect(litres(bottle)).toBeGreaterThan(0);
+      expect(liters(bottle)).toBeGreaterThan(0);
       pressed[id] = bottle;
     }
     // The lime sours want ~0.1 L between them, the lemon ones 0.06 L:
     // more presses TOP UP the day's bottle (one juice bottle, not one per lime).
-    const limeBefore = litres(pressed['press-lime']!);
+    const limeBefore = liters(pressed['press-lime']!);
     for (let i = 0; i < 4; i++) {
       const out = await craftAs(maker, { recipeRef: 'press-lime', makerMode: 'self' });
       expect(out.ok, `press-lime ${i}: ${JSON.stringify(out)}`).toBe(true);
     }
-    expect(litres(pressed['press-lime']!)).toBeCloseTo(limeBefore + 4 * 0.03, 6);
+    expect(liters(pressed['press-lime']!)).toBeCloseTo(limeBefore + 4 * 0.03, 6);
     const out = await craftAs(maker, { recipeRef: 'press-lemon', makerMode: 'self' });
     expect(out.ok).toBe(true);
     expect((out as { output: Stuff }).output).toBe(pressed['press-lemon']);
@@ -487,21 +487,21 @@ describe('trade-hospitality — the menu, every line', () => {
     const gin = (venue as unknown as { getContents(): Stuff[] })
       .getContents()
       .find((c) => c.getTemplatePath() === '/goods/cuisine/thing/drink/spirit-bottle/gin')!;
-    const ginBefore = litres(gin);
+    const ginBefore = liters(gin);
     const served: Record<string, CraftVessel> = {};
     for (const id of MENU) {
       const out = await craftAs(maker, { recipeRef: id, makerMode: 'self' });
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       const drink = (out as { output: Stuff }).output as CraftVessel;
       expect(drink).toBeInstanceOf(CraftVessel);
-      expect(litres(drink)).toBeGreaterThan(0);
+      expect(liters(drink)).toBeGreaterThan(0);
       expect(drink.isSoiled()).toBe(true);
       served[id] = drink;
       // Move the served glass out of the pool's way (the patron takes it).
       ContainmentApi.move(drink as never, maker as never);
     }
     // Real matter: the gin bottle fell by the gin lines' draws.
-    expect(litres(gin)).toBeLessThan(ginBefore - 0.2);
+    expect(liters(gin)).toBeLessThan(ginBefore - 0.2);
 
     // A garnish is a thing IN the glass.
     for (const id of ['martini', 'gin-tonic', 'negroni', 'manhattan', 'aperol-spritz']) {

@@ -57,7 +57,7 @@ describe('word-level diffing (66)', () => {
     expect(SourceDiff.changed('same text', 'same text')).toBe(false);
   });
 
-  it('⚠ ignores a pure reflow — whitespace is normalised first', () => {
+  it('⚠ ignores a pure reflow — whitespace is normalized first', () => {
     // The single most common way a naive prose diff becomes useless:
     // rewrapping a paragraph reads as an entire rewrite.
     expect(changes('one two three', 'one   two\n\nthree')).toEqual([]);

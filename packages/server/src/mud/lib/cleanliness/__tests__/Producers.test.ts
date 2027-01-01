@@ -43,7 +43,7 @@ describe('a row\'s `soils:` (D6)', () => {
     expect(c.soilAt('body.torso')).toBe(0);
   });
 
-  it('⚠ a misspelt key fails at READ, naming the row', () => {
+  it('⚠ a misspelled key fails at READ, naming the row', () => {
     expect(() => new SoilSpecs([{ kind: '/platform/dirt/grease', amout: 0.3, where: 'hands' }], "Recipe 'x'"))
       .toThrow(/Recipe 'x'.*amount/);
     expect(() => new SoilSpecs([{ kind: '/platform/dirt/grease', amount: 0.3, where: 'elbow' }], "Recipe 'x'"))

@@ -132,7 +132,7 @@ binding re-validates against the new chain).
 > is `(currency, valueMinor)`, so without the currency in the key two
 > issuers' like-valued coins would **merge into one stack — creating money
 > by a merge**, with no ledger row and no error. Stack identity is the
-> defence here, not a rule someone remembers. Any future value-bearing
+> defense here, not a rule someone remembers. Any future value-bearing
 > stack (scrip, a bearer token) composes `CashMixin` and inherits the same
 > obligation. See [banking.md](./banking.md).
 >

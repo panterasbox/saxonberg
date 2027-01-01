@@ -86,7 +86,7 @@ Handoff targets found (not touched): conveyance.md, logistics.md, forestry.md
 - Open questions — "Mundane floor: sacred, or a little gear relief?" (tabled) — matches Left: numeric tuning.
 - Open questions — "Worn-distribution fidelity tier" — matches Left: per-item placement refinement.
 
-### Doctrine — kept, labelled (not added to Left)
+### Doctrine — kept, labeled (not added to Left)
 - `## What is *not* special: bearers` — the "no `PorterMixin`" argument (verified true: no `PorterMixin` anywhere in `packages/server/src/mud` or `packages/content`). A scope-boundary thesis, not a backlog item.
 
 ### Uncertain — kept

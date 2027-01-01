@@ -11,5 +11,5 @@ damageAboveK: 303
 killK: 310
 ratePerDay: 0.4
 # The bottle is shut, so none of it gets out.
-offGas: { material: '', litresPerDay: 0 }
+offGas: { material: '', litersPerDay: 0 }
 productMaterial: /trade/bottling/idea/material/cola

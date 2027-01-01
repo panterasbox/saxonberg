@@ -20,7 +20,7 @@ export default class Scraper extends Tool {
     peers: SCRAPE,
   };
 
-  /** Square metres one pass clears. */
+  /** Square meters one pass clears. */
   public sweepM2 = 4;
 
   public getSweepM2(): number {

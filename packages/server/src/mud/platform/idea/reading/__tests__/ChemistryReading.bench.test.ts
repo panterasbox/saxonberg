@@ -69,7 +69,7 @@ describe('ChemistryReading — the bench, and the spoiled sample', () => {
    * ⚠ The two narrowings are stubbed rather than satisfied by a real
    * `Provision`, and deliberately: standing one up needs the material
    * roster, the freshness clock and a warmed catalogue, none of which
-   * this rung's behaviour depends on. What IS under test is what the
+   * this rung's behavior depends on. What IS under test is what the
    * rung SAYS — and a fixture that took four catalogues to build would
    * be testing the world rather than the sentence.
    */

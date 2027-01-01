@@ -7,7 +7,7 @@
  *
  * ⭐ Its **quality** is DERIVED, never authored (cleanliness D14): a
  * dressing is as good as it is clean, in the tiers — boiled (disinfected)
- * or sterile `1`, sanitised `0.8`, washed clean `0.6`, raw or dirty
+ * or sterile `1`, sanitized `0.8`, washed clean `0.6`, raw or dirty
  * `0.3`. The authored `dressingQuality` field is retired: a row could
  * claim a sterile bandage nobody ever boiled. A dressing that cannot be
  * soiled at all reads as clean as it was made (`1`). The dressing is
@@ -30,7 +30,7 @@ const QUALITY_BY_TIER: Record<CleanTier, number> = {
   dirty: 0.3,
   presentable: 0.3,
   clean: 0.6,
-  sanitised: 0.8,
+  sanitized: 0.8,
   disinfected: 1,
   sterile: 1,
 };

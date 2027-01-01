@@ -12,7 +12,7 @@ data:
   sensations: [{ type: /base-library/sensations/dry, amount: 60 }]
   # What goes in a cup: 2.5 g.
   servingKg: 0.0025
-  nutrients: [fibre, caffeine]
-  nutrientAmounts: { water: 60000, fibre: 270000, carb: 270000, protein: 240000, fat: 40000, caffeine: 30000 }
+  nutrients: [fiber, caffeine]
+  nutrientAmounts: { water: 60000, fiber: 270000, carb: 270000, protein: 240000, fat: 40000, caffeine: 30000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }
   tags: [food, tea-leaf]

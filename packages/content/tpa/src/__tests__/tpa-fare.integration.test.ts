@@ -1,6 +1,6 @@
 /**
  * TPA fare settlement — the transit-fare economy (D9/D12). A paid route
- * `settle`s the fare BEFORE travelling, split two operating budgets: the city
+ * `settle`s the fare BEFORE traveling, split two operating budgets: the city
  * budget (the Business operating the departure gate, resolved un-spoofably)
  * takes `fee − networkFee`; the global TPA operating budget takes the network
  * fee (`min(fee, base + floor(fee × rate))`). Conserved (no mint), tender-
@@ -69,14 +69,14 @@ const TPA_BIZ = "/world/test/fare/tpa";
 class Node extends FastTravelMixin(Good) {
   static _mixinName = "Node";
 }
-class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
+class Traveler extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
     ),
   ),
 )))) {
-  static _mixinName = "Traveller";
+  static _mixinName = "Traveler";
 }
 
 function stub(verb: string): CommandDefinition {
@@ -114,7 +114,7 @@ function ctx(giver: Stuff, location: Stuff): CommandContext {
  * The outcome is folded into a notes-shaped context so the assertions
  * read exactly as they did when a controller produced them.
  */
-async function ride(t: Traveller, location: Stuff): Promise<CommandContext> {
+async function ride(t: Traveler, location: Stuff): Promise<CommandContext> {
   const c = ctx(t, location);
   const node = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
   await withRootContext(null, "fare.test", async () => {
@@ -132,14 +132,14 @@ async function ride(t: Traveller, location: Stuff): Promise<CommandContext> {
 }
 
 /**
- * A traveller with a line (the Exchange build: their own credentials), carrying a
+ * A traveler with a line (the Exchange build: their own credentials), carrying a
  * travel card — the carrier that shows the line to the terminal — and
  * cleared for ARRIVE on the line (so the ride is gated on funds, not
  * registration).
  */
-async function makeWalletTraveller(name: string): Promise<Traveller> {
+async function makeWalletTraveler(name: string): Promise<Traveler> {
   const t = makeStuff(() => {
-    const a = new Traveller();
+    const a = new Traveler();
     a.setName(name);
     return a;
   });
@@ -209,12 +209,12 @@ async function tpaBal(): Promise<number> {
   return acct ? BankingApi.balanceOf(acct).minor : 0;
 }
 
-/** The traveller — their line, where every credential lives. */
+/** The traveler — their line, where every credential lives. */
 function walletOf(t: Stuff): CredentialWallet {
   return (t as unknown as HasLine);
 }
 
-/** Link + fund a payment account on the traveller's wallet with `amount` whole zorkmids. */
+/** Link + fund a payment account on the traveler's wallet with `amount` whole zorkmids. */
 async function fundAccount(t: Stuff, acct: string, amount: number): Promise<void> {
   const pay = walletOf(t).getCredential("payment")!;
   pay.linkAccount(acct);
@@ -247,7 +247,7 @@ describe("TPA fare settlement (integration)", () => {
       return "";
     });
     vi.spyOn(AccessApi, "isWizard").mockResolvedValue(false);
-    // Plain travellers hold nothing: no self-powered hop, the TPA it is.
+    // Plain travelers hold nothing: no self-powered hop, the TPA it is.
     vi.spyOn(AccessApi, "heldExtents").mockResolvedValue([]);
     cityAccount = await BankingApi.ensureVenueAccount(
       BIZ,
@@ -261,7 +261,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("credential fare splits city + TPA, conserved (no mint)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = await makeWalletTraveller("alice");
+    const t = await makeWalletTraveler("alice");
     // Fund a payment account and link it to the wallet.
     await fundAccount(t, "alice-acct", 100);
     ContainmentApi.move(t, dRoom);
@@ -282,7 +282,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("the TPA collects a non-zero fee on a micro-fare (flat base)", async () => {
     const { dRoom } = seedNetwork(3);
-    const t = await makeWalletTraveller("bob");
+    const t = await makeWalletTraveler("bob");
     await fundAccount(t, "bob-acct", 100);
     ContainmentApi.move(t, dRoom);
 
@@ -294,7 +294,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("insufficient funds refuses the ride (no partial charge)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = await makeWalletTraveller("carol");
+    const t = await makeWalletTraveler("carol");
     await fundAccount(t, "carol-acct", 5); // < fee
     ContainmentApi.move(t, dRoom);
 
@@ -310,7 +310,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a free route (fee 0) charges nothing, even underfunded", async () => {
     const { dRoom } = seedNetwork(0);
-    const t = await makeWalletTraveller("dave"); // no funds at all
+    const t = await makeWalletTraveler("dave"); // no funds at all
     ContainmentApi.move(t, dRoom);
 
     await ride(t, dRoom);
@@ -322,9 +322,9 @@ describe("TPA fare settlement (integration)", () => {
 
   it("cash fares split identically via the cash bridge (supply-neutral)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = await makeWalletTraveller("erin"); // no payment account
+    const t = await makeWalletTraveler("erin"); // no payment account
     ContainmentApi.move(t, dRoom);
-    // Cash-fund the traveller (a CB mint — the one supply increase). 20 credits
+    // Cash-fund the traveler (a CB mint — the one supply increase). 20 credits
     // dispenses as four 5-credit crowns, so the 15 fare is payable in exact
     // cash (three crowns) — the coinage make-change path, not just 1s.
     await withRootContext(null, "fund", async () => {
@@ -344,7 +344,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("an arrival surcharge splits a third operator: total = fee + surcharge", async () => {
     const { dRoom } = seedNetwork(15, { surcharge: 2, destOperator: true });
-    const t = await makeWalletTraveller("frank");
+    const t = await makeWalletTraveler("frank");
     await fundAccount(t, "frank-acct", 100);
     ContainmentApi.move(t, dRoom);
     const destAccount = await BankingApi.ensureVenueAccount(
@@ -354,7 +354,7 @@ describe("TPA fare settlement (integration)", () => {
 
     await ride(t, dRoom);
     // total 17 zorkmids: departure city 11.75 (15−3.25), TPA 3.25 (network
-    // fee on the fee only), destination operator 2 (the surcharge), traveller −17.
+    // fee on the fee only), destination operator 2 (the surcharge), traveler −17.
     expect(await bal("frank-acct")).toBe(8300);
     expect(await bal(cityAccount)).toBe(1175);
     expect(await tpaBal()).toBe(325);
@@ -366,7 +366,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a surcharge with no destination operator refuses the ride", async () => {
     const { dRoom } = seedNetwork(15, { surcharge: 2 }); // no destOperator
-    const t = await makeWalletTraveller("grace");
+    const t = await makeWalletTraveler("grace");
     await fundAccount(t, "grace-acct", 100);
     ContainmentApi.move(t, dRoom);
 
@@ -381,7 +381,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a surcharge on a FREE route goes wholly to the destination (no TPA fee)", async () => {
     const { dRoom } = seedNetwork(0, { surcharge: 2, destOperator: true });
-    const t = await makeWalletTraveller("heidi");
+    const t = await makeWalletTraveler("heidi");
     await fundAccount(t, "heidi-acct", 100);
     ContainmentApi.move(t, dRoom);
     const destAccount = await BankingApi.ensureVenueAccount(
@@ -400,10 +400,10 @@ describe("TPA fare settlement (integration)", () => {
   });
 
   // ⭐ One decision (first-hour D9): the board's quote is the ride's. Over a
-  // matrix of travellers, `blocked === null` exactly when the ride goes, and
-  // `pays` is exactly what left the traveller; the parts sum to the price.
+  // matrix of travelers, `blocked === null` exactly when the ride goes, and
+  // `pays` is exactly what left the traveler; the parts sum to the price.
   describe("the quote is the ride (first-hour W2)", () => {
-    const quoteFor = async (t: Traveller) => {
+    const quoteFor = async (t: Traveler) => {
       const node = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
       const route = node.getRoutes().get(ARRIVE)!;
       return withRootContext(null, "quote.test", async () => {
@@ -411,7 +411,7 @@ describe("TPA fare settlement (integration)", () => {
         return node.quoteRide(t as unknown as Stuff, route, { keyword: "" });
       });
     };
-    const holding = async (t: Traveller, acct: string | null): Promise<number> => {
+    const holding = async (t: Traveler, acct: string | null): Promise<number> => {
       const coin = withRootContext(null, "coin", async () => {
         ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
         return BankingApi.cashOnHand(t as unknown as Stuff).minor;
@@ -426,7 +426,7 @@ describe("TPA fare settlement (integration)", () => {
       { name: "free", fee: 0, surcharge: 0, card: 0, cash: 0 },
     ])("$name", async ({ fee, surcharge, card, cash }) => {
       const { dRoom } = seedNetwork(fee, { surcharge, destOperator: surcharge > 0 });
-      const t = await makeWalletTraveller(`q-${fee}-${card}-${cash}`);
+      const t = await makeWalletTraveler(`q-${fee}-${card}-${cash}`);
       const acct = card > 0 ? `q-acct-${fee}-${card}` : null;
       if (acct) await fundAccount(t, acct, card);
       if (cash > 0) {
@@ -453,7 +453,7 @@ describe("TPA fare settlement (integration)", () => {
   // threw and the rider read "you can't cover the fare").
   it("a mana-only fare settles to the departing gate's operator", async () => {
     const { dRoom } = seedNetwork(0);
-    const t = await makeWalletTraveller("mona");
+    const t = await makeWalletTraveler("mona");
     await fundAccount(t, "mona-acct", 10);
     ContainmentApi.move(t, dRoom);
     const gate = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
@@ -479,7 +479,7 @@ describe("TPA fare settlement (integration)", () => {
           ? makeStuffAtPath(() => new TravelTicket(), path)
           : coin(path as never)) as unknown as typeof StuffApi.clone);
     };
-    const asT = <T,>(t: Traveller, fn: () => Promise<T>): Promise<T> =>
+    const asT = <T,>(t: Traveler, fn: () => Promise<T>): Promise<T> =>
       withRootContext(null, "ticket.test", async () => {
         ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
         return fn();
@@ -488,7 +488,7 @@ describe("TPA fare settlement (integration)", () => {
     // The test body composes no `Carrying`; a person's body presents the
     // paper it carries (`Carrying.presented`) — stood in here, at the
     // gate's one read of it.
-    const ticketsOf = (t: Traveller) =>
+    const ticketsOf = (t: Traveler) =>
       (t as unknown as Stuff & Container).getContents().filter((x): x is TravelTicket => x instanceof TravelTicket);
     const presenting = (): void => {
       vi.spyOn(gate() as unknown as { ticketsOn: (t: Stuff) => TravelTicket[] }, "ticketsOn").mockImplementation(
@@ -500,7 +500,7 @@ describe("TPA fare settlement (integration)", () => {
       ticketClones();
       const { dRoom } = seedNetwork(15);
       presenting();
-      const t = await makeWalletTraveller("tina");
+      const t = await makeWalletTraveler("tina");
       walletOf(t).getCredential("travel")!.unregister(ARRIVE);
       await fundAccount(t, "tina-acct", 100);
       ContainmentApi.move(t, dRoom);
@@ -531,7 +531,7 @@ describe("TPA fare settlement (integration)", () => {
       ticketClones();
       const { dRoom } = seedNetwork(15);
       presenting();
-      const t = await makeWalletTraveller("uma"); // registered for ARRIVE
+      const t = await makeWalletTraveler("uma"); // registered for ARRIVE
       await fundAccount(t, "uma-acct", 100);
       ContainmentApi.move(t, dRoom);
       await asT(t, () => gate().sellTicket(t as unknown as Stuff, ARRIVE, gate()));
@@ -545,7 +545,7 @@ describe("TPA fare settlement (integration)", () => {
       ticketClones();
       const { dRoom } = seedNetwork(15);
       presenting();
-      const t = await makeWalletTraveller("vic");
+      const t = await makeWalletTraveler("vic");
       walletOf(t).getCredential("travel")!.unregister(ARRIVE);
       ContainmentApi.move(t, dRoom);
       const route = gate().getRoutes().get(ARRIVE)!;
@@ -566,7 +566,7 @@ describe("TPA fare settlement (integration)", () => {
       ticketClones();
       const { dRoom } = seedNetwork(15);
       presenting();
-      const t = await makeWalletTraveller("wes");
+      const t = await makeWalletTraveler("wes");
       walletOf(t).getCredential("travel")!.unregister(ARRIVE);
       ContainmentApi.move(t, dRoom);
       const elsewhere = makeStuffAtPath(() => new TravelTicket(), TpaPaths.travelTicket);
@@ -582,7 +582,7 @@ describe("TPA fare settlement (integration)", () => {
       ticketClones();
       seedNetwork(15);
       presenting();
-      const t = await makeWalletTraveller("xan");
+      const t = await makeWalletTraveler("xan");
       await fundAccount(t, "xan-acct", 1);
       const sold = await asT(t, () => gate().sellTicket(t as unknown as Stuff, ARRIVE, gate()));
       expect(sold.ok).toBe(false);

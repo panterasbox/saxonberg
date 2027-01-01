@@ -159,7 +159,7 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
      * contributions static one tier up
      * (`platform/idea/Login.ts:130`). The precedent for conferring at
      * the connection tier is `SaxonbergClientMixin`'s `cockpit`
-     * (`lib/connection/SaxonbergClient.ts:598-602`); the behavioural
+     * (`lib/connection/SaxonbergClient.ts:598-602`); the behavioral
      * analogue is `lib/activity/Engaged.ts:111` conferring `cancel`.
      *
      * Not `SaxonbergClientMixin` — that tier holds OUR client's

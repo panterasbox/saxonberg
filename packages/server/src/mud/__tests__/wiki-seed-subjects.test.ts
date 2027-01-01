@@ -13,7 +13,7 @@
  *  - `wiki dangling` reported it correctly the whole time. The
  *    machinery was right; nobody ran it. A report only helps if
  *    something *runs* it, which is what this file is.
- *  - The seed's own comment rationalised the miss ("may not exist on
+ *  - The seed's own comment rationalized the miss ("may not exist on
  *    every deploy, and that is FINE… exercises the honest path"),
  *    which is how a typo acquires a design justification and stops
  *    looking like a typo.

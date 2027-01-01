@@ -399,9 +399,9 @@ describe('testharness controllers', () => {
       const g = bind('testharness gravity 0 --at /test/there');
       expect(g.controller).toBe(`${P}environment/TestHarnessGravityController`);
       expect(g.model).toMatchObject({ value: '0', at: '/test/there' });
-      const a = bind('testharness afflict Tolla /c/anaesthesia 2');
+      const a = bind('testharness afflict Tolla /c/anesthesia 2');
       expect(a.controller).toBe(`${P}TestHarnessAfflictController`);
-      expect(a.model).toMatchObject({ condition: '/c/anaesthesia', amount: '2' });
+      expect(a.model).toMatchObject({ condition: '/c/anesthesia', amount: '2' });
       const sp = bind('testharness species Tolla /s/gnomus');
       expect(sp.controller).toBe(`${P}TestHarnessSpeciesController`);
       expect(sp.model).toMatchObject({ op: 'Tolla', value: '/s/gnomus' });

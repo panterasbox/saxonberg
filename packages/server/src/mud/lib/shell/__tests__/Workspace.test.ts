@@ -45,7 +45,7 @@ describe('WorkspaceMixin', () => {
       expect(host.getCwd('source')).toBe('/server/src');
     });
 
-    it('empty-string assignment normalises to the default home', () => {
+    it('empty-string assignment normalizes to the default home', () => {
       const host = makeStuff(() => new TestHost());
       host.setCwd('content', '');
       expect(host.getCwd('content')).toBe('/');
@@ -191,7 +191,7 @@ describe('WorkspaceMixin', () => {
       expect(host.getSetting<number>('workspace.pageSize')).toBe(25);
     });
 
-    it('workspace.tree rejects unrecognised values', () => {
+    it('workspace.tree rejects unrecognized values', () => {
       const host = makeStuff(() => new TestHost());
       expect(() =>
         host.setSetting('workspace.tree', 'not-a-tree', host),

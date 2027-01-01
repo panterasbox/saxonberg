@@ -674,7 +674,7 @@ atom exists for exactly this — see
 
 ⚠ It is fine for the controller to narrow further on **state** the
 predicate cannot express: `bake` resolves on `BurnerMixin` and then
-checks *lit, fuelled, and a chamber*, because no mixin means "lit".
+checks *lit, fueled, and a chamber*, because no mixin means "lit".
 
 ⭐⭐ **And when one arg cannot carry it, reach for a PLURAL — not a
 walk.** `scry` needs *the instrument that can reach this target*, which
@@ -689,7 +689,7 @@ every candidate, and it asks each:
 ```
 
 ⚠ A controller may still narrow on **state** after the binder resolves
-**identity** — `bake` checks lit + fuelled, `sharpen` checks unbroken,
+**identity** — `bake` checks lit + fueled, `sharpen` checks unbroken,
 `scry` checks reach. No predicate expresses those.
 
 Asking an object you already hold for its own contents is a different

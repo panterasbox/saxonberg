@@ -1,4 +1,4 @@
-# A lump of cured rubber — what a good cure comes out as with no mould to
+# A lump of cured rubber — what a good cure comes out as with no mold to
 # give it a shape: rubber's own cast (its material's `castTemplate`).
 class: /platform/thing/Casting
 data:

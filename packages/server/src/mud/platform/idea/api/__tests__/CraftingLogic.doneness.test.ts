@@ -1,13 +1,13 @@
 /**
  * Doneness and the hold (docs/subsystems/thermal.md § doneness).
  *
- * Two behaviour changes, both in the direction of "the physics decides":
+ * Two behavior changes, both in the direction of "the physics decides":
  *
  * 1. ⭐⭐ **The kill is a rate, and the hold is never zero.**
  *    `resolveSpoilage` used to short-circuit TWICE — once below the
  *    flora's kill temperature, and again when a recipe authored no hold,
  *    which sent the load to a flat `0`. The second was the bad one: a
- *    recipe that simply did not mention a hold sterilised perfectly,
+ *    recipe that simply did not mention a hold sterilized perfectly,
  *    which made a sear and a lazy warm-through identical. `killOver` is
  *    now always called, and IT holds the threshold (untouched below
  *    `killK`), so the only thing that changed is that workings above the
@@ -165,7 +165,7 @@ beforeEach(async () => {
 
   store.recipes!.push(
     // A lazy warm-through: over the kill (333) but barely, and stating no
-    // hold. This is the recipe whose behaviour D3 changes.
+    // hold. This is the recipe whose behavior D3 changes.
     recipeDoc('lazy-warm', { requiresHeatK: 340 }),
     // A proper sear: far over the kill, no hold stated.
     recipeDoc('proper-sear', { requiresHeatK: 500 }),
@@ -217,7 +217,7 @@ function doseOf(output: Stuff): { doseS: number; scorchS: number } {
 }
 
 describe('the hold is never zero — the kill as a rate', () => {
-  it('⭐ a LAZY WARM-THROUGH no longer sterilises: it leaves a residual load', async () => {
+  it('⭐ a LAZY WARM-THROUGH no longer sterilizes: it leaves a residual load', async () => {
     // 340 K for the default hold. Before this build the unauthored hold
     // sent the load to a flat 0; it now integrates, and 340 K is only a
     // little over the kill, so a little survives.

@@ -166,7 +166,7 @@ export class PlaceNode extends Document {
   crossesZone: boolean = false;
 
   /**
-   * Denormalised from the covering parcel's `published`, so
+   * Denormalized from the covering parcel's `published`, so
    * `Exit.canTraverse` can read it **synchronously without resolving the
    * destination** — the rule the lock gate already follows. The parcel
    * stays the source of truth; a flip re-projects the extent.

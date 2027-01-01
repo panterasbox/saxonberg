@@ -100,7 +100,7 @@ case against HP is that it's a contest model wearing a health costume,
 and putting the contest costume on *everything* is the same flattening
 in better clothes; (2) adversarial is a special case, not the general
 one — the weather isn't trying to beat you, rot isn't an opponent, and
-modelling an indifferent world as an antagonist is a lie; (3) it
+modeling an indifferent world as an antagonist is a lie; (3) it
 smuggles back a unidimensional counter — one universal contest metric
 *is* that counter, and bands instead of numbers only hide it better.
 Every branch keeps its own **incommensurable** metric instead (combat
@@ -140,12 +140,12 @@ Until the consequence build, **a landed wound made no tactical difference
 at all.** The fight was decided by pressure alone and the injury was
 bookkeeping happening beside it: a cut fighter bought their footing back
 exactly as readily as an untouched one, so breaking off to heal was a
-forfeit rather than a decision — which is why armour read as immunity and a
+forfeit rather than a decision — which is why armor read as immunity and a
 fight had no shape between *fine* and *down*. `applyWoundToPoise`
 (`CombatLogic`, called from inside `commitInflict` and its shock twin, so a
 future blow path inherits the edge instead of silently missing it) lowers
 the ceiling on a `bites` / `bites-deep` outcome. A `grazes` does not cap,
-so trading light blows stays a contest of pressure and **armour buys a
+so trading light blows stays a contest of pressure and **armor buys a
 margin in the contest rather than immunity**. `combat.wound.ceilingFloor`
 bounds a body full of wounds; the ceiling is a ratchet (a wound does not
 un-happen mid-fight) and is seeded at session open from the body's live
@@ -506,8 +506,8 @@ afford existing gambits bodily — see
 **Attempt-time cross-gating** (`combatant.gambitEligibility`): a gambit needing
 an impaired slot is *rejected when attempted* (`Vitals.isSlotImpairedByTrauma`
 → the wielding grip's `bodyPart`), and `disarm` is rejected when the
-opponent is unarmed. This is the "injury edits the menu" behaviour — the
-visible menu-greying is a client-card concern, deferred with the card; the
+opponent is unarmed. This is the "injury edits the menu" behavior — the
+visible menu-graying is a client-card concern, deferred with the card; the
 terminal build needs only the reject. **Fisticuffs shipped (the bar-fight
 build):** every humanoid (`homo/*` clade) species row declares a
 mass-scaled blunt **fist** on `naturalAttacks` (`massScaled: true`), so a
@@ -614,7 +614,7 @@ channel, outcome}` table (`aspect ∈ material | species | gear | biome`) —
 **NOT** fields on `Material` (which has a closed `fieldMeta`'s persistent entries list,
 and one lookup serves material *and* species/gear/biome fragments layered by
 generality). A miss is the common case and costs nothing — the frame is
-always complete without a fragment (graceful default). Build 1 realises the
+always complete without a fragment (graceful default). Build 1 realizes the
 table as an authored code constant with the content-pack schema; migrating
 it to a boot-warmed content catalogue is a follow-up (no consumer change).
 
@@ -837,7 +837,7 @@ state (poise / flags / armed / condition). Bands, never numbers.
 crossroads bounty the board already names): `/world/newbie-wilds/agent/
 duelist` — a human whose standing terms are lethal, waiting in the
 **fog hollow** (`/world/newbie-wilds/crossroads/hollow`, one step west of
-the treeline). He takes up a knife from the duelling-stone via the new
+the treeline). He takes up a knife from the dueling-stone via the new
 `arms` brain (`lib/behavior/arms.ts` — wield the nearest reachable weapon;
 no NPC-arming engine change). `attack the gentleman --lethal` → the terms
 agree silently (a consented duel) → win the poise fight → he is **defeated,
@@ -1037,7 +1037,7 @@ weapon engine):
   `close · reach · near · far` ladder
   (`ThreatEdge.range`, `setRange`/`rangeBetween` keeping both directed edges
   in sync). A longer weapon **controls until closed** — a genuinely out-ranged
-  attacker (a 2-rank gap) is simply **out of range** and *whiffs* (offence AND
+  attacker (a 2-rank gap) is simply **out of range** and *whiffs* (offense AND
   riposte); reach-advantaged actors resolve first (a stable reach-order sort).
   ⚠ The ranged build widened that tier to four bands and moved the
   OPENING band off reach rank onto the room's real size — see
@@ -1050,7 +1050,7 @@ weapon engine):
   the clinch, the spear is a liability. Per-edge, so a 2v1 carries mixed ranges.
 - **guard** ← form (× a light material term). A crossguard parries + ripostes;
   the two **guardless** forms (`guard: none`, new weapon-delivery forms) can't
-  self-guard, so a guard-breaker **bypasses** their steady defence: `flail`
+  self-guard, so a guard-breaker **bypasses** their steady defense: `flail`
   (blunt, a chained head) and `whip` (a cutting-lash `edge`, and the **long-
   reach extreme** — it controls at `reach` and is helpless inside). Rides the
   existing steady-guard → parry → riposte seam (the binary `targetCanParry`
@@ -1171,7 +1171,7 @@ Named at their sites; nothing inherited:
   [lenses/27-time.md](../lenses/27-time.md) files it as one of the two
   deliberate exceptions to *absence never costs a living player* — *you
   can't rage-quit a fight* — and argues the answer to its cost is not a
-  blanket freeze but **player-authored disconnect behaviour** (disengage
+  blanket freeze but **player-authored disconnect behavior** (disengage
   or flee on standing instructions), which preserves the reason while
   removing most of the bill.
 - **Known engine seams** — the `act.combat` topic wants a client

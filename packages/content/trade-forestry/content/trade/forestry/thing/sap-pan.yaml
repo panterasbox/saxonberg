@@ -7,9 +7,9 @@
 # the vessel kind `pan` is the tie between this row and every product
 # that is *this vessel, filled*.
 #
-# ⚠ Forty litres, which is deliberately a pail-and-change of a day's
+# ⚠ Forty liters, which is deliberately a pail-and-change of a day's
 # gathering and not a day's: at 2% for birch a full pan is about
-# three-quarters of a litre of syrup. The pan is not the bottleneck; the
+# three-quarters of a liter of syrup. The pan is not the bottleneck; the
 # SAP is, and that is the honest shape of the trade.
 class: /platform/thing/Vat
 data:

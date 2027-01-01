@@ -33,11 +33,11 @@ cycle, behind four stacked gates — each failing closed and silent, with
    precedent) and the consumer owns the class a spinner can read.
 3. `isSpinnable()` was a **template-path** test (`endsWith('/line') ||
    endsWith('/tow')`), so a stackable fleece still died in the
-   controller. It reads the material's `fibre` tag now — the rule this
+   controller. It reads the material's `fiber` tag now — the rule this
    doc already states: **the distinction is the material** — so a new
-   fibre is a tag and not an edit.
+   fiber is a tag and not an edit.
 4. ⚠⚠ and that alone would have let you **spin yarn into yarn**, because
-   yarn's material is linen and carries `fibre` too (the old path test
+   yarn's material is linen and carries `fiber` too (the old path test
    refused it by accident). The honest discriminant is `yarnCount > 0`:
    a **construction** fact, which is why no material tag could ever have
    carried it.
@@ -75,7 +75,7 @@ the model does not believe. See
 ## The object
 
 `platform/thing/equipment/Garment` =
-`Placing(Container(Tearable(Labelled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good))))))))))))`
+`Placing(Container(Tearable(Labeled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good))))))))))))`
 — ⭐ a `Container` with no inside of its own (`hasInterior() === false`):
 its insides are the pockets its row names, and what is in a pocket is the
 garment's contents (size and carrying W9; see [carrying.md](./carrying.md)).
@@ -284,8 +284,8 @@ fade rate of its own; an authored `fade` band is a bleach dose
 
 `DyedMixin` (`lib/material/Dyed.ts`) stores the **application stack** —
 `[{dyestuff, mordant, strength, transmitR/G/B}]` — and a `fastness`,
-never a colour word. Overdyeing is arithmetic, fading is desaturation,
-and authors author dyes rather than colours. ⭐ A **dyestuff** is a
+never a color word. Overdyeing is arithmetic, fading is desaturation,
+and authors author dyes rather than colors. ⭐ A **dyestuff** is a
 `dyestuff` document of `trade-dyeing`'s (`content/dyestuffs/<word>.yaml`,
 at `/trade/dyeing/dyestuffs/<word>` — woad, weld, madder, kermes): its
 `material`, its `chemistry` and a shade per mordant. It is found by its
@@ -295,9 +295,9 @@ through the pack's own `DyestuffCatalogue.forMaterial` (async;
 `Material` (load-on-use round two). It rides `ColorTag`, the
 seam `lib/perception/Light.ts` already reserved.
 
-### ⭐⭐ The colour is SUBTRACTIVE, and that is why it is not RGB
+### ⭐⭐ The color is SUBTRACTIVE, and that is why it is not RGB
 
-`lib/perception/Colour.ts` is the arithmetic. A colour is stored as
+`lib/perception/Color.ts` is the arithmetic. A color is stored as
 **transmittance** per channel — a yellow dye is a thing that absorbs
 blue — and a stack **multiplies**, which is what layered filters do.
 
@@ -313,35 +313,35 @@ green was actually made. RGB appears only at the edge, as `toHex()`.
 | **product** | `0.42, 0.52, 0.26` | **a green no row contains** |
 
 ⭐ **`strength` is the lerp toward undyed**, so fading is desaturation
-for free and cloth walks continuously back toward the fibre instead of
+for free and cloth walks continuously back toward the fiber instead of
 falling off the `legibleAt` cliff. Strength 0 is the identity — which
 is exactly why the mordant's zero-strength marker can sit on the stack
-without colouring anything, and why the triple is **optional**: a
-mordant is genuinely colourless, and an entry without one contributes
+without coloring anything, and why the triple is **optional**: a
+mordant is genuinely colorless, and an entry without one contributes
 nothing rather than multiplying toward black.
 
 ⭐⭐ **Measured, and better than the claim.** Weld over a *shallow* vat
 is olive; green needs a vat built up over many dips. That is how
 Lincoln green was actually made, and no lookup table could have
 produced it — a table would have had to author "olive" and "green" as
-two outcomes and pick one at authoring time. `Colour.test.ts` pins it.
+two outcomes and pick one at authoring time. `Color.test.ts` pins it.
 
 ⚠ **Four independent entries per dye, not one hue under a per-mordant
 filter.** The metal ion is part of the chromophore, so alum-madder (a
 clear red lake) and iron-madder (a purple-brown one) are different
 pigments. "Iron saddens everything" would be tidier and false.
 
-⭐⭐ **Dyeing is TWO chemistries, and the fibre is the third axis.**
-Madder and weld are *mordant* dyes — the metal decides the colour family
+⭐⭐ **Dyeing is TWO chemistries, and the fiber is the third axis.**
+Madder and weld are *mordant* dyes — the metal decides the color family
 and the bath **exhausts** dip by dip; woad is a *vat* dye — no mordant
 (alum offered to it is wasted), and the bath **builds**. What ships is
 two mordant dyes × four mordants (alum · iron · tannin · none) plus woad
 as the deliberate exception — eight outcomes plus one, not the false
 twelve a uniform grid would teach, and `two-chemistries.test.ts` pins
-it. The fibre participates through a load-bearing `cellulose` tag:
+it. The fiber participates through a load-bearing `cellulose` tag:
 cellulose will not hold a metal ion on its own, so linen wants a tannin
 bath first and a metal mordant laid straight on it comes up thin — which
-is why linen was worn undyed and wool was the coloured cloth. Wool
+is why linen was worn undyed and wool was the colored cloth. Wool
 (protein) takes alum directly and arrives with ranching. The full
 account is `packages/content/trade-dyeing/README.md`.
 
@@ -355,51 +355,51 @@ one plan on `TextileWork(actor, instrument)` — the good is minted before
 its inputs are consumed (C29), and yarn is whatever has a count (C23, so
 hemp yarn weaves).
 
-**`jute`** is in the fibre vocabulary (`base-library/…/material/textile/jute.yaml`)
+**`jute`** is in the fiber vocabulary (`base-library/…/material/textile/jute.yaml`)
 — hessian is jute, and the sack rows in `trade-cooking` and `trade-bottling`
 name it (graduated from the bulkable slate, 2026-09).
 
-⚠ **The base is neutral white today.** The honest base is the fibre's
-own colour — unbleached linen is fawn, wool cream to brown — which is
-what makes *"linen was worn undyed and wool was the coloured cloth"*
-true rather than asserted. That needs a colour on `Material` rows and
+⚠ **The base is neutral white today.** The honest base is the fiber's
+own color — unbleached linen is fawn, wool cream to brown — which is
+what makes *"linen was worn undyed and wool was the colored cloth"*
+true rather than asserted. That needs a color on `Material` rows and
 is the obvious next step, deliberately not stapled to this build.
 
 ### The word, the tint, and the dark
 
-The palette in `Colour.ts` is **nearest-neighbour naming only** — the
+The palette in `Color.ts` is **nearest-neighbor naming only** — the
 arithmetic already happened. It is deliberately muted *and* carries a
 **pale band** (`pale blue`, `sage`, `straw`, `oatmeal`), which is
 load-bearing: a bath tops out around strength 0.8 and a vat builds from
 0.35, so most real cloth lands light, and a palette of saturated words
-only would answer "grey" for a perfectly good pale blue.
+only would answer "gray" for a perfectly good pale blue.
 
 ⭐ On the wire it is `<color value="…">` — the seam that already
 existed, whose grammar says *"a thing's color is a real property of
 what's perceived"* and **never a raw hex**. The client collapses the
 words onto the theme's eight tints. That is not a loss: the sentence
-already said the colour, so the tint is emphasis and never the channel.
+already said the color, so the tint is emphasis and never the channel.
 
 ⚠⚠ **`DYE_COLOR_TAGS` lives in `@saxonberg/types` because the two ends
 must not drift.** An unlisted token falls through to `neutral`
 *silently* in `MmlRenderer`, so a word added server-side and forgotten
-client-side would render a whole textile economy grey with nothing
+client-side would render a whole textile economy gray with nothing
 raised. Both ends assert against that array.
 
-⚠ **The colour line is gated on light**, reusing
+⚠ **The color line is gated on light**, reusing
 `PerceptionApi.canMakeOutMarks` rather than inventing a lux cutoff —
 *"knowing that a scroll is there and being able to read it are
-different questions"*, and colour is the same question. In the dark it
+different questions"*, and color is the same question. In the dark it
 says **"too dim to tell"** rather than nothing, because an absent line
 reads as *undyed*, which is a different fact and the wrong one.
 
 `wash <garment>` takes the launder branch (`wash`'s target already
 required `CraftedMixin` and a `Garment` composes it — no arg change, no
-new verb). Each wash strips colour in proportion to `1 − fastness`, so
+new verb). Each wash strips color in proportion to `1 − fastness`, so
 an **un-mordanted piece washes straight out on the first launder** and a
 well-mordanted one survives many. ⭐ Hue comes from the dyestuff;
 **durability comes from the craft** — which is why competence in dyeing
-buys fastness and repeatability and never a brighter colour.
+buys fastness and repeatability and never a brighter color.
 
 ⚠⚠ `CraftVessel.soiled` is a **different concept sharing a word** — *is
 this vessel claimable for a fill*, binary by necessity, owned by
@@ -419,7 +419,7 @@ the deposits are `SoilableMixin`'s now — see
 takes the stain* (`outermostAt`); the act names the dirt and the wearer
 lands it there. What WASHING does to cloth is the garment's override of
 the wash: boiling felts wool (and shrinks the cut), hot water shrinks a
-fibre, a corrosive cleanser eats the fibre its material names, an unfast
+fiber, a corrosive cleanser eats the fiber its material names, an unfast
 dye bleeds onto everything in the same water, the sun fades and yellows,
 and a washed garment comes out wet.
 
@@ -452,7 +452,7 @@ is just a worse card.
   claimed *"a bright saturated one is loud"*, and reading strength could
   not tell a pale blue from a deep red at the same dip. The folded mix
   can, so a shallow vat is quiet and a madder red is not — the third
-  claim the colour model turned from prose into behaviour.
+  claim the color model turned from prose into behavior.
 - **The impression line** is a `markupAugmenter` on `AttiredMixin`: a
   one-sentence gestalt that **names no individual garment**, folded over
   whatever facts resolve, with phrasing **seeded rather than drawn**.
@@ -492,16 +492,16 @@ is just a worse card.
 - **Wool and everything on its left edge** (`shear`, scouring) — waits on
   ranching. ⭐ The launch story is *flax gives you woven cloth; wool
   gives you everything else* — felt, fulling, knitting, saturated
-  colour — which makes wool's arrival a real event rather than a second
+  color — which makes wool's arrival a real event rather than a second
   row.
 - **`full`** — fulling works because wool scales interlock; **linen
-  cannot be fulled**, and the same scales are why plant fibres do not
+  cannot be fulled**, and the same scales are why plant fibers do not
   felt at all. The `felted` fabric row ships **unreachable** (the
   `chalcopyrite` precedent) so the vocabulary is honest rather than a
   promise in prose.
 - **Cotton and silk** — ⚠ this line used to call them *"a second
-  cellulose fibre … no new lesson"*, which was wrong for silk: silk is a
-  **protein** fibre (it takes alum directly, as `trade-dyeing` already
+  cellulose fiber … no new lesson"*, which was wrong for silk: silk is a
+  **protein** fiber (it takes alum directly, as `trade-dyeing` already
   reads) and the richest lesson in the vertical. Silk →
   [silk-slate](../slates/trades/silk-slate.md); cotton is its own slate,
   later.
@@ -657,7 +657,7 @@ and the pack does not change.
 ### ⭐ Three seams cut so the ladder stays open
 
 1. **The stage is `prepare`, not `ret`** (above).
-2. **The chain begins at *fibre-exists-as-a-material***. `scutch` and
+2. **The chain begins at *fiber-exists-as-a-material***. `scutch` and
    `spin` gate on a MATERIAL tag, never on the flax row; `dye` takes a
    dyestuff material, never a crop. ⭐ That second one is the seam
    **Perkin walks through** — mauveine (1856) destroyed madder and
@@ -684,7 +684,7 @@ bolt:
 | weave | 0.5 h | 0.5 h |
 | spin : weave | **6×** | **2×** |
 
-Six is dead centre of the historical band — five to ten spinners kept
+Six is dead center of the historical band — five to ten spinners kept
 one hand-loom weaver supplied.
 
 ⚠⚠ **The wheel closes the gap threefold and does NOT flip it**, and the
@@ -704,7 +704,7 @@ shortfall instead" outcome was not needed — the number is printed either
 way, which is what made it answerable rather than arguable.
 
 ⚠ Retting is reported separately: ~14 game-days **elapsed**, zero
-attended. **A wait is not labour**, and folding it in would make
+attended. **A wait is not labor**, and folding it in would make
 preparation look like the bottleneck when it is the one step you can
 walk away from.
 
@@ -722,7 +722,7 @@ already shop — less new content, and the good is where the buyer is.
 
 ⚠⚠ **Read the wage column: the bottleneck job is the worst-paid one.**
 That is the uncomfortable historical fact, and precisely *why*
-mechanising spinning was both so profitable and so socially disruptive.
+mechanizing spinning was both so profitable and so socially disruptive.
 **Do not "fix" it upward for fairness** — the wage table teaches the
 same lesson as the bench and the price ladder, from a third independent
 direction, and flattening it deletes the lesson rather than the
@@ -742,7 +742,7 @@ injustice.
 | plain linen, per unit | 40 |
 
 A spinner on 3/hr earns 24 a day, so a stock coat is **~8 days of her
-own labour** and a bespoke one is a month. ⭐ **A bolt is capital**
+own labor** and a bespoke one is a month. ⭐ **A bolt is capital**
 (~480 minor ≈ 20 unskilled days ≈ 4 coats), which is what makes `cut`'s
 waste decision bite. ⚠⚠ **The numbers move together or not at all.**
 
@@ -756,13 +756,13 @@ be no tailor and no livelihood. The businesses above are sized for that
 majority (the mill consigns to where the buyer already shops; `measure`
 is free), and a buyer's real want is to **change their look without
 re-buying** — which is why **dyeing, not tailoring, is the customization
-market's core loop**. You buy a garment rarely and recolour it often, so
+market's core loop**. You buy a garment rarely and recolor it often, so
 `dye` is the highest-frequency player-facing verb in the chain and the
 wash/fade loop is a retention mechanic rather than an attrition one.
 Hence the household pot as rung zero (`DyeVat.ts`): **evenness is what
-the dyehouse sells**; you go to a tailor to be measured but recolour
+the dyehouse sells**; you go to a tailor to be measured but recolor
 your own coat at home, and that asymmetry — dyeing the domestic trade,
-tailoring the professional one — is what makes "recolour often" often.
+tailoring the professional one — is what makes "recolor often" often.
 
 ⚠ What the market may NOT be is a mint. A Fortnite skin is created from
 nothing and sold; this economy is conserved, and importing that model
@@ -794,11 +794,11 @@ doing work rather than being recited.
 the lesson.** The bottleneck is spinning (the bench above), and spinning
 is neither an energy problem nor a chemistry problem — it is fine
 repetitive motor work over hours, and there is no grid cell for *twist
-fibre consistently all afternoon*. So the one step where a mage would be
+fiber consistently all afternoon*. So the one step where a mage would be
 worth most is the one step magic cannot touch: **magic does not
 shortcut the bottleneck; capital does** — the wheel, then the jenny.
 Kell's Partition puts a mage in a mill in the same category as the
-spinning wheel — a labour-saving device with a running bill, used on the
+spinning wheel — a labor-saving device with a running bill, used on the
 *once* steps (bring the vat up) and never the *held* ones (a furnace
 wins). A design that let a mage spin would delete the
 industrial-revolution lesson the ratio teaches.
@@ -808,9 +808,9 @@ industrial-revolution lesson the ratio teaches.
   photochemistry; a glowlight is illumination*. It teaches
   light-as-energy vs light-as-seeing.
 - **Dyeing** is where magic genuinely endangers a trade, and Kell's
-  answer beats a refusal: **a magically-fixed colour is a binding**, so
+  answer beats a refusal: **a magically-fixed color is a binding**, so
   it fades when the charge runs out. ⭐⭐ *Magic gives you a brilliant
-  colour that does not last; the craft gives you a modest one that
+  color that does not last; the craft gives you a modest one that
   does.* A player should take that bargain once and regret it — and it
   lands exactly on the muted palette.
 - **Tailoring**: `alter`'s ceiling is the seam allowance **because
@@ -834,12 +834,12 @@ contradicting Kell, not extending it.
 [maturation.md](./maturation.md) ·
 [content-packs.md](./content-packs.md)
 
-## The fibre carries through, and cloth is finished in the piece (silk build, 2026-10-18)
+## The fiber carries through, and cloth is finished in the piece (silk build, 2026-10-18)
 
 - ⭐ **`spin` and `weave` keep the input's MATERIAL and stamp the maker.**
   Until the silk build they cloned their fixed rows (linen) and set only a
   count and a band, so spun wool was *a skein of linen yarn*. Now the yarn
-  and the bolt take the fibre, answer to its name, and derive their short
+  and the bolt take the fiber, answer to its name, and derive their short
   description from it (*skein of wool yarn*, *bolt of raw silk*); line,
   tow and a reeled skein (`yarnCount` 0) keep their authored words.
 - ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
@@ -859,11 +859,11 @@ contradicting Kell, not extending it.
 Hemp rides the chain as flax does: a hemp sheaf (`trade-farming`) rets on
 its own profile (`retting-hemp`, product hemp, turned rotted hemp — its
 own input category so the flax profile never also matches), scutches into
-**hemp line** and tow, and spins. ⭐ `TextileStock.adoptFibre(material)`
-(spin's `carryFibre`, folded into the class) carries the retted fiber onto
+**hemp line** and tow, and spins. ⭐ `TextileStock.adoptFiber(material)`
+(spin's `carryFiber`, folded into the class) carries the retted fiber onto
 what scutch and spin mint: its material, its name among the keywords, and
 — when it is not the row's own fiber — its name in the words (*hank of hemp
-line*, `fibreWord`). The straw refusal reads `fibre-stock`, so either straw
+line*, `fiberWord`). The straw refusal reads `fiber-stock`, so either straw
 is told to go to the pit. Rope yarn is the cordage pack's.
 
 ## History

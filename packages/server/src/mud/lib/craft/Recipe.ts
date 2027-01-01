@@ -192,19 +192,19 @@ const SERVED_SHAPE = /^[a-z][^\s]*(?: [^\s]+)*(?<![.!?])$/;
  * A residue output beside the main one (fermentation P11/D12):
  * conservation makes byproducts exist — a crush cannot output only
  * must — and the economy consumes them (pomace and spent grain are
- * feed; pomace distils to grappa). Cloned at resolve and landed in
+ * feed; pomace distills to grappa). Cloned at resolve and landed in
  * the maker's location; unsold residue stands where it was left (the
  * ambient-burden rule, never a silent vanish).
  */
 /**
  * One substance a firing drives off its charge: a Material path and how
- * many litres of it per kilogram consumed.
+ * many liters of it per kilogram consumed.
  */
 export interface RecipeVolatile {
   /** The Material template path of what comes off. */
   material: string;
-  /** Litres of it per kg of charge consumed. */
-  litresPerKg: number;
+  /** Liters of it per kg of charge consumed. */
+  litersPerKg: number;
 }
 
 export interface RecipeResidue {
@@ -353,7 +353,7 @@ export class Recipe {
    * warm-through three different recipes rather than one boolean.
    *
    * ⭐ **Absent (`0`) means "the working was as long as it needed"** —
-   * byte-identical to the behaviour before holds existed, which is what
+   * byte-identical to the behavior before holds existed, which is what
    * keeps every recipe already in the world cooking exactly as it did. A
    * number is a claim that the hold was NOT sufficient, and is therefore
    * always a deliberate authoring act.
@@ -410,7 +410,7 @@ export class Recipe {
 
   /**
    * ⭐⭐ **What a FIRING drives off the charge** — bulk matter per kg of
-   * what is consumed, in litres.
+   * what is consumed, in liters.
    *
    * Destructive distillation is the mechanism: cook a charge in a closed
    * chamber and what leaves is as valuable as what stays. Wood gives tar;
@@ -418,7 +418,7 @@ export class Recipe {
    * `outputTemplate`.
    *
    * ⚠ Not a second `outputTemplate` and not an `outputResidue[]`: it
-   * mints nothing. The firing hands the litres to the CHAMBER and the
+   * mints nothing. The firing hands the liters to the CHAMBER and the
    * chamber routes them — to a condenser seated on it, or into the air
    * of the room, which is why a retort fired with no condenser makes the
    * room smell of tar and poisons whoever stays.
@@ -474,7 +474,7 @@ export class Recipe {
   /** Output-application kind word; empty = `'bulk'` (the bar's default). */
   outputApplication: string = '';
 
-  /** Edible portion volume in litres (`'edible'` outputs only). */
+  /** Edible portion volume in liters (`'edible'` outputs only). */
   outputPortionL: number = 0;
 
   /**
@@ -693,7 +693,7 @@ export class Recipe {
     // ⚠ A difficulty word outside the vocabulary used to be credited as
     // `easy` by `recordCraftEvidence`, silently — eighteen rows shipped
     // saying `moderate` or `simple` and were recorded as the easiest rung
-    // there is. A misspelt ladder placement fails the pack at READ now.
+    // there is. A misspelled ladder placement fails the pack at READ now.
     if (r.difficulty && !DIFFICULTIES.includes(r.difficulty as never)) {
       throw new Error(
         `Recipe '${r.recipeId}': 'difficulty' is ` +
@@ -840,7 +840,7 @@ export class Recipe {
 
   /**
    * Validate an authored `volatiles` block. ⚠ A typo must fail at READ:
-   * an ignored `litresPerKG:` would ship a retort that quietly made no
+   * an ignored `litersPerKG:` would ship a retort that quietly made no
    * tar, and nothing about that failure would be visible — the char
    * would still come out and the recipe would still look right.
    *
@@ -860,35 +860,35 @@ export class Recipe {
     if (!Array.isArray(value)) {
       throw new Error(
         `Recipe '${recipeId}': 'volatiles' must be a list of ` +
-          `{ material, litresPerKg }`,
+          `{ material, litersPerKg }`,
       );
     }
     return value.map((entry, i) => {
       const e = entry as Record<string, unknown>;
       const material = e?.material;
-      const litresPerKg = e?.litresPerKg;
+      const litersPerKg = e?.litersPerKg;
       if (typeof material !== 'string' || material.length === 0) {
         throw new Error(
           `Recipe '${recipeId}': volatiles[${i}] needs a 'material' path`,
         );
       }
-      if (typeof litresPerKg !== 'number' || !(litresPerKg > 0)) {
+      if (typeof litersPerKg !== 'number' || !(litersPerKg > 0)) {
         throw new Error(
           `Recipe '${recipeId}': volatiles[${i}] ('${material}') needs a ` +
-            `positive 'litresPerKg'`,
+            `positive 'litersPerKg'`,
         );
       }
       const extra = Object.keys(e).filter(
-        (k) => k !== 'material' && k !== 'litresPerKg',
+        (k) => k !== 'material' && k !== 'litersPerKg',
       );
       if (extra.length > 0) {
         throw new Error(
           `Recipe '${recipeId}': volatiles[${i}] has unknown key(s) ` +
-            `${extra.join(', ')} — a misspelt key is a retort that ` +
+            `${extra.join(', ')} — a misspelled key is a retort that ` +
             `quietly makes no tar`,
         );
       }
-      return { material, litresPerKg };
+      return { material, litersPerKg };
     });
   }
 
@@ -1485,9 +1485,9 @@ export class Recipe {
       if (!slot) continue; // a leftover — refused below
       const into = [...wanted.values()].find((w) => w.slots.includes(slot))!;
       const rho = (c.materialPath ? densities.get(c.materialPath) : undefined) || 1000;
-      const litres = c.setL ?? Math.max(0, c.measureL);
-      into.L += litres;
-      into.kg += (litres * rho) / 1000;
+      const liters = c.setL ?? Math.max(0, c.measureL);
+      into.L += liters;
+      into.kg += (liters * rho) / 1000;
       into.n += 1;
       joined[i] = slot;
     }

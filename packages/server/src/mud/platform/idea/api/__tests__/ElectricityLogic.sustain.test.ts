@@ -60,7 +60,7 @@ function makeRoom(): Place {
   return makeStuff(() => new Place());
 }
 
-function floodFloor(room: Place, litres: number): Floor {
+function floodFloor(room: Place, liters: number): Floor {
   const floor = makeStuff(() => {
     const f = new Floor();
     f.surfaceBulk = true;
@@ -68,7 +68,7 @@ function floodFloor(room: Place, litres: number): Floor {
   });
   (room as unknown as { addFixture(f: unknown): boolean }).addFixture(floor);
   floor.setBulkMaterial('surface', saltWater());
-  floor.setBulkAmount('surface', Quantity.of(litres, 'L'));
+  floor.setBulkAmount('surface', Quantity.of(liters, 'L'));
   return floor;
 }
 

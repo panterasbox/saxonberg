@@ -2,9 +2,9 @@
  * TransfuseController — `transfuse <patient> from <vessel> [using <syringe>]`
  * (blood build D5; made durative in the clinical-medicine review). Reads
  * the vessel: blood → the unit; salt-water → a saline expander; else
- * refused. A spoiled unit is refused. ⭐ The judgement: a competent giver
- * who can SEE a mismatch (patient typed AND unit labelled AND
- * incompatible) refuses to give it — competence buys JUDGEMENT, never a
+ * refused. A spoiled unit is refused. ⭐ The judgment: a competent giver
+ * who can SEE a mismatch (patient typed AND unit labeled AND
+ * incompatible) refuses to give it — competence buys JUDGMENT, never a
  * better transfusion. Credits `nursing standard`.
  *
  * ⭐ The give is a SHORT interruptible engaged `hands` step
@@ -73,7 +73,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
     if (!slot || slot.isEmpty()) {
       return this.fail(context, 'That vessel is empty.', 'empty');
     }
-    const litres = Math.min(BLOOD_DEFAULTS.UNIT_LITRES, slot.getAmount().rawValue());
+    const liters = Math.min(BLOOD_DEFAULTS.UNIT_LITERS, slot.getAmount().rawValue());
 
     const materialPath = slot.getMaterial()?.getTemplatePath() ?? '';
     const unit = slot.getPayload()?.blood;
@@ -81,8 +81,8 @@ export default class TransfuseController extends CommandController<TransfuseMode
     // Saline — the untyped volume floor. The effect is deferred to the step.
     if (materialPath === SALINE_MATERIAL) {
       return this.runOrEngage(context, giver, patient, () => {
-        patient.receiveBlood({ litres, blood: null, expander: true });
-        slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
+        patient.receiveBlood({ liters, blood: null, expander: true });
+        slot.setAmount(Quantity.of(slot.getAmount().rawValue() - liters, 'L'));
         void words.credit(giver, patient);
         words.narrate(giver, self, patient, 0, true);
       });
@@ -102,13 +102,13 @@ export default class TransfuseController extends CommandController<TransfuseMode
       return this.fail(context, 'That unit has spoiled — you cannot give it.', 'spoiled');
     }
 
-    // ⭐ The judgement: a competent giver who can SEE a mismatch refuses.
+    // ⭐ The judgment: a competent giver who can SEE a mismatch refuses.
     const giverBand = MixinApi.isAdvancing(giver)
       ? await giver.bestBandFor(['nursing', 'medicine'])
       : CompetenceBand.FLOOR;
     const patientTyped = patient.isBloodTyped();
     if (
-      unit.labelled &&
+      unit.labeled &&
       patientTyped &&
       CompetenceBand.atOrAbove(giverBand, 'competent')
     ) {
@@ -135,7 +135,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
       // a reacting unit forced into somebody else is harm on the ledger; a
       // dying body brought back remembers whose blood did it.
       const result = patient.receiveBlood({
-        litres,
+        liters,
         blood: {
           speciesPath: unit.speciesPath,
           system: unit.system,
@@ -144,7 +144,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
         },
         by: giver as unknown as Stuff,
       });
-      slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
+      slot.setAmount(Quantity.of(slot.getAmount().rawValue() - liters, 'L'));
       void words.credit(giver, patient);
       words.narrate(giver, self, patient, result.reaction, false);
     });

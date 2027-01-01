@@ -8,7 +8,7 @@
  *
  *   - untrained — the condition word, and whether it has been mended;
  *   - novice — how many times;
- *   - competent — the worst hand in it, in words (*by an unpractised
+ *   - competent — the worst hand in it, in words (*by an unpracticed
  *     hand*), and how good the work is now (the grade band);
  *   - proficient — part by part;
  *   - expert — the menders, by name.
@@ -45,10 +45,10 @@ import { MaterialApi } from '../../../api/material';
 
 /** A hand's band, as an appraiser would say it of the work. */
 const HAND_WORDS: Record<string, string> = {
-  untrained: 'an unpractised hand',
+  untrained: 'an unpracticed hand',
   novice: 'a learner’s hand',
   competent: 'a fair hand',
-  proficient: 'a practised hand',
+  proficient: 'a practiced hand',
   expert: 'a master’s hand',
 };
 

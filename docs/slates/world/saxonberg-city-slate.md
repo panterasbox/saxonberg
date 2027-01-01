@@ -562,7 +562,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
    pen and no work. `help` works everywhere; the help ladder (the book, the wiki, the Help channel, then a person) is
    said by `help` itself; ~~the bell that reaches a person moves to the PM's office~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar).
 6. **Court Street** — herringbone brick, a short block east off the Square: **the Courthouse** (eight columns, a
-   weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (grey
+   weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (gray
    granite, nearly windowless, behind bronze gates — *"designed to be the last building left standing"*), and between
    them **the watch-house** (red brick, a blue lamp). Pens: the courts (by their clerk), the Archivist, the Constabulary.
 7. **The Courthouse** — one great room: marble columns, a coffered ceiling, curtains *"the color of dried blood"*, a
@@ -585,13 +585,13 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 12. ⛔ **Not in the alpha** (the owner, 2026-12-11: *"there's no residences yet just the PM mansion which is empty"*) — A Street is not built; the text below is kept for when residences come. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
     beds: a lease on Residence Row is the first thing worth buying**, the lounge's cushioned floor the free night. **One NPC, the
-    letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
+    letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — INQUIRE WITHIN), leasing by the
     shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
 
 13. **B Street** — *"the one street in the capital that looks as though it expects to make money"*: buff brick, cast-iron
     shopfronts in cream and gold. Two in use — **the Moderators' Guild** (north side) and **Pantera's Box Studios**
     (smoked glass, a red ON AIR lamp in a cage — derived, lit while the show is live). The rest swept and empty, a card
-    in each: TO LET — ENQUIRE OF THE CITY (*enquire* until shell leasing ships — the guild's lease is a grant). A horse
+    in each: TO LET — INQUIRE OF THE CITY (*inquire* until shell leasing ships — the guild's lease is a grant). A horse
     trough at the corner. Pens: the city (street, empty fronts), the guild (a city lease at no rent, § 8f), the studios.
 14. **The Moderators' Guild** — *"like a meeting house waiting for its congregation"*: pale oak tables and benches; **the
     board** (a column per body the guild staffs — THE CONSTABULARY, THE POST, THE SHOW, and empty columns waiting; who is

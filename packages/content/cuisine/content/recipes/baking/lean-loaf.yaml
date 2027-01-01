@@ -6,7 +6,7 @@
 # whose material and mass flow onto the output. A loaf has no item input
 # at all: it is baked out of dough, and dough is a wet thing in a trough.
 # W2 taught the kernel that a recipe authoring its own `outputMaterial`
-# with only bulk inputs mints, with mass conserved off the litres.
+# with only bulk inputs mints, with mass conserved off the liters.
 #
 # ⭐ `requiresHeatK: 480 / maxHeatK: 560` — a real bread oven and a real
 # ceiling. Under 480 it declines for want of heat; over 560 it still

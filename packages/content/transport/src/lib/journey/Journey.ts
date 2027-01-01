@@ -20,7 +20,7 @@
  *
  * ## Who moves, and who is engaged
  *
- * They are different objects, and both answers are shipped behaviour:
+ * They are different objects, and both answers are shipped behavior:
  *
  * | shape | the mover | how the rest follows |
  * |---|---|---|

@@ -13,7 +13,7 @@
 #   - clean-face room at cell (0,0) → "0,0,-3"  → iron 0.0003 (clear ware)
 #   - dirty-face room at cell (1,0) → "10,0,-3" → iron 0.012  (green only)
 # Through the batch's dilution these land clear and bottle-green in the
-# finished ware — the colour the glassmaker reads off the sand with
+# finished ware — the color the glassmaker reads off the sand with
 # `analyze iron` before ever firing it.
 class: /system/ground/idea/Deposit
 data:

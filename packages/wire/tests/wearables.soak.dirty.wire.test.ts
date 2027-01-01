@@ -9,7 +9,7 @@
  *   the loose cobble is always there, the wet and the ice come and go with what
  *   the floor is.
  * - **One month, walked by three people at once**, a day at a time:
- *   - **S1** barefoot on earth, a kilometre a day: soles grow as hard as leather;
+ *   - **S1** barefoot on earth, a kilometer a day: soles grow as hard as leather;
  *   - **S4** a pair of boots nine tenths gone, over gravel to the end of the sole, and a new one fitted at the cobbler's;
  *   - **S5** a barefooted centaur leads the shod mare up and down the gravel:
  *     her shoes work loose and none is thrown, and hooves with nothing under them
@@ -18,15 +18,15 @@
  *     every morning and sets neither.
  * - **S1's other half** — a month in shoes, and the soles are soft again.
  *
- * ⭐ **What is walked and what is staged.** Every metre is gone over by a real
+ * ⭐ **What is walked and what is staged.** Every meter is gone over by a real
  * `walk`, through the crossing's own `Footing.tread`; nothing writes a callus,
  * a sole or a hoof. What is staged is how LONG the ground is: the lane and the
  * market beyond it are stretched from their 4 m cell to 45 m, the gravel drive
  * and its turning circle to 34 m (`Location.setExtent`, which the crossing
- * reads its metres from), so a day is 24, 7 and 20 crossings and not 270, 60
+ * reads its meters from), so a day is 24, 7 and 20 crossings and not 270, 60
  * and 170: 1,080 m barefoot, 238 m in the boots, 680 m of leading. The body's own count of
- * the day (`walkedTodayM`) is held to the barefoot kilometre. Not claimed, so:
- * what a kilometre of 4 m crossings costs in EFFORT, which is by the crossing.
+ * the day (`walkedTodayM`) is held to the barefoot kilometer. Not claimed, so:
+ * what a kilometer of 4 m crossings costs in EFFORT, which is by the crossing.
  * Also staged: the boots start with 0.15 of a sole left, whoever fits the new
  * one is a novice at tailoring, and the walkers, the mare and the cobbler are
  * given food and water.
@@ -178,10 +178,10 @@ async function unrope(s: Session): Promise<void> {
   // The held end and the spare coil stay in the hands, and tying wants one free: tomorrow's rope is a fresh one.
   for (let i = 0; i < 4 && (await s.query('me:i:rope', { fields: ['displayName'] }).catch(() => [])).length > 0; i++) await s.cmd('drop rope');
 }
-/** Two places made `metres` across, for as long as they stay loaded: a crossing goes that far. */
-async function stretch(there: string, back: string, metres: number): Promise<void> {
+/** Two places made `meters` across, for as long as they stay loaded: a crossing goes that far. */
+async function stretch(there: string, back: string, meters: number): Promise<void> {
   for (const place of [there, back]) {
-    expect(await ev<number | null>(`((p) => p ? (p.setExtent(${metres}), p.getLinearExtent()) : null)(${byPath(place)})`), `${place} is loaded`).toBe(metres);
+    expect(await ev<number | null>(`((p) => p ? (p.setExtent(${meters}), p.getLinearExtent()) : null)(${byPath(place)})`), `${place} is loaded`).toBe(meters);
   }
 }
 /**
@@ -281,7 +281,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       await measure(s, 'me', 1.75, 0.266);
       await dressing(s, 'remove me:i:shoes:worn');
     });
-    // Staged: a little more than a tenth of the sole left, so the month's six kilometres of gravel
+    // Staged: a little more than a tenth of the sole left, so the month's six kilometers of gravel
     // are the end of it. The whole sixty are `Footing.tread.test.ts`'s.
     await at(booted, DRIVE, async (s) => {
       await measure(s, 'me', 1.75, 0.266);
@@ -344,8 +344,8 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
           await stretch(LANE, MARKET, LANE_M);
           const heard = await walk(s, 'east', 'west', BARE_DAY);
           const gone = await ev<number>(`${byId(await itself(s))}.walkedTodayM()`);
-          expect(gone, `day ${day}, metres on bare feet`).toBeGreaterThanOrEqual(LANE_M * BARE_DAY);
-          expect(gone, `day ${day}, metres on bare feet`).toBeLessThanOrEqual(LANE_M * (BARE_DAY + 2));
+          expect(gone, `day ${day}, meters on bare feet`).toBeGreaterThanOrEqual(LANE_M * BARE_DAY);
+          expect(gone, `day ${day}, meters on bare feet`).toBeLessThanOrEqual(LANE_M * (BARE_DAY + 2));
           return heard;
         }),
         at(booted, DRIVE, async (s) => {
@@ -377,7 +377,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
     }
   }, 25_200_000);
 
-  it('S1: thirty kilometres of earth leave a sole as hard as leather, and half as many do not', () => {
+  it('S1: thirty kilometers of earth leave a sole as hard as leather, and half as many do not', () => {
     console.log(`S1: hard on day ${month.hardOn}`);
     expect(month.hardOn).not.toBeNull();
     expect(month.hardOn!).toBeGreaterThan(MONTH / 2);
@@ -423,9 +423,9 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
   it('S5: her shoes work loose and none is thrown; bare hooves wear by what they walk, less what grows back', async () => {
     const mare = await at(centaur, DRIVE, async (s) => squash(await s.prose('look mare')));
     console.log(`S5: ${mare} — horn by day ${month.horn.map((h) => h.toFixed(0)).join(' ')}`);
-    expect(month.thrown, 'twenty kilometres is short of the least any shoe holds').toBe('');
+    expect(month.thrown, 'twenty kilometers is short of the least any shoe holds').toBe('');
     expect(mare).toMatch(/She is shod\..* shoe is loose\./);
-    // 100 % in forty kilometres of gravel, and half of what is gone back in ten days (`footing.hornM`,
+    // 100 % in forty kilometers of gravel, and half of what is gone back in ten days (`footing.hornM`,
     // `footing.hornHalfLifeDays`) of the time a body lives: signed out, eight hours a night (`sleep.nightSec`).
     const aDay = (100 * LEAD_DAY * DRIVE_M) / 40_000;
     const kept = 0.5 ** (8 / 24 / 10);

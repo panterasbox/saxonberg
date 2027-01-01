@@ -71,7 +71,7 @@ he is describing and it is the opposite of this product's purpose.
 > would bypass precisely the faculty we exist to exercise.**
 
 An interface that engages the reptilian brain is an interface that
-teaches nothing, because nothing was learned — it was recognised. ⚠ That
+teaches nothing, because nothing was learned — it was recognized. ⚠ That
 is not a general argument against primality; it is an argument that
 **primality is the wrong target for the thing being learned**, and
 nothing more.

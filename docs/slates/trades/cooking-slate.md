@@ -1052,7 +1052,7 @@ is banned by the fiction's own physics, not by a designer's ruling.
 
 - ⚠ **CORRECTED 2026-09-03 (caught by build-1's textiles session):
   magic LIGHTS the fire; it does not BE the fire.** The first cut of
-  this bullet read η = 0.85 (*"thermalisation is the cheapest thing
+  this bullet read η = 0.85 (*"thermalization is the cheapest thing
   energy can do"*) as making the mage-heated pan an arcane rung of
   Part 7's fuel ladder. That confuses the efficiency of **one delivery**
   with the economics of **sustained** delivery. Kell's economic

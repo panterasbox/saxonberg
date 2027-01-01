@@ -85,7 +85,7 @@ that chamber's ladder from law (`StandingLogic`'s
 ⭐ **Sum, not best or mean, and the argument is the level claim itself.**
 The account is the subject, so *how a person distributes work across
 bodies must not change their figure* — and sum is the only combinator
-with that property. Max and mean both **penalise** minting a second
+with that property. Max and mean both **penalize** minting a second
 character, which would make an account-level figure move when you create
 a body: not a measurement of the account at all. Sum is also neutral
 against splitting, so there is nothing to gain and nothing to lose by
@@ -134,7 +134,7 @@ The convention is not invented here: `measuredRenownOf` already returns
 it: the live field omits (and the client hatches), the `score` digest
 omits `make`, and the `standing` verb says so in the machine voice.
 
-⚠ **This was a deliberate behaviour change.** A body with no account
+⚠ **This was a deliberate behavior change.** A body with no account
 used to report a make band and now reports none. That is worse-looking
 and more honest — the band it printed was a per-character number wearing
 an account-level label.

@@ -51,7 +51,7 @@ not read shows the existing *"…: withdrawn; there is nothing to show."*
 
 ### ⭐ The three arms — `DisplayKind`
 
-The first cut of this mixin modelled *the screen*, *who drives it* and
+The first cut of this mixin modeled *the screen*, *who drives it* and
 *what is showing*, and did **not** model **how the client renders it**.
 So there were two hardcoded manifestation paths and no third, and
 `sourcePolicy: 'any' | 'cards' | 'streams'` straddled the gap — a
@@ -69,7 +69,7 @@ type DisplaySource =
 ```
 
 - **video** — an embed the client renders ([streaming.md](./streaming.md)).
-  Live vs recorded is a property of the CONTENT; organising content into
+  Live vs recorded is a property of the CONTENT; organizing content into
   networks, feeds or a guide is a later **addressing** layer that changes
   nothing here. *A stream is a transport (Twitch, YouTube); video is the
   manifestation* — which is why the kind is not called `stream`.
@@ -120,7 +120,7 @@ be active — and a display hosts no updates. So the screen composes **no**
 aether mixin. Driving *by mind* is `MixinApi.isActive(driver,
 'AetherMixin')` checked on the driver, and it works from anywhere the
 display exists; driving *by hand* needs reach. (Plan deviation 4 from
-the requirements' wording; the five D12 behaviours hold.)
+the requirements' wording; the five D12 behaviors hold.)
 
 ### The implicit-screen ladder (`CommandController.resolveScreen`)
 
@@ -203,7 +203,7 @@ embed leaves with you. A personal watch (no `display` marker) is untouched.
   controls and feedback; it shipped as a card because card was the only
   non-video arm) **and a real defect**: `renderDepartures(viewer)`
   annotates each route against the READER's own travel credential ("— not
-  yet registered"), so the whole room got one traveller's registration
+  yet registered"), so the whole room got one traveler's registration
   state — wrong for all of them, and nobody else's business. The board is
   now `TpaTerminal.readScreen(viewer)`, which also makes
   **`look <terminal>` the way you read the board**.

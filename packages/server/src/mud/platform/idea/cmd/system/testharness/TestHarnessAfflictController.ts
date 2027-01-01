@@ -1,6 +1,6 @@
 /**
  * TestHarnessAfflictController — `testharness afflict <target> <condition>
- * [stage]` — put a body under a condition (anaesthesia dosed to its top
+ * [stage]` — put a body under a condition (anesthesia dosed to its top
  * band takes them under at once: the size-and-carrying drive's knock-out,
  * step 15); stage `0` relieves it (organism-biology D16: a cow out of
  * milk). The target is an object the binder resolves — a person by name,

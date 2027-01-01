@@ -61,7 +61,7 @@ export interface SkylineEntry {
   clearNm: number;
   /** Within the `nearM` the skyline was asked with — in your own place, whatever the curvature. */
   near: boolean;
-  /** Its own height as a target, metres. */
+  /** Its own height as a target, meters. */
   heightM: number;
   landmark: boolean;
   showsLight: boolean;
@@ -71,9 +71,9 @@ export interface SkylineEntry {
 export interface SkylineQuery {
   /** The structure the viewer stands in — never on its own skyline. */
   own?: string | null;
-  /** Keep the answer under this key (point owner `|` eye metres); `null` = compute per read. */
+  /** Keep the answer under this key (point owner `|` eye meters); `null` = compute per read. */
   keepAs?: string | null;
-  /** Metres within which a mark is listed whatever the curvature (the Locality's radius). */
+  /** Meters within which a mark is listed whatever the curvature (the Locality's radius). */
   nearM?: number;
 }
 
@@ -455,7 +455,7 @@ export class NavigationApi {
    * `null`.
    *
    * ⚠ String-keyed and plain-data throughout: `NavigationApi` is not
-   * on `lint:object-verbs`' exempt list and should not be. A traveller
+   * on `lint:object-verbs`' exempt list and should not be. A traveler
    * is a {@link TravelProfileSpec} — a mode, its medium, and whether
    * it rolls — never a live mover.
    */
@@ -535,7 +535,7 @@ export class NavigationApi {
   }
 
   /**
-   * Every place reachable from `starts` by a traveller of this kind.
+   * Every place reachable from `starts` by a traveler of this kind.
    *
    * ⭐ The lane compile's read: a lane of mode M is M's induced
    * subgraph from its seeds, which is exactly this. `exhausted` means
@@ -553,8 +553,8 @@ export class NavigationApi {
   /**
    * The all-pairs cost between `places`.
    *
-   * ⭐⭐ **The matrix, and deliberately no optimiser.** This is the
-   * input a travelling-salesman solver needs; shipping it without the
+   * ⭐⭐ **The matrix, and deliberately no optimizer.** This is the
+   * input a traveling-salesman solver needs; shipping it without the
    * solver is the decision rather than the omission. The engine
    * computes what the roads cost; **the player decides which stop to
    * make first**, and taking that away would take away the game.

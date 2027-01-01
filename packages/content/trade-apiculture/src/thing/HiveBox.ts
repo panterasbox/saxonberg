@@ -32,7 +32,7 @@ export default class HiveBox extends HiveBoxBase {
     combCapacityKg: { persistent: true, authorable: true },
   };
 
-  /** Cubic metres of interior this box adds to the hive it sits in. */
+  /** Cubic meters of interior this box adds to the hive it sits in. */
   public volumeM3 = 0.04;
 
   /** Kilograms of comb the frames in it will hold when drawn out. */

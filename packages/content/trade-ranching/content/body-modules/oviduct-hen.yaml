@@ -9,7 +9,7 @@ parts:
   - key: eggs
     yieldRow: /trade/ranching/thing/egg
     perGameDay: 0.8
-    behaviour: accrue
+    behavior: accrue
     windowDays: 10
     yieldShape: count
     broodAfterDays: 4

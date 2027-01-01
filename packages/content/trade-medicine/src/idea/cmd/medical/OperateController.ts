@@ -4,7 +4,7 @@
  * interruptible act over the kernel `Operation` catalogue.
  *
  * Picks the named operation or the most urgent applicable one; gates on
- * posture, competence, the kit's capability, and anaesthesia (a `required`
+ * posture, competence, the kit's capability, and anesthesia (a `required`
  * op refuses a conscious patient; an `advised` one proceeds worse). Debits
  * half the blood cost at the cut and starts an `OperationEngagement`; the
  * patient keeps bleeding for the duration (the race). At completion it

@@ -12,7 +12,7 @@
 #
 # ⭐⭐ **It sits on the flats of the Delight**, which is what makes the
 # mill possible. The watercourse row already says the ground here falls
-# from 180 m at the flats to 35 m at the mouth — 145 metres of head
+# from 180 m at the flats to 35 m at the mouth — 145 meters of head
 # between the valley and the city — and a weir in the valley turns a few
 # of them into power. Nobody chose that; it was in the water build's
 # numbers before this build existed.
@@ -40,7 +40,7 @@ data:
   _catchmentKm2: 40
   _governmentKey: hearts-delight
   # ⭐⭐ The valley is GAS-LIT (energy build). It burns real lamp oil from its
-  # own store — `fuelPerStreetNight` litres per lit street, drawn nightly — and
+  # own store — `fuelPerStreetNight` liters per lit street, drawn nightly — and
   # a store run dry darkens the junior streets, the way a short treasury does.
   # The town pays for the oil through procurement (the warden buys casks).
   _publicLighting:

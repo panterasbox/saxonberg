@@ -13,7 +13,7 @@
  *   - liquid is put on the solid two ways: ⭐ POURED on it (`pour pail onto
  *     heap` — it is a pour target, matter-model-overlaps D10b: the heap
  *     takes the liquid out of the vessel and keeps what it is, its
- *     `percolant`), or `receivePercolant(litres)` — liquid already lying
+ *     `percolant`), or `receivePercolant(liters)` — liquid already lying
  *     where the solid lies (a hopper's liquor, a lump of wet clay's water),
  *     which carries nothing of its own out;
  *   - the REACH (`0..1`, how far down it has got) advances over the host's
@@ -58,23 +58,23 @@ const SECONDS_PER_GAME_DAY = 86_400;
 export interface Percolant {
   material: string | null;
   payload: BulkPayload | null;
-  litres: number;
+  liters: number;
 }
 
 /** A liquid leaving the bottom of a heap: what it is, and how much. */
 export interface PercolateOut {
   material: string;
   payload: BulkPayload | null;
-  litres: number;
+  liters: number;
 }
 
 /** Public shape contributed by PercolatingMixin. */
 export interface Percolating {
-  /** Put `litres` of the liquid it lies in on the solid, to work down through it. */
-  receivePercolant(litres: number): void;
+  /** Put `liters` of the liquid it lies in on the solid, to work down through it. */
+  receivePercolant(liters: number): void;
   /** How far the liquid has got, `0..1` (reconciled on read). */
   getReach(): number;
-  /** Litres of liquid still working through it. */
+  /** Liters of liquid still working through it. */
   getPercolantL(): number;
   /** What is working through it, or `null`. */
   getPercolant(): Percolant | null;
@@ -227,24 +227,24 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
             return done('nothing');
           }
           const working = this.percolant;
-          if (working !== null && working.litres > 0 && working.material !== null && working.material !== path) {
+          if (working !== null && working.liters > 0 && working.material !== null && working.material !== path) {
             return done('mismatch');
           }
           const available = fromSlot.available();
-          let litres: number;
+          let liters: number;
           if (amount.kind === 'all') {
             // A river has no "all" to tip on a heap.
-            litres = Number.isFinite(available) ? available : 0;
-          } else if (amount.litres > available && amount.mode === 'strict') {
+            liters = Number.isFinite(available) ? available : 0;
+          } else if (amount.liters > available && amount.mode === 'strict') {
             return done('too-much');
           } else {
-            litres = Math.min(amount.litres, available);
+            liters = Math.min(amount.liters, available);
           }
-          if (!(litres > 0)) return done('nothing');
-          const payload = fromSlot.payloadForDraw(litres);
-          fromSlot.debit(litres);
-          if (MixinApi.isBulkable(source)) source.afterPouredOutBy(by, litres);
-          this.takePercolant(path, payload, litres);
+          if (!(liters > 0)) return done('nothing');
+          const payload = fromSlot.payloadForDraw(liters);
+          fromSlot.debit(liters);
+          if (MixinApi.isBulkable(source)) source.afterPouredOutBy(by, liters);
+          this.takePercolant(path, payload, liters);
           this.percolantPoured(by);
           return done('poured');
         },
@@ -252,30 +252,30 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     }
 
     /** Bank, then add a poured liquid to what is working through. */
-    private takePercolant(material: string, payload: BulkPayload | null, litres: number): void {
+    private takePercolant(material: string, payload: BulkPayload | null, liters: number): void {
       this.reconcilePercolation();
       // The liquid the solid lies in (`material: null`) is its vessel's, not
       // the heap's: what is poured takes over, and carries the alkali there.
       const was = this.percolant !== null && this.percolant.material !== null ? this.percolant : null;
       this.percolant = {
         material,
-        payload: was !== null && was.litres > 0 && was.payload !== null ? was.payload : payload,
-        litres: (was?.litres ?? 0) + litres,
+        payload: was !== null && was.liters > 0 && was.payload !== null ? was.payload : payload,
+        liters: (was?.liters ?? 0) + liters,
       };
       // A fresh pour on a heap the last one has come through starts again.
       if (this.percolationReach >= 1) this.percolationReach = 0;
       this.startClock();
     }
 
-    public receivePercolant(litres: number): void {
-      if (!(litres > 0)) return;
+    public receivePercolant(liters: number): void {
+      if (!(liters > 0)) return;
       this.reconcilePercolation();
       const was = this.percolant;
       // ⚠ A POURED liquid still working through runs out into the liquid the
       // solid lies in — that IS how it reaches it. Counting that liquid onto
       // the poured one would run it out again, and make liquid out of nothing.
-      if (was !== null && was.material !== null && was.litres > 0) return;
-      this.percolant = { material: null, payload: null, litres: (was?.litres ?? 0) + litres };
+      if (was !== null && was.material !== null && was.liters > 0) return;
+      this.percolant = { material: null, payload: null, liters: (was?.liters ?? 0) + liters };
       this.startClock();
     }
 
@@ -291,7 +291,7 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     }
 
     public getPercolantL(): number {
-      return this.percolant?.litres ?? 0;
+      return this.percolant?.liters ?? 0;
     }
 
     public getPercolant(): Percolant | null {
@@ -325,14 +325,14 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       // what is left that this stretch of the reach lets through.
       let outL = 0;
       if (working.material !== null) {
-        outL = to >= 1 ? working.litres : working.litres * ((to - from) / Math.max(1e-12, 1 - from));
+        outL = to >= 1 ? working.liters : working.liters * ((to - from) / Math.max(1e-12, 1 - from));
       }
       if (to >= 1) {
         // Through: what liquid was left has come out the bottom.
         this.percolant = null;
         this.percolationStamp = 0;
       } else if (outL > 0) {
-        this.percolant = { ...working, litres: working.litres - outL };
+        this.percolant = { ...working, liters: working.liters - outL };
       }
       this._percolating = true;
       try {
@@ -345,17 +345,17 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     }
 
     /** What came through leaves by the one drip, as the host says it left. */
-    private runOff(working: Percolant, litres: number, from: number, to: number): void {
+    private runOff(working: Percolant, liters: number, from: number, to: number): void {
       const out = this.percolateOut(
-        { material: working.material!, payload: working.payload, litres },
+        { material: working.material!, payload: working.payload, liters },
         from,
         to,
       );
-      if (!(out.litres > 0)) return;
+      if (!(out.liters > 0)) return;
       BulkableApi.drip({
         off: this as unknown as Stuff,
         material: MaterialApi.materials().need(out.material),
-        litres: out.litres,
+        liters: out.liters,
         payload: out.payload,
       });
     }

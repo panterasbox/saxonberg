@@ -253,7 +253,7 @@ suite.skipIf(!isOwnedTestWorld())('organism biology — the blocking drive', () 
     const lift = await say(player, `get ${leather} from ${pit}`);
     note(`3 lift: ${lift.out.slice(0, 200)}`);
     expect(lift.out).toMatch(/It is leather/i);
-    await new Promise((res) => setTimeout(res, 1_500)); // the lift's judgement is async
+    await new Promise((res) => setTimeout(res, 1_500)); // the lift's judgment is async
     const look = await say(player, `look ${leather}`);
     note(`3 look leather: ${look.out.slice(0, 260)}`);
     expect(look.out).toMatch(/tanned through/i);
@@ -290,7 +290,7 @@ suite.skipIf(!isOwnedTestWorld())('organism biology — the blocking drive', () 
     expect(left.join(' ')).not.toMatch(/\bbones?\b/i);
   });
 
-  it('6 · a crab regrows a lost claw at its moult; a burned stump never does', async () => {
+  it('6 · a crab regrows a lost claw at its molt; a burned stump never does', async () => {
     const torn = await clone(CRAB_AGENT);
     const burned = await clone(CRAB_AGENT);
     for (const c of [torn, burned]) {
@@ -304,11 +304,11 @@ suite.skipIf(!isOwnedTestWorld())('organism biology — the blocking drive', () 
     note(`6 lost: torn ${JSON.stringify(tornLost.missing)} · burned ${JSON.stringify(burnedLost.missing)}`);
     expect(JSON.stringify(tornLost.missing)).toMatch(/claw\.left/);
     expect(JSON.stringify(burnedLost.missing), 'the burned claw is off').toMatch(/claw\.left/);
-    // Past the next moult (every 60 days: the claw went at 100, the moult is at 120).
+    // Past the next molt (every 60 days: the claw went at 100, the molt is at 120).
     for (const c of [torn, burned]) await stage(c, 'setAge', 125);
     const tornAfter = await bodyOf(torn);
     const burnedAfter = await bodyOf(burned);
-    note(`6 after the moult: torn ${JSON.stringify(tornAfter.missing)} · burned ${JSON.stringify(burnedAfter.missing)}`);
+    note(`6 after the molt: torn ${JSON.stringify(tornAfter.missing)} · burned ${JSON.stringify(burnedAfter.missing)}`);
     expect(JSON.stringify(tornAfter.missing)).not.toMatch(/claw\.left/);
     expect(JSON.stringify(burnedAfter.missing)).toMatch(/claw\.left/);
   });
@@ -354,7 +354,7 @@ suite.skipIf(!isOwnedTestWorld())('organism biology — the blocking drive', () 
     const calf = await beast(CATTLE, 'male', 40);
     // `operate` is afforded by what afforded it before this build — a
     // surgeon's kit (plan, reachability: castrate); the knife is named.
-    // Castration wants novice medicine (its row); the player practises it.
+    // Castration wants novice medicine (its row); the player practices it.
     for (let i = 0; i < 4; i++) await player.cmd('practice medicine hard success');
     // Two hands: the butchering is done, the boning knife goes down.
     expectOk(await player.cmd(`drop ${boningKnife}`));

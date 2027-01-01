@@ -1,5 +1,5 @@
 /**
- * ⭐ The `nurses` brain (recovery D9) — the physician who practises. On a
+ * ⭐ The `nurses` brain (recovery D9) — the physician who practices. On a
  * cadence, on shift, she triages the room and dresses a wound from real
  * (finite) supply, or sits with the worst patient. Everything through the
  * same body primitives a player uses; deterministic, no roll.

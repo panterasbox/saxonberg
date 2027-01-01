@@ -7,8 +7,8 @@
  * The chamber-air arm: a thing whose immediate container is a `Burner`
  * burns only while that burner draws at or above
  * `fire.air.flamingCompleteness` (0.6). So cordwood sealed in a clamp at
- * draught 0.45 (≈ 0.53) never catches however hot it gets — it chars by
- * its material's transition instead — and at draught wide it catches.
+ * draft 0.45 (≈ 0.53) never catches however hot it gets — it chars by
+ * its material's transition instead — and at damper wide it catches.
  * And the chamber's own side of the same rule: a well-drawing burner
  * takes what in it is hot enough onto its bed (`catchContents`), even a
  * piece of wood that is no `Combustible` at all (a length of cordwood is
@@ -65,12 +65,12 @@ function wood(): Material {
   }, `/stuff/idea/material/_test/sealed-wood-${seq}`) as unknown as Material;
 }
 
-async function clampAt(draught: number): Promise<Clamp> {
+async function clampAt(damper: number): Promise<Clamp> {
   const yard = makeStuff(() => new Yard());
   const c = makeStuff(() => new Clamp());
   chargeWood(c as unknown as Stuff & Burner, 40);
   c.setBurnTemperatureK(720);
-  c.setDraught(draught);
+  c.setDamper(damper);
   await ContainmentApi.move(c, yard);
   return c;
 }

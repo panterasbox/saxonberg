@@ -6,7 +6,7 @@
  * stored energy rather than yours. That is the whole of D5's first
  * class, and it is why a novice with a master-made wand genuinely
  * outperforms that novice casting: the maker passed the competence gate
- * at manufacture, and the user is spending stored labour.
+ * at manufacture, and the user is spending stored labor.
  *
  * `Wand` is the generic concrete class rings, amulets and orbs share the
  * substrate with — what distinguishes those is `alwaysOn` (D8), not a
@@ -39,7 +39,7 @@ import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 // `ChargedMixin` stores its energy in a `Reserve` rather than a bare
 // number — the same substrate mana, endurance and fuel use — so
 // `ReservedMixin` is its prerequisite and is composed with it.
-// `Identifiable` + `Labelled`: a wand is an unidentified item on the
+// `Identifiable` + `Labeled`: a wand is an unidentified item on the
 // same axis as a potion (there is a `wand` descriptor bank), and a
 // player can name their own. Without these the bank had no consumer.
 //

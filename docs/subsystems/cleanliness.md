@@ -52,11 +52,11 @@ twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
   `/trade/potash/cleansers/potash`; the leaf is the key): the material `agent` tag
   the wash finds it by, one `action` from a CLOSED ten-word mechanism
   vocabulary (`surfactant · alkali-mild · alkali-strong · acid-mild ·
-  acid-strong · solvent · absorbent · abrasive · oxidiser-slow ·
-  oxidiser`), non-corrosive `damages`, `hardWaterPenalty`, `softens`,
+  acid-strong · solvent · absorbent · abrasive · oxidizer-slow ·
+  oxidizer`), non-corrosive `damages`, `hardWaterPenalty`, `softens`,
   `consumesPerWash`, `skinHarshness`, `ambient` (sunlight, sulfur fume —
   read from the room). ⭐ Burning and rotting are DERIVED from the agent
-  material's `corrosiveTo` ∩ the fibre's tags, never authored twice.
+  material's `corrosiveTo` ∩ the fiber's tags, never authored twice.
 
 ⭐ **No roster warms** (B50 — the scan sweep's rule: load by an authored
 reference, never by searching); each family's catalogue is a memory of
@@ -145,7 +145,7 @@ hardness, zero or more cleansers, and the effort (`wash --hard` is 3 with a brus
 what a cleanser's action answers to comes off, scaled by heat, effort and
 hardness (soap scums in hard water; soda softens it); blood washed hot
 SETS — in a thing that `holdsSetStains()`; skin does not (B37). A host adds what washing does to IT by override — a `Garment`
-felts (protein fibre at a boil), shrinks (≥ 333 K), rots or burns
+felts (protein fiber at a boil), shrinks (≥ 333 K), rots or burns
 (`corrosiveTo`), fades and bleeds an unfast dye onto everything in the
 same water. Cleansers are spent by use (B12).
 
@@ -179,7 +179,7 @@ wool back.
 | `dirty` | soiled or worse, or marked with a film on it |
 | `presentable` | marked, no film — or clean to look at but never washed or heated since it was touched (B22: *raw*) |
 | `clean` | washed |
-| `sanitised` | washed hot (≥ 333 K) with a surfactant or alkali |
+| `sanitized` | washed hot (≥ 333 K) with a surfactant or alkali |
 | `disinfected` | a boil held (≥ 373 K, 300 s), and no pathogen survives |
 | `sterile` | a dry heat or a flame ≥ 433 K for 60 s |
 
@@ -197,13 +197,13 @@ kills once over those, while the stamp holds the whole time since entry;
 warm bath stamps nothing. Readers:
 
 - **the clinic** — a dressing's quality IS its tier (raw 0.3, washed 0.6,
-  sanitised 0.8, boiled 1); `applyTreatment` seeds sepsis from the WORST of
+  sanitized 0.8, boiled 1); `applyTreatment` seeds sepsis from the WORST of
   the hands, the dressing short of disinfected and the instrument short of
   sterile (surgery) or disinfected (a suture needle); surgery seeds
   whatever the wound's type (B23). A competent nurse drops a raw bandage
   into a pot on the boil and waits on it; with no pot on the boil she
   dresses with what she has.
-- **the kitchen** — a board, knife or hand short of sanitised inoculates
+- **the kitchen** — a board, knife or hand short of sanitized inoculates
   the food it touches with `staph-aureus` BEFORE the working's kill (B24):
   a stew boiled long enough is safe, a salad cut on a dirty board is not.
   Perishable inputs only. ⭐ **A used kitchen tool is a dirty one**
@@ -280,7 +280,7 @@ hygienic one.
   clears it; `rake hearth` takes the grate's ash out (W18 — not a sweep).
 - **The grate** — a wood fire leaves `ashFraction` of what it burns; past
   `fire.ash.chokeStartShare` of the burner's capacity the ash **chokes the
-  draught** (down to `fire.ash.chokedDraught`), and the fire says *the grate
+  draft** (down to `fire.ash.chokedDraft`), and the fire says *the grate
   is choked with ash*. Raked out as `/trade/fuel/thing/wood-ash`, **made
   from the hearth** — the hearth owner's by the fresh-title rule, so raking
   a stranger's grate is the taking case. ⭐ Since the potash build the ash
@@ -311,7 +311,7 @@ hygienic one.
   (`Garment.describeForLaundress`), names a price (`Tariff.quoteFor`),
   checks you can pay, asks; then washes it HER way: `WashPolicy` — the
   band chooses the METHOD (untrained boils and reaches for lye, novice
-  boils with soap, competent reads the fibre, a master never shrinks it)
+  boils with soap, competent reads the fiber, a master never shrinks it)
   and the cloth decides what that does. Ruined comes back with the house's
   posted `cover`, paid by `BankingApi.indemnify` — never to one of the
   house's own seats (B26). ⚠ **Shut for the alpha** (money-sweep W10;

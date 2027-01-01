@@ -445,7 +445,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
       t.setLevelM3(Number(d.capacityM3));
       return t;
     }) as StorageNode;
-    // A suburb's draw, in the tens of litres a second.
+    // A suburb's draw, in the tens of liters a second.
     expect(tank.outageToleranceS(0.02) / 86_400).toBeGreaterThan(0.2);
   });
 

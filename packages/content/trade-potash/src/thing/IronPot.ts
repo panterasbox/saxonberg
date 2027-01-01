@@ -9,7 +9,7 @@
  * loses water to steam on every read, and the plateau KEEPS the alkali —
  * the dissolved solids stay as the water leaves, so the liquor's strength
  * climbs and the egg rides higher as the pot boils down. Boiled down to
- * saturation, what is left SETS as the cake, by the shipped mould path
+ * saturation, what is left SETS as the cake, by the shipped mold path
  * (`castInto`): the alkali over the cake's purity, graded as the lye was.
  *
  * So a strong lye gives a heavy cake and a weak one a thin crust from the
@@ -26,12 +26,12 @@
  * reaches saturation, not at the instant.
  *
  * Composition: the Hoop minus `Placing` (the pot is placed ON a hearth; it
- * hosts nothing): food-grade vessel, `Durable` (a reusable mould wears per
- * cast), `MouldMixin` (the cake takes the pot's shape).
+ * hosts nothing): food-grade vessel, `Durable` (a reusable mold wears per
+ * cast), `MoldMixin` (the cake takes the pot's shape).
  */
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';
 import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
-import { MouldMixin } from '@saxonberg/server/mud/lib/mould/Mould';
+import { MoldMixin } from '@saxonberg/server/mud/lib/mold/Mold';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -48,8 +48,8 @@ const POTASH = '/stuff/idea/material/mineral/potash';
 /** The share of a cake of black salts that is potash (the rest char, iron, damp). */
 const PURITY = 0.65;
 /**
- * ⭐ Saturation, kg of potash per litre (potassium carbonate dissolves about
- * 1.1 kg in a litre of hot water). A lye boiled down to this is salts with
+ * ⭐ Saturation, kg of potash per liter (potassium carbonate dissolves about
+ * 1.1 kg in a liter of hot water). A lye boiled down to this is salts with
  * a little water in them: what is left SETS as the cake. (Found by the
  * drive: the plateau boils the last of a liquor ever more slowly and never
  * quite to nothing, so a cake waiting for "dry" never came.)
@@ -60,19 +60,19 @@ const SATURATED_KG_PER_L = 1.1;
 // already composes Soilable and Brushable, so this stack's Durable outside
 // Soilable (brushRefusal, brushDown); Durable outside Brushable
 // (brushRefusal, brushDown) stands until the base takes the mixin itself.
-const IronPotBase = MouldMixin(DurableMixin(CraftVessel));
+const IronPotBase = MoldMixin(DurableMixin(CraftVessel));
 
 export default class IronPot extends IronPotBase {
   private boiling = false;
 
   /**
    * The alkali the pot's liquor holds, kg — read off the strength the
-   * plateau keeps (dissolved solids × litres), never counted by the pot.
+   * plateau keeps (dissolved solids × liters), never counted by the pot.
    */
   public getAlkaliKg(): number {
     this.reconcileSetting();
-    const litres = this.getBulkAmount('interior').rawValue();
-    return litres > 0 ? this.strength() * litres : 0;
+    const liters = this.getBulkAmount('interior').rawValue();
+    return liters > 0 ? this.strength() * liters : 0;
   }
 
   /** A bank of the pot looks for the salts setting, after the plateau's. */
@@ -110,8 +110,8 @@ export default class IronPot extends IronPotBase {
     if (this.boiling) return;
     this.boiling = true;
     try {
-      const litres = this.getBulkAmount('interior').rawValue();
-      if (!(litres > 0)) return;
+      const liters = this.getBulkAmount('interior').rawValue();
+      if (!(liters > 0)) return;
       const kgPerL = this.strength();
       if (kgPerL < SATURATED_KG_PER_L) return;
       const payload = this.getBulkPayload('interior');
@@ -119,7 +119,7 @@ export default class IronPot extends IronPotBase {
       // ⭐ The lye's grade is its payload's (matter-model-overlaps D2).
       const band = payload?.grade;
       const grade = band !== undefined && Grade.isBand(band) ? Grade.of(band) : null;
-      const kg = kgPerL * litres;
+      const kg = kgPerL * liters;
       this.setBulkAmount('interior', Quantity.of(0, 'L'));
       this.setBulkMaterial('interior', null);
       this.setBulkPayload('interior', null);

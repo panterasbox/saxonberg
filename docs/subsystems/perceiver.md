@@ -97,7 +97,7 @@ through `PerceptionApi.perceived` — on a person what is in their hands and
 their outer layers, an open pocket, never what their clothes cover; your
 own everything; a container you can see into — so none of them can
 disagree. `look` at a person or
-container still shows what you would notice, summarised past four (*"and
+container still shows what you would notice, summarized past four (*"and
 2 more things — `query --ledger chest:i`"*).
 
 All nine are actor-side only. The five sense verbs are each gated by

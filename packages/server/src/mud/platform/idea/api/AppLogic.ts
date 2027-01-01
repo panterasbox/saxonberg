@@ -710,7 +710,7 @@ export class AppLogic extends ApiLogic {
     // Checked with no await before the arm below, so zero cannot slip between.
     const closed = this.refuseAtZero(state);
     if (closed !== null) return closed;
-    // ⭐ The box is restarting (a signalled stop counts down, and the process
+    // ⭐ The box is restarting (a signaled stop counts down, and the process
     // exits at its zero whatever is scheduled): a reboot may only come sooner.
     if (state.boxStop && state.scheduled !== null && at >= state.scheduled.at) {
       return { ok: false, reason: 'reboot-box-restarting' };

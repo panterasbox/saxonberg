@@ -268,7 +268,7 @@ describe('ensureFloor — the `floor:` spec (rung 2)', () => {
         path: '/test/room/tpl',
         class: '/platform/place/Location',
         data: {
-          shortDescription: 'a parlour',
+          shortDescription: 'a parlor',
           floor: { template: '/test/floor/boards' },
         },
       },

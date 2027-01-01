@@ -102,7 +102,7 @@ done to it**, as a fishery stores only what was drawn:
 
 - **scraped** — snow cleared off a patch on a date: it grows faster and
   black from then on;
-- **marked** — the grid scored by the plough, which sets the block's
+- **marked** — the grid scored by the plow, which sets the block's
   footprint;
 - **cut** — a patch taken on a date: open water from then, refreezing
   thinner from that date. A second, thinner crop is possible (historically
@@ -124,25 +124,25 @@ hooked out with tongs, run up into the house.
 
 ### The ladder and the crew
 
-✅ **Hand saw → crew and horse plough → steam elevator (by Discipline).**
-The horse needs ~14 cm where a person needs ~6, so the plough rung
+✅ **Hand saw → crew and horse plow → steam elevator (by Discipline).**
+The horse needs ~14 cm where a person needs ~6, so the plow rung
 arrives later in the season with no rule written for it.
 
 The crew are **real seats**, hired seasonally on the shipped employment
-substrate: cutter, plough driver, poler, house hand, and the **ice boss**,
+substrate: cutter, plow driver, poler, house hand, and the **ice boss**,
 kept separate from the keeper (lens 3b: an NPC doing two jobs is a
 vacancy deleted; historically they were different people in different
 seasons). NPCs in seats run **the same verbs a player types** (the
 `restocks` precedent): a crew of six is six people cutting. No
 multiplier, no progress bar (#64: *a dry interface over an economy of
-labour is a job*).
+labor is a job*).
 
 ### Timing is a real bet
 
 `analyze weather` forecasts the next 24 game hours exactly; beyond that
 a player has the sky's presage and the climate's normals. A harvest is a
 bet over weeks, so the ice boss reasons — *"18 cm, a normal January adds
-about a centimetre a day, and the sky says a front tomorrow"* — with real
+about a centimeter a day, and the sky says a front tomorrow"* — with real
 risk left over. ✅ No change needed.
 
 ## 5. ⭐⭐ Cold water — breaking through (in this build)
@@ -251,11 +251,11 @@ bailee (a brewery's ice, for a fee).
 - **Natural-ice contamination** (the typhoid history) →
   [cold-chain-slate](./cold-chain-slate.md) § natural-ice contamination
   (attach: `IceSheet.cutBlock` reading the reach's contamination).
-- **Ice-fishing gear and behaviour** (tip-ups, shanties, cold-water bite)
+- **Ice-fishing gear and behavior** (tip-ups, shanties, cold-water bite)
   → [fishing-slate](./fishing-slate.md). The build makes frozen water
   fishable only through a hole.
 - **Who holds the water licenses the cut** — the shipped holding is enough
-  for now; a licence beyond it → navigable-water § 5.
+  for now; a license beyond it → navigable-water § 5.
 
 ## 10. ⭐⭐ The epoch arc is the inverse of whaling's
 
@@ -276,7 +276,7 @@ one underneath, demonstrating the three-rung ladder from the top down.
    the spud test (a reading, tool-made, banded by competence) · surface
    against volume · *insulation is not cold* · cold water kills in minutes.
 2. **Expression** — the named-work test: ⭐ *the Walden harvest* (crew
-   seats, a plough, a field, a siding) and ⭐⭐ *an icehouse that fails* (a
+   seats, a plow, a field, a siding) and ⭐⭐ *an icehouse that fails* (a
    warm March, the lot lost, the keeper ruined). Constant: latent heat,
    conduction, Stefan, Gold. Variable: the pond, the season, the grid, the
    crew, the house and its packing, the terms.
@@ -288,7 +288,7 @@ one underneath, demonstrating the three-rung ladder from the top down.
    total); what remains is **when to go out** and **distribution**: who
    gets the cut, at what price in July. *Show the dirt, never the score*:
    the house's state is the dirt.
-5. **Continuity** — hand saw → plough → powered conveyor, all answering
+5. **Continuity** — hand saw → plow → powered conveyor, all answering
    `cut` on the same field; then plant ice, and the icebox does not care.
 6. **Economy** — demand authored and unfed; seasonal wages land in the
    farm's dead season; inputs are smithing's saw and tongs, ranching's
@@ -306,7 +306,7 @@ one underneath, demonstrating the three-rung ladder from the top down.
 - **Estate icehouses** (17th–19th c.), a great-house luxury.
 - **New England (1806–1910s):** Frederic Tudor to the Caribbean and, by
   1833, Calcutta — losing money until insulation and scale fixed the
-  wastage; Nathaniel Wyeth's horse plough (1825) standardizing the block;
+  wastage; Nathaniel Wyeth's horse plow (1825) standardizing the block;
   Maine sawdust; ice as ballast; Thoreau at Walden (1846–47); Hudson and
   Kennebec houses of tens of thousands of tons; Norway's Oppegård lake
   renamed **"Wenham Lake"** to sell under the Massachusetts brand.

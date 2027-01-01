@@ -136,7 +136,7 @@ generator that already knows.
 ## Fabric — what it is made of
 
 The half no shipped object can express. `ParcelRecord` has `extent`,
-`holder`, `landUse`, `areaM2`, `storeys`, `allowance`, `keyway`, `grants`
+`holder`, `landUse`, `areaM2`, `levels`, `allowance`, `keyway`, `grants`
 and **no value**; the shell has a condition band and no composition.
 
 ⭐ **And this is the economic point, not an accounting one.** Extraction just
@@ -221,8 +221,8 @@ walls; tile-laying in a room-graph MUD is a placement puzzle pretending to be
 construction. `contract.md` already ships clauses over verifiable conditions,
 escrow, a board and the custodian rule; `ManualBuildStep` + `SchedulerApi`
 ship durative work; `employment.md` ships rosters and shifts. So a building
-is a **project** with a bill of materials and a bill of labour — a
-multi-person economic event, and the labour market's first big-ticket job.
+is a **project** with a bill of materials and a bill of labor — a
+multi-person economic event, and the labor market's first big-ticket job.
 Lenses 1 and 2 both pick it: pedagogy gets a bill of quantities and a
 critical path, and an author writes a row rather than a wall layout.
 
@@ -268,6 +268,6 @@ living with it.
 2. ⚠ Shell to the kernel, or `/system/residence` widens? (§ The shell promotes)
 3. Does a structure carry its own name, or take the parcel's / the archetype's?
    — the one place this touches identity rather than geometry.
-4. Does `storeys` / `allowance` (inert on `ParcelRecord` today) get spent by a
+4. Does `levels` / `allowance` (inert on `ParcelRecord` today) get spent by a
    structure, or does that stay development-slate's? Probably theirs, but the
    first thing that ever *occupies* an allowance is a building.

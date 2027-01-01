@@ -62,7 +62,7 @@ export function UnboundedSourceMixin<
       );
     }
 
-    public debitBulk(_affordance: BulkAffordance, _litres: number): void {
+    public debitBulk(_affordance: BulkAffordance, _liters: number): void {
       // No-op: an inexhaustible source never depletes.
     }
   };

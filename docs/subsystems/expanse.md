@@ -8,7 +8,7 @@ not the chart, and her course is a planned passage — see
 `SeaWarren`). It is the second and third spatial registers beside the
 room grid:
 
-| register | what a position is | neighbours |
+| register | what a position is | neighbors |
 |---|---|---|
 | the **grid** | a room with cardinal exits | the exits |
 | a **passage** | a fraction along one dimension (a channel over a bar) | its two ends |
@@ -41,7 +41,7 @@ is what holds rooms, and only `CartesianZone` / `SphericalZone` compose it.
 |---|---|---|
 | **the graph** — nodes and bands | ⭐ **spherical**, relative to the expanse: a node is a focus `[rho, theta, phi]` + `radius` (`SphericalCoordinatesMixin`, the shape and units a `SphericalLocation` uses in its `SphericalZone` — meters; `theta` the bearing from the origin, `phi` the inclination, `90` on the surface) | authors |
 | **the chart** — a craft's position, course, reckoning, sight, fix, the horizon's bearings | latitude and longitude (`GeoPosition`), plane sailing | sailors |
-| **the bridge** | the expanse's authored `origin` (where the graph's centre lies on the chart) and `GeoPosition.atFocus(focus)` — the surface run `rho·sin(phi)` along `theta`, the depth `−rho·cos(phi)` | one place |
+| **the bridge** | the expanse's authored `origin` (where the graph's center lies on the chart) and `GeoPosition.atFocus(focus)` — the surface run `rho·sin(phi)` along `theta`, the depth `−rho·cos(phi)` | one place |
 
 A node's chart position is **derived, never authored**
 (`ExpanseNode.getExpansePosition()` = origin + focus), so moving the
@@ -138,7 +138,7 @@ DERIVED position while a course is set:
 integrated piecewise along the undisplaced track, split at every
 boundary. ⭐ A course set for a node **stops where the track first comes
 inside its radius** (`Expanse.craftPositionAt` over the raw `driftAtS`; sampled at
-half the radius, bisected, memoised per course) — between watch beats
+half the radius, bisected, memoized per course) — between watch beats
 she lies off the node instead of sailing through it and snapping back at
 the beat (the live browser walk, 2026-10-14). `rebase` is the one
 writer; `steer` / `anchorHere` / `placeAt` are the acts. The drift and the
@@ -181,7 +181,7 @@ from inside a ship's restore deadlocks.
 ## The plot — the other position
 
 `Plot` is the reckoning: the last fix carried along the courses steered,
-knowing nothing of the set. `course` at the helm reports THIS, labelled
+knowing nothing of the set. `course` at the helm reports THIS, labeled
 as a reckoning, with an uncertainty (`expanse.reckoningGrowthNmPerHour`)
 worded by the reader's `navigation` band — never refused. A fix
 collapses it, and every fix is an ACT: a bearing taken on a fixed thing
@@ -467,7 +467,7 @@ derive from it:
 - **The horizon:** `Expanse.sightRangeNm` scales its coefficient by
   `√(R / R_earth)`, 0.675 of Earth's.
 
-Every authored node focus is in METRES and never moves; the degrees it
+Every authored node focus is in METERS and never moves; the degrees it
 comes to do. Gravity is authored separately and stays 9.81: the
 heavy-world postulate (the-world slate). The water pack's sea-state and
 power reads and the pump's work now read `BiomeApi.standardGravity()`
@@ -509,7 +509,7 @@ instead of a 9.81 literal.
   Zones name their structures (`structures:`), what a place can see loads
   with the place, the sea names its own ships and lights, a ship's voyage
   is reconciled when she loads (one watch at load), and `journey` asks
-  the seas the traveller can see instead of scanning every node row.
+  the seas the traveler can see instead of scanning every node row.
 - **Maritime live browser walk (2026-10-14, `3978f8935`…`a9528fc07`).**
   The derived position stops at the target's radius and the beat records
   it on the first watch; `course` to the node you are at is refused;

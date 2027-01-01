@@ -115,7 +115,7 @@ async function look(s: Session, what: string): Promise<string> {
  * `look at the ground` failed in the browser with *"That doesn't match any
  * known command shape: look."* — and this file's step-15 assertion passed
  * anyway, because the old pattern only knew the *can't see it* family and
- * not the *can't parse it* one. A refusal this drive cannot recognise is a
+ * not the *can't parse it* one. A refusal this drive cannot recognize is a
  * refusal this drive cannot fail on.
  */
 const NOT_FOUND =

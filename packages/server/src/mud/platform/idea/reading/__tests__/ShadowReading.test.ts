@@ -81,7 +81,7 @@ describe('ShadowReading', () => {
     ContainmentApi.move(avatar, room);
 
     const reading = withRow(await StuffApi.create(() => new ShadowReading()), 'shadow');
-    await driveMeasure(reading, makeContext(avatar, room), { tools: [await instrumentWith('dialling')] });
+    await driveMeasure(reading, makeContext(avatar, room), { tools: [await instrumentWith('dialing')] });
 
     expect(avatar.received).toHaveLength(1);
     const frame = avatar.received[0] as { body: string };

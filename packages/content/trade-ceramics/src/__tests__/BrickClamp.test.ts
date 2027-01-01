@@ -1,7 +1,7 @@
 /**
  * ⭐⭐ A clamp grades its bricks by where they sat (ceramics D15): the
  * same clay, one burn, three bodies — by the clay's own heat transitions.
- * A better setter puts fewer bricks by the channels; a starved draught
+ * A better setter puts fewer bricks by the channels; a starved draft
  * reduces them blue.
  */
 
@@ -63,7 +63,7 @@ function mat(name: string, fill: (m: SolidFuel) => void = () => {}): SolidFuel {
 let clay: SolidFuel;
 function setup(): void {
   seq += 1;
-  for (const n of ['terracotta', 'grey', 'earthenware', 'blue', 'stoneware', 'celadon', 'clinker']) mat(n);
+  for (const n of ['terracotta', 'gray', 'earthenware', 'blue', 'stoneware', 'celadon', 'clinker']) mat(n);
   const t = (key: string, ref: number, becomes: string, reducing: string, scorch?: number) => ({
     key,
     rate: { referenceK: ref, zK: 30, fullDoseS: 7200 },
@@ -73,14 +73,14 @@ function setup(): void {
   clay = mat('clay', (m) => {
     m.setTags(['earth', 'plastic', 'clay']);
     m.setKinetics([
-      t('terracotta', 1200, 'terracotta', 'grey'),
+      t('terracotta', 1200, 'terracotta', 'gray'),
       t('earthenware', 1330, 'earthenware', 'blue'),
       t('stoneware', 1480, 'stoneware', 'celadon', 1560),
     ]);
   });
 }
 
-async function clampWith(n: number, draught: number): Promise<{ clamp: BrickClamp; room: Room }> {
+async function clampWith(n: number, damper: number): Promise<{ clamp: BrickClamp; room: Room }> {
   const room = makeStuff(() => {
     const r = new Room();
     r.setTemperature(Quantity.of(290, 'K'));
@@ -89,7 +89,7 @@ async function clampWith(n: number, draught: number): Promise<{ clamp: BrickClam
   const clamp = makeStuff(() => {
     const c = new BrickClamp();
     c.setBurnTemperatureK(1474);
-    c.setDraught(draught);
+    c.setDamper(damper);
     chargeHot(c as unknown as Stuff & Burner, 1500);
     return c;
   });

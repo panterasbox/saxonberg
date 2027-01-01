@@ -1,7 +1,7 @@
 # Heart's Delight — the valley's zone.
 #
 # Cells are 20 m, the road convention: a valley room is a stretch of
-# country rather than a parlour.
+# country rather than a parlor.
 class: /platform/idea/zone/CartesianZone
 data:
   name: Heart's Delight

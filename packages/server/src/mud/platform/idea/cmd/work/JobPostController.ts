@@ -15,12 +15,10 @@ import { JobControllerBase, type JobModel } from "./JobControllerBase";
 /**
  * The unit words a `supply` phrase accepts, mapped to the par
  * vocabulary. ⚠ Prose spellings on purpose — somebody ordering stock
- * says "litres", not "L".
+ * says "liters", not "L".
  */
 const UNIT_WORDS: Record<string, "L" | "kg" | "count"> = {
   l: "L",
-  litre: "L",
-  litres: "L",
   liter: "L",
   liters: "L",
   kg: "kg",
@@ -236,15 +234,15 @@ export default class JobPostController extends JobControllerBase {
         return {
           error:
             `Supply how much? \`supply 10 iron-ore to <place>\`, or ` +
-            `\`supply 6 litres of gin to <place>\`.`,
+            `\`supply 6 liters of gin to <place>\`.`,
           reason: "no-count",
         };
       }
 
       /*
        * ⭐⭐ `supply <n> <unit> of <category>` — what the BUSINESS wants,
-       * rather than the packaging somebody imagined it in. Six litres of
-       * gin is six litres whether it arrives in one demijohn or eight
+       * rather than the packaging somebody imagined it in. Six liters of
+       * gin is six liters whether it arrives in one demijohn or eight
        * bottles, and a player who solves it their own way has still
        * done the job.
        */
@@ -264,7 +262,7 @@ export default class JobPostController extends JobControllerBase {
       if (!Number.isInteger(count)) {
         return {
           error: `You cannot order half a thing — say a unit, as in ` +
-            `\`supply 6 litres of gin\`.`,
+            `\`supply 6 liters of gin\`.`,
           reason: "no-count",
         };
       }

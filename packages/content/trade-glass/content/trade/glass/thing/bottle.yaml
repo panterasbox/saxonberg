@@ -1,6 +1,6 @@
 # A glass bottle — what `crack` mints from a formed `bottle` gather, which
 # sets its mass and its alloying (the sand's iron) at that moment. Its
-# COLOUR is derived from that iron, never authored here — this row carries
+# COLOR is derived from that iron, never authored here — this row carries
 # no alloying, so a bottle cloned bare is clear glass, and a blown one is
 # whatever its sand was.
 class: /trade/glass/thing/GlassBottle

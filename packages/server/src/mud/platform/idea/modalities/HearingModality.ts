@@ -117,7 +117,7 @@ function soundLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
 
   // (d) Cross-boundary propagation.
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all' });
+  const ways = loc.getObviousNeighbors({ through: 'all' });
 
   // (d) Through a boundary — each side's own fraction (boundary build:
   // read off the place's ways, not the retired anchor fixtures).
@@ -130,7 +130,7 @@ function soundLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   }
 
   // (e) Through an open way. The hazard guards are
-  // `ExitableMixin.getObviousNeighbours`' now, in one copy.
+  // `ExitableMixin.getObviousNeighbors`' now, in one copy.
   for (const { exit, dest } of ways) {
     if (exit.getBoundary()) continue;
     out.push({ node: dest, tau: EXIT_TAU });
@@ -209,7 +209,7 @@ function walkAt(
   const walk = new Traversal<Stuff & Container, LinearAccumulator, void>({
     order: 'depth-first',
     keyOf: (node) => (node as unknown as Stuff).stuffId,
-    neighbours: soundLegs,
+    neighbors: soundLegs,
     bound: { hops: MAX_HOPS },
     visited,
     enter: (node) => (atmosphereBlocks(node) ? newAccumulator() : undefined),

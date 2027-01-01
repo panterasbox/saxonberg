@@ -29,7 +29,7 @@
  * falling ceiling: rooms that are not open to the sky, emit ambient light
  * anyway, and say nothing about where it comes from. Each one is either a
  * `glow`, a `sky` through an opening, or a value that meant *lit by day*
- * and should be deleted in favour of a lamp, a hearth, or spill.
+ * and should be deleted in favor of a lamp, a hearth, or spill.
  *
  * The other three are the sanctioned exceptions, each with a ceiling equal
  * to its own length so that adding one is a diff a reviewer reads:
@@ -67,7 +67,7 @@
  *       `PublicLightingMixin`) places nothing that emits light, and no class in
  *       the kernel or any pack `src/` is named `*Lamppost*` / `*StreetLamp*`
  *       / `*StreetLight*`. The town's lamps are a PROPERTY of the street
- *       and prose beside it; minting one identical fuelled object per
+ *       and prose beside it; minting one identical fueled object per
  *       street would be 41 fuel reserves reconciling to produce a number
  *       that is the same for all of them.
  *   (f) ⚠⚠ no row authors `celestialProfile`. `CelestialApi.skyFactorNow()`
@@ -198,7 +198,7 @@ export const UNDECLARED_INTERIOR_AMBIENT_CEILING =
  * also authors as a detail you can look at.
  */
 export const SKYLIT_INTERIORS: readonly string[] = [
-  '/world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor', // the roof louvre the copper's steam goes up through — the sugar build's live walk found the house dark at noon
+  '/world/terminus/city/goods-yards/sugar-house/place/ground/boiling-floor', // the roof louver the copper's steam goes up through — the sugar build's live walk found the house dark at noon
   '/world/terminus/city/goods-yards/sugar-house/place/ground/curing-house', // small shuttered windows high in the end wall
   '/world/terminus/city/goods-yards/sugar-house/place/ground/store', // a barred window over the counter
   '/world/terminus/country/waponi-woo/boiling-house/place/curing-house', // slatted openings under the eaves, for the drain's air
@@ -220,7 +220,7 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/world/terminus/city/goods-yards/brewing/place/floor', // high shuttered windows above the coppers
   '/world/terminus/city/goods-yards/vintner/place/floor', // square windows under the eaves, in thick green glass
   '/world/terminus/city/hearthworks/place/cookhouse', // a wide unglazed window over the wash bench
-  '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the colour of the iron
+  '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the color of the iron
   '/world/terminus/city/hearthworks/place/woodshed', // ⭐ the GAPS between the boards, which is what keeps the wood dry
   '/trade/cooking/place/kitchen', // a window over the work bench
   '/trade/distilling/place/warehouse', // roof lights along the ridge
@@ -234,16 +234,16 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/world/terminus/country/hearts-delight/farmstead/place/house', // the generic bedroom's window
   '/world/terminus/city/mayfield-row/seznick-house/place/bathroom', // the generic bathroom's frosted window
   '/world/terminus/hills/hinkley-hills/house/indoors/bathroom', // the same frosted window, and a copper
-  '/world/terminus/country/hearts-delight/creamery/place/floor', // high north-facing louvred windows — light without sun on the milk
+  '/world/terminus/country/hearts-delight/creamery/place/floor', // high north-facing louvered windows — light without sun on the milk
   '/world/terminus/country/hearts-delight/creamery/place/cheese-room', // an iron grating at the top of the cellar wall
   '/world/terminus/country/hearts-delight/dairy/place/byre', // the wide byre door, propped open — milking is done by daylight
-  '/world/terminus/country/hearts-delight/brickfield/place/moulding-shed', // its whole south side open to the yard — moulding is done by daylight
+  '/world/terminus/country/hearts-delight/brickfield/place/molding-shed', // its whole south side open to the yard — molding is done by daylight
   '/world/terminus/country/hearts-delight/brickfield/place/potters-shop', // the big window over the wheel, and the door
   '/world/terminus/city/goods-yards/rubber-works/place/ground/works/floor', // tall iron-framed windows down the yard wall
   '/world/terminus/city/goods-yards/rubber-works/place/ground/wing/store', // a small barred window high in the end wall
   '/world/terminus/city/goods-yards/rubber-works/place/loft/loft', // a dormer in the slope of the roof
   '/world/terminus/city/goods-yards/rubber-works/place/tower/tower', // a window in each wall
-  '/world/terminus/hills/rejection/place/foundry', // a row of high dusty windows along the moulding floor — a founder reads the melt's colour by it
+  '/world/terminus/hills/rejection/place/foundry', // a row of high dusty windows along the molding floor — a founder reads the melt's color by it
 ];
 
 /**
@@ -809,7 +809,7 @@ function lint(): void {
   // for sale, on a shelf, that could never be lit. Clause (g) above
   // catches the `lit:` default because it is *wrong*; this catches the
   // power/fuel defaults because they are *empty*.
-  let fuelled = 0;
+  let fueled = 0;
   const initCache: Parameters<typeof chainInitializers>[2] = new Map();
   for (const row of rows.values()) {
     if (!isBurnerRow(row, sources)) continue;
@@ -817,7 +817,7 @@ function lint(): void {
     // effective data (thing-rows W5, the `lantern` kind).
     if (row.abstract) continue;
     if (NO_FUEL_OF_ITS_OWN.includes(row.path)) continue;
-    fuelled++;
+    fueled++;
     const d = row.data as Record<string, unknown>;
     const bed = d.fuelBed as Record<string, number> | undefined;
     const bedKg =
@@ -882,7 +882,7 @@ function lint(): void {
       `outstanding; ${publicLit} street(s) publicly lit and no lamp object ` +
       `anywhere; ${profiles} celestial profile(s) authored; ` +
       `${furnaceRows} furnace row(s) all declare \`lit:\`; ` +
-      `${fuelled} carry both a fuel path and a power ` +
+      `${fueled} carry both a fuel path and a power ` +
       `(${NO_FUEL_OF_ITS_OWN.length} exempt — no fuel of its own); ` +
       `${skyLit} sky-lit place(s), none typing a color of its own.`,
   );

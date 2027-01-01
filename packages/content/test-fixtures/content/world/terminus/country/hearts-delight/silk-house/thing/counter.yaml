@@ -3,7 +3,7 @@
 # grainage, and armfuls of leaf off the walk. The mill reeler's errand
 # buys the cocoons here.
 #
-# ⚠ Prices are the labour bench's (silk W6): hours at the seats' wages.
+# ⚠ Prices are the labor bench's (silk W6): hours at the seats' wages.
 class: /trade/shopkeeping/thing/Stock
 data:
   shortDescription: "silk house counter"

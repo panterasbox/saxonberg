@@ -17,7 +17,7 @@
  * The ARTICLES: things you can drop, throw, tap and crack. Composed on
  * `Good` and `Vessel`, beside `ChattelMixin` and `ConcealableMixin` — the
  * shipped pair for "an article". A jug, a brick, a bell, an ingot, a
- * crucible, a mould, a length of timber.
+ * crucible, a mold, a length of timber.
  *
  * ## What this mixin is NOT for
  *
@@ -183,7 +183,7 @@ export interface RingFacts {
  * ⭐ How a struck thing sounds — the audible system's own vocabulary
  * (`AudibleEmitOptions`, review R2-D4): `description` is what is heard (the
  * note, the buzz of a crack), `character` the word for it heard faintly,
- * `db` how loud a metre off. A Ringable signal sounds it through
+ * `db` how loud a meter off. A Ringable signal sounds it through
  * `AudibleMixin.emit`; an ordinary tapped thing is heard as the act.
  */
 export interface RingSound extends AudibleEmitOptions {

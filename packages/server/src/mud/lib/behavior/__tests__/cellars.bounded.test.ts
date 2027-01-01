@@ -28,7 +28,7 @@ describe('the cellars brain — bounded, literal, home in finally', () => {
       '`pour jar into vat`',
       '`buy ${CommandLineApi.word(kw)}`',
       // ⭐ The still leg (W6). `order ${distills.recipe}` USED to be here
-      // and is gone with the recipe it named: `distil` retired when the
+      // and is gone with the recipe it named: `distill` retired when the
       // still became a fractionating host, because a still does not have
       // one output. The leg runs the pot with literal verbs now — charge,
       // light, and pour a measured step at a time into whichever vessel

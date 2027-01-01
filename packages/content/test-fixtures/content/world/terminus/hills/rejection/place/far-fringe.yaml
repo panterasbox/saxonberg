@@ -1,16 +1,16 @@
 # F4 · The Far Fringe — open ground, and the point of the whole walk.
 #
-# ⭐⭐ **Unstaked, and stakeable by anybody.** A hundred and seventy metres
+# ⭐⭐ **Unstaked, and stakeable by anybody.** A hundred and seventy meters
 # out, still in the lode, still above the water table, still outside the
 # old men's box, and in nobody's register. `stake 10,14,0` at the claims
 # office makes it yours: the claims layer's entire payload — you find
 # ground, you post a notice, the recorder writes it down — arriving as
 # ground somebody actually wants rather than as a worked example.
 #
-# ⚠⚠ Its centre is placed so a staked block here does NOT RUN INTO the
+# ⚠⚠ Its center is placed so a staked block here does NOT RUN INTO the
 # independent's. A block is three cells each way, so two claims need
 # seven cells of clearance on an axis, not four — and this room sat four
-# out until `stake` learned to test the whole block instead of its centre
+# out until `stake` learned to test the whole block instead of its center
 # cell. At (10,14,0) it is 171 m along strike: still inside the lode's
 # 180 m half-extent, still above the water table, still outside the old
 # men's box, and clear of every recorded claim. That is a geometry fact

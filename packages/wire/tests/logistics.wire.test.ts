@@ -48,7 +48,7 @@ const SQUARE = '/world/terminus/city/market/square';
 
 let p: Session;
 
-/** Where the traveller is standing, structurally. */
+/** Where the traveler is standing, structurally. */
 async function whereAmI(): Promise<string> {
   const here = await p.queryOne('~here', ['displayName']);
   return String((here as { displayName?: string })?.displayName ?? '');
@@ -117,7 +117,7 @@ suite('the realm is contiguous', () => {
   }, 180_000);
 
   it('Rejection is still Rejection — the road did not replace it', async () => {
-    // The outcrop's colour is authored prose with no projected field
+    // The outcrop's color is authored prose with no projected field
     // behind it: a counted read, and honestly one.
     expect(await p.prose('look outcrop')).toMatch(/green|malachite|verdigris/i);
   });

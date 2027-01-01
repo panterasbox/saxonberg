@@ -122,7 +122,7 @@ pool must additionally be **depletable by the act of drawing from it**,
 or players will correctly perceive it as a slot machine with a bookkeeping
 story.
 
-⚠ **And the tell that you have one and have modelled the other: you
+⚠ **And the tell that you have one and have modeled the other: you
 needed a depletion multiplier.**
 
 ### ⭐ The worked case — a `Deposit` is an allocation implemented as a field
@@ -176,7 +176,7 @@ it, to say which of the three each one meant.
 ### ⚑ And the practical form
 
 ⭐ Where an uncertain site exists, it should be able to **declare which
-of these it is** — not as flavour, but because the four carry different
+of these it is** — not as flavor, but because the four carry different
 obligations and the declaration is what makes them checkable:
 
 | declared | owes |
@@ -261,7 +261,7 @@ The astrology answer already in `discovery-slate.md` is the general form
 of the entire religion question, and it is better than we credited:
 
 > **Creatures active at the full moon leave things at the full moon.**
-> The correlation is real and mediated by **behaviour, not physics** —
+> The correlation is real and mediated by **behavior, not physics** —
 > ecology, not astrology. The astrologer's forecasts work; their account
 > of *why* is wrong.
 
@@ -288,7 +288,7 @@ places, seasons, and populations. Never to a character sheet.
 
 ## ⭐⭐ Why a god may not be the RNG
 
-The tempting move is to let divine favour *be* the random term — the
+The tempting move is to let divine favor *be* the random term — the
 gaps in causality are where gods have always lived. It is a trap, and
 the reason is worth stating because it is not the obvious one.
 
@@ -296,7 +296,7 @@ the reason is worth stating because it is not the obvious one.
 one, and the people who say so loudest are theologians** — a god who
 lives in gaps dies as they close.[^gaps] That is a direct warning to a
 world like ours, which is unusually good at closing gaps. If divine
-favour is a term in an equation:
+favor is a term in an equation:
 
 1. **Someone will test it.** We ship a wiki, forums, an observation
    ladder and players who keep logs. *"Does patronizing Eir improve
@@ -314,7 +314,7 @@ Three homes, none of which need a die:
 
 1. ⭐⭐⭐ **The gap is in the EXPLANATION, not the causality.** The moon
    really does correlate with what you find. Whether that is Pan's
-   favour or nocturnal ecology is **a question the world does not
+   favor or nocturnal ecology is **a question the world does not
    answer**, because the mechanism is exposed nowhere. Two players
    observe the same true regularity and disagree about its cause,
    permanently, without either being lied to. **The world publishes data
@@ -440,13 +440,13 @@ Superstition is the **input** to this system, not its enemy:
 
 | Rung | Where it lives |
 |---|---|
-| **the rumour** | an NPC says it; players repeat it |
+| **the rumor** | an NPC says it; players repeat it |
 | **the record** | a player keeps a log |
 | **the claim** | published to the wiki |
 | **the contest** | someone replicates — and confirms or refutes |
 
 That is the scientific method as a **social** process. Which flips an
-instinct: **a false rumour in the world is content, not a content bug.**
+instinct: **a false rumor in the world is content, not a content bug.**
 
 ⚠ **The pairing guard — in its corrected form.** The rule is *not* "author
 false claims." It is that the catalog of investigable relationships must
@@ -530,7 +530,7 @@ Generalized past markets:
 | Abstraction | Who pays the activity cost | Verdict |
 |---|---|---|
 | **The almanac** | the publisher — who may read the world *only as a player can, one place at a time, by going there*, and whose survey **goes stale** | ✅ **the model case** |
-| **A player stall** | the owner stocked, priced and placed it; the buyer travelled | ✅ |
+| **A player stall** | the owner stocked, priced and placed it; the buyer traveled | ✅ |
 | **Cross-stall search-and-sort** | nobody | ❌ |
 | **A Luck stat** | nobody | ❌ |
 | **The astrologer who kept records** | the astrologer | ✅ |
@@ -697,7 +697,7 @@ contain `Math.random` outside tests; **none is on a resolution path.**
 | **weather** (the field) | 2, seeded | ✅ the exemplar |
 | **magic-items** (`Blessing.draw`) | 3, injectable roll | ✅ legal — a birth fact |
 | **residency** (`SpawnTable`) | 3, injectable roll | ✅ legal |
-| **behavior brains** (idles, chatter, wander, greets, reacts) | 3 / flavour | ✅ legal — but see the variety note below |
+| **behavior brains** (idles, chatter, wander, greets, reacts) | 3 / flavor | ✅ legal — but see the variety note below |
 | **weather** (the lightning strike) | 3, **drawn** | ⚠ **inconsistent — see below** |
 
 ## ⚠ Findings
@@ -755,7 +755,7 @@ contain `Math.random` outside tests; **none is on a resolution path.**
 [^lens]: The four questions, the judgment-vs-fate framing, the deal/play
     alternation method and Perry's triad come from Jesse Schell, *The Art
     of Game Design: A Book of Lenses*, 3rd ed., **Lens #41, Skill vs.
-    Chance** — read and analysed in the **Skill vs. Chance** lens entry, which was
+    Chance** — read and analyzed in the **Skill vs. Chance** lens entry, which was
     this document's parent (retired 2026-09-29; the surviving claims are
     in [lens-deck-salvage.md](./lens-deck-salvage.md)). The Diablo 3 settlement diagnosis and the
     stalls/exchange rule are ours, from

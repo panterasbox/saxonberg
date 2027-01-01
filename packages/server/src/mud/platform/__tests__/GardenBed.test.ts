@@ -76,7 +76,7 @@ function lilyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.08,
+    litersPerGameDay: 0.08,
     luxHappyAt: 25,
     luxDarkAt: 3,
     rootDemand: { seedling: 0.15, young: 1.2, established: 2.0, mature: 3.0 },
@@ -111,8 +111,8 @@ function makePlant(short = 'a peace lily'): Plant {
 
 let bedSeq = 0;
 /**
- * A bed holding `soil` litres of earth with room for `slots` plants, and a
- * water reserve of `water` litres (default 4). Soil volume and water
+ * A bed holding `soil` liters of earth with room for `slots` plants, and a
+ * water reserve of `water` liters (default 4). Soil volume and water
  * capacity are independent axes — the first is the ROOT ceiling, the
  * second is the drought clock — so tests that mean to starve a plant of
  * water must shrink the second, not the first.
@@ -256,7 +256,7 @@ describe('a bed is a pot with a bigger N', () => {
   it('⭐ density is a trade-off: the same plant root-limits crowded, not alone', () => {
     // Identical soil per bed, identical species, identical light. The ONLY
     // difference is how many plants share it — and that is enough to make
-    // one of them root-limited. This is the new behaviour the shared-soil
+    // one of them root-limited. This is the new behavior the shared-soil
     // division buys, through the UNCHANGED satRoot curve.
     const room = makeStuff(() => new LitRoom());
     room.setAmbientFlux(300);
@@ -419,7 +419,7 @@ describe('fitsSlot measures the room a plant WOULD get', () => {
 
     expect(MixinApi.isCultivable(rack)).toBe(false);
     expect(makePlant().fitsSlot(rack, PLANT_SLOT)).toBe(false);
-    // …and the slot chokepoint honours the refusal.
+    // …and the slot chokepoint honors the refusal.
     expect(rack.canOccupy(makePlant(), PLANT_SLOT)).toBe(false);
   });
 });
@@ -601,7 +601,7 @@ describe('soil state — water lives in the ground now', () => {
     // the bed as it was read, whoever was looked at first would drink
     // first once the bed ran low.
     function runDryWindow(readFirst: 'a' | 'b'): [number, number] {
-      // Meagre WATER (0.5 L) but ample earth, so the only thing the two
+      // Meager WATER (0.5 L) but ample earth, so the only thing the two
       // plants can compete over is the reserve — which is the point.
       const bed = makeBed(12, 4, 0.5);
       place(bed);
@@ -667,7 +667,7 @@ describe('soil state — water lives in the ground now', () => {
     expect(drained).toBeLessThan(1);
     const absorbed = p.waterPlant(1);
     expect(absorbed).toBeGreaterThan(0);
-    // The litre went into the GROUND, not into the plant.
+    // The liter went into the GROUND, not into the plant.
     expect(bed.soilMoistureFraction()!).toBeGreaterThan(drained);
   });
 });

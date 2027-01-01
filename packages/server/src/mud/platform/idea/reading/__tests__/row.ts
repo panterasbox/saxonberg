@@ -1,7 +1,7 @@
 /**
  * The shipped ROW, applied to a hand-built Reading.
  *
- * ⭐⭐ A reading's behaviour is half class and half row — the class holds
+ * ⭐⭐ A reading's behavior is half class and half row — the class holds
  * the rung and the row holds which Discipline bands it, which capability
  * its instrument declares, and how far the naked eye gets. A test that
  * hand-set those fields would be testing a channel nobody ships; this

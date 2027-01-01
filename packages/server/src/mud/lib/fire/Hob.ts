@@ -40,9 +40,9 @@ export default class Hob extends HobBase {
    * interior is its tank, and a hob's tank is **whatever is standing
    * on it** — a bladder, a cylinder, a gasometer's offtake. Everything
    * else follows from the substrate with no further code: `fuelRemaining`
-   * reads the slot's litres against the material's density,
+   * reads the slot's liters against the material's density,
    * `fuelEnergyJ` reads its heat of combustion, `consumeFuel` debits the
-   * litres, and `stoke` refuses `'no-bed'` while a tank is coupled —
+   * liters, and `stoke` refuses `'no-bed'` while a tank is coupled —
    * *the fire is on the pipe; take the bladder off to burn wood.*
    *
    * ## ⚠⚠ Why `Hob` and not `Firebox`

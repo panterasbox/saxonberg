@@ -67,7 +67,7 @@ async function at(handle: string, where: string, opts: Record<string, unknown> =
 }
 
 /** A fresh player at `where`, carrying a travel card (a pass, D11). */
-async function traveller(prefix: string, where: string): Promise<Session> {
+async function traveler(prefix: string, where: string): Promise<Session> {
   const s = await standIn(where, `fh-${prefix}`);
   opened.push(s);
   await s.drainProse();
@@ -120,7 +120,7 @@ afterAll(async () => {
 
 suite('first hour — score and the TPA', () => {
   it('step 1 [instant · player] — score: the Compact header, the card, the glance, the standing', async () => {
-    ana = await traveller('ana', PLAZA);
+    ana = await traveler('ana', PLAZA);
     const sheet = await say(ana, 'score');
     log('1', sheet);
     anaAddress = /@\S+/.exec(sheet)?.[0] ?? '';
@@ -174,7 +174,7 @@ suite('first hour — score and the TPA', () => {
   }, 120_000);
 
   it('step 6 [player ×2] — another player: their card, no glance, no standing', async () => {
-    const stranger = await traveller('stranger', SHOP);
+    const stranger = await traveler('stranger', SHOP);
     const card = await say(stranger, `score ${anaAddress}`);
     log('6', card);
     expect(card).toMatch(/renown: \w+/); // her card, not a refusal
@@ -281,7 +281,7 @@ suite('first hour — score and the TPA', () => {
   }, 120_000);
 
   it('step 15 [staged] — beyond means: the priced stop reads ✗ you can\'t cover it, and the ride is refused', async () => {
-    const poor = await traveller('poor', HALL);
+    const poor = await traveler('poor', HALL);
     expect(await say(poor, 'tpa register')).toMatch(/Your pass records The Hall\./);
     const moved = await move(poor, PLAZA);
     await say(moved, 'drop coins');
@@ -296,7 +296,7 @@ suite('first hour — score and the TPA', () => {
   it('step 16 [player] — a ticket at the window, from the clerk on shift; nobody, nowhere, beyond means', async () => {
     ana = await move(ana, SHOP);
     log('16 clock', await say(ana, 'clock on'));
-    buyer = await traveller('buyer', SHOP);
+    buyer = await traveler('buyer', SHOP);
     buyer.close();
     await fundedAccount(buyer.handle, 60);
     buyer = await at(buyer.handle, SHOP);
@@ -310,7 +310,7 @@ suite('first hour — score and the TPA', () => {
     // A second, for steps 18 and 19.
     expect(await say(buyer, 'tpa ticket yard')).toMatch(/prints you a ticket/);
     expect(await say(buyer, 'tpa ticket nowhere')).toMatch(/The TPA doesn't run to "nowhere" from here\./);
-    const broke = await traveller('broke', SHOP);
+    const broke = await traveler('broke', SHOP);
     await say(broke, 'drop coins');
     expect(await say(broke, 'tpa ticket yard')).toMatch(/You can't cover ⊙[\d.]+\./);
     broke.close();
@@ -337,7 +337,7 @@ suite('first hour — score and the TPA', () => {
 
   it('step 18 [staged] — a bearer ticket rides for whoever holds it; at the wrong gate it is refused by name', async () => {
     // The kept ticket, handed on.
-    const friend = await traveller('friend', SHOP);
+    const friend = await traveler('friend', SHOP);
     buyer = await move(buyer, SHOP);
     log('18 give', await say(buyer, `give ticket to ${await addressOf(friend)}`));
     expect(await say(friend, 'i')).toMatch(/TPA ticket/);
@@ -360,7 +360,7 @@ suite('first hour — score and the TPA', () => {
     buyer = await move(buyer, SHOP);
     expect(await say(buyer, 'tpa ticket yard')).toMatch(/prints you a ticket/);
     // Handed to somebody who has never been to the yard, who keeps it across the restart.
-    const keeper = await traveller('keeper', SHOP);
+    const keeper = await traveler('keeper', SHOP);
     log('19 give', await say(buyer, `give ticket to ${await addressOf(keeper)}`));
     expect(await say(keeper, 'i')).toMatch(/TPA ticket \(Plaza Gate → The Yard\)/);
     const money = balanceOn(await say(buyer, 'score'));

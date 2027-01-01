@@ -20,11 +20,11 @@
  * Surfaces the affordance two ways so `tpa`-shows-the-board is
  * discoverable: a default **long description** that says how to use it, and a
  * diegetic **status light** — blue arrival / red departure / purple both /
- * grey offline. The light is the *colour of the terminal's name*: the
+ * gray offline. The light is the *color of the terminal's name*: the
  * `getPresentationMml` override builds the name fragment wrapped in an
  * explicit `<color>` MML tag (`Mml.color`), resolved client-side through the
- * theme palette, so the colour does the work without spelling it out; the
- * long description states the same condition in words (the non-colour-alone
+ * theme palette, so the color does the work without spelling it out; the
+ * long description states the same condition in words (the non-color-alone
  * channel).
  */
 
@@ -67,7 +67,7 @@ import {
 //   find in the whole reform. `MagicLogic.bestConduitFor(actor)` scans
 //   the actor's ENVIRONMENT for a `ConduitMixin` and refuses a transfer
 //   without one — *"bare hands are a poor road for that much energy."*
-//   A terminal that composes it **is its own coupling**, so a traveller
+//   A terminal that composes it **is its own coupling**, so a traveler
 //   standing at one can pour their pool in with no rod, no bench, and
 //   ZERO kernel change. It is also already true in the fiction: the
 //   terminal is a brass pillar, and brass conducts.
@@ -127,7 +127,7 @@ const AFFORDANCE_HINT =
   "`teleport <stop>` — to ride.";
 
 // Shown only on arrival-capable terminals — a departure-only node is one-way
-// out and has nothing to register. Tells a traveller who reached a new stop
+// out and has nothing to register. Tells a traveler who reached a new stop
 // how to add it to their network.
 const REGISTER_HINT =
   "New to this stop? `tpa register` adds it to your travel pass, so you can " +
@@ -355,7 +355,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    * ⭐ The PROSE arm, and the reason it cannot be a pushed payload: the
    * board annotates every route against the READER's own travel
    * credential ("— not yet registered"). One shared payload would show
-   * the whole room whichever traveller last touched the terminal had
+   * the whole room whichever traveler last touched the terminal had
    * registered — wrong for everyone else, and nobody's business. So the
    * board resolves when you read the screen, per reader.
    *
@@ -368,12 +368,12 @@ export default class TpaTerminal extends TpaTerminalBase {
   }
 
   /**
-   * The terminal's operating condition as a color name: grey out of
+   * The terminal's operating condition as a color name: gray out of
    * service, else blue inbound / red outbound / purple both-ways.
    */
   private statusColor(): string {
-    if (this.getStatus() !== "operational") return "grey";
-    // ⭐ AMBER — the fourth colour, and the one that is a RELATIONSHIP
+    if (this.getStatus() !== "operational") return "gray";
+    // ⭐ AMBER — the fourth color, and the one that is a RELATIONSHIP
     // rather than a property. The gate is armed and running, and short
     // for the ride currently selected; a cheaper ride off the same
     // terminal is fine. See {@link stateForSelectedRide}.
@@ -392,7 +392,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    * **The gate's condition, derived — never a stored string.**
    *
    * ⭐ `status` was a persisted field nothing ever wrote: an author
-   * could set it and the light would go grey, and no mechanism in the
+   * could set it and the light would go gray, and no mechanism in the
    * game could dim a terminal for a reason. It now DERIVES from
    * `ManaPoweredMixin.supplyState()`, so a gate is out of service iff
    * something is actually wrong with its supply — which is what makes
@@ -433,7 +433,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    *
    * That is the whole of D8a: the operator bought the mana and resells
    * it at its cost basis, so a gate on the city line is cheap and a
-   * frontier post running on bought cells is dear — and the traveller
+   * frontier post running on bought cells is dear — and the traveler
    * can *see* which is which by looking at the terminal. Two
    * otherwise-identical gates quote different prices for the same ride
    * (AC13), and neither price is a number somebody tuned.
@@ -453,12 +453,12 @@ export default class TpaTerminal extends TpaTerminalBase {
   }
 
   /**
-   * The terminal's name fragment, tinted by status: the colour does the
+   * The terminal's name fragment, tinted by status: the color does the
    * work, no words in the listing. We build a richer `Mml` fragment than
    * the default plain one — the name wrapped in an explicit `<color>`
    * tag — so the status reads as a real property of the composed prose,
    * not a hidden tint channel. The long description spells the same
-   * state out in words (the non-colour-alone cue) on a deliberate look.
+   * state out in words (the non-color-alone cue) on a deliberate look.
    */
   override getPresentationMml(label: string): Mml {
     return Mml.color(this.statusColor(), label);
@@ -469,8 +469,8 @@ export default class TpaTerminal extends TpaTerminalBase {
   private statusLine(): string {
     const supply = this.supplyState();
     if (supply) {
-      // ⭐ The six words, in words. The colour does the work in a room
-      // listing; this is the non-colour-alone channel, and it names the
+      // ⭐ The six words, in words. The color does the work in a room
+      // listing; this is the non-color-alone channel, and it names the
       // SHAPE OF THE FIX — a player who learned what `dry` means at a
       // standpipe has learned what it means here.
       return `Its status light is dark — ${SUPPLY_STATE_GLOSS[supply]}.`;
@@ -511,7 +511,7 @@ export default class TpaTerminal extends TpaTerminalBase {
   // reads the raw `longDescription` field (empty here) with a
   // short-description fallback — it never consults `getLongDescription()`.
   // Route those surfaces through the computed long description so the
-  // affordance hints and the status line (the non-colour-alone channel
+  // affordance hints and the status line (the non-color-alone channel
   // for the name tint) actually show on a deliberate look.
   override getLong(): string {
     return this.getLongDescription();

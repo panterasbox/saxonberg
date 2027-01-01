@@ -6,7 +6,7 @@
  *
  * - **Cards are caused by what you just did**, so they render **inline
  *   in the feed**, in causal position — not in a second column, not in
- *   a drawer. You analysed the forge; the forge's card belongs where
+ *   a drawer. You analyzed the forge; the forge's card belongs where
  *   that happened.
  * - **Routed feeds are independent of each other**, so they get a
  *   SWITCHER. There is no causal reason a channel message should sit

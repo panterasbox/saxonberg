@@ -245,7 +245,7 @@ export default class ReactionRegistry extends Idea {
   public onScopedEmote(req: ScopedEmoteRequest): ScopedEmoteDecision {
     const act = this.acts.get(req.inReactionTo);
     if (!act) {
-      // The act was never noted reactable. Defence in depth — the
+      // The act was never noted reactable. Defense in depth — the
       // controller validates reactability before dispatching.
       return { suppressFanOut: false, reactable: false };
     }

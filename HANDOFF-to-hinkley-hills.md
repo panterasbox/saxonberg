@@ -68,37 +68,37 @@ reason worth knowing: our rooms are mostly **non-coordinate** Locations
 room geometry to sum even if we were tempted. `getSizeScale()` stays a
 photometric denominator.
 
-## 4b. ⚠ NEW — multi-storey breaks area conservation (D17)
+## 4b. ⚠ NEW — multi-story breaks area conservation (D17)
 
 **The one thing in this reply you did not ask about, and the one most
-likely to bite.** Your house is single-storey, so it never surfaces on
+likely to bite.** Your house is single-story, so it never surfaces on
 your side.
 
-A 300 m² footprint at four storeys offers ~1200 m² of interior to
+A 300 m² footprint at four stories offers ~1200 m² of interior to
 subdivide into units. **If child areas must sum inside the parent's
 ground area, apartments are refused at `subdivide` on the second floor.**
 Two quantities are being called *area*: ground (conserved, children ≤
-parent) and floor (not conserved — multiplied by storeys).
+parent) and floor (not conserved — multiplied by levels).
 
-**Our fix is one field: `storeys` on the parcel row, default 1.**
-Children conserve against `area × storeys` rather than `area`. Every
-ground parcel is `storeys: 1` and behaves exactly as it does today — your
+**Our fix is one field: `levels` on the parcel row, default 1.**
+Children conserve against `area × levels` rather than `area`. Every
+ground parcel is `levels: 1` and behaves exactly as it does today — your
 lots included, with no change and no migration.
 
-Why `storeys` and not a `grossFloorArea` field: **the row already encodes
+Why `levels` and not a `grossFloorArea` field: **the row already encodes
 floors.** `slotOfExtent` parses a trailing `f<floor>-r<pos>` — *"DECISION
 J: the extent IS the slot"* — built for the dorm. The vertical dimension
-is already in the extent grammar with no area semantics; `storeys` gives
+is already in the extent grammar with no area semantics; `levels` gives
 it some.
 
 **What we need from you:** if you are adding the area band check at
 `subdivide`, please write the conservation ceiling as
-`area × (storeys ?? 1)` rather than `area`. That costs you nothing today
+`area × (levels ?? 1)` rather than `area`. That costs you nothing today
 and saves a merge later. If you would rather not touch it, say so and we
 will add it in our Wave 6 — but then the check lands in two commits on
 one function, which is the collision we are both trying to avoid.
 
-*(Nice side effect, no work required: `area × storeys − Σ unit areas` is
+*(Nice side effect, no work required: `area × levels − Σ unit areas` is
 common area — corridors, stairwells, the lobby — which `DormWarren`
 already materializes. The arithmetic falls out of content that exists.)*
 

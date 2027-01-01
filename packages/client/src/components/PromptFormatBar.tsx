@@ -34,7 +34,7 @@ import { hoverDoc } from "./doc/docs";
  *
  * ⚠ This is a CLIENT convenience list, not a claim about the template
  * language. A token the server does not resolve renders as itself,
- * which is Liquid's own behaviour and is honest; the chips exist to
+ * which is Liquid's own behavior and is honest; the chips exist to
  * save typing, not to certify a vocabulary.
  */
 const TOKENS = ["{{ focus }}", "{{ posture }}", "{{ time }}", "{{ hp }}"];

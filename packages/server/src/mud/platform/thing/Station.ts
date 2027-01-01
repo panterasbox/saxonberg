@@ -14,7 +14,7 @@
  *   trough, a bar's back-station. Nobody buys the flue; it is masonry,
  *   it is part of the shop, and its ownership is the PARCEL's.
  *
- * Both hold placed items, which is the one behaviour they share, and it
+ * Both hold placed items, which is the one behavior they share, and it
  * is a mixin — so this class composes that mixin on the matter root and
  * claims nothing else. The narrowing's own test caught the conflation:
  * a first attempt moved `Fitting` itself onto `Thing`, and the

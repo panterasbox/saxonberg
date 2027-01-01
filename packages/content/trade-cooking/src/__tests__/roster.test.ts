@@ -251,7 +251,7 @@ let cook: TestCook;
 const now = 1000;
 
 const slot = (o: Stuff) => BulkableApi.slotFor(o, undefined)!;
-const litres = (o: Stuff) => slot(o).getAmount().rawValue();
+const liters = (o: Stuff) => slot(o).getAmount().rawValue();
 
 async function craftAs(principal: Stuff, req: CraftRequest) {
   return ExecutionContextApi.runRoot(null, 'roster.test', () => {
@@ -426,14 +426,14 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
       const out = await craftAs(cook, { recipeRef: id, makerMode: 'self' });
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       if (!out.ok) return;
-      expect(litres(out.output), id).toBeGreaterThan(0);
+      expect(liters(out.output), id).toBeGreaterThan(0);
     }
     for (const id of ROSTER) {
       if (id === 'render-tallow' || id === 'press-olive-oil') continue;
       const out = await craftAs(cook, { recipeRef: id, makerMode: 'self' });
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       if (!out.ok) return;
-      expect(litres(out.output), id).toBeGreaterThan(0);
+      expect(liters(out.output), id).toBeGreaterThan(0);
       // ⭐ It comes to the table as hot as it was cooked, and warms the dish
       // without cracking it.
       const dish = out.output;
@@ -469,9 +469,9 @@ describe('⭐⭐ a dish by hand is the dish in one go', () => {
     // moment the first root goes in.
     await pour(pot, butt, '0.5L');
     expect(pot.isBuildEmpty()).toBe(true);
-    expect(litres(pot)).toBeCloseTo(0.5, 6);
+    expect(liters(pot)).toBeCloseTo(0.5, 6);
     await pour(pot, roots[0]!);
-    expect(litres(pot)).toBe(0);
+    expect(liters(pot)).toBe(0);
     await pour(pot, roots[1]!);
     await pour(pot, meat);
     expect(pot.getContributions().map((c) => c.kind ?? 'bulk')).toEqual(['bulk', 'item', 'item', 'item']);
@@ -520,7 +520,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
       // in it would be graded no better than a shoulder seared.
       //
       // ⚠ This test's older claim ("nothing about what these recipes
-      // CLAIM has changed") was a characterisation of history, and it is
+      // CLAIM has changed") was a characterization of history, and it is
       // deliberately no longer true of this one row.
       if (id === 'hearty-stew') {
         expect(r.getAuthoredHoldS(), id).toBe(7200);
@@ -538,7 +538,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
     // `getHoldS() === 0` and called that "behaves as it always did" — but
     // what it was actually pinning was a short-circuit: a zero hold sent
     // the microbial kill straight to a flat sterile, so a recipe that
-    // merely forgot to mention a hold sterilised perfectly, and a sear and
+    // merely forgot to mention a hold sterilized perfectly, and a sear and
     // a lazy warm-through came out identical.
     //
     // `holdS: 0` means *the author did not say*, never *instantaneously*.
@@ -682,12 +682,12 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     const sack = kitchen
       .getContents()
       .find((s) => s.getTemplatePath() === `/goods/cuisine/thing/larder/salt-sack`)!;
-    const before = litres(sack);
+    const before = liters(sack);
     const out = await craftAs(cook, { recipeRef: 'salt-cure', makerMode: 'self' });
     expect(out.ok, JSON.stringify(out)).toBe(true);
     if (!out.ok) return;
     expect(cureOf(out.output)?.solute).toBeGreaterThan(0.5);
-    expect(litres(sack)).toBeLessThan(before);
+    expect(liters(sack)).toBeLessThan(before);
   }, 60_000);
 
   // ⚠ The old `drying lowers the moisture` case is gone with the recipe.
@@ -716,7 +716,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
 
   it('⭐⭐ a served dish REMEMBERS WHO MADE IT, on the payload (D8)', async () => {
     // ⚠ Not on the vessel — on the PAYLOAD. A dish reaches a body as
-    // `(material, litres, payload)` and the eater never sees the bowl, so
+    // `(material, liters, payload)` and the eater never sees the bowl, so
     // the vessel's own `CraftedMixin` stamp cannot answer for harm from
     // the meal. This is the field that makes "the record names the cook"
     // possible at all.
@@ -736,7 +736,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     expect(payload?.maker).toBe('/trade/cooking/agent/_test/odo');
   }, 60_000);
 
-  it('⚠ smoking preserves WITHOUT sterilising — its fire is under the kill', async () => {
+  it('⚠ smoking preserves WITHOUT sterilizing — its fire is under the kill', async () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
       '/platform/idea/catalogue/RecipeCatalogue',
     )!;

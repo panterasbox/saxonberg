@@ -24,7 +24,7 @@ Siblings: [law-and-order-slate](../society/law-and-order-slate.md) (the same fra
 ## 0. The ask **[DECIDED — the owner]**
 
 *"You need to actually run it through the real maladies that affect players. … We do now have combat
-working more or less and most of the important vitals are modelled. … So let's talk specific use
+working more or less and most of the important vitals are modeled. … So let's talk specific use
 cases again. You're on the scene. Who are you, and what do you do based on who you are and what's
 happening there? Hell, what if combat's still going on?"*
 

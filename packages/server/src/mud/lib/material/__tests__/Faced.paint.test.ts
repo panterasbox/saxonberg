@@ -48,14 +48,14 @@ function material(path: string, fill: (m: Finish) => void): void {
   }, path);
 }
 
-function pot(path: string, litres: number): Pot {
+function pot(path: string, liters: number): Pot {
   return makeStuff(() => {
     const p = new Pot();
     p.setMass(Quantity.of(0.5, 'kg'));
     p.interiorBulk = true;
     p.setInteriorCapacity(Quantity.of(20, 'L'));
     p.setBulkMaterial('interior', StuffApi.findByTemplatePath<Finish>(path)!);
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return p;
   });
 }
@@ -123,9 +123,9 @@ describe('a building is painted from its landing', () => {
   it('refuses from a room that is not one of its landings', async () => {
     const house = makeStuffAtPath(() => new Building(), '/world/_pt/house/structure');
     house.setExtent('/world/_pt/house');
-    const parlour = makeStuffAtPath(() => new Location(), '/world/_pt/house/parlour');
+    const parlor = makeStuffAtPath(() => new Location(), '/world/_pt/house/parlor');
     const who = makeStuff(() => new Good());
-    ContainmentApi.move(who as unknown as Stuff & Containable, parlour as unknown as Stuff & Container);
+    ContainmentApi.move(who as unknown as Stuff & Containable, parlor as unknown as Stuff & Container);
     const plan = await house.coatPlanFor({ actor: who, source: pot(OIL, 10), brush: painter() });
     expect(plan.ok).toBe(false);
     if (!plan.ok) expect(plan.reason).toBe('no-landing');

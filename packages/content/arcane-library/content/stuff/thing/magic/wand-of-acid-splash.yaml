@@ -1,5 +1,5 @@
 # A wand of acid-splash — a flung gout of vitriol, wielded by a non-caster. Carries the SHIPPED
-# `acid-splash` working; `zap` spends the maker's stored labour, not competence.
+# `acid-splash` working; `zap` spends the maker's stored labor, not competence.
 extends: /stuff/thing/kind/wand
 data:
   shortDescription: thick brass-stoppered glass rod

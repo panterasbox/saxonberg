@@ -1,6 +1,6 @@
 # Ceramics — clay, the brickmaker and the potter
 
-> Built by the ceramics & moulding build (2026-10, `reqs/ceramics`). The
+> Built by the ceramics & molding build (2026-10, `reqs/ceramics`). The
 > mechanism a firing runs on is the kernel's and is documented where it
 > lives — [thermal.md](./thermal.md) § Kinetics (firing is ONE rule),
 > [faces.md](./faces.md) (coats and glazes), [materials-response.md](./materials-response.md)
@@ -79,7 +79,7 @@ refused, a jug made of that clay is the reclaim.
 
 `/trade/ceramics/idea/reading/clay` (`ClayReading`) — no instrument: roll a
 worm of it (fat / workable / lean, for anybody), how it will dry (novice), the
-colour it will fire (competent), lime, fireclay or common, and whether a
+color it will fire (competent), lime, fireclay or common, and whether a
 winter has been at it (proficient). Words, never a figure.
 
 ## ⭐⭐ Green ware — the water decides (M4, R2)
@@ -147,7 +147,7 @@ YIELDS the piece (`Clay.yieldPieces`).
   read (`CraftingApi.forms().need`) under `shape` always finds them; a typed word is
   resolved against that list, so two instruments may each know a
   `brick`. (They were `Form` Idea rows under `<root>/idea/form/` until the
-  documents path identity build, 2026-11-09.) `tall jug holding 3 pints`, `open vessel holding 2 litres`; an
+  documents path identity build, 2026-11-09.) `tall jug holding 3 pints`, `open vessel holding 2 liters`; an
   unknown word is refused naming the five classes.
 - ⭐ **The instrument is a kernel `FormingMixin`** (`lib/craft/Forming.ts`,
   made general in review, 2026-10-28): it owns the words, the class check,
@@ -164,12 +164,12 @@ YIELDS the piece (`Clay.yieldPieces`).
   tall) × `ceramics.wall.factor.<band>` (untrained 1.8 … expert 0.85);
   the largest vessel = `ceramics.wall.maxL.<band>` — asked for more, the
   refusal names the band; grade = the band less one. Below your band a pot
-  is heavier, never failed. A moulded block, a tile or a handle is its row's
+  is heavier, never failed. A molded block, a tile or a handle is its row's
   own mass × `greenScale` — the hand does not change a brick.
 - `greenScale` is the pattern-maker's oversize: how much bigger the green
   piece is cut than the fired one (`FormSpec.greenScale`), because clay
-  shrinks drying and firing — so a brick off a true mould (firebrick 1.08,
-  tile 1.06) measures to the statute, and the old pit's mould (1.6) reads
+  shrinks drying and firing — so a brick off a true mold (firebrick 1.08,
+  tile 1.06) measures to the statute, and the old pit's mold (1.6) reads
   *off standard*.
 - **The piece** is green clay of the clay's material and composition, at its
   water, made by the actor, described by its form, its vessel capacity the
@@ -180,9 +180,9 @@ YIELDS the piece (`Clay.yieldPieces`).
   mass; a heap worked out is gone.
 - **The wheel** (`Wheel`, capability `wheel`) throws open, closed, flat and
   cone forms, one pot to a `shape`. **The brick table** (`BrickTable`,
-  capability `brick-table`) moulds blocks and tiles: a game-day
+  capability `brick-table`) molds blocks and tiles: a game-day
   (`ceramics.brickTable.hours`, 8) at `ceramics.brickTable.rate.<band>` an
-  hour, ONE stack, as far as the clay goes; the moulder ends up muddy.
+  hour, ONE stack, as far as the clay goes; the molder ends up muddy.
   **Hands** coil any class, slowly (`ceramics.hand.minutes`), into the clay
   material's `formTemplates`.
 - The goods: `ClayVessel` (`Greenware(Marked(Moisture(Assembled(Named(
@@ -190,7 +190,7 @@ YIELDS the piece (`Clay.yieldPieces`).
   dishes, flasks, crucibles, the water filter), `ClayPart` (a pulled handle:
   green, marked, composed and worn, but no vessel — it is FITTED, `fit handle
   to jug`), `Brick` (a green stack), `FlowerPot` (the kernel
-  `PlantPot`, potter-made), `Cone` (a kernel `Mould` thrown green — the
+  `PlantPot`, potter-made), `Cone` (a kernel `Mold` thrown green — the
   sugar cone). Dairying's `SettingPan` composes green ware too, and ships its
   own `setting-pan` form under its own root. ⭐ Named for their composition
   (review, 2026-10-29): the vessel class was `Ware`, which to everyone but a
@@ -210,8 +210,8 @@ afford `carve` and `impress`):
   (`too-soft` — it would smear), bone-dry refuses (`too-dry` — it would
   crack), a ruined piece refuses (naming the reclaim). ⭐ Once it is fired,
   `carve` and `impress` are the HOST's own again: green ware defers to the
-  class below it (a clay mould carves a riser and takes a pattern like any
-  mould) and never shadows it for life (B99).
+  class below it (a clay mold carves a riser and takes a pattern like any
+  mold) and never shadows it for life (B99).
 - **`impress stamp on jug`** — `takeImpression`: the base takes the DEVICE
   the stamp's face bears (`MarkedMixin.markDevice`, an identity path —
   `takeDeviceFrom`; a device is relief by definition, felt as well as seen,
@@ -264,23 +264,23 @@ heat-work decides what it comes out as, by the clay's three transitions**
 - **The fire answers each brick by its place** (`heldTemperatureKFor`):
   channel × `channelFactor` 1.25 · middle × 1 · skin × `skinFactor` 0.9,
   less `rainK` 100 K × the clamp's own wetness and `windKPerMs` 6 K per m/s.
-- **The numbers** (clamp row 1474 K, draught 0.6 → completeness ≈ 0.71,
+- **The numbers** (clamp row 1474 K, draft 0.6 → completeness ≈ 0.71,
   held ≈ 1366 K; a three-day burn; clay's transitions at 1200/1330/1480 K,
   zK 30, 7200 s — over three days a rung completes ≈ 47 K under its
   reference): the middle ≈ 1366 K → **earthenware** (the sound brick); the
   channels ≈ 1707 K, past the stoneware rung's 1560 K scorch → **clinker**
   (over-burnt); the skin ≈ 1229 K → **terracotta** (the soft place brick).
   A soaked skin (≈ 1129 K) does not complete terracotta at all — under-burnt.
-  ⭐ Fired `--draught half` the burn is starved (completeness ≈ 0.59, under
+  ⭐ Fired `--damper half` the burn is starved (completeness ≈ 0.59, under
   the kernel's 0.6) and **reducing**: the middle ≈ 1322 K comes out the
-  earthenware's reducing twin — the blue brick — and the skin grey.
+  earthenware's reducing twin — the blue brick — and the skin gray.
 - It glows (a `Firebox` is a `LightSource`) and smells of its fuel's
   combustion products (the fire build's).
 - ⭐ **A split brick is the stack's brick.** `Brick.onSplit` carries the
   material, the composition, the water state, the temperature, the heat-work
   record, the maker, the mark and the grade onto the split-off — a fresh
   clone of the row otherwise came back green (the `Clay`/`Ore` precedent).
-- The rows — `clamp`, `pit-firing` (same class: 1250 K, oak, draught 0.45 —
+- The rows — `clamp`, `pit-firing` (same class: 1250 K, oak, draft 0.45 —
   smoky and reducing), `updraft-kiln` (an `Oven` with a 30-firebrick lining)
   — stand in the Delight brickfield's clamp ground and potter's shop (W6).
   ⚠ The clamp answers to `clamp`, never `brick`/`bricks`/`stack`: `put
@@ -302,7 +302,7 @@ and a bar of tin (the glaze fluxes, commons rows).
 `/trade/ceramics/idea/reading/size` (`SizeReading`, instrument `gauging`,
 discipline `brickmaking`): a brick's length is read off its VOLUME (mass ÷
 its material's density) in the statute's proportion, so a brick from an
-oversize mould — or a clay that shrank less — reads **off standard** past
+oversize mold — or a clay that shrank less — reads **off standard** past
 5 %. The statute is the innermost polity's `standards` keys `brick-length` /
 `brick-width` / `brick-depth` (Terminus: 9 × 4½ × 2¼ in; the realm default
 the same). The figure is blurred by the reader's band like any reading
@@ -332,9 +332,9 @@ face) and the floor refuses *at the water*. The valley's first pit
 |---|---|
 | weathering ground | open (no roof, no walls) — heaps lie out the winter here; the brickmaster |
 | clay pit | the working; three quarry spades |
-| old pit | the pond; the **old moulding table**, its mould cut before the statute (`/world/terminus/forms/hearts-delight/old-brick`, `greenScale` 1.6 — a brick off it measures *off standard*) |
+| old pit | the pond; the **old molding table**, its mold cut before the statute (`/world/terminus/forms/hearts-delight/old-brick`, `greenScale` 1.6 — a brick off it measures *off standard*) |
 | temper yard | the temper pit (a world row: the blend is CALLED the Delight's alluvial clay, which a trade row may not name — R4), pails, starting heaps of breeze and sand |
-| moulding shed | two brick tables; the gauging rod (`measure size`); the two moulders |
+| molding shed | two brick tables; the gauging rod (`measure size`); the two molders |
 | hacks | `enclosure: none`, a canvas `roof:` — rain kept off, the field's air (a frost still reaches a wet brick) |
 | clamp ground | the clamp, the pit firing, coal; the **brick stack** (the brickmaster's counter: bricks, firebricks, tiles, and breeze as its one import line); the setter |
 | potter's shop | the wheel, the updraft kiln, the ash- and lead-glaze tubs, the potter's stamp (`markDevice` the potter), four sets of cones, the **ware shelf**, a water butt, ash, a pig of lead, charcoal; the potter |
@@ -364,12 +364,12 @@ kneading. The *vessel* names the glaze — there is no
 dominant-flux naming.
 
 ⭐ **Salt glaze is a row** (matter-model-overlaps D16 — no longer deferred).
-Salt authors `vaporizesAboveK: 1350` and `vapourMaterial:
+Salt authors `vaporizesAboveK: 1350` and `vaporMaterial:
 /stuff/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
 `vapor: { …/gas/salt-vapor: /stuff/idea/material/glaze/salt }`. `put salt
 in kiln` while a load fires (the kiln is a Container): at the peak the salt
 becomes salt vapor by the one vapor route (`BiomeApi.vent`), the lit kiln
-keeps nine tenths of it as its own air (`chamberVapors`, litres by vapor
+keeps nine tenths of it as its own air (`chamberVapors`, liters by vapor
 row), and a body reaching its stoneware rung under it takes the salt glaze
 on its outside. When the fire goes out the kiln vents its air up the flue
 (an `Oven` is `Flued`); a flueless chamber lets it into the room, where
@@ -380,10 +380,10 @@ can salt anything they fire. The fume as a HARM stays deferred (below).
 ### The businesses and the people
 
 - **The brickmaster** (`idea/brickmaster`, titled the field): seats
-  `master`, `moulder` (headcount 3, two rostered — an opening), `setter`;
+  `master`, `molder` (headcount 3, two rostered — an opening), `setter`;
   each slot carries its `station`. Hal Brennick holds the judgment seat
   (idles); **Jory Sallow** (proficient) and **Bet Amory** (novice) run
-  `moulds`; **Emmet Crane** (proficient) runs `sets`.
+  `molds`; **Emmet Crane** (proficient) runs `sets`.
 - **The pottery** (`idea/pottery`, titled the shop — the longer extent
   wins): seats `potter` and `hand` (an opening). **Wenna Hale** runs
   `pots`, the shopkeeping trade's `consigns` (ware shelf → the Terminus
@@ -395,7 +395,7 @@ every step a LITERAL verb through `forceCommand`, every walk an AUTHORED
 way, and ⚠ **never a player's goods** (a good stamped to a player stops
 the step that would move it).
 
-- **`moulds`** — bricks in hand → the hacks (`drop bricks`); the gang's
+- **`molds`** — bricks in hand → the hacks (`drop bricks`); the gang's
   green bricks on the pallet → `get 10 bricks`; tempered clay in hand →
   `shape clay into brick` (a day at the table); a tempered clay in the pit
   → fetched; raw clay in the pit → an opener in (`put sand in pit`) and
@@ -416,7 +416,7 @@ the step that would move it).
   clay in hand thrown into the next form in turn while the boards hold
   fewer than 6; else dig. ⚠ She throws the clay as it comes out of the
   ground, and a fat clay that dries fast checks — the clay's honest
-  behaviour.
+  behavior.
 
 ⚠ Nothing in the valley is booted: the brickfield runs while something
 loads it (a visitor, the general store keeper's errand).
@@ -482,23 +482,23 @@ Mortar, repointing and the bricklayer are W7's
 ⚠ Pack dials are read by string key (`AppApi.setting('ceramics.…')`) with a
 literal fallback — no kernel `AppSettingKeys` entry.
 
-## ⭐ Moulding and founding — the ceramics side of W7
+## ⭐ Molding and founding — the ceramics side of W7
 
-The moulding half of the build lives in [mould.md](./mould.md); what is
+The molding half of the build lives in [mold.md](./mold.md); what is
 ceramics' here:
 
 - **Plaster** — `rock/gypsum` burns to `mineral/plaster` by the one heat
   rule (~420 K for an hour; the foundry's core oven); `knead` it with water in
   the **plaster tub** and the slurry (`plaster-slurry`, a `kinetics:` set of 15
   minutes → `cast-plaster`) poured into the two-piece **plaster case**, a
-  model pressed in before it sets, cures into a **plaster mould** with the
+  model pressed in before it sets, cures into a **plaster mold** with the
   model's cavity.
-- **Slip casting** — `slip` authors an `absorbedByMould` drain: poured into
-  a plaster mould (`absorbent`), the mould drinks the water into its own
+- **Slip casting** — `slip` authors an `absorbedByMold` drain: poured into
+  a plaster mold (`absorbent`), the mold drinks the water into its own
   wetness, slower as it wets, and a cup of clay sets in the cavity at
-  leather-hard (`get mug from mould`). In a mould that does not drink, slip
+  leather-hard (`get mug from mold`). In a mold that does not drink, slip
   never sets.
-- **Pressed tiles** — the **tile mould** (`pressKind: press`) on the **tile
+- **Pressed tiles** — the **tile mold** (`pressKind: press`) on the **tile
   press** (`ScrewPress`): a pat of tempered clay is pressed the turn the
   screw beats its stiffness (`(1 − moisture)²` — wetter clay gives sooner)
   and the green tile comes straight out.
@@ -506,8 +506,8 @@ ceramics' here:
   `brokenTemplate`, whole by mass (`CraftingLogic` salvage, ceramics S18).
 
 The rows stand in Rejection's foundry (`plaster-tub`, `slip-tub`,
-`plaster-case`, `tile-mould`, `tile-press`); `pottery` is the discipline
-the plaster case, the plaster mould and the tile mould credit.
+`plaster-case`, `tile-mold`, `tile-press`); `pottery` is the discipline
+the plaster case, the plaster mold and the tile mold credit.
 
 ## Deferred — where each piece lands
 
@@ -532,10 +532,10 @@ retires, and these are the attach points it recorded.
 | the per-brick levy | brickmaking-slate § 3 |
 | drain tiles, brick sewers, flue liners, clay lamps | watershed's conduit ladder, cleanliness's flue, fire's lamp — rows on this build's bodies |
 | `interchangeable` as an authored joint flag | assembly tail (the derived skip ships here) |
-| a pit you climb into (the bell mould as a place) | moulding-slate (if the owner wants it) |
+| a pit you climb into (the bell mold as a place) | molding-slate (if the owner wants it) |
 | a working that FLOODS when it reaches the water table (the valley pit standing as a pond is authored, not dynamic) | mining-slate (*a pit that fills, and a pump*) |
 | the clamp's over-burnt CLINKER grade as the paving brick (Dutch *klinkers*) — roads-slate § 4's surface table has no brick today | [roads-slate](../slates/world/roads-slate.md) (the coordinator edits the slate) |
-| drain tiles under a McAdam road (the brickfield's tile mould, laid for drainage) | [roads-slate](../slates/world/roads-slate.md) |
+| drain tiles under a McAdam road (the brickfield's tile mold, laid for drainage) | [roads-slate](../slates/world/roads-slate.md) |
 | `hammer` promoted behind a protocol | command-taxonomy-slate |
 | the oven's own warm-up (thermal mass on the furnace) | `fire.md` deferred (unchanged) |
 
@@ -555,7 +555,7 @@ bulk.md, faces.md and thermal.md):
 Thermal shock vs materials-response heat (wounds through coverings vs flaws
 in an object); furnace lining wear (already `Assembled.wearLine`); relines
 vs residence maintains (only the walking code shared — D8); the screw
-press's force (already the mould's `loadN`); `wetBulbK` (single-sourced);
+press's force (already the mold's `loadN`); `wetBulbK` (single-sourced);
 Ringable as a one-verb hook (only its sound shape, D4); Clay/Gather hand
 tables (per-material tuning behind the kernel `FormingHand`);
 `Material.formTemplates` (a fallback behind `Form.product`);
@@ -574,14 +574,14 @@ shell weathering (only if wall spalling is built).
 - **Build** (2026-10-20 → 10-27, `reqs/ceramics`, MR !437): W0–W8 — one
   rule fires everything, faces and the lead leach, brittle bodies and
   `ring`, clay's year, the potter's hand, the clamp and the kiln, the works
-  and their people, moulding and founding, crystallizing and the filter.
+  and their people, molding and founding, crystallizing and the filter.
 - **The owner's review** (2026-10-28 → 10-29, `d22c2a429..6e61def6a`): two
   re-plans — R1 *combining is one rule* (the one fold, composition one
   record) and R2 *the overlap sweep* (six bugs, nine duplicates, the design
   overlaps slated) — then a mixin-by-mixin pass, B94–B109: `IntegrityMixin`,
   castings Crafted, `MoistureMixin`, the failure policy (refuse · skip ·
   throw), Seasoning, Greenware, Faced, Compounding, Forming, PatternStock,
-  Mould, Thermal, Marked, brains moving by `go`, `ClayVessel`/`ClayPart`,
+  Mold, Thermal, Marked, brains moving by `go`, `ClayVessel`/`ClayPart`,
   and pH. Each change's reasoning is in its commit message.
 - **The finalize** (2026-10-30, from `a7176166b`): the drives ran once in
   full (run 3), and each failure was fixed and re-checked in isolation on a

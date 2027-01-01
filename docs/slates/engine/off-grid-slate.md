@@ -190,7 +190,7 @@ Those are all prescribed by the constitution and are composed of player juries."
   ratifies it. Only two protections are secured by the platform itself meanwhile: freedom from
   disenfranchisement, and exit with your data. Candidates to secure the same way **[OPEN]**:
   - **a comms floor** — vignettes 1–3 where you live;
-  - **limits on confinement** — does a sentence run while you are offline, and may a gaol cut
+  - **limits on confinement** — does a sentence run while you are offline, and may a jail cut
     your comms (the prison slate's open question 2).
 
 ## 9. Voice, video and screens **[OPEN]**

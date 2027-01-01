@@ -17,7 +17,7 @@
  * the bees foraged. That used to be this controller's `mint` override,
  * which had to stash the target on itself in an `execute` override to
  * reach the hive's forage at all; **a controller holding state about its
- * subject is the tell that the behaviour belongs on the subject**, and
+ * subject is the tell that the behavior belongs on the subject**, and
  * the taps build moved it. What is left here is the verb.
  *
  * ⚠ Named `rob` because that is the word — you rob a hive. It is also

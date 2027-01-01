@@ -60,7 +60,7 @@ data:
           config:
             kettle: kettle
             fire: train
-            mould: hogshead
+            mold: hogshead
             pot: pot
             fuels: [bagasse, log]
             # Keep the bed charged: the train burns at twenty kilowatts only on
@@ -68,12 +68,12 @@ data:
             # at three, and a batch never reached syrup.
             charge: 14
             # A burnt batch is spilled and the pan started again.
-            spoilt: spill
+            spoiled: spill
             # A full train kettle is ladled at the strike, never lifted.
             ladle: true
             source: juice
             # The pan is charged from the cistern a batch at a time — forty
-            # litres strikes in about two hours on the train (drive 13).
+            # liters strikes in about two hours on the train (drive 13).
             cistern: cistern
             batch: 40
             finish: block

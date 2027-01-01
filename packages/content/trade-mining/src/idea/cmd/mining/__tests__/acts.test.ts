@@ -1,5 +1,5 @@
 /**
- * The four labour acts (metal chain M3): `hew`, `drift`, `sink`,
+ * The four labor acts (metal chain M3): `hew`, `drift`, `sink`,
  * `raise`.
  *
  * The load-bearing assertions, in order:
@@ -84,7 +84,7 @@ const VIEWS = fileURLToPath(
 
 const SEED = Deposit.seedFor('');
 
-/** The harness actor plus the reserve labour is paid out of — and the
+/** The harness actor plus the reserve labor is paid out of — and the
  * exertion that pays it (the body's, not the verb's). */
 class Miner extends ExertingMixin(ReservedMixin(TestActor)) {}
 
@@ -144,8 +144,8 @@ async function run(
  * Advance past an engaged step AND drain the async completion chain.
  *
  * ⚠ The drain count is not decoration. Since every exit became a clone
- * of a kind row, wiring a newly carved cell to its neighbours awaits a
- * template read per exit — so a cell with two carved neighbours needs
+ * of a kind row, wiring a newly carved cell to its neighbors awaits a
+ * template read per exit — so a cell with two carved neighbors needs
  * strictly more turns than the first cell did, and eight was enough for
  * one carve and not for the second. Drained generously rather than
  * counted, because the right number is a property of the topology.
@@ -165,7 +165,7 @@ beforeEach(() => {
   seedKernelContentStore();
 });
 
-describe('the mine’s four labour acts', () => {
+describe('the mine’s four labor acts', () => {
   beforeEach(async () => {
     await standUpBranchHarness();
     installV1QuantityMarshallers();
@@ -237,7 +237,7 @@ describe('the mine’s four labour acts', () => {
       .find((c) => c instanceof Ore) as Ore | undefined;
     expect(lump).toBeDefined();
     // The identity, asserted against the deposit itself. `east` from
-    // cell (0,0,-1) is metre point (10, 0, -10).
+    // cell (0,0,-1) is meter point (10, 0, -10).
     expect(lump!.getGrade()).toBe(deposit.sampleAt([10, 0, -10], SEED).grade);
   });
 
@@ -372,7 +372,7 @@ describe('the mine’s four labour acts', () => {
   });
 
   it('⚠ bad ground REFUSES, and the refusal names the state; shoring clears it', async () => {
-    // Open every horizontal neighbour: eight cells of span, no timber.
+    // Open every horizontal neighbor: eight cells of span, no timber.
     const here = room([0, 0, -1]);
     warren.addMember(here as unknown as Stuff & Container);
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
@@ -420,7 +420,7 @@ describe('the mine’s four labour acts', () => {
 
   it('⚠⚠ NONE of this trade’s acts carries a deed gate — read off the shipped views', () => {
     const files = readdirSync(VIEWS).filter((f) => f.endsWith('.yaml'));
-    // ⭐ `assay.yaml` joins the six labour acts. It is not labour — it is
+    // ⭐ `assay.yaml` joins the six labor acts. It is not labor — it is
     // a READING, and it is in this category because a reading of the
     // rock belongs to the trade that cuts it. The assertion below is
     // what actually matters and it covers every view here: no deed, no

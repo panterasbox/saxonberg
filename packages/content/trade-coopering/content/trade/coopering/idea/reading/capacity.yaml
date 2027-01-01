@@ -14,7 +14,7 @@ data:
   instrument: gauging
   instrumentNoun: a gauging rod
   eyeCeiling: untrained
-  # The realm-default standard measure, in litres, when no polity over the
+  # The realm-default standard measure, in liters, when no polity over the
   # place declares one of its own.
   standardL: 25
   improves: >-

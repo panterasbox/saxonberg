@@ -111,7 +111,7 @@ export class WeatherApi {
 
   /**
    * Total precipitation over `[t0, t1)` at a locality — an **exact**
-   * segment walk, in millimetres, with the frozen half reported
+   * segment walk, in millimeters, with the frozen half reported
    * separately.
    *
    * ⭐ The watershed build's spine. Weather is a pure function of time,
@@ -122,7 +122,7 @@ export class WeatherApi {
    * on its first read back, exactly.
    *
    * **One walk, two consumers** (plan § P2): soil multiplies
-   * `liquid` by a bed's land area for litres into the ground; a
+   * `liquid` by a bed's land area for liters into the ground; a
    * watershed multiplies it by a catchment's area for inflow to a reach.
    * `frozen` is water banked as snow, which melts back in later — the
    * spring rise and the late-summer low.
@@ -155,11 +155,11 @@ export class WeatherApi {
   }
 
   /**
-   * The segments a window touches, materialised — type, season, and how
+   * The segments a window touches, materialized — type, season, and how
    * much of each lies inside `[t0, t1)`.
    *
    * The general form of {@link precipitationBetween}'s walk, for
-   * consumers that need more than "how many millimetres". The watershed
+   * consumers that need more than "how many millimeters". The watershed
    * builds its **snowpack** on this: whether snow accumulates or melts
    * depends on the segment's season and the catchment's altitude through
    * a lapse rate and a degree-day model — hydrology's business, not
@@ -168,7 +168,7 @@ export class WeatherApi {
    *
    * `maxSegments` overrides the default cap for a caller that genuinely
    * needs a longer look back (a snowpack has to see a whole winter to
-   * know what is sitting on the mountain). It is a bound, not a licence:
+   * know what is sitting on the mountain). It is a bound, not a license:
    * the walk still keeps the TAIL of the window.
    *
    * Sync and pure, like the integral.
@@ -381,7 +381,7 @@ export class WeatherApi {
    * A derived sky reading for `look up` / `analyze weather` (Phase H) — the
    * resolved type, its visible cloud form, and whether that form presages a
    * front (a hedged, deterministic forecast tell). Presage-aware only for a
-   * genuinely modelled sky (procgen / climate-leaned); a pin / biome reports
+   * genuinely modeled sky (procgen / climate-leaned); a pin / biome reports
    * its base form. **Presentation only** — no consequence reads the form.
    */
   public static skyReadFor(scope: Stuff & Container): Promise<SkyRead> {

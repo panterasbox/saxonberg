@@ -12,7 +12,7 @@
  *
  * `obvious` used to be the floor, and a floor is the wrong shape for
  * this axis: a person in a hi-vis vest is not merely un-hidden, they are
- * *harder to miss than a person in grey*. So the vocabulary gains one
+ * *harder to miss than a person in gray*. So the vocabulary gains one
  * band **below** `obvious`, with a **negative** requirement — a
  * conspicuous thing resolves for a viewer whose effective perception is
  * below zero.

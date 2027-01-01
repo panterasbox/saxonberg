@@ -9,7 +9,7 @@
  * ptomaine is a dose, and a bean's lectin is a property of beans.
  *
  * It is wrong for a cut. The methanol in a badly-made spirit is mg per
- * litre of what is in the glass, so finishing the bottle must hurt you
+ * liter of what is in the glass, so finishing the bottle must hurt you
  * twenty-five times as much as tasting it. This file is that arithmetic,
  * taken at the digestion pool — the first thing `routeIntake` writes,
  * before absorption has had a chance to blur it.
@@ -40,7 +40,7 @@ const pool = (c: Creature, type: string): number =>
 beforeEach(() => installV1QuantityMarshallers());
 afterEach(() => StuffApi.clearAll());
 
-describe('a dissolved dose scales with the litres drunk', () => {
+describe('a dissolved dose scales with the liters drunk', () => {
   it('⭐ a 30 mL taste of 400 mg/L is 12 mg; the 0.75 L bottle is 300', () => {
     const taster = makeStuff(() => new Creature());
     taster.ingest(spirit(), Quantity.of(0.03, 'L'), 'liquid', {

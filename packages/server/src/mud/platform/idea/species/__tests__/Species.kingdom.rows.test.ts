@@ -27,7 +27,7 @@ const KINGDOMS = ['animalia', 'plantae', 'fungi', 'constructa'];
 
 /** The species filed outside the taxonomy folders (the hog row is gone, D11). */
 const FOLDERLESS_ANIMALS = [
-  'shade', 'cat', 'wolf', 'lambret', 'ringtail', 'brown-trout', 'carp', 'eel', 'grey-mullet',
+  'shade', 'cat', 'wolf', 'lambret', 'ringtail', 'brown-trout', 'carp', 'eel', 'gray-mullet',
   'shore-crab', 'sperm-whale', 'sturgeon',
 ];
 
@@ -115,7 +115,7 @@ describe('thermalStrategy is the species\' (idea-rows D10)', () => {
     'animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
     'animalia/arthropoda/insecta/orthoptera/gryllidae/gryllus/tenebrarum',
     'animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus',
-    'brown-trout', 'carp', 'eel', 'grey-mullet', 'sturgeon', 'shore-crab',
+    'brown-trout', 'carp', 'eel', 'gray-mullet', 'sturgeon', 'shore-crab',
   ].map((p) => ROOT + p).sort();
 
   it('⭐ a trout is an ectotherm by its species; the ectotherms are W0\'s', () => {

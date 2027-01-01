@@ -1,7 +1,7 @@
 # The weeping-chamber floor — flagstones that the indoor rain pools across. A
 # `Floor` (Adornment) with an authored **surface bulk** slot, starting dry:
 # the chamber's authored (scope-pinned) rain fills it exactly as the heath's
-# modelled storm fills the peat — the source-indifference spine invariant, one
+# modeled storm fills the peat — the source-indifference spine invariant, one
 # floor over from a real sky.
 extends: /stuff/thing/kind/floor
 data:

@@ -44,16 +44,16 @@ we author nothing on it. Asks back:
 
 1. **Rubber boots, gloves and the other rubber goods: standalone rows
    on the family classes** (`/platform/thing/equipment/Garment`, `Tool`),
-   **no bill and no `extends: leather-boots`** — a moulded boot is one
+   **no bill and no `extends: leather-boots`** — a molded boot is one
    piece; as written it would claim two welted uppers and soles a cobbler
    could re-sole. Never an `Assembled*` class (repair W1 deletes them).
 2. **Author the brick material** (`base-library/.../material/ceramic/brick.yaml`
    — density, specific heat, `thermalConductivity`); repair W7 adds its
    weathering fields and leaves brick off (no brick supply yet).
-3. Your moulds' `discipline: chemistry` becomes the mending trade of every
+3. Your molds' `discipline: chemistry` becomes the mending trade of every
    rubber good after repair — keep it deliberate; extend your
-   `FireController.mould-shape` test to assert `castDiscipline` once both
-   land. `Mould.ts`: you edit `holdsCast`, we edit `carryPayload`.
+   `FireController.mold-shape` test to assert `castDiscipline` once both
+   land. `Mold.ts`: you edit `holdsCast`, we edit `carryPayload`.
 4. When you compute `lint:biome-sky`'s ceiling on the rebased tree, pay
    repair's new interiors (cobbler shop, tinker yard/offstage) by authoring
    `enclosure:` + `roof:` on them rather than listing them.
@@ -66,7 +66,7 @@ we author nothing on it. Asks back:
 
 ## To cleanliness (build-2)
 
-1. **`Lantern.ts` is deleted by repair W1** (its behaviour folds into
+1. **`Lantern.ts` is deleted by repair W1** (its behavior folds into
    `Lamp`). Compose `SoilableMixin` on **`Lamp`**; `Lamp.getEmittedFlux`
    is the one funnel for pane state — our failed panes and your soot both
    scale it through facing lines whose material is glass.
@@ -118,7 +118,7 @@ we author nothing on it. Asks back:
 - Sulfur: one row (rubber's); cleanliness authors `heatOfCombustion` ≈
   9.2 MJ/kg and an ignition point ≥ 505 K (the bellows oven reaches
   ~482 K); rubber tests that a firing does not ignite its charge.
-- Washing hot shrinks only `textile`/`protein`/`cellulose` fibres — not
+- Washing hot shrinks only `textile`/`protein`/`cellulose` fibers — not
   rubber gloves or boots. Lye's `corrosiveTo` never lists `organic`.
 - The quarry column: cleanliness's fuller's earth and chalk stay above
   −10 (rubber's sulfur sits at −10.2..−10.4).

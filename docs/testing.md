@@ -239,7 +239,7 @@ pnpm --filter @saxonberg/server reset:db     # then re-run
 ### ⚠⚠ `pnpm test`'s default workspace concurrency is over budget on WSL
 
 Measured at the agent-coordination sweep (2026-10-01), twice in three runs,
-and worth recognising on sight because **it does not look like an infra
+and worth recognizing on sight because **it does not look like an infra
 failure — it looks like a broken package**:
 
 ```
@@ -461,7 +461,7 @@ Two things it does on purpose:
 - **It refuses to run on a busy machine.** A dev server or a second
   vitest holding the same cores makes the number meaningless. `--force`
   records anyway but stamps the row `quiet: false`, so a contaminated
-  number stays labelled rather than being quietly quoted later.
+  number stays labeled rather than being quietly quoted later.
 - **Every row carries its test count.** A lever that makes the suite
   faster by running *less* shows up in the same table as the win. This
   is not theoretical — see *The 49 missing tests* below.
@@ -500,7 +500,7 @@ right one**, and that is the part worth carrying:
    means a −5 °C spend can never be twice a 21 °C spend — what keeps
    falling is the core.
 
-⭐ The lesson generalises past this file: **a bench whose every row
+⭐ The lesson generalizes past this file: **a bench whose every row
 agrees is usually measuring the instrument.**
 
 `combat-gym` and `waster-spar` are balance regression guards: they
@@ -556,7 +556,7 @@ This machine's honest floor is **±6%, with occasional 50% excursions.**
 | run | wall | note |
 |---|---|---|
 | baseline-1 | 1238.6s | |
-| baseline-2 | **1804.4s** | no code change from either neighbour |
+| baseline-2 | **1804.4s** | no code change from either neighbor |
 | baseline-3 | 1165.5s | |
 
 **Nothing under ~10% is attributable to a change.** Run 2 is not a
@@ -901,7 +901,7 @@ silently reduces it to `expect([]).toEqual([])`.
 > The `docs/design/handoff/*.dc.html` mocks were once audited by stripped
 > text, which preserves *what words appear* and destroys *how they are
 > arranged* — a one-page form was built as a five-screen wizard, a banded
-> hero as a two-column rail, a three-column workspace as a single centred
+> hero as a two-column rail, a three-column workspace as a single centered
 > column, and all three were caught only when the built screens were
 > looked at. Render the mock and compare by eye; pin a phase flag in a
 > scratch copy to reach panels behind a step. Reading the source is a
@@ -1593,6 +1593,20 @@ only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
 - **Never edit source while a drive runs**: the world hot-reloads mid-run and
   the result is garbage. Probe a kept world instead (`WIRE_KEEP_WORLD=1`, then
   `WIRE_REUSE=1` with a throwaway test file) — seconds, not a re-drive.
+
+### A staging command that was refused fails the step
+
+Every command a drive sends to set something up is checked: `expectOk(await founder.cmd(…))`, or the state it was to leave
+is read back. Never `.catch(() => undefined)` on one, and never an unread status. A timeout that may be ignored is caught
+by itself, not with the refusals.
+
+- *Evidence:* food and drink !936. `testharness beat stew caters` names **players** only and was refused every time, for
+  days, under a `.catch`. Steps 23 and 32 passed whenever a natural beat happened to come, and were written down as flakes
+  when one did not. The refusal was found by printing the command's own answer, once.
+- **To nudge an NPC**, call its own `fireBeat` from `eval`, for one duty, and wait for that errand to end. Forced on top of its
+  natural beats it does two errands at once, which nothing in the game does, and one of them can hang (#475). Where the
+  step can wait, let its own beats come.
+- **A step edited after its green run has not been run.** Run it again before the record says so.
 
 ## Open: test seams a drive would want
 

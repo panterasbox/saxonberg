@@ -1036,7 +1036,7 @@ const ENTRY_SHORT_MIN = 4;
 /**
  * ⭐ A new entry's short id (forums, after W5: *"Short from the random
  * end"*): the fewest characters from the END of its id — the counter and
- * random bytes, never the timestamp every neighbour shares — that no entry
+ * random bytes, never the timestamp every neighbor shares — that no entry
  * already carries, 4 at least. Asked of the `short` index, one read per
  * length tried (almost always one).
  */

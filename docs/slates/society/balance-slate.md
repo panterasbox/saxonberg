@@ -870,7 +870,7 @@ money bounty here would get farmed and collides with the shipped rail
 the relator's name on the docket entry. Consistent with standing being
 earned rather than bought, and it fails soft if abused.
 
-⭐ **A defence bar is a real vocation.** If the office can bring a case,
+⭐ **A defense bar is a real vocation.** If the office can bring a case,
 the holder needs representation — genuine unmet demand, a real skill
 (reading the record), real stakes. For [vocations.md](../../vocations.md),
 not for this build.
@@ -1013,7 +1013,7 @@ Their decomposition, which is the one to keep:
 |---|---|---|
 | **operator announcements** | ops, out of fiction; *"the medium doesn't really matter"* | the ops seat above. **No committee, no lineup, no editorial anything** |
 | **"she's live"** | a **product feature** | a notification default, **opt-out**. ⭐ No authority near it |
-| **everything else** | *"an industry publishing and broadcasting, modelled in fiction, staffed by committee"* | the editorial apparatus — **and it is CONTENT** |
+| **everything else** | *"an industry publishing and broadcasting, modeled in fiction, staffed by committee"* | the editorial apparatus — **and it is CONTENT** |
 
 ### ⭐⭐ The third case is a trade pack, not platform architecture
 
@@ -1437,7 +1437,7 @@ is **coverage**.
 | **principal** | a named role | `Cast` |
 | **chorus / ensemble** | the company, on nightly | the cadence-driven population |
 | **understudy** | covers a role **in addition to** their own track | ⭐ the [quest slate](../world/quest-modeling-slate.md)'s open n+1 question, verbatim |
-| **swing** | covers multiple ensemble tracks, **not in the show nightly** | ⭐⭐ the NPC labour pool; the [lineage slate](./lineage-slate.md)'s backstop |
+| **swing** | covers multiple ensemble tracks, **not in the show nightly** | ⭐⭐ the NPC labor pool; the [lineage slate](./lineage-slate.md)'s backstop |
 | **standby** | covers a star, does not otherwise appear | the understudy for a specific `Cast` binding |
 
 > ⭐⭐⭐ **Equity has the concept SAG lacks: a performer paid while not
@@ -1633,7 +1633,7 @@ cost is what has always separated difficulty tiers, and the freight
 slate's von Thünen geometry is the instrument.
 
 ⇒ keep it **out of the balance machine deliberately.** Attacking it with
-rate regulation would mean regulating a parcel for what its *neighbour*
+rate regulation would mean regulating a parcel for what its *neighbor*
 can afford, which is the exemption-generator shape all over again.
 
 ## ⭐⭐⭐ The set of meters is the real constitution
@@ -1669,7 +1669,7 @@ is the residual for particularity**, which both other branches are
 structurally denied. Two dockets:
 
 1. **Attribution disputes** — *"the mint the sweep attributed to me was my
-   neighbour's exploit routed through my ground"*, or the cross-parcel
+   neighbor's exploit routed through my ground"*, or the cross-parcel
    act of open question #8. Part 1 already accepted the cost: **detect
    statistically, act by adjudication.** This is that adjudication.
 2. **Misprice petitions** — content the schedule genuinely prices wrong,

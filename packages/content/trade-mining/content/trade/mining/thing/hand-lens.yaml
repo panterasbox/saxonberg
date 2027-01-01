@@ -3,7 +3,7 @@
 # It does not read a number and it never will. What it buys is telling
 # one kind of *ore-bearing* from another — and because the `grade`
 # channel caps the naked eye at `novice`, this is the only thing that
-# lets a practised prospector's practice show at a face.
+# lets a practiced prospector's practice show at a face.
 class: /platform/thing/Tool
 data:
   shortDescription: folding hand lens

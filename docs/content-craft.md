@@ -363,7 +363,7 @@ of the joke was discarded — hollowness operating at the scale of a gag.
   staff on the rail, the stage habits resurfacing, *"Mostly, it took."*
   Nobody needs anything to parse that.
 - the Moonlighting layer goes in a `details:` key or a prop — a framed
-  still, a residual cheque, a poster for a show nobody has heard of in
+  still, a residual check, a poster for a show nobody has heard of in
   the back office. A newcomer reads *"he used to be on TV."* An old
   EotLer reads *the* reference.
 - ⭐ and the gate already exists. The `real` node is guarded on
@@ -457,7 +457,7 @@ EotL Dave's `set_chat_chance(80)` was wrong: a bartender is not a clock.
 
 ⚠ And the slowest line in that area is the best ambient sentence in the
 corpus — *"A wave thunders its way onto the beach, erasing your
-tracks."* It implies tracks the game never modelled, and then **takes
+tracks."* It implies tracks the game never modeled, and then **takes
 something away.**
 
 See [eotl-craft.md § Part 4](./eotl-craft.md) for the full table.
@@ -535,7 +535,7 @@ routine.**
 ## 5a. ⭐⭐⭐ First contact — the content everybody reads once
 
 Newbieland was the first RPG content most EotL players ever saw, and
-**almost none of them ever went back after levelling.** That is not a
+**almost none of them ever went back after leveling.** That is not a
 defect. ⭐⭐⭐ **Content whose whole value lives in the player who
 engaged once and carried the experience into everything else does not
 need repeat-engagement value at all.**
@@ -649,7 +649,7 @@ contract is a surface for commentary on nature** — specifically on
 documented at length. The abstraction can be the joke, because the
 abstraction is ours and the audience can read it.
 
-⚠ Expectations set this way are the material. **Humour and drama both
+⚠ Expectations set this way are the material. **Humor and drama both
 live in defying them.**
 
 ---
@@ -800,14 +800,14 @@ live**: not in a rule, not in a counter, **in somebody's reaction.**
 ### Why this is the cheap version
 
 A judgment in the mechanics has to be designed, balanced, tuned, and
-defended — and the moment it is a number, the player optimises it instead
+defended — and the moment it is a number, the player optimizes it instead
 of feeling it (§ 5a: *"if it punished you, you would be solving an
 incentive"*).
 
 A judgment in the cast costs **one idle line and one disappointed
 child**, ports to any axis, needs no balancing, and cannot be farmed.
 ⭐ And it scales the right way: ten NPCs with opinions give you ten
-judgments; ten rules give you an optimisation problem.
+judgments; ten rules give you an optimization problem.
 
 ### ⭐ The corollary — a wrong name is content; ignorance is only absence
 
@@ -864,7 +864,7 @@ in a situation that was already yours.**
 **Sue passes it.** Take out the dead husband and the diner has no reason
 to exist. ⚠ **The ancestor's 48 `set_quest` files do not** — remove any
 one and the town is exactly as it was, which is why nobody remembered a
-single one of them. Of 36 applicants naming their favourite object across
+single one of them. Of 36 applicants naming their favorite object across
 eighteen years, **not one named a quest.**
 
 ⭐ What they named instead, repeatedly, was *extended ordinary
@@ -876,7 +876,7 @@ was the spot to join the assassins guild. **I was clearly mistaken.**"*
 **No author wrote that quest. The player wrote it, and the place let
 them.**
 
-### Optimise for the first run
+### Optimize for the first run
 
 ⭐ Some quests may repeat, and **there are genuine second runs** — more
 than one character per player, concurrently if they like. ⭐⭐ That makes
@@ -885,7 +885,7 @@ person is behind both and can deliberately probe a branch rather than
 hearing about it secondhand. (It also means the second character knows
 things the first did not, which is its own content problem.)
 
-**But the first experience is the real one, and that is what to optimise
+**But the first experience is the real one, and that is what to optimize
 for** even where more is allowed.
 
 ### The models, by where the drama lives
@@ -961,7 +961,7 @@ layer has to capture.**
 | 1 | **the job is not what it said** — you are hauling crates; the crates are something else | an author |
 | 2 | **the client is not who they said** | an author |
 | 3 | ⭐ **the counterparty becomes a person** | regard and belief, nearly free |
-| 4 | ⭐⭐ **two obligations that cannot both be honoured** | **the world** — real contracts, real parties |
+| 4 | ⭐⭐ **two obligations that cannot both be honored** | **the world** — real contracts, real parties |
 | 5 | **completion costs more than the fee** — finishing is worse than defaulting | either |
 | 6 | ⭐⭐ **somebody wants it *not* done** — and here that somebody is a player | **the world** |
 | 7 | **the deadline collides with the world** — winter, a flood, a death | the world |
@@ -1027,7 +1027,7 @@ Five tells, and the last is the one worth building on.
    stores (§ 3).
 2. ⭐ **It knows something only a person would have noticed.** *"The owner
    of the plant kicks in money to help 'em out once a month."* Nobody
-   systematises that. **An irrelevant true detail is a human signature.**
+   systematizes that. **An irrelevant true detail is a human signature.**
 3. **Somebody has an opinion about it** (§ 8a). A generated quest has no
    attitude; Snappy's bread costs 48 because he is *proud* of it.
 4. **It is one person's problem, not a category.** *Earl will not
@@ -1060,12 +1060,12 @@ without being able to name it.
 
 ## 8c. ⭐⭐⭐ An honest model means you LOCATE conflict, not invent it
 
-> *Because the systems are modelled honestly, the stories we tell about
+> *Because the systems are modeled honestly, the stories we tell about
 > them can't help but be honest. At least that's the pitch.*
 
 That is [design-lenses](./design-lenses.md) lens 1 doing the job it was
 put there for. And the sharper form is: **you do not invent conflict, you
-locate it.** Every honestly modelled mechanism has a place where it costs
+locate it.** Every honestly modeled mechanism has a place where it costs
 somebody something, and that place is a story with nobody's thumb on it.
 
 ⚠ **The caveat, and it is the same one as § 8b: an honest model generates
@@ -1102,7 +1102,7 @@ says, read by somebody looking for where it pinches.
 The ancestor's clearest failure case is the Africa cabal, and the cause is
 legible in its own documents.
 
-Its `doc/GeneralPlan`, in full, is six lines apologising for a missing map
+Its `doc/GeneralPlan`, in full, is six lines apologizing for a missing map
 plus: *"Africa is about the many adventures that you can have in a vast
 range of land. From lions and monkeys, to a castle and a fabled land of
 dinosaurs, **Africa is not for the weak or incompetent.**"*
@@ -1169,7 +1169,7 @@ Added 2026-10-09, from the tourism pass
 § 2). A cheap authoring tool that § 9's cultural-content rule implies and
 nobody had stated.
 
-> ⭐⭐⭐ **You learn what a neighbourhood is by what its shops sell.
+> ⭐⭐⭐ **You learn what a neighborhood is by what its shops sell.
 > Nobody needs a sign.**
 
 A bakery on the tourist pier selling one famous loaf, a downtown bakery
@@ -1273,7 +1273,7 @@ there.**
 
 1. ⚑ **Density is an allocation, not a dial** — what to emphasize and
    what to imply, what is functional and what is scenery. The
-   `StagedMixin` theatre vocabulary (`props:` / `cast:` / `costume:`,
+   `StagedMixin` theater vocabulary (`props:` / `cast:` / `costume:`,
    `Extra` / `Cast`, and off shift out of the narrative) is the frame to lean into, and the
    allocation rule inside it is not written yet. ⚠ Every attempt in
    drafting to turn it into a tiering got cut.
@@ -1290,7 +1290,7 @@ there.**
    axes and is used by nobody; Dave would be its first consumer.
 3. ✅ **Everyday versus exceptional — largely answered in § 8b.** The
    ancestor's ratio was **48 `set_quest` in 45,380 files, 0.1 %**, and of
-   36 applicants naming a favourite object **not one named a quest.** The
+   36 applicants naming a favorite object **not one named a quest.** The
    answer is not a ratio, it is a relationship: ⭐ **the world supplies
    the beginning and the quest supplies the turn**, so the exceptional is
    the ordinary machinery pointed at one moment. ⚑ **What is left open is

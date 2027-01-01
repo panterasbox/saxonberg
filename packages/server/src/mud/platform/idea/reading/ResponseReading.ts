@@ -114,7 +114,7 @@ export default class ResponseReading extends Reading {
     if (construction.isStock()) {
       this.decline(
         context,
-        Mml.compose`${Mml.thing(stuff)} is worked stock — riven or sawn — not armour and not a weapon; there is no response to read.`,
+        Mml.compose`${Mml.thing(stuff)} is worked stock — riven or sawn — not armor and not a weapon; there is no response to read.`,
         'no-response',
       );
       return;

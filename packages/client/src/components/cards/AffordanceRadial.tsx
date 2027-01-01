@@ -167,7 +167,7 @@ const Sheet = styled.div`
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-areas:
     ". north ."
-    "west centre east"
+    "west center east"
     ". south .";
   gap: ${tokens.space.sm};
   padding: ${tokens.space.md};
@@ -203,8 +203,8 @@ const QuadrantLabel = styled.div`
   color: ${tokens.color.sectionLabel};
 `;
 
-const Centre = styled.div`
-  grid-area: centre;
+const Center = styled.div`
+  grid-area: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -214,13 +214,13 @@ const Centre = styled.div`
   padding: 0 ${tokens.space.sm};
 `;
 
-const CentreName = styled.div`
+const CenterName = styled.div`
   font-family: ${tokens.font.serif};
   font-size: ${tokens.font.title};
   overflow-wrap: anywhere;
 `;
 
-const CentreMeta = styled.div`
+const CenterMeta = styled.div`
   font-family: ${tokens.font.mono};
   font-size: ${tokens.font.label};
   color: ${tokens.color.fgMuted};
@@ -272,7 +272,7 @@ const Waiting = styled.div`
 export interface AffordanceRadialProps {
   /** The subject. */
   stuffId: string;
-  /** What to call it in the centre chip. */
+  /** What to call it in the center chip. */
   displayName: string;
   onSendCommand: (text: string) => void;
   onCommandPreview?: (command: string | null) => void;
@@ -362,8 +362,8 @@ export function AffordanceRadial({
     <Sheet data-testid="affordance-radial" data-stuff-id={stuffId}>
       {renderSlot("north")}
       {renderSlot("west")}
-      <Centre>
-        <CentreName>{displayName}</CentreName>
+      <Center>
+        <CenterName>{displayName}</CenterName>
         {/*
           The composition count, derived from the list itself — never
           tracked beside it. `0 mixins` is a real answer: an
@@ -371,7 +371,7 @@ export function AffordanceRadial({
           resolver returns an empty composition rather than a redacted
           one.
         */}
-        <CentreMeta data-testid="radial-composition-count">
+        <CenterMeta data-testid="radial-composition-count">
           {/*
             ⚠ The KIND is the server's answer, not a guess from the
             composition. It runs the same `RecognitionApi.kindOf` gates
@@ -380,8 +380,8 @@ export function AffordanceRadial({
             away.
           */}
           {answer.kind} · {answer.composition.length} mixins
-        </CentreMeta>
-      </Centre>
+        </CenterMeta>
+      </Center>
       {renderSlot("east")}
       {renderSlot("south")}
     </Sheet>

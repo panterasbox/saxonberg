@@ -70,14 +70,14 @@ function diner(posture: string = Postures.Sit): Diner {
   return d;
 }
 
-function bowl(litres = 0.4, maker = ''): CraftVessel {
+function bowl(liters = 0.4, maker = ''): CraftVessel {
   const material = matter();
   const d = makeStuff(() => new CraftVessel());
   (d as unknown as { interiorBulk: boolean }).interiorBulk = true;
   d.setInteriorCapacity(Quantity.of(2, 'L'));
   d.setShortDescription('bowl');
   (d as unknown as { interiorMaterial: string }).interiorMaterial = material.getTemplatePath()!;
-  d.getBulk('interior').setAmount(Quantity.of(litres, 'L'));
+  d.getBulk('interior').setAmount(Quantity.of(liters, 'L'));
   if (maker) d.getBulk('interior').setPayload({ maker });
   ContainmentApi.move(d as never, room as never);
   return d;
@@ -96,7 +96,7 @@ function pizza(kg = 0.8, portions = 8): PortionedFood {
   return p;
 }
 
-const litresIn = (d: CraftVessel): number => d.getBulk('interior').getAmount().rawValue();
+const litersIn = (d: CraftVessel): number => d.getBulk('interior').getAmount().rawValue();
 const meal = (d: Diner): DurativeActivity => d.getEngagementByType(MEAL_TYPE) as DurativeActivity;
 /** The rest of the promises a tick set off. */
 const settle = async (): Promise<void> => {
@@ -161,15 +161,15 @@ describe('a meal', () => {
     expect(out).toMatchObject({ ok: true, what: 'a bowl of stew' });
     expect(out.ok && out.meal).toBeTruthy();
     // The first bite is gone, and only that.
-    expect(litresIn(slow)).toBeCloseTo(0.36, 9);
+    expect(litersIn(slow)).toBeCloseTo(0.36, 9);
     // Twenty game minutes for a full one.
     expect(meal(sitting).duration / 1000).toBeCloseTo(1200, 6);
     await as(standing, () => standing.eat(fast));
-    expect(litresIn(fast)).toBe(0);
+    expect(litersIn(fast)).toBe(0);
 
     const fed = vi.spyOn(sitting, 'ingest');
     await passes(1201);
-    expect(litresIn(slow)).toBe(0);
+    expect(litersIn(slow)).toBe(0);
     const swallowed = 0.04 + fed.mock.calls.reduce((sum, c) => sum + c[1].rawValue(), 0);
     expect(swallowed).toBeCloseTo(0.4, 9);
     expect(sitting.getEngagements()).toEqual([]);
@@ -264,12 +264,12 @@ describe('a meal', () => {
       const b = bowl();
       const out = await as(d, () => d.eat(b));
       expect(out.ok && out.meal).toBeUndefined();
-      expect(litresIn(b)).toBe(0);
+      expect(litersIn(b)).toBe(0);
     }
     const d = diner();
     const b = bowl();
     await as(d, () => d.eat(b, [], { quick: true }));
-    expect(litresIn(b)).toBe(0);
+    expect(litersIn(b)).toBe(0);
   });
 
   it('one thing at a time', async () => {
@@ -285,8 +285,8 @@ describe('a meal', () => {
       const d = diner();
       await as(d, () => d.eat(b));
       await passes(600);
-      expect(litresIn(b)).toBeLessThan(0.3);
-      expect(litresIn(b)).toBeGreaterThan(0.1);
+      expect(litersIn(b)).toBeLessThan(0.3);
+      expect(litersIn(b)).toBeGreaterThan(0.1);
       self = [];
       peers = [];
       return { d, b };
@@ -299,9 +299,9 @@ describe('a meal', () => {
       expect(peers).toHaveLength(1);
       expect(peers[0]).toContain('leaves the rest.');
       expect(d.currentMeal()).toBeNull();
-      const left = litresIn(b);
+      const left = litersIn(b);
       await passes(1300);
-      expect(litresIn(b)).toBe(left);
+      expect(litersIn(b)).toBe(left);
       expect(self).toHaveLength(1);
     }
 
@@ -364,7 +364,7 @@ describe('a meal', () => {
 
     it('full partway', async () => {
       const { d, b } = await halfway();
-      d.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITRES);
+      d.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITERS);
       vi.spyOn(d, 'roomFor').mockReturnValue(0);
       await passes(200);
       await ends(d, b, "You're full, and leave the rest.");
@@ -420,7 +420,7 @@ describe('a meal', () => {
     const c = bowl();
     // The food, and never the bowl it is in.
     expect(await as(e, () => e.eat(c))).toEqual({ ok: false, reason: 'too-full', facts: { food: 'the stew' } });
-    expect(litresIn(c)).toBe(0.4);
+    expect(litersIn(c)).toBe(0.4);
   });
 
   describe('what a finished meal was', () => {
@@ -449,8 +449,8 @@ describe('a meal', () => {
       const chairs = (): unknown[] => beats.filter((x) => x.beat === 'leave-place').map((x) => x.roles);
       let table: Fitting;
       /** A bowl on the table, and one of them eating out of it. */
-      const eats = async (d: Diner, litres = 0.4): Promise<void> => {
-        const b = bowl(litres);
+      const eats = async (d: Diner, liters = 0.4): Promise<void> => {
+        const b = bowl(liters);
         ContainmentApi.move(b as never, table as never);
         await as(d, () => d.eat(b));
       };

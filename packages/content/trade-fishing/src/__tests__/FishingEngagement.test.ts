@@ -40,8 +40,8 @@ class Fisher extends EngagedMixin(ContainerMixin(ContainableMixin(NamedMixin(Ide
 
 function species(over: Partial<SpeciesStanding>): SpeciesStanding {
   return {
-    speciesPath: '/stuff/idea/species/grey-mullet',
-    name: 'grey mullet',
+    speciesPath: '/stuff/idea/species/gray-mullet',
+    name: 'gray mullet',
     capacity: 100,
     full: 100,
     level: 100,
@@ -279,9 +279,9 @@ describe('the bite', () => {
     const reg = registry({ reachRef: 'kestrel:confluence', species: [species({ fightRating: 0.1 })], water: WATER, contamination: null });
     const e = engagement(angler, reg, bait, 1.8);
     for (let i = 0; i < 12 && sent.length === 0; i++) await minute(e);
-    expect(sent.join(' ')).toMatch(/a grey mullet, .* long|a grey mullet, as long as/);
+    expect(sent.join(' ')).toMatch(/a gray mullet, .* long|a gray mullet, as long as/);
     expect(sent.join(' ')).not.toMatch(/\d/);
-    expect(reg.drawn).toEqual(['/stuff/idea/species/grey-mullet']);
+    expect(reg.drawn).toEqual(['/stuff/idea/species/gray-mullet']);
     const held = [...angler.getContents()];
     expect(held.some((t) => t instanceof Fish)).toBe(true);
     expect(bait.isDestroyed()).toBe(true); // the bait is gone
@@ -331,7 +331,7 @@ describe('the bite', () => {
       if (e.isFighting()) await minute(e);
     }
     expect(e.isFighting()).toBe(false);
-    expect(reg.drawn).toEqual(['/stuff/idea/species/grey-mullet']);
+    expect(reg.drawn).toEqual(['/stuff/idea/species/gray-mullet']);
     expect(credited).toContainEqual({ discipline: 'fishing', difficulty: 'hard', outcome: 'success' });
   });
 
@@ -355,8 +355,8 @@ describe('the bite', () => {
     const reg = registry({ reachRef: 'kestrel:confluence', species: [species({ fightRating: 0.1 })], water: WATER, contamination: null });
     const e = engagement(fisher, reg, null, 1.8);
     for (let i = 0; i < 120 && reg.drawn.length === 0; i++) await minute(e);
-    expect(reg.drawn).toEqual(['/stuff/idea/species/grey-mullet']);
-    expect(reg.released).toEqual(['/stuff/idea/species/grey-mullet']);
+    expect(reg.drawn).toEqual(['/stuff/idea/species/gray-mullet']);
+    expect(reg.released).toEqual(['/stuff/idea/species/gray-mullet']);
     expect([...fisher.getContents()].some((t) => t instanceof Fish)).toBe(false);
     expect(sent.join(' ')).toMatch(/lets? it go/);
   });

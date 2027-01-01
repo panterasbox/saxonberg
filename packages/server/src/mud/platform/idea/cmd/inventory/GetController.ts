@@ -677,7 +677,7 @@ export default class GetController extends CommandController<GetModel> {
     // ordinary contents too, so `get` already resolved it — it needed
     // only to VACATE the slot first, or the bay would stay full of a
     // cell that is now in someone's pocket. The occupant's own refusal
-    // (a cursed thing; `Blessable.tryRelease`) is honoured, and it is
+    // (a cursed thing; `Blessable.tryRelease`) is honored, and it is
     // all-or-nothing across the host's slots.
     if (MixinApi.isSlottable(operand)) {
       for (const host of operand.occupiedSlots().keys()) {

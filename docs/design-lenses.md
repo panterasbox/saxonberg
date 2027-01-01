@@ -39,7 +39,7 @@ economic question**, because it was not an economics defect.
 ### ⭐⭐⭐ Every answer has an altitude — invariant · grain · title
 
 *Graduated from [lenses/](./lenses/README.md) 2026-09-29, where it was
-found by writing entries that kept mis-levelling.*
+found by writing entries that kept mis-leveling.*
 
 This is a **platform**, and a platform makes most people reach for
 neutrality. Do not. Each of the seven can be answered at three heights,
@@ -98,7 +98,7 @@ states which of the seven it sharpens and what it demands.
 | **3b Participation** | [#86](./lenses/86-character-function.md) | the function list, and *every NPC doing two jobs is a vacancy we deleted* |
 | **4 Values** | [#63 Feedback](./lenses/63-feedback.md) · [#46 Reward](./lenses/46-reward.md) · [#55 Visible Progress](./lenses/55-visible-progress.md) · [#91 Character Transformation](./lenses/91-character-transformation.md) · [#110 Transformation](./lenses/110-transformation.md) | ⭐⭐⭐ **evidence, not praise — show the dirt, never the score** (*less feedback = dirtier floor*), and ⛔ **encouragement is the one feedback job with no doctrine**; the price of refusing variable reward; *ambient* vs *visible* progress; **the change gap** |
 | **5 Continuity** | ⛔ *nothing* | no lens in the deck asks it; see [#37](./lenses/37-fairness.md) on why the deck cannot |
-| **6 Economy** | [#64 Juiciness](./lenses/64-juiciness.md) · [#30 Emergence](./lenses/30-emergence.md) · [#7 Endogenous Value](./lenses/7-endogenous-value.md) · [#27 Time](./lenses/27-time.md) | ⭐⭐⭐ **a dry interface over an economy of labour is a job** — second-order motion is the simulation and we render almost none of it; ⭐⭐⭐ **the chain walk is the emergence generator** — add a consumer, derive the producers; and **borrow to the depth the combination needs, not the depth the source went**; **the roulette test** — *if the game needs the credential to be worth playing, it is roulette*; and *time is the currency every other is priced in* |
+| **6 Economy** | [#64 Juiciness](./lenses/64-juiciness.md) · [#30 Emergence](./lenses/30-emergence.md) · [#7 Endogenous Value](./lenses/7-endogenous-value.md) · [#27 Time](./lenses/27-time.md) | ⭐⭐⭐ **a dry interface over an economy of labor is a job** — second-order motion is the simulation and we render almost none of it; ⭐⭐⭐ **the chain walk is the emergence generator** — add a consumer, derive the producers; and **borrow to the depth the combination needs, not the depth the source went**; **the roulette test** — *if the game needs the credential to be worth playing, it is roulette*; and *time is the currency every other is priced in* |
 | **7 Governance** | [#33 Rules](./lenses/33-rules.md) · [#25 Judgment](./lenses/25-judgment.md) · [#37 Fairness](./lenses/37-fairness.md) · [#110 Transformation](./lenses/110-transformation.md) | ⭐⭐⭐ **the Compact is Parlett's feedback arrow promoted to a mechanic**, and the two axes — *who may amend* vs *who enforces* — with the rule that **implementing a law must not entrench it**; judging people *well* is a product, not only a hazard; the evidence lens 7 is unprecedented; and ⚠ **the incentives are pencil — Tier A is the responsibility statement** |
 
 ⚠ **Three of the seven have no instrument**, which is a fact about the
@@ -124,7 +124,7 @@ same way, there was never a fork.
 *How academically rich is it, and what does it teach about the world?*
 
 **Skill is the unit, and [Discipline](./subsystems/advancement.md) is
-how skill is modelled.** Most pedagogy implies a skill; a skill that no
+how skill is modeled.** Most pedagogy implies a skill; a skill that no
 Discipline names is a fact sheet, not a curriculum. So the first
 question of any design is not *"is this educational?"* but *"which
 Disciplines does doing this exercise, and what does getting better at
@@ -133,7 +133,7 @@ them actually mean?"*
 ⭐⭐ **Ask which Discipline is *dominant*, not just which are exercised.**
 The two come apart, and fake pedagogy lives in the gap: a craft can
 honestly exercise three Disciplines while the skill that actually
-decides the outcome is menu-memorisation. This is the failure mode's
+decides the outcome is menu-memorization. This is the failure mode's
 sharpest form, and it is **self-deception, not a defect you would
 spot** — a designer believes the game is about judgment long after it
 has become about recall.
@@ -157,7 +157,7 @@ The design question is therefore always *can this be moved from the
 first kind to the second*. ⚠ And the tempting move has a name worth
 keeping, because nobody ever writes *"I am fudging"* — they write *"I
 added a clamp so the numbers come out right."* **Adding rules until the
-behaviour comes out right is artificial balance**; letting the effect
+behavior comes out right is artificial balance**; letting the effect
 fall out of the interactions is natural balance, and only the second one
 teaches anything.
 
@@ -196,7 +196,7 @@ purpose.
 
 > *"If the smelt flattens grade, then prospecting — the one genuinely
 > new primitive the mining slate commits to, the reason the trade is
-> interesting — is theatre: a deduction game whose answer doesn't
+> interesting — is theater: a deduction game whose answer doesn't
 > matter."*
 
 The yield derives from the lump's actual composition, so grade stays
@@ -218,8 +218,8 @@ dominance question is for.
 
 ⚠⚠ **Read the heading carefully, because the lens is routinely misread as
 its own floor.** It is **not** *how cheaply can you make a standard one* —
-that was never in doubt. It is **how much can you customise and
-personalise your individual instance, through content and code choices.**
+that was never in doubt. It is **how much can you customize and
+personalize your individual instance, through content and code choices.**
 ⭐⭐⭐ **Not what you can do with what you were given — where you can take
 it.**
 
@@ -244,7 +244,7 @@ from every character-customizer ever shipped:
 
 > The ordinary way to give players expression is to **enumerate
 > expression slots** — a dozen playing pieces, a wardrobe screen, a
-> colour picker. A designer decides in advance how many knobs there
+> color picker. A designer decides in advance how many knobs there
 > are.
 >
 > We do not build a customizer. The wardrobe is expressive because
@@ -437,10 +437,10 @@ it, and two things about that citation matter:
 
 1. It did not emerge from the simulation alone. It emerged on **servers
    with admin teams, whitelists, character applications and written
-   rules.** The honest sim made the behaviour *possible*; a polity made
+   rules.** The honest sim made the behavior *possible*; a polity made
    it *durable*. ⭐ Which makes governance **a prerequisite for
    immersion**, not a civics feature bolted beside it.
-2. It is still **theatre on top of a sim that does not care.** The mayor
+2. It is still **theater on top of a sim that does not care.** The mayor
    of an RP server is not changing how the game runs. Every institution
    in it is staged by the players, because the game has no opinion about
    whether anyone is mayor.
@@ -531,7 +531,7 @@ ask of a shipped feature is not about the feature at all:
 > ones you would make in real life?**
 
 That inverts the usual gamification move. Normally the game exists to
-*change* behaviour; here **the gap is the signal**, and the job is to
+*change* behavior; here **the gap is the signal**, and the job is to
 make it legible rather than to close it.
 
 ⚠⚠ **It only works if lens 1 holds.** The transfer warrant runs both
@@ -549,7 +549,7 @@ reading admissible at all.** A fudged economy that makes you hoard tells
 you nothing about whether you hoard.
 
 ⭐⭐ **Incentives are neutral, and the dials belong to two parties — but
-they do not have the same reach.** Incentives produce bad behaviour as
+they do not have the same reach.** Incentives produce bad behavior as
 readily as good, so the platform ships the *mechanism* and is not
 opinionated about the direction. The dials are set by (1) **the player**,
 for what they want to work on, and (2) **the polity**, for what it wants
@@ -560,18 +560,18 @@ fiction's edge:
 > **The polity's dial stops at the fiction's edge. Only the subject's
 > own dial is licensed to cross it.**
 
-A polity incentivising behaviour **in the world** is the product
+A polity incentivizing behavior **in the world** is the product
 working. A reading of your real life that interrupts you — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
-from your behaviour is not governance, it is coercion by people who are
+from your behavior is not governance, it is coercion by people who are
 not you, and no vote makes it otherwise. Such an interrupt inherits
 lens 7's requirements pointed **inward**: the criterion must be readable
 by the person it is about and revocable by them, because they are the
 only one who authored it.
 
 ⚠ **Unopinionated has a price:** the platform must be able to
-incentivise something its authors disapprove of. If it cannot — if there
+incentivize something its authors disapprove of. If it cannot — if there
 is a quiet clamp — the dials are decorative. Either players can answer
 the moral question wrong, or they are not answering it.
 
@@ -664,7 +664,7 @@ trades.
 **Failing looks like:** ⭐ **a verb that only makes sense in one epoch
 appearing on the common interface** — that is the tell. Structurally, a
 mechanic that would have to be *rewritten* rather than
-*re-parameterized* for another epoch, usually a sign it was modelled at
+*re-parameterized* for another epoch, usually a sign it was modeled at
 the level of the technology instead of the level of the physics. This is
 also the discipline behind *trades ship medieval and advance by
 exercised disciplines*: the ladder is a parameter, not a different
@@ -700,7 +700,7 @@ for the ruining.
 ⭐⭐⭐ **And the obsolete half can be an INSTITUTION, not only a trade.**
 The pump's victim is the **ditch company** — a gravity ditch silts up and
 must be cleaned every year by people who individually gain too little to
-bother, so the medieval rung *requires* a labour commons; a pump serves
+bother, so the medieval rung *requires* a labor commons; a pump serves
 one farm, so **the technology that made irrigation cheaper made the
 institution unnecessary — and the institution was what kept the water
 allocated.** ⚠ A worse loss than a trade: when the ferryman goes, a

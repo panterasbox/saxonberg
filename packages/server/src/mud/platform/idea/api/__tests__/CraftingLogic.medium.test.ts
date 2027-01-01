@@ -431,7 +431,7 @@ describe('⭐⭐⭐ what the FIRE puts into the work (the fire build, W5)', () =
     expect(smokeIn(outcome)).toBeCloseTo(15);
   });
 
-  it('⚠ a misspelt aroma on a material fails at the SETTER, not silently', async () => {
+  it('⚠ a misspelled aroma on a material fails at the SETTER, not silently', async () => {
     // A fuel that quietly imparted nothing would still kiln the barley
     // and the malt would just be unpeated — the silent-wrong-answer
     // shape the recipe `imparts` validator exists for.

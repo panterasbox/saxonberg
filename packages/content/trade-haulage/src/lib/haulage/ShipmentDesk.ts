@@ -222,7 +222,7 @@ export function ShipmentDeskMixin<
 
 /**
  * How much of it there is, said the way the goods themselves would say
- * it: a stack says its count, a bulk vessel says its litres, and one
+ * it: a stack says its count, a bulk vessel says its liters, and one
  * crate says "one".
  *
  * ⚠ Prose, not a number the engine reads. The engine's answer to *how

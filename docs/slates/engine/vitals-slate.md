@@ -14,7 +14,7 @@
 > treatment, consumables and magic) · the affliction-inflict path
 > (`ConditionApi.inflict` is trauma-only) · the full treatment verb suite,
 > deeper anatomy fidelity + part-as-Stuff promotion, contagion, pain
-> modelling, aging-curve vital bands, GCS, and magic-healing pedagogy
+> modeling, aging-curve vital bands, GCS, and magic-healing pedagogy
 > (open questions)
 > **Size:** a wave
 
@@ -184,7 +184,7 @@ loop is live. See harm.md § `resolution.by` and § The medic vertical.
 ## Layer 8 — Reserves (endurance + nutrition; mana out)
 
 Reserves are depletable-and-recovering axes, distinct from injury
-(you can be exhausted, starving, *and* uninjured). Modelled as
+(you can be exhausted, starving, *and* uninjured). Modeled as
 `Quantity<'%'>` on `VitalsMixin`.
 
 **Endurance/fatigue.** **Shipped** — the reserve, the wound-limp drain,
@@ -417,7 +417,7 @@ instead (Layer 5, above).
 4. resolved — `bpm` shipped; see vitals.md § Vital signs.
 5. resolved — two `Quantity<'mmHg'>` fields shipped; see vitals.md §
    Vital signs.
-6. **Pain as a modelled vital or a derived consequence?** *Lean
+6. **Pain as a modeled vital or a derived consequence?** *Lean
    derived from trauma severity + site for v1; promote to a tracked
    axis only if analgesia content earns it.*
 7. resolved — binary `conscious`/`unconscious`/`dead` shipped; GCS
@@ -523,7 +523,7 @@ Instruments.
   pharmacokinetics — a rich nursing pedagogy seam, but its own
   subsystem once treatment verbs exist.
 - **Mental/psychological state.** Stress, morale, fear — a separate
-  axis, not modelled here.
+  axis, not modeled here.
 
 ---
 

@@ -1,15 +1,15 @@
 # Rubber slate — the first technology
 
 > **Status: PARTIAL** — shipped in MR !379 (2026-10-18): construction
-> (walls + roof on the place, storeys on a `Structure`), Beer–Lambert light
+> (walls + roof on the place, levels on a `Structure`), Beer–Lambert light
 > and solar gain, heat between rooms, the cure (`Crosslinking`), the four
 > corrections, the supply (Hevea under glass, dandelion, caprock sulfur),
 > the rubber works, and stretch → [construction.md](../../subsystems/construction.md)
 > · [rubber.md](../../subsystems/rubber.md)
-> **Left:** synthetic rubber and tyres
+> **Left:** synthetic rubber and tires
 > ([destructive-distillation-slate](./destructive-distillation-slate.md))
-> · compression moulding, a pressed pan, consumed moulds
-> ([moulding-slate](./moulding-slate.md)) · the stove house's
+> · compression molding, a pressed pan, consumed molds
+> ([molding-slate](./molding-slate.md)) · the stove house's
 > stoker brain ([standing-instructions-slate](../engine/standing-instructions-slate.md))
 > · a published cure curve ([inquiry-slate](../society/inquiry-slate.md))
 > · the consumer rows not yet authored (mat · gasket · hose)
@@ -99,7 +99,7 @@ Better than magic, which is inquiry's own showcase, for four reasons:
 
 | piece | state |
 |---|---|
-| **latex** | ⭐ resin's mechanism *exactly* — a **wound response**, `behaviour: accrue`, a `production:` block on a species row. → [tapping-slate](./tapping-slate.md) builds the act; rubber adds one tree. |
+| **latex** | ⭐ resin's mechanism *exactly* — a **wound response**, `behavior: accrue`, a `production:` block on a species row. → [tapping-slate](./tapping-slate.md) builds the act; rubber adds one tree. |
 | **sulfur** | ⚠ does not ship — only `alloy/sulfurous-iron`. The extraction census already priced this shape for gems and precious metals: **a deposit row + a material, not an RGO family.** Cheap, and volcanic/quarry sourcing is honest. |
 | **heat** | ships — the `Oven` family; `brine-hearth` is the exemplar (an `Oven` row whose `ContainerMixin` lets `ThermalMixin.heatSourceK()` read the fire with no new coupling) |
 | **`vulcanize`** | a **recipe**, gated on the crosslinking `Law`. Not a verb — crafting resolves it. |
@@ -118,7 +118,7 @@ Better than magic, which is inquiry's own showcase, for four reasons:
   pump is the first object in this world that genuinely needs a seal.
 - **Tubing and hose** — brewing, the hearthworks, the medic vertical.
 - **Elastic** — textiles again (fit is two numbers and a stamp).
-- **Tyres** — logistics, where *a vehicle is a room that moves* and tyres
+- **Tires** — logistics, where *a vehicle is a room that moves* and tires
   are a term on the cost surface. Furthest out; do not scope it here.
 
 ---
@@ -246,14 +246,14 @@ dynamics, not mechanics.
 ⭐ **Which is exactly the bridge to oil and plastics: synthetic rubber is
 the same LAW with a different feedstock.** So lens 5 is doing real work
 here rather than rubber-stamping — it is the evidence that the epoch
-on-ramp is modelled at the right altitude, because one `Law` covers both
+on-ramp is modeled at the right altitude, because one `Law` covers both
 the natural and the synthetic material.
 
 ### 6 · Economy & governance
 
 **Produces:** an insulating / waterproof / sealing material · a new
 garment line · a capability (the mine pump) · ⭐ and **knowledge as a
-good**. **Consumes:** latex (seasonal tapping labour) · sulfur · fuel ·
+good**. **Consumes:** latex (seasonal tapping labor) · sulfur · fuel ·
 time. **Who pays:** whoever buys boots, and the mine that wants to work
 below the water table.
 
@@ -320,7 +320,7 @@ instrument and your own measurements.
    costs one material row.
 4. **No new pack for the consumers.** Boots and gloves are `Garment`
    rows; gaskets belong to whoever builds the pump.
-5. ⛔ **Tyres, vehicles, oil, gas and plastics are NOT in scope.** They
+5. ⛔ **Tires, vehicles, oil, gas and plastics are NOT in scope.** They
    are the next epoch's argument and they inherit this one's mechanism.
 6. ⭐ **latex · rubber · ebonite are three `Material` rows**, not one
    parameterized material — the metal chain's precedent (the sulfur

@@ -209,7 +209,7 @@ describe('VitalsMixin — anatomy resolver', () => {
     expect(plan.getBody().getPartSurfaceFraction('body.torso.heart')).toBe(0);
   });
 
-  it('canOccupy honours the anatomy gate (coarse part→slot coupling)', () => {
+  it('canOccupy honors the anatomy gate (coarse part→slot coupling)', () => {
     const creature = anatomicalCreature();
     const item = makeStuff(() => new SlottableThing());
 

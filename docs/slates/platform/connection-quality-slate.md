@@ -75,7 +75,7 @@ way (*"sorry, 300 ms, you're out"*).
 (the species slate) and an **equal-protection** module in the amendment
 library. **Importing a real-world discrimination axis by accident would be
 an unusually bad trade** — it is the one kind of prejudice the design has no
-interest in modelling.
+interest in modeling.
 
 ## ⭐⭐⭐ The distinction that does the work
 

@@ -79,7 +79,7 @@ export interface Circulating {
   getEffectTags(): readonly ArcaneAddress[];
 
   /**
-   * **Spawn weight — the inverse of stored labour** (AC 32). Derived
+   * **Spawn weight — the inverse of stored labor** (AC 32). Derived
    * through the arcane price list from the effect tags; there is no
    * authored rarity anywhere.
    */

@@ -18,6 +18,6 @@ data:
   latentHeatOfVaporization: 1790000
   # It boils a degree over water, for the sugar in it, and what leaves is water.
   boilingPoint: 374
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor
   # A glass of it, off the press.
   servingKg: 0.25

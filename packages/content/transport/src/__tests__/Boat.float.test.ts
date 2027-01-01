@@ -21,7 +21,7 @@ import SeaPatch from '@saxonberg/content-water/src/place/SeaPatch';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import Boat from '../thing/Boat';
 
-const SEA = '/test/sea/grey';
+const SEA = '/test/sea/gray';
 const ORIGIN = new GeoPosition(50, 0);
 
 /** A chart point as the graph authors it: range (m) and bearing from the origin. */

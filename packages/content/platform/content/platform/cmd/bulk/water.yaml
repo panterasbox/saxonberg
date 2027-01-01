@@ -16,7 +16,7 @@ help: |
   knows what a plant is.
 
   On a field you can water the crop or the ground itself, and you are told
-  how many litres went in — a can on a field barely shows. On a
+  how many liters went in — a can on a field barely shows. On a
   tract marked into fields, say which: `water wheat at the "top end"`.
 examples:
   - cmd: water the lily

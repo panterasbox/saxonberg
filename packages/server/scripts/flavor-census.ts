@@ -134,7 +134,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   flour: { material: '/stuff/idea/material/food/cereal/wheat-flour' },
   gin: { material: '/trade/distilling/idea/material/spirit/gin' },
   'ginger-beer': { material: '/trade/bottling/idea/material/ginger-beer' },
-  'grain-whisky': { material: '/trade/distilling/idea/material/spirit/grain-whisky' },
+  'grain-whiskey': { material: '/trade/distilling/idea/material/spirit/grain-whiskey' },
   'grapefruit-soda': { material: '/trade/bottling/idea/material/grapefruit-soda' },
   'green-malt': { material: '/trade/malting/idea/material/green-malt' },
   grist: { material: '/stuff/idea/material/food/cereal/grist' },
@@ -144,7 +144,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   ice: { material: '/stuff/idea/material/bulk/ice' },
   'lemon-juice': { material: '/trade/hospitality/idea/material/lemon-juice' },
   'lime-juice': { material: '/trade/hospitality/idea/material/lime-juice' },
-  'malt-whisky': { material: '/trade/distilling/idea/material/spirit/whiskey' },
+  'malt-whiskey': { material: '/trade/distilling/idea/material/spirit/whiskey' },
   milk: { material: '/stuff/idea/material/food/milk' },
   mixer: { material: '/trade/bottling/idea/material/cola' },
   'neutral-spirit': { material: '/trade/distilling/idea/material/spirit/neutral-spirit' },
@@ -168,7 +168,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   water: { material: '/stuff/idea/material/bulk/water' },
   'wheat-flour': { material: '/stuff/idea/material/food/cereal/wheat-flour' },
   whey: { material: '/trade/dairying/idea/material/whey' },
-  whiskey: { material: '/trade/distilling/idea/material/spirit/blended-whisky' },
+  whiskey: { material: '/trade/distilling/idea/material/spirit/blended-whiskey' },
   white: { material: '/trade/winemaking/idea/material/white' },
   wine: { material: '/trade/winemaking/idea/material/red' },
 };
@@ -349,9 +349,9 @@ function sittingOf(food: Stuff): string {
   const kg = pool ? pool.getMassKg() : MixinApi.isTangible(food) ? food.getMass().rawValue() : 0;
   // A whole is eaten a portion at a time (`Eating.eat`).
   const sittingKg = MixinApi.isPortioned(food) ? food.portionKg() : kg;
-  const litres = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(sittingKg, material, 'portion').litres;
+  const liters = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(sittingKg, material, 'portion').liters;
   const payload = pool ? new Freshness(pool).ingestPayload() : MixinApi.isFresh(food) ? food.ingestPayload() : null;
-  body.ingest(material, Quantity.of(litres, 'L'), 'solid', payload, kg);
+  body.ingest(material, Quantity.of(liters, 'L'), 'solid', payload, kg);
   const pools = body.digestionPools;
   const fuel = (pools.carb ?? 0) + (pools.sugar ?? 0) + (pools.fat ?? 0);
   const parts: string[] = [];
@@ -386,14 +386,14 @@ async function readingOf(food: Stuff): Promise<{ taste: string; smell: string; l
   };
 }
 
-/** Pour `litres` of a material (and the record riding on it) into a plain graded vessel. */
-async function vesselOf(materialPath: string, litres: number, record: BulkPayload = {}): Promise<Stuff> {
+/** Pour `liters` of a material (and the record riding on it) into a plain graded vessel. */
+async function vesselOf(materialPath: string, liters: number, record: BulkPayload = {}): Promise<Stuff> {
   await StuffApi.singleton<Material>(materialPath);
   const v = makeStuff(() => new GradedReceptacle());
   v.interiorBulk = true;
   v.interiorMaterial = materialPath;
   v.setInteriorCapacity(Quantity.of(FILL_L * 4, 'L'));
-  v.setInteriorAmount(Quantity.of(litres, 'L'));
+  v.setInteriorAmount(Quantity.of(liters, 'L'));
   BulkableApi.slotFor(v, undefined)!.setPayload({ grade: 'fair', ...record });
   return v;
 }

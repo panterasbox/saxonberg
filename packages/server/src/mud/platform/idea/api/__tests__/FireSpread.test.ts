@@ -2,7 +2,7 @@
  * The presence-gated fire tick (spread). `FireApi.onFireTick` fans out over
  * OCCUPIED scopes only, advances each burning object, and spreads heat to
  * co-located combustibles + through OPEN boundaries (a closed door is a
- * firebreak). A wet neighbour resists; an unwatched scope's fire does not
+ * firebreak). A wet neighbor resists; an unwatched scope's fire does not
  * advance (presence-freeze) — the storm-fanout discipline, proven end-to-end
  * in places somebody is in.
  */
@@ -110,39 +110,39 @@ describe('the fire tick — spread', () => {
     const zone = makeStuff(() => new CartesianZone());
     const r = await room(zone, 0);
     const fire = await log(r);
-    const neighbour = await log(r);
+    const neighbor = await log(r);
     await occupy(r);
 
     fire.ignite();
     expect(fire.isBurning()).toBe(true);
-    expect(neighbour.isBurning()).toBe(false);
+    expect(neighbor.isBurning()).toBe(false);
 
     FireApi.onFireTick();
-    expect(neighbour.isBurning()).toBe(true); // caught from the radiant heat
+    expect(neighbor.isBurning()).toBe(true); // caught from the radiant heat
   });
 
-  it('a wet neighbour resists ignition', async () => {
+  it('a wet neighbor resists ignition', async () => {
     const zone = makeStuff(() => new CartesianZone());
     const r = await room(zone, 0);
     const fire = await log(r);
-    const wetNeighbour = await log(r, true);
+    const wetNeighbor = await log(r, true);
     await occupy(r);
 
     fire.ignite();
     FireApi.onFireTick();
-    expect(wetNeighbour.isBurning()).toBe(false); // too wet to catch
+    expect(wetNeighbor.isBurning()).toBe(false); // too wet to catch
   });
 
   it('an UNoccupied scope does not advance (presence-freeze)', async () => {
     const zone = makeStuff(() => new CartesianZone());
     const r = await room(zone, 0);
     const fire = await log(r);
-    const neighbour = await log(r);
+    const neighbor = await log(r);
     // No occupy() — nobody is watching.
 
     fire.ignite();
     FireApi.onFireTick();
-    expect(neighbour.isBurning()).toBe(false); // frozen — no spread
+    expect(neighbor.isBurning()).toBe(false); // frozen — no spread
   });
 
   it('spreads through an OPEN door but NOT a closed one (firebreak)', async () => {

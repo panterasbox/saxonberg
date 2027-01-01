@@ -111,7 +111,7 @@ export type BulkAffordance = 'interior' | 'surface';
 /**
  * Canonical storage unit for every liquid bulk amount. All amounts and
  * capacities are `Quantity<'L'>`; cross-unit measures (`cup`, `mL`)
- * convert to litres at the parse / transfer boundary.
+ * convert to liters at the parse / transfer boundary.
  */
 export const BULK_VOLUME_UNIT = 'L' as const;
 
@@ -221,10 +221,10 @@ export interface BulkPayload {
    *
    * ⭐ With paths, each subsystem derives its own facts on read, in its
    * own folder. And with FRACTIONS rather than servings the record is
-   * intensive like every other per-litre domain here, so it survives a
+   * intensive like every other per-liter domain here, so it survives a
    * pour: servings were extensive, and a half pot poured off carried the
    * whole pot's dose while a top-up dropped the source's parts outright.
-   * A part's mass is `fraction × litres × density`; its servings derive
+   * A part's mass is `fraction × liters × density`; its servings derive
    * from that (`Material.servingsOf`). See `docs/subsystems/bulk.md` §
    * `BulkPayload`.
    */
@@ -338,7 +338,7 @@ export class BulkSlot {
   }
 
   /**
-   * ⭐ The mass this slot holds, kg — its litres at its material's
+   * ⭐ The mass this slot holds, kg — its liters at its material's
    * density, `0` when empty. What a pool's `makeup` fractions are
    * fractions OF: a part's mass is `fraction × getMassKg()`.
    */
@@ -369,7 +369,7 @@ export class BulkSlot {
   }
 
   /**
-   * Litres available to draw FROM this slot. Host policy (the base is
+   * Liters available to draw FROM this slot. Host policy (the base is
    * the current amount; an inexhaustible source returns `∞`).
    */
   available(): number {
@@ -377,15 +377,15 @@ export class BulkSlot {
   }
 
   /**
-   * Debit `litres` from this slot. Host policy (the base subtracts and
+   * Debit `liters` from this slot. Host policy (the base subtracts and
    * clears the material at zero; an inexhaustible source is a no-op).
    */
-  debit(litres: number): void {
-    this.host.debitBulk(this.affordance, litres);
+  debit(liters: number): void {
+    this.host.debitBulk(this.affordance, liters);
   }
 
   /**
-   * Litres of headroom remaining to pour INTO this slot. `∞` for an
+   * Liters of headroom remaining to pour INTO this slot. `∞` for an
    * uncapped slot (a puddle); otherwise `capacity − amount` (floored
    * at 0).
    */
@@ -401,20 +401,20 @@ export class BulkSlot {
   }
 
   /**
-   * ⭐ The payload that `litres` drawn from this slot RIGHT NOW would
+   * ⭐ The payload that `liters` drawn from this slot RIGHT NOW would
    * carry — host policy, and for every ordinary slot it is simply
    * {@link getPayload}. A holder whose interior is not homogeneous
    * overrides it: a still yields in ordered fractions as it is drawn, so
    * what comes off in the next 0.75 L is not what the pot as a whole
    * contains.
    *
-   * ⚠ It takes the litres because a draw that straddles a boundary is
+   * ⚠ It takes the liters because a draw that straddles a boundary is
    * two things at once. Without the argument a single pour started at
    * the first drop would be stamped wholly as its first fraction — 0.75 L
    * of foreshots instead of the honest 30 mL of them.
    */
-  payloadForDraw(litres: number): BulkPayload | null {
-    return this.host.getBulkPayloadForDraw(this.affordance, litres);
+  payloadForDraw(liters: number): BulkPayload | null {
+    return this.host.getBulkPayloadForDraw(this.affordance, liters);
   }
 
   /** Set / clear the slot's blend payload (a copy is stored). */
@@ -455,7 +455,7 @@ export interface Bulkable {
   drinkMeasure(): TransferAmount;
   /**
    * ⭐ Can this vessel receive a pour at `k` K — or does it melt (a tin cup
-   * under molten lead) or burn (a wooden mould under bronze)? Asked by the
+   * under molten lead) or burn (a wooden mold under bronze)? Asked by the
    * transfer of every receiving vessel before anything moves (ceramics S13).
    */
   canReceiveAtK(k: number): PourReception;
@@ -477,11 +477,11 @@ export interface Bulkable {
    * @hook ⭐ Does what drips off something standing IN this vessel run on
    * through it, to what the vessel itself drips to — rather than into its
    * interior (matter-model-overlaps D10)? `false` by default: a drip off a
-   * filter in a crock lands in the crock. A mould answers `true` — its foot
+   * filter in a crock lands in the crock. A mold answers `true` — its foot
    * is open, so molasses off a loaf in its cone runs into the pot beneath.
    */
   passesDripsThrough(): boolean;
-  /** The interior's capacity in litres; `null` = unbounded / not authored. */
+  /** The interior's capacity in liters; `null` = unbounded / not authored. */
   getInteriorCapacity(): Quantity<'L'> | null;
   hasSurfaceBulk(): boolean;
   /**
@@ -537,27 +537,27 @@ export interface Bulkable {
    */
   beforeDrawInto(affordance: BulkAffordance, vessel: Stuff, by: Stuff): Promise<void>;
   /**
-   * @hook `by` has just poured `litres` OUT of this (the pour verb calls
+   * @hook `by` has just poured `liters` OUT of this (the pour verb calls
    * it). A no-op on an ordinary vessel; a tall lye hopper splashes a
    * bare-handed pourer's face (cleanliness D23).
    */
-  afterPouredOutBy(by: Stuff, litres: number): void;
+  afterPouredOutBy(by: Stuff, liters: number): void;
   /**
-   * @hook `by` has just poured `litres` INTO this (the pour verb calls it,
-   * after the transfer). A no-op on an ordinary vessel; a damp sand mould
+   * @hook `by` has just poured `liters` INTO this (the pour verb calls it,
+   * after the transfer). A no-op on an ordinary vessel; a damp sand mold
    * that blew under a hot pour throws metal at the pourer (ceramics S12).
    */
-  afterPouredInBy(by: Stuff, litres: number): void;
+  afterPouredInBy(by: Stuff, liters: number): void;
   setBulkPayload(affordance: BulkAffordance, payload: BulkPayload | null): void;
   /**
-   * Policy seam: the payload `litres` drawn now would carry. Base impl
+   * Policy seam: the payload `liters` drawn now would carry. Base impl
    * returns the slot's own payload; a capability mixin whose interior
    * yields in ordered fractions overrides it. See
    * {@link BulkSlot.payloadForDraw}.
    */
   getBulkPayloadForDraw(
     affordance: BulkAffordance,
-    litres: number,
+    liters: number,
   ): BulkPayload | null;
   getBulkAmount(affordance: BulkAffordance): Quantity<'L'>;
   setBulkAmount(affordance: BulkAffordance, amount: Quantity<'L'>): void;
@@ -585,7 +585,7 @@ export interface Bulkable {
    * and one being filled for those (a pot).
    */
   holdsMoreThanPour(viewer: Stuff): boolean;
-  debitBulk(affordance: BulkAffordance, litres: number): void;
+  debitBulk(affordance: BulkAffordance, liters: number): void;
 
   /**
    * ⭐⭐ The closure it keeps: the authored one, or `open` when it is not
@@ -595,7 +595,7 @@ export interface Bulkable {
   getClosure(): ClosureLevel;
   setClosure(level: ClosureLevel): void;
   /**
-   * ⭐⭐ The ONE leak read (matter-model-overlaps D4): litres an hour the
+   * ⭐⭐ The ONE leak read (matter-model-overlaps D4): liters an hour the
    * interior loses at what it holds now — its PORES (a porous body with
    * neither face sealed: `porosity × thermal.evaporation.seepLPerHourPerL ×
    * held`), its FLAWS (`Flawed.flawLeakLPerHour` at the liquid's depth,
@@ -692,10 +692,10 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
         effortW: 0,
         facts: { kind: 'now' },
         onComplete: async () => {
-          // What the mould is made of, read BEFORE the pour: a mould the pour
+          // What the mold is made of, read BEFORE the pour: a mold the pour
           // consumes is gone by the time the line is written.
-          const waxMould =
-            MixinApi.isMould(target) && MixinApi.isTangible(target) && target.getMaterial()?.hasTag('wax') === true;
+          const waxMold =
+            MixinApi.isMold(target) && MixinApi.isTangible(target) && target.getMaterial()?.hasTag('wax') === true;
           const result = BulkableApi.transfer(fromSlot, toSlot, amount);
           const notes: PourNote[] = [...result.notes];
           const done = (kind: PourDone['kind']): { ok: true; facts: PourDone } => ({
@@ -733,15 +733,15 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
               const discipline = schedule?.getDiscipline() ?? '';
               if (discipline) await credit(discipline, 'easy');
             }
-            // ⭐ The mould's credit (dairy D22): filling a mould IS the act, so
-            // a row that names a Discipline credits it at the fill; a mould
+            // ⭐ The mold's credit (dairy D22): filling a mold IS the act, so
+            // a row that names a Discipline credits it at the fill; a mold
             // whose pour is a DAY credits when the watch is kept (ceramics D26).
-            if (MixinApi.isMould(target)) {
+            if (MixinApi.isMold(target)) {
               if (target.getPourDurationS() > 0) {
                 const started = target.watchThePour(by);
                 if (started) notes.push(started);
               } else {
-                const discipline = target.getMouldDiscipline();
+                const discipline = target.getMoldDiscipline();
                 if (discipline) await credit(discipline, 'standard');
               }
             }
@@ -760,9 +760,9 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
             // "nothing to pour" blamed the full flask in your hand.
             return done(fromSlot.available() > 0 && toSlot.remaining() <= 0 ? 'full' : 'nothing');
           }
-          // ⭐ The pour consumed its mould — lost wax, or a sand mould broken
+          // ⭐ The pour consumed its mold — lost wax, or a sand mold broken
           // away from what set in it.
-          if (target.isDestroyed()) return done(waxMould ? 'lost-wax' : 'mould-broken');
+          if (target.isDestroyed()) return done(waxMold ? 'lost-wax' : 'mold-broken');
           return done('poured');
         },
       };
@@ -913,7 +913,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * Live-query subscribable fields. `bulkAmount` is the interior
-     * litres — what a stock sheet reads — and `setBulkAmount('interior')`
+     * liters — what a stock sheet reads — and `setBulkAmount('interior')`
      * fires the field change, so every debit/credit/drain re-projects a
      * card that shows it. Absent (`undefined`) on a holder with no
      * interior slot, so `projectFields` omits it.
@@ -1048,7 +1048,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * ⭐ The leak's three terms at `held` litres, L/h (D4): the pores and the
+     * ⭐ The leak's three terms at `held` liters, L/h (D4): the pores and the
      * joints as shares of what it holds, the flaws by the one hole rule at
      * the liquid's depth. `pores` is what goes through the wall; the rest is
      * plain loss.
@@ -1214,7 +1214,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐⭐ **Pressure is a CONSEQUENCE, not a field.** A gas slot stores
-     * standard litres; how much is in there is the amount, and the
+     * standard liters; how much is in there is the amount, and the
      * pressure is that over the capacity. `null` when the slot holds no
      * gas.
      *
@@ -1311,7 +1311,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
     public drinkMeasure(): TransferAmount {
       const self = this as unknown as Stuff;
       return MixinApi.isContainable(self) && self.isFixedInPlace()
-        ? { kind: 'measure', litres: DRAUGHT_L, mode: 'lenient' }
+        ? { kind: 'measure', liters: DRAUGHT_L, mode: 'lenient' }
         : { kind: 'all' };
     }
 
@@ -1387,9 +1387,9 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       return Promise.resolve();
     }
 
-    public afterPouredOutBy(_by: Stuff, _litres: number): void {}
+    public afterPouredOutBy(_by: Stuff, _liters: number): void {}
 
-    public afterPouredInBy(_by: Stuff, _litres: number): void {}
+    public afterPouredInBy(_by: Stuff, _liters: number): void {}
 
     public getBulkPayload(affordance: BulkAffordance): BulkPayload | null {
       if (affordance === 'interior') this.reconcileFaceExchange();
@@ -1405,11 +1405,11 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
     public async sufferImpact(spec: ImpactSpec): Promise<ImpactOutcome> {
       const self = this as unknown as Stuff;
       if (this.interiorBulk && MixinApi.isIntegrity(self) && self.impactVerdict(spec) === 'break') {
-        const litres = this._interiorAmount.rawValue();
+        const liters = this._interiorAmount.rawValue();
         const from = BulkableApi.slotFor(self, undefined);
         const floor = BulkableApi.floorSurfaceNear(self);
-        if (litres > 0 && from && floor) {
-          BulkableApi.transfer(from, floor, { kind: 'quantity', litres } as never);
+        if (liters > 0 && from && floor) {
+          BulkableApi.transfer(from, floor, { kind: 'quantity', liters } as never);
         }
       }
       const sup = (Base.prototype as { sufferImpact?: (s: ImpactSpec) => Promise<ImpactOutcome> }).sufferImpact;
@@ -1485,11 +1485,11 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
           // ash in a hopper, a loaf over its pot — is brought current too
           // (cordage W7: the hopper's lye is what its heaps have given up).
           if (MixinApi.isPercolating(c)) c.reconcilePercolation();
-          // ⭐ A mould's spent liquor runs out into this vessel by the one drip
-          // (D13) — on the MOULD's thermal read, so it is brought current here
+          // ⭐ A mold's spent liquor runs out into this vessel by the one drip
+          // (D13) — on the MOLD's thermal read, so it is brought current here
           // too (found by the drive: a pot looked into four days after its
           // cone set held a spoonful, because nobody had read the cone).
-          if (MixinApi.isMould(c) && MixinApi.isThermal(c)) c.reconcileThermal();
+          if (MixinApi.isMold(c) && MixinApi.isThermal(c)) c.reconcileThermal();
           // Only a FACED vessel seeps (its faces are what let a liquid through).
           if (!MixinApi.isFaced(c) || !MixinApi.isBulkable(c)) continue;
           try {
@@ -1541,11 +1541,11 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       const self = this as unknown as Stuff;
       if (!this.interiorBulk) return;
       const faced = MixinApi.isFaced(self);
-      const litres = this._interiorAmount.rawValue();
+      const liters = this._interiorAmount.rawValue();
       const material = this.interiorMaterial
         ? MaterialApi.materials().peek(this.interiorMaterial) ?? null
         : null;
-      if (!(litres > 0) || material === null) {
+      if (!(liters > 0) || material === null) {
         if (this.leakWakeAtS !== 0) this.setLeakWakeAtS(0);
         return;
       }
@@ -1562,7 +1562,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       // pot of water carries no payload because of this. The wall says
       // whether it has anything to give or take.
       const walled =
-        faced && self.wallExchanges({ material, litres, payload: this.interiorPayload ?? null });
+        faced && self.wallExchanges({ material, liters, payload: this.interiorPayload ?? null });
       // ⭐ What comes through the wall is what the pores let through
       // (`Material.filteredTo`), whichever way it goes.
       const liquid = material.hasTag('liquid');
@@ -1585,7 +1585,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
           .dripSlots()
           .some((s) => s.affordance === 'interior' && (s.isEmpty() || s.getMaterialPath() === arriving));
       const poreShare = liquid ? this.poreSharePerHour(below) : 0;
-      const leaking = liquid && this.leakRates(litres, poreShare).total > 0;
+      const leaking = liquid && this.leakRates(liters, poreShare).total > 0;
       if (!walled && !leaking) {
         if (this.leakWakeAtS !== 0) this.setLeakWakeAtS(0);
         return;
@@ -1610,14 +1610,14 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       this._faceExchanging = true;
       try {
         // ⭐⭐ The wall's one exchange (D11): it returns the new payload.
-        if (walled) payload = self.exchangeWith({ material, litres, payload }, dt);
+        if (walled) payload = self.exchangeWith({ material, liters, payload }, dt);
         // ⭐⭐ The leak (D9): `min(held, the leak integrated over dt)`.
-        let left = litres;
+        let left = liters;
         let seepL = 0;
         let plainL = 0;
         let filmTakenL = 0;
         if (leaking) {
-          const lost = this.integrateLeak(litres, dt / 3600, poreShare);
+          const lost = this.integrateLeak(liters, dt / 3600, poreShare);
           plainL = Math.min(left, lost.plain);
           const poresL = Math.min(left - plainL, lost.pores);
           if (poresL > 0 && below) {
@@ -1642,11 +1642,11 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
         this.interiorPayload = payload;
         // The fill stamp is spent: from here the payload's own clock runs.
         this._interiorFilledAtS = null;
-        if (left !== litres) this.interiorAmount = Quantity.of(left, BULK_VOLUME_UNIT);
+        if (left !== liters) this.interiorAmount = Quantity.of(left, BULK_VOLUME_UNIT);
         // ⚠ (#146) The film is a draw like any other — through `debitBulk`,
         // so a fractionating vessel's run counts it. Taken off the slot
         // directly, a weeping setting pan's skim pour came up short by the
-        // wept litres, the run never reached its residue, and cream never
+        // wept liters, the run never reached its residue, and cream never
         // formed.
         if (filmTakenL > 1e-12) {
           this.debitBulk('interior', Math.min(filmTakenL, this._interiorAmount.rawValue()));
@@ -1660,12 +1660,12 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
         if (seepL > 1e-12) {
           BulkableApi.drip({
             from: this.getBulk('interior'),
-            litres: seepL,
+            liters: seepL,
             via: { through: 'pores', arrivesAs },
           });
         }
         if (plainL > 1e-12) {
-          BulkableApi.drip({ from: this.getBulk('interior'), litres: Math.min(plainL, this._interiorAmount.rawValue()) });
+          BulkableApi.drip({ from: this.getBulk('interior'), liters: Math.min(plainL, this._interiorAmount.rawValue()) });
         }
         // A run-out leaves a float's crumb in the slot, never a drop to arm for.
         const crumb = this._interiorAmount.rawValue();
@@ -1713,7 +1713,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public getBulkPayloadForDraw(
       affordance: BulkAffordance,
-      _litres: number,
+      _liters: number,
     ): BulkPayload | null {
       return this.getBulkPayload(affordance);
     }
@@ -1776,9 +1776,9 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       return this.getBulkAmount(affordance).rawValue() <= 0;
     }
 
-    public debitBulk(affordance: BulkAffordance, litres: number): void {
+    public debitBulk(affordance: BulkAffordance, liters: number): void {
       const next = this.getBulkAmount(affordance).subtract(
-        Quantity.of(litres, BULK_VOLUME_UNIT),
+        Quantity.of(liters, BULK_VOLUME_UNIT),
       );
       const remaining = Math.max(0, next.rawValue());
       this.setBulkAmount(affordance, Quantity.of(remaining, BULK_VOLUME_UNIT));

@@ -7,7 +7,7 @@
  * Eager on its face with the programme's ENTRY ROW (residences D17 —
  * the yard's real row, accurate class template, resolvable zone
  * ancestry), never a minted path. Direction is the lot's leaf
- * (`lot-7` — what is stencilled on the stake). UNGATED, deliberately:
+ * (`lot-7` — what is stenciled on the stake). UNGATED, deliberately:
  * the fence is fiction; the HOUSE door is the lock (the programme's
  * locked edge).
  */

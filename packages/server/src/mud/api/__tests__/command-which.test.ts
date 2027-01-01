@@ -296,10 +296,10 @@ describe('which — what can I type here (W1)', () => {
     it('two views behind one word is a collision, each meaning with its scope', async () => {
       // A fixture whose `switch` is a DIFFERENT view than the lever's.
       class Dial extends Thing {
-        static override commandContributions = { peers: ['platform/cmd/device/draught.yaml'] };
+        static override commandContributions = { peers: ['platform/cmd/device/damper.yaml'] };
       }
       class Vent extends Thing {
-        static override commandContributions = { peers: ['platform/cmd/device/draught-set.yaml'] };
+        static override commandContributions = { peers: ['platform/cmd/device/damper-set.yaml'] };
       }
       const d = makeStuff(() => new Dial());
       d.setShortDescription('a dial');
@@ -309,13 +309,13 @@ describe('which — what can I type here (W1)', () => {
       v.setShortDescription('a vent');
       v.setKeywords(['vent']);
       ContainmentApi.move(v, room);
-      const a = await ask({ verb: 'draught' });
-      const c = a.collisions?.find((x) => x.verb === 'draught');
-      expect(c?.meanings.map((m) => m.scope).sort()).toEqual(['dial::draught', 'vent::draught']);
+      const a = await ask({ verb: 'damper' });
+      const c = a.collisions?.find((x) => x.verb === 'damper');
+      expect(c?.meanings.map((m) => m.scope).sort()).toEqual(['dial::damper', 'vent::damper']);
       // Bare `which` volunteers nothing; `--clashes` asks.
       expect((await ask()).collisions).toBeUndefined();
       const asked = await CommandApi.which(me as never, { clashes: true });
-      expect(asked.ok && asked.facts.collisions?.some((x) => x.verb === 'draught')).toBe(true);
+      expect(asked.ok && asked.facts.collisions?.some((x) => x.verb === 'damper')).toBe(true);
       // ⭐ `which --clashes` answers ONLY that: no listing in front of it.
       expect(asked.ok && asked.facts.ask.mode).toBe('clashes');
       expect(asked.ok && asked.facts.groups).toEqual([]);

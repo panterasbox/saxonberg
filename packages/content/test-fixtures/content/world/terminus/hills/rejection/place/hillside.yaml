@@ -49,7 +49,7 @@ data:
       destination: /world/terminus/hills/rejection/place/glaziers-hut
       door: /world/terminus/hills/rejection/thing/hut-window-west
   props:
-    # ⭐⭐ The deep well (the pump build) — fourteen metres down, past what
+    # ⭐⭐ The deep well (the pump build) — fourteen meters down, past what
     # any pump that draws will lift. The suction limit's classroom, and
     # nothing here says why.
     - /world/terminus/hills/rejection/thing/deep-well

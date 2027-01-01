@@ -13,10 +13,10 @@ unreachable: exemplar
 # whose contents' weight is nearly erased on the way to the bearer.
 class: /platform/thing/Vessel
 data:
-  shortDescription: plain grey bag
-  keywords: [bag, plain, grey]
+  shortDescription: plain gray bag
+  keywords: [bag, plain, gray]
   longDescription: >
-    An unremarkable grey bag. Far heavier things vanish into it than its
+    An unremarkable gray bag. Far heavier things vanish into it than its
     slack, weightless hang could possibly explain.
   mass: 0.5
   transmissionFactor: 0.05

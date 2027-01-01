@@ -315,7 +315,7 @@ const MATERIAL_TURNS: Readonly<Record<string, Shape | "same">> = {
   residue: "bulk", // a crystallizing liquor's mother liquor
   drains: "bulk", // curd on a cloth
   product: "item", // the crystals
-  productAs: "item", // …and what a mould makes of them
+  productAs: "item", // …and what a mold makes of them
   elseBecomes: "bulk",
   becomes: "same", // a boil, a chill, a firing, a cure
   reducing: "item",

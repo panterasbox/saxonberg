@@ -21,7 +21,7 @@
 > **Size:** a build
 
 > Scope: the **academic apparatus** — what a course is, how assessment
-> works, how enrollment and teaching are modelled, and what a classroom
+> works, how enrollment and teaching are modeled, and what a classroom
 > is as a place. It is deliberately *not* the campus (that's the
 > Eternal University slate — topology, buildings, the dorm) and *not*
 > the discovery loop (that's the inquiry slate — how sim-native
@@ -332,7 +332,7 @@ ignition ~280 °C above ambient), correct answer **35.2 τ**:
 |---|---|---|
 | **35.2** | — | *correct — sensible heat + moisture + latent, over η* |
 | 22.9 | −35% | dropped the moisture term entirely |
-| 24.5 | −30% | heated the water but never vaporised it |
+| 24.5 | −30% | heated the water but never vaporized it |
 | 29.9 | −15% | forgot delivery efficiency |
 | 35 150 | ×10³ | kJ/J unit slip |
 
@@ -460,7 +460,7 @@ The classroom is where we deliver it, and every piece already exists:
 a **cohort** enrolled together, a **lab partner**, a **study group**, a
 **TA**, **office hours**, and a professor who knows your name — which
 here is mechanically real, because the belief substrate models
-recognition per-viewer. *Being known is a modelled state, not a
+recognition per-viewer. *Being known is a modeled state, not a
 metaphor.*
 
 **Synchronicity resolution.** Their model is self-paced; ours wants
@@ -643,7 +643,7 @@ is computed. Procedural generation does not defend the item bank; it
 
 **The human-graded half is not**, and pretending otherwise would be
 silly: an argument can be cribbed. That half relies on the ordinary
-defences — oral defence, originality, and provenance — which is exactly
+defenses — oral defense, originality, and provenance — which is exactly
 where real courses already are.
 
 So: no spoiler-gating is required for assessment integrity. The two
@@ -663,7 +663,7 @@ research, source evaluation, writing for a public audience,
 collaboration — are the skills we want and cannot easily assess any
 other way.
 
-The difference in our favour: a student's Wikipedia edit can be
+The difference in our favor: a student's Wikipedia edit can be
 reverted by a stranger, whereas here the claim can be **checked against
 the world**, so the grading has a spine the real program lacks.
 
@@ -725,7 +725,7 @@ should know:
 ## Open questions / forks
 
 - **⚑ Their schema.** Course/chapter/lesson field list, lesson types,
-  objective tagging, prerequisite modelling, item schema, rubric
+  objective tagging, prerequisite modeling, item schema, rubric
   format. Blocks the catalogue shape and the generator's output
   format.
 - **⚑ What ACE/NCCRS require as assessment evidence.** Determines

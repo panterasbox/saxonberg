@@ -89,7 +89,7 @@ describe('the dairying rows', () => {
     }
   });
 
-  it('no fraction speaks a number — the cut is a judgement', () => {
+  it('no fraction speaks a number — the cut is a judgment', () => {
     const schedules = parsed.filter((p) => p.file.includes('/fraction-schedules/'));
     expect(schedules.length).toBe(2);
     for (const { row } of schedules) {

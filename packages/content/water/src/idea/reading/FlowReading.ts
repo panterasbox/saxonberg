@@ -5,7 +5,7 @@
  * reads the nappe and the staff beside it. The figure is the catalogue's
  * flow at the weir's own place on the river, after every draw upstream.
  *
- * Small flows print in litres a second, a river in cubic metres.
+ * Small flows print in liters a second, a river in cubic meters.
  */
 
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';

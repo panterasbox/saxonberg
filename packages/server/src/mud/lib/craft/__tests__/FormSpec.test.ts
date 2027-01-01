@@ -49,7 +49,7 @@ describe('the form grammar', () => {
   });
 
   it('a bare class with a capacity is a form too — the potter names it after', () => {
-    const f = g.parse('squat open vessel holding 2 litres') as ParsedForm;
+    const f = g.parse('squat open vessel holding 2 liters') as ParsedForm;
     expect(f.formClass).toBe('open');
     expect(f.proportion).toBe('squat');
     expect(f.word).toBeNull();

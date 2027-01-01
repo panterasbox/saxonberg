@@ -9,7 +9,7 @@
  * *"it is claimed when you eat, dirtied by the meal, washed at the basin
  * and counted on the house par. Its interior slot is simply never filled
  * — serviceware without contents."* Every word of that is true, and the
- * conclusion was still wrong: it named the class for the BEHAVIOUR it
+ * conclusion was still wrong: it named the class for the BEHAVIOR it
  * needed instead of the THING it is, and paid three prices —
  *
  *   - an **interior bulk slot** it never fills;

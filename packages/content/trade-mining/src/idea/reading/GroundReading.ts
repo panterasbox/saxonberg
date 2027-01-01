@@ -217,7 +217,7 @@ export default class GroundReading extends SurveyReading {
 
   /**
    * ⭐ **What you are standing on**, and what this reader can say about
-   * it. Everyone with eyes gets the colour and a lean/fair/rich word;
+   * it. Everyone with eyes gets the color and a lean/fair/rich word;
    * the mineral's NAME needs a band that can solve at all — the same
    * `SOLVE_FROM` rung that turns three bearings into a plane, asked as a
    * predicate rather than re-listed, because naming the species of a
@@ -235,7 +235,7 @@ export default class GroundReading extends SurveyReading {
   ): Promise<string | null> {
     const ground = await this.groundAt(place);
     if (!ground || ground.sample.grade <= 0) return null;
-    const colour = ground.mineral?.getAppearance() || 'ore';
+    const color = ground.mineral?.getAppearance() || 'ore';
     const named = this.solvesGround(band) ? ground.mineral?.getName() : null;
     const richness = ground.sample.grade < 0.06
       ? 'lean'
@@ -243,8 +243,8 @@ export default class GroundReading extends SurveyReading {
         ? 'fair'
         : 'rich';
     return named
-      ? `${colour} — ${named}, and it runs ${richness}.`
-      : `${colour}, and it looks ${richness}.`;
+      ? `${color} — ${named}, and it runs ${richness}.`
+      : `${color}, and it looks ${richness}.`;
   }
 }
 
@@ -269,14 +269,14 @@ function notEnoughYet(
 ): string {
   const faces = new Set(assays.map((a) => a.at)).size;
   if (!Number.isFinite(solveFrom)) {
-    return `You are carrying ${assays.length} assay${assays.length === 1 ? '' : 's'}, and they are ${assays.length === 1 ? 'a figure' : 'figures'} rather than a picture. A practised eye would make something of them.`;
+    return `You are carrying ${assays.length} assay${assays.length === 1 ? '' : 's'}, and they are ${assays.length === 1 ? 'a figure' : 'figures'} rather than a picture. A practiced eye would make something of them.`;
   }
   const want = solveFrom - faces;
   return `${faces} face${faces === 1 ? '' : 's'} assayed. ${want} more from ${want === 1 ? 'a different face' : 'different faces'} and the body's shape comes out.`;
 }
 
 /**
- * ⚠⚠ The last segment of a provenance path, humanised — and the path is
+ * ⚠⚠ The last segment of a provenance path, humanized — and the path is
  * NEVER resolved. A worked-out face still names itself.
  */
 function leafOf(path: string): string {

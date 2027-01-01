@@ -86,7 +86,7 @@ M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.of | _records.ke
 D1 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.warm | SupplyAggregate.find | LEGIT | boot warm builds supply index
 M2 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.allCached | index.entries() | FP | ACCESSOR of the warmed index
 M1b | packages/server/src/mud/lib/behavior/restocks.ts | isFungible | findAllByTemplatePath | FP | trie keyed lookup, takes [0]
-M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbours | findAllByTemplatePath | FP | trie keyed lookup per exit
+M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbors | findAllByTemplatePath | FP | trie keyed lookup per exit
 D1 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findAll | ChattelRecord.find | LEGIT | boot index rebuild source
 M1 | packages/server/src/mud/lib/command/CommandController.ts | CommandController.resolveScreen | findByMixin | sweep-5 | census WARM; keep: index displays by paired driver on pair/unpair
 D1 | packages/server/src/mud/lib/config/AppSettings.ts | AppSettings.warm | AppSettings.find | LEGIT | boot warm
@@ -113,8 +113,8 @@ D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.all | S
 D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.lastNumber | StandingLine.find | FP | sort {n:-1} limit 1 on indexed n — one row (runs per standing write but cheap)
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findAllByTemplatePath | FP | trie read of the structure's own extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findByPathGlob | FP | trie read of the structure's own extent
-M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findAllByTemplatePath | FP | trie read of the storey's own extent subtree (keyed by path)
-M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findByPathGlob | FP | trie subtree glob under the storey's extent
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findAllByTemplatePath | FP | trie read of the level's own extent subtree (keyed by path)
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findByPathGlob | FP | trie subtree glob under the level's extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findAllByTemplatePath | FP | trie read of the structure's own extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findByPathGlob | FP | trie read of the structure's own extent
 D2 | packages/server/src/mud/lib/stuff/Template.ts | Template.findByClass | PersistApi.find(content) | LEGIT | catalogue boot warm by class (Brand/Discipline/Spell); unindexed {class} but boot-only

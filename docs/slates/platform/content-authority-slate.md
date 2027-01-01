@@ -471,6 +471,35 @@ is part of, else its author.** For an author's script:
 - The owner's theory, that the engine meters who is calling what, was right. It lacked a boundary to meter at, since all
   code ran in one room.
 
+### ⭐⭐⭐ The doors are where the game can see (2026-12-31) **[the idea is the owner's; the rest PROPOSED]**
+
+Tolla was moved into the box to count what a real character needs: **thirteen doors** *(build-4's experiment; its report is still to
+come)*. We had asked for as few as possible. The owner turned it round: *"I'm actually okay with this growing a bit if it provides
+the backbone for us to instrument our other systems. it might be useful the same way the trope system is useful in a variety of
+dynamic outcomes."*
+
+A script can do nothing but through a door. So everything any author's character ever does passes through one short list of named
+acts, and each time the game knows who, to whom, which script, which version, and what came of it. Nobody has to add a log, and
+nobody can leave one out. What reads from that one place:
+
+| | what it gets |
+|---|---|
+| **tropes** | beats, from authors who have never heard of beats |
+| **standing** | which place somebody was held by, and by what |
+| **the court** | *which version did this*, already on every line |
+| **the author** | what their character did last night, in the words they wrote it in |
+| **the person** | what hit them, when they ask |
+| **us** | which script was running when the game stopped |
+
+So the measure of a door is not only how few there are:
+
+- ⭐ **A door is an act somebody in the world would recognize**: *ordered a round*, *called a colleague over*, *put out a lamp*. A door
+  that is only a convenience for the script tells nobody anything, and belongs in a library the author's script carries.
+- **It may grow with what can happen, and not with who is doing it.** A new kind of act earns a door. A new character should not.
+- **Reading is a door too, and is not written down** act by act: looking round a room is not news.
+- ⚠ **What it records follows the privacy table** ([privacy-slate](./privacy-slate.md) § 5b). That she greeted you is an act. What you
+  said back is yours.
+
 ## 12. What an author hears back (2026-12-31)
 
 The owner: *"I don't think most people will be writing code by hand to be honest, most probably claude with the MCP. so you'd

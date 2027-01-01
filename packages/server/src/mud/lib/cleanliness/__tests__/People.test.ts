@@ -34,8 +34,8 @@ const DIRT = [
   { key: 'grease', form: 'film', answersTo: ['surfactant', 'alkali-mild', 'alkali-strong', 'solvent'], waterLifts: 0.05 },
   {
     key: 'blood', form: 'stain', setsAboveK: 318, waterLifts: 0.5,
-    answersTo: ['surfactant', 'alkali-mild', 'oxidiser-slow', 'oxidiser'],
-    setAnswersTo: ['oxidiser-slow', 'oxidiser'],
+    answersTo: ['surfactant', 'alkali-mild', 'oxidizer-slow', 'oxidizer'],
+    setAnswersTo: ['oxidizer-slow', 'oxidizer'],
   },
 ];
 
@@ -50,7 +50,7 @@ function cleanser(over: Partial<CleanserDescriptor> & { key: string; action: Cle
 }
 const SOAP = cleanser({ key: 'soap', action: 'surfactant', hardWaterPenalty: true });
 const SODA = cleanser({ key: 'washing-soda', action: 'alkali-mild', softens: true });
-const BLEACH = cleanser({ key: 'sulfur-fume', action: 'oxidiser' });
+const BLEACH = cleanser({ key: 'sulfur-fume', action: 'oxidizer' });
 
 const spec = (over: Partial<WashSpec> = {}): WashSpec => ({
   waterK: 293, hardnessDgh: 4, cleansers: [], effort: 1, ...over,
@@ -88,7 +88,7 @@ afterEach(() => {
 
 describe("the hand's band chooses the method (D26)", () => {
   it('⭐⭐ a novice boils the wool jumper and felts it; a competent hand does not', () => {
-    const woolM = material('wool', ['textile', 'fibre', 'protein']);
+    const woolM = material('wool', ['textile', 'fiber', 'protein']);
     const a = garment(woolM);
     const b = garment(woolM);
     const subject = { wool: true, blood: false };
@@ -105,8 +105,8 @@ describe("the hand's band chooses the method (D26)", () => {
     expect(new WashPolicy('untrained').methodFor({ wool: false, blood: false }).reachesFor).toBe('lye');
   });
 
-  it('⭐ she names the fibre and the dirt only at a band that reads cloth', () => {
-    const shirt = garment(material('linen', ['textile', 'fibre', 'plant']));
+  it('⭐ she names the fiber and the dirt only at a band that reads cloth', () => {
+    const shirt = garment(material('linen', ['textile', 'fiber', 'plant']));
     shirt.soil('/platform/dirt/mud', 1);
     const read = shirt.describeForLaundress(new WashPolicy('competent'));
     expect(read.said.toLowerCase()).toContain('linen');

@@ -72,7 +72,7 @@ of 77 live snapshots were carrying the broken shape.
 migration**: `restoreState`'s drift guard admits only *declared*
 persistent fields, so a stored `details` is now ignored and the row
 supplies the Map on every clone and every boot. A field that should
-never have travelled through persistence self-heals the moment it
+never have traveled through persistence self-heals the moment it
 stops.
 
 ⚠ The second cost was quieter and is the one to remember: while the
@@ -162,7 +162,7 @@ asset (the doc you clone game-world objects from — see
 2. Every a `persistent` entry in `fieldMeta` declared by mixins in the prototype
    chain.
 
-The walk is centralised in `MixinApi.getAllPersistentFields(constructor)`
+The walk is centralized in `MixinApi.getAllPersistentFields(constructor)`
 — `Document` calls it automatically. It is constructor-static (no
 instance/Stuff coupling), so the same walk serves the `Document` CRUD
 path **and** the Stuff `TemplateApplier` used by templates. A
@@ -204,7 +204,7 @@ loop.
 path → row — and answers a bare `find(content, { path })` from it.
 
 **Why it is allowed to hold the whole thing.** `content` is the authored
-world: on the shipped packs, 991 rows totalling under 600 KB. It is
+world: on the shipped packs, 991 rows totaling under 600 KB. It is
 read-mostly and read *by path*, thousands of times a boot — the clone
 pipeline's template load, and the zone walk's one read per ancestor path
 — and each of those was a serialized ~30 ms round trip.
@@ -954,7 +954,7 @@ keyed branch and clone a duplicate of a host that is already live.
 `key` is optional and simply **absent** (not null) on an unkeyed ref, so
 every record written before the change is byte-identical and restores
 unchanged, and keyless nested hosts (`DormRoom`, `ConsignmentShelf`) show no
-behaviour change.
+behavior change.
 
 Two related rules fall out:
 
@@ -1418,7 +1418,7 @@ The same face owns **encrypt-at-rest**: `PersistApi.sealString` /
 `EncryptedEnvelope` stored shape). `crypto` is outside `src/mud/`, so the
 cipher lives in the Api tier and `EncryptedStringMarshaller` is the
 field-level adapter over it — it keeps the envelope validation and the
-`Marshaller` shape, and holds no key. The key is memoised process-wide
+`Marshaller` shape, and holds no key. The key is memoized process-wide
 and lazily loaded; `_resetEncryptionKeyForTest` invalidates it.
 
 ## Collections, and the schema docs that describe them
@@ -1525,7 +1525,7 @@ is now a driver over three sources:
 | kind | count | where it comes from |
 |---|---|---|
 | **Authored** | 84 | the `indexes[]` of each schema doc |
-| **Text** | 3 of those | the same, with `text: true` — its drop-and-recreate-on-conflict recovery is BEHAVIOUR and stays in PM (`ensureIndex`, which since privacy-holes every planned index goes through: it also replaces a same-key index whose options conflict, codes 85/86) |
+| **Text** | 3 of those | the same, with `text: true` — its drop-and-recreate-on-conflict recovery is BEHAVIOR and stays in PM (`ensureIndex`, which since privacy-holes every planned index goes through: it also replaces a same-key index whose options conflict, codes 85/86) |
 | **Derived** | one loop | the `circleScope` partial on every STAMP collection (5 today) |
 
 The derived loop is a **consequence of another declaration**, not an
@@ -1804,7 +1804,7 @@ room's capture caught it wherever it happened to stand, BOTH records could
 carry it, and the next boot restored it twice: `expected singleton, found
 2`, boot dead. Verified live in the farming build (2026-08-31); the
 designation became **declared** the day after. A template authors its
-born-with content in the theatre vocabulary:
+born-with content in the theater vocabulary:
 
 - **`props:`** — the set dressing (fixtures, stock, furniture). Ordinary
   content: captured into the host's record and written back; the record is
@@ -1855,7 +1855,7 @@ non-Behaved one under `cast:`, or a thing you can only carry under
 >
 > ⭐ **Why `costume` and not `wardrobe`:** `lib/slot/Wardrobe.ts` already
 > means a *player's saved named outfits* (`wear formal` in one command).
-> The theatre distinction settles it — **wardrobe is the department and
+> The theater distinction settles it — **wardrobe is the department and
 > its rail of sets; a costume is what a given character wears in the
 > show** — so the two words are doing different jobs, correctly.
 Two touches carry the lifecycle:

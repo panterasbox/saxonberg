@@ -194,7 +194,7 @@ async function buy(s: Session, item: string): Promise<void> {
   expect(said, `buy ${item}: ${said}`).toMatch(/you buy/i);
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -337,7 +337,7 @@ suite('⭐⭐ drives 2–3 — a mend can be done badly, and again (AC 1, 4)', (
     await cloneHere(SMITHY, T.ingot, 6);
     // Berta keeps the forge on her shift; the untrained hand works at it.
     expect(await forgeLit(), 'Berta lights her forge').toMatch(/true/);
-    await practise(mender, 'appraisal', 10); // to READ the grade; the mend stays untrained smithing
+    await practice(mender, 'appraisal', 10); // to READ the grade; the mend stays untrained smithing
     const before = await say(mender, 'analyze condition miners-pick');
     expect(before, `before: ${before}`).toMatch(/fine work/);
     await say(mender, 'repair miners-pick');
@@ -347,7 +347,7 @@ suite('⭐⭐ drives 2–3 — a mend can be done badly, and again (AC 1, 4)', (
     expect(once, `mended once: ${once}`).toMatch(/It has been mended by/);
     const read1 = await say(mender, 'analyze condition miners-pick');
     expect(read1, `after one botch: ${read1}`).toMatch(/fair work/);
-    expect(read1).toMatch(/unpractised/);
+    expect(read1).toMatch(/unpracticed/);
     await say(mender, 'repair miners-pick');
     await new Promise((r) => setTimeout(r, 9_000));
     await mender.drainProse();
@@ -522,7 +522,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
   it('⭐ drive 8 — a player takes the second seat and is paid by the pair, at THEIR band', async () => {
     const first = await newPlayer('cobbler', COBBLER);
     const handle = first.handle;
-    await practise(first, 'leatherwork', 3);
+    await practice(first, 'leatherwork', 3);
     const applied = await say(first, 'job apply for cobbler');
     console.log(`[repair drive] apply → ${applied}`);
     expect(applied, `apply: ${applied}`).toMatch(/cobbler/i);
@@ -574,7 +574,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
 
 suite('⭐⭐ drive 9 — the heirloom keeps its name through its hilts (AC 14)', () => {
   it('its name and history on look; drawn, the blade keeps the name; re-hilted, the whole answers to it', async () => {
-    await practise(mender, 'smithing', 6); // the peened joint wants a novice smith
+    await practice(mender, 'smithing', 6); // the peened joint wants a novice smith
     const look = await examine(mender, 'Hollin');
     expect(look, `look heirloom: ${look}`).toMatch(/Hollin/);
     expect(look).toMatch(/three hilts/i);
@@ -615,7 +615,7 @@ suite('⭐⭐ drive 9 — the heirloom keeps its name through its hilts (AC 14)'
 });
 
 suite('⭐ drive 10 — a stranger reads what was done to a botched pick (AC 4)', () => {
-  it('consigned, it reads mended; with appraisal, by an unpractised hand', async () => {
+  it('consigned, it reads mended; with appraisal, by an unpracticed hand', async () => {
     mender.close();
     mender = await goTo(pickHandle, STORE);
     const put = await say(mender, 'shelf consign miners-pick --ask 6');
@@ -624,9 +624,9 @@ suite('⭐ drive 10 — a stranger reads what was done to a botched pick (AC 4)'
     try {
       const look = await examine(stranger, 'miners-pick');
       expect(look, `a stranger's look: ${look}`).toMatch(/mended/i);
-      await practise(stranger, 'appraisal', 10);
+      await practice(stranger, 'appraisal', 10);
       const read = await say(stranger, 'analyze condition miners-pick');
-      expect(read, `appraised: ${read}`).toMatch(/unpractised/);
+      expect(read, `appraised: ${read}`).toMatch(/unpracticed/);
     } finally {
       stranger.close();
     }

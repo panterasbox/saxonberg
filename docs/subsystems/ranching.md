@@ -10,7 +10,7 @@ the boundary acts, handling, the taps, and what happens at the end.
 ## Where it is proved — the campus farm
 
 `packages/content/eternal-university/content/world/eternal/campus-farm.yaml`
-(D103) is **small, real, and working**: modelled on Davis and Cal Poly,
+(D103) is **small, real, and working**: modeled on Davis and Cal Poly,
 which teach agriculture with an actual production unit on campus — small
 enough to walk, real enough to sell; students do the work; the unit is a
 teaching facility and a business at once. ⭐ It is the mechanism/expression
@@ -225,7 +225,7 @@ otherwise write in fall out of the ordering: underfeed and production dies
 first, then growth, then condition, then the animal; a cold snap raises
 maintenance (`ThermalRegulation` spends satiation to hold the setpoint), so
 milk drops at constant feed and shelter is load-bearing rather than
-decorative. Two optimisation idioms on one reconcile engine — a player who
+decorative. Two optimization idioms on one reconcile engine — a player who
 learns both has learned two real things, not one thing twice. (Graduated
 from the ranching slate, 2026-09-19.)
 
@@ -343,13 +343,13 @@ semantics, which is a faucet wearing a hat. The rate scales with
 
 ### ⭐⭐⭐ The feedback law — and two of the three rows changed
 
-`behaviour` says what NEGLECT costs. What decides how each product PLAYS
+`behavior` says what NEGLECT costs. What decides how each product PLAYS
 is whether the act of taking feeds back on the rate, and asking that
 question reversed two of these three:
 
-| | behaviour | neglect | the judgment at the act |
+| | behavior | neglect | the judgment at the act |
 |---|---|---|---|
-| **milk** | `expire` | she **dries off** for that lactation — a large **slope**, not a cliff | ⭐ **none, and that is the finding.** Lactation is demand-driven, so a take always empties her and holding some back would suppress her rather than save it. What the player trades is **attendance against her rate** — labour |
+| **milk** | `expire` | she **dries off** for that lactation — a large **slope**, not a cliff | ⭐ **none, and that is the finding.** Lactation is demand-driven, so a take always empties her and holding some back would suppress her rather than save it. What the player trades is **attendance against her rate** — labor |
 | **eggs** | `accrue` | ⚠ **REVERSED.** Not *they spoil in the nest* — a clean unwashed egg keeps for weeks. A hen is an **indeterminate layer**: a full clutch left sitting makes her **broody**, and she stops laying | ⭐ take the clutch and she starts again, or leave it and she stops. One state flag, no invented punishment |
 | **wool** | `continuous` | a worse fleece, and a hot sheep | none at the act — but ⭐ the year is **recorded** now (`TapState.worst`), carried away by the take and stamped onto the fleece's grade band. A ewe who went hungry in February carries the break in June, and feeding her up afterwards does not heal it |
 
@@ -399,7 +399,7 @@ not *what is it doing*.
 Recorded because both came from the plan rather than the requirements,
 and the test suite is what caught both:
 
-- **`TapState.vigour`** (a milk suppression curve) is
+- **`TapState.vigor`** (a milk suppression curve) is
   **unimplementable**: `ceiling = perGameDay × windowDays`, so she fills
   to her ceiling exactly as her window closes and the region where she
   sits full and suppresses herself is *empty by construction*.
@@ -430,7 +430,7 @@ A boar cut young is a barrow and a cockerel a capon; the herd-scale acts
 (cut this year's calves, milk the herd) are
 [population-biology-slate](../slates/engine/population-biology-slate.md)'s. So
 **lambing in spring is a consequence of the calendar** rather than a
-flavour decision. The refusal names the daylength, because *"the days are
+flavor decision. The refusal names the daylength, because *"the days are
 still too long, she will not take"* is something a player can act on.
 Nobody authors a lambing date, and that is the whole idea.
 
@@ -443,7 +443,7 @@ has gestated.
 
 > ⚠ The first cut incremented the tally the instant the verb was typed,
 > while telling the player *"it will be 145 days"* — so gestation was
-> **announced and not modelled**, the offspring were born adult (every
+> **announced and not modeled**, the offspring were born adult (every
 > head read as a flat 400 days old forever), and the herd was an
 > unbounded faucet for the length of a season. It also claimed the
 > offspring's character was *"seeded from its parentage, which gives
@@ -500,9 +500,9 @@ distinct point on the real-life attention scale:
 
 ## Working animals (D40–D42)
 
-**Draught power is body mass; there is no new mechanism.** A person is
+**Draft power is body mass; there is no new mechanism.** A person is
 ~70 kg and an ox is 700, so an ox is worth about ten of you and **that
-ratio is authored nowhere**. By hand ploughing is punishing; with an ox
+ratio is authored nowhere**. By hand plowing is punishing; with an ox
 it is work — which makes the ox a genuine capital investment. ⚠ And an ox
 eats whether or not it works.
 
@@ -513,7 +513,7 @@ bond an economic consequence **without giving any livestock a bond
 stat**. Three jobs: it herds, it guards (a dog in the yard is why the fox
 does not come), and it keeps deer off the crop.
 
-⚠ It cannot do the acts that need judgement about THIS animal — the
+⚠ It cannot do the acts that need judgment about THIS animal — the
 draft, the cull, the paddock move. That is the batchable test's other
 side.
 
@@ -615,7 +615,7 @@ rather than inside ranching.
 
 ⚠⚠ **D45 scopes all of it.** What accrues in your **absence** is a slope;
 what happens in your **presence** may be a cliff; **weather is neither**,
-because it is not a judgement on you.
+because it is not a judgment on you.
 
 - ⭐⭐ **The hay fire** — hay put up wet heats until the barn burns, weeks
   after a mistake that was invisible at the time. No roll anywhere in it:
@@ -630,7 +630,7 @@ because it is not a judgement on you.
   die too, because that is what an unbreathable medium does. ⚠ The one
   hazard that punishes courage rather than negligence.
 - ⭐⭐ **The fox** kills the lot and carries one off — a sudden total loss
-  in one night, with a real defence (a dog stops it outright, no roll)
+  in one night, with a real defense (a dog stops it outright, no roll)
   and a **commons** dimension: predators range across parcels, so
   abatement is a hired job on the shipped work-contract substrate (D64).
 - **Handling injury** — see above.

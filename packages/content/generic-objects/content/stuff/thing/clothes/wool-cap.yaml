@@ -6,7 +6,7 @@ data:
   shortDescription: wool cap
   keywords: [cap, "wool cap", hat, wool, knit]
   longDescription: >
-    A close-knitted cap of oiled grey wool, long enough to pull down over the ears.
+    A close-knitted cap of oiled gray wool, long enough to pull down over the ears.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
   mass: 0.08

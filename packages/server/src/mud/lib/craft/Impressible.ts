@@ -4,7 +4,7 @@
  * MEDIUM that takes it, declared as what the thing IS. The medium decides
  * what that makes of it — a leather-hard pot takes its maker's mark
  * (`GreenwareMixin`); a sand flask or a wax block takes an impression of
- * the whole pattern (`MouldMixin`, moulding W7).
+ * the whole pattern (`MoldMixin`, molding W7).
  *
  * ⚠ A blank struck on a die is NOT an impression: a strike needs the
  * hammer's blow energy, which a press does not carry — that is
@@ -38,7 +38,7 @@ export type ImpressRefusal =
   | ActRefusal<'too-dry', { act: 'trim' | 'stamp' }>
   | ActRefusal<'not-markable'>
   | ActRefusal<'no-mark'>
-  // a mould
+  // a mold
   | ActRefusal<'already-impressed', { held: string }>
   | ActRefusal<'occupied'>
   | ActRefusal<'no-shape'>

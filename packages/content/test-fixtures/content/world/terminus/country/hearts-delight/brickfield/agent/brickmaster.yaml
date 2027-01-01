@@ -30,4 +30,4 @@ data:
         pool:
           - { kind: free, value: "rubs a crumb of clay between finger and thumb, and nods at the heap." }
           - { kind: free, value: "kicks the edge of a heap to see how it breaks." }
-          - { kind: say, value: "Dig it in the autumn, let the frost at it all winter, and it'll mould like butter in the spring." }
+          - { kind: say, value: "Dig it in the autumn, let the frost at it all winter, and it'll mold like butter in the spring." }

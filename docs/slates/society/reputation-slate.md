@@ -14,7 +14,7 @@
 Working slate for the platform's answer to the D&D **charisma** stat —
 and its dark twin, **notoriety**. The short version: charisma here is
 **measured, never assigned**. It's an *output* derived from real social
-behaviour, not an *input* die-roll. This is the "value as physics, not
+behavior, not an *input* die-roll. This is the "value as physics, not
 RPG" stance applied to social standing.
 
 Built on [recognition](../engine/recognition-slate.md) + the
@@ -95,7 +95,7 @@ fewer tells it takes), and whether scrutiny is *automatic* (a vigilant
 guard runs the match passively; a distracted farmer never looks). That
 last keeps it physics-not-RPG: not a die roll, *did someone bother to
 look* — deterministic on features + attention, and attention is
-behaviour.
+behavior.
 
 **Counter-play (it's a game, not just punishment):**
 
@@ -287,7 +287,7 @@ being a reinterpretation of the other.
 - **Bucket storage / notification / display verbosity** — social-graph
   (storage half shipped as `ContactsMixin`).
 - **The reactions substrate itself** — [reactions](../engine/reactions-slate.md).
-- **NPC behaviour that consumes reputation** (pricing, gates, gossip,
+- **NPC behavior that consumes reputation** (pricing, gates, gossip,
   bounty-hunting) — npc-behavior.
 - **Trust-tiered moderation** — comms slate.
 - **Cross-player reputation analytics** — the OLAP/BI firehose; a

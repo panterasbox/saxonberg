@@ -130,7 +130,7 @@ throws *"raised a prompt this helper cannot answer … give the command a
 less ambiguous target."* That advice is wrong for this case and sent the
 sweep hunting ambiguity that did not exist.
 
-⭐ **The lesson is mine, not the harness's:** I generalised from the
+⭐ **The lesson is mine, not the harness's:** I generalized from the
 second shape to the first and wrote down that the harness lies. It does
 not, in the case that actually recurs most — it lies only when
 `awaitPrompt` times out, and distinguishing *no prompt* from *an
@@ -190,7 +190,7 @@ that found it, applied to the sweep's own prose.
 ⚠⚠ **How the error was made, and it is the instructive part.** The
 original search was for `colony|swarm` and never for **`nuc`**. The
 beekeeper's word for a starter colony is a nucleus, the counter's own
-comment calls it *"ONE labelled faucet: the bees themselves"* and explains
+comment calls it *"ONE labeled faucet: the bees themselves"* and explains
 in four lines why it is one line at par 1 rather than a par on every
 product — and the search that produced *"beeswax has no supply"* could not
 see the word. An absence found by grep is only as good as the vocabulary
@@ -213,7 +213,7 @@ recipe, two fats* remains unit-proven in `CraftingLogic.dipped.test.ts`
 through the real resolve.
 
 ⭐⭐ **The lesson worth keeping from the whole episode** is not about bees.
-It is that *a premise stated once gets cited* — this one travelled from a
+It is that *a premise stated once gets cited* — this one traveled from a
 grep, into a test title, into a slate's status block, and was quoted back
 in planning for two builds before anybody checked the counter. Three
 documents agreeing is not evidence when all three descend from one
@@ -497,7 +497,7 @@ the engine already computes, rather than as a new mechanism.
 
 ⚠ That is the whole appeal and also the whole risk: a criterion that
 judges a PERSON needs its appeal and its entrenchment tier named
-(lens 7), and *"the inspector condemned your carcass"* is a judgement
+(lens 7), and *"the inspector condemned your carcass"* is a judgment
 with real money behind it. → the governance limb.
 
 ---
@@ -521,15 +521,15 @@ Both found by reading `packages/wire/.wire/server.log` while chasing a
 drive hang, both verified as **master's and untouched by this branch**,
 and both offered to their owning trade rather than fixed here.
 
-### ⛔⛔ `grain-whisky-aging` fails to stand up at boot — the grain half of a blend does not mature
+### ⛔⛔ `grain-whiskey-aging` fails to stand up at boot — the grain half of a blend does not mature
 
 ```
-MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whisky-aging'
+MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whiskey-aging'
   failed to stand up: RangeError: MaturationProfile.setTurnDays: days must be
   positive, got 0
 ```
 
-`grain-whisky-aging.yaml` authors **`turnDays: 0`** and the setter demands
+`grain-whiskey-aging.yaml` authors **`turnDays: 0`** and the setter demands
 a positive number, so the profile **never joins the roster.** Shipped by
 the whiskey-styles build (`806eef1ae`, W4). ⚠ The row's own prose
 describes the maturation it is supposed to drive — *"it comes good sooner,

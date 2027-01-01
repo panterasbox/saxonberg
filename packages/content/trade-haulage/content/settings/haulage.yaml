@@ -26,7 +26,7 @@ settings:
 
   # The flat handling charge on any carriage, however small — the reason
   # somebody with one crate still pays for a clerk's attention. It is
-  # what keeps a one-item haul from being free labour.
+  # what keeps a one-item haul from being free labor.
   - key: haulage.npcMinimumMinor
     value: "3"
 

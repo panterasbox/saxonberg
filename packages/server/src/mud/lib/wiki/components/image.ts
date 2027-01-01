@@ -56,7 +56,7 @@ export const component = class WikiImage {
       ];
     }
     // A key that tries to escape its bucket is refused rather than
-    // normalised: the client joins it to a base URL, so `../` in a key
+    // normalized: the client joins it to a base URL, so `../` in a key
     // is a request to fetch something the bucket was not meant to
     // serve. Refusing names the problem; silently stripping hides it.
     if (key.includes('..') || key.startsWith('/') || key.includes('://')) {

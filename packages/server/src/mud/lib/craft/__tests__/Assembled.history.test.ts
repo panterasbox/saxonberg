@@ -245,7 +245,7 @@ describe('⭐ fade by the one sun law (D8)', () => {
     expect(s).toBeLessThan(1);
     expect(s).toBeGreaterThan(0.7);
   });
-  it('a year or more in the open leaves next to no colour', async () => {
+  it('a year or more in the open leaves next to no color', async () => {
     expect(strength(await dyedCoat([{ in: ENV('open-air'), years: 1 }], '/x/thing/dh-g3'))).toBeLessThan(0.01);
   });
   it('⭐ the airing and the history are ONE law: a short span gives the airing’s own dose', () => {

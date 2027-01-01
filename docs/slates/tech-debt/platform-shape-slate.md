@@ -28,10 +28,10 @@ and everything needs to report to some caching layer that's maintaining these co
    glaze on Burner; irrigation and sowing on Soil; dive decompression on Respiration; glass and ice, doneness and
    seasoning in CraftingLogic; and ~15 more (header-test audit). Trade packs have a `src/lib/` for this and none of it
    uses it.
-3. **Asking what a host is instead of letting it answer.** `isMould`/`isGreenware`/`isMaturing` inside Thermal;
+3. **Asking what a host is instead of letting it answer.** `isMold`/`isGreenware`/`isMaturing` inside Thermal;
    `fuelSource().kind === 'worked'` ×7 in Burner; `isGrowing && isAreaCrop` in Container; a run of receiver checks in
    the pour. Four mixins have exactly one host, so "what every host has" quietly became "what Creature/Plant has".
-4. **A subsystem with a doc but no Logic lands in its neighbour** (~7,000 lines): credit in ContractLogic, the
+4. **A subsystem with a doc but no Logic lands in its neighbor** (~7,000 lines): credit in ContractLogic, the
    broadcast half in StreamLogic, mortality in ConditionLogic, assembly in CraftingLogic, routing and the map in
    NavigationLogic, spawning in ResidencyLogic.
 
@@ -81,7 +81,7 @@ The full tables are in `docs/audits/` (2026-12-24): `scan-census.md` (607 hits, 
 | class | verdict | ≈ lines misplaced | what |
 |---|---|---|---|
 | Avatar | — | 1,500 | session life (→ `HasInteractive` socket + **`PlayerMixin`**, owner's name), body state (→ person), shell (→ shell mixins); `onDestruct` never chains `super` (#265) |
-| Vitals | kitchen sink | 1,980 | treatment, blood bank, sleep, surgery, magic/shock, moult/form |
+| Vitals | kitchen sink | 1,980 | treatment, blood bank, sleep, surgery, magic/shock, molt/form |
 | Thermal | kitchen sink | 1,830 | sugar/salt phase engine, firing kinetics, heat-source lookup |
 | Atmospheric | split | 1,230 | building envelope, weather locality |
 | Growing | split | 900 | field harvest/swath, specimen reads |

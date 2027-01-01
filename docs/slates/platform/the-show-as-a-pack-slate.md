@@ -73,7 +73,7 @@ saxonberg players to have on their phones that's made just for interacting with 
 
 ## Open questions
 
-- **The root.** `/system/…` (*true whether or not anyone participates*) does not fit a show; a show is practised.
+- **The root.** `/system/…` (*true whether or not anyone participates*) does not fit a show; a show is practiced.
   Probably its own root kind or a `/trade/broadcasting` — decide by the namespace-axes table.
 - **Programs.** Is a program (the show's standing record, its channels, its calendar) platform — anyone may run a
   channel the game relays — or the show's? Linking and relays say platform; agenda, segments and the log say show.

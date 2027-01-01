@@ -253,7 +253,7 @@ describe("the cold and refused paths", () => {
   });
 });
 
-describe("the centre chip's kind", () => {
+describe("the center chip's kind", () => {
   it("prints what the SERVER said the subject is", () => {
     /*
      * The plan states the chip as *"cast-iron anvil · thing · 6

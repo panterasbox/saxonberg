@@ -1,4 +1,4 @@
-# The crossroads landing — where a traveller steps off the Line onto the
+# The crossroads landing — where a traveler steps off the Line onto the
 # frontier. A DESIGNED room (a real foretaste of the wilds per the staging
 # doc), not a stub: the graded street gives out here, two buildings face each
 # other close enough to argue, a contested board leans between them, and the
@@ -20,7 +20,7 @@ data:
 
     Two buildings face each other across the street, close enough to argue. On the left, whitewashed and straight, a charter office, a lantern burning in its window in broad day. On the right, a lean-to that smells of pine shavings and cold, a shingle that just reads BARLOW. Between them, on a leaning post, a board — an official notice with something amended under it in charcoal. And past them both the road runs on into a treeline that has gone quiet, the particular quiet of woods with something listening in them. Somewhere in there, close, something huffs.
 
-    Behind you the Teleport Authority terminal hums at the kerb — the Line, the way back to Terminus and the counted world. Ahead is everything that is going to try to kill you.
+    Behind you the Teleport Authority terminal hums at the curb — the Line, the way back to Terminus and the counted world. Ahead is everything that is going to try to kill you.
   coords:
     x: 0
     y: 0
@@ -75,6 +75,6 @@ data:
       description: |
         The graded surface runs out a hundred paces south of the buildings and becomes a cart track between two shoulders of hill, going back the way the freight comes: over the pass, down the Delight, and eventually into a city that has counted everything. Nobody walks it for pleasure.
     line:
-      keywords: [line, terminal, tpa, kerb]
+      keywords: [line, terminal, tpa, curb]
       description: |
-        The Teleport Authority terminal — the Line — hums at the kerb where the graded road ends. It runs one way from here: back to Terminus, and the counted world. `tpa` reads the board; there's no fare on the ride home.
+        The Teleport Authority terminal — the Line — hums at the curb where the graded road ends. It runs one way from here: back to Terminus, and the counted world. `tpa` reads the board; there's no fare on the ride home.

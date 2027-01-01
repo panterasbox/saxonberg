@@ -178,7 +178,7 @@ socket for the ore in their pack.
 |---|---|---|
 | `depth` | **capacity** — 80/120/180 pt | the tank |
 | `serenity` | **recovery rate** | the refill |
-| `composure` | **resistance to being patterned by another** (the Reeve Line, `C = C_band·(f + (1−f)·m)`) | ⚠ a *defence* stat, **not** a spend limit |
+| `composure` | **resistance to being patterned by another** (the Reeve Line, `C = C_band·(f + (1−f)·m)`) | ⚠ a *defense* stat, **not** a spend limit |
 
 > ⚠⚠ **There is no discharge-rate cap anywhere.** The faculty models how much
 > you hold and how fast it comes back, and says nothing about how fast you can
@@ -188,7 +188,7 @@ socket for the ore in their pack.
 ⭐⭐⭐ **And the concept already exists, on the wrong host.** Decision 6:
 *mana moves by contact and **conduction**, like charge*, adding **mana
 conductivity as a material field.* **A caster is a conductor whose conductance
-is unmodelled.** So the proposal is not a new concept — it is an existing,
+is unmodeled.** So the proposal is not a new concept — it is an existing,
 already-decided material field reaching the one host that lacks it:
 
 > ⭐⭐⭐ **A fourth faculty band: conductance — how much mana you can pass per
@@ -203,7 +203,7 @@ already-decided material field reaching the one host that lacks it:
 - ⭐⭐ **The great work becomes impossible for a person even with infinite
   fuel**, because no faculty can pass GJ/s. So it needs **conductors in
   parallel — a ritual — or a non-living conduit — an apparatus.** *The
-  mechanism generates the ritual*, instead of the ritual being flavour, and the
+  mechanism generates the ritual*, instead of the ritual being flavor, and the
   apparatus is the epoch ladder.
 - ⭐⭐⭐ **The failure mode is not invented: a conductor over its rating
   HEATS.** `electricity.md` already ships the Ohm's-law core and
@@ -228,8 +228,8 @@ extent those constraints should exist"* — and it is checkable.
 **1. `PriceList.ts`'s docstring cites a result it does not implement.** The
 comment reads *"`transform` is prohibitive, and that is the point: material
 transformation is priced out by **~10⁶** (chemical bonds in eV against…)"*.
-The table reads `transform: 1000`. ⚠⚠ **10³, not 10⁶** — and `VERB_LABOUR` is
-a **labour** multiplier feeding a derived rarity, not a mana cost at all. So
+The table reads `transform: 1000`. ⚠⚠ **10³, not 10⁶** — and `VERB_LABOR` is
+a **labor** multiplier feeding a derived rarity, not a mana cost at all. So
 **the transform ruling is enforced by a rarity knob wearing the physics'
 clothes**, and the effect is to make the verb **dead rather than expensive**.
 *Dead is the loss.* The physics says *unaffordable to a person*; the price list
@@ -242,7 +242,7 @@ work, and **specification difficulty is exactly what a skill ladder is for.**
 Using it as a second veto converts a hard problem into an impossible one.
 
 ⭐ **Three of the constraints in this area are physics and earn their keep:**
-*once is cheap, held is dear* (it decides design questions without a judgement
+*once is cheap, held is dear* (it decides design questions without a judgment
 call — lamp over glowlight, iron lock over held lock, ward as a utility bill) ·
 **the one-way coupling**, which is the quiet load-bearer, because **it is what
 makes magic an ECONOMY at all** (if a waterwheel made mana, mana would be free
@@ -258,7 +258,7 @@ numbers somebody set once.**
 2. **Derive the burst ratio** rather than asserting 20 kW — from a force
    bolt's intended effect, backwards.
 3. **Re-price `transform`** as *expensive* rather than *absent*, now that Part
-   4's chain can supply a works; and decide whether `VERB_LABOUR` should carry
+   4's chain can supply a works; and decide whether `VERB_LABOR` should carry
    the physics claim at all, or whether the claim belongs on the mana cost.
 4. **Does conductance correlate with a material's mana conductivity?** Open
    question 7 already asks the electrical/mana version; this is the body one.
@@ -406,13 +406,13 @@ a band.
 ### ⭐ Decision 7 — mana PARTITIONS, and leaks a little every pass
 
 When you evaporate mana-bearing water, does the mana stay with the residue or
-leave with the vapour? Three answers were available; the third is the one that
+leave with the vapor? Three answers were available; the third is the one that
 makes refining a **trade** rather than a boil:
 
 | | Consequence |
 |---|---|
 | stays with the residue | distillation concentrates it — refining is trivial |
-| leaves with the vapour | collect the condensate — trivial, inverted |
+| leaves with the vapor | collect the condensate — trivial, inverted |
 | ⭐ **partitions between both** | **fractional separation, multiple passes, a purity ladder** |
 
 **Partitioning is the decision**, plus a small **volatility loss to ambient on
@@ -556,7 +556,7 @@ cannot do.
 1. ✅ **You still cannot farm mana into existence.** No agricultural loop
    creates mana, so decision 3 survives — this is the loophole that would
    otherwise launder "extractive, never manufactured" through a field.
-2. ⭐ **Mana-fertilised farming is nonetheless a real industry**, whenever the
+2. ⭐ **Mana-fertilized farming is nonetheless a real industry**, whenever the
    product's premium exceeds (mana in + farming cost).
 
 #### ⭐⭐ What justifies the premium — and it is not convenience
@@ -579,23 +579,23 @@ satiation and hydration, so a crop hitting all three is literally **the
 caster's field ration** — which an army quartermaster buys, and that is a far
 larger customer than any individual mage.
 
-#### ⭐⭐ Two ways to supply the farm — and it is labour versus capital
+#### ⭐⭐ Two ways to supply the farm — and it is labor versus capital
 
 | | Casters on the payroll | Bought refined mana |
 |---|---|---|
 | What it is | an **ambient-harvesting machine** — each caster a small trickle refilled from the air | a purchased input |
 | Scales by | **hiring** | **investing** |
-| Character | labour-intensive, low capital, scales badly | capital-intensive, scales well |
+| Character | labor-intensive, low capital, scales badly | capital-intensive, scales well |
 
 > **Which wins depends on wages against the mana price.** That is **factor
-> substitution** — the labour-versus-capital decision that drives
-> mechanisation — so a mana farm *mechanises over its lifetime* for exactly
+> substitution** — the labor-versus-capital decision that drives
+> mechanization — so a mana farm *mechanizes over its lifetime* for exactly
 > the reasons real farms did. A smallholder uses hands; a large operation buys
 > the input.
 
 ⚠ **Keep the political texture rather than sanding it off.** Paying people for
 what their bodies slowly accumulate has uncomfortable real analogues — plasma
-donation, sharecropping. In a world with a dockers' hall and a labour
+donation, sharecropping. In a world with a dockers' hall and a labor
 movement, that is a feature.
 
 #### Does the market exist? It passes the register's own test
@@ -625,9 +625,9 @@ incidental:**
 > material comes in from the frontier; Terminus's cheap hydro concentrates it
 > (refining costs energy, Part 4); refined mana is sold locally and exported.
 
-**This is aluminium, exactly.** Smelters locate at cheap hydro — Iceland,
+**This is aluminum, exactly.** Smelters locate at cheap hydro — Iceland,
 Norway, Quebec, the Pacific Northwest — and import bauxite from the tropics,
-because ore is cheap to ship and electricity is not. *Aluminium is solid
+because ore is cheap to ship and electricity is not. *Aluminum is solid
 electricity.* Making Terminus a **processing** city rather than a **resource**
 city buys four things at once: an industry that is not merely "the city," a
 trade route for [freight](../trades/freight-slate.md), an economic reason the frontier
@@ -670,7 +670,7 @@ on the shipped map, with no new worldbuilding:**
 | **sacred** | the **clergy** — the Sanctuary is *below* the campus | it is not a resource at all |
 | **civic** | the **locality** ([governance](../../subsystems/governance.md) ships) | it is public |
 | **capital** | **Aevex · Goodkin · Vionne · Hollis** | name a price |
-| **labour** | the **dockers' hall**, Wharfside | it is jobs |
+| **labor** | the **dockers' hall**, Wharfside | it is jobs |
 | **security** | the **Garrison**, already guarding the northern approaches | ⭐ guarding *what*, exactly? |
 
 That last row is the tell that the geography was already pointing here.
@@ -681,7 +681,7 @@ That last row is the tell that the geography was already pointing here.
 **"fog off the confluence."** Decision 7 says mana is **volatile and leaks to
 ambient on every disturbance.**
 
-> **The fog IS the deposit venting.** A line of existing flavour text becomes
+> **The fog IS the deposit venting.** A line of existing flavor text becomes
 > the visible signature of the source, with nothing invented to join them.
 
 And it pays off mechanically: Terminus carries **high ambient mana**, so
@@ -691,7 +691,7 @@ of one weather line already written.
 
 ⭐ **The import economy survives intact**, because all three hold at once:
 **rich ambient** (free, everywhere, good for casters) + a **protected
-deposit** (too sacred and too small to industrialise) + **imported raw
+deposit** (too sacred and too small to industrialize) + **imported raw
 material** for the refineries. The tension between the three *is* the story.
 
 ### The hooks the systems already generate
@@ -726,7 +726,7 @@ the mana runs out). The science → [arcane-science.md](../../arcane-science.md)
 creates matter* survives as an affordability argument about creation),
 § Control·Body and the terminal network (teleport is Control·Body, no
 fourteenth noun; the cost is SPECIFICATION — a terminal is a pre-specified,
-surveyed destination and `register` is the traveller being specified into
+surveyed destination and `register` is the traveler being specified into
 the system; the fare table: altitude · mass · **no distance**; *you can only
 teleport yourself*). Code: `MagicLogic.relocationCostImpl` (mass + borne
 burden × g × Δh, no distance term), `arcane-library/.../Spell/teleport.yaml`
@@ -747,7 +747,7 @@ The impulse half shipped: `ManaPoweredMixin` declares `DrawMode = 'impulse' |
 battery-shaped draw per use, fed by a cell, the city line, or a person in
 contact, the supply chosen per row (`fasttravel.md` § The gate runs on mana,
 § The three supplies; Terminus line-fed, the frontier on cells). `status`
-now DERIVES from supply, so the grey light has its cause (§ The condition).
+now DERIVES from supply, so the gray light has its cause (§ The condition).
 ⚠ Nothing yet reads `'binding'`: no device draws per second and no binding
 lapses when its reservoir runs dry — that half is the build item.
 
@@ -855,13 +855,13 @@ Two economies, separated by mechanism rather than by rule:
 | | supply | bounded by |
 |---|---|---|
 | **grid / machine power** | nodes, hydro, fire | the site — Ricardian rent |
-| ⭐ **item charge** | **caster labour** | metabolism, and it is *capped* |
+| ⭐ **item charge** | **caster labor** | metabolism, and it is *capped* |
 
 ⭐⭐ And that yields the best version of Part 7's development arc, now
 *mechanically* true instead of asserted:
 
 > **Magic power is expensive because it is HAND-MADE. The grid is cheap
-> because it is mechanised.** Artisanal → industrial, which is the actual
+> because it is mechanized.** Artisanal → industrial, which is the actual
 > history, and here it is a consequence of the coupling rather than a
 > balance decision.
 
@@ -875,7 +875,7 @@ decision that can silently undo the item economy.**
 ⭐ Note the build's own instinct points the same way: `transfer` is
 **gated at `novice` on purpose** — *"it is the part that makes a mage useful
 to other people. Gating it high would turn a service anyone can sell into a
-specialist's monopoly."* **Charge is meant to be a broad labour market, not
+specialist's monopoly."* **Charge is meant to be a broad labor market, not
 a chokepoint** — which an industrial node would flatten.
 
 ⚠⚠ **This section is now partly CONTRADICTED by canon and kept anyway.**
@@ -1034,7 +1034,7 @@ reconcile the two before authoring nodes.
 # Part 7 — What this does to the wood question
 
 The supply-chain thread asked what is possible with wood alone. Answer
-unchanged, but now with an upper storey:
+unchanged, but now with an upper level:
 
 - **Wood alone supports the complete pre-industrial economy** —
   agriculture, distilling, ironworking (via charcoal, ~1900 K), glass,
@@ -1069,7 +1069,7 @@ industry) still holds and is why it is kept as doctrine rather than cut.
    pack's own Q3 above, which answers the question for a farmed **soil**
    deposit; this is the same question asked of a **grid-power** node.)
 4. ⚠ **Does the demurrage rate apply to a GRID, or only to stored charge?**
-   3%/month on a wand is flavour; 3%/month on a utility's inventory is a
+   3%/month on a wand is flavor; 3%/month on a utility's inventory is a
    business model. *Leans: storage decays, flow does not* — which is a
    real advantage of being on the line and another reason the grid's edge
    matters.
@@ -1105,9 +1105,9 @@ industry) still holds and is why it is kept as doctrine rather than cut.
 | ✳ **Refining** | a crafting transform; cost in real joules | **rides [crafting](../../subsystems/crafting.md) + [fire](../../subsystems/fire.md)** |
 | ✳ **Deposits** | ownable ground | **rides [parcel](../../subsystems/parcel.md)** |
 | ✳ **Mana as a supply commodity** | the third one; ⭐ **volume-tiered** — retail / bulk contract / pipe (Part 5) | **rides [supply](../trades/supply-design-pack.md)** |
-| ✳ **Mana-fertilised cropping** | soil mana as a `feed`-able input; the premium rides bioavailability + extended release | **rides smallholding + metabolism** |
+| ✳ **Mana-fertilized cropping** | soil mana as a `feed`-able input; the premium rides bioavailability + extended release | **rides smallholding + metabolism** |
 | ⭐⭐ **Device mana reservoirs** | impulse → battery (per use) · binding → wired (per second); a lapsed binding when it runs dry | **new — `ChargedMixin` is most of the battery half** |
-| ⭐ **TPA retrofit** | teleport as a real Control·Body effect: fare = `mgh` (altitude × mass), **distance-free**; supply per terminal; the `status` seam gains `dry` | **rides [fasttravel](../../subsystems/fasttravel.md) — the status seam + grey light already ship** |
+| ⭐ **TPA retrofit** | teleport as a real Control·Body effect: fare = `mgh` (altitude × mass), **distance-free**; supply per terminal; the `status` seam gains `dry` | **rides [fasttravel](../../subsystems/fasttravel.md) — the status seam + gray light already ship** |
 
 **4. Verbs & affordances.** **No new verbs.** Drawing on a flask is `drink` /
 `fill` / the charge economy; refining is `craft`; assaying is `analyze`.
@@ -1146,7 +1146,7 @@ Still open outside `arcane-science.md`:
 ## Part 9 — ⚠ Dangers
 
 **1. The second exemption, relocated.** The old model's discipline — *"every
-time magic appears to need a second exemption, that is a modelling error"* —
+time magic appears to need a second exemption, that is a modeling error"* —
 must survive the change. **The postulate now breaks locality AND adds one
 quantity. That is the whole budget.** A third exemption is still a bug.
 
@@ -1199,9 +1199,9 @@ their physics differs — exactly as power, gas and water do.
   arc (Part 5) lets a player *feel* the moment buying becomes worse than
   building. That is transaction-cost economics learned by hitting it, not by
   reading Coase.
-- ⭐⭐ **Factor substitution and mechanisation** — casters-on-the-payroll vs
-  bought input is labour vs capital, decided on relative prices, and a farm
-  that mechanises over its lifetime for the same reasons real farms did.
+- ⭐⭐ **Factor substitution and mechanization** — casters-on-the-payroll vs
+  bought input is labor vs capital, decided on relative prices, and a farm
+  that mechanizes over its lifetime for the same reasons real farms did.
 - ⭐ **Industrial location** — why a smelter sits at cheap power and imports
   its ore (Part 5b). Terminus is the worked example, and the answer is
   legible from a map.
@@ -1725,7 +1725,7 @@ system's work.
    ⭐ **Can a deposit be exhausted permanently, or only drawn down?** Decision
    3 makes mana unmanufacturable, so a *dead* deposit is dead forever — which
    is real (aquifers, oil fields) and gives prospecting genuine stakes, but it
-   also means a griefer or a careless neighbour can destroy a shared asset
+   also means a griefer or a careless neighbor can destroy a shared asset
    irreversibly. *Lean: drawn-down-not-destroyed for shared sources*, with the
    common-pool quota doing the work; permanent exhaustion reserved for
    authored content beats.

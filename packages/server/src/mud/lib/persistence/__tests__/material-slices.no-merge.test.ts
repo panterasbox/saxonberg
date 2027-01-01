@@ -3,7 +3,7 @@
  *
  * The design turns on one asymmetry. `ForkableMixin.applyForkedState`
  * applies a slice by calling `mergeSlice_<Name>` ON THE TARGET. So if
- * material body-state travelled the ordinary Forkable route, every
+ * material body-state traveled the ordinary Forkable route, every
  * `VitalsMixin` host would need a `mergeSlice_Vitals` — corpse and living
  * body alike — and that method would be precisely the "trusted mixin
  * escape" the design forbids. One call, and a corpse walks again.
@@ -100,7 +100,7 @@ describe('material fork slices are fork-only', () => {
   it('adoptMaterialState is the only way in, and it is gated', () => {
     const corpse = makeStuff(() => new Creature());
     // Called from a test — i.e. not from the death choreography — the
-    // security gate refuses. That refusal IS the defence-in-depth behind
+    // security gate refuses. That refusal IS the defense-in-depth behind
     // the missing `mergeSlice_`.
     expect(() =>
       corpse.adoptMaterialState({ CauseOfDeath: { causeOfDeath: 'forged' } }),

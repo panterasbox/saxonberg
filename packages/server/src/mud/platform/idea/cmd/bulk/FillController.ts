@@ -85,7 +85,7 @@ export default class FillController extends CommandController<FillModel> {
 
     const remaining = toSlot.remaining();
     const amount: TransferAmount = Number.isFinite(remaining)
-      ? { kind: 'measure', litres: remaining, mode: 'lenient' }
+      ? { kind: 'measure', liters: remaining, mode: 'lenient' }
       : { kind: 'all' };
     const result = BulkableApi.transfer(fromSlot, toSlot, amount);
     for (const note of result.notes) context.note(note);
@@ -110,7 +110,7 @@ export default class FillController extends CommandController<FillModel> {
     }
 
     // ⭐⭐ Escape: a GAS into something that will not hold it. ⚠ Checked
-    // BEFORE the `applied <= 0` arm, because an escape DID move litres —
+    // BEFORE the `applied <= 0` arm, because an escape DID move liters —
     // out of the source and into the room's air — so "you can't fill it"
     // would be both wrong and dangerous.
     if (result.status === 'escaped') {

@@ -1563,7 +1563,7 @@ everyone, just like the legislature is"* — there is no standing body of judges
   the floor, for cause (the impeachment model). The election machinery is the voting slate's, counted by
   heads ([voting-slate](./voting-slate.md)).
 - **Bootstrap:** the founder is the court's pool of one, hearing appeals on stream as content and doing
-  the Clerk's work, labelled honestly (Art. VI at a pool of one, operator-overridable). Independence
+  the Clerk's work, labeled honestly (Art. VI at a pool of one, operator-overridable). Independence
   meanwhile rests on disclosure and every case heard in public.
 - ⭐ **The second election** (the owner): the Clerk of the Court is elected **after the Speaker of the
   Capital House**, unless the other two Speakers' elections come first; its timing is the founder's,

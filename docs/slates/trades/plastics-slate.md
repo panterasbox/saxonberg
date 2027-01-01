@@ -5,11 +5,11 @@
 > ([destructive-distillation-slate](./destructive-distillation-slate.md) Stage A),
 > drilling's **crude** and its fractions ([drilling.md](../../subsystems/drilling.md),
 > [fractionation.md](../../subsystems/fractionation.md)), the kernel's **crosslinking**
-> law that cures rubber ([rubber.md](../../subsystems/rubber.md)), and the mould that
-> decides the shape ([mould.md](../../subsystems/mould.md)). It absorbs destructive
+> law that cures rubber ([rubber.md](../../subsystems/rubber.md)), and the mold that
+> decides the shape ([mold.md](../../subsystems/mold.md)). It absorbs destructive
 > distillation's **Stage B** (*"the first plastic — a thermoset from coal-tar
 > phenol"*). Lives in `/trade/polymers` ([polymers-slate](./polymers-slate.md)).
-> **Left:** the mould as capital and the toolmaker · thermoset and thermoplastic,
+> **Left:** the mold as capital and the toolmaker · thermoset and thermoplastic,
 > derived · by-product feedstocks (coal tar and wood spirit, later crude) · Bakelite
 > displacing ebonite as the first consumer · celluloid · substitution · persistence ·
 > no gate
@@ -20,23 +20,23 @@
 The owner asked what plastics should *do* — an epoch marker, a material system, or the
 waste story — and left it to the lenses. **Lenses 1 and 2 agree: plastics are the
 material of mass production** — the first material whose economics belong to the
-mould instead of the hand. The three options are one thing: mass production **is** the
-modern epoch's marker; thermoset, thermoplastic, moulds and feedstocks are its
+mold instead of the hand. The three options are one thing: mass production **is** the
+modern epoch's marker; thermoset, thermoplastic, molds and feedstocks are its
 material system; and mass production is **why** the world fills with plastic.
 
-## 1. ⭐⭐⭐ The mould is capital **[DECIDED — lens 1]**
+## 1. ⭐⭐⭐ The mold is capital **[DECIDED — lens 1]**
 
-- An injection mould is expensive to cut and every part out of it costs pennies:
+- An injection mold is expensive to cut and every part out of it costs pennies:
   **fixed against marginal cost**, the core lesson of mass production, and plastics are
   its purest case — no other material in the realm teaches it as cleanly.
 - A part's price derives from the feedstock, the minutes on the press, and **the
-  mould's cost spread over the run** — so the thousandth comb is cheap and the first is
+  mold's cost spread over the run** — so the thousandth comb is cheap and the first is
   not, and a short run never pays.
-- ⭐ **The toolmaker** cuts the mould — a precision craft, the
-  [machines slate](../engine/machines-slate.md)'s fitter at its peak. **The mould is the
+- ⭐ **The toolmaker** cuts the mold — a precision craft, the
+  [machines slate](../engine/machines-slate.md)'s fitter at its peak. **The mold is the
   author's form** (§ 6, lens 2).
-- **Moulding by kind** — **compression** for a thermoset (powder and heat in a closed
-  mould), **injection** for a thermoplastic (melt forced in, cooled, popped out, again
+- **Molding by kind** — **compression** for a thermoset (powder and heat in a closed
+  mold), **injection** for a thermoplastic (melt forced in, cooled, popped out, again
   and again).
 
 ## 2. ⭐⭐⭐ Thermoset and thermoplastic — derived **[DECIDED — lens 1]**
@@ -46,7 +46,7 @@ From the shipped crosslinking law, taken to its conclusion:
 - **A thermoset** is crosslinked as it cures — chains tied together for good. It sets
   **once**; reheated, it chars and never melts. Bakelite.
 - **A thermoplastic** is long chains *not* tied together — heat softens it, and it can
-  be **melted and moulded again**. Celluloid, later polyethylene, nylon, PVC.
+  be **melted and molded again**. Celluloid, later polyethylene, nylon, PVC.
 - ⭐ **Recyclability falls out**: a thermoplastic remelts; a thermoset cannot.
 
 ## 3. ⭐⭐ Feedstocks follow cost **[DECIDED]**
@@ -82,12 +82,12 @@ a hazard the fire model derives.
 
 1. **Pedagogy** — ⭐ structure decides behavior (tied or free chains); ⭐ fixed against
    marginal cost; why it persists (nothing evolved to eat it); feedstocks follow cost.
-2. **Expression** — ⭐ the mould is the author's form, and color goes all the way through
+2. **Expression** — ⭐ the mold is the author's form, and color goes all the way through
    with no paint; industrial design (the Bakelite radio, the Art Deco telephone) is
-   creative work whose output is a mould. The tension: every part from one mould is
+   creative work whose output is a mold. The tension: every part from one mold is
    identical — the opposite of the [mason's mark](./masonry-and-concrete-slate.md).
 3. **Immersion** — the Bakelite telephone, celluloid collars, the plastic everything.
-   **Participation** — the moulder, ⭐ the toolmaker, the works chemist; the polity can
+   **Participation** — the molder, ⭐ the toolmaker, the works chemist; the polity can
    flood a market with cheap goods, ban them, or mandate them.
 4. **Values — a double edge, both real.** ⭐ **Plastics saved animals** — celluloid
    replaced ivory, synthetic tortoiseshell spared the hawksbill turtle. ⭐ **And they
@@ -100,12 +100,12 @@ a hazard the fire model derives.
    insulates). ⭐ **It collapses luxuries** — ivory, tortoiseshell, amber, horn: the
    [gems slate](./gems-and-precious-metals-slate.md)'s *a capability survives the epoch;
    its scarcity does not.*
-6. **Economy** — ⭐ waste turned feedstock (the retort's tar); the mould as capital and
+6. **Economy** — ⭐ waste turned feedstock (the retort's tar); the mold as capital and
    economies of scale; ⭐ **it undercuts craftspeople** — the comb maker, the horn
    worker, the button maker: the machines slate's Luddite thread again; the demand there
    first (insulation, § 4).
 7. **Governance** — waste law, deposits and bans (the
-   [aluminium-can slate](./aluminium-can-slate.md)'s deposit as law); fire codes
+   [aluminum-can slate](./aluminum-can-slate.md)'s deposit as law); fire codes
    for celluloid; the chemical works' pollution upstream.
 
 ## 7. ⭐ No gate **[DECIDED — lens 1]**
@@ -122,7 +122,7 @@ never a lock on it.
 ## 8. Open
 
 1. **The cure's measurement** — which reading reaches Bakelite's window.
-2. **The mould's cost model** — how a part's price spreads the mould over the run.
+2. **The mold's cost model** — how a part's price spreads the mold over the run.
 3. **Cracking** — a fractionation variant or its own process, for the oil rung.
 4. **Persistence** — how decomposition represents a material it cannot eat.
 5. **Photography** — whether film opens that gap here or elsewhere.
