@@ -1,5 +1,5 @@
 /**
- * ⭐ The list of every address the packs give the game (pack-folders D10):
+ * ⭐ The list of every address the packs give the game:
  * a real `PackApi.install()` of every shipped pack on an in-memory store,
  * written out as JSON. Run before the move and after it, and compared.
  *

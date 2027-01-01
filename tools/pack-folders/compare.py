@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two runs of the address list (pack-folders D10).
+"""Compare two runs of the address list.
 
   compare.py <before> <after>          every list equal?
   compare.py --on-top <before> <after>  an install over the first run's store: nothing reported, nothing moved?

@@ -13,6 +13,13 @@
 Opened 2026-12-29 by the owner, reviewing food and drink (!936): *"both of those I really want to eventually get down to almost nothing, and hopefully even get rid of them in favor of more specialized packs"*, and *"make sure we document the
 rest of it I dont wanna forget we need to reorg our content packs."*
 
+## Where it stands: `elsewhere/` is the list
+
+Since !961 a pack keeps what is not on its own ground in `elsewhere/`, so what this slate has to move can be seen: **1,116 files in 37 packs** (2026-12-31), 878 of them in
+`generic-objects`, `species`, `base-library` and `arcane-library`. `scripts/elsewhere-baseline.txt` has one line a pack, a number may only fall, and a new pack may not have the folder. 215 of
+the files lie on *another pack's* ground (173 wiki pages under `/wiki`, 32 of the platform's documents under `/compact`): moving one changes which pack ships it. `tools/pack-move.py` takes a
+list of moves by address and has a dry run; it does not move code.
+
 ## What is ruled
 
 1. **`generic-objects` and `base-library` shrink to almost nothing**, in favor of specialized packs, and go if they can.

@@ -1,7 +1,7 @@
 /**
  * What the lint family's shared reader (`scripts/pack-roots.ts`) sees: every
  * row, document, command view and class, by address. Taken before the move and
- * after it, and compared (pack-folders D10.6).
+ * after it, and compared.
  *
  *   cd packages/server && npx tsx ../../tools/pack-folders/roots-view.ts <out.json>
  */

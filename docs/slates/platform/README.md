@@ -71,7 +71,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · progress-gated reveals (Q6) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ No readable status block — fix the block (7)
+## ⚠ No readable status block — fix the block (9)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -79,6 +79,8 @@ block, never this file. Back to [all slates](../README.md).
 | [collection-survey](./collection-survey.md) | ? | ? | — |
 | [go-live](./go-live-slate.md) | ? | ? | — |
 | [image-provenance](./image-provenance-slate.md) | ? | ? | — |
+| [pipeline-edge-cases](./pipeline-edge-cases-slate.md) | ? | ? | — |
 | [publication](./publication-slate.md) | ? | ? | — |
 | [releases](./releases-slate.md) | ? | ? | — |
+| [review-tool](./review-tool-slate.md) | ? | ? | — |
 | [the-show-as-a-pack](./the-show-as-a-pack-slate.md) | build | ? | — |

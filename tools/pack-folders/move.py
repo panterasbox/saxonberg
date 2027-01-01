@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Three folders in every pack (docs/plans/pack-folders-plan.md, D12): the move, rerunnable.
+"""Three folders in every pack (#480 says how a branch is carried over, and when this goes): the move, rerunnable.
 
   move.py --plan  --from-tree REV          write the map of every pack file at REV, change nothing
   move.py --move  --from-tree REV          commit 1's work: git mv, every file byte for byte
@@ -17,7 +17,7 @@ import yaml
 
 C = 'packages/content/'
 MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.json')
-# The gates' own lists are moved in a commit of their own, with the owner's words (gap 6).
+# The gates' own lists are moved in a commit of their own, with the owner's words (!961).
 LISTS = {f'packages/server/scripts/{n}' for n in (
     'cohesion-baseline.txt', 'set-scans-allowlist.txt', 'host-branches-baseline.txt',
     'hook-chains-baseline.txt', 'wizard-axis-allowlist.txt')}
