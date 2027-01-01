@@ -35,7 +35,9 @@ run by whoever holds the ground.
 | `coffers put <amount> "<why>"` | from your own account into it | anybody |
 | `coffers take <amount> "<why>"` | out of it, to you | the holder; with more than one member, another member's yes |
 | `coffers pay <person> <amount> "<why>"` | out of it, to a player | the same |
-| `reserve override <amount> "<why>"` *(ships)* | makes new money | the Governor, which today is the Prime Minister |
+| `coffers yes <n>` · `coffers no <n>` | answers what another member asked for; whoever asked may `no` their own | a member who did not ask |
+| `coffers move <bank>` | moves this ground's coffers to another bank, and back | the holder; with more than one member, another member's yes |
+| `reserve override <amount> to <who or place> "<why>"` *(ships, but for the place)* | makes new money, straight into that place's coffers | the Governor, which today is the Prime Minister |
 
 ```
 > coffers
@@ -67,6 +69,17 @@ empty.* Nobody works and then goes unpaid.
 
 **What happens on its own:** wages at the end of a shift, stock when it runs low, the 8% on a sale. Each is a line in the book. ⛔ Nothing on its own ever makes the total
 bigger.
+
+## Five things settled after the plan was drafted **[DECIDED — the owner, 2026-12-31: "yes to all five, write it up"]**
+
+1. **The Compact's coffers are the treasury.** One pot, with the command it has now (`treasury`). The sales tax lands there as it does today, the newcomers' 5,000 is
+   put there, and the Minister of Finance spends from it and from no other ground's.
+2. **The second member's yes.** `coffers` lists what is waiting. `coffers yes <n>` and `coffers no <n>` answer it. An ask lapses after a week, and whoever asked can
+   withdraw it.
+3. **The holder, where a group holds the ground.** Until a committee has a chair in the code, any member may ask, and another member's yes does it. A group of one acts
+   alone.
+4. **`coffers move <bank>`**, the holder's, with the same second yes.
+5. **New money may name a place**, and goes straight into its coffers, through nobody's own account.
 
 ## The Land Bank **[the owner, 2026-12-31; the workings PROPOSED]**
 
@@ -148,3 +161,47 @@ Act (ground may have coffers, and they pass with it).
 ## Names **[DECIDED — the owner, 2026-12-31: "yeah Land Bank and coffers work"]**
 
 **The Land Bank**, and a place's **coffers**. Its head is *the Comptroller* until somebody has a better word.
+
+## What the plan asked, and what answers it *(read from rulings already made; say so if one is wrong)*
+
+| asked | answer | from |
+|---|---|---|
+| what the bar's people pay for supper with | nothing of theirs: it goes out of the coffers and straight back | *"a purse moves only when a player is at one end"* (review slate § 0) |
+| a tip, a `pay` or coin handed to somebody who is not a player | into the coffers of the ground they work on | the same |
+| Market Street and the travel network, which other people hold | each says on its own page whose coffers it uses, and those coffers' page says so too. No command | *"Market Street pays from the same coffers"* |
+| does new ground have coffers | ground somebody is given has its own, empty. A part of it uses those around it | § 0: *"an outside author's ground comes with an empty purse"* |
+| sales tax between Dave and the grocer | none: nothing changed hands | § 0, and step 2 of the drive |
+| the bar's opening orders | still posted, when it first opens, out of its coffers | they buy real stock |
+| what the Minister of Finance types to be refused (step 13) | `treasury appropriate`, naming another place's coffers as the source | ruling 1 |
+| an agent's token taking money out | refused | a person is asked, never a script |
+| a job that can spend | buys stock and posts orders for the place. It never pays a person: that is `coffers pay` | the same |
+| a bank's till, and coin lying about | a fourth line in `reserve`, *elsewhere*, so that the sum is always whole | engineering; it should read nearly nothing |
+
+## The lines nobody had written **[PROPOSED 2026-12-31 — for the owner]**
+
+| when | what they read |
+|---|---|
+| a newcomer arrives | *You find 50 zorkmids in your pocket, from the Compact, to start you off.* |
+| the treasury is empty | *50 zorkmids are owed to you. The Compact will pay when it can.* |
+| and when it is paid | *The Compact pays what it owed you: 50 zorkmids.* |
+| `coffers put 20 "for the roof"` | *Put in: 20, for the roof. Dave's Bar holds 1,020.* |
+| …without that much | *You have 12.* |
+| something is waiting | *Waiting for a yes:* / *1  Ben asks for 200, "a new sign". Lapses in 6 days.* |
+| `coffers yes 1` | *Yes to Ben's 200, for a new sign. Dave's Bar holds 800.* |
+| …and Ben reads | *Mara said yes. 200, for a new sign, is yours.* |
+| `coffers no 1` | *No to Ben's 200.* Ben reads: *Mara said no to your 200, for a new sign.* |
+| yes to your own | *Somebody else has to say yes to that one.* |
+| it lapses | *Nobody answered about your 200, for a new sign. It has lapsed.* |
+| there is no longer enough | *Dave's Bar holds 150, and Ben asked for 200.* The ask stands |
+| no reason given | *Say what it is for.* |
+| not a member | *You are not a member here.* |
+| paying somebody with no bank | they get it in coin if they are here; else *Ben has no bank account, and is not here to be handed it.* |
+| `coffers move goodkin` | *Dave's Bar now banks with Goodkin. It holds 780, as before.* |
+| a seat tries to pay a person | *That is the place's money. Only whoever holds Dave's Bar can pay a person with it.* |
+| `clock on` and the coffers cannot cover it | *The coffers cannot cover your shift, so there is no work today.* |
+| they empty while somebody works | nothing: the shift's wage was set aside before it began |
+| the Land Bank, asked for an account | *The Land Bank keeps money for ground and not for people. Goodkin, on Market Street, will have you.* |
+| spending another place's coffers from the treasury | *That is Dave's Bar's money, and not the Compact's. Money Act 1.3.* |
+| `house draw`, `house book` at the bar | *Dave's Bar is paid from its coffers. Type `coffers`.* |
+| `reserve` | *Coffers 5,953 · with players 47 · held for jobs 0 · elsewhere 0. Put in: 6,000. They agree.* |
+| …and when they do not | *⚠ THEY DO NOT AGREE: 6,000 put in, 5,990 found. 10 is missing.* |
