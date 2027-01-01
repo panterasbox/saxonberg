@@ -424,8 +424,8 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
       '/corpo/hollis/brands/hollis-cane',
       '/corpo/hollis/brands/hollis-pal',
       '/corpo/hollis/brands/old-hollis',
-      '/corpo/hollis/organization', // the org chart (content-packs wave 3)
       '/corpo/hollis/idea/hollis',
+      '/corpo/hollis/organization', // the org chart (content-packs wave 3)
       // Capital + the mark, nothing else: Hollis's bottling floor is a
       // product of the distilling trade and ships with trade-distilling.
     ]);

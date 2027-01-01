@@ -171,15 +171,17 @@ function* kindFilesOf(pack: ResolvedPack): Generator<{ name: string; file: strin
 function declaredKinds(): DeclaredKinds {
   if (declaredKindsCache) return declaredKindsCache;
   const byName = new Map<string, DocumentKind>([[DocumentKind.BOOTSTRAP_NAME, DocumentKind.BOOTSTRAP]]);
+  const declarers = new Map<string, string>();
+  const broken = new Map<string, string>();
   for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) {
     for (const { name, file } of kindFilesOf(pack)) {
       if (byName.has(name)) continue;
       try {
         byName.set(name, new DocumentKind(name, readYamlObject(pack, file, 'kind declaration')));
-        kindDeclarers.set(name, pack.manifest.id);
+        declarers.set(name, pack.manifest.id);
       } catch (err) {
         // @quiet not silent: told when its pack is read, which fails for it (`readContent`). Every other pack installs.
-        brokenKinds.set(pack.manifest.id, `PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
+        broken.set(pack.manifest.id, `PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
       }
     }
   }
@@ -188,6 +190,8 @@ function declaredKinds(): DeclaredKinds {
   declaredKindsCache = {
     kinds: [...byName.values()].filter((k) => k.shipped() !== null),
     names: new Set([...InstallerKinds, ...byName.keys()]),
+    declarers,
+    broken,
   };
   return declaredKindsCache;
 }
@@ -215,24 +219,20 @@ interface DeclaredKinds {
   kinds: DocumentKind[];
   /** Every word a document's name may say: each declared kind, shipped or not, and the installer's own. */
   names: ReadonlySet<string>;
+  /** Which pack declared each shipped kind. */
+  declarers: ReadonlyMap<string, string>;
+  /** The packs whose own kind declaration does not read, and what is wrong. */
+  broken: ReadonlyMap<string, string>;
 }
 
 /** Read once per installer run (`beginKindRun`). */
 let declaredKindsCache: DeclaredKinds | null = null;
-
-/** The packs whose own kind declaration does not read, and what is wrong (filled beside `declaredKindsCache`). */
-const brokenKinds = new Map<string, string>();
-
-/** Which pack declared each shipped kind (filled beside `declaredKindsCache`). */
-const kindDeclarers = new Map<string, string>();
 
 /** Packs a run names from outside the shipped tree, whose `kinds/` also count. */
 let extraKindPacks: ResolvedPack[] = [];
 
 /** Start an installer run: re-read the declarations (with `packs`' own). */
 function beginKindRun(packs: readonly ResolvedPack[] = []): void {
-  kindDeclarers.clear();
-  brokenKinds.clear();
   extraKindPacks = [...packs];
   declaredKindsCache = null;
 }
@@ -1154,7 +1154,7 @@ function readContent(pack: ResolvedPack): PackContent {
     quantityYaml: null,
   };
   const kinds = new Map(activeDocumentKinds().map((k) => [k.getName(), k]));
-  const broken = brokenKinds.get(pack.manifest.id);
+  const broken = declaredKinds().broken.get(pack.manifest.id);
   if (broken !== undefined) throw new Error(broken);
   for (const f of placedFiles(pack)) {
     if (f.place.tree === 'content') content.domain.push(readRow(pack, f));
@@ -2944,7 +2944,7 @@ function kindDeclarerFailures(packs: ReadPack[]): Map<string, PackFailure> {
     const id = rp.pack.manifest.id;
     for (const [kind, files] of rp.content.documents) {
       if (files.length === 0) continue;
-      const declarer = kindDeclarers.get(kind);
+      const declarer = declaredKinds().declarers.get(kind);
       // The platform is pack zero — always installed — so its kinds are everyone's.
       if (declarer === undefined || declarer === PLATFORM_PACK || reaches(id, declarer)) continue;
       const relFile = (files[0] as { relFile?: string }).relFile;
