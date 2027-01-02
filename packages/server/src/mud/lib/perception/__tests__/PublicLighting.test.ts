@@ -15,7 +15,7 @@
  */
 
 import '../../../../test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Location from '../../place/Location';
 import StreetClass from '../../../platform/place/Street';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
@@ -24,6 +24,7 @@ import { VisionModality } from '../../../platform/idea/modalities/VisionModality
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { PerceptionApi } from '../../../api/perception';
+import { AddressApi } from '../../../api/address';
 import { WorldClockApi } from '../../../api/worldclock';
 import {
   makeStuff,
@@ -114,6 +115,20 @@ describe('lit iff night AND funded', () => {
     expect(vision().bandAt(street as unknown as Location)).toBe(
       'lit',
     );
+  });
+
+  it('⭐ a street that stands up after dusk is lit as it does; one that stands by day waits for dusk', async () => {
+    (city as unknown as { _publicLighting: unknown })._publicLighting = {};
+    vi.spyOn(AddressApi, 'resolveLocalityFor').mockResolvedValue(city);
+    const standsUp = (street as unknown as { resolveLightingSupply(): Promise<void> });
+    atGameSecond(DAY / 2);
+    await standsUp.resolveLightingSupply();
+    expect(city.getLitStreets()).toEqual([]);
+    atGameSecond(DAY); // midnight
+    expect(street.isLitNow()).toBe(false);
+    await standsUp.resolveLightingSupply();
+    expect(street.isLitNow()).toBe(true);
+    vi.restoreAllMocks();
   });
 
   it('⚠ at night, UNFUNDED, it is dark — that is the failure mode and it is the point', () => {

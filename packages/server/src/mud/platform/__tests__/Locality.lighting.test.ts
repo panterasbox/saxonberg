@@ -138,6 +138,24 @@ describe('the goods leg', () => {
     };
   }
 
+  it('⭐ a later street is the only one the supply is asked for, and one it refused stays dark', async () => {
+    (city as unknown as { _publicLighting: unknown })._publicLighting = { supply: SUPPLY };
+    const asked: string[][] = [];
+    const s = {
+      lightStreets: async (paths: readonly string[]) => {
+        asked.push([...paths]);
+        return paths.filter((p) => p !== B);
+      },
+      isServingNow: () => true,
+    };
+    vi.spyOn(StuffApi, 'singleton').mockResolvedValue(s as never);
+    vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(s as never);
+    await city.settleStreetLighting(0, [A, B]);
+    await city.settleStreetLighting(3600, [A, B, C]);
+    expect(asked).toEqual([[A, B], [C]]);
+    expect([...city.getLitStreets()]).toEqual([A, C]);
+  });
+
   it('lights only what the supply covers, and moves no money', async () => {
     (city as unknown as { _publicLighting: unknown })._publicLighting = {
       supply: SUPPLY,

@@ -229,6 +229,12 @@ export default class Locality extends Zone {
   protected _lightingLitStreets: string[] = [];
 
   /**
+   * Runtime: the streets the supply has been asked for tonight, lit or not,
+   * so none is paid for twice. Persisted with the night it belongs to.
+   */
+  protected _lightingAsked: string[] = [];
+
+  /**
    * Runtime: how the supply that lit the streets tonight reads — *"burning
    * the town's oil"*, *"fed from the Wharfside line"* — or `null` (money-only
    * / never settled). The street's lamp detail appends it, so the epoch is
@@ -250,6 +256,7 @@ export default class Locality extends Zone {
     _publicLighting: { persistent: true, authorable: true },
     _lightingNight: { persistent: true, runtimeState: true },
     _lightingLitStreets: { persistent: true, runtimeState: true },
+    _lightingAsked: { persistent: true, runtimeState: true },
     _lightingSourceLabel: { persistent: true, runtimeState: true },
     _learnable: { persistent: true, authorable: true },
   };
@@ -341,7 +348,9 @@ export default class Locality extends Zone {
    *    burns oil and runs dry, a `GridCatalogue` posts the streets as
    *    loads and returns the energized subset (a shed street goes dark
    *    live, through `isServingNow`). A locality that names no supply
-   *    lights everything, as envelope shipped it.
+   *    lights everything, as envelope shipped it. Streets that stand later in
+   *    the night come after those already asked, in seniority order among
+   *    themselves.
    *  - ⭐ **No money moves here** (power-utility D22): an oil town buys its
    *    oil through procurement, and a grid town's street lighting is the
    *    utility's metered book, billed to the treasury across a pen only.
@@ -354,14 +363,19 @@ export default class Locality extends Zone {
     if (funding === null) return;
 
     const night = Math.floor((nowS - NIGHT_OFFSET_SECONDS) / DAY_SECONDS);
-    if (this._lightingNight === night) return; // already settled tonight
-
-    this._lightingLitStreets = [];
-    this._lightingSourceLabel = null;
-    // ⚠ A settle that found no streets (the boot settle, before the street
-    // rows have loaded) does not stamp the night: dusk settles it (#322).
-    if (candidates.length === 0) return;
+    if (this._lightingNight !== night) {
+      this._lightingAsked = [];
+      this._lightingLitStreets = [];
+      this._lightingSourceLabel = null;
+    }
+    // ⭐ Each street is asked for once a night, and one that stands after dusk
+    // is asked for then: a street waits until somebody goes there, and the town
+    // it belongs to has lit its lamps all the same.
+    const asked = candidates.filter((path) => !this._lightingAsked.includes(path));
+    // ⚠ A settle that found no streets does not stamp the night (#322).
+    if (asked.length === 0) return;
     this._lightingNight = night;
+    this._lightingAsked = [...this._lightingAsked, ...asked];
 
     // ── The goods leg (D10): what can the supply physically cover tonight?
     // `null` = no supply named: everything is lit (envelope's behavior).
@@ -369,14 +383,14 @@ export default class Locality extends Zone {
     const supply = await this.resolveSupply();
     if (supply !== null) {
       try {
-        covered = await supply.lightStreets(candidates, nowS);
+        covered = await supply.lightStreets(asked, nowS);
         this._lightingSourceLabel = supply.lightingSourceLabel?.() ?? null;
       } catch {
         covered = []; // a broken supply lights nothing — the streets say so
       }
     }
 
-    this._lightingLitStreets = [...(covered ?? candidates)];
+    this._lightingLitStreets = [...this._lightingLitStreets, ...(covered ?? asked)];
   }
 
   /**

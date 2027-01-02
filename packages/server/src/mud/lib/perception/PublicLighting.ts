@@ -29,6 +29,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Lighting } from './Lighting';
 import { CelestialApi } from '../../api/celestial';
 import { AddressApi } from '../../api/address';
+import { WorldClockApi } from '../../api/worldclock';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import type Locality from '../../platform/idea/Locality';
@@ -85,6 +86,11 @@ export function PublicLightingMixin<
         // A street no locality covers is lit by nobody: it reads cold,
         // which is what `look lamps` then says.
         this._lightingLocalityPath = null;
+      }
+      // ⭐ Dusk lights the streets that stand. One that stands after it is lit
+      // as it stands up, before anybody sees it.
+      if (this._lightingLocalityPath !== null && !this.isDaylight()) {
+        await AddressApi.settleStreetLighting(WorldClockApi.getNow().rawValue());
       }
     }
 
