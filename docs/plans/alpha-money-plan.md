@@ -943,6 +943,13 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
   agree.* every time. Three runs: the first found a payee printed as a program would print one (`[Avatar …]`), *1606* with no
   comma, and ground called by its zone's name. Of the requirements' fourteen it drives 6, and 7 as far as the no.
   Not driven: the drink's name on the ledger line, which wants the bar on coffers (W9, step 3).
+- **W7, 2027-01-01**, the same file, a fresh database: 23 of 23 steps, `reserve supply` after each, *They agree.* every time.
+  The requirements' 5, 8 and 10, at the testbed's **toll**: a house with no bank of its own, stood up for it in `test-fixtures`,
+  which pays from the testbed's coffers as the bar will from the lounge's. 10 twice: a planned stop, and a world killed outright.
+  Not driven until W9: any of it at the bar itself; 5's *from the bar's coffers*; 8's *the bar stays open*, its orders and suppers
+  with the coffers at nothing (the toll's keeper working on is driven, and a returned wage at nothing by unit test); and somebody
+  dismissed or dead mid-shift, which are unit tests. ⚠ A world killed outright comes back at the clock it last kept, five minutes of ours at
+  most, so a shift loses up to twenty-one of its minutes, as the whole world does.
 
 ## Master, each time it was merged
 
@@ -961,4 +968,5 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 | may a buying seat buy what a player is selling | yes: only a line the place is short of, never above the usual supplier's price. **Built** | `worthAsStock` in `BankingLogic`, one rule |
 | may staff order whatever they like | yes | one line in `Patron` |
 | where `reserve` prints the sums | under `reserve supply` | one controller |
+| does an ad list a job the coffers cannot pay | yes: an application is read by a person, days later. The sign, `job ads`' openings, `job apply` and the front page do not offer it. **Built** | `considerFor` and `boardAtImpl` in `EmploymentLogic` |
 | the line for too much money | *⚠ THEY DO NOT AGREE: 6,000 put in, 6,010 found. 10 too many.* **Built** | words |
