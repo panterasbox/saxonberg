@@ -67,7 +67,7 @@ function installLoungeStore(): Doc[] {
       data: { shortDescription: "Dave's Bar" },
     },
     // The restroom the host's stairs lead down to (sanitation D23).
-    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom', exits: { up: { destination: LOUNGE, kind: UP } } } },
+    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom', exits: { up: { kind: UP } } } },
     { path: UP, class: '/world/lounge/idea/MainRoomExit', data: {} },
     // The two modes the bar's way is asked about: a foot pace and a cart's.
     { path: '/platform/idea/LocomotionMode/walk', class: '/platform/idea/LocomotionMode', data: { name: 'walk', medium: 'ground' } },
@@ -252,8 +252,8 @@ describe('LoungeWarren policy', () => {
     const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
     const up = restroom.getExit('up')!;
     expect(up.peekDestination()).toBeNull();
-    expect(StuffApi.findByTemplatePath(LoungeWarren.WARREN_PATH)).toBeUndefined();
     const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+    expect(warren.getMembers()).toEqual([]);
     const first = (await up.resolveDestination()) as Stuff;
     expect(first).toBe(await warren.getHost());
     await (warren as unknown as { spawnMember(): Promise<Stuff> }).spawnMember();

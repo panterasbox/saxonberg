@@ -1575,6 +1575,19 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
   }
 
   /**
+   * @hook ⭐ The destination's template path when this exit knows it from
+   * its OWN row (sanitation D13): a kind row an `exits:` entry names with
+   * no `destination:` (the drop-in restroom door, the lounge's way up).
+   * `Exitable.applyExits` binds the edge with it. Default `null` — an
+   * ordinary way is told its far side by the entry, a deferred one installed
+   * by code (`DormDoor`, `FloorStairExit`) by its installer, and an entry
+   * naming any other kind with no destination is an authoring error.
+   */
+  public async destinationRow(): Promise<string | null> {
+    return null;
+  }
+
+  /**
    * Resolve the destination, awaiting a singleton clone when the
    * target zone hasn't been loaded yet. Use this from async paths
    * (`MobileMixin.traverse`) that need to fault in the zone before

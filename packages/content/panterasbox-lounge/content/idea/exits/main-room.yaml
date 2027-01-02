@@ -1,4 +1,4 @@
 # Exit-kind: the way up into the lounge's MAIN room, whichever room that is now.
-# The entry that names it still says where it goes, as every way does: the row
-# the lounge's rooms are made from.
+# Name it in an `exits:` entry with no `destination:`: the lounge's warren knows
+# which room it is, and no row could say.
 class: /world/lounge/idea/MainRoomExit

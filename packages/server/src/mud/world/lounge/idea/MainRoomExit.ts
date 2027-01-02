@@ -3,9 +3,9 @@
  * the lounge's main one now.
  *
  * The lounge has many rooms of one row, and the main one is a role that moves
- * (`LoungeWarren`), so the row at the far end names the kind of room and not
- * the one you come up into: only the warren can say that. Everything else about
- * it is an ordinary way. Nobody makes the restroom to hang this on it, and
+ * (`LoungeWarren`), so no row names the one you come up into: only the warren
+ * can say, and an `exits:` entry of this kind states no `destination:`.
+ * Everything else about it is an ordinary way. Nobody makes the restroom to hang this on it, and
  * nobody makes a lounge to look at it: each waits to be gone to (lazy places).
  */
 
@@ -16,6 +16,15 @@ import { StuffApi } from '../../../api/stuff';
 import LoungeWarren from './LoungeWarren';
 
 export default class MainRoomExit extends Exit {
+  /** The kind of room it opens on: what the lounge's main room is made from. */
+  public override async destinationRow(): Promise<string | null> {
+    return (await MainRoomExit.warren()).getRoomKinds()[0] ?? null;
+  }
+
+  private static warren(): Promise<LoungeWarren> {
+    return StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+  }
+
   /** The main room as it is now, or `null` when no lounge stands. Makes none. */
   public override peekDestination(): (Stuff & Container) | null {
     return StuffApi.findByTemplatePath<LoungeWarren>(LoungeWarren.WARREN_PATH)?.getCurrentHost() ?? null;
@@ -28,6 +37,6 @@ export default class MainRoomExit extends Exit {
   }
 
   public override async resolveDestination(): Promise<Stuff & Container> {
-    return (await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH)).getHost();
+    return (await MainRoomExit.warren()).getHost();
   }
 }

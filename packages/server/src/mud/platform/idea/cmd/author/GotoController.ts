@@ -51,17 +51,21 @@ export default class GotoController extends CommandController<GotoModel> {
     const giver = context.commandGiver;
     // ⭐ A place nobody has stood is no match for its path, and going there is
     // the act that stands it: refused, if it is, in a standing place's words.
-    const landing = model.target?.stuff ? null : await ContainmentApi.landingFor(model.target?.raw ?? '', giver);
-    if (landing !== null && !landing.ok) {
+    const named = model.target?.stuff ?? (await ContainmentApi.landingFor(model.target?.raw ?? '', giver));
+    if (named === 'not-yours') {
       return this.fail(
         context,
-        landing.reason,
-        landing.reason === 'access-denied'
-          ? "you don't have permission to go there"
-          : `no match for ${model.target?.raw ?? '?'}`,
+        'access-denied',
+        "you don't have permission to go there",
       );
     }
-    const named = landing === null ? model.target!.stuff! : landing.container;
+    if (named === null) {
+      return this.fail(
+        context,
+        'unknown-target',
+        `no match for ${model.target?.raw ?? '?'}`,
+      );
+    }
     const dest = GotoController._resolveDestinationContainer(named);
     if (!dest) {
       return this.fail(context, 'no-location', 'target has no location');

@@ -28,7 +28,6 @@ data:
   longDescription: The restroom. Three stalls along one wall, two basins under a long mirror, and at the end a squat brass reclaimer humming to itself.
   exits:
     up:
-      destination: /world/lounge/place/lounge
       kind: /world/lounge/idea/exits/main-room
   props:
     - { template: /goods/furniture/thing/fixture/stall, count: 3 }

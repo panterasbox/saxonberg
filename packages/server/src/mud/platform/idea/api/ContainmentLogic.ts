@@ -21,7 +21,6 @@ import { SubscriptionApi } from '../../../api/subscription';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentError } from '../../../api/containment';
 import type {
-  LandingAnswer,
   MergeOnArrivalHook,
   PlaceRefusal,
   PutPlan,
@@ -363,15 +362,15 @@ export class ContainmentLogic extends ApiLogic {
 
   /** See {@link ContainmentApi.landingFor}. */
   @CallSecurity(ContainmentApiCallers)
-  public async landingFor(path: string, by: Stuff): Promise<LandingAnswer> {
+  public async landingFor(path: string, by: Stuff): Promise<(Stuff & Container) | 'not-yours' | null> {
     const { Template } = await import('../../../lib/stuff/Template');
-    if (!path.startsWith('/') || (await Template.findByPath(path)) === null) return { ok: false, reason: 'unknown-target' };
+    if (!path.startsWith('/') || (await Template.findByPath(path)) === null) return null;
     const { default: Place } = await import('../../../lib/stuff/Place');
     const cls = await StuffApi.classForRef(path);
-    if (!(cls.prototype instanceof Place)) return { ok: false, reason: 'unknown-target' };
+    if (!(cls.prototype instanceof Place)) return null;
     const { AccessApi } = await import('../../../api/access');
-    if (!(await AccessApi.canAtPath(by, 'teleport', path))) return { ok: false, reason: 'access-denied' };
-    return { ok: true, container: (await ContainmentApi.resolveLanding(path)).container };
+    if (!(await AccessApi.canAtPath(by, 'teleport', path))) return 'not-yours';
+    return (await ContainmentApi.resolveLanding(path)).container;
   }
 }
 

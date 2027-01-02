@@ -987,7 +987,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       };
       if (spec.kind === undefined) return refuse('no kind whose row knows its far side');
       const exit = await StuffApi.clone<Exit>(spec.kind);
-      const path = exit instanceof DeferredDestinationExit ? await exit.destinationRow() : null;
+      const path = await exit.destinationRow();
       if (path === null) {
         await StuffApi.destruct(exit as unknown as Stuff);
         return refuse(`its kind '${spec.kind}' does not know its far side`);

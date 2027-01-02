@@ -170,11 +170,6 @@ export type PutPlan = ActPlan<
   PlaceRefusal
 >;
 
-/** Where a path somebody typed lands them, or why it does not ({@link ContainmentApi.landingFor}). */
-export type LandingAnswer =
-  | { ok: true; container: Stuff & Container }
-  | { ok: false; reason: 'unknown-target' | 'access-denied' };
-
 export class ContainmentApi {
   /**
    * ⭐ The kernel's placement words and shapes, stood by the boot routine
@@ -514,9 +509,12 @@ export class ContainmentApi {
    * place: a person or a thing is made by the room it is written into. And
    * only where the title over the path lets `by` in, decided here and before
    * anything is made.
+   *
+   * `null`: no place is at that path. `'not-yours'`: one is, and its keeper
+   * does not let `by` in.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/author/GotoController'))
-  public static landingFor(path: string, by: Stuff): Promise<LandingAnswer> {
+  public static landingFor(path: string, by: Stuff): Promise<(Stuff & Container) | 'not-yours' | null> {
     return logic().landingFor(path, by);
   }
 }
