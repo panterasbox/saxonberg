@@ -24,7 +24,12 @@ loading the room as if they passed through the exit but enforced by whatever the
 W-A1 had built a record of the far row (`FarSide`) and D3, D5, D13 and D14 leaned on it. It is gone; those decisions are rewritten below.
 Installing a way asks only whether its destination EXISTS.
 
-## Product gaps (P16): none open
+## Product gaps (P16): two, found by driving in W-B1
+
+- **What `reserve.indexBasket` names.** Counters today, which are no longer standing when it is read (W-B1's notes, *the price index*).
+- **A room with a little light of its own, lit by day from next door** (W-B1's notes, *Light, again*): W-A2's question to the owner, with a case.
+
+The ones before them are closed:
 
 W-A4 raised two. Both are answered by rulings the owner has given; W-B2 carries them out:
 - **Where is a hand whose station nobody has stood (Dave, in the bar *in the office, going over the books*)?** The zone's row says what its
@@ -269,6 +274,9 @@ the word is not found, and this side's row holds no word to match. Stage B: the 
 | Live-instance builders (382 files) | — | unaffected |
 
 ## Expected red on the branch between W-A4 and W-B1
+
+⭐ **W-B1 is in.** The rows below that name it are mended; what has been RUN since, and what has not, is the table at the end of its notes.
+What is still red by design: the two console lines and *nothing stands the bar*, all W-B2's.
 
 A builder meeting one of these does NOT fix it in the kernel; a red that is not on this list is a new break.
 The drives here were not run; each is listed by the reader it exercises. What WAS run is marked *ran*.
@@ -577,7 +585,7 @@ Packs are `content/` · `documents/` · `source/` now, and nature's rows are at 
 
 | Wave | Goal | Files | Acceptance | Commit |
 |---|---|---|---|---|
-| **W-B1** | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; ⭐ `energy/src/idea/GridCatalogue.ts:1513-1560` (`joins`/`exitsOf` stand every street every feeder names, to check that an exit joins them: delete the check from the runtime, keep the edge as authored, and make it a finding of `lint:location-graph`, which holds both streets' rows); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | ⛔ never peek: a reader stands what its act needs or does without (below, *For whoever starts Stage B*) · every row of *Expected red* green but the console and the lounge; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
+| **W-B1** ✔ | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; ⭐ `energy/src/idea/GridCatalogue.ts:1513-1560` (`joins`/`exitsOf` stand every street every feeder names, to check that an exit joins them: delete the check from the runtime, keep the edge as authored, and make it a finding of `lint:location-graph`, which holds both streets' rows); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | ⛔ never peek: a reader stands what its act needs or does without (below, *For whoever starts Stage B*) · every row of *Expected red* green but the console and the lounge; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
 | **W-B2** | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (⛔ the board and the keyword may not read the routed console's row: *For whoever starts Stage B*, 1; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | ⭐ do the lounge's two lines FIRST: until then a live start stands no bar at all · drive 1 (console), 2, 8, 10; the board word for word; `CONSOLES` and `LOUNGE` empty in the gate | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
 | **W-B3** | `lint:lazy-places`; the gate over every pack | `packages/server/scripts/check-lazy-places.ts`, `package.json`, `docs/lint-family.md`; K9's three pack lints read once with a zone row in hand | ceiling = the count after W-B2 | `lint: a person or a thing does not load a place` |
 | **W-B4** | Unchanged install; the compiler on use | `platform/idea/api/PackLogic.ts`, `api/pack.ts`, `schema/pack_installs.yaml` + `pnpm gen:schema`, `services/loader/transform.js` | drive 13, 14; restart timed both ways on one machine | `perf(packs): an unchanged pack is not installed again` |
@@ -889,6 +897,102 @@ mended a first start still stands those two shops, once: an order is *something 
 | W-A2 | about 1 h | `test:near` 27 min; every place of the locality measured for light |
 | W-A3 | about 3 h | three worlds booted at 8 to 14 min each; two typings of `stagedHome` that doubled the typecheck, stopped unfinished |
 | W-A4 | 2 h (04:23 to 06:25) | `test:near` 19 min, 847 files: 9,665 passed, three red (`check-soak-drives` and `archive.test`, both expected; the gate itself, which did not yet wait for what belongs with a place, mended and run again); the gate test 3 min a run, 2½ of it in the suite; the typecheck 3 to 4 min, five times; the live starts 1 to 2 min each; the drive's world about 3 min to start, then 12 |
+
+### W-B1 — done
+
+Every way is on both rows, the key and `unseen` are gone, and each pack reader stands what an act needs or does without. What each answers with
+nothing standing next door:
+
+| Reader | Before | After |
+|---|---|---|
+| The ferry, a landing nobody has stood | the fare was taken, then the far landing asked for | the landing stands first; one that cannot be made costs nothing |
+| Mine air | 0 (blackdamp) three galleries in, and 0 at the adit with the yard not standing | the way out says it is one by its path; the galleries the answer lies through are stood, nearest first, no farther than the first that breathes |
+| A face with a gallery beyond it | a face to cut, and one less open side to hold up | open, by the way this working has there |
+| The bees' forage | only what stood: a colony starved beside a field in flower | an act at the hive stands the range (minutes and the cap as before); a plain read that finds it unknown reckons nothing and sets it standing |
+| The hoist | *There is no bell on the hoist.* | working it stands the water off its edge, and the bell with it |
+| The ferryman's bell | fetched, so a second bell hung in no place | found or not: a bell that does not stand was rung by nobody |
+| The grid | stood every street every feeder names | stands no street; `lint:location-graph` holds *a line may not leave the road* (`feeder-leaves-the-road`) |
+
+Decided on meeting the code:
+- **Making a gallery makes no other**, so at its making a working settles its air only when what stands can answer. Otherwise a body coming in
+  settles it, however it came, and so does a swing of the pick (a hand his own row put there never came in). ⚠ For the moment between, the
+  air reads as it was left, or as the biome's: at most a second or two, against minutes of breath.
+- ⚠ **The first `look` at a hive whose range nobody has stood describes it as it was last reckoned**; the next is current. A look at a thing waits
+  for nothing, and that was not widened. `rob` and `split` wait.
+- `Exit.crossesZone()` is public (it was private): a working asks its own way.
+- **The key is refused however it is set**, `false` too, by the rule and at install. A plan's spine edge keeps it (`origin: 'plan'`), for code made both halves.
+- **The houses' boot entries all went but one.** A house stands with the place it runs, so an entry for the place's zone brings both: 67 entries are 37.
+
+**The test world's zones.** Booted, each staging what works with nobody there: `counting-houses` (the showroom, the bank's hall, the Gazette's block),
+`goods-yards` (farm, pantry, bottling, brewing and its cold store), `general-store`, `infirmary` (ward, collection), `hearthworks` (cookhouse),
+`hollow-mere` (the icehouse, its platform and the crew's shed); and `/world/terminus/city/gazette`, an organization with no premises. **Gone**, for nothing depends on them working unseen:
+the mill, the tailor, Crowsfoot, Veshko, Hollis, the oil works, the vintner. Staged and not booted, because a hand there works across two rooms or a
+machine draws on another: `brickfield` (temper pit, clamp ground), `sugar-house` (store), `wharfside` (the basin: the quay's water),
+`rejection` (assay shed, store), `hearts-delight` (the millsite), `testbed` (its bank, and the lane and the market its power line's
+sources stand on).
+
+**Fields.** Staged, so read from the gate at once: the bench field's three from the farmstead yard and the pasture from the dairy yard
+(`hearts-delight`), the goat pen from the yard gate (`kestrel-road`). A holding's own copy (the farmstead, the Hinkley house) is made whole by its
+warren. **Read only once somebody has been:** the campus field from the campus farm (another zone's ground, which a zone may not stage), its
+paddock, the dairy's hay meadow, the Waponi cane pieces and smallholdings, the testbed's pigpen.
+
+**Enclosed or not.** All 34 say it. On the shipped kind `open-ground`: the crossroads' five (three through a
+`pinewood` of their own), the casting yard, the knacker's and the tanner's yards, the tombstone, the tract. `none` both ways without its birdsong: the
+void and the circle floor. In the rock, by a parent row: `rejection/place/in-the-slate`
+(the adit, the Hush, and `ferrow/working`, which the nine workings extend) and `delve/premises` (six). The venue is
+`brick-and-slate`, the gatehouse `granite-and-slate`. The necropolis, the slurry pit and the cistern say their own. `lint:biome-sky` falls 37 → 3. ⚠ A zone row's biome is not read by its rooms, though W-A0 and
+D13 speak of one *on a zone row above*; no zone states one.
+
+**A shore's water** needs no row: the look stands it (D10).
+
+**Found by driving, and mended:**
+- **A turbine house made twice.** The grid stands its sources before anybody has stood the quay, and the quay then laid a second: every read of the
+  river threw. `HydroStation`, `WindSource`, `SunSource` and `ManaConverter` are one of their row now, as `Intertie` already was for this reason.
+- **A look at a thing** now waits for what a look at its room waits for, its light among it (`observe`): it used to read by whatever stood.
+- **The testbed's shop could take no payment**: its houses bank at `testbed-bank`, and a bank is one only while its branch stands. Its zone stages the
+  branch. Every launch house banks at the default bank, which needs none. ⚠ A bank a player founds will meet this: a key names no place.
+
+⚠⚠ **Light, again, and now with a case a player meets.** The claims office of Rejection has a jar of glowcap. So it has a light of its own, so a look
+fetches nothing, so by broad day the pick on its rack cannot be read by somebody who wakes there: its daylight is the yard's and the
+hillside's. Walked into from the yard, it can. This is W-A2's question to the owner (*nothing more, if the place has light of its own*), not
+mended here; the drive stands the two places.
+
+⚠⚠ **Found, and left (for W-B2, or the coordinator): the price index.** `reserve.indexBasket` names four Market Street counters, and `priceIndex()` stands
+the COUNTERS. With everything standing they were there. Now `reserve`, and the Gazette's editor, make each in no place at all: the Governor's first
+`reserve` of a start did not answer in 180 s, and the shop makes its counter again when it stands. Its own comment names the hazard. The likely
+mend: the basket names the shops, and the index stands each and reads what it offers. That changes what a published setting says, so it was not done here.
+
+**What was driven.** Each on a clean database. *Same on master* means run there, in this worktree, and red at the same steps.
+
+| File | Run | Result | Red for what, and whose |
+|---|---|---|---|
+| `boundary` | ✔ | 5 of 5 | |
+| `location-graph-content.dirty` | ✔ | 3 of 3 | |
+| `metal-chain.dirty` | ✔ | 7 of 7 | and a probe woken in the winze foot: air 0.83, two galleries stood, neither the adit nor the Hush |
+| `underwater.dirty` | ✔ | 4 of 4 | |
+| `energy.dirty` | ✔ | 6 of 6 | |
+| `farming.dirty` · `tracts.dirty` | ✔ | 3 · 11, all | *look* at a field from the yard, with nobody having been |
+| `zone-instancing.dirty` | ✔ | 11 of 11 | |
+| `apiculture.dirty` | ✔ | 17 of 21 | the torch left to light the close does not light it. Same on master, the same four |
+| `farmstead.dirty` | ✔ | 10 of 12 | the scythe is not picked up with a spade and a kit already in hand. Same on master, the same two |
+| `ceramics-a.dirty` | ✔ | 4 of 20 | the dug clay never comes to hand, and the rest follows. On master 3 of 20, from the same first step |
+| `rubber.dirty` | ✔ | 13 of 21 | payment (mended, above); `mill dandelion` is no verb, the three cures and the latex: same on master; the dry terrace: rain is pinned on another Locality (master did not reach it) |
+| `decomposition-content.dirty` | ✔ | 10 of 10 | four were the unlit office (above); the drive stands the two places it is lit from |
+| `economic-bootstrap.dirty` | ✔ | 12 of 14 | `reserve` unanswered: the price index, above. The Gazette's second edition: the editor was off looking for somewhere warm; not judged on master |
+| `harbors` · `maritime-space` · `metallurgy` · `extraction` · `mind` · `images` · `repair` · `eternal-city` · `ceramics-b…d` · `field-population` · `organism-sleep` · `species` · `idea-rows` · `matter-model-overlaps` · `standing-make-play` · `wearables` · `food-and-drink` · `sanitation` · `front-page` · the drives of `trade-milling`, `-papermaking`, `-printing`, `-textiles`, `-sericulture`, `-sugar`, `-potash`, `-medicine` | — | not run | `mind`, `images`, `species`, `organism-sleep`, `idea-rows`, `ceramics-d` and `matter-model-overlaps` now `stage()` the place they read |
+
+**Soak files for the soak lane** (none was run or changed). They read a place, a person or a fixture by path that nothing may have stood:
+`food-and-drink`, `organism-sleep`, `sanitation` (the bar, Stew, the restroom, the city's outfall; its two `!== null` checks pass on `undefined`),
+`species` (the plaza and its cat), `wearables`. They start from a premises no longer booted, which a session opened there stands: `whiskey` and
+`matter-model-overlaps` (Crowsfoot), `sugar` and `load-on-use` (Veshko).
+
+**Left for others.** `lint:locations` used to skip every row that takes its class from its parent, so the delve, the diggings and the sugar house were
+never checked. It judges their ways and cells now, and all are sound; its two rosters do not ask for them, because they would name five kinds nobody
+has listed (`/world/lounge/place/side-room`, and four furnished rooms of Seznick House, the farmstead and Hinkley Hills). Adding those is an
+exemption, so it is for the owner. The docs that still describe `bidirectional:` (D4's list) are W-B6's.
+
+**Time.** About 5½ hours, most of it the box: load 20 to 40 until two, one test run of 20 minutes, a typecheck waited for 28. Drives: boot 2½ to 9
+minutes, two hours forty of driving, forty minutes of it on master.
 
 ### ⭐⭐⭐ For whoever starts Stage B
 
