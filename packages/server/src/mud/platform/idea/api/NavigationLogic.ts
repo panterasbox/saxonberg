@@ -13,7 +13,6 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityApi } from '../../../api/security';
 import { MixinApi } from '../../../api/mixin';
-import { ContainmentApi } from '../../../api/containment';
 import { Mixins } from '../../../lib/mixin';
 import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import type { CopyRoom, PlaceNode } from '../../../lib/place/PlaceNode';
@@ -422,7 +421,9 @@ export class NavigationLogic extends ApiLogic {
     const stands = (): boolean => StuffApi.findByTemplatePath(path) !== undefined;
     const held = stands() ? null : ((await registry()?.writtenInto(path)) ?? null);
     if (held !== null) {
+      // Loaded here and not at the top: both import what imports this.
       const { default: Place } = await import('../../../lib/stuff/Place');
+      const { ContainmentApi } = await import('../../../api/containment');
       const room = await StuffApi.classForRef(held);
       if (!(room.prototype instanceof Place)) {
         throw new Error(`'${path}' has no place: '${held}', which writes it in, is not one`);
