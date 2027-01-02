@@ -33,4 +33,4 @@ requires:
           elsewhere: The restroom is downstairs.
           at: /world/lounge/place/restroom
 boot:
-  - { template: /world/lounge/idea/business, role: producer, reason: "the bar's Business — the roster tick, Dave's appointing authority and the keeper's house account read it live; nothing else instantiates it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/lounge, role: producer, reason: "Dave's Bar, which the lounge's row stages with its office and kitchen; its house stands with it. Its orders are on the front page before anybody signs in, and its hands act while nobody is present (unobserved-economy-slate)" }

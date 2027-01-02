@@ -39,6 +39,7 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { NavigationApi } from '../../../api/navigation';
+import { TemplatePaths } from '../../../lib/paths';
 
 type MemberStuff = Stuff & Container;
 type Cell = [number, number, number];
@@ -55,9 +56,8 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
 
   /** The restroom — the singleton kept room one flight below the host (sanitation D23). */
   static readonly RESTROOM_PATH = '/world/lounge/place/restroom';
-  /** Direction host→restroom, and back. */
+  /** Direction host→restroom. The way back up is the restroom's own (`MainRoomExit`). */
   static readonly RESTROOM_DIRECTION = 'down';
-  static readonly RESTROOM_OPPOSITE = 'up';
 
   /** Direction host→Dave's (cardinal; auto-inverse 'south'). */
   static readonly BAR_DIRECTION = 'north';
@@ -349,14 +349,12 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
         barCell[2] + back[2],
       ]);
     }
-    // ⭐ The stairs down to the restroom (sanitation D23): wired onto the
-    // host the way the bar's doorway is, a live ref back up (the host is a
-    // non-singleton clone), so the restroom always leads up to whichever
-    // room is the host now.
-    const restroom = await StuffApi.singleton<ExitableContainer>(LoungeWarren.RESTROOM_PATH);
-    await hostEx.addBidirectionalExit(restroom, LoungeWarren.RESTROOM_DIRECTION, {
-      opposite: LoungeWarren.RESTROOM_OPPOSITE,
-      keepLiveDestination: true,
+    // ⭐ The stairs down to the restroom (sanitation D23), by its path: it
+    // waits for somebody to go down (lazy places D11). It has its own way up.
+    await hostEx.installExit(TemplatePaths.defaultExitKind, {
+      direction: LoungeWarren.RESTROOM_DIRECTION,
+      source: host,
+      destinationPath: LoungeWarren.RESTROOM_PATH,
     });
     this.furnishHost();
   }
@@ -382,22 +380,17 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   }
 
   /**
-   * Remove the host-only fixtures' neighbor-side halves (Dave's `south`,
-   * the restroom's `up`) left dangling when the old host was destroyed, so
-   * `wireHostFixtures` can re-install them onto the new host cleanly.
-   * Idempotent — a no-op for a neighbor not loaded or an exit gone.
+   * Remove the bar's half of the doorway (Dave's `south`), left dangling when
+   * the old host was destroyed, so `wireHostFixtures` can re-install it onto
+   * the new host cleanly. Idempotent — a no-op for a bar not loaded or an
+   * exit gone.
    */
   protected async unwireHostFixtures(): Promise<void> {
-    for (const [path, dir] of [
-      [LoungeWarren.BAR_PATH, LoungeWarren.BAR_OPPOSITE],
-      [LoungeWarren.RESTROOM_PATH, LoungeWarren.RESTROOM_OPPOSITE],
-    ] as const) {
-      const room = StuffApi.findByTemplatePath<ExitableContainer>(path);
-      const exit = room?.getExit(dir);
-      if (!room || !exit) continue;
-      room.removeExit(dir);
-      StuffApi.destruct(exit as unknown as Stuff);
-    }
+    const bar = StuffApi.findByTemplatePath<ExitableContainer>(LoungeWarren.BAR_PATH);
+    const exit = bar?.getExit(LoungeWarren.BAR_OPPOSITE);
+    if (!bar || !exit) return;
+    bar.removeExit(LoungeWarren.BAR_OPPOSITE);
+    StuffApi.destruct(exit as unknown as Stuff);
   }
 
   // ─────────────────────────── cues ───────────────────────────────

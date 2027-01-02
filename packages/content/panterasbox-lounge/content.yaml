@@ -26,3 +26,11 @@ data:
   _address: lounge
   # 4 m cells — a bar and its side rooms are ordinary interior spans.
   cellSize: 4.0
+  # ⭐ What stands whenever the lounge does: Dave's Bar, whose orders are on the
+  # front page before anybody is in, and the two rooms behind it where its hands
+  # are stationed — Dave at his books, the cook in the kitchen. The bar's house
+  # comes with the bar. The restroom waits for somebody to go down.
+  props:
+    - /world/lounge/place/bar
+    - /world/lounge/place/office
+    - /world/lounge/place/kitchen

@@ -1,0 +1,4 @@
+# Exit-kind: the way up into the lounge's MAIN room, whichever room that is now.
+# The entry that names it still says where it goes, as every way does: the row
+# the lounge's rooms are made from.
+class: /world/lounge/idea/MainRoomExit

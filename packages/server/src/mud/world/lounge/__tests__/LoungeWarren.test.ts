@@ -42,6 +42,8 @@ type Doc = Record<string, unknown> & {
 };
 
 const PH = TemplateApplier.templatePath;
+/** The restroom's way up, as the pack's kind row names it. */
+const UP = '/world/lounge/idea/exits/main-room';
 
 function installLoungeStore(): Doc[] {
   const store: Doc[] = [
@@ -65,7 +67,8 @@ function installLoungeStore(): Doc[] {
       data: { shortDescription: "Dave's Bar" },
     },
     // The restroom the host's stairs lead down to (sanitation D23).
-    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom' } },
+    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom', exits: { up: { destination: LOUNGE, kind: UP } } } },
+    { path: UP, class: '/world/lounge/idea/MainRoomExit', data: {} },
     // The two modes the bar's way is asked about: a foot pace and a cart's.
     { path: '/platform/idea/LocomotionMode/walk', class: '/platform/idea/LocomotionMode', data: { name: 'walk', medium: 'ground' } },
     { path: '/platform/idea/LocomotionMode/wheeled', class: '/platform/idea/LocomotionMode', data: { name: 'wheeled', medium: 'ground' } },
@@ -175,9 +178,11 @@ describe('LoungeWarren policy', () => {
 
     // ⭐ The stairs: down to the restroom, up back to the host (sanitation D23).
     const down = (host as unknown as Lounge).getExit('down');
-    const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
-    expect(down!.getDestination()).toBe(restroom);
-    expect((restroom as unknown as Lounge).getExit('up')!.getDestination()).toBe(host);
+    // It waits for somebody to go down, and comes up wherever the main room is.
+    expect(StuffApi.findByTemplatePath(LoungeWarren.RESTROOM_PATH)).toBeUndefined();
+    const restroom = (await down!.resolveDestination()) as unknown as Lounge;
+    expect(restroom.getTemplatePath()).toBe(LoungeWarren.RESTROOM_PATH);
+    expect(restroom.getExit('up')!.getDestination()).toBe(host);
 
     // Nothing else is wired off the host (no campus exit).
     expect((host as unknown as Lounge).getExits().size).toBe(2);
@@ -234,13 +239,29 @@ describe('LoungeWarren policy', () => {
     expect((host as unknown as Container).getContents()).not.toContain(c);
     // Walkable hub exit both ways.
     const hostToSat = [...(host as unknown as Lounge).getExits().values()]
-      .map((e) => e.getDestination())
+      .map((e) => e.peekDestination())
       .filter((d) => d === sat);
     expect(hostToSat.length).toBe(1);
     const satToHost = [...(sat as unknown as Lounge).getExits().values()]
       .map((e) => e.getDestination())
       .filter((d) => d === host);
     expect(satToHost.length).toBe(1);
+  });
+
+  it('⭐ the stairs up come out in the main room as it is now, and looking up them makes none', async () => {
+    const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
+    const up = restroom.getExit('up')!;
+    expect(up.peekDestination()).toBeNull();
+    expect(StuffApi.findByTemplatePath(LoungeWarren.WARREN_PATH)).toBeUndefined();
+    const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+    const first = (await up.resolveDestination()) as Stuff;
+    expect(first).toBe(await warren.getHost());
+    await (warren as unknown as { spawnMember(): Promise<Stuff> }).spawnMember();
+    StuffApi.destruct(first);
+    const next = (await up.resolveDestination()) as Stuff;
+    expect(next).not.toBe(first);
+    expect(next).toBe(await warren.getHost());
+    expect(up.getDestination()).toBe(next);
   });
 
   it("⭐ every lounge room answers under the lounge's claim — the bar, the kept restroom, a budded room (sanitation R1, risk 3)", async () => {

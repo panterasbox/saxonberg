@@ -241,10 +241,11 @@ export abstract class Warren extends RelatingMixin(Idea) {
 
   /**
    * The current host member (or null when empty / lost), pruned. For
-   * subclass policy (`reconcile`) that must skip the host. Does NOT
-   * create one — use `getHost()` for the create-if-absent kernel.
+   * subclass policy (`reconcile`) that must skip the host, and for a way
+   * that leads to it. Does NOT create one — use `getHost()` for the
+   * create-if-absent kernel.
    */
-  protected getCurrentHost(): MemberStuff | null {
+  public getCurrentHost(): MemberStuff | null {
     if (this._hostMember && this._hostMember.isDestroyed()) {
       this._hostMember = null;
     }
