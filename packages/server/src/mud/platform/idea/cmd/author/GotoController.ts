@@ -51,7 +51,7 @@ export default class GotoController extends CommandController<GotoModel> {
     const giver = context.commandGiver;
     // ⭐ A place nobody has stood is no match for its path, and going there is
     // the act that stands it: refused, if it is, in a standing place's words.
-    const landing = model.target?.stuff ? null : await ContainmentApi.landingFor(giver, model.target?.raw ?? '');
+    const landing = model.target?.stuff ? null : await ContainmentApi.landingFor(model.target?.raw ?? '', giver);
     if (landing !== null && !landing.ok) {
       return this.fail(
         context,

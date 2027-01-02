@@ -363,7 +363,7 @@ export class ContainmentLogic extends ApiLogic {
 
   /** See {@link ContainmentApi.landingFor}. */
   @CallSecurity(ContainmentApiCallers)
-  public async landingFor(by: Stuff, path: string): Promise<LandingAnswer> {
+  public async landingFor(path: string, by: Stuff): Promise<LandingAnswer> {
     const { Template } = await import('../../../lib/stuff/Template');
     if (!path.startsWith('/') || (await Template.findByPath(path)) === null) return { ok: false, reason: 'unknown-target' };
     const { default: Place } = await import('../../../lib/stuff/Place');

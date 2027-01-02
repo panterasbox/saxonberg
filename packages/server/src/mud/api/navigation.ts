@@ -23,6 +23,8 @@ import { HotReloadApi } from './hot-reload';
 import { NavigationLogic } from '../platform/idea/api/NavigationLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { MapCopySnapshot } from '@saxonberg/types';
 import type { CopyRoom, PlaceNode } from '../lib/place/PlaceNode';
 import type { GraphFinding } from '../lib/place/GraphInvariants';
@@ -263,7 +265,11 @@ export class NavigationApi {
    * What no row writes into a place — an Idea, a place itself — is simply stood.
    * ⚠ A row written into two places is a KIND, and there is no one of it to
    * ask for: that throws. It answers the thing, never where it is written.
+   *
+   * ⛔ The game's own code alone: an author's `eval` stands no place by naming
+   * what is in it.
    */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
   public static standInPlace<T extends Stuff = Stuff>(path: string): Promise<T | null> {
     return logic().standInPlace(path) as Promise<T | null>;
   }

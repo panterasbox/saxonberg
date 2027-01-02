@@ -515,8 +515,9 @@ export class ContainmentApi {
    * only where the title over the path lets `by` in, decided here and before
    * anything is made.
    */
-  public static landingFor(by: Stuff, path: string): Promise<LandingAnswer> {
-    return logic().landingFor(by, path);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/author/GotoController'))
+  public static landingFor(path: string, by: Stuff): Promise<LandingAnswer> {
+    return logic().landingFor(path, by);
   }
 }
 
