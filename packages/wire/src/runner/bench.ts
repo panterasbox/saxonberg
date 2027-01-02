@@ -95,8 +95,8 @@ function operatorStager(): BenchStager {
     rl.close();
   };
   return {
-    async hour(venue, hour) {
-      await ask([`\nThe way to ${venue.name} asks somebody who is on shift at ${hour}:00, game time. Go on once \`time\` says it is about then.`]);
+    async hours(venue, [from, to]) {
+      await ask([`\nThe way to ${venue.name} asks somebody who is on shift from ${from}:00 to ${to}:00, game time. Go on once it is between them.`]);
     },
     async coin() {
       throw new Error('a newcomer\'s coin can only be handed out in a test world');

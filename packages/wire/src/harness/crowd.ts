@@ -20,7 +20,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { Session, uniqueHandle, SERVER_URL, type CommandResult } from './session';
 import { APPROACH, EXITS, PLAZA } from './scaffold';
-import { advanceToHour, arrive as arriveWithCoin } from './world';
+import { advanceToHour, arrive as arriveWithCoin, worldClockNow } from './world';
 
 /**
  * The place a crowd gathers — the scaffold's plaza, where the greeter stands
@@ -523,8 +523,8 @@ export interface VenueRoute {
   coin?: boolean;
   stock?: Array<[string, number]>;
   fund?: boolean;
-  /** The hour of the game day the way needs (the person it asks is on shift). */
-  hour?: number;
+  /** The hours of the game day `[from, to)` the way works in (the person it asks is on shift). */
+  hours?: [number, number];
 }
 
 /**
@@ -568,8 +568,8 @@ export interface VenueFile {
  * types what the tool prints.
  */
 export interface BenchStager {
-  /** Bring the game day to `hour`, before anyone arrives. */
-  hour(venue: VenueRoute, hour: number): Promise<void>;
+  /** See that the game day is inside the venue's `hours`, before anyone arrives. */
+  hours(venue: VenueRoute, hours: [number, number]): Promise<void>;
   stock(venue: VenueRoute): Promise<void>;
   /** Put a newcomer's coin in the player's hand. */
   coin(s: Session): Promise<void>;
@@ -787,7 +787,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
   };
   for (const v of venues) {
     try {
-      if (v.hour !== undefined) await opts.stager.hour(v, v.hour);
+      if (v.hours) await opts.stager.hours(v, v.hours);
       if (v.stock?.length) await opts.stager.stock(v);
     } catch (e) {
       close(v, e);
@@ -1131,8 +1131,20 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
  */
 export function founderStager(): BenchStager {
   return {
-    async hour(_venue, hour) {
-      await advanceToHour(hour);
+    async hours(_venue, [from, to]) {
+      // ⚠ Only when it is outside them. Going to one exact hour skipped most of
+      // a day on a world already past it, and every body then lived that day at
+      // once: an 82 s stop, and a crowd nobody answered (2027-01-01).
+      const hour = ((((await worldClockNow()) % 86_400) + 86_400) % 86_400) / 3600;
+      if (hour >= from && hour < to) return;
+      await advanceToHour(from);
+      // …and a jump's backlog is not play: wait until the world answers promptly.
+      for (let prompt = 0, n = 0; prompt < 5 && n < 120; n++) {
+        const start = performance.now();
+        await fetch(`${SERVER_URL()}/stats`).catch(() => null);
+        prompt = performance.now() - start < 300 ? prompt + 1 : 0;
+        await new Promise((go) => setTimeout(go, 5_000));
+      }
     },
     async coin(s) {
       await arriveWithCoin(s);
