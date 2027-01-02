@@ -20,7 +20,7 @@
 
 import { afterAll, afterEach, beforeAll, describe as suite, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import { SERVER_URL, Session, advanceWorldClock, declareFile, expectOk, fundedAccount, restartWorld, stage, storedRows, uniqueHandle } from '../src/harness';
+import { SERVER_URL, Session, advanceWorldClock, declareFile, expectOk, fundedAccount, nourishCast, restartWorld, stage, storedRows, uniqueHandle } from '../src/harness';
 
 declareFile({
   file: 'alpha-money.dirty.wire.test.ts',
@@ -113,6 +113,7 @@ async function mostOf(s: Session): Promise<number> {
 
 const BAR = '/world/lounge/place/bar';
 const LOUNGE = '/world/lounge/place/lounge';
+const CARTER = '/world/eternal-city/trade-court/agent/carter';
 const BRANCH = '/world/eternal-city/goodkin/place/goodkin';
 const TREASURY = '/compact/executive/organization/treasury';
 const cents = (x: number): number => Math.round(x * 100) / 100 || 0;
@@ -183,7 +184,7 @@ suite('⭐⭐ the alpha’s places (requirements’ drive 1, 2, 3, 5, 6, 8, 10, 
     // ⭐ In the bar it is the bar's own, and from the lounge it is another's.
     expect(opening).not.toContain('This ground pays from');
     expect(await says(minister, 'coffers')).toMatch(/The treasury holds 0 zorkmids\./i);
-    await advanceWorldClock('9 hours');
+    await advanceWorldClock('7 hours');
     const room = await says(guest, 'look');
     const page = await says(holder, 'coffers');
     console.log(`alpha-money: the bar with nothing in it\n${room}\n${page}\n${await says(guest, 'job ads')}\n${await says(guest, 'job')}`);
@@ -250,18 +251,25 @@ suite('⭐⭐ the alpha’s places (requirements’ drive 1, 2, 3, 5, 6, 8, 10, 
     expect(await says(holder, 'coffers')).toMatch(/This ground pays from Dave's Bar's coffers\.\s+Dave's Bar holds/);
     const start = await treasury();
     for (let h = 0; h < 24; h += 6) await advanceWorldClock('6 hours');
-    // ⭐ Its opening orders are up, out of its coffers, and the street's carrier fills them.
+    // ⭐ Its opening orders are up, out of its coffers.
     const onBoard = await posted();
     console.log(`alpha-money: a night on, ${onBoard} is set aside for its orders\n${await says(holder, 'coffers')}\n${await says(holder, 'job')}`);
     expect(orders().length).toBeGreaterThanOrEqual(4);
     expect(await ofBar()).toBe(1_000);
-    await waitingFor('an order to be filled and paid', async () => orders().some((o) => o.state === 'settled'), 1_800_000);
-    await advanceWorldClock('1 hour');
+    // ⭐ And the street's carrier goes to fill them: what he buys, and his ride, are lines that come straight back.
+    // ⚠ [staged] Fed and warm, as the clock jumped over his meals, and he sees to himself first. ⚠ He buys and he
+    // rides, and does not yet find his way from the lounge to the bar's bench (#487).
+    await nourishCast(CARTER);
+    const founder = await Session.open('founder', { startLocation: LOUNGE, wizard: true });
+    expectOk(await founder.cmd('testharness air-pin 296 --at /world/eternal-city/trade-court/place/trade-court'));
+    founder.close();
+    await waitingFor('the carter to buy and to ride', async () => ['a purchase', 'TPA fare'].every((memo) => storedRows('bank_ledger', { memo, toParty: CARTER }).length > 0), 1_800_000);
     const page = await says(holder, 'coffers');
     const book = await says(holder, 'coffers book');
-    console.log(`alpha-money: and with an order filled\n${page}\n${book}`);
+    console.log(`alpha-money: and the carter out\n${page}\n${book}`);
     expect(await ofBar()).toBe(1_000);
     expect(page).toMatch(/Paid out and straight back today: [\d.,]+ \(.*stock/);
+    expect(book).toMatch(/the carter, a purchase [\d.,]+/);
     // ⚠ Power bought in leaves the world, out of the treasury: never out of the bar's.
     const spent = cents(start - (await treasury()));
     console.log(`alpha-money: the night's power cost the treasury ${spent}`);

@@ -808,7 +808,10 @@ nothing to post them out of. They go up when what is there covers all of them, a
 (`ContractApi.openingOrders`; W10 deletes `openingAdvance`, which no row names). (5) **A ride**: a carter paying the travel
 network has no player at either end, and by the card rule he could pay nobody but his own ground, so the bar's stock never came. His fare is a
 returned line in the street's own book (`comesBackTo`). His seat also says `purchases` now: a trade counter serves a house's
-card, and with no purse of his own (W2) he had none to show. (6) **`reserve override`** takes `here`, a path, a member or a house; a locality by its
+card, and with no purse of his own (W2) he had none to show. ⚠ And nobody but a player has a line at the Exchange, so no carter has
+ridden since that build, on master as here, and `eternal-city`'s step 10 could not tell: it looked for a bottle on a rail that is
+staged full. Somebody with no line rides on the travel card they bear. He buys and he rides now, and still fills nothing: in the lounge he
+finds no way to the bar (#487), so until that is mended the bar's rail is filled by players alone. (6) **`reserve override`** takes `here`, a path, a member or a house; a locality by its
 name (*market street*) is not ground and answers *No business or member*. (7) The installer fills both claim keys on a row that says
 nothing, as it does a drain.
 *Left on a company's bank on purpose:* Pantera's Box Studios (private) and the Exchange (a utility of its own; `corpo:` royalties ride on it).

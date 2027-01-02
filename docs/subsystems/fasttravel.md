@@ -7,7 +7,10 @@
 > phone, an implant, or the travel card, which is now a carrier
 > (`LineCarrierMixin`, `manifestsAs: none`) that shows the line to a travel
 > node and nothing else. A lent card rides on the borrower's clearance; with
-> no carrier the ride refuses `travel-no-carrier`. The fare reads the line the
+> no carrier the ride refuses `travel-no-carrier`. ⭐ Only a player has a line,
+> so anybody else who bears a card rides on it alone, to any stop (alpha-money
+> W9: a carter with his house's goods), and his fare is a line in his own
+> ground's book ([banking.md](./banking.md), `comesBackTo`). The fare reads the line the
 > terminal is shown (`Charge.reader`). See [exchange.md](./exchange.md).
 
 The teleport-based transit network — content-named the **Teleport

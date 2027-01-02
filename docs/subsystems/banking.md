@@ -1229,6 +1229,9 @@ same ones.
   drink where their own ground's coffers are the till and buy nothing next door.
   A charge part of which would really leave (a player's consigned good) is refused
   them.
+- ⭐ **A ride** is the one thing they pay somebody else for (`comesBackTo`, category
+  `fare`): a carter on the travel network has no player at either end, so his fare
+  is a line in his own ground's book and the network has none of it.
 - **A company** (`banksAt` authored) still pays its hands' wages for real, into the
   coffers of the ground it stands on.
 - **Coin** put in their hand is banked the same way: `settle`'s cash leg does it for

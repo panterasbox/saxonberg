@@ -59,6 +59,7 @@ import { ContentError, Refusal } from "@saxonberg/server/mud/lib/errors";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
+import TravelCard from "../thing/TravelCard";
 import TravelTicket from "../thing/TravelTicket";
 import TpaBooth from "../thing/TpaBooth";
 import Avatar from "@saxonberg/server/mud/lib/character/Avatar";
@@ -883,7 +884,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // How this traveler goes (D11, D20): by a pass that has the stop;
       // else by a ticket they present for this gate and this stop.
       const pass = MixinApi.isHasLine(traveler) ? traveler.presentCredential("travel", node) : undefined;
-      if (!pass?.isRegistered(route.ref)) {
+      if (!pass?.isRegistered(route.ref) && !this.ridesOnCardAlone(traveler)) {
         const here = node.getTemplatePath() ?? "";
         const tickets = this.ticketsOn(traveler);
         if (tickets.some((t) => t.ridesFrom(here, route.ref))) {
@@ -946,6 +947,18 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const settles = await BankingApi.quoteSettle(traveler, Money.of(owed, BankingApi.compactCurrency()), node);
       if (settles === null) return block("fare-declined", "you can't cover the fare", "you can't cover it");
       return quote(null, settles.pays.minor);
+    }
+
+    /**
+     * ⭐ Only a player has a line at the Exchange, and so a pass. Anybody else
+     * rides on the travel card they bear: a carter with his house's goods.
+     */
+    private ridesOnCardAlone(traveler: Stuff): boolean {
+      return (
+        !MixinApi.isHasLine(traveler) &&
+        MixinApi.isContainer(traveler) &&
+        traveler.getCarriedContents().some((s) => s instanceof TravelCard)
+      );
     }
 
     /** The Authority's tickets `traveler` presents — in hand, or one wrapper down. */

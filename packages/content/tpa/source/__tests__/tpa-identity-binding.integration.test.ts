@@ -66,6 +66,11 @@ class Traveler extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(Aether
   static _mixinName = "Traveler";
 }
 
+/** Somebody who is not a player: a traveler with no line of their own. */
+class Carter extends MobileMixin(SensorMixin(CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))))) {
+  static _mixinName = "Carter";
+}
+
 const docs: Doc[] = [
   { path: PH, class: PH, data: {} },
   { path: D_ROOM, class: "/platform/place/Void", data: { shortDescription: "the departure hall" } },
@@ -254,6 +259,19 @@ describe("TPA identity binding (integration)", () => {
     await rideFrom(a, ctx(a, dRoom, "teleport"));
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(a.getContainer()).toBe(rRoom);
+  });
+
+  it("⭐ somebody with no line, as nobody but a player has one, rides on the card they bear, and not without it", async () => {
+    const carter = makeStuff(() => new Carter());
+    const dRoom = await StuffApi.singleton<Stuff & Container>(D_ROOM);
+    await StuffApi.singleton(DEPART);
+    ContainmentApi.move(carter, dRoom);
+    const none = ctx(carter, dRoom, "teleport");
+    await rideFrom(carter, none);
+    expect(none.getNotes()).toMatchObject([{ kind: "controller-rejected", reason: "travel-no-carrier" }]);
+    ContainmentApi.move(makeStuff(() => new TravelCard()), carter);
+    await rideFrom(carter, ctx(carter, dRoom, "teleport"));
+    expect(carter.getContainer()).toBe(await StuffApi.singleton(R_ROOM));
   });
 
   it("a card or an implant each shows the line to the terminal", async () => {
