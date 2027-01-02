@@ -846,7 +846,8 @@ them decides how:
 - **A street's lamps** are the TOWN's service: `PublicLightingMixin` on
   **`platform/place/Street`** — the singleton public way, which is the only
   kind of place a town lights — overrides the read: funded, after dusk,
-  therefore lit. Its draw posts at dusk on the town's book, never on a
+  therefore lit. A street that stands later in the night is lit as it
+  stands, asked for once. Its draw posts then on the town's book, never on a
   premises' meter, and a street that states no `seniority` is refused at
   stand-up (the order is written in ADVANCE).
 

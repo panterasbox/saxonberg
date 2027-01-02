@@ -1014,7 +1014,9 @@ minutes, three hours of driving, one of it on master.
   drain and a town's commons. `reserve.indexBasket` is unchanged.
 - **Why `reserve` did not answer.** It was working all along: one of its four counters is Restaurant Supply's, which restocks toilet paper by the SHEET
   (par 2,400) and made one ROLL of 200 for each sheet short. So 2,400 rolls were made, each merged into the last, before the index could be read. Measured alone, in memory: the
-  other three counters 2 to 11 s, that one 98 s. `Stock.reset` counts what is in a stack now, as `onHand` always has: twelve rolls. COST
+  other three counters 2 to 11 s, that one 98 s. `Stock.reset` counts what is in a stack now, as `onHand` always has: twelve rolls. **Now:** the first
+  `reserve` of a second start 39 s and the next 0.2 s, the box at 8; somebody looking about beside it waits 0.17 s (0.10 s quiet), 1.0 s at worst. On a first start, with
+  two of the four shops standing and the box at 20, 106 s, then 1.0 s; the looks 0.67 s (0.33 s quiet), 4.9 s at worst. It stands four shops with all they stock.
 - **Light.** A look fetches when the room's own light is below the band `lit` (`VisionModality.lightsItself`, in place of `hasOwnLight`), and the residency
   sweep asks the same. Launch readings below. The claims office, woken in by day, fetches its yard and hillside.
 - **`goto <path>`**: `ContainmentApi.landingFor(path, by)` decides, and only `goto` may ask. The gate is back at 10.
@@ -1084,6 +1086,61 @@ street once a night; `PublicLighting.resolveLightingSupply`). ⚠ In a town lit 
 
 So at launch a look fetches for its light in two cases: the restroom, and a street in the minutes between the sun and the lamps (W-A2's *too dark to
 describe*, closed). Print still cannot be read in the bar, the office or the kitchen with nobody in the lounge: that wants `bright`, and the rule asks for `lit`.
+
+### ⭐⭐ The blocking drive — the record
+
+`packages/wire/tests/lazy-places.dirty.wire.test.ts`, one whole run from a clean database at `@SHA@`, the box at about 10. Steps 13 and 14 wait for
+W-B4 (written, and skipped by name). Numbers are the requirements'.
+
+| Step | What it read | Result | Time |
+|---|---|---|---|
+| 1 | The rubber works' floor made alone: four ways out, its door stands, its three zones stand, none of its four neighbors. The capital's Square with its console: of the launch world, the Square and nothing else. The shop: the yard gate stands, and making the shop makes no yard | ✔ | 4 s |
+| 2 | Before anybody signs in: *Ale, a keg* on the front page; the bar, kitchen, office, and the two shops the opening orders go to. By day, into the Post: it stands, its back room does not. Dave is in his office at noon. The Buttonwood, opened: *barista, behind the counter* | ✔ | 16 s |
+| 3 | *southwest and east (the brass-plated door, locked)*; *west, south (the yard gate, locked), and down (the cellar door, locked)*; nothing *as far as you know* | ✔ | 5 s |
+| 4 | The hut at noon, its lane let go: *good working light*, and the look stood the lane and nothing past it | ✔ | 3 s |
+| 5 | B Street at ten at night, nobody there when the town lit its lamps: lit, and its look stands no hall. The hut woken in reads, word for word, as it did with the lane standing | ✔ after a mend | 21 s |
+| 6 | The lot, the plaza, the lane: *From the southeast, a distant shout.* Three off: nothing. ⚠ The lot is NORTH of the lane | ✘ the direction; the rest ✔ | 40 s |
+| 7 | The lane smells of nothing in the yard, and the sniff stands no yard; turpentine set down in the yard, and the lane smells it | ✔ | 16 s |
+| 8 | Open way, hall doors, the glasshouse vent (out, and not back in), ticket and ride to the works, the ferry to Nesbit's landing. The Square's board names Market Street and does not stand it | ✔ | 69 s |
+| 9 | *Nothing lies that way yet.*, and `errors` names the way and the row that is not there | ✔ | 10 s |
+| 10 | `map testbed` and `route to the testbed bank` answer; not one place more stands | ✔ | 20 s |
+| 11 | The lane let go: the hut's ways and light are as they were, and a shout from the lane is heard. `evict` of a lane the testbed's row stages: *its zone keeps it standing* | @R11@ | @T11@ |
+| 12 | The bank has one open side with the plaza standing and without; a storm over the lane reads in the hut; a notebook alight in the works sets light to one in the lane, which is then put out | @R12@ | @T12@ |
+| 15 | Second start: only the bar, kitchen and office stand. 58 steps, every one answered. @S15@ | @R15@ | @T15@ |
+
+**Each step has been seen to fail.** In the runs before this one, for a fault of the drive's or the game's: 1, 2, 4, 7, 8, 11, 12, 15. By a change made to fail it, in a
+copy since deleted: 3 (the cellar door left unlocked: the line of ways differs), 5 (noon where it was night: the look differs), 6 (the third
+listener put one place off: he hears it), 10 (a passage stood between the two counts: one place more), 11 (said, not shouted: nothing heard), 12 (without step 1's reading it
+refuses). ⚠ 9's did not take: a way east to the plaza is refused in the same words, because a way that meets nothing on the far side is a stub too; and its second try was stopped by a stray cat.
+
+**What was the game's, and is mended:** a street that stands after dusk stayed dark all night (W-B2's readings, above). Found by step 15: walking onto Market Street at night took 49 s.
+
+**What was the drive's:** it did not let go what earlier steps had stood (4, 7, on a used world) · it forgot that the bar's keeper sends to his suppliers (1) · it looked for
+a shopkeeper at Goodkin's, which has machines; every seat on Market Street is for a player (2) · animals are too faint to smell next door (7) · the ticket window's seat is for a drive to fill (8) ·
+it read the plaza's console, which the town's own people may have stood already (1, 8) · it expected the bank at a path that is not there (8) · it looked for fire in a look, which
+never says a thing is alight (12) · it stopped waiting after 30 s (15) · it timed by a wall clock that steps backward on this box (15).
+
+⚠⚠ **PRODUCT GAP, put to the owner: a shout names the way it LEFT by.** *From the southeast* is the lot's way out, heard by somebody who would have to walk
+north. Master does the same: nothing here touched it, three test files say so in these words, `senses.md` keeps it on purpose, and the requirements have a call from next door
+word for word as before; but they also want it *from the right direction*. Step 6 asks for the right direction and stays red until it is settled. The mend is small (`AudienceGather`:
+carry the way back from the last hop in place of the first way out) and turns `AudienceGather.test`, `Vocal.language.test` and `Bell.test`.
+⚠ **The same walk goes by the first way it meets, not the nearest.** From the lane, the hut next door hears *From the north, a distant shout* when the plaza stands (round by its
+window) and the words themselves when it does not. So whether a place is in memory shows, in rooms that stand in a triangle. Kept on purpose too (`senses.md`, *order-dependence*). The
+mend is `cheapest-first` in place of `depth-first`, which `Traversal` has.
+
+⚠ **PRODUCT GAP: a room in NO building has one open side fewer until its neighbor stands.** The hut reads 1 alone and 2 with the lane standing: warmth and drafts. D13 takes a
+building's list as the answer, and the hut has none; **nor does any launch hall** (W-A2). Step 12 reads a room that has one. The likely mend is content: a structure row for each hall.
+
+⚠⚠ **NOT MET: *no step a player takes in the launch world waits more than one second after a restart.*** With the lamps mended and the box at 8 (step 15,
+the whole test world), 58 steps: the middle one 0.2 s, and four over a second: into the greengrocer's 11 s, two more on Market Street 2.5 and 2.1 s, one in the lounge 1.2 s. On a
+busy box (10 to 20) the same walk read 58 s, 3.5, 2.5, 1.9, 1.5 and 1.2, the middle one 0.4 s. What is left is a shop's own stock: the greengrocer's wall is 72 bags and jars, a
+thousand pieces, each restored as an object of its own, and the first to open the door waits for all of them. Two things in a profile of it: about a seventh of the time is
+`import()` of a class already loaded, asked again for each piece (`loadClassByPath`), and up to a tenth is the commands of whoever stands there worked out again for each
+(`applyContainmentDelta`). Both are *making one object cheaper*, a non-goal here (`test-time-slate` § 5a).
+
+**`lint:wire-content` is red on purpose, 149 against 147**, for the two files this build adds and nothing else: this drive and `lazy-places.soak.dirty`. Both name launch places. The testbed cannot
+serve: steps 2, 5 and 15 are about the launch world's own start, its lamps and a walk from end to end, and the soak's S1 is a week at Dave's Bar. Steps 1 and 8 name the
+reference world for a place with four ways under three zones, a one-way way and a ferry; testbed places could be written for those, and the count would not move while the others stand. A rise is the owner's.
 
 ### ⭐⭐⭐ For whoever starts Stage B
 
