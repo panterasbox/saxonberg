@@ -13,7 +13,6 @@ packages/content/residence/source/idea/HoldingBuilding.ts#HoldingBuilding 2
 packages/content/residence/source/idea/PlatWarren.ts#PlatWarren 2
 packages/content/test-fixtures/source/eternal/duncan-hall/idea/DormWarren.ts#DormWarren 4
 packages/content/tpa/source/thing/TpaTerminal.ts#TpaTerminal 3
-packages/content/trade-apiculture/source/thing/Hive.ts#Hive 2
 packages/content/trade-chandlery/source/thing/Candle.ts#Candle 2
 packages/content/trade-chandlery/source/thing/SoapKettle.ts#SoapKettle 2
 packages/content/trade-diving/source/thing/AirBag.ts#AirBag 2
