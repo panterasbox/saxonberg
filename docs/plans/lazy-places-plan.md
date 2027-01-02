@@ -1074,6 +1074,11 @@ It takes the place of W-A2's table.
 | the lounge's restroom | 10 dim → **75 bright**: the room upstairs stands | the same |
 | ⚠ a street at dusk, before its lamps are lit | 2 very dim → **153 bright** in the square, its seven halls stood by the one look; 103 on the corner; 5, very dim, in Chamber Row, whose one neighbor is as dark | |
 
+⚠⚠ **The night column was read with the lamps lit, and on a real start they were not** (found by the drive's walk, mended). A town lights, once, at dusk,
+the streets that stand. A street nobody had stood by then stayed dark till the next dusk, and the first look in it stood every shop on it for its light: 49 s
+to walk onto the middle of Market Street. A street that stands after dusk is now asked for as it stands (`Locality.settleStreetLighting` asks for each
+street once a night; `PublicLighting.resolveLightingSupply`). ⚠ In a town lit by oil, the streets already asked come first, whatever their seniority.
+
 So at launch a look fetches for its light in two cases: the restroom, and a street in the minutes between the sun and the lamps (W-A2's *too dark to
 describe*, closed). Print still cannot be read in the bar, the office or the kitchen with nobody in the lounge: that wants `bright`, and the rule asks for `lit`.
 

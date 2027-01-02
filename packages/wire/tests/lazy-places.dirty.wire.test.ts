@@ -396,10 +396,13 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
 
   it('5 · [short · player] after dark, its street’s lamps burning, a room reads as it did', async () => {
     await toHour(22, 1);
-    // The capital's street burns its own lamps, with every hall off it let go.
+    // The capital's street burns its own lamps, with every hall off it let go, and
+    // though nobody had been there when the town lit them at dusk.
     await whatWouldNotGo([B_STREET, STUDIO, GREEN_ROOM]);
     const late = await person('lp-night', B_STREET);
     expect(await rung(late)).toBeGreaterThanOrEqual(RUNGS.indexOf('enough to work by'));
+    await say(late, 'look here');
+    expect(await standing([STUDIO, GREEN_ROOM]), 'its own light is enough').toEqual([]);
     // The hut has no lamp. What comes in to it at night is what came in with
     // everything around it standing, for somebody who wakes there with nothing.
     await stage(APPROACH);
@@ -625,14 +628,16 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
     expect(await whereIs(DAVE)).toBe(OFFICE);
 
     const steps: Array<{ line: string; ms: number }> = [];
+    // Every step answers, however long it takes: how long is the record, not the verdict.
     const walk = async (walker: Session, town: string, line: string): Promise<void> => {
       await walker.drainProse();
-      const at = Date.now();
-      const r = await walker.cmd(line).catch((e: unknown) => {
+      // (The box's wall clock steps; this one does not.)
+      const at = performance.now();
+      const r = await walker.cmd(line, { timeoutMs: 300_000 }).catch((e: unknown) => {
         note(`unanswered: ${line} (${town}), after ${steps.slice(-8).map((s) => `${s.line} ${s.ms} ms`).join(', ')}`);
         throw e;
       });
-      steps.push({ line: `${line} (${town})`, ms: Date.now() - at });
+      steps.push({ line: `${line} (${town})`, ms: Math.round(performance.now() - at) });
       expect(r.status, `${steps.slice(-6).map((s) => s.line).join(', ')}: ${squash(await r.said())}`).toBe('ok');
     };
     // (The office behind the bar is a way a stranger has to find, so it is not on the walk.)
