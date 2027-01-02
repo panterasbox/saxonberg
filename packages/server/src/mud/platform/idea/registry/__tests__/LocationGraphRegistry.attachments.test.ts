@@ -27,6 +27,9 @@ beforeEach(() => {
     { path: T, class: '/platform/idea/zone/CartesianZone', data: { props: [`${T}/yard`] } },
     // A shop: the house names its COUNTER; the room props the counter.
     { path: `${T}/shop`, class: '/platform/place/Locale', data: { props: [`${T}/counter`] } },
+    { path: `${T}/stool`, class: '/platform/thing/Thing', data: {} },
+    { path: `${T}/taproom`, class: '/platform/place/Locale', data: { props: [`${T}/stool`] } },
+    { path: `${T}/snug`, class: '/platform/place/Locale', data: { props: [`${T}/stool`] } },
     { path: `${T}/counter`, class: '/platform/thing/Thing', data: {} },
     { path: `${T}/idea/house`, class: '/platform/idea/Business', data: { operatingLocations: [`${T}/counter`] } },
     // A yard the house names directly.
@@ -160,5 +163,38 @@ describe('the location graph attaches what belongs with a place', () => {
     await inCircle(() => NavigationApi.skylineReady());
     expect(() => inCircle(() => NavigationApi.attachStructure(T, reg as never))).toThrow(SecurityError);
     await expect(inCircle(() => NavigationApi.recordCopy(T, []))).rejects.toThrow(SecurityError);
+  });
+});
+
+describe('a thing asked for by its path is found in its place (`NavigationApi.standInPlace`)', () => {
+  const standing = (path: string): number => StuffApi.findAllByTemplatePath(path).length;
+  const at = (thing: unknown): string | null => (thing as { getContainer(): { getTemplatePath(): string } | null }).getContainer()?.getTemplatePath() ?? null;
+
+  it('⭐⭐ its place is stood and it is found there — one of it, now and when somebody walks in', async () => {
+    const counter = await NavigationApi.standInPlace(`${T}/counter`);
+    expect(at(counter)).toBe(`${T}/shop`);
+    await StuffApi.singleton(`${T}/shop`);
+    expect(await NavigationApi.standInPlace(`${T}/counter`)).toBe(counter);
+    expect(standing(`${T}/counter`)).toBe(1);
+  });
+
+  it('its place stands and it is not there any more: null, and none is made', async () => {
+    await StuffApi.destruct((await NavigationApi.standInPlace(`${T}/counter`))!);
+    expect(await NavigationApi.standInPlace(`${T}/counter`)).toBeNull();
+    expect(standing(`${T}/counter`)).toBe(0);
+  });
+
+  it('a place itself, which its zone stages, is simply stood', async () => {
+    expect((await NavigationApi.standInPlace(`${T}/yard`))?.getTemplatePath()).toBe(`${T}/yard`);
+  });
+
+  it('⛔ what two rows write in is a kind: there is no one of it to ask for', async () => {
+    await expect(NavigationApi.standInPlace(`${T}/stool`)).rejects.toThrow(/no one place/);
+    expect(standing(`${T}/stool`)).toBe(0);
+  });
+
+  it('⛔ where a thing is written is nobody else\'s to read', async () => {
+    const graph = StuffApi.findByTemplatePath<LocationGraphRegistry>('/platform/idea/registry/LocationGraphRegistry')!;
+    await expect((async () => graph.writtenInto(`${T}/counter`))()).rejects.toThrow(SecurityError);
   });
 });

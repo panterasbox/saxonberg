@@ -79,6 +79,10 @@ class FakeAttachmentRegistry extends Idea {
   public async attachedTo(path: string, kind?: AttachmentKind): Promise<string[]> {
     return this.attachedNow(path, kind);
   }
+  /** Nothing here is written into a place: what is asked for by its path is simply stood. */
+  public async writtenInto(): Promise<string | null> {
+    return null;
+  }
   private within(extent: string, kind?: AttachmentKind): string[] {
     const out = new Set<string>();
     for (const [anchor, list] of Object.entries(this.table)) {

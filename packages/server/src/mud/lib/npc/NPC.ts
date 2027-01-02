@@ -41,6 +41,7 @@ import { PerceptionApi } from '../../api/perception';
 import type { Organization } from '../employment/Organization';
 import type { Position } from '../employment/Position';
 import { StuffApi } from '../../api/stuff';
+import { NavigationApi } from '../../api/navigation';
 import { MixinApi } from '../../api/mixin';
 import { ScheduleApi } from '../../api/schedule';
 import { WorldClockApi } from '../../api/worldclock';
@@ -974,9 +975,13 @@ export class NPC extends NPCBase {
     const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
     const town = here ? await AddressApi.resolveLocalityFor(here) : null;
     for (const path of town?.getCommons() ?? []) {
-      const thing = standing(path);
-      if (thing && thing.isThing()) add(MixinApi.isContainable(thing) ? thing.getEnclosingPlace() : null);
-      else add(thing ?? (await StuffApi.singleton<Stuff>(path).catch(() => null)));
+      // A fixture of the town's (its standpipe) is found in the place it stands in.
+      const common = await NavigationApi.standInPlace(path).catch((err: unknown) => {
+        console.warn(`NPC: '${path}', of the town's commons, did not stand:`, err);
+        return null;
+      });
+      if (common?.isThing()) add(MixinApi.isContainable(common) ? common.getEnclosingPlace() : null);
+      else add(common);
     }
     return out;
   }

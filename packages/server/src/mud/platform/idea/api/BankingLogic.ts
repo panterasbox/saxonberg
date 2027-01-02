@@ -58,6 +58,7 @@ import { StackableApi } from "../../../api/stackable";
 import { MixinApi } from "../../../api/mixin";
 import { MqlApi } from "../../../api/mql";
 import { StuffApi } from "../../../api/stuff";
+import { NavigationApi } from "../../../api/navigation";
 import { PlayerApi } from "../../../api/player";
 import { AccessApi } from "../../../api/access";
 import { ContractApi } from "../../../api/contract";
@@ -1253,16 +1254,11 @@ async function priceIndexImpl(): Promise<PriceIndex> {
   })();
   const counters = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
   const lines: PriceIndex["lines"] = [];
-  // ⭐ The basket NAMES its counters, and computing the index stands each
-  // one up (the scan sweep, 2026-10-14). It used to read only the counters
-  // somebody had already loaded. In parallel: the reader is waiting.
-  // ⚠ A counter is its shop's prop and not a Singleton class, so a counter
-  // stood up here before its shop loads is one the shop mints again. Both
-  // basket shops are booted today, so the counters are resident; where
-  // uniqueness lives (the class, the caller, the row) is the open question
-  // recorded in scan-sweep-slate's Left list.
+  // ⭐ The basket names its counters, and each is its shop's: the shop is
+  // stood, and the counter read there. In parallel: the reader is waiting.
+  // A counter this world does not ship is no part of the index.
   const stood = await Promise.all(
-    counters.map((path) => StuffApi.singleton(path).catch(() => null)),
+    counters.map((path) => NavigationApi.standInPlace(path).catch(() => null)),
   );
   for (const [i, path] of counters.entries()) {
     const counter = stood[i];

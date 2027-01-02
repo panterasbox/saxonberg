@@ -47,6 +47,7 @@ import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { NavigationApi } from '@saxonberg/server/mud/api/navigation';
 import { ExpanseApi } from '@saxonberg/server/mud/api/expanse';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -178,11 +179,8 @@ export default class Harbor extends SingletonMixin(RegistrarMixin(Idea)) {
   public async liveBook(): Promise<HarborBook> {
     const path = this.getTemplatePath() ?? '';
     if (this.book === null) throw new Error(`Harbor ${path}: no berth book is authored (book:)`);
-    // ⚠ The book is a prop on the office desk: stand the office up FIRST, or a
-    // hail that reaches this before anyone has walked in mints a book of its own
-    // and the office's props mint the second (`singleton … found 2`, the drive).
-    if (this.office !== null) await StuffApi.singleton<Stuff>(this.office);
-    const b = await StuffApi.singleton<Stuff>(this.book);
+    // The book is on the office desk, and a hail may reach it before anyone has walked in.
+    const b = await NavigationApi.standInPlace(this.book);
     if (!(b instanceof HarborBook)) throw new Error(`Harbor ${path}: ${this.book} is not a berth book`);
     if (b.getHarbor() !== path) throw new Error(`Harbor ${path}: the book ${this.book} is kept for ${b.getHarbor() ?? 'no harbor'}`);
     await b.loadRecord();

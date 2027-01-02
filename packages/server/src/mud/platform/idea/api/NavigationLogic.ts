@@ -13,6 +13,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityApi } from '../../../api/security';
 import { MixinApi } from '../../../api/mixin';
+import { ContainmentApi } from '../../../api/containment';
+import { Mixins } from '../../../lib/mixin';
 import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import type { CopyRoom, PlaceNode } from '../../../lib/place/PlaceNode';
 import type { GraphFinding } from '../../../lib/place/GraphInvariants';
@@ -412,6 +414,26 @@ export class NavigationLogic extends ApiLogic {
   @CallSecurity(NavigationApiCallers)
   public async attachedTo(path: string, kind?: AttachmentKind): Promise<string[]> {
     return this.onRecord(async (g) => g.attachedTo(path, kind), Promise.resolve([]));
+  }
+
+  /** See {@link NavigationApi.standInPlace}. */
+  @CallSecurity(NavigationApiCallers)
+  public async standInPlace(path: string): Promise<Stuff | null> {
+    const stands = (): boolean => StuffApi.findByTemplatePath(path) !== undefined;
+    const held = stands() ? null : ((await registry()?.writtenInto(path)) ?? null);
+    if (held !== null) {
+      const { default: Place } = await import('../../../lib/stuff/Place');
+      const room = await StuffApi.classForRef(held);
+      if (!(room.prototype instanceof Place)) {
+        throw new Error(`'${path}' has no place: '${held}', which writes it in, is not one`);
+      }
+      // A room an elastic warren mints is asked of the warren, never made by its row.
+      await (MixinApi.hasMixin(room, Mixins.Lounge) ? ContainmentApi.resolveLanding(held) : StuffApi.singleton<Stuff>(held));
+      // Laid out by its room, or not there any more: never made by this.
+      if (!stands()) return null;
+    }
+    // The singleton door, for what stands too: it waits for one still being laid down.
+    return StuffApi.singleton<Stuff>(path);
   }
 
   /** See {@link NavigationApi.attachedWithin}. */

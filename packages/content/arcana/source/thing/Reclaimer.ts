@@ -36,6 +36,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { NavigationApi } from '@saxonberg/server/mud/api/navigation';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
@@ -189,8 +190,8 @@ export default class Reclaimer extends ReclaimerBase {
   private async returnWater(liters: number): Promise<void> {
     if (!(liters > 1e-9) || this.returnsTo === '') return;
     // A store that will not load is an authoring defect: it propagates.
-    const store = await StuffApi.singleton<Stuff>(this.returnsTo);
-    if (!MixinApi.isBulkable(store)) return;
+    const store = await NavigationApi.standInPlace(this.returnsTo);
+    if (store === null || !MixinApi.isBulkable(store)) return;
     const held = this.backlogKg();
     this.setBulkMaterial('interior', await MaterialApi.materials().ensure(WATER_PATH));
     this.setBulkPayload('interior', null);

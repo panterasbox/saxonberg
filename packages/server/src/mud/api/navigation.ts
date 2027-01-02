@@ -251,6 +251,23 @@ export class NavigationApi {
     return logic().attachedTo(path, kind);
   }
 
+  /**
+   * ⭐⭐ **A thing or a person asked for by its path, where it is** — the door
+   * for whoever needs *that* counter, *that* bell, *that* cook (lazy places).
+   * What stands is answered as it stands. Otherwise the PLACE its row is
+   * written into (its `props:`, its `cast:`) is stood, which lays it out, and
+   * it is found there. Standing it by its own path instead makes it in no
+   * place at all, and its room makes it a second time.
+   *
+   * `null`: its place stands and it is not there any more (sold, broken, gone).
+   * What no row writes into a place — an Idea, a place itself — is simply stood.
+   * ⚠ A row written into two places is a KIND, and there is no one of it to
+   * ask for: that throws. It answers the thing, never where it is written.
+   */
+  public static standInPlace<T extends Stuff = Stuff>(path: string): Promise<T | null> {
+    return logic().standInPlace(path) as Promise<T | null>;
+  }
+
   /** Everything attached at or under `extent` (a district's towers). */
   public static attachedWithin(extent: string, kind?: AttachmentKind): Promise<string[]> {
     return logic().attachedWithin(extent, kind);

@@ -21,7 +21,6 @@ import { TrackedApi, type TrackedAudit } from '../../../api/tracked';
 import type WorldClockRegistry from '../registry/WorldClockRegistry';
 import { CardApi } from '../../../api/card';
 import type EventSubscriptions from '../EventSubscriptions';
-import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
@@ -30,6 +29,7 @@ import { CraftingApi } from '../../../api/crafting';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { ResidencyApi, type EvictionReport } from '../../../api/residency';
 import { StuffApi } from '../../../api/stuff';
+import { NavigationApi } from '../../../api/navigation';
 import { ExpanseApi } from '../../../api/expanse';
 import { AddressApi } from '../../../api/address';
 import { WeatherApi } from '../../../api/weather';
@@ -1599,12 +1599,9 @@ export class TestHarnessLogic extends ApiLogic {
       return hit;
     }
     if (handle.startsWith('/')) {
-      if (StuffApi.findByIdentityPath(handle).length === 0) {
-        const graph = StuffApi.findByTemplatePath<LocationGraphRegistry>('/platform/idea/registry/LocationGraphRegistry');
-        const place = (await graph?.writtenInto(handle)) ?? null;
-        if (place !== null) await StuffApi.singleton(place);
-      }
-      const hit = await StuffApi.singleton<Stuff>(handle).catch(() => null);
+      const hit =
+        StuffApi.findByIdentityPath<Stuff>(handle)[0] ??
+        (await NavigationApi.standInPlace(handle).catch(() => null));
       if (!hit || hit.isDestroyed()) throw new Error(`testharness ${verb}: nothing loads at '${handle}'`);
       return hit;
     }

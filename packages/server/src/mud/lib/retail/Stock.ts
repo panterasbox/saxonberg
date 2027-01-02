@@ -998,11 +998,15 @@ export default class Stock extends StockBase {
         for (const run of this.runsOf(line)) await this.mintRun(line, run);
         continue;
       }
-      const need = line.par - this.onHand(line.itemTemplatePath);
-      for (let i = 0; i < need; i++) {
+      // ⚠ Par is counted in PIECES, as `onHand` counts them, and a stack is
+      // made with its own many in it: par 2400 sheets is twelve rolls. Counted
+      // as one, each, they made twenty-four hundred rolls of two hundred.
+      let need = line.par - this.onHand(line.itemTemplatePath);
+      while (need > 0) {
         const item = await StuffApi.clone<Stuff & Containable>(
           line.itemTemplatePath,
         );
+        need -= MixinApi.isStackable(item) ? Math.max(1, item.getQuantity()) : 1;
         ContainmentApi.move(item, this as unknown as Stuff & Container);
       }
     }

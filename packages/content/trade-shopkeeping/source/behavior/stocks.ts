@@ -39,6 +39,7 @@
 
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { NavigationApi } from '@saxonberg/server/mud/api/navigation';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import type { CommandGiver } from '@saxonberg/server/mud/lib/command/CommandGiver';
@@ -100,7 +101,7 @@ export const brain = class {
     const keeper = host as Keeper;
     const counterPath = ctx.config.counter;
     if (typeof counterPath !== 'string') return;
-    const counter = await StuffApi.singleton(counterPath);
+    const counter = await NavigationApi.standInPlace(counterPath);
     if (!(counter instanceof Stock) || !MixinApi.isContainable(counter)) return;
     const counterRoom = counter.getContainer();
     if (!counterRoom || !MixinApi.isContainer(counterRoom)) return;

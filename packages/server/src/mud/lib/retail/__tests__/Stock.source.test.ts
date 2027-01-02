@@ -22,6 +22,7 @@ import StockBase from "../Stock";
 import Stockpile from "../../../platform/thing/Stockpile";
 import Good from "../../../platform/thing/Good";
 import Place from "../../stuff/Place";
+import { StackableMixin } from "../../stuff/Stackable";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { EmploymentApi } from "../../../api/employment";
@@ -278,5 +279,23 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
     vi.spyOn(BankingApi, "payTerms").mockRejectedValue(new Error("the ledger is unreachable"));
     await expect(counter.buyFrom(seller, mine() as never)).rejects.toThrow(/unreachable/);
     expect(received).toEqual([]);
+  });
+});
+
+describe("a counter restocked from nothing", () => {
+  it("⭐ counts a stack by what is in it: par twelve of a good that comes in fives is three of them", async () => {
+    const PAPER = "/test/paper";
+    class Roll extends StackableMixin(Good) {}
+    const made = vi.spyOn(StuffApi, "clone").mockImplementation((async () => {
+      const roll = makeStuffAtPath(() => new Roll(), PAPER);
+      roll.setQuantity(5);
+      return roll;
+    }) as unknown as typeof StuffApi.clone);
+    counter.stockLines = [{ itemTemplatePath: PAPER, par: 12 }];
+    await counter.reset();
+    expect(made).toHaveBeenCalledTimes(3);
+    expect(counter.onHand(PAPER)).toBe(15);
+    await counter.reset();
+    expect(made).toHaveBeenCalledTimes(3);
   });
 });

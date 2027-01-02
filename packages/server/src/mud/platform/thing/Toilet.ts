@@ -48,7 +48,7 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { FieldMeta } from '../../lib/mixin';
 import type { PourAnswer, PourRequest } from '../../lib/bulk/PourTarget';
 import { MixinApi } from '../../api/mixin';
-import { StuffApi } from '../../api/stuff';
+import { NavigationApi } from '../../api/navigation';
 import { ParcelApi } from '../../api/parcel';
 import { MaterialApi } from '../../api/material';
 import { BulkableApi } from '../../api/bulk';
@@ -231,7 +231,7 @@ export default class Toilet extends ToiletBase {
     if (cited === '' || cited === 'none') return 'no-drain';
     let sink: Stuff | null;
     try {
-      sink = await StuffApi.singleton<Stuff>(cited);
+      sink = await NavigationApi.standInPlace(cited);
     } catch {
       // @quiet a drain that will not load is no drain: the bowl keeps it
       sink = null;

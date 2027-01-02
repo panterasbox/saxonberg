@@ -480,18 +480,23 @@ export default class LocationGraphRegistry extends Idea {
 
   /** A thing or a person → the row whose `props:`, `cast:` or `warren:` it is written in. */
   private placedIn = new Map<string, string>();
+  /** What more than one row writes in: a kind, which is in no one place. */
+  private severallyPlaced = new Set<string>();
 
   /**
    * ⭐ The outermost row `path` is written into, or `null` when none writes it
-   * in. Not the game's to ask: nothing in play learns of a place nobody has
-   * stood. The test harness names a person by his path, and his room is what
-   * makes him.
+   * in. Only for the one door that then STANDS it
+   * (`NavigationApi.standInPlace`): nothing in play learns of a place nobody
+   * has stood, so the answer never leaves the logic that asked.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  @CallSecurity(NavigationLogicOnly)
   public async writtenInto(path: string): Promise<string | null> {
     await this.ensureAttachments();
     let at = path;
     for (const seen = new Set([path]); ; seen.add(at)) {
+      if (this.severallyPlaced.has(at)) {
+        throw new Error(`'${path}' has no one place: more than one row writes '${at}' in`);
+      }
       const holder = this.placedIn.get(at);
       if (holder === undefined || seen.has(holder)) return at === path ? null : at;
       at = holder;
@@ -525,6 +530,11 @@ export default class LocationGraphRegistry extends Idea {
     const rows = new Map<string, Record<string, unknown>>();
     /** A thing → the place that holds it: `props:`, `cast:`, a room's `warren:`. */
     const placedIn = new Map<string, string>();
+    const severally = new Set<string>();
+    const place = (what: string, where: string): void => {
+      if ((placedIn.get(what) ?? where) !== where) severally.add(what);
+      placedIn.set(what, where);
+    };
     for (const row of all) {
       const data = (row.data ?? {}) as Record<string, unknown>;
       rows.set(row.path, data);
@@ -542,7 +552,7 @@ export default class LocationGraphRegistry extends Idea {
               : typeof (entry as { template?: unknown })?.template === 'string'
                 ? (entry as { template: string }).template
                 : '';
-          if (p) placedIn.set(p, row.path);
+          if (p) place(p, row.path);
         }
       }
       if (typeof data.warren === 'string') placedIn.set(data.warren, row.path);
@@ -637,6 +647,7 @@ export default class LocationGraphRegistry extends Idea {
     }
     this.attachments = next;
     this.placedIn = placedIn;
+    this.severallyPlaced = severally;
     this.attachmentsDirty = false;
     await this.deriveMarks(all, rows, plans);
   }
