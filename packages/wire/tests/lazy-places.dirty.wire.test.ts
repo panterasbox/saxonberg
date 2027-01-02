@@ -24,7 +24,6 @@
 import { afterAll, afterEach, beforeAll, describe as suite, expect, it } from 'vitest';
 import {
   APPROACH,
-  BANK,
   CAT,
   CELLAR_DOOR,
   EXITS,
@@ -128,11 +127,18 @@ const SCAFFOLD: readonly string[] = [
 /** A place with four ways out, one of them through a door two places share, and its zones up to the root. */
 const WORKS_FLOOR = '/world/terminus/city/goods-yards/rubber-works/place/ground/works/floor';
 const RUBBER_WORKS = WORKS_FLOOR.slice(0, WORKS_FLOOR.indexOf('/place/'));
+/** What its doorway gives onto. */
+const WORKS_YARD = '/world/terminus/city/goods-yards/yard';
 const ZONES_ABOVE = [RUBBER_WORKS, '/world/terminus/city/goods-yards', '/world/terminus'];
+
+const SQUARE_CONSOLE = `${CAPITAL}/thing/console`;
+const STRAY = `${TESTBED}/agent/stray`;
+/** A place the testbed's own row stages. */
+const KEPT_LANE = `${TESTBED}/place/lane`;
 
 const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
 const LANDING = '/world/terminus/coast/nesbit-ferry/landing';
-const BANK_HALL = '/world/terminus/city/counting-houses/bank/place/hall';
+const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 
 /** The strongest thing to smell that a hand can carry. */
 const TURPENTINE = '/trade/painting/thing/turpentine-jar';
@@ -216,16 +222,17 @@ async function whatWouldNotGo(paths: readonly string[]): Promise<string[]> {
 /** They all go, or the step says what is keeping them. ⚠ A place with somebody cast in it never does: an NPC is not culled. */
 async function letGo(paths: readonly string[]): Promise<void> {
   let held = await whatWouldNotGo(paths);
-  if (held.some((why) => why.startsWith(CAT))) {
-    // The plaza's stray wanders, and wherever it is, is kept. It is put back.
-    await founder!.cmd(`goto ${PLAZA} --subject ${CAT}`);
+  const wanderers = [CAT, STRAY].filter((animal) => held.some((why) => why.startsWith(animal)));
+  if (wanderers.length > 0) {
+    // The testbed's animals wander, and wherever one is, is kept. They are put back.
+    for (const animal of wanderers) await founder!.cmd(`goto ${PLAZA} --subject ${animal}`);
     held = await whatWouldNotGo(paths);
   }
   expect(held.join(' · '), 'nothing keeps them').toBe('');
 }
 
 /** How many of a room's sides are open to the weather. */
-const openSides = (path: string): Promise<number> => ev<number>(`StuffApi.findByTemplatePath('${path}').exposure().openSides`);
+const openSides = (path: string): Promise<number> => ev<number>(`StuffApi.findByTemplatePath('${path}').exposure().openSides`, path.startsWith(TESTBED) ? TESTBED : '/world/terminus');
 
 /** Where one of the lounge's people is. */
 const whereIs = (path: string): Promise<string | null> => ev<string | null>(`StuffApi.findByTemplatePath('${path}')?.getEnclosingPlace()?.getTemplatePath() ?? null`, LOUNGE);
@@ -293,8 +300,8 @@ async function frontPage(): Promise<string> {
 suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
   /** The front page as it was before anybody signed in. */
   let atFirst = '';
-  /** How many sides of the bank stood open before the square outside did (step 12). */
-  let bankAlone = -1;
+  /** How many sides of the rubber works stood open before the yard outside did (step 12). */
+  let floorAlone = -1;
   /** What stood of the launch world then: the founder who reads it stands in the annex. */
   let started: string[] = [];
 
@@ -316,26 +323,27 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
 
   it('1 · [instant · staged] one place, its zones to the root, and no other — four ways out and three zones deep; a shared door; a console', async () => {
     const beside = ['ground/stove-house', 'ground/wing/store', 'loft/loft'].map((l) => `${RUBBER_WORKS}/place/${l}`);
-    await letGo([WORKS_FLOOR, ...beside]);
+    await letGo([WORKS_FLOOR, ...beside, WORKS_YARD]);
     const launch = (await standing(LAUNCH)).filter((p) => !SUPPLIERS.includes(p));
     await stage(WORKS_FLOOR);
     expect(await ev<number>(`StuffApi.findByTemplatePath('${WORKS_FLOOR}').getExits().size`, '/world/terminus')).toBe(4);
-    expect(await standing([WORKS_FLOOR, ...beside])).toEqual([WORKS_FLOOR]);
+    expect(await standing([WORKS_FLOOR, ...beside, WORKS_YARD])).toEqual([WORKS_FLOOR]);
+    floorAlone = await openSides(WORKS_FLOOR);
     expect(await standing([`${RUBBER_WORKS}/thing/glass-door`]), 'the door standing in the way does not wait').toHaveLength(1);
     expect(await standing(ZONES_ABOVE)).toEqual([...ZONES_ABOVE].sort());
     // (The bar's keeper is about his first day's orders meanwhile: step 2.)
     expect((await standing(LAUNCH)).filter((p) => !SUPPLIERS.includes(p))).toEqual(launch);
 
-    // A console: the plaza's routes to three others.
-    expect(await standing([PLAZA, HALL, WORKS, YARD, SHOP])).toEqual([]);
-    bankAlone = await openSides(BANK);
-    await stage(PLAZA);
-    await until('the plaza’s console', () => standing([TPA.plaza]), (up) => up.length === 1);
-    expect(await standing([HALL, WORKS, YARD, TPA.hall, TPA.works, TPA.yard])).toEqual([]);
+    // A console: the capital's Square, whose board has the lounge and Market Street on it.
+    expect(await standing([SQUARE])).toEqual([]);
+    await stage(SQUARE);
+    await until('the Square’s console', () => standing([SQUARE_CONSOLE]), (up) => up.length === 1);
+    expect((await standing(LAUNCH)).filter((p) => !SUPPLIERS.includes(p))).toEqual([...launch, SQUARE].sort());
 
-    // A shared door: the shop and the yard name one gate. The gate stands, and the yard does not.
+    // A shared door: the shop and the yard name one gate. The gate stands, and making the shop made no yard.
+    const yard = await standing([YARD]);
     await stage(SHOP);
-    expect(await standing([GATE, YARD, CELLAR_DOOR])).toEqual([CELLAR_DOOR, GATE].sort());
+    expect(await standing([GATE, YARD, CELLAR_DOOR])).toEqual([CELLAR_DOOR, GATE, ...yard].sort());
   }, 300_000);
 
   it('2 · [staged] a start with nobody signed in: the bar with its staff on shift and its orders on the front page; no Post, no studio, no Market Street', async () => {
@@ -436,7 +444,8 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
 
   it('7 · [instant · player] a smell from next door reaches you; from a place nobody has stood, nothing', async () => {
     const nose = await person('lp-nose', APPROACH);
-    const YARD_AIR = /The air smells .*\b(turpentine|animal)/i;
+    // (An untrained nose calls turpentine wood.)
+    const YARD_AIR = /The air smells .*\b(turpentine|wood|animal)/i;
     expect((await say(nose, 'smell')).said).not.toMatch(YARD_AIR);
     expect(await standing([YARD]), 'a sniff stands nothing').toEqual([]);
     // Somebody takes turpentine into the yard, which is strong enough to carry next door.
@@ -467,23 +476,34 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
     // ⭐ The console: its board names three stops and stands none of them. A ticket
     // from the window in the shop names the stop it is for, and stands it neither.
     expect((await say(walker, `go ${EXITS.plaza.shop}`)).ok).toBe(true);
+    const worksBefore = await standing([WORKS, TPA.works]);
     const sold = await say(walker, 'tpa ticket works');
     expect(sold.ok, sold.said).toBe(true);
     expect((await say(walker, `go ${EXITS.shop.plaza}`)).ok).toBe(true);
     const board = (await say(walker, 'tpa')).said;
     for (const stop of ['The Works', 'The Hall', 'The Yard']) expect(board).toContain(stop);
-    expect(await standing([WORKS, TPA.works])).toEqual([]);
+    expect(await standing([WORKS, TPA.works]), 'neither the ticket nor the board stands its stop').toEqual(worksBefore);
     const rode = await say(walker, 'teleport works');
     expect(rode.ok, rode.said).toBe(true);
     expect((await say(walker, 'look here')).said).toMatch(/testbed works/i);
     expect(await standing([WORKS, TPA.works])).toEqual([TPA.works, WORKS].sort());
 
-    // A way that leads one way only.
-    const from = '/world/terminus/city/goods-yards/rubber-works/place/ground/stove-house';
-    const diver = await person('lp-one', from);
-    const line = await ways(diver);
-    note(`one-way: ${line}`);
-    expect(line.length).toBeGreaterThan(0);
+    // Nor does a launch console's board stand what is on it.
+    expect(await standing([CORNER])).toEqual([]);
+    const reader = await person('lp-board', SQUARE);
+    expect((await say(reader, 'go booth')).ok).toBe(true);
+    const routes = (await say(reader, 'tpa')).said;
+    for (const stop of ['The Lounge', 'Market Street']) expect(routes).toContain(stop);
+    expect(await standing([CORNER])).toEqual([]);
+
+    // A way that leads one way only: out of the glasshouse by its vent, and not back in.
+    const diver = await person('lp-one', `${RUBBER_WORKS}/place/ground/stove-house`);
+    expect(await ways(diver)).toMatch(/\beast \(the vent door/);
+    expect((await say(diver, 'open vent')).ok).toBe(true);
+    const out = await say(diver, 'go east');
+    expect(out.ok, out.said).toBe(true);
+    expect(await standing([WORKS_YARD])).toEqual([WORKS_YARD]);
+    expect(await ways(diver)).not.toMatch(/vent/);
 
     // The ferry: the landing across stands before the fare is taken.
     await letGo([LANDING]);
@@ -548,18 +568,20 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
     await stayer.drainProse();
     expect((await say(caller, 'shout Anybody home?')).ok).toBe(true);
     expect(squash(await stayer.listen(2_000, { sinceDrain: true }))).toMatch(/From the \w+, (someone shouts, "Anybody home\?"|a (faint|distant) shout\.)/);
-    // The lounge stands, so its bar does.
-    const { held } = await evict(OFFICE);
-    expect(held, 'its zone keeps it').toMatch(/office/);
+    // The testbed stands, so the lane its zone stages does, with nobody in it.
+    const { held } = await evict(KEPT_LANE);
+    expect(held, 'its zone keeps it').toMatch(/its zone keeps it standing/);
+    expect(await standing([KEPT_LANE])).toEqual([KEPT_LANE]);
     expect(await standing(STAGED)).toEqual([...STAGED].sort());
   }, 300_000);
 
   it('12 · [short · staged] weather and a draft cross an open way; fire spreads through one', async () => {
-    // The bank's doorway onto the square lets the weather in whether or not the
-    // square stands: its building says which rooms are its own.
-    expect(bankAlone, 'step 1 read it').toBeGreaterThan(0);
-    await stage(PLAZA);
-    expect(await openSides(BANK)).toBe(bankAlone);
+    // The rubber works' doorway onto its yard lets the weather in whether or not the
+    // yard stands: its building says which rooms are its own.
+    expect(floorAlone, 'step 1 read it').toBeGreaterThan(0);
+    await stage(WORKS_YARD);
+    await stage(WORKS_FLOOR);
+    expect(await openSides(WORKS_FLOOR)).toBe(floorAlone);
     // The weather of the lane is the weather at the hut's open door.
     const inside = await person('lp-wet', HUT);
     await pinWeather('clear', APPROACH);
