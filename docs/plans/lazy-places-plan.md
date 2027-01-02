@@ -1047,12 +1047,15 @@ Decided on meeting the code:
 
 A line with none is told to its keeper (`errors`), and is on neither board nor map. `tpa/source/__tests__/route-labels.test.ts` reads every shipped line beside the name its stop gives itself.
 
-**The live game's start, counted** (launch packs, this worktree's database, clean; the box at 15). Objects do not depend on the load; seconds do.
+**The live game's start, counted** at `0173ed8c` (launch packs, this worktree's database, clean; the box at 18 to 26, so the seconds are a busy box's).
+Beside W-A4's table: objects do not depend on the load.
 
-| | objects made | places | ready |
-|---|---|---|---|
-| first start | 1,960 | the bar, the office, the kitchen, and ⚠ the merchant's shop and the greengrocer's (*Product gaps*) | 231 s, traced |
-| the same, started again | 873 | the bar, the office, the kitchen | 179 s, traced |
+| | objects made | of them produce | places | pack install | after the boot entries, to ready | ready |
+|---|---|---|---|---|---|---|
+| first start | 1,960 | 1,016 | `void`, the bar, the office, the kitchen, and the merchant's and the greengrocer's (*Product gaps*) | 452 s (179 s of it work) | 155 s (117 s) | 784 s (370 s) |
+| the same, started again | 879 | 222 | `void`, the bar, the office, the kitchen | 80 s (53 s) | 51 s (43 s) | 189 s (133 s) |
+
+An earlier pair at 15, before the street lamps were mended: 1,960 and 873 objects, ready in 231 s and 179 s.
 
 With nobody signed in, both times: `/api/front` has the bar's three orders and its courier run. Wren is behind the bar and Stew on his round (it is midnight on a new world's clock);
 Dave is out of the story until ten, and at noon he is in his office (the drive, steps 2 and 15). On the second start nothing of Market Street stands, and of Saxonberg
