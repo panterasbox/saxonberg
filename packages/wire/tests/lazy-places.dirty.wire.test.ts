@@ -24,6 +24,7 @@
 import { afterAll, afterEach, beforeAll, describe as suite, expect, it } from 'vitest';
 import {
   APPROACH,
+  BANK,
   CAT,
   CELLAR_DOOR,
   EXITS,
@@ -191,11 +192,12 @@ async function ways(s: Session): Promise<string> {
 let founder: Session | null = null;
 /**
  * The founder reads `expr` in the land at `parcel` (an eval's value, JSON-shaped; a
- * promise is awaited). He stands in the annex, which leads to nothing asked about
- * here but the plaza.
+ * promise is awaited). He stands in the library, which has
+ * a lamp of its own and leads to the bank the testbed stages: by night a look in
+ * the annex would stand the plaza for its light.
  */
 async function ev<T>(expr: string, parcel: string = TESTBED): Promise<T> {
-  if (founder === null || !founder.isOpen()) founder = await Session.open('founder', { startLocation: LOT, wizard: true, committees: [TESTBED, LOUNGE, '/world/terminus'] });
+  if (founder === null || !founder.isOpen()) founder = await Session.open('founder', { startLocation: LIBRARY, wizard: true, committees: [TESTBED, LOUNGE, '/world/terminus'] });
   const r = await founder.cmd(`eval --parcel ${parcel} Promise.resolve(${expr}).then((v) => JSON.stringify(v ?? null))`);
   let said = (await r.said()).trim();
   const VALUE = /: ("(?:[^"\\]|\\.)*")\s*$/m;
@@ -232,7 +234,7 @@ async function letGo(paths: readonly string[]): Promise<void> {
 }
 
 /** How many of a room's sides are open to the weather. */
-const openSides = (path: string): Promise<number> => ev<number>(`StuffApi.findByTemplatePath('${path}').exposure().openSides`, path.startsWith(TESTBED) ? TESTBED : '/world/terminus');
+const openSides = (path: string): Promise<number> => ev<number>(`StuffApi.findByTemplatePath('${path}').exposure().openSides`);
 
 /** Where one of the lounge's people is. */
 const whereIs = (path: string): Promise<string | null> => ev<string | null>(`StuffApi.findByTemplatePath('${path}')?.getEnclosingPlace()?.getTemplatePath() ?? null`, LOUNGE);
@@ -300,9 +302,9 @@ async function frontPage(): Promise<string> {
 suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
   /** The front page as it was before anybody signed in. */
   let atFirst = '';
-  /** How many sides of the rubber works stood open before the yard outside did (step 12). */
-  let floorAlone = -1;
-  /** What stood of the launch world then: the founder who reads it stands in the annex. */
+  /** How many sides of the bank stood open before the plaza outside did (step 12). */
+  let bankAlone = -1;
+  /** What stood of the launch world then: the founder who reads it stands in the library. */
   let started: string[] = [];
 
   beforeAll(async () => {
@@ -328,7 +330,8 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
     await stage(WORKS_FLOOR);
     expect(await ev<number>(`StuffApi.findByTemplatePath('${WORKS_FLOOR}').getExits().size`, '/world/terminus')).toBe(4);
     expect(await standing([WORKS_FLOOR, ...beside, WORKS_YARD])).toEqual([WORKS_FLOOR]);
-    floorAlone = await openSides(WORKS_FLOOR);
+    expect(await standing([PLAZA])).toEqual([]);
+    bankAlone = await openSides(BANK);
     expect(await standing([`${RUBBER_WORKS}/thing/glass-door`]), 'the door standing in the way does not wait').toHaveLength(1);
     expect(await standing(ZONES_ABOVE)).toEqual([...ZONES_ABOVE].sort());
     // (The bar's keeper is about his first day's orders meanwhile: step 2.)
@@ -576,12 +579,11 @@ suite.skipIf(!isOwnedTestWorld())('lazy places — the blocking drive', () => {
   }, 300_000);
 
   it('12 · [short · staged] weather and a draft cross an open way; fire spreads through one', async () => {
-    // The rubber works' doorway onto its yard lets the weather in whether or not the
-    // yard stands: its building says which rooms are its own.
-    expect(floorAlone, 'step 1 read it').toBeGreaterThan(0);
-    await stage(WORKS_YARD);
-    await stage(WORKS_FLOOR);
-    expect(await openSides(WORKS_FLOOR)).toBe(floorAlone);
+    // The bank's doorway onto the plaza lets the weather in whether or not the plaza
+    // stands: its building says which rooms are its own.
+    expect(bankAlone, 'step 1 read it').toBeGreaterThan(0);
+    await stage(PLAZA);
+    expect(await openSides(BANK)).toBe(bankAlone);
     // The weather of the lane is the weather at the hut's open door.
     const inside = await person('lp-wet', HUT);
     await pinWeather('clear', APPROACH);
