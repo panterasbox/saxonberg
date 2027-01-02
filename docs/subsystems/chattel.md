@@ -218,14 +218,16 @@ has no answer for which unit keeps the id, and a merge equates identities.
 So chattel is **discrete-goods only**: `stampChattel`/`transferChattel`/
 `ownerOf` **refuse a fungible stack** (a clear no-op, not a silent mint),
 its `_chattelId` stays empty, and stacks are **owned-by-possession**
-(whoever holds them). Coins are the money substrate, conserved by the
-banking ledger, not the ownership registry.
+(whoever holds them). ⭐ Coin is the money substrate, conserved by the
+banking ledger, and bears no title at any size, one penny included: a
+purse titled to whoever it was paid to met no other purse, and every
+payment took a hand or a pocket of its own (#486).
 
 ⭐⭐ **A STACK cannot bear title; a LOT OF ONE can.** Read the objection
 above closely: *both* halves of it are about a stack that is still a
 stack, and neither survives at quantity one — there is nothing to split,
 and a merge is refused outright. So the gate is `isFungibleStack`
-(`Stackable` **and** `getQuantity() > 1`), not `Stackable`, and it is
+(`Stackable` **and** `getQuantity() > 1`, or money), not `Stackable`, and it is
 paired with one invariant in `StackableMixin.canMergeWith`: **a titled
 stack does not merge.** That pairing is what keeps "a merge equates
 identities" from ever arising, and it is why the narrowing is a

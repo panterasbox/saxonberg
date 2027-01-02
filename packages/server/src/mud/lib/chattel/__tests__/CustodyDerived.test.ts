@@ -187,7 +187,7 @@ describe("custody derived by the movement primitive", () => {
     expect(await ownerOf(g)).toBe("/platform/agent/Avatar/bob");
   });
 
-  it("⭐ a conversion's blank receiving stack is never the PAYER's — a tip dropped in a jar (money-sweep review)", async () => {
+  it("⭐ coin is nobody's by title: a tip dropped in a jar is not the PAYER's (money-sweep review, #486)", async () => {
     const alice = makeStuffAtPath(() => new Person(), ALICE);
     const jar = room("/test/TipJar");
     const blank = makeStuffAtPath(() => {

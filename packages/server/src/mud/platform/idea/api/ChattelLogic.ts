@@ -105,8 +105,12 @@ function sameOwner(a: ChattelOwner | null, b: ChattelOwner): boolean {
   return a.templatePath === b.templatePath;
 }
 
+/**
+ * ⭐ Money is whoever holds it, at any size, and bears no title (#486): a
+ * purse titled to the one it was paid to would meet no other purse.
+ */
 function isFungibleStack(item: Stuff): boolean {
-  return MixinApi.isStackable(item) && item.getQuantity() > 1;
+  return MixinApi.isStackable(item) && (MixinApi.isCash(item) || item.getQuantity() > 1);
 }
 
 let registryRef: ChattelRegistry | null = null;
@@ -225,12 +229,7 @@ export class ChattelLogic extends ApiLogic {
     // — a shop's stock, a room's props — is never retitled by being moved,
     // so taking it stays theft.
     if (arrival?.fresh && !good.getChattelId() && !isFungibleStack(item)) {
-      // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
-      // D4): the PAYER is acting, never its owner — a tip dropped in a jar
-      // was titled to the tipper, who was then told it lay unkept (review).
-      // Only the hands it lands in title it.
-      const receiving = MixinApi.isCash(item) && item.getValueMinor() === 0;
-      const owner = receiving ? this.handsTitle(arrival.to) : this.derivedTitle(item, arrival.to);
+      const owner = this.derivedTitle(item, arrival.to);
       if (owner) {
         const reg = lookupRegistry();
         if (reg) await reg.stamp(this.ensureId(good, reg), owner);
@@ -249,10 +248,6 @@ export class ChattelLogic extends ApiLogic {
    */
   private async teachKept(good: Stuff & Chattel): Promise<void> {
     if (!MixinApi.isContainable(good)) return;
-    // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
-    // D4: moved in at zero, then raised) — nobody set it down, and the
-    // depositor was told "a purse of coin (⊙0.00)" lies unkept (W8 drive).
-    if (MixinApi.isCash(good) && good.getValueMinor() === 0) return;
     const at = good.getContainer();
     // (`== null`: a destroyed good answers `undefined` — the purge's destructs.)
     if (at == null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;

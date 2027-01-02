@@ -95,8 +95,12 @@ ever stored.
 ⭐⭐ **One coin, at the ledger's unit** (money-sweep D5, owner ruling Q1). The
 zorkmid's list is ONE piece, `{ valueMinor: 1, massKg: 0.00002 }`, so coin
 pays **any amount exactly**: there is no change to make, no rounding and no
-largest-first payout. A purse is one stack per currency, **shown and named
-by its value** — `a purse of coin (⊙18.00)`; `give 50 zorkmids to iffy`,
+largest-first payout. ⭐ Coin of one currency in one place is **one purse**,
+and what somebody has is **all of it**, in their hands, their pockets and
+their bags: `cashStacks` is the one read every payment, count and conversion
+asks (#486). A purse in a pack on the back stays apart from the one in a hand
+until it is taken out, as any stack does, and is counted and spent with it. It
+is **shown and named by its value** — `a purse of coin (⊙18.00)`; `give 50 zorkmids to iffy`,
 `⊙0.50` or `0.5 zorkmids` name an amount in every verb that takes coin, and
 nobody types a piece count (the binder reads a decimal or `⊙`-signed count,
 `StackableLogic.applyQuantity` converts it to pieces). Money Act 4.1:
@@ -660,9 +664,12 @@ make.
   then post; a failed posting puts the quantity back in the tick it is
   caught, or re-issues into the holder when the stack is gone.
 - **Ledger → coin** (`disburse`, `withdraw`, a till float, the wage in
-  coin, the Arrival Note): a zero, blank receiving stack is placed in the
-  receiver BEFORE the posting (worth and weighing nothing), the posting
-  runs, then the quantity is raised. A receiver that cannot hold a stack
+  coin, the Arrival Note): a receiving stack worth nothing is made BEFORE
+  the posting, the posting runs, then the quantity is raised. In a till, a
+  jar or a vault it lies there meanwhile; ⭐ for somebody who carries it is
+  nowhere until it is worth something, and is then handed to them, so their
+  own rule puts it in the purse they have (an empty stack was like nothing,
+  and took a hand of its own). A receiver that cannot hold a stack
   refuses (`cannot-hold-coin`) before the ledger moves.
 - **Coin → coin** (payer to a till, vault to hand): one stack lowered and
   the other raised in one block, the destination prepared first; vault
