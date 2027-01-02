@@ -366,8 +366,8 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
     expect(kept).toBeGreaterThanOrEqual(RATE / 2);
     expect(kept).toBeLessThan(RATE);
     mate = await Session.open(who.mate, { startLocation: TOLL });
-    // ⚠ Off the lines and not off their purse: coin handed to somebody who has signed in
-    // again makes a second purse, and a third goes in a pocket, where it is not counted.
+    // ⚠ Off the lines and not off their purse: each wage in coin makes another purse, and
+    // a third goes in a pocket, where it is not counted.
     const coin = (said: string): number => Number(/Your wage, ⊙([\d.]+), is paid to you in coin/.exec(said)?.[1] ?? 0);
     expect(coin(await says(mate, 'clock on'))).toBe(kept);
     const more = coin(await says(mate, 'clock off'));

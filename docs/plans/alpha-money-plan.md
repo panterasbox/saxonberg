@@ -948,6 +948,8 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 - **W7, 2027-01-01**, the same file, a fresh database: 23 of 23 steps, `reserve supply` after each, *They agree.* every time.
   The requirements' 5, 8 and 10, at the testbed's **toll**: a house with no bank of its own, stood up for it in `test-fixtures`,
   which pays from the testbed's coffers as the bar will from the lounge's. 10 twice: a planned stop, and a world killed outright.
+  ⭐ Step 8 again, alone with the two steps that set it up, after the hour already held became theirs to work: on shift 40 game
+  minutes in, ended at the hour, paid exactly the hour held. Not driven since: a stop in that last hour (unit tests).
   Not driven until W9: any of it at the bar itself; 5's *from the bar's coffers*; 8's *the bar stays open*, its orders and suppers
   with the coffers at nothing (the toll's keeper working on is driven, and a returned wage at nothing by unit test); and somebody
   dismissed or dead mid-shift, which are unit tests. ⚠ A world killed outright comes back at the clock it last kept, five minutes of ours at
