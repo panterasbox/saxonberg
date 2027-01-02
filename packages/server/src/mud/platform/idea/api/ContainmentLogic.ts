@@ -21,6 +21,7 @@ import { SubscriptionApi } from '../../../api/subscription';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentError } from '../../../api/containment';
 import type {
+  LandingAnswer,
   MergeOnArrivalHook,
   PlaceRefusal,
   PutPlan,
@@ -358,6 +359,19 @@ export class ContainmentLogic extends ApiLogic {
       return { container: await warren.getHost() };
     }
     return { container: await StuffApi.singletonOrClone<Stuff & Container>(ref) };
+  }
+
+  /** See {@link ContainmentApi.landingFor}. */
+  @CallSecurity(ContainmentApiCallers)
+  public async landingFor(by: Stuff, path: string): Promise<LandingAnswer> {
+    const { Template } = await import('../../../lib/stuff/Template');
+    if (!path.startsWith('/') || (await Template.findByPath(path)) === null) return { ok: false, reason: 'unknown-target' };
+    const { default: Place } = await import('../../../lib/stuff/Place');
+    const cls = await StuffApi.classForRef(path);
+    if (!(cls.prototype instanceof Place)) return { ok: false, reason: 'unknown-target' };
+    const { AccessApi } = await import('../../../api/access');
+    if (!(await AccessApi.canAtPath(by, 'teleport', path))) return { ok: false, reason: 'access-denied' };
+    return { ok: true, container: (await ContainmentApi.resolveLanding(path)).container };
   }
 }
 

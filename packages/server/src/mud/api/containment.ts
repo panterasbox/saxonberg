@@ -170,6 +170,11 @@ export type PutPlan = ActPlan<
   PlaceRefusal
 >;
 
+/** Where a path somebody typed lands them, or why it does not ({@link ContainmentApi.landingFor}). */
+export type LandingAnswer =
+  | { ok: true; container: Stuff & Container }
+  | { ok: false; reason: 'unknown-target' | 'access-denied' };
+
 export class ContainmentApi {
   /**
    * ⭐ The kernel's placement words and shapes, stood by the boot routine
@@ -501,6 +506,17 @@ export class ContainmentApi {
     ref: string
   ): Promise<{ container: Stuff & Container }> {
     return logic().resolveLanding(ref);
+  }
+
+  /**
+   * ⭐ The place `by` asks to go to by its PATH (`goto /world/…/office`),
+   * stood if nobody has stood it, as walking in would (lazy places). Only a
+   * place: a person or a thing is made by the room it is written into. And
+   * only where the title over the path lets `by` in, decided here and before
+   * anything is made.
+   */
+  public static landingFor(by: Stuff, path: string): Promise<LandingAnswer> {
+    return logic().landingFor(by, path);
   }
 }
 
