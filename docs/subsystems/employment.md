@@ -1036,7 +1036,8 @@ house paid from its **ground's coffers** (`setsWageAside`), and for nobody else:
 | when | what happens |
 |---|---|
 | `clock on` | the first hour's wage goes out of the coffers into the shift's own hold, then the shift starts. Too little there: `shift-unfunded`, and no shift |
-| the roster tick, on the hour (`setHoursAside`) | what is held is brought up to what the shift will have earned an hour from now. Too little there: the shift ends **at the tick**, `shift-ended-unfunded` |
+| the roster tick, on the hour (`setHoursAside`) | what is held is brought up to what the shift will have earned an hour from now. Too little there: nothing moves, and one wake is arranged for the moment the held time is used up |
+| that moment (`heldRanOut`) | the coffers are asked once more. Filled since, the shift goes on. If not it ends, paid for what was held: `shift-ended-unfunded` |
 | the shift ends, however it does | what was earned goes to the worker, and the rest back to the coffers |
 
 - ⭐ **What is held IS the record of how far a shift is covered** (`BankingApi.wageHeld`).
@@ -1045,8 +1046,13 @@ house paid from its **ground's coffers** (`setsWageAside`), and for nobody else:
   one more. So asking twice sets nothing aside twice, and a clock that jumped over six
   hours sets aside all six in one posting. Where the coffers reach only part of the way,
   what was worked is paid first.
-- ⚠ **The shift ends at the tick and not at the end of the hour already held**, whose
-  unworked part goes back. Nothing wakes between ticks, and nobody has a timer.
+- ⭐ **An hour already held is theirs to work.** Somebody who clocks on at 10:55 with one hour
+  held works until 11:55, whatever the 11:00 tick finds. The wake is the worker's (`host`, tag
+  `last-hour:<house>`), there is one only while the coffers are short, and it does nothing if they
+  have clocked off, begun another shift, or been carried on by a tick since. ⚠ No world keeps a
+  wake across a stop: `resumeShift` arranges it again.
+- ⚠ **A clock callback is nobody's module**: a gated Api called in the bare closure is refused. It
+  calls a method of the logic, and that asks.
 - ⭐ **Every end goes through `settleShiftWageImpl`**: `clock off`, a quit, a dismissal, a
   vacated seat, a death, a dropped line, an unload. None of them knows about the hold. A
   second settle finds nothing held and pays nothing.

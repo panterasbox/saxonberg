@@ -381,11 +381,15 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
     expect(await says(hand, 'clock on')).toContain('You clock on');
     expect(await says(reeve, `coffers take ${await inCoffers()} "everything"`)).toContain('holds 0.');
     hand.clearCaptures();
-    await advanceWorldClock('1 hour');
     const heard = (): string => hand.allFrames().map((f) => f.body).join('\n');
+    // ⭐ The hour already held is theirs: part way through it, past a roster pass or not, they work on.
+    await advanceWorldClock('40 minutes');
+    expect(heard()).not.toContain(ENDS);
+    expect(await since('hand', before)).toEqual({ paid: 0, held: RATE });
+    await advanceWorldClock('20 minutes');
     for (let i = 0; i < 20 && !heard().includes(ENDS); i++) await hand.listen(1_000);
     expect(heard()).toContain(ENDS);
-    expect((await since('hand', before)).held).toBe(0);
+    expect(await since('hand', before)).toEqual({ paid: RATE, held: 0 });
     expect(await says(hand, 'clock off')).toContain("You're not on shift.");
     expect(await says(hand, 'clock on')).toContain(NO_WORK);
     // A seat is open again, for anybody who looks.

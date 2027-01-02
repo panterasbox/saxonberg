@@ -31,6 +31,7 @@ import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import BusinessEntity from '../../../platform/idea/Business';
 import Coin from '../../../platform/thing/Coin';
+import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EmployedMixin } from '../Employed';
 import type { EmploymentData } from '../Employment';
 
@@ -80,13 +81,20 @@ const as = <T,>(who: Stuff, fn: () => Promise<T>): Promise<T> =>
     return fn();
   });
 const clock = (sub: 'on' | 'off', who: Person = mara) => as(who as unknown as Stuff, () => (sub === 'on' ? who.clockOn('') : who.clockOff('')));
+/** Time goes by, and whatever was arranged for a moment in it happens; no roster pass. */
+async function wait(hours: number): Promise<void> {
+  now += hours * HOUR;
+  WorldClockApi._advanceForTesting(0);
+  WorldClockApi._setNowProviderForTesting(() => now);
+  await settled();
+}
 /** The world's hour: the clock, and the roster's pass over it. */
 async function pass(hours: number): Promise<void> {
-  now += hours * HOUR;
+  await wait(hours);
   EmploymentApi.tickRoster();
   await settled();
 }
-const fund = (minor: number) => BankingApi.mint(coffers, zm(minor), 'harness');
+const fund = async (minor: number): Promise<void> => (minor > 0 ? BankingApi.mint(coffers, zm(minor), 'harness') : undefined);
 const coinOn = (who: Person): number => asSystem(() => BankingApi.cashOnHand(who as unknown as Stuff)).minor;
 
 function person(path: string): Person {
@@ -99,6 +107,8 @@ beforeEach(async () => {
   installV1QuantityMarshallers();
   installBankingHarness();
   onGround(BAR);
+  // A wake ends with whoever holds it, which it hears of from here.
+  makeStuffAtPath(() => new EventRegistry(), '/platform/idea/registry/EventRegistry');
   now = 100 * HOUR;
   WorldClockApi._setNowProviderForTesting(() => now);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: Stuff | null) => s?.getIdentityPath() === MARA) as never);
@@ -192,14 +202,92 @@ describe('⭐⭐ an hour is set aside before it is worked', () => {
     expect(held(hers)).toBe(3 * RATE);
     expect(said).toHaveLength(1);
   });
+});
 
-  it('what is left of an hour that is not enough for another goes back', async () => {
+describe('⭐⭐ an hour already held is theirs to work', () => {
+  /** On shift with one hour held and no more to come, and a pass has found that out, five minutes in. */
+  async function lastHour(more = 0): Promise<void> {
     await fund(RATE);
     await clock('on');
-    await pass(0.25);
+    await fund(more);
+    await pass(1 / 12);
+    expect(mara.isOnShift()).toBe(true);
+    expect((await places()).jobs).toBe(RATE);
+  }
+  const wakes = (): number => WorldClockApi.cancelByTag(`last-hour:${HOUSE}`, mara as unknown as Stuff);
+
+  it('⭐ it is worked to its last minute, paid, and then they are told', async () => {
+    await lastHour();
+    await wait(10 / 12);
+    expect(mara.isOnShift()).toBe(true);
+    expect(said).toEqual([]);
+    await wait(1 / 12);
     expect(mara.isOnShift()).toBe(false);
-    expect([held(coffers), held(hers)]).toEqual([150, 50]);
-    expect(holds()).toEqual([]);
+    expect([held(coffers), held(hers)]).toEqual([0, RATE]);
+    expect(said).toEqual(['shift-ended-unfunded']);
+    await pass(1);
+    expect(held(hers)).toBe(RATE);
+    expect(said).toHaveLength(1);
+  });
+
+  it('with too little in the coffers for an hour it ends the same, and leaves that be', async () => {
+    await lastHour(10);
+    await wait(11 / 12);
+    expect(mara.isOnShift()).toBe(false);
+    expect([held(coffers), held(hers)]).toEqual([10, RATE]);
+  });
+
+  it('⭐ money put in by then carries them on', async () => {
+    await lastHour();
+    await wait(0.5);
+    await fund(5 * RATE);
+    await wait(5 / 12);
+    expect(mara.isOnShift()).toBe(true);
+    expect((await places()).jobs).toBe(2 * RATE);
+    await pass(0.5);
+    expect(await clock('off')).toMatchObject({ settledMinor: 1.5 * RATE });
+    expect(said).toEqual([]);
+  });
+
+  it('⭐ or by the next pass, and then there is nothing left to do at that moment', async () => {
+    await lastHour();
+    await fund(5 * RATE);
+    await pass(0.5);
+    const rows = ledger().length;
+    await wait(5 / 12);
+    expect(mara.isOnShift()).toBe(true);
+    expect(ledger()).toHaveLength(rows);
+    await clock('off');
+    expect(held(hers)).toBe(RATE);
+  });
+
+  it('one wake, however many passes find the same', async () => {
+    await lastHour();
+    await pass(0.1);
+    await pass(0.1);
+    expect(wakes()).toBe(1);
+    await clock('off');
+  });
+
+  it('⭐ clocked off first, and on again: the moment is nothing to the next shift', async () => {
+    await lastHour();
+    await clock('off');
+    await fund(5 * RATE);
+    await clock('on');
+    await wait(11 / 12);
+    expect(mara.isOnShift()).toBe(true);
+    expect((await places()).jobs).toBe(RATE);
+    await clock('off');
+    await wait(2);
+    expect(said).toEqual([]);
+  });
+
+  it('⭐ the clock jumps over the moment: paid for what was held, and no more', async () => {
+    await lastHour();
+    await pass(6);
+    expect(mara.isOnShift()).toBe(false);
+    expect([held(coffers), held(hers)]).toEqual([0, RATE]);
+    expect(said).toEqual(['shift-ended-unfunded']);
   });
 });
 
@@ -304,6 +392,7 @@ describe('⭐⭐ it comes back, however the shift ends', () => {
 describe('⭐⭐ the world stops in the middle of a shift', () => {
   /** What was saved, stood up again in a world that has read its accounts afresh. */
   async function restart(saved: EmploymentData[]): Promise<void> {
+    WorldClockApi.cancelByHost(mara as unknown as Stuff);
     mara.employments = null;
     StuffApi.unregister(mara as unknown as Stuff);
     await rewarmAccounts();
@@ -323,6 +412,20 @@ describe('⭐⭐ the world stops in the middle of a shift', () => {
     await pass(0.5);
     await clock('off');
     expect([held(coffers), held(hers)]).toEqual([1_000 - 2 * RATE, 2 * RATE]);
+  });
+
+  it('⭐ in their last hour: back, they work the rest of it, and it ends there with no pass at all', async () => {
+    await fund(RATE);
+    await clock('on');
+    await pass(0.25);
+    await restart(record());
+    expect(await mara.resumeShifts()).toEqual([]);
+    await wait(0.5);
+    expect(mara.isOnShift()).toBe(true);
+    await wait(0.25);
+    expect(mara.isOnShift()).toBe(false);
+    expect([held(coffers), held(hers)]).toEqual([0, RATE]);
+    expect(said).toEqual(['shift-ended-unfunded']);
   });
 
   it('⛔ back much later, they are paid what was set aside, and not the hours away', async () => {

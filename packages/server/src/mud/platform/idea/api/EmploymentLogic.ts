@@ -59,6 +59,7 @@ import type {
   PnlCategory as PnlCategoryArg,
   Charge,
   SettlementReceipt,
+  WageSetAside,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
@@ -2698,13 +2699,14 @@ async function setNextHourAside(
   nowRaw: number,
   stands: () => boolean,
   ahead: 0 | 1 = 1,
-): Promise<boolean> {
+): Promise<WageSetAside> {
   const coffers = await BankingApi.coffersOf(business.getAccountPath());
   // Ground nobody holds has none, and gives nobody work.
-  if (coffers === null) return false;
+  const house = business.getOrganizationPath();
+  if (coffers === null) return { covered: false, heldMinor: BankingApi.wageHeld(house, workerKey).minor };
   const hours = Math.max(0, nowRaw - since) / ONE_GAME_HOUR_S;
-  const aside = await BankingApi.setWageAside({
-    house: business.getOrganizationPath(),
+  return BankingApi.setWageAside({
+    house,
     worker: workerKey,
     fromAccountId: coffers.accountId,
     since,
@@ -2712,7 +2714,11 @@ async function setNextHourAside(
     throughMinor: wageFor(position, hours + ahead),
     stands,
   });
-  return aside.covered;
+}
+
+/** When what is held for a shift runs out, game seconds: every minute before it is the worker's to work. */
+function heldUntil(position: Position, since: number, heldMinor: number): number {
+  return since + (heldMinor / wageFor(position, 1)) * ONE_GAME_HOUR_S;
 }
 
 /**
@@ -3200,29 +3206,66 @@ export class EmploymentLogic extends ApiLogic {
 
   /**
    * ⭐⭐ The next hour of every player on shift here is set aside before they work
-   * it (alpha-money D9), and a shift whose next hour the coffers cannot cover ends.
-   * On the hour and not in {@link tickBusiness}, which an order or a look also runs.
+   * it (alpha-money D9). On the hour and not in {@link tickBusiness}, which an
+   * order or a look also runs.
    */
   private setHoursAside(business: BusinessStuff, nowRaw: number): void {
     if (business.getBanksAt()) return;
-    const house = business.getOrganizationPath();
-    for (const worker of employeesOfImpl(house)) {
-      // A body nobody is in is not working: whoever comes back to it, or puts it
-      // away, ends the shift it was left on.
-      if (!PlayerApi.isAvatarStuff(worker) || !worker.hasLiveSession()) continue;
-      const employment = worker.getEmployment(house);
-      const workerKey = worker.getIdentityPath() ?? '';
-      const position = employment && business.getPosition(employment.positionKey);
-      if (!employment?.isOnShift() || employment.onShiftSince === null || !setsWageAside(business, position, workerKey)) continue;
-      const since = employment.onShiftSince;
-      const stands = (): boolean => !worker.isDestroyed() && worker.getEmployment(house)?.onShiftSince === since;
-      void (async () => {
-        if ((await setNextHourAside({ business, workerKey, position, since }, nowRaw, stands)) || !stands()) return;
-        await this.endShiftPaid(worker, business, employment, nowRaw);
-        const said = await CommandApi.wordReason('shift-ended-unfunded', {});
-        if (said !== null) MessageApi.scene(worker).topic('act.deed').toSelf(said.line).send();
-      })().catch((err: unknown) => CommandApi.reportFailure(err));
+    for (const worker of employeesOfImpl(business.getOrganizationPath())) {
+      void this.carryShiftOn(worker, business, nowRaw).catch((err: unknown) => CommandApi.reportFailure(err));
     }
+  }
+
+  /**
+   * ⭐⭐ Set `worker`'s next hour aside, and where the coffers cannot, say when their
+   * shift ends. An hour already held is theirs to work: they are left to it, and
+   * asked again ONCE, at the moment it is used up. Money put in by then, or by the
+   * next tick, carries them on; else the shift ends there, paid for what it held.
+   */
+  private async carryShiftOn(worker: EmployedActor, business: BusinessStuff, nowRaw: number): Promise<void> {
+    // A body nobody is in is not working: whoever comes back to it, or puts it
+    // away, ends the shift it was left on.
+    if (worker.isDestroyed() || !PlayerApi.isAvatarStuff(worker) || !worker.hasLiveSession()) return;
+    const house = business.getOrganizationPath();
+    const employment = worker.getEmployment(house);
+    const workerKey = worker.getIdentityPath() ?? '';
+    const position = employment && business.getPosition(employment.positionKey);
+    if (!employment?.isOnShift() || employment.onShiftSince === null || !setsWageAside(business, position, workerKey)) return;
+    const since = employment.onShiftSince;
+    const stands = (): boolean => !worker.isDestroyed() && worker.getEmployment(house)?.onShiftSince === since;
+    const { covered, heldMinor } = await setNextHourAside({ business, workerKey, position, since }, nowRaw, stands);
+    if (covered || !stands()) return;
+    const until = heldUntil(position, since, heldMinor);
+    // Under a second is the clock's own rounding, and no time to work in.
+    if (until - nowRaw >= 1) {
+      // One wake, and the worker holds it: it goes with them. ⚠ No world keeps one
+      // across a stop, so whoever comes back to their shift arranges it again.
+      const tag = `last-hour:${house}`;
+      WorldClockApi.cancelByTag(tag, worker);
+      WorldClockApi.at(
+        Quantity.of(until, 's'),
+        () => void this.heldRanOut(worker, business, since).catch((err: unknown) => CommandApi.reportFailure(err)),
+        { host: worker, tag, system: 'roster' },
+      );
+      return;
+    }
+    await this.endShiftPaid(worker, business, employment, nowRaw);
+    const said = await CommandApi.wordReason('shift-ended-unfunded', {});
+    if (said !== null) MessageApi.scene(worker).topic('act.deed').toSelf(said.line).send();
+  }
+
+  /**
+   * The moment what was held for the shift begun at `since` was to be used up.
+   * Clocked off since, on another shift, or carried on by a pass: nothing to do.
+   */
+  private async heldRanOut(worker: EmployedActor, business: BusinessStuff, since: number): Promise<void> {
+    const house = business.getOrganizationPath();
+    const employment = worker.isDestroyed() ? undefined : worker.getEmployment(house);
+    if (employment?.onShiftSince !== since) return;
+    const position = business.getPosition(employment.positionKey);
+    const held = BankingApi.wageHeld(house, worker.getIdentityPath() ?? '').minor;
+    const now = WorldClockApi.getNow().rawValue();
+    if (position && heldUntil(position, since, held) - now < 1) await this.carryShiftOn(worker, business, now);
   }
 
   /**
@@ -3845,7 +3888,7 @@ export class EmploymentLogic extends ApiLogic {
           const now = actor.isDestroyed() ? undefined : actor.getEmployment(employment.organizationPath);
           return now !== undefined && now.positionKey === employment.positionKey && !now.isOnShift() && !TERMINAL.includes(now.status);
         };
-        const covered = await setNextHourAside(shift, nowRaw, idle);
+        const { covered } = await setNextHourAside(shift, nowRaw, idle);
         if (!idle()) {
           // Another `clock on` has the hour; whoever lost the job meanwhile gives it back.
           const on = !actor.isDestroyed() && actor.getEmployment(employment.organizationPath)?.isOnShift() === true;
@@ -3964,7 +4007,11 @@ export class EmploymentLogic extends ApiLogic {
     if (!setsWageAside(business, position, workerKey)) return null;
     const nowRaw = WorldClockApi.getNow().rawValue();
     const held = BankingApi.wageHeld(organizationPath, workerKey).minor;
-    if (held > 0 && held >= wageFor(position, (nowRaw - employment.onShiftSince) / ONE_GAME_HOUR_S)) return null;
+    if (held > 0 && held >= wageFor(position, (nowRaw - employment.onShiftSince) / ONE_GAME_HOUR_S)) {
+      // The wake that would end it went with the world that stopped.
+      await this.carryShiftOn(actor as EmployedActor, business, nowRaw);
+      return null;
+    }
     const wage = await this.endShiftPaid(actor as EmployedActor, business, employment, nowRaw);
     return `You clock off at ${business.label()}. ${wageLineImpl(settledAs(wage))}`.trim();
   }

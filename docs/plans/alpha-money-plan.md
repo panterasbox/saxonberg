@@ -516,11 +516,12 @@ one account carries no tax legs (answer 17).
 house on coffers:
 - **`clock on`** (`clockImpl`, `:~3697`): `escrowHold` `rate × S` from the coffers into
   `escrow:contract:shift:<house>:<worker>`; stamp `heldThrough`. Cannot → the approved line; no shift.
-- **While it runs:** `S` is one hour (the owner, N1). The roster tick (`:~3260`) sets the next hour aside before it starts
-  and moves `heldThrough` on by it. When the coffers cannot cover it the shift ends at `heldThrough`, with the approved
-  line. A shift never runs past what is set aside.
+- **While it runs:** `S` is one hour (the owner, N1). The roster tick sets the next hour aside before it starts. ⭐ When the
+  coffers cannot cover it, **the hour already held is theirs to work**: one wake is arranged, for that worker alone, at the
+  moment the held time is used up. There the coffers are asked once more; filled meanwhile, the shift goes on, and if not it
+  ends, with the approved line, paid for exactly what was held. A shift never runs past what is set aside.
 - **At its end:** `offTime = min(now, heldThrough)`; `escrow-release` the hours worked to the worker (their account, or
-  coin from the hold account); `escrow-revert` the rest; `escrowClose`.
+  coin from the hold account); `escrow-revert` the rest; `escrowClose`. (`heldThrough` is derived from the hold; no field.)
 - **A restart mid-shift** loses nothing: the hold is a `bank_accounts` row and ledger legs; `onShiftSince` and
   `heldThrough` are the worker's record; the game clock does not run while the server is down (verified).
 - **Somebody who is not a player** sets nothing aside: a returned line at shift end, which clears at zero.
@@ -772,8 +773,9 @@ time, the next set aside before it starts (N1, decided; no longer blocked).
 *is* how far the shift is covered, so the money's own record says it and the field could only disagree with it. (2) The
 roster tick passes over **assignments**, and a player who clocked on has none, so the tick gained one pass of its own
 over who works at each house on coffers (`setHoursAside`): no timer, no scan. (3) Each hour is asked for as the shift's
-total up to an hour from now, which is what makes a second look, or a jump over six hours, set each aside once. The shift
-ends **at the tick** whose next hour is not covered, and not at the end of the hour already held. (4) Two doors
+total up to an hour from now, which is what makes a second look, or a jump over six hours, set each aside once. ⭐ *Corrected by the
+coordinator, same day:* built first to end at the tick that could not cover the next hour; an hour held is theirs to work, so it
+ends when the held time runs out, by one wake the worker holds (`last-hour:<house>`), arranged again when a stopped world is back. (4) Two doors
 of their own, `setWageAside` and `payHeldWage`, and not `escrowHold`: what is held, what there is, and whether the shift
 still stands must be read inside the ledger's section, or a pass and a `clock off` at once leave money behind. The right is
 `engine: wage`; no new cause. (5) A player with no account who was not there to be paid has it **kept held for them**, not
