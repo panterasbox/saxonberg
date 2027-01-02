@@ -319,14 +319,14 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
   }, 120_000);
 
-  it("the thing fields are global, and move no other branch: agent 65, place 419", () => {
+  it("the thing fields are global, and move no other branch: agent 65, place 415", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(65);
     // 429, not 432: the idea pass made `cellSize` individual (D18), and
     // three water patch places state it — a measurement, not a family.
     // 422: open ground states the baseline sky (eternal-city W4; alpha-places' open-air kind, folded into it at the !861 merge).
-    // 419: alpha-places W10 — `lighting` is a place's own calibration.
-    expect(counts.get("place")).toBe(419);
+    // 415: lazy-places W-B1 — open ground, a pinewood and the slate are kinds.
+    expect(counts.get("place")).toBe(415);
     expect(counts.get("thing")).toBeLessThanOrEqual(PASTED_CEILINGS.thing!);
   }, 120_000);
 });
@@ -427,10 +427,10 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 65, place 419, thing 835", () => {
+  it("the idea fields move no other branch: agent 65, place 415, thing 835", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(65);
-    expect(counts.get("place")).toBe(419);
+    expect(counts.get("place")).toBe(415);
     expect(counts.get("thing")).toBe(835); // elsewhere emptied: −2;  religion: −3, the `seatIn:` lines of things that are props; front-page W5: −1, the produce bag a Vessel; culture-language W5: −4 (markForm/markScript individual); sanitation W5: +1, the wall light's `on: true`; sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);

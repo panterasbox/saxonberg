@@ -82,7 +82,7 @@ import { rowFile, packFiles } from '../../../../../scripts/pack-roots';
 
 const PH = TemplateApplier.templatePath;
 
-type Doc = Record<string, unknown> & { path: string; class: string };
+type Doc = Record<string, unknown> & { path: string; class?: string };
 
 /** One shipped row → a store Doc at its path. */
 function seedDoc(path: string): Doc {
@@ -92,7 +92,10 @@ function seedDoc(path: string): Doc {
   >;
   return {
     path,
-    class: parsed.class as string,
+    // A room of the delve states its class and its rock on the premises row.
+    ...(typeof parsed.class === 'string' ? { class: parsed.class } : {}),
+    ...(typeof parsed.extends === 'string' ? { extends: parsed.extends } : {}),
+    ...(parsed.abstract === true ? { abstract: true } : {}),
     data: (parsed.data as Record<string, unknown>) ?? {},
   };
 }
@@ -128,6 +131,12 @@ function trapsStore(): Doc[] {
       path: '/nature/idea/material/wood/oak',
       class: '/platform/idea/material/Wood',
       data: { name: 'oak', keywords: ['oak'], density: 750 },
+    },
+    // The rock the delve is cut in, for the same reason.
+    {
+      path: '/nature/idea/material/rock/granite',
+      class: '/platform/idea/material/Stone',
+      data: { name: 'granite', keywords: ['granite'], density: 2700 },
     },
     // The treeline the vestibule's back-out exit cascades — stubbed as a bare
     // void (the real treeline, with its wolf, is never stood up by a test).
