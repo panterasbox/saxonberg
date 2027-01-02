@@ -16,7 +16,7 @@
 
 import { afterAll, afterEach, beforeAll, describe as suite, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import { SERVER_URL, Session, advanceWorldClock, declareFile, expectOk, fundedAccount, restartWorld, uniqueHandle } from '../src/harness';
+import { SERVER_URL, Session, advanceToHour, advanceWorldClock, declareFile, expectOk, fundedAccount, restartWorld, uniqueHandle } from '../src/harness';
 
 declareFile({
   file: 'alpha-money.dirty.wire.test.ts',
@@ -52,13 +52,13 @@ function holds(said: string): number {
 }
 
 /** The four sums, off `reserve supply`. */
-async function sums(): Promise<{ coffers: number; players: number; jobs: number; total: number }> {
+async function sums(): Promise<{ coffers: number; players: number; total: number }> {
   const said = await says(governor, 'reserve supply');
   const m = /Coffers ([\d,.]+) · with players ([\d,.]+) · held for jobs ([\d,.]+) · elsewhere ([\d,.]+)\. Put in: ([\d,.]*\d)\. They agree\./.exec(said);
   expect(m, said).not.toBeNull();
   const [coffers, players, jobs, elsewhere, put] = m!.slice(1).map((f) => Number(f.replace(/,/g, '')));
   expect(Math.round((coffers! + players! + jobs! + elsewhere!) * 100)).toBe(Math.round(put! * 100));
-  return { coffers: coffers!, players: players!, jobs: jobs!, total: put! };
+  return { coffers: coffers!, players: players!, total: put! };
 }
 
 /** Sign `who` in again, somewhere else. */
@@ -74,6 +74,9 @@ async function rollOf(s: Session): Promise<string> {
 beforeAll(async () => {
   await fundedAccount(name.mara, 1_500, 'the drive');
   await fundedAccount(name.ben, 50, 'the drive');
+  // ⚠ All of them before the Governor: each borrows the seat, and leaves it empty.
+  await fundedAccount(who.reeve, 500, 'the drive');
+  await fundedAccount(who.hand, 1, 'the drive');
   governor = await Session.open(office.gov, { startLocation: COURT, offices: ['central-bank-governor'] });
   mara = await at('mara', LOUNGE, { committees: ['/world/lounge'] });
   ben = await at('ben', LOUNGE);
@@ -238,6 +241,9 @@ const NOT_HIRING = 'Not hiring: the coffers are empty.';
 const NO_WORK = 'The coffers cannot cover your shift, so there is no work today.';
 const ENDS = 'The coffers cannot cover another hour, so your shift ends here. You are paid for what you worked.';
 
+/** The toll's: who holds its ground, and two who work there. */
+const who = { reeve: uniqueHandle('reeve'), hand: uniqueHandle('hand'), mate: uniqueHandle('mate') };
+
 suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ drive 5, 8, 10)', () => {
   /** Holds the testbed. */
   let reeve: Session;
@@ -245,7 +251,6 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
   let hand: Session;
   /** Works there, and has no bank. */
   let mate: Session;
-  const who = { reeve: uniqueHandle('reeve'), hand: uniqueHandle('hand'), mate: uniqueHandle('mate') };
 
   async function signIn(): Promise<void> {
     reeve = await Session.open(who.reeve, { startLocation: TOLL, committees: ['/world/testbed'] });
@@ -253,17 +258,25 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
     mate = await Session.open(who.mate, { startLocation: TOLL });
   }
   const inCoffers = async (): Promise<number> => holds(await says(reeve, 'coffers'));
-  /** What moved out of the coffers and into players' hands, and is still held, since `before`. */
-  async function since(before: Awaited<ReturnType<typeof sums>>): Promise<{ paid: number; out: number; jobs: number }> {
-    const after = await sums();
-    const cents = (x: number): number => Math.round(x * 100) / 100;
-    expect(after.total).toBe(before.total);
-    return { paid: cents(after.players - before.players), out: cents(before.coffers - after.coffers), jobs: cents(after.jobs - before.jobs) };
+  const cents = (x: number): number => Math.round(x * 100) / 100;
+  /**
+   * What `of` has been paid, and what their shifts have taken out of the coffers: off
+   * their own purse, and off the book's lines of theirs. ⚠ Not off the four sums: the
+   * rest of the world goes on posting jobs and paying its own while the clock jumps.
+   */
+  async function shifts(of: 'hand' | 'mate'): Promise<{ paid: number; out: number }> {
+    const paid = await mostOf(of === 'hand' ? hand : mate);
+    const lines = [...(await says(reeve, 'coffers book')).matchAll(new RegExp(`${who[of]}, a shift ([+-][\\d,.]*\\d)`, 'g'))];
+    return { paid, out: -lines.reduce((sum, m) => sum + Number(m[1]!.replace(/,/g, '')), 0) };
+  }
+  /** What has moved for `of` since `before`; what is out and not paid is held for them. */
+  async function since(of: 'hand' | 'mate', before: { paid: number; out: number }): Promise<{ paid: number; held: number }> {
+    const now = await shifts(of);
+    const paid = cents(now.paid - before.paid);
+    return { paid, held: cents(now.out - before.out - paid) };
   }
 
   beforeAll(async () => {
-    await fundedAccount(who.reeve, 500, 'the drive');
-    await fundedAccount(who.hand, 1, 'the drive');
     await signIn();
   }, 600_000);
   afterAll(() => {
@@ -275,34 +288,33 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
     if (all > 0) expect(await says(reeve, `coffers take ${all} "to start from nothing"`)).toContain('holds 0.');
     expect(await says(hand, 'look')).toContain(NOT_HIRING);
     const ads = await says(hand, 'job ads');
-    expect(ads).toMatch(/toll hand — the testbed toll: Not hiring: the coffers are empty\./);
+    expect(ads).toMatch(/hand — the testbed toll: Not hiring: the coffers are empty\./);
     expect(await says(hand, 'job apply')).toContain(NOT_HIRING);
     expect(await says(hand, 'clock on')).toContain("You don't hold a job there.");
-    const before = await sums();
+    const before = await shifts('hand');
     await advanceWorldClock('2 hours');
     expect(await says(hand, 'look')).toMatch(/toll keeper/);
-    expect(await since(before)).toEqual({ paid: 0, out: 0, jobs: 0 });
+    expect(await since('hand', before)).toEqual({ paid: 0, held: 0 });
   });
 
   it('⭐ with something in them there is work, and taking it is not yet a shift', async () => {
     expect(await says(reeve, 'coffers put 100 "to open the toll"')).toContain('holds 100.');
-    expect(await says(hand, 'job ads')).toMatch(/toll hand — the testbed toll: hires on the spot/);
-    for (const s of [hand, mate]) expect(await says(s, 'job apply')).toMatch(/taken on as toll hand/);
-    expect((await sums()).jobs).toBe(0);
+    expect(await says(hand, 'job ads')).toMatch(/hand — the testbed toll: hires on the spot/);
+    for (const s of [hand, mate]) expect(await says(s, 'job apply')).toMatch(/taken on as hand/);
+    expect((await shifts('hand')).out).toBe(0);
   });
 
   it('⭐⭐ step 5: the first hour is set aside as the shift starts, and it is paid by the hour', async () => {
-    const before = await sums();
+    const before = await shifts('hand');
     expect(await says(hand, 'clock on')).toContain('You clock on at the testbed toll.');
-    expect(await since(before)).toEqual({ paid: 0, out: RATE, jobs: RATE });
+    expect(await since('hand', before)).toEqual({ paid: 0, held: RATE });
     await advanceWorldClock('90 minutes');
-    const mid = await since(before);
-    expect(mid.jobs).toBeGreaterThan(RATE);
-    expect(mid.out).toBe(mid.jobs);
+    const mid = await since('hand', before);
+    expect(mid.paid).toBe(0);
+    expect(mid.held).toBeGreaterThan(RATE);
     expect(await says(hand, 'clock off')).toMatch(/You clock off at the testbed toll\. The wage settles to your account/);
-    const done = await since(before);
-    expect(done.jobs).toBe(0);
-    expect(done.out).toBe(done.paid);
+    const done = await since('hand', before);
+    expect(done.held).toBe(0);
     expect(done.paid).toBeGreaterThanOrEqual(1.5 * RATE);
     expect(done.paid).toBeLessThan(2.5 * RATE);
     const page = await says(reeve, 'coffers');
@@ -311,83 +323,89 @@ suite('⭐⭐ a shift, its wage set aside before it is worked (requirements’ d
   });
 
   it('⭐ the clock jumps over several hours: each is paid, and once', async () => {
-    const before = await sums();
+    const before = await shifts('hand');
     await says(hand, 'clock on');
     await advanceWorldClock('6 hours');
     await says(hand, 'clock off');
-    const done = await since(before);
-    expect(done).toEqual({ paid: done.paid, out: done.paid, jobs: 0 });
+    const done = await since('hand', before);
+    expect(done.held).toBe(0);
     expect(done.paid).toBeGreaterThanOrEqual(6 * RATE);
     expect(done.paid).toBeLessThan(7 * RATE);
     expect(await says(hand, 'clock off')).toContain("You're not on shift.");
   });
 
   it('⭐ with no bank it is paid in coin; and quitting part way pays what was worked', async () => {
-    const before = await sums();
+    const before = await shifts('mate');
     await says(mate, 'clock on');
     await advanceWorldClock('30 minutes');
     expect(await says(mate, 'clock off')).toMatch(/is paid to you in coin/);
-    const first = await since(before);
-    expect(first).toEqual({ paid: first.paid, out: first.paid, jobs: 0 });
+    const first = await since('mate', before);
+    expect(first.held).toBe(0);
     await says(mate, 'clock on');
     await advanceWorldClock('30 minutes');
     await says(mate, 'job quit');
-    const both = await since(before);
-    expect(both).toEqual({ paid: both.paid, out: both.paid, jobs: 0 });
+    const both = await since('mate', before);
+    expect(both.held).toBe(0);
     expect(both.paid).toBeGreaterThan(first.paid);
-    expect(await says(mate, 'job apply')).toMatch(/taken on as toll hand/);
+    expect(await says(mate, 'job apply')).toMatch(/taken on as hand/);
   });
 
   it('⭐ signing out part way: one with no bank has it kept for them, and is paid as they next clock on', async () => {
-    const before = await sums();
+    const before = await shifts('mate');
     await says(mate, 'clock on');
     await advanceWorldClock('30 minutes');
     await mate.signOut();
-    const left = await since(before);
+    const left = await since('mate', before);
     expect(left.paid).toBe(0);
-    expect(left.jobs).toBeGreaterThanOrEqual(RATE / 2);
-    expect(left.out).toBe(left.jobs);
+    expect(left.held).toBeGreaterThanOrEqual(RATE / 2);
     mate = await Session.open(who.mate, { startLocation: TOLL });
     expect(await says(mate, 'clock on')).toMatch(/is paid to you in coin/);
-    expect((await since(before)).paid).toBe(left.jobs);
+    expect((await since('mate', before)).paid).toBe(left.held);
     await says(mate, 'clock off');
-    expect((await since(before)).jobs).toBe(0);
+    expect((await since('mate', before)).held).toBe(0);
   });
 
   it('⭐⭐ step 8: the coffers are emptied under somebody working: paid for it all, and the shift ends; the keeper works on', async () => {
-    const before = await sums();
-    await says(hand, 'clock on');
+    // Mid-morning: no house of the testbed's pays a day's wages into its coffers now.
+    await advanceToHour(10);
+    const before = await shifts('hand');
+    expect(await says(hand, 'clock on')).toContain('You clock on');
     expect(await says(reeve, `coffers take ${await inCoffers()} "everything"`)).toContain('holds 0.');
     hand.clearCaptures();
     await advanceWorldClock('1 hour');
     const heard = (): string => hand.allFrames().map((f) => f.body).join('\n');
     for (let i = 0; i < 20 && !heard().includes(ENDS); i++) await hand.listen(1_000);
     expect(heard()).toContain(ENDS);
-    expect((await since(before)).jobs).toBe(0);
+    expect((await since('hand', before)).held).toBe(0);
     expect(await says(hand, 'clock off')).toContain("You're not on shift.");
     expect(await says(hand, 'clock on')).toContain(NO_WORK);
+    // A seat is open again, for anybody who looks.
+    expect(await says(mate, 'job quit')).not.toBe('');
     expect(await says(hand, 'look')).toContain(NOT_HIRING);
-    await advanceWorldClock('3 hours');
+    await advanceWorldClock('1 hour');
     expect(await says(hand, 'look')).toMatch(/toll keeper/);
-    expect((await since(before)).jobs).toBe(0);
+    expect((await since('hand', before)).held).toBe(0);
   });
 
   it('⭐⭐ step 10: the world stops in the middle of a shift, as it should and as it should not: nothing lost, nothing paid twice', async () => {
     expect(await says(reeve, 'coffers put 200 "to start again"')).toContain('The testbed');
     for (const graceMs of [undefined, 0]) {
-      const before = await sums();
+      const before = await shifts('hand');
       expect(await says(hand, 'clock on')).toContain('You clock on');
       await advanceWorldClock('90 minutes');
       await sums();
+      // ⚠ A world that is killed comes back at the clock it last kept (every five minutes), and
+      // an hour and a half jumped since would never have been.
+      if (graceMs === 0) await hand.listen(310_000);
       const stop = await restartWorld(graceMs === undefined ? {} : { graceMs });
       governor = await Session.open(office.gov, { startLocation: COURT, offices: ['central-bank-governor'] });
       await sums();
       await signIn();
       const back = hand.allFrames().map((f) => f.body).filter((b) => /clock off/.test(b));
       const off = await says(hand, 'clock off');
-      const done = await since(before);
+      const done = await since('hand', before);
       console.log(`alpha-money: a stop (${JSON.stringify(stop)}) mid-shift; back: ${JSON.stringify(back)}; then: ${off.trim()}; ${JSON.stringify(done)}`);
-      expect(done).toEqual({ paid: done.paid, out: done.paid, jobs: 0 });
+      expect(done.held).toBe(0);
       // An hour and a half, and never the time the world was coming back.
       expect(done.paid).toBeGreaterThanOrEqual(1.5 * RATE);
       expect(done.paid).toBeLessThan(3 * RATE);

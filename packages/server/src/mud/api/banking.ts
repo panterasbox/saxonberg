@@ -51,9 +51,9 @@ import type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
-  HeldWage,
+  HeldWageRequest,
   HeldWagePaid,
-  WageAside,
+  WageAsideRequest,
   WageSetAside,
 } from "../lib/banking/LedgerEntry";
 import type { Container } from "../lib/spatial/Container";
@@ -99,9 +99,9 @@ export type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
-  HeldWage,
+  HeldWageRequest,
   HeldWagePaid,
-  WageAside,
+  WageAsideRequest,
   WageSetAside,
   LedgerLeg,
   Charge,
@@ -1017,7 +1017,7 @@ export class BankingApi {
    * false` when there is not enough, and the shift cannot go on.
    */
   @CallSecurity(ShiftWageCallers)
-  public static async setWageAside(req: WageAside): Promise<WageSetAside> {
+  public static async setWageAside(req: WageAsideRequest): Promise<WageSetAside> {
     return logic().setWageAside(req);
   }
 
@@ -1027,7 +1027,7 @@ export class BankingApi {
    * neither, it stays held for them. Asked again, it finds nothing and pays nothing.
    */
   @CallSecurity(ShiftWageCallers)
-  public static async payHeldWage(req: HeldWage): Promise<HeldWagePaid> {
+  public static async payHeldWage(req: HeldWageRequest): Promise<HeldWagePaid> {
     return logic().payHeldWage(req);
   }
 

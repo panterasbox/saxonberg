@@ -2715,7 +2715,9 @@ advertises must be a `boot:` producer of its own pack, because the sign is
 derived from LIVE businesses and standing a house up from a `look` would
 make walking past a shop an economic act; a `fulfills` seat must name
 premises and its rostered holders must stand on them; and a seat that
-advertises a WAGE must author the `banksAt` the wage comes from.
+advertises a WAGE must have somewhere the wage comes from: its own
+`banksAt`, or ground some pack claims title to, whose coffers pay it
+(alpha-money D2).
 
 ⭐ **The fifth arm was found by driving**, not by reading: `clock off` at
 a house with no `banksAt` threw out of the pay path, so the shift stood,

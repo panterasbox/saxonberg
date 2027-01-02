@@ -2,25 +2,23 @@
 # the ground it stands on, the testbed's (alpha-money D2). Two seats: one the
 # toll keeper holds around the clock, and one two players may take. Dave's Bar
 # will be one of these (W9), and a drive can work a shift at this one until it
-# is. Its authority is the testbed committee. ⚠ TEST-ONLY.
+# is. ⚠ TEST-ONLY.
+extends: /platform/idea/kind/office-led
 class: /platform/idea/Business
 data:
   name: "the testbed toll"
-  appointingAuthority:
-    kind: committee
-    parcel: /world/testbed
   call: rota
   positions:
     - key: keeper
       hiring: on-the-spot
-      noun: toll keeper
+      noun: keeper
       label: keeping the toll
       wageRate: 3
       headcount: 1
       onShiftStatus: at the counter
     - key: hand
       hiring: on-the-spot
-      noun: toll hand
+      noun: hand
       label: taking the fares
       wageRate: 4
       headcount: 2

@@ -466,6 +466,26 @@ const OPERATIONS: Record<string, Operation> = {
       await asModule(EMPLOYMENT, () => BankingApi.payWage(w.coffers, IFFY, zm(amountFrom(rand))));
       return 0;
     }),
+  // ── alpha-money D9: a shift's wage, held and ended. ⭐ The hold outlives the step: it is counted while it stands. ──
+  setWageAside: async (w, rand) => {
+    const earnedMinor = amountFrom(rand);
+    await asModule(EMPLOYMENT, () =>
+      BankingApi.setWageAside({
+        house: GROUND, worker: rand() < 0.5 ? DAVE : IFFY, fromAccountId: w.coffers, since: 0,
+        earnedMinor, throughMinor: earnedMinor + amountFrom(rand), stands: () => true,
+      }),
+    );
+    return 0;
+  },
+  payHeldWage: async (w, rand) => {
+    await asModule(EMPLOYMENT, () =>
+      BankingApi.payHeldWage({
+        house: GROUND, worker: rand() < 0.5 ? DAVE : IFFY, restToAccountId: w.coffers, since: 0,
+        earnedMinor: amountFrom(rand), coinTo: null,
+      }),
+    );
+    return 0;
+  },
   disburse: (w, rand) =>
     refusable(async () => {
       const who = rand() < 0.5 ? DAVE : IFFY;
@@ -587,7 +607,7 @@ const READS: ReadonlySet<string> = new Set([
   "compactCurrency", "money", "balanceOf", "moneySupply", "entriesFor", "latestDayOf",
   "rebuildBalance", "recomputeSupply", "rewarm", "myAccountAt", "accountsOf", "accountIdsOf",
   "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "settleRefusal", "quoteSettle",
-  "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
+  "cashOnHand", "activeCredential", "escrowBalanceOf", "wageHeld", "defaultCustodianBank", "branchOf",
   "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
   "treasuryAccountId", "coffersOf", "receivingAccountOf", "standingAccountOf", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
   "unlinkAccount", "discardScopeOverlay", "enrollCircle", "lastBootAudit",

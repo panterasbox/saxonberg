@@ -286,7 +286,7 @@ export type EscrowHoldResult =
   | { ok: false; reason: "insufficient-funds" };
 
 /** A shift's wage, to be set aside out of coffers before it is worked (alpha-money D9). Sums are for the shift so far, not for the hour. */
-export interface WageAside {
+export interface WageAsideRequest {
   /** The house the shift is at, and whose shift: one hold each. */
   house: string;
   worker: string;
@@ -309,7 +309,7 @@ export interface WageSetAside {
 }
 
 /** A shift that has ended, to be paid out of what was set aside for it. */
-export interface HeldWage {
+export interface HeldWageRequest {
   house: string;
   worker: string;
   /** The coffers what was not worked goes back into. */

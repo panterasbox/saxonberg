@@ -1477,6 +1477,14 @@ async function endEmploymentImpl(
   const house = organization && MixinApi.isBusiness(organization) ? organization : null;
   const refused = house !== null && wage !== null && !wage.ok && wage.reason === 'insufficient-funds';
   const player = PlayerApi.isAvatarStuff(actor);
+  // ⭐ A wage still held for them from a shift they were not there to be paid for
+  // goes with them: they will not clock on here again to collect it.
+  if (player && house !== null && !midShift) {
+    const kept = BankingApi.wageHeld(organizationPath, who).minor;
+    const hands = MixinApi.isContainer(actor) ? actor : null;
+    const paid = await settleHeldWage({ business: house, workerKey: who, since: leftAt }, kept, hands);
+    if (paid?.ok) MessageApi.scene(actor).topic('act.deed').toSelf(Mml.text(wageLineImpl(settledAs(paid)))).send();
+  }
   // An unpaid hand has their say while they still work here (and may walk
   // off with it, which is their own quit: the check below finds it).
   if (refused && !player) await reportRefusedWage(house, who, leftAt);

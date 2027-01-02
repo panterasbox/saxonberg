@@ -1217,7 +1217,7 @@ never asked about.
 | `minister` | whoever holds `minister-of-finance`, acting | the treasury's, and no other ground's |
 | `governor` | whoever holds the Governor's seat | a retirement, out of the treasury |
 | `seat:stock` | somebody who buys for a house on that ground (`buysFor`) | a house, other coffers or a job's stake, and what a player is selling (below). ⛔ Never a person's account otherwise, never coin, and never a gift (`category: transfer`), not even one that would come straight back |
-| `engine:<cause>` | nobody: the code named in `ENGINE_RULES` (`lib/banking/CoffersRight.ts`), posting the kinds and categories it names | a wage, a supplier, power, a till's float, a posted job; out of the treasury alone, the arrival, the opening advance and unclaimed property |
+| `engine:<cause>` | nobody: the code named in `ENGINE_RULES` (`lib/banking/CoffersRight.ts`), posting the kinds and categories it names | a wage (set aside, or paid), a supplier, power, a till's float, a posted job; out of the treasury alone, the arrival, the opening advance and unclaimed property |
 
 - ⭐ **A seat buys what a player is selling** (a consigned good) only as stock: a
   line its house is short of, at no more than the usual supplier asks
@@ -1259,6 +1259,17 @@ What the ground under your feet holds. On every person (`PersonaMixin`), as
   back is one sum there, and a line each in the book.
 - A reason is kept as it was typed and said after *for* (`GrammarApi.asCause`:
   *found the missing keg* → *finding the missing keg*).
+
+### ⭐ A shift's wage, held (alpha-money D9)
+
+`setWageAside` and `payHeldWage` (`EmploymentLogic` alone calls them) hold a player's wage
+in an account of the escrow family, `escrow:contract:shift:<house>|<worker>`: a real row,
+so it is counted, under *held for jobs*. Every row of it, in and out, is category `wages`,
+so the coffers' own book and P&L read what the shift cost with no new category; the memo
+says which shift. `coffers` adds a shift's rows into one line (*Mara Voss, a shift −4*),
+and `coffers book` has each. `payHeldWage` sends back what was not earned **first**, so
+what is left is the worker's whoever comes for it and whenever. What they do about it is
+[employment.md](./employment.md) § A player's wage is set aside.
 
 > **History (work-contracts build, `3969a34e..d8389518`).** This build
 > added the closed `LEDGER_KINDS` vocabulary + the escrow family +

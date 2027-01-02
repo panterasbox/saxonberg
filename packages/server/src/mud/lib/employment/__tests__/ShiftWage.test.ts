@@ -388,6 +388,21 @@ describe('a worker with no account', () => {
   });
 });
 
+describe('a wage that waits for somebody', () => {
+  it('⭐ goes with them when they quit instead', async () => {
+    for (const [id, r] of col(Collections.BankAccounts)) if (r.owner === MARA) col(Collections.BankAccounts).delete(id);
+    await rewarmAccounts();
+    await fund(RATE);
+    await clock('on');
+    now += HOUR / 2;
+    await mara.leaveShifts();
+    await as(mara as unknown as Stuff, () => mara.quitJob(HOUSE));
+    expect([held(coffers), coinOn(mara)]).toEqual([100, 100]);
+    expect(said).toEqual([expect.stringMatching(/is paid to you in coin/)]);
+    expect(holds()).toEqual([]);
+  });
+});
+
 describe('who it is not done for', () => {
   it('⭐ somebody who is not a player works on, with nothing in the coffers and nothing set aside', async () => {
     const tolla = person(TOLLA);

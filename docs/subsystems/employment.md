@@ -1028,6 +1028,44 @@ accrues nothing. `settleShiftWage` **skips the proprietor's own cover**
 (no self-wage) and pays from `business.getAccountPath()` through
 `payHouseWage`. `house payroll` pays arrears by hand (below).
 
+### ⭐⭐ A player's wage is set aside before it is worked (alpha-money D9)
+
+Nobody works an hour and then goes unpaid. For a **player**, in a **time** seat, at a
+house paid from its **ground's coffers** (`setsWageAside`), and for nobody else:
+
+| when | what happens |
+|---|---|
+| `clock on` | the first hour's wage goes out of the coffers into the shift's own hold, then the shift starts. Too little there: `shift-unfunded`, and no shift |
+| the roster tick, on the hour (`setHoursAside`) | what is held is brought up to what the shift will have earned an hour from now. Too little there: the shift ends **at the tick**, `shift-ended-unfunded` |
+| the shift ends, however it does | what was earned goes to the worker, and the rest back to the coffers |
+
+- ⭐ **What is held IS the record of how far a shift is covered** (`BankingApi.wageHeld`).
+  There is no field for it on `Employment`: a second copy could only disagree.
+- **An hour is asked for as a total** (*this shift, up to an hour from now*), never as
+  one more. So asking twice sets nothing aside twice, and a clock that jumped over six
+  hours sets aside all six in one posting. Where the coffers reach only part of the way,
+  what was worked is paid first.
+- ⚠ **The shift ends at the tick and not at the end of the hour already held**, whose
+  unworked part goes back. Nothing wakes between ticks, and nobody has a timer.
+- ⭐ **Every end goes through `settleShiftWageImpl`**: `clock off`, a quit, a dismissal, a
+  vacated seat, a death, a dropped line, an unload. None of them knows about the hold. A
+  second settle finds nothing held and pays nothing.
+- **A pass and an end at once**: `setWageAside` asks `stands()` inside the ledger's own
+  section, so a shift that ended while the pass was under way has nothing set aside for it.
+- **No account, and not there to be handed it**: what they earned **stays held for them**
+  (not on the arrears book: coffers can be spent meanwhile), and is paid as they next
+  `clock on` there. What is held for somebody who is not on shift is theirs.
+- ⭐ **The world stops mid-shift.** The body is saved as the shift starts, so the record and
+  the money agree. On the way back in, `PlayerMixin.enter` asks `Employed.resumeShifts`: a shift
+  still covered goes on; one that is not ended when its money did, and is paid that, never the
+  hours away; and one whose hold is gone was settled as the world stopped. ⚠ The tick passes
+  over a body with no live session, or it would take an absence for work.
+- **On the board**: a seat the coffers cannot pay an hour of reads `Opening.NOT_HIRING` on the
+  sign and in `job ads`, `job apply` refuses it with the same words, and the front page leaves it
+  out. ⚠ A seat applied for through an ad is still listed there: an application is read by a
+  person, days later.
+- **A company** (`banksAt` authored) sets nothing aside. It owes what it cannot pay, as below.
+
 `OrderController` income **and** `HouseController` pnl/payroll re-key to the
 Business account (`EmploymentApi.businessAt(location)?.getAccountPath()`), so
 income and wages roll up into one deficit P&L.

@@ -336,7 +336,7 @@ A document and not an Idea: a record with no behavior, addressed by path, its tu
 | `right: string` | `LedgerEntry` | rows debiting no coffers | `postWithin`, from the clearance; never a caller's string |
 | `toParty?: string` | `LedgerLeg` (→ the row's `toParty`) | legs between accounts that say who they are | the three doors of D7 |
 | `arrival: { paidAt, owedMinor }` | `User` | — | the arrival door; keyed by account |
-| `heldThrough: number \| null` | `Employment` | every record off shift | `beginShift`, the roster tick |
+| ~~`heldThrough`~~ | `Employment` | — | **not built** (W7): what is held says it |
 
 **Retired.** `BankingApi.reconcilePerpetual`, its logic and impl, `PerpetualReconcile`;
 `ReserveDashboard.perpetualOutstanding` / `moneyPerActiveMember`; `ContractApi.issueNote`, `ContractApi.openingAdvance`,
@@ -604,7 +604,7 @@ place of `primaryAccountIdOf(house.getAccountPath())`; for a house on coffers it
 | `clearCoffers` | `BankingLogic`, at the chokepoint | every posting is asked; all but coffers debits pass on step 1 |
 | `right` | `LedgerEntry` | empty on rows debiting no coffers. ⚠ P6's *share empty*, for the owner: the alternative is a second collection |
 | `arrival` | `User` | true of every account |
-| `heldThrough` | `Employment` | ⚠ **P2 flag, put to the owner:** of every Employment, only a player's, on shift, at a house on coffers holds one — a handful. The alternative is to derive it from the hold account's balance ÷ the seat's rate and store nothing |
+| how far a shift is covered | nothing stored | derived: what is held ÷ the seat's rate (W7; P2 re-asked) |
 | *the house pays from its ground* | the seam in `EmploymentLogic` | `Business` gains no member |
 | nothing | `Avatar`, `Character`, `NPC`, `Location`, `Zone` | what a person has an NPC has too: the same doors pay both. That an NPC keeps no account lives in D6, not on the body |
 
@@ -768,6 +768,21 @@ inbox notices. ⛔ Needs the owner's P1 answer on the kind; N2, N5, N6 for words
 (`clockImpl`, the tick, `settleShiftWageImpl`, the openings predicate), the two reasons and the approved line for a shift that ends unfunded. An hour at a
 time, the next set aside before it starts (N1, decided; no longer blocked).
 *Commit:* `feat(employment): a shift's wage is set aside before it starts`.
+✅ **Done**, re-planned in six places. (1) **No `heldThrough`** (the P2 flag re-asked): what is held, over the seat's rate,
+*is* how far the shift is covered, so the money's own record says it and the field could only disagree with it. (2) The
+roster tick passes over **assignments**, and a player who clocked on has none, so the tick gained one pass of its own
+over who works at each house on coffers (`setHoursAside`): no timer, no scan. (3) Each hour is asked for as the shift's
+total up to an hour from now, which is what makes a second look, or a jump over six hours, set each aside once. The shift
+ends **at the tick** whose next hour is not covered, and not at the end of the hour already held. (4) Two doors
+of their own, `setWageAside` and `payHeldWage`, and not `escrowHold`: what is held, what there is, and whether the shift
+still stands must be read inside the ledger's section, or a pass and a `clock off` at once leave money behind. The right is
+`engine: wage`; no new cause. (5) A player with no account who was not there to be paid has it **kept held for them**, not
+put on the arrears book, which spendable coffers would not back. (6) A shift saved by a world that stopped is taken up again or
+ended as its player comes in (`resumeShifts`), paid what was set aside and no more.
+**A company is as it was** (every shipped house until W9): nothing is set aside, arrears and the working-capital line stand.
+*Surprises:* a planned stop saves the body on shift and pays nothing, so the shift goes on when its player is back; a world killed
+outright does the same, off the save made as the shift began. `lint:openings` held that a waged seat with no `banksAt` cannot
+be paid, which D2 ended: it now asks for a bank **or** ground some pack claims, and W9's rows need it so. A seat hired through an ad is still listed with the coffers empty.
 
 **W8 — The newcomer.** D11. ⛔ **After build-2's W5 is on master.** `EmbodyController.ts` step 5c and its told line
 (`:765–790`, `:800–808`), the enroll draft machine, `lib/identity/User.ts`, `BankingLogic.payArrival`, `TestHooks.ts:1234`,

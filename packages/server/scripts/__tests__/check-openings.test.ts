@@ -10,7 +10,7 @@
 
 import '../../src/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { hiringFindings, type HiringAdRow, type HiringOrgRow } from '../check-openings';
+import { hiringFindings, payable, type HiringAdRow, type HiringOrgRow } from '../check-openings';
 
 const GUILD = '/stuff/idea/Organization/guild';
 const SHOP = '/stuff/idea/Business/shop';
@@ -222,5 +222,15 @@ describe('check-openings — the hiring arms', () => {
     const w = agreed();
     (w.orgs[0]!.data.positions as Pos[]).push({ key: 'fellow', label: 'a fellow', wageRate: 0, membership: true, hiring: 'reviewed' });
     expect(hiringFindings(w.orgs, w.ads).join('\n')).toMatch(/has 2 membership seats/);
+  });
+});
+
+describe('a waged seat is paid from somewhere (alpha-money D2)', () => {
+  it('its own bank, or ground somebody holds; and neither is nowhere', () => {
+    expect(payable('/a/b/idea/house', 'goodkin', [])).toBe(true);
+    expect(payable('/a/b/idea/house', undefined, ['/c', '/a/b'])).toBe(true);
+    expect(payable('/a/b/idea/house', undefined, ['/c'])).toBe(false);
+    // Ground beside it with a longer name is not the ground it stands on.
+    expect(payable('/a/bc/idea/house', '', ['/a/b'])).toBe(false);
   });
 });

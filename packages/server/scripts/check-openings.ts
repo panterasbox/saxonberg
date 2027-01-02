@@ -74,6 +74,7 @@ import {
   packSources,
   type InheritanceIndex,
   type PackSource,
+  packManifests,
   packYaml,
   shippedDocuments,
 } from './pack-roots';
@@ -278,8 +279,18 @@ interface Row {
   doc: Record<string, unknown>;
 }
 
+/** Has the house at `path` anywhere to pay a wage from: a bank of its own, or ground under one of the `titled` extents? */
+export function payable(path: string, banksAt: unknown, titled: readonly string[]): boolean {
+  return Boolean(banksAt) || titled.some((extent) => path === extent || path.startsWith(`${extent}/`));
+}
+
 function main(): void {
 const shipped = packYaml();
+/** Every extent some pack claims title to: ground that has coffers. */
+const titled = packManifests().flatMap((m) => {
+  const manifest = YAML.parse(readFileSync(join(m.dir, 'pack.yaml'), 'utf8')) as { requires?: { title?: { extent: string }[] } };
+  return (manifest.requires?.title ?? []).map((t) => t.extent);
+});
 
 /** Every Discipline key any pack ships — the vocabulary a `requires` may name. */
 const disciplines = new Set<string>();
@@ -509,18 +520,17 @@ for (const row of rows) {
       if (!Number.isInteger(n) || n < 1) {
         say(row, `position '${key}': \`headcount\` must be a whole number ≥ 1`);
       }
-      // ⭐ A waged seat needs somewhere the wage comes FROM. A house with
-      // no `banksAt` has no operating account, so `clock off` reaches the
-      // pay path and throws — the shift stands, the worker is not paid,
-      // and nothing anywhere said the job was unpayable. Found by driving
-      // the clock against a test house that authored none.
-      if (Number(p.wageRate ?? 0) > 0 && !data.banksAt) {
+      // ⭐ A waged seat needs somewhere the wage comes FROM: the house's own
+      // bank, or the coffers of ground somebody holds (alpha-money D2). With
+      // neither, every `clock on` there is refused and nobody is hired, and
+      // nothing else says the job is unpayable.
+      if (Number(p.wageRate ?? 0) > 0 && !payable(row.path, data.banksAt, titled)) {
         say(
           row,
           `position '${key}' advertises a WAGE but this house authors no ` +
-            `\`banksAt\`.\n    ⚠ There is no operating account for the wage to ` +
-            `come out of: the shift settles into a throw, and the worker is ` +
-            `never paid.`,
+            `\`banksAt\`, and no pack claims title to the ground it stands ` +
+            `on.\n    ⚠ There is no account for the wage to come out of, its ` +
+            `own or its ground's: nobody is ever taken on.`,
         );
       }
     }

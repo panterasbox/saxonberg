@@ -14,9 +14,9 @@ import type {
   FullReconcileResult,
   BootAuditReport,
   EscrowHoldResult,
-  HeldWage,
+  HeldWageRequest,
   HeldWagePaid,
-  WageAside,
+  WageAsideRequest,
   WageSetAside,
   MoneyPlaces,
 } from "../../../lib/banking/LedgerEntry";
@@ -2532,7 +2532,7 @@ function workerHeldFor(owner: string): string | null {
 const shiftMemo = (since: number): string => `a shift from ${since}`;
 
 /** See {@link BankingApi.setWageAside}. */
-async function setWageAsideImpl(req: WageAside): Promise<WageSetAside> {
+async function setWageAsideImpl(req: WageAsideRequest): Promise<WageSetAside> {
   if (!active()) throw new Error("BankingLogic.setWageAside: no persistence connection");
   const currency = BankingApi.compactCurrency();
   const id = shiftHoldId(req.house, req.worker);
@@ -2556,7 +2556,7 @@ async function setWageAsideImpl(req: WageAside): Promise<WageSetAside> {
 }
 
 /** See {@link BankingApi.payHeldWage}. */
-async function payHeldWageImpl(req: HeldWage): Promise<HeldWagePaid> {
+async function payHeldWageImpl(req: HeldWageRequest): Promise<HeldWagePaid> {
   const currency = BankingApi.compactCurrency();
   const escrowId = Account.escrowAccountFor(shiftHoldId(req.house, req.worker));
   if (!active()) return { paidMinor: 0, inCoin: false, keptMinor: 0 };
@@ -5192,13 +5192,13 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.setWageAside}. */
   @CallSecurity(BankingApiCallers)
-  public async setWageAside(req: WageAside): Promise<WageSetAside> {
+  public async setWageAside(req: WageAsideRequest): Promise<WageSetAside> {
     return setWageAsideImpl(req);
   }
 
   /** See {@link BankingApi.payHeldWage}. */
   @CallSecurity(BankingApiCallers)
-  public async payHeldWage(req: HeldWage): Promise<HeldWagePaid> {
+  public async payHeldWage(req: HeldWageRequest): Promise<HeldWagePaid> {
     return payHeldWageImpl(req);
   }
 
