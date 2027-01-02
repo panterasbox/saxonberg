@@ -24,10 +24,14 @@ loading the room as if they passed through the exit but enforced by whatever the
 W-A1 had built a record of the far row (`FarSide`) and D3, D5, D13 and D14 leaned on it. It is gone; those decisions are rewritten below.
 Installing a way asks only whether its destination EXISTS.
 
-## Product gaps (P16): two, found by driving in W-B1
+## Product gaps (P16): none open
 
-- **What `reserve.indexBasket` names.** Counters today, which are no longer standing when it is read (W-B1's notes, *the price index*).
-- **A room with a little light of its own, lit by day from next door** (W-B1's notes, *Light, again*): W-A2's question to the owner, with a case.
+- **The bar's first day: closed, as built (a).** On the first day it ever trades the bar posts its opening orders at the price its suppliers'
+  counters ask, so the merchant's shop and the greengrocer's stand, once. Asking a price is an act like any other (the owner: *"wait until a player
+  needs it like anything else"*, and staff follow the same rule). Every later start makes no other place. The gate has a case that says so.
+
+W-B1's two are closed by the coordinator: what `reserve.indexBasket` names stays, and each counter is found in its shop; a room whose own light is
+below `lit` fetches the rest (W-B2's notes).
 
 The ones before them are closed:
 
@@ -197,7 +201,7 @@ the word is not found, and this side's row holds no word to match. Stage B: the 
 
 | Reader | From this place's own STRUCTURE, by path | Needs the far side live — reads as nothing beyond |
 |---|---|---|
-| `Atmospheric.exposure()` / `buildExposure` `:1626-1750` | a way to a path the structure lists is a shared wall; a way to one it does not list is onto outside. In no structure: as before, a solid outside wall | heat through a shared wall (`face.neighbor`'s last temperature): a wall onto a place not in memory neither gains nor loses; the ceiling of an enclosed storey above; `floorIsRoofOf` |
+| `Atmospheric.exposure()` / `buildExposure` `:1626-1750` | a way to a path the structure lists is a shared wall; a way to one it does not list is onto outside. In no structure: as before, a solid outside wall | heat through a shared wall (`face.neighbor`'s last temperature): a wall onto a place not in memory neither gains nor loses; the ceiling of an enclosed story above; `floorIsRoofOf` |
 | openings counts `:1308, 1378` (`isThreshold`) | the same: a member is another room, anything else the outside | — |
 | warmest enclosed neighbor `:437`, air mixing, draught strength, rain carried through | — | all of it |
 | `FireLogic.openNeighborsOf` `:815`, `sootTheRoom` `:602` | — | fire does not spread into a place nobody has stood |
@@ -276,7 +280,7 @@ the word is not found, and this side's row holds no word to match. Stage B: the 
 ## Expected red on the branch between W-A4 and W-B1
 
 ⭐ **W-B1 is in.** The rows below that name it are mended; what has been RUN since, and what has not, is the table at the end of its notes.
-What is still red by design: the two console lines and *nothing stands the bar*, all W-B2's.
+⭐ **W-B2 is in too**, and with it the last of the rows that name it. Nothing on this list is still red by design but `lint:wire-content` (W-B3's notes).
 
 A builder meeting one of these does NOT fix it in the kernel; a red that is not on this list is a new break.
 The drives here were not run; each is listed by the reader it exercises. What WAS run is marked *ran*.
@@ -482,7 +486,7 @@ stand: its path is one of the structure's members → a shared wall with no neig
 room; the structure does not list it → it is not part of this building, so it is the outside. A place in no structure has nothing to say
 so by, and reads as it always has with a neighbor let go: a solid outside wall, no opening. The cache key names each way not standing, so it
 rebuilds when one stands. ⚠ What only the neighbor can tell differs until it stands: an open yard of the same building reads as a
-room, and the ceiling of a storey above reads as a roof.
+room, and the ceiling of a story above reads as a roof.
 
 **D14 — `look <a field>` from its gate is not built in the kernel (reworked on the owner's ruling).** The exception the owner names is a
 command that looks INTO the next room. No command does that today: `look north` describes the way (`Exit.getLongFor`), and its comment says it
@@ -586,8 +590,8 @@ Packs are `content/` · `documents/` · `source/` now, and nature's rows are at 
 | Wave | Goal | Files | Acceptance | Commit |
 |---|---|---|---|---|
 | **W-B1** ✔ | The rows and readers that assumed a neighbor | D4's 11 + 16 rows and the 4 `false` lines; `lib/place/GraphInvariants.ts`, `scripts/check-location-graph.ts`, their tests; `ExitInstruction` loses the key; `TraversalGuard.unseen` + `water/.../ReachExit.ts:111`, `SeaPatchExit.ts:75`; `transport/.../FerryExit.ts`; `trade-mining/src/lib/Working.ts` (`breathes` decides by the way's path; `airAt` stands authored galleries within the workings first); `trade-apiculture/.../Hive.ts` (an async caller stands rooms in range before the census); `trade-diving/.../Hoist.ts:38`; `trade-haulage/src/behavior/ferries.ts:87`; ⭐ `energy/src/idea/GridCatalogue.ts:1513-1560` (`joins`/`exitsOf` stand every street every feeder names, to check that an exit joins them: delete the check from the runtime, keep the edge as authored, and make it a finding of `lint:location-graph`, which holds both streets' rows); `trade-farming/src/place/Tract.ts`; `test-fixtures` zone rows' `props:` per boot entry (a place whose hands work unobserved → its zone stages it and the entry names the zone; else the entry goes) and for a shore's water | ⛔ never peek: a reader stands what its act needs or does without (below, *For whoever starts Stage B*) · every row of *Expected red* green but the console and the lounge; `lint:location-graph` green; `lint:boot-entries` ceiling falls | `fix(packs): both sides of a way; readers that assumed a neighbor` |
-| **W-B2** | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (⛔ the board and the keyword may not read the routed console's row: *For whoever starts Stage B*, 1; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | ⭐ do the lounge's two lines FIRST: until then a live start stands no bar at all · drive 1 (console), 2, 8, 10; the board word for word; `CONSOLES` and `LOUNGE` empty in the gate | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
-| **W-B3** | `lint:lazy-places`; the gate over every pack | `packages/server/scripts/check-lazy-places.ts`, `package.json`, `docs/lint-family.md`; K9's three pack lints read once with a zone row in hand | ceiling = the count after W-B2 | `lint: a person or a thing does not load a place` |
+| **W-B2** ✔ | Consoles and the lounge | `tpa/src/thing/TpaTerminal.ts` (no `armNetwork` at birth; `takeItsPlace` only when nothing placed it), `tpa/src/lib/FastTravel.ts:621,688` (⛔ the board and the keyword may not read the routed console's row: *For whoever starts Stage B*, 1; `ride` stands the far console); `panterasbox-lounge/content/world/lounge.yaml` (`props: [/world/lounge/place/bar]`), `pack.yaml` boot entry → `/world/lounge` citing `unobserved-economy`; D11's way, kind row and `restroom.yaml` | ⭐ do the lounge's two lines FIRST: until then a live start stands no bar at all · drive 1 (console), 2, 8, 10; the board word for word; `CONSOLES` and `LOUNGE` empty in the gate | `fix(tpa,lounge): a console stands itself; the lounge stages its bar` |
+| **W-B3** ✔ | `lint:lazy-places`; the gate over every pack | `packages/server/scripts/check-lazy-places.ts`, `package.json`, `docs/lint-family.md`; K9's three pack lints read once with a zone row in hand | ceiling = the count after W-B2 | `lint: a person or a thing does not load a place` |
 | **W-B4** | Unchanged install; the compiler on use | `platform/idea/api/PackLogic.ts`, `api/pack.ts`, `schema/pack_installs.yaml` + `pnpm gen:schema`, `services/loader/transform.js` | drive 13, 14; restart timed both ways on one machine | `perf(packs): an unchanged pack is not installed again` |
 | **W-B5** ⚠ droppable | The prebuilt test pack | from `origin/spike/test-load:packages/server/spike/test-load/`: content-hash rebuild per worktree, a runner hook that refuses a stale or bypassed pack, a line when compiled pieces were turned down, a switch to the ordinary way; `docs/testing.md` | ⛔ only if `step4.sh` ran and held; full suite both ways, same count and results | `test: the server tests load from one pre-built file` |
 | **W-B6** | Docs; the one full `pnpm test`, and `lint:family` (neither has run on this branch) | `docs/subsystems/boundary.md`, `zone.md`, `templates.md` (staging on a zone), `residency.md`, `location-graph.md`, `navigation-card.md`, `construction.md`, `content-packs.md`, `live-ops.md`, `fasttravel.md`, `employment.md`, `docs/antipatterns/universal.md`; a line in `staging-slate` § 2 | suite green; MR opens | `docs(lazy): graduated` |
