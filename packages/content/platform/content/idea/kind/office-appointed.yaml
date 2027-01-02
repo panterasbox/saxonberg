@@ -1,16 +1,17 @@
 # ⭐ An OFFICE-APPOINTED house — one the Prime Minister's office appoints
-# for, and which banks at Goodkin, the realm's one chartered bank. The
-# authority is the office, never a person, so a handover moves who appoints
-# with no row touched (the `executive` shape). Every house the realm itself
-# runs extends it: Terminus's crown outfits, Market Street's state shops and
-# its utility, and Saxonberg's own houses (the Buttonwood, the Post, the
+# for. The authority is the office, never a person, so a handover moves who
+# appoints with no row touched (the `executive` shape). Every house the realm
+# itself runs extends it: Terminus's crown outfits, Market Street's state shops
+# and its utility, and Saxonberg's own houses (the Buttonwood, the Post, the
 # Compact Utility as it serves Saxonberg). A house that appoints otherwise
 # states nothing of the kind (alpha-places: the three packs' kinds folded
 # into this one).
+#
+# ⭐ It names no bank (alpha-money W9): a house that names none is paid from the
+# coffers of the ground it stands on. One that is a company for its money
+# says so on its own row (`banksAt`), as Terminus's do.
 #
 # ABSTRACT: a kind is never an organization.
 abstract: true
 extends: /platform/idea/kind/office-led
 class: /platform/idea/Business
-data:
-  banksAt: goodkin

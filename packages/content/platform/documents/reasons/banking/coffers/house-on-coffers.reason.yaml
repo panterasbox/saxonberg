@@ -1,0 +1,6 @@
+# A company's command (`house draw`, `book`, `pnl`, `payroll`) at a house that
+# is no company for its money: the ground it stands on pays it.
+facts:
+  house: text
+says: "{{ house | cap }} is paid from its coffers. Type `coffers`."
+topic: act.deed

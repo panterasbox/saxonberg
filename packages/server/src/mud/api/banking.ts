@@ -517,14 +517,15 @@ export class BankingApi {
   /**
    * The Governor's recorded emergency mint — the one hand-typed number
    * left: `amount` into `toAccountId`, category `override`, memo the
-   * reason, actor the officer from context. Refuses an empty reason.
+   * reason, actor the officer from context. Refuses an empty reason. Answers
+   * whose coffers it went into, or null for anybody's own account.
    */
   @CallSecurity(OverrideCallers)
   public static async override(
     toAccountId: string,
     amount: Money,
     reason: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     return logic().override(toAccountId, amount, reason);
   }
 
@@ -545,22 +546,20 @@ export class BankingApi {
   }
 
   /**
-   * The Minister of Finance spends: an `appropriation` leg to `toOwnerKey`'s
-   * primary account. The perpetual rule reconciles first; refuses below
-   * balance. Returns the transaction id.
+   * The Minister of Finance spends the treasury: an `appropriation` leg to
+   * where money sent to `toOwnerKey` lands. The perpetual rule reconciles
+   * first; refuses below balance. Answers whose coffers it went into, or null
+   * for anybody's own account.
    *
-   * ⭐ `opts.fromOwnerPath` sources the money from **that owner's** primary
-   * account instead of the realm treasury — a locality paying its own bill
-   * from its own budget Business. Absent = the realm treasury (the default,
-   * envelope's behavior). A transfer either way; the sealed chokepoint and
-   * conservation are untouched.
+   * ⭐ `opts.from` names the ground whose money to spend, by path: any but the
+   * treasury's own is refused (Money Act 1.3).
    */
   public static async appropriate(
     toOwnerKey: string,
     amount: Money,
     memo: string,
-    opts?: { fromOwnerPath?: string },
-  ): Promise<string> {
+    opts?: { from?: string },
+  ): Promise<string | null> {
     return logic().appropriate(toOwnerKey, amount, memo, opts);
   }
 
@@ -785,7 +784,7 @@ export class BankingApi {
    * their one bank app. Two apps and no name refuses `bank-which`; none,
    * `no-bank-here`. It replaces the controller's old *the bank here* read.
    */
-  public static bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+  public static async bankFor(word: string | undefined, counter: (Stuff & Bank) | null): Promise<BankAnswer> {
     return logic().bankFor(word, counter);
   }
 

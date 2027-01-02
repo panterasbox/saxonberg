@@ -1,7 +1,7 @@
 # The testbed's farrier — a house of rows: one seat that keeps its fire and
 # shoes what comes. A second farrier is a copy of this and of the slate.
 # ⚠ TEST-ONLY.
-extends: /platform/idea/kind/office-appointed
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the testbed farrier's"
   call: rota

@@ -24,7 +24,7 @@ settings:
     value: "1"
 
   # Fast-travel — the Teleport Authority Business (the network fee accrues
-  # to its operating account, custodied at its authored banksAt).
+  # to the coffers of the ground its row lies on: the Compact's).
   #
   # ⚠ RESEED HAZARD: the `settings` kind is MERGE-MISSING, so an existing
   # world keeps pointing at the retired `/world/terminus/...` row until an

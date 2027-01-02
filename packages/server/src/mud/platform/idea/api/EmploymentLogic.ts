@@ -3188,20 +3188,16 @@ export class EmploymentLogic extends ApiLogic {
   private parkedOff = new Set<string>();
 
   /**
-   * ⭐ A house that is lent an opening advance opens its account at its first
-   * roster pass (front-page D31): the read that asks for the advance, and so
-   * posts the house's opening orders — at boot, with nobody inside, rather
-   * than at whatever first touches the account. Once a stand-up, by the
-   * house's own word ({@link BusinessTrade.takeOpeningAsk}); the
-   * advance's own once-test makes every later stand-up (a restart) a no-op,
-   * and a treasury that cannot lend it yet is asked again at the next touch.
+   * ⭐ A house posts the orders its row opens it with (front-page D31), at boot
+   * and with nobody inside, as soon as it can pay for them. One that cannot
+   * yet is asked again at the next pass.
    */
   private standUpHouse(business: BusinessStuff): void {
     const path = business.getOrganizationPath();
     if (!path || !business.takeOpeningAsk()) return;
-    void operatingAccountOfImpl(business).catch((err) =>
-      console.error(`EmploymentLogic: ${path} could not open its account at its stand-up`, err),
-    );
+    void ContractApi.openingOrders(path)
+      .then((settled) => void (settled || business.askOpeningAgain()))
+      .catch((err: unknown) => console.error(`EmploymentLogic: ${path} could not post its opening orders`, err));
   }
 
   /**

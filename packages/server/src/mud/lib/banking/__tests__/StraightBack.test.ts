@@ -235,6 +235,17 @@ describe("⭐ what the bar's people have for supper", () => {
     expect(accountOwners()).toEqual([`coffers:${BAR}`]);
   });
 
+  it('⭐ but they ride: nobody is a player at either end of a fare, so it is a line in their own ground’s book, and the network has none of it', async () => {
+    const bar = await coffersOf(BAR);
+    const network = await coffersOf(MINE);
+    const carter = person(TOLLA);
+    house(HOUSE);
+    const fare = sale(network, 120, { category: 'fare', reason: 'TPA fare', taxableMinor: 0, splits: [{ accountId: network, amount: zm(100), category: 'networkFee' }] });
+    expect(await buy(carter, fare)).toMatchObject({ method: 'credential', accountId: bar });
+    expect([held(bar), held(network)]).toEqual([0, 0]);
+    expect(ledger().at(-1)).toMatchObject({ fromAccount: bar, toAccount: bar, amount: 120, category: 'fare', toParty: TOLLA, right: 'engine:returned' });
+  });
+
   it('⛔ next door they buy nothing, whatever their own ground holds', async () => {
     house(HOUSE);
     const tolla = person(TOLLA, HOUSE) as unknown as Stuff;

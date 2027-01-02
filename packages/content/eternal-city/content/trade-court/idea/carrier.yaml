@@ -5,8 +5,8 @@
 # serves a house's wallet), rides the freight console to the lounge, puts
 # the goods on the bar's receiving bench, and rides home (plan D15).
 #
-# ⚠ It extends the street's STATE OUTFIT (the appointer and the bank, as
-# every state house here) and names the carrier's class itself, rather
+# ⚠ It extends the street's STATE OUTFIT (the appointer, as every state
+# house here, and like them it names no bank: the street's coffers pay it) and names the carrier's class itself, rather
 # than extending the haulage kind (plan D14): one parent, and the state
 # house's lines are the ones it would otherwise repeat. The kind states
 # only the class and the bank.
@@ -23,6 +23,10 @@ data:
       # is nothing to apply through; the state appoints.
       hiring: reviewed
       wageRate: 1.25
+      # ⭐ A seat that buys (alpha-money W9): he keeps no purse of his own, so
+      # it is the house's card that the trade counters serve, and that the
+      # consoles are shown.
+      purchases: true
       duties:
         - brain: /trade/haulage/behavior/hauls
           trigger: candidate

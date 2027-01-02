@@ -1,7 +1,7 @@
 /**
  * ReserveOverrideController — `reserve override <amount> to <target>
  * "<reason>"` — the emergency override: a mint into a named target's
- * account, the reason on the ledger row, the officer as the actor from
+ * account, or straight into a place's coffers (alpha-money D13), the reason on the ledger row, the officer as the actor from
  * context. The dashboard prints overrides outstanding as its own line;
  * the faucet lint allowlists exactly this act (over {@link
  * BankingControllerBase}).
@@ -41,7 +41,7 @@ export default class ReserveOverrideController extends BankingControllerBase<Res
       context.note({ kind: "controller-rejected", reason: "no-reason", detail: "" });
       return;
     }
-    const target = await ReserveOverrideController.resolvePayee(model.target ?? "");
+    const target = await ReserveOverrideController.resolvePayee(model.target ?? "", context);
     if (!target) {
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -50,7 +50,7 @@ export default class ReserveOverrideController extends BankingControllerBase<Res
       context.note({ kind: "controller-rejected", reason: "no-target", detail: model.target ?? "" });
       return;
     }
-    const account = await BankingApi.primaryAccountIdOf(target.key);
+    const account = await BankingApi.receivingAccountOf(target.key);
     if (!account) {
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -60,11 +60,11 @@ export default class ReserveOverrideController extends BankingControllerBase<Res
       return;
     }
     const money = BankingApi.money(units);
-    await BankingApi.override(account, money, reason);
+    const into = (await BankingApi.override(account, money, reason)) ?? target.label;
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
-        Mml.compose`The reserve mints ${money.render()} into ${target.label}'s account on your override — "${reason}" — and the record says so.`,
+        Mml.compose`The reserve mints ${money.render()} into ${into}'s account on your override — "${reason}" — and the record says so.`,
       )
       .send();
   }

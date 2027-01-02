@@ -1,0 +1,9 @@
+# The Comptroller heads the Land Bank, which keeps ground's coffers
+# (alpha-money). Named by the Prime Minister, who does the job until somebody
+# is in it (the vacancy rule, Offices Act 2.3). ⚠ Cited to the article it
+# serves until the Offices Act has its line (the alpha-money plan, W10).
+name: Comptroller
+branch: executive
+origin: statute
+appointedBy: prime-minister
+createdBy: money-act/1.2

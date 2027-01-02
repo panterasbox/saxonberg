@@ -25,6 +25,8 @@ interface HousePayrollModel extends CommandModel {
 export default class HousePayrollController extends HouseControllerBase<HousePayrollModel> {
   async execute(model: HousePayrollModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+    const house = await this.houseKept(context, { company: true });
+    if (!house) return;
     const units = Number(model.amount);
     if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Pay what wage?`).send();
@@ -41,8 +43,6 @@ export default class HousePayrollController extends HouseControllerBase<HousePay
       context.note({ kind: "empty-result", field: "worker", query: model.worker?.raw ?? "" });
       return;
     }
-    const house = await this.houseKept(context);
-    if (!house) return;
     // ⭐ Only someone on the roster, up to what the house owes them
     // (money-sweep Q3) — the house answers, refusing in its rows' words.
     // The money goes the one way a house pays (economic bootstrap D18).

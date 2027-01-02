@@ -25,6 +25,11 @@ import {
   installBankingHarness,
   teardownBankingHarness,
 } from "../../../../../../lib/banking/__tests__/banking-test-harness";
+import { EmploymentApi } from "../../../../../../api/employment";
+import { HouseControllerBase } from "../HouseControllerBase";
+import HouseBookController from "../HouseBookController";
+import HousePayrollController from "../HousePayrollController";
+import HousePnlController from "../HousePnlController";
 import { TestHarnessApi } from "../../../../../../api/test-harness";
 
 const BUSINESS = "/world/test/business";
@@ -111,6 +116,29 @@ describe("house draw", () => {
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "not-proprietor" }),
     );
+    expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(20000);
+  });
+
+  it("⭐ a house with no bank of its own sends whoever asks to its coffers, its keeper or not (alpha-money D15)", async () => {
+    biz.banksAt = "";
+    biz.setName("Dave's Bar");
+    vi.spyOn(EmploymentApi, "operatorsAt").mockReturnValue([biz]);
+    const words = { house: biz.label() };
+    for (const giver of [dave, tolla]) {
+      for (const [make, model] of [
+        [() => new HouseDrawController(), { amount: 80 }],
+        [() => new HouseBookController(), {}],
+        [() => new HousePnlController(), {}],
+        [() => new HousePayrollController(), { amount: "x" }],
+      ] as const) {
+        const c = ctx(giver);
+        const controller = makeStuff<HouseControllerBase>(make);
+        const refuse = vi.spyOn(HouseControllerBase.prototype as never, "refuse" as never).mockImplementation((() => undefined) as never);
+        await asGiver(giver, () => TestHarnessApi.actAs(c.commandGiver, async () => controller.execute(model as never, c)));
+        expect(refuse).toHaveBeenCalledWith(c, expect.objectContaining({ reason: "house-on-coffers", facts: words }));
+        refuse.mockRestore();
+      }
+    }
     expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(20000);
   });
 

@@ -1,7 +1,8 @@
 # A Goodkin branch — what every branch of the bank states alike: Goodkin's
-# committee appoints, the corpo is its parent, it is chartered to bank,
-# and it banks at itself. A branch row states its name, its seats and its
-# premises. ABSTRACT: a kind is never an organization.
+# committee appoints, the corpo is its parent, and it is chartered to bank. A
+# branch row states its name, its seats, its premises and, where it is a
+# company for its own money, its bank. ABSTRACT: a kind is never an
+# organization.
 # — from the Terminus branch row, where these were first argued:
 # ⭐ GOODKIN's board hires Goodkin's tellers — not the city.
 #
@@ -18,9 +19,9 @@
 # stranger does.
 # The branch sits INSIDE the company — the first content consumer of
 # organization parentage. `organizationChainOf` walks it.
-# The bank banks at itself — Goodkin's own operating account is
-# custodied at Goodkin (the legitimate self-custody: the custodian IS
-# a bank).
+# A branch that is a company banks at itself (the legitimate self-custody: the
+# custodian IS a bank) and says so; one on the Compact's ground names no bank
+# and is paid from the coffers there (alpha-money W9).
 # ⭐ CHARTERED (economic bootstrap D19): Goodkin may lend, take deposits
 # and present secured paper at the reserve's window. The one member of
 # the closed vocabulary; the only chartered bank at launch.
@@ -34,5 +35,4 @@ data:
     kind: committee
     parcel: /corpo/goodkin
   parentOrganization: /corpo/goodkin/organization
-  banksAt: goodkin
   charter: [bank]

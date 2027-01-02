@@ -199,6 +199,7 @@ describe('OfficeRegistry', () => {
       'archivist',
       'central-bank-governor',
       'clerk-of-the-courts',
+      'comptroller',
       'high-constable',
       'minister-of-culture',
       'minister-of-engineering',
@@ -244,6 +245,8 @@ describe('OfficeRegistry', () => {
       origin: 'statute',
       appointedBy: ['prime-minister'],
     });
+    // ⭐ The Comptroller heads the Land Bank: the PM's to seat, and the PM's to do meanwhile (alpha-money W9).
+    expect(office('comptroller').toRosterRow()).toMatchObject({ branch: 'executive', origin: 'statute', appointedBy: ['prime-minister'] });
     // The Clerk of the Courts: the courts' officer, constitutional, seated by the PM until the chambers sit.
     expect(office('clerk-of-the-courts').getBranch()).toBe('judicial');
     expect(office('clerk-of-the-courts').getOrigin()).toBe('constituted');

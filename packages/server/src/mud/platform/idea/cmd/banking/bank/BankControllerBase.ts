@@ -53,7 +53,7 @@ export abstract class BankControllerBase<
   T extends BankModel = BankModel,
 > extends BankingControllerBase<T> {
   async execute(model: T, context: CommandContext): Promise<void> {
-    const answer = BankingApi.bankFor(model.bank, this.counterHere(context));
+    const answer = await BankingApi.bankFor(model.bank, this.counterHere(context));
     if (!answer.ok) return this.refuse(context, answer);
     return this.atBank({ bank: answer.bank, counter: answer.counter }, model, context);
   }

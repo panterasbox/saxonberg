@@ -249,7 +249,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // extend one `equine` kind for what every horse shares.
   // 1705 (wearables merge, 2026-12-28): base 1742, −20 here and −17 there, measured.
   // the cuisine move (2026-12-29): −1, measured.
-  idea: 1702,
+  // 1702 (alpha-money W9): −2, measured; what the bar, the branch and the travel
+  // network said of their bank, less what Terminus's kinds now say of theirs.
+  idea: 1700,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

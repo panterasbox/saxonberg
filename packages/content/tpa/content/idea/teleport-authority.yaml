@@ -36,13 +36,12 @@
 # under `/system/tpa/agencies`) and issues a seat's tickets on joining — a
 # seat names it in `issuedBy`.
 #
-# `banksAt` is the authored custody fact — the TPA is NOT the state (the
-# CB banks only the treasury), so it banks commercially: Goodkin, v1's one
-# real branch, until the corpo banks land.
+# ⭐ No `banksAt` (alpha-money W9): the network is the Compact's, and what it
+# earns and spends is the Compact's coffers', which are the treasury (the
+# pack's claim on `/system/tpa`).
 class: /system/tpa/idea/TeleportAuthority
 data:
   # Self-regulating: the committee over its OWN extent. Names no realm.
   appointingAuthority:
     kind: committee
     parcel: /system/tpa
-  banksAt: goodkin

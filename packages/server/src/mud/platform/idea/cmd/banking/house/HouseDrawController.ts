@@ -18,6 +18,7 @@ import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 import { Currency, BankingApi } from "../../../../../api/banking";
 import { EmploymentApi } from "../../../../../api/employment";
+import { Refusal } from "../../../../../lib/errors";
 
 const TOPIC = "act.deed";
 
@@ -28,12 +29,16 @@ interface DrawModel extends CommandModel {
 export default class HouseDrawController extends HouseControllerBase<DrawModel> {
   async execute(model: DrawModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+    const business = EmploymentApi.businessOfProprietor(giver) ??
+      EmploymentApi.operatorsAt(context.location ?? null).find((h) => h.getBanksAt() === "") ?? null;
+    if (business !== null && business.getBanksAt() === "") {
+      return this.refuse(context, new Refusal("house-on-coffers", { house: business.label() }));
+    }
     const units = Number(model.amount);
     if (!Number.isInteger(units) || units <= 0) {
       return this.refuseDraw(context, "Draw how much? Name a whole amount.", "bad-amount");
     }
 
-    const business = EmploymentApi.businessOfProprietor(giver);
     if (!business) {
       return this.refuseDraw(
         context,

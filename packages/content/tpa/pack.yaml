@@ -23,4 +23,6 @@ requires:
       purpose: the tpa pack's own body — the teleport network's works
       holder: { office: prime-minister }
   title:
-    - { extent: /system/tpa, holder: { group: /system/tpa/groups/tpa } }
+    # ⭐ The network is the Compact's, and its fees and its upkeep are the
+    # Compact's coffers', which are the treasury (alpha-money W9).
+    - { extent: /system/tpa, holder: { group: /system/tpa/groups/tpa }, coffers: /compact/executive/organization/treasury }

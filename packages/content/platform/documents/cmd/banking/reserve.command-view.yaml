@@ -24,6 +24,10 @@ help: |
   fisc's dials are the Minister of Finance's (`treasury set`). `reserve override <amount> to <target>
   "<reason>"` is the emergency override: a mint the ledger records as
   YOUR act, with your reason, that the dashboard prints as its own line.
+  The target is a member by name, a business or an office's body by name or
+  path, or a place: `here`, or a path. Money for a place goes straight into
+  its coffers, and so does money for a house that is paid from them; the
+  line says whose they are. Quote a name with a space in it.
   There is no `reserve mint` and no `reserve issue`: issuance no longer
   names a destination. `reserve retire <amount> from <target> "<reason>"` is
   its inverse: money withdrawn from that account back to the reserve, so the
@@ -65,6 +69,9 @@ subcommands:
         type: string
         required: true
         greedy: true
+    examples:
+      - cmd: reserve override 1000 to "dave's bar" "to open with"
+        note: New money, straight into the bar's coffers, and why
   retire:
     controller: /platform/idea/cmd/banking/reserve/ReserveRetireController
     description: "The recorded retirement: <amount> from <target> \"<reason>\" back to the reserve"

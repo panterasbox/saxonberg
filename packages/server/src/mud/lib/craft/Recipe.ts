@@ -1245,7 +1245,7 @@ export class Recipe {
    * (`outputAppearance`: *a pale trembling custard*, *pale boiled roots*).
    */
   asDish(choices?: readonly string[]): string {
-    const name = this.getName().toLowerCase();
+    const name = this.getName().toLowerCase().replaceAll(' & ', ' and ');
     const words = this.getOutputAppearance();
     const bare = words !== '' && GrammarApi.withoutArticle(words) === words;
     const said = bare ? name : GrammarApi.phrase(name).indefinite();

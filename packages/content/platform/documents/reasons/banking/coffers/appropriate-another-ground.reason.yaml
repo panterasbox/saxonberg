@@ -1,0 +1,6 @@
+# The Minister of Finance named another ground's coffers as the source of an
+# appropriation: `treasury appropriate <amount> to <who> --from <place>`.
+facts:
+  ground: text
+says: "That is {{ ground }}'s money, and not the Compact's. Money Act 1.3."
+topic: act.deed

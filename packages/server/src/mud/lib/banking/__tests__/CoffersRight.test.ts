@@ -249,7 +249,10 @@ describe('the treasury', () => {
   it('⛔ and the Minister spends no other ground’s', async () => {
     house(HOUSE);
     const m = minister();
-    await refused(() => as(m, () => BankingApi.appropriate(HOUSE, zm(300), 'x', { fromOwnerPath: `coffers:${MINE}` })), /no other ground's/);
+    for (const from of [MINE, HOUSE]) {
+      await expect(as(m, () => BankingApi.appropriate(HOUSE, zm(300), 'x', { from }))).rejects.toMatchObject({ reason: 'appropriate-another-ground' });
+    }
+    expect([held(treasury), held(bar)]).toEqual([1_000, 1_000]);
   });
 
   it('the Governor retires from it, and from no other ground’s', async () => {

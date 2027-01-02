@@ -226,34 +226,9 @@ describe("Dave's Bar — neon adornments", () => {
   });
 });
 
-describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)", () => {
-  // ⭐ Owner, 2026-12-16: "2 I want only going to dave's bar … we'll talk
-  // about each one individually." The advance is per-house DATA on the
-  // house's own row; this is the census that no second house names one
-  // until the owner rules on it by name.
-  it("only Dave's Bar's row names an `openingAdvance`, sized over a full restock's carriage", () => {
-    const naming: string[] = [];
-    for (const { path, raw } of templateRows().values()) {
-      if (raw.data && "openingAdvance" in (raw.data as Record<string, unknown>)) naming.push(path);
-    }
-    expect(naming).toEqual(["/world/lounge/idea/business"]);
-    const bar = loadLounge("idea/business");
-    // The row's comment derives it: 48 lines × the duty's 3z carriage = 144
-    // (sanitation W8's paper and soap made it 48), + 26 of weekday wages →
-    // 170. ⚠ The goods a hauler
-    // fronts are reimbursed on top (owner, 2026-12-17), so a full restock
-    // from an empty rail is far more than the advance — the keeper orders
-    // only what the till funds; the owner kept 170. ⭐ The flight's glasses and
-    // board made it 50 lines, and the day's wages no longer fit over the sum:
-    // but the sum is by the line, and the house's one courier run carries
-    // every line at once (front-page D83), so it is a ceiling and not a cost.
-    const lines = (bar.data?.parLines ?? []) as { level: number }[];
-    const carriage = lines.length * 3;
-    // ⚠ The kitchen's nine and the keg of brakk made it 60, and the sum by the line passed the
-    // advance. What the house pays on its first day is the
-    // three opening orders and one run, 57; the number is the owner's.
-    expect(carriage).toBe(180);
-    expect(bar.data?.openingAdvance).toBe(170);
-    expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(57);
+describe("no house in the realm is lent money to open on (alpha-money W9)", () => {
+  it("names no `openingAdvance`: the bar opens on what is put in its coffers by hand", () => {
+    const naming = [...templateRows().values()].filter(({ raw }) => "openingAdvance" in ((raw.data ?? {}) as Record<string, unknown>));
+    expect(naming.map((r) => r.path)).toEqual([]);
   });
 });

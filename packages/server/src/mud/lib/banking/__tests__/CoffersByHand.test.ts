@@ -302,6 +302,33 @@ describe('⭐ a seat buying what a player is selling', () => {
   });
 });
 
+describe('⭐⭐ new money goes straight into a place’s coffers (alpha-money D13)', () => {
+  const governor = (fn: () => Promise<string | null>): Promise<string | null> =>
+    withRootContext(null, 'override.test', () =>
+      asModule(DOOR_CALLERS.overrideController, () => {
+        ExecutionContextApi.tagActingAuthor(person('gov'));
+        return fn();
+      }),
+    );
+  beforeEach(() => void offices.add(`${AVATAR}/gov central-bank-governor`));
+
+  it('by a path on the ground, and the line has whose they are; nobody else’s purse is in it', async () => {
+    const to = await BankingApi.receivingAccountOf(`${BAR}/place/cellar`);
+    expect(to).toBe(bar);
+    expect(await governor(() => BankingApi.override(to!, zm(1_000), 'to open with'))).toBe('old mill');
+    put += 100_000;
+    expect(held(bar)).toBe(200_000);
+    expect(ledger().at(-1)).toMatchObject({ category: 'override', memo: 'to open with', right: '' });
+  });
+
+  it('and into nobody’s but theirs: a person’s own account has no ground to name', async () => {
+    const his = await opens(person('ben'));
+    expect(await governor(() => BankingApi.override(his, zm(5), 'a prize'))).toBeNull();
+    put += 500;
+    expect([held(his), held(bar)]).toEqual([500, 100_000]);
+  });
+});
+
 describe('a reason as it reads after “for”', () => {
   it.each([
     ['a new sign', 'a new sign'],

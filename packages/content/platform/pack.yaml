@@ -52,6 +52,15 @@ requires:
     - { extent: /stuff, holder: { organization: /compact/executive/organization/trade } }
     - { extent: /blueprints }      # publishBlueprint's mint branch — publishing a curated blueprint is a platform act
     - { extent: /compact }         # the publications namespace
+    # ⭐⭐ The treasury's own ground (alpha-money D1): its coffers are the
+    # Compact's, its one account at the Central Bank. Held by the Minister of
+    # Finance's office, so whoever holds `/compact` does not hold them. What
+    # the Compact runs pays from them: the travel network, the bank's branch and
+    # the utility on Market Street, and the capital. Each says so on its own claim.
+    - extent: /compact/executive/organization/treasury
+      holder: { office: minister-of-finance }
+      coffers: own
+      coffersServe: [/system/tpa, /world/eternal-city/goodkin, /world/eternal-city/idea/grid, /world/saxonberg]
     - { extent: /studio }          # the sandbox's group-cell namespace
     - { extent: /home }            # the personal workspaces' root (each /home/<key> is its player's, rung 2)
     - { extent: /world }          # the world's root; every locality claims its own extent under it
@@ -61,7 +70,9 @@ requires:
     # ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12):
     # every premises under this parcel is billed to `/compact/executive/organization/treasury`
     # (`powerPayer`, inherited down the walk — energy.md § who pays).
-    - { extent: /world/saxonberg, powerPayer: /compact/executive/organization/treasury }
+    # ⭐ It pays everything else from there too (alpha-money W9): the capital is
+    # the Compact's own ground, and the Compact's coffers are the treasury.
+    - { extent: /world/saxonberg, powerPayer: /compact/executive/organization/treasury, coffers: /compact/executive/organization/treasury }
     - { extent: /wiki, holder: { group: /platform/groups/wiki-editors } }   # kept — the same holder as before
     # ⭐ The commons (forums D21, ruling G9): `/forum` is the executive's —
     # the Prime Minister's office pins and locks in /forum/general until

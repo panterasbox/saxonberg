@@ -1,0 +1,18 @@
+# The Land Bank — the Compact's own bank, for ground and for nobody else
+# (alpha-money D1): it keeps each piece of ground's coffers, and no person's
+# money and no company's. It has no branch, no counter, no Terms and no app, so
+# a player meets it as a line in a book.
+#
+# ⭐ What it keeps is not the state's: the Treasury cannot spend it and the
+# Governor cannot lend it, which is why neither of them heads it. The
+# Comptroller does (Money Act 1.3).
+#
+# ⚠ The institution the accounts name is the key `land-bank`
+# (`Account.LAND_BANK_INSTITUTION`); this row is the body the seat heads. No
+# positions: nobody is hired here.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: comptroller
+  name: "the Land Bank"

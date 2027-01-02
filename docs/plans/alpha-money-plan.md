@@ -796,6 +796,23 @@ lounge's `coffersServe`; the bank's branch and `/system/tpa` citing the treasury
 two keys. `banksAt` and `openingAdvance` off the launch rows; the opening orders re-hung on first stand-up. The Land Bank
 organization and the Comptroller's office row. D13 (`reserve override`), N4 (`treasury appropriate … from`), D15 (the
 `house` pointer), the Land Bank's refusal in `bankForImpl`. *Commit:* `feat(content): the alpha's places pay from coffers`.
+✅ **Done**, re-planned in seven places. (1) **The bar's coffers are the bar's own**, and the lounge uses them: its ground is titled at the bar's
+own row (`/world/lounge/idea/business`, the same holder), so they are called by it everywhere. Not at its room: the lounge's drain
+and its bin ask whether two rooms lie on one parcel, and a premises of its own would have parted them. To undo: one claim and one
+key. (2) **The bank's branch and Market Street's utility** each have a claim under the street that cites the treasury. The utility
+was in no list: it buys power over the intertie, which leaves the world, and that came out of the bar every night. (3) **Saxonberg
+cites the treasury too**: the kind its houses share with Market Street's (`office-appointed`) names no bank now, and its utility is
+paid by the treasury every night, so money would have gone from the Compact into a company nobody can draw on. Terminus's houses say
+their own bank. (4) **The opening orders** are asked for at each roster pass and not once: with nothing in the coffers there was
+nothing to post them out of. They go up when what is there covers all of them, and never from a house that has posted a job
+(`ContractApi.openingOrders`; W10 deletes `openingAdvance`, which no row names). (5) **A ride**: a carter paying the travel
+network has no player at either end, and by the card rule he could pay nobody but his own ground, so the bar's stock never came. His fare is a
+returned line in the street's own book (`comesBackTo`). His seat also says `purchases` now: a trade counter serves a house's
+card, and with no purse of his own (W2) he had none to show. (6) **`reserve override`** takes `here`, a path, a member or a house; a locality by its
+name (*market street*) is not ground and answers *No business or member*. (7) The installer fills both claim keys on a row that says
+nothing, as it does a drain.
+*Left on a company's bank on purpose:* Pantera's Box Studios (private) and the Exchange (a utility of its own; `corpo:` royalties ride on it).
+*Owed by W11:* the older drives that counted on the bar being lent 170 (`front-page`, `eternal-city`, `food-and-drink`) want money put in first.
 
 **W10 — Nothing makes money by itself.** Census 1 rows 1–3 deleted with their tests; D10; `settings/economy/reserve.yaml`,
 `treasury.yaml`; `check-no-authored-faucet.ts`; `backdateSnapshots` in the wire harness; and the law:

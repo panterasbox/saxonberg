@@ -263,9 +263,7 @@ describe("⭐⭐ conversions whole or nothing (money-sweep D4)", () => {
 
   it("finding 3: a deposit whose vault goes while it posts is undone — the coin back, nothing credited", async () => {
     const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
-    onNextLedgerWrite(() => {
-      for (const c of bank.getContents()) if (MixinApi.isCash(c) && c.getQuantity() === 0) StuffApi.destruct(c);
-    });
+    onNextLedgerWrite(() => StuffApi.destruct(bank)); // the branch sleeps
     await expect(as(alice, () => bank.deposit(purse as never, 5))).rejects.toThrow(/undone/);
     expect(cashIn(alice)).toBe(2000);
     expect(balance(account)).toBe(5000);

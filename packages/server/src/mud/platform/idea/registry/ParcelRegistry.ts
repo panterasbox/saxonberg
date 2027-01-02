@@ -842,7 +842,22 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           existing.setPowerPayer(payer);
           changed = true;
         }
-        if (changed) await existing.save();
+        // …and each half of whose coffers it uses (alpha-money D3).
+        const coffers = claim.coffers ?? "";
+        if (coffers !== "" && existing.getCoffers() === "") {
+          existing.setCoffers(coffers);
+          changed = true;
+        }
+        const serve = claim.coffersServe ?? [];
+        if (serve.length > 0 && existing.getCoffersServe().length === 0) {
+          existing.setCoffersServe(serve);
+          changed = true;
+        }
+        if (changed) {
+          await existing.save();
+          // The extents its coffers serve are a key it is found by.
+          this.reindex(claim.extent, existing);
+        }
         return { outcome, holder: existing.getOwner() ?? claim.holder };
       }
       return { outcome: "conflict", holder: claim.holder };
@@ -864,6 +879,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setPowerOrder(claim.powerOrder ?? []);
     record.setDemandResponse(claim.demandResponse ?? false);
     record.setPowerPayer(claim.powerPayer ?? "");
+    record.setCoffers(claim.coffers ?? "");
+    record.setCoffersServe(claim.coffersServe ?? []);
     // ⭐ A claim that says nothing about publication is LIVE content.
     // Authoring `published: false` is the draft wall.
     record.setPublished(claim.published ?? true);

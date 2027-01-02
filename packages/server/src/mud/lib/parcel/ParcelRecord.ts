@@ -104,6 +104,10 @@ export interface TitleClaim {
   demandResponse?: boolean;
   /** Who pays this ground's power bill — see {@link ParcelRecord.powerPayer}. */
   powerPayer?: string;
+  /** Whose coffers this ground uses — see {@link ParcelRecord.coffers}. */
+  coffers?: string;
+  /** …and the extents that may use its own — see {@link ParcelRecord.coffersServe}. */
+  coffersServe?: string[];
   /**
    * Is the content on this ground ready to be walked into? Omitted
    * means `true` — see {@link ParcelRecord.published}.

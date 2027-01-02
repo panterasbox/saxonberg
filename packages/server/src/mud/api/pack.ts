@@ -93,6 +93,10 @@ export interface RequiredTitle {
   demandResponse?: boolean;
   /** Who pays the power bill of the premises on this ground: an account owner's identity path (alpha-places). */
   powerPayer?: string;
+  /** Whose coffers this ground uses: `own`, or another ground's extent (alpha-money D3). */
+  coffers?: string;
+  /** …and the other half: the extents that may use this ground's. */
+  coffersServe?: string[];
   /**
    * Who reads the extent — `private` (its holder's people) or `public` —
    * set when the path has no setting of its own, and never over one

@@ -30,6 +30,10 @@ help: |
   and `house dismiss <person>` write the roster, and `house draw
   <amount>` takes the proprietor's draw from the operating account.
 
+  A house with no bank of its own is paid from the coffers of the ground it
+  stands on, and `book`, `pnl`, `payroll` and `draw` say so: type
+  `coffers`.
+
   The app runs on a SCREEN: the house tablet in your hand, a screen in
   sight you may drive, or — with an active attunement — one anywhere
   (you drive it; you see nothing). Everyone who can see the screen sees

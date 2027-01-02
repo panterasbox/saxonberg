@@ -1,7 +1,10 @@
 # Goodkin's, Market Street Branch — a corpo bank on state ground
 # (eternal-city-slate § 6e, § 6k). Goodkin's committee appoints and the
-# corpo is its parent; it is chartered and banks at itself. Unstaffed:
-# the machines are the counter, and tellers come later as seats here.
+# corpo is its parent; it is chartered. Unstaffed: the machines are the
+# counter, and tellers come later as seats here. ⭐ No `banksAt`
+# (alpha-money W9): what the branch earns, and the round sum its drawer
+# draws when it runs short of coin, are the Compact's coffers' (the pack's
+# claim on `/world/eternal-city/goodkin`). What it KEEPS is its customers'.
 extends: /corpo/goodkin/idea/kind/branch
 data:
   name: "Goodkin's, Market Street Branch"

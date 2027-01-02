@@ -1116,7 +1116,7 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
  * ⭐ The gig's write, after every gate of the poster's (front-page D31): the
  * record, the bounty's stake held, the board's fee, the row, the event and
  * the paper — shared by a poster's `job post` ({@link postImpl}) and a
- * house's opening orders ({@link postOpeningOrdersImpl}), which posts as
+ * house's opening orders ({@link openingOrdersImpl}), which posts as
  * the house with nobody acting. One write, two callers who differ only in
  * who answers for the post.
  */
@@ -2484,44 +2484,47 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const txId = await BankingApi.advance(treasury, borrowerAccount, Money.of(principalMinor, currency), `opening advance ${record.contractId}`);
   await appendEvent(record.contractId, "advanced", { counterparty: borrowerKey, txId, memo: "opening advance" });
   await fileInstrument(record);
-  // ⭐ The house's opening orders go up with the money that funds them
-  // (front-page D31) — on the advance's own once-test, so a restart, which
-  // finds the advance already lent, posts nothing.
-  await postOpeningOrdersImpl(business, borrowerAccount);
   return { ok: true, contractId: record.contractId, advanced: principalMinor };
 }
 
 /**
  * ⭐⭐ **The house's opening orders** (front-page D31; owner, 2026-12-23 G1:
  * *"its all just staged content"*): each `openingOrders` entry on the
- * Business row posted once, as the house, right after the Treasury lends
- * its opening advance — the same gig its keeper's `job post supply …
- * --bounty --business --from <supplier>` makes. The par line's category,
- * unit and supplier; count = pieces × what one piece holds; reward = the
- * pieces at the supplier counter's posted price (`counter.pieceFor`, the
+ * Business row posted once, as the house — the same gig its keeper's `job post
+ * supply … --bounty --business --from <supplier>` makes. The par line's
+ * category, unit and supplier; count = pieces × what one piece holds; reward =
+ * the pieces at the supplier counter's posted price (`counter.pieceFor`, the
  * keeper's own arithmetic) — the goods alone (D83); destination and board
  * from the purchasing seat's duty. Then the house's courier run, whose
- * reward is that duty's carriage, goes up beside them. Each escrows its
- * reward from the house's account, which the advance has just funded — a
- * loan and escrows, no new money door; an order is posted only while the
- * carriage stays funded beside it. An order the house cannot word, price or
- * fund is not posted, and is said (P3).
+ * reward is that duty's carriage, goes up beside them.
+ *
+ * ⭐ When it first opens, out of what it holds (alpha-money W9): once its
+ * account covers ALL of them and the run, and only for a house that has never
+ * posted a job — its keeper, who may have got to one first, orders the rest.
+ * An order the house cannot word or price is not posted, and is said (P3).
+ *
+ * @returns whether that is settled: false asks the caller to ask again.
  */
-async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId: string): Promise<void> {
+async function openingOrdersImpl(houseKey: string): Promise<boolean> {
+  if (!active()) return false;
+  const live = await StuffApi.singleton(houseKey);
+  if (!MixinApi.isBusiness(live)) return true;
+  const business = live as Stuff & BusinessShape;
   const orders = business.getOpeningOrders();
-  if (orders.length === 0) return;
+  if (orders.length === 0) return true;
   const where = business.getIdentityPath() ?? "";
   const duty = purchasingDutyOf(business);
   if (duty === null) {
     console.warn(`ContractLogic: ${where} names opening orders but no purchasing duty names a board, a bench and a carriage — none posted`);
-    return;
+    return true;
   }
-  const board = await boardRulesAt(duty.board);
+  const accountId = await EmploymentApi.operatingAccountOf(business);
   const unitMinor = BankingApi.money(1).minor;
-  const carriageMinor = BankingApi.money(duty.carriage).minor;
+  const unposted: string[] = [];
+  const specs: Array<{ rewardMinor: number; fromPath: string; condition: ConditionData; what: string }> = [];
   for (const order of orders) {
-    const skip = (why: string): void =>
-      console.warn(`ContractLogic: ${where}'s opening order for ${order.pieces} of ${order.category} is not posted — ${why}`);
+    const what = `${order.pieces} of ${order.category}`;
+    const skip = (why: string): void => void unposted.push(`${where}'s opening order for ${what} is not posted — ${why}`);
     const line = business.getParLines().find((l) => l.category === order.category);
     if (!line || line.supplier === "") {
       skip("the house has no par line for it with a supplier");
@@ -2539,13 +2542,6 @@ async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId:
       skip(`${fromPath}'s counter sells nothing of it`);
       continue;
     }
-    // Whole zorkmids, in minor so a fractional price multiplies exactly —
-    // the goods alone; the carriage is the courier run's (D83).
-    const rewardMinor = Math.ceil((order.pieces * piece.priceMinor) / unitMinor) * unitMinor;
-    if (BankingApi.balanceOf(accountId).minor < rewardMinor + carriageMinor) {
-      skip(`the house cannot fund ${Money.of(rewardMinor, BankingApi.compactCurrency()).render()} and the run beside it`);
-      continue;
-    }
     const condition: ConditionData = {
       template: "supply",
       item: { kind: "category", category: line.category, unit: line.unit },
@@ -2557,6 +2553,17 @@ async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId:
       skip(invalid);
       continue;
     }
+    // Whole zorkmids, in minor so a fractional price multiplies exactly —
+    // the goods alone; the carriage is the courier run's (D83).
+    specs.push({ rewardMinor: Math.ceil((order.pieces * piece.priceMinor) / unitMinor) * unitMinor, fromPath, condition, what });
+  }
+  const needed = specs.reduce((sum, o) => sum + o.rewardMinor, BankingApi.money(duty.carriage).minor);
+  if (specs.length > 0 && BankingApi.balanceOf(accountId).minor < needed) return false;
+  const [before] = await ContractRecord.find<ContractRecord>({ kind: "gig", "issuer.kind": "business", "issuer.templatePath": where });
+  if (before !== undefined) return true;
+  for (const why of unposted) console.warn(`ContractLogic: ${why}`);
+  const board = await boardRulesAt(duty.board);
+  for (const { rewardMinor, fromPath, condition, what } of specs) {
     try {
       const posted = await writeGig(
         { boardPath: duty.board, condition, rewardMinor, claimMode: "open-bounty", asBusiness: true },
@@ -2564,14 +2571,15 @@ async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId:
         board,
         fromPath,
       );
-      if (!posted.ok) skip(posted.reason);
+      if (!posted.ok) console.warn(`ContractLogic: ${where}'s opening order for ${what} is not posted — ${posted.reason}`);
     } catch (error) {
-      // The advance is lent once, so these are never tried again: one order
-      // that cannot be written must not cost the house the rest.
-      void DiagnosticApi.record(besideTheOrder(where, `the opening order for ${order.pieces} of ${order.category} was not posted`, error)).catch(() => undefined);
+      // They are never tried again: one order that cannot be written must
+      // not cost the house the rest.
+      void DiagnosticApi.record(besideTheOrder(where, `the opening order for ${what} was not posted`, error)).catch(() => undefined);
     }
   }
   await keepCourierRun(where, accountId);
+  return true;
 }
 
 /**
@@ -2602,9 +2610,7 @@ function purchasingDutyOf(house: Stuff & BusinessShape): { board: string; bench:
  * at once must not post two runs, and a settle holds it from the order's
  * flip to the run's pay ({@link completeImpl}). Outer to the contract's
  * section and the board's (SerialQueue's lock order): nothing inside those
- * calls back here. ⚠ Nothing inside it opens an account: the house's comes
- * in with the caller, since opening one can lend the house its advance,
- * whose opening orders ask for this section again — and it never comes.
+ * calls back here. The house's account comes in with the caller.
  */
 const courierRuns = new SerialQueue();
 
@@ -3671,6 +3677,12 @@ export class ContractLogic extends ApiLogic {
       this.openingInFlight.set(businessKey, pending);
     }
     return pending;
+  }
+
+  /** See {@link ContractApi.openingOrders}. */
+  @CallSecurity(ContractApiCallers)
+  public async openingOrders(houseKey: string): Promise<boolean> {
+    return openingOrdersImpl(houseKey);
   }
 
   /** See {@link ContractApi.issueNote}. */

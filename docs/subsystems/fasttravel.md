@@ -643,8 +643,8 @@ it registers one stop. The first ride registers the stop on the rider's pass
 for good; a member who leaves keeps the paper. A member with no pass spends
 the ticket and registers nothing (G-W11c — every player is born with one).
 The Authority stays an ordinary Business to the rest of the network: it is
-`fasttravel.tpaBusinessPath`'s payee for the network fee and banks at its
-authored `banksAt`.
+`fasttravel.tpaBusinessPath`'s payee for the network fee and is paid into its
+ground's coffers, which are the treasury (alpha-money W9).
 
 ## ⭐⭐ The gate runs on mana
 
@@ -765,10 +765,9 @@ the CB mints:
   row at **`/system/tpa/idea/teleport-authority`**: proprietor-absent
   public-infrastructure operator, empty `operatingLocations` so it never
   collides with the per-terminal fare operators, resolved by path). The
-  fee lands on its operating account at its authored `banksAt` (the TPA
-  is **not the state** — only the treasury banks at the CB, so it banks
-  commercially; every account names a real custodian, see
-  [banking.md](./banking.md)).
+  fee lands on its operating account: it names no bank, and the coffers its
+  ground cites are the Compact's, the treasury (alpha-money W9;
+  [banking.md](./banking.md) § Whose coffers).
 
   ⭐⭐ **It governs ITSELF**, and that is what let the row move out of
   Terminus and into the mechanism pack (D1/AC21). The network crosses

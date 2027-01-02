@@ -20,6 +20,7 @@
 # at launch).
 extends: /corpo/goodkin/idea/kind/branch
 data:
+  banksAt: goodkin
   positions:
     - key: teller
       hiring: on-the-spot

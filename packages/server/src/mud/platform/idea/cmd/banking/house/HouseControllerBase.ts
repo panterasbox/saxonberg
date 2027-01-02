@@ -30,6 +30,7 @@ import { MixinApi } from "../../../../../api/mixin";
 import { EmploymentApi } from "../../../../../api/employment";
 import type { Business, OrganizationStuff } from "../../../../../api/employment";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
+import { Refusal } from "../../../../../lib/errors";
 
 const TOPIC = "shell.result";
 
@@ -83,9 +84,23 @@ export abstract class HouseControllerBase<
     return EmploymentApi.businessOfProprietor(giver) as OrganizationStuff | null;
   }
 
-  /** The house the giver keeps, or a `not-staff` rejection. */
-  protected async houseKept(context: CommandContext): Promise<(Stuff & Business) | null> {
+  /**
+   * The house the giver keeps, or a `not-staff` rejection.
+   *
+   * ⭐ With `company`, for what only a house with an account of its own has: one
+   * paid from its ground's coffers has none, and whoever asks is sent to them
+   * (alpha-money D15). Anybody is told that of a house they stand in; only
+   * those who hold the ground read the coffers.
+   */
+  protected async houseKept(context: CommandContext, opts: { company?: boolean } = {}): Promise<(Stuff & Business) | null> {
     const house = await this.resolveHouse(context);
+    if (opts.company) {
+      const asked = house ?? EmploymentApi.operatorsAt(context.location ?? null).find((h) => h.getBanksAt() === "") ?? null;
+      if (asked?.getBanksAt() === "") {
+        this.refuse(context, new Refusal("house-on-coffers", { house: asked.label() }));
+        return null;
+      }
+    }
     if (!house) {
       MessageApi.scene(context.commandGiver)
         .topic("act.deed")

@@ -1,0 +1,12 @@
+# The free-handed buyer — somebody a drive clones and gives a seat that buys, at
+# the house it means to test. On every beat of their own, unprompted, they try to pay a
+# person out of that house's money, which its coffers refuse (alpha-money D5).
+# ⚠ TEST-ONLY, and harmless with no seat: there is then no house's money to try.
+extends: /world/testbed/agent/stand-in
+data:
+  keywords: [free-handed, buyer, person]
+  shortDescription: free-handed buyer
+  longDescription: |
+    A cheerful person with an open purse that is not theirs.
+  behaviors:
+    - { brain: /world/terminus/behavior/pays, trigger: candidate, config: { amount: 5 } }

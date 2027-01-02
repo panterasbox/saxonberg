@@ -90,7 +90,9 @@ citation and its `coffersServe` are cleared (`own` stays), and every row that
 served it stops: otherwise the buyer could cite back into money the last
 holder was let use. `retire` withdraws the same way. `ParcelApi.citeCoffers`
 writes either end and asks the acting principal's title itself
-(`SecurityError` otherwise). It says whose, never how much: the account is
+(`SecurityError` otherwise); a pack's title claim states either
+(`coffers: own | <extent>`, `coffersServe: [<extent>, …]`), and fills a record
+that says nothing. It says whose, never how much: the account is
 [banking.md](./banking.md)'s.
 
 ⭐ **`feeder` + `powerBand` are the ENERGY meter** (energy build) — the same

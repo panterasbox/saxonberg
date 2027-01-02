@@ -126,16 +126,15 @@ export interface BusinessTrade {
    */
   getOpeningAdvance(): number;
   /**
-   * ⭐ Whether to ask for the opening advance now: true once, for a house its
-   * row lends one, at its first roster pass since it stood up.
-   */
-  takeOpeningAsk(): boolean;
-  /**
    * ⭐ The supply orders this house opens with (front-page D31), as its own
-   * row states them — posted once, as the house, right after the Treasury
-   * lends its opening advance; empty when the row names none.
+   * row states them — posted once, as the house, when what it holds first
+   * covers them all; empty when the row names none.
    */
   getOpeningOrders(): readonly OpeningOrder[];
+  /** Whether to ask now whether they can be posted: true once for a house that has some, until {@link askOpeningAgain}. */
+  takeOpeningAsk(): boolean;
+  /** It could not pay for them yet. */
+  askOpeningAgain(): void;
   /** The applier's setter: a malformed order is refused loudly. */
   setOpeningOrders(value: unknown): void;
   /**
@@ -400,25 +399,28 @@ export function BusinessMixin<
       this.openingAdvance = n;
     }
 
-    /** The opening advance has been asked for since this house stood up — never saved. */
-    private openingAsked = false;
-
-    public takeOpeningAsk(): boolean {
-      if (this.openingAsked || this.openingAdvance <= 0) return false;
-      this.openingAsked = true;
-      return true;
-    }
-
     /**
      * ⭐ The orders this house opens with (front-page D31; owner, 2026-12-23
-     * G1: *"its all just staged content"*): beside `openingAdvance`, and
-     * posted with it — once, when the Treasury lends the advance, as the
-     * house, each one a supply bounty for `pieces` of its par line's
+     * G1: *"its all just staged content"*): posted once, as the house, when
+     * what it holds first covers them all, each one a supply bounty for `pieces` of its par line's
      * category at the supplier's posted price. The house's
      * opening stock is short by exactly these, so its keeper's first beat
      * finds them already on the board. Empty (the default) = none.
      */
     public openingOrders: OpeningOrder[] = [];
+
+    /** They are posted, or being asked about, since this house stood up — never saved. */
+    private openingAsked = false;
+
+    public takeOpeningAsk(): boolean {
+      if (this.openingAsked || this.openingOrders.length === 0) return false;
+      this.openingAsked = true;
+      return true;
+    }
+
+    public askOpeningAgain(): void {
+      this.openingAsked = false;
+    }
 
     public getOpeningOrders(): readonly OpeningOrder[] {
       return this.openingOrders.map((o) => ({ ...o }));

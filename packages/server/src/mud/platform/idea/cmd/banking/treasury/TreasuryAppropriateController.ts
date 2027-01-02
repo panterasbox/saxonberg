@@ -1,6 +1,8 @@
 /**
  * TreasuryAppropriateController — `treasury appropriate <amount> to
- * <target>` — an `appropriation` leg, treasury → the payee's primary.
+ * <target> [--from <place>]` — an `appropriation` leg, treasury → where money
+ * sent to the payee lands. `--from` exists to be refused: no other ground's
+ * money is the Minister's (Money Act 1.3).
  * The Minister's act, and it names its destination; the supply does not
  * move when the Treasury spends, and the floor refuses a spend the
  * account cannot cover (over {@link BankingControllerBase}).
@@ -11,6 +13,7 @@ import type { CommandContext, CommandModel } from "../../../../../api/command";
 import { BankingApi } from "../../../../../api/banking";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
+import { Refusal } from "../../../../../lib/errors";
 
 const TOPIC = "act.deed";
 
@@ -18,6 +21,8 @@ interface TreasuryAppropriateModel extends CommandModel {
   amount?: string;
   to?: string;
   target?: string;
+  /** Whose money to spend: only the treasury's. */
+  from?: string;
 }
 
 export default class TreasuryAppropriateController extends BankingControllerBase<TreasuryAppropriateModel> {
@@ -30,7 +35,7 @@ export default class TreasuryAppropriateController extends BankingControllerBase
       return;
     }
     // `to` is the view's own word (type: enum) — the binder held it.
-    const target = await TreasuryAppropriateController.resolvePayee(model.target ?? "");
+    const target = await TreasuryAppropriateController.resolvePayee(model.target ?? "", context);
     if (!target) {
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -39,10 +44,15 @@ export default class TreasuryAppropriateController extends BankingControllerBase
       context.note({ kind: "controller-rejected", reason: "no-target", detail: model.target ?? "" });
       return;
     }
+    const source = model.from === undefined ? null : await TreasuryAppropriateController.resolvePayee(model.from, context);
+    if (model.from !== undefined && source === null) return this.refuse(context, new Refusal("reserve-no-target", { target: model.from }));
     const money = BankingApi.money(units);
+    let into: string;
     try {
-      await BankingApi.appropriate(target.key, money, `appropriation to ${target.label}`);
+      const memo = `appropriation to ${target.label}`;
+      into = (await BankingApi.appropriate(target.key, money, memo, source === null ? undefined : { from: source.key })) ?? target.label;
     } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
       const why = err instanceof Error ? err.message : String(err);
       const short = /holds less than/.test(why);
       MessageApi.scene(giver)
@@ -62,7 +72,7 @@ export default class TreasuryAppropriateController extends BankingControllerBase
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`The Treasury appropriates ${money.render()} to ${target.label}. The supply is unchanged.`)
+      .toSelf(Mml.compose`The Treasury appropriates ${money.render()} to ${into}. The supply is unchanged.`)
       .send();
   }
 }

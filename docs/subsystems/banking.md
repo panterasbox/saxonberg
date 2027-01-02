@@ -1116,8 +1116,9 @@ custodian of each account class is derived from who the account is for:
   (bar/store income, the TPA fare operators, wage + piecework payers,
   the draw, `job post --business`) route through this seam. The six
   shipped Business seeds author `banksAt: goodkin` (one edit each to
-  defect); the counting-houses Business banks at Goodkin — itself (the
-  legitimate self-custody: the custodian IS a bank).
+  defect). ⭐ **In the alpha's places two do** (alpha-money W9): Pantera's Box
+  Studios, a private company, and the Exchange, a utility of its own. Every
+  other house there is paid from coffers ([§ Whose coffers](#whose-coffers-the-alphas-places-use-alpha-money-w9)).
 - ⭐ **Nobody but a player, a house or a piece of ground keeps an account**
   (alpha-money D6) — see *Out and straight back* below. A **player is never
   silently signed up for a bank**: no primary account → a wage is paid in
@@ -1132,8 +1133,8 @@ custodian of each account class is derived from who the account is for:
 - **The Teleport Authority banks as a Business** — see the TPA note in
   [fasttravel.md](./fasttravel.md): a minimal TPA Business
   (`fasttravel.tpaBusinessPath`) owns the network-fee income at its
-  authored `banksAt`; the legacy raw `tpa` accumulator row is re-owned
-  to it at boot.
+  ground's coffers, which are the treasury; the legacy raw `tpa` accumulator
+  row is re-owned to it at boot.
 
 Mechanically: `ensureVenueAccount` **refuses** a custodian that names
 no real institution (accepted: `central-bank`
@@ -1172,6 +1173,35 @@ and only once. So, of coffers, never assume:
   (`BankingLogic`'s `isCoffersOwner` knows both kinds);
 - that *what the Land Bank holds is not the state's* covers all of them: it
   covers every ground's but the state's own.
+
+#### Whose coffers the alpha's places use (alpha-money W9)
+
+Every one is two lines in two packs' claims, and each side says so
+([parcel.md](./parcel.md)); `alpha-coffers.shipped.test.ts` reads them all.
+
+| uses | who |
+|---|---|
+| **Dave's Bar's**, its own | the bar, the lounge round it, Market Street's four shops and its carrier |
+| **the treasury** | the bank's branch and the Compact Utility on Market Street, the travel network, Saxonberg |
+
+- ⭐ The bar's ground is **its own row**, `/world/lounge/idea/business`, titled to
+  the lounge's people: coffers are called by what stands at their extent, so they
+  are *Dave's Bar's* wherever they are asked from. ⚠ Not its room: a premises of
+  its own there would part the lounge's one drain and one bin (`Reclaimer`, `Midden`).
+- ⚠ The utility pays the treasury's money for what comes over the intertie, and
+  that leaves the world: it is not the bar's to lose.
+- **They open empty.** New money goes straight in: `reserve override <amount> to
+  <who or place>` takes a member, a house or an office's body, `here`, or a path,
+  and answers whose coffers it went into. Until then the bar's people work, no
+  player is offered a shift, and its opening orders wait
+  ([employment.md](./employment.md)).
+- **The Minister's `treasury appropriate … --from <place>`** exists to be refused
+  (`appropriate-another-ground`), and so are a company's commands at a house on
+  coffers (`house draw|book|pnl|payroll` → `house-on-coffers`).
+- **The Land Bank** is an organization
+  (`/compact/executive/organization/land-bank`) headed by the Comptroller's office.
+  Whoever names it to `bank … at` is told it is for ground, and which bank would
+  have them, on what street, off a branch that stands (`land-bank-for-ground`).
 
 ### ⭐⭐ Out and straight back (alpha-money D6–D8)
 
@@ -1260,7 +1290,7 @@ What the ground under your feet holds. On every person (`PersonaMixin`), as
   and a row under `reasons/banking/coffers/` words either. Somebody who is no
   member is told nothing of what there is.
 - **What they are called**: the house standing where you are that is paid from
-  them (*Dave's Bar*), else the ground, by its own place's name, its zone's, or its
+  them and lies on that ground, else the ground, by its own place's name, its zone's, or its
   path's last word (*the lounge*); *the treasury*.
 - **Today** is the game's day, and its rows are read by `at`. What came straight
   back is one sum there, and a line each in the book.

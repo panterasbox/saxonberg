@@ -4,7 +4,7 @@
 # crier clocks on from anywhere (hiring D11); the wage is the seat's rate
 # times the game-hours clocked on, out of the newsroom's own account (a
 # drive funds it by `treasury appropriate`). ⚠ TEST-ONLY.
-extends: /platform/idea/kind/office-appointed
+extends: /world/terminus/idea/crown-outfit
 data:
   name: "the testbed newsroom"
   positions:

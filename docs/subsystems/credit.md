@@ -209,14 +209,10 @@ first operating account is advanced **what its own row names**
 `rung: opening`), repaid as a share of inflows. ⭐⭐ **Per house, by name
 (money-sweep W10; owner, 2026-12-16):** there is no global dial — a row
 that names none opens on nothing, and each house that gets one is an
-owner ruling somebody can point at. For the alpha only **Dave's Bar**
-names one: 170 (the row says how it was sized). Right after it is lent, the
-house posts what its row says it **opens with** (`openingOrders`, a category
-and a count of pieces) as ordinary goods orders at the supplier's posted
-prices, once — so a reset world's board is not empty while it waits for a
-keeper's shift. It is lent on a world nobody has signed in to because the
-treasury holds the staged float (above).
-What happens when it runs out, and the law behind it, are a later MR's.
+owner ruling somebody can point at. ⚠ **No row names one** since alpha-money W9:
+Dave's Bar, which was the only one, opens on what is put in its coffers by hand
+([banking.md](./banking.md) § Whose coffers), and posts the orders it opens with
+out of them ([employment.md](./employment.md)). W10 deletes the facility.
 ⭐ Only a house a **pack ships** is advanced (the row's `sourcePack` stamp): a
 business row written in the world opens on nothing, whatever it names.
 

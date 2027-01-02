@@ -314,6 +314,16 @@ export class ContractApi {
   }
 
   /**
+   * ⭐ The supply orders a house's own row opens it with, posted once, as the
+   * house, out of what it holds, when that first covers them all. Keyed on
+   * the house's path. Answers whether that is settled; false: ask again.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'))
+  public static async openingOrders(houseKey: string): Promise<boolean> {
+    return logic().openingOrders(houseKey);
+  }
+
+  /**
    * ⭐ The Arrival Note: the member issues a note to the Treasury and
    * receives the principal as coin in hand; the paper is filed in their
    * own papers. Keyed on the member's identity path (they must be

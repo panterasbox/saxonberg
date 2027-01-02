@@ -478,6 +478,21 @@ describe('the manifest', () => {
     const badUse = writePack('c', [ROW('stuff/thing/x.yaml')], { manifest: { requires: { title: [{ extent: '/stuff', landUse: 'spaceport' }] } } });
     await expect(PackApi.install([badUse])).rejects.toThrow(/unknown landUse 'spaceport'/);
   });
+
+  it('⭐ whose coffers ground uses: `own` or another\'s extent, and a list of extents that may use its own; anything else fails at read (alpha-money D3)', async () => {
+    const claim = (more: object) => ({ manifest: { requires: { title: [{ extent: '/stuff', ...more }] } } });
+    for (const coffers of ['ours', '/stuff', '', 7]) {
+      const root = writePack('d', [ROW('stuff/thing/x.yaml')], claim({ coffers }));
+      await expect(PackApi.install([root]), String(coffers)).rejects.toThrow(/title '\/stuff' has a malformed coffers \(expected/);
+    }
+    for (const coffersServe of ['/world', ['world'], [7]]) {
+      const root = writePack('d', [ROW('stuff/thing/x.yaml')], claim({ coffersServe }));
+      await expect(PackApi.install([root]), String(coffersServe)).rejects.toThrow(/malformed coffersServe/);
+    }
+    const root = writePack('d', [ROW('stuff/thing/x.yaml')], claim({ coffers: 'own', coffersServe: ['/world'] }));
+    expect((await PackApi.install([root]))[0]!.failure).toBeNull();
+    expect(recordOf('d')!.requires.title[0]).toMatchObject({ coffers: 'own', coffersServe: ['/world'] });
+  });
 });
 
 describe('the requires phase on an EMPTY store (the first boot ever; every boot after a drop)', () => {

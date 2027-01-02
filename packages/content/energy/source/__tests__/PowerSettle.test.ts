@@ -219,9 +219,10 @@ beforeEach(async () => {
   // Store*): the bill and the arrears row both name it from there.
   vi.spyOn(Template, 'findByPath').mockImplementation((async (p: string) => (p === STORE ? { isAbstract: () => false } : null)) as never);
   (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
-  vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(async (key: string) =>
-    key === ALICE ? ALICE_ACCT : key === BOB ? BOB_ACCT : null,
-  );
+  // A person's own account is where money sent to them lands.
+  const accountOf = async (key: string): Promise<string | null> => (key === ALICE ? ALICE_ACCT : key === BOB ? BOB_ACCT : null);
+  vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(accountOf);
+  vi.spyOn(BankingApi, 'receivingAccountOf').mockImplementation(accountOf);
   vi.spyOn(EmploymentApi, 'operatingAccountOf').mockResolvedValue(POWER_ACCT);
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const chain = { topic: () => chain, toContents: () => chain, send: () => undefined };

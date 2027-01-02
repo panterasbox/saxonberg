@@ -1,0 +1,8 @@
+# Somebody asked the Land Bank for an account (alpha-money; Money Act 1.3).
+# `bank` and `street`: one that would have them, and where its branch is;
+# neither where no branch stands to be asked.
+facts:
+  bank: text?
+  street: text?
+says: "The Land Bank keeps money for ground and not for people.{% if bank %} {{ bank }}{% if street %}, on {{ street }},{% endif %} will have you.{% endif %}"
+topic: act.deed

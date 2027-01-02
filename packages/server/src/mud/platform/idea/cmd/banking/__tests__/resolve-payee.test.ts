@@ -21,7 +21,7 @@ const COMPANY = '/stuff/test/payee/idea/acme-productions';
 /** Reaches the protected resolver the three fiscal controllers share. */
 class Probe extends TreasuryAppropriateController {
   static payee(asked: string): Promise<{ key: string; label: string } | null> {
-    return this.resolvePayee(asked);
+    return this.resolvePayee(asked, { location: { getTemplatePath: () => '/test/street/corner' } } as never);
   }
 }
 
@@ -61,9 +61,14 @@ describe('resolvePayee — an organization by path is loaded on use', () => {
     expect((await Probe.payee('acme productions'))?.label).toBe('Acme Productions');
   });
 
-  it('a path with no row answers nothing — the caller refuses', async () => {
+  it('⭐ any other path is ground, and `here` is the ground stood on: whose coffers, its account says (alpha-money D13)', async () => {
     vi.spyOn(StuffApi, 'singleton').mockRejectedValue(new Error('no row'));
-    expect(await Probe.payee('/stuff/test/payee/idea/nobody')).toBeNull();
+    expect(await Probe.payee('/test/street')).toEqual({ key: '/test/street', label: '/test/street' });
+    expect(await Probe.payee('here')).toEqual({ key: '/test/street/corner', label: 'here' });
+  });
+
+  it('a name nobody has answers nothing — the caller refuses', async () => {
+    expect(await Probe.payee('nobody')).toBeNull();
     expect(await EmploymentApi.resolveOrganization('  ')).toBeNull();
   });
 });

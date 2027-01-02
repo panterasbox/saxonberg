@@ -34,6 +34,9 @@ help: |
   `borrow` and `book` still need the branch. With two banks' apps on your
   line, say which: `bank statement at goodkin`. At a counter, `bank` means
   that counter's bank, as always.
+
+  The Land Bank keeps the coffers of ground, and has no account for a
+  person.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -41,6 +44,12 @@ subcommands:
   open:
     controller: /platform/idea/cmd/banking/bank/BankOpenController
     description: "Open an account at this branch"
+    args:
+      - name: bank
+        type: string
+        required: false
+        prepositionRequired: true
+        prepositions: [at]
   balance:
     controller: /platform/idea/cmd/banking/bank/BankBalanceController
     description: "Show your balance (same as bare `bank`)"

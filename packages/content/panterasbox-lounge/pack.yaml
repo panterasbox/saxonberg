@@ -24,13 +24,27 @@ requires:
     # downstairs, off the lounge room you arrive in. The restroom itself is
     # born with its toilets. `at` is the place the words point at — where a
     # hand on an errand goes.
+    # ⭐ The lounge pays from Dave's Bar's coffers, which are the bar's own
+    # (alpha-money D3): see the claim below.
     - extent: /world/lounge
       holder: { group: /world/lounge/groups/lounge }
+      coffers: /world/lounge/idea/business
       waterSource: /world/lounge/thing/cistern
       wasteSink: /world/lounge/thing/reclaimer
       amenities:
         restroom:
           elsewhere: The restroom is downstairs.
           at: /world/lounge/place/restroom
+    # ⭐⭐ Dave's Bar's coffers (alpha-money W9). The ground they belong to is
+    # the bar's own row, so they are called by the bar's own name, and the
+    # lounge's people hold both. Market Street supplies the bar and pays from
+    # these too: what the bar pays the grocer is back at once. ⚠ Titled at the
+    # row and not at the bar's room: a premises of its own there would have a
+    # drain and a bin of its own, and the lounge's are one.
+    - extent: /world/lounge/idea/business
+      parentParcel: /world/lounge
+      holder: { group: /world/lounge/groups/lounge }
+      coffers: own
+      coffersServe: [/world/lounge, /world/eternal-city]
 boot:
   - { template: /world/lounge/idea/business, role: producer, reason: "the bar's Business — the roster tick, Dave's appointing authority and the keeper's house account read it live; nothing else instantiates it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }

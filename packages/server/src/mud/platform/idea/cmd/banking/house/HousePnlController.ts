@@ -15,7 +15,7 @@ const TOPIC = "act.deed";
 export default class HousePnlController extends HouseControllerBase<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const house = await this.houseKept(context);
+    const house = await this.houseKept(context, { company: true });
     if (!house) return;
     const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());
     if (!account) {

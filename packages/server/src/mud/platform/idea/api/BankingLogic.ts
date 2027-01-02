@@ -681,7 +681,7 @@ async function restoreCoin(take: CoinTake): Promise<void> {
     if (stack.isDestroyed()) lost += pieces;
     else stack.setQuantity(stack.getQuantity() + pieces);
   }
-  if (lost > 0) raiseCoin(await receivingStack(take.holder, take.currency), lost, take.holder);
+  if (lost > 0) raiseCoin(await receivingStack(take.holder, take.currency, lost), lost, take.holder);
 }
 
 /**
@@ -719,16 +719,16 @@ function throughTill(stack: CashStack, fn: () => void): void {
 }
 
 /**
- * ⭐ A stack ready to receive `currency`'s coin for `into` — prepared BEFORE
- * the ledger moves (D4), and worth nothing until {@link raiseCoin} raises it.
- * A receiver that cannot take a stack refuses here, before any posting.
+ * ⭐ A stack ready to receive `pieces` of `currency`'s coin for `into` —
+ * prepared BEFORE the ledger moves (D4), and worth nothing until
+ * {@link raiseCoin} hands it over. A receiver that cannot take that much
+ * refuses here, before any posting.
  *
- * A till, a jar or a vault has the empty stack lying in it meanwhile. ⭐
- * Somebody who carries has it nowhere (#486): a person puts a thing where its
- * like already is, and an empty stack is like nothing, so it took a hand of
- * its own. They are handed the coin when it is worth something.
+ * ⭐ It is nowhere meanwhile (#486). It used to go in empty: an empty stack is
+ * like nothing, so in somebody's hands it took a hand of its own, and never
+ * met the purse they had.
  */
-async function receivingStack(into: Stuff & Container, currency: string): Promise<CashStack> {
+async function receivingStack(into: Stuff & Container, currency: string, pieces: number): Promise<CashStack> {
   const row = Currency.of(currency).coinRow;
   const coin = await StuffApi.clone(row);
   if (!MixinApi.isCash(coin)) {
@@ -737,40 +737,31 @@ async function receivingStack(into: Stuff & Container, currency: string): Promis
   if (coin.isDestroyed()) {
     throw new Error(`BankingLogic.receivingStack: the fresh stack at ${row} was destroyed while it was cloned`);
   }
-  const nowhere = MixinApi.isCarrying(into) && into.getEnclosingPlace() === null && into.wouldSetDown(coin as unknown as Stuff & Containable) !== null;
-  if (nowhere || ContainmentApi.arrivalRefusal(coin as unknown as Stuff & Containable, into) !== null) {
+  const good = coin as CashStack & Containable;
+  coin.setCurrency(currency);
+  coin.setQuantity(pieces);
+  const refused = ContainmentApi.arrivalRefusal(good, into) !== null;
+  // Somebody who carries puts it down where they stand, and so must stand somewhere.
+  const nowhere = MixinApi.isCarrying(into) && into.getEnclosingPlace() === null && into.wouldSetDown(good) !== null;
+  coin.setQuantity(0);
+  if (refused || nowhere) {
     StuffApi.destruct(coin);
     throw new Refusal("cannot-hold-coin");
   }
-  // Worth nothing from here on: zero before it moves, stamped after (so it folds into nothing on arrival).
-  coin.setQuantity(0);
-  if (!MixinApi.isCarrying(into)) ContainmentApi.move(coin as unknown as Stuff & Containable, into);
-  coin.setCurrency(currency);
   return coin;
 }
 
 /**
- * Raise a prepared stack by `pieces`, synchronously — the coin half of a
- * conversion the ledger has just recorded — and have it meet the same money
- * `into` already has, so there is one stack of it in one place. Somebody who
- * carries is handed it: their own rule folds it into their purse, in a hand or
- * a pocket, or finds it a place. Returns the stack that holds the coin now.
+ * Hand over a prepared stack worth `pieces`, synchronously — the coin half of a
+ * conversion the ledger has just recorded. It folds into the same money where
+ * it lands, so there is one stack of it in one place: a till's, or the purse
+ * somebody has in a hand or a pocket. Returns the stack that holds the coin now.
  */
 function raiseCoin(stack: CashStack, pieces: number, into: Stuff & Container): CashStack {
   const currency = stack.getCurrency();
-  stack.setQuantity(stack.getQuantity() + pieces);
-  const where = MixinApi.isContainable(stack) ? stack.getContainer() : null;
-  if (!where) {
-    ContainmentApi.move(stack as unknown as Stuff & Containable, into);
-    return stack.isDestroyed() ? (cashStacks(into, currency)[0] ?? stack) : stack;
-  }
-  for (const sibling of where.getContents()) {
-    if (sibling === (stack as unknown as Stuff) || !MixinApi.isCash(sibling)) continue;
-    if (!sibling.canMergeWith(stack) || !stack.canMergeWith(sibling)) continue;
-    throughTill(stack, () => sibling.absorb(stack));
-    return sibling;
-  }
-  return stack;
+  stack.setQuantity(pieces);
+  ContainmentApi.move(stack as CashStack & Containable, into);
+  return stack.isDestroyed() ? (cashStacks(into, currency)[0] ?? stack) : stack;
 }
 
 /**
@@ -792,13 +783,14 @@ async function payOutCoin(
     throw new Error(`BankingLogic: ${amount.render()} is not a whole number of coins`);
   }
   const cleared = await clearCoffers(kind, legs, right);
-  const stack = await receivingStack(into, amount.currency);
+  const pieces = amount.minor / pieceMinor(amount.currency);
+  const stack = await receivingStack(into, amount.currency, pieces);
   let landed: CashStack | null;
   try {
     landed = await postings.run(amount.currency, async () => {
       await postWithin(cleared);
       if (!stack.isDestroyed() && !into.isDestroyed()) {
-        return raiseCoin(stack, amount.minor / pieceMinor(amount.currency), into);
+        return raiseCoin(stack, pieces, into);
       }
       const back = legs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
       await postWithin(new Cleared(UNDO_KIND[kind], back, null));
@@ -1057,15 +1049,20 @@ async function paidThrough(accountId: string, key: string | undefined): Promise<
 }
 
 /**
- * ⭐ Does what `payer` spends here come straight back (alpha-money D6)?
- * Somebody who is not a player has no money of their own: they pay out of
- * the coffers of the ground they work on, and only into those same coffers.
- * So the bar's people eat at the bar, and buy nothing next door.
+ * ⭐ The coffers what `payer` spends here comes straight back to, or null
+ * (alpha-money D6). Somebody who is not a player has no money of their own:
+ * they pay out of the coffers of the ground they work on, and only into those
+ * same coffers. So the bar's people eat at the bar, and buy nothing next door.
+ *
+ * ⭐ Or into nobody's, for a ride: a purse moves only when a player is at one
+ * end, and a carter riding the travel network with the bar's gin has none at
+ * either. It is a line in his own ground's book, and no money of the Compact's.
  */
-async function paysOwnGround(payer: Stuff, payeeAccountId: string): Promise<boolean> {
+async function comesBackTo(payer: Stuff, payeeAccountId: string, category?: PnlCategory): Promise<string | null> {
   const who = payer.getIdentityPath();
-  if (!who || PlayerApi.isAvatarStuff(payer) || !isCoffers(payeeAccountId)) return false;
-  return (await receivingAccountOfImpl(who)) === payeeAccountId;
+  if (!who || PlayerApi.isAvatarStuff(payer) || !isCoffers(payeeAccountId)) return null;
+  const own = await receivingAccountOfImpl(who);
+  return own !== null && (own === payeeAccountId || (category === "fare" && isCoffers(own))) ? own : null;
 }
 
 /** A dial read as a non-negative number, 0 if unset/pre-warm. */
@@ -1218,6 +1215,12 @@ async function windowRepayImpl(
   });
 }
 
+/** What the coffers `accountId` is are called, mid-sentence (*Dave's Bar*), or null for anybody's own account. */
+async function coffersNameOf(accountId: string): Promise<string | null> {
+  const owner = partyOf(accountId);
+  return isCoffersOwner(owner) ? groundName(owner.replace(Account.COFFERS_PREFIX, "")) : null;
+}
+
 /**
  * The Governor's **emergency override** — the ONE hand-typed number left
  * (economic bootstrap D9). A `mint` into a named account, category
@@ -1226,12 +1229,14 @@ async function windowRepayImpl(
  * outstanding as its own line, and `lint:no-authored-faucet` allowlists
  * exactly this site. A member reading the Schedule could not have
  * predicted it — which is why it is a person's act and the record says so.
+ * Answers whose coffers it went into, where it did, for the line that says so:
+ * they may not be those of the house or the place that was named.
  */
 async function overrideImpl(
   toAccountId: string,
   amount: Money,
   reason: string,
-): Promise<void> {
+): Promise<string | null> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.override: amount must be positive");
   }
@@ -1248,6 +1253,7 @@ async function overrideImpl(
       category: "override",
     },
   ], null);
+  return coffersNameOf(toAccountId);
 }
 
 /**
@@ -1293,50 +1299,44 @@ async function retireImpl(
 /**
  * **Appropriate** — the Minister of Finance spends from the treasury's
  * account to a named destination (economic bootstrap D9): one
- * `appropriation` leg, treasury → the payee's primary account. The
+ * `appropriation` leg, treasury → where money sent to the payee lands. The
  * perpetual rule reconciles first (a treasury touch); the floor refuses
- * a spend the account cannot cover. Returns the transaction id.
+ * a spend the account cannot cover. Answers whose coffers it went into, as
+ * {@link overrideImpl} does.
+ *
+ * ⭐⭐ The treasury and nobody else's (alpha-money N4): `from` names a piece of
+ * ground, and what any other ground holds is not the state's to spend
+ * (Money Act 1.3), which the Minister is told.
  */
 async function appropriateImpl(
   toOwnerKey: string,
   amount: Money,
   memo: string,
-  opts?: { fromOwnerPath?: string },
-): Promise<string> {
+  opts?: { from?: string },
+): Promise<string | null> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.appropriate: amount must be positive");
   }
-  // ⭐ Source from a named owner's primary account (a locality's own budget)
-  // when asked, else the realm treasury (the default). The realm path still
-  // reconciles the perpetual first; a locality's own budget does not draw on
-  // the perpetual, so it is a plain transfer from what it holds.
-  let treasury: string;
-  const from = opts?.fromOwnerPath?.trim();
-  if (from && from !== Account.TREASURY_OWNER) {
-    const src = await accountsOfImpl(from);
-    const srcAcct = (src.find((a) => a.isPrimary) ?? src[0])?.accountId ?? null;
-    if (!srcAcct) {
-      throw new Error(
-        `BankingLogic.appropriate: ${from} has no account to spend from`,
-      );
-    }
-    treasury = srcAcct;
-  } else {
-    await reconcilePerpetualImpl(amount.currency);
-    treasury = await treasuryAccountIdImpl(amount.currency);
+  if (opts?.from !== undefined) {
+    const extent = ParcelApi.coffersOf(opts.from).extent ?? opts.from;
+    if (extent !== Account.TREASURY_OWNER) throw new Refusal("appropriate-another-ground", { ground: await groundName(extent) });
   }
+  await reconcilePerpetualImpl(amount.currency);
+  const treasury = await treasuryAccountIdImpl(amount.currency);
   // ⭐ A company that has never traded has its account opened by the shipped
   // door, its advance with it (hiring D12), rather than refused the money.
   const to = await receivingAccountOfImpl(toOwnerKey);
   if (!to) {
     throw new Error(`BankingLogic.appropriate: ${toOwnerKey} has no account to receive into`);
   }
+  // Somebody the treasury pays already: nothing would change hands.
+  if (to === treasury) throw new Refusal("coffers-elsewhere", { ground: "the treasury", member: "yes" });
   if (balanceMinor(treasury) < amount.minor) {
     throw new Error(
       `BankingLogic.appropriate: the treasury holds less than ${amount.render()}`,
     );
   }
-  const txId = await postTransaction("appropriation", [
+  await postTransaction("appropriation", [
     {
       currency: amount.currency,
       from: treasury,
@@ -1347,7 +1347,7 @@ async function appropriateImpl(
     },
   ], { by: "minister" });
   touchEstateOfAccount(to);
-  return txId;
+  return coffersNameOf(to);
 }
 
 /**
@@ -1902,6 +1902,17 @@ function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null
   return { cred: reachableCredential(actor) };
 }
 
+/** What the Land Bank answers to. */
+const LAND_BANK_NAMED = { value: Account.LAND_BANK_INSTITUTION, keywords: [Account.LAND_BANK_INSTITUTION, "land bank"], title: "the Land Bank" };
+
+/** The bank that would have a person, and the street its branch is on, where one stands to say. */
+async function aBankForPeople(): Promise<Record<string, string>> {
+  const bank = defaultCustodianBankImpl();
+  const branch = branchOfImpl(bank);
+  const street = branch === null ? null : await AddressApi.resolveLocalityFor(branch);
+  return bank === "" ? {} : { bank: GrammarApi.cap(bank), ...(street === null ? {} : { street: street.getName() }) };
+}
+
 /**
  * ⭐ Which bank a `bank` verb means (the Exchange build, D9): a bank NAMED
  * (`at goodkin`) among the counter here and the bank apps on the acting
@@ -1909,8 +1920,14 @@ function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null
  * bank app; two apps and no name refuses `bank-which`, naming them — `bank`
  * never picks between two banks. The app needs only the institution key, so
  * no branch has to be loaded.
+ *
+ * ⭐ The Land Bank keeps no person's money (Money Act 1.3), so one who names it
+ * is told so, and who would have them.
  */
-function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+async function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): Promise<BankAnswer> {
+  if (word !== undefined && GrammarApi.nameAmong(word, [LAND_BANK_NAMED]).kind === "one") {
+    return { ok: false, reason: "land-bank-for-ground", facts: await aBankForPeople() };
+  }
   const actor = ExecutionContextApi.getActor() as Stuff | null;
   // A person's line is their own (a `HasLine` is the apps' host); only the
   // apps a carrier shows count.
@@ -2016,15 +2033,16 @@ async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null
  * hand — or null when neither would. Read without acting: the quote asks
  * it, and `settle`'s `any` kind chooses by it BEFORE anything posts
  * (money-sweep W4), so the choice is made once and never retried. ⭐ Somebody
- * paying their own ground ({@link paysOwnGround}) needs neither.
+ * whose money comes straight back ({@link comesBackTo}) needs neither.
  */
 async function clearingLeg(
   payer: Stuff,
   amount: Money,
   reader: Stuff | null,
   payee: string | null,
+  category?: PnlCategory,
 ): Promise<SettleQuote["by"] | null> {
-  if (payee !== null && (await paysOwnGround(payer, payee))) return "credential";
+  if (payee !== null && (await comesBackTo(payer, payee, category)) !== null) return "credential";
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
   if (
@@ -2073,7 +2091,7 @@ async function settleImpl(
   // neither clearing, the refusal says which it was: not their card, or short of coin.
   let method: ChosenMethod;
   if (how.kind === "any") {
-    const by = await clearingLeg(payer, original.amount, original.reader ?? null, payee);
+    const by = await clearingLeg(payer, original.amount, original.reader ?? null, payee, original.category);
     if (by === null) throw await settleRefusalFor(payer, original.amount, original.reader ?? null);
     method = { kind: by };
   } else {
@@ -2083,14 +2101,15 @@ async function settleImpl(
   // hands, so nobody has a share of it — no tax, no creditor, no commission.
   // A consignor whose good it was is still paid.
   if (method.kind === "credential" && payee !== null && isCoffers(payee)) {
-    const ownGround = await paysOwnGround(payer, payee);
-    if (ownGround || (await routingAccountOf(payer, method, original.reader ?? null)) === payee) {
-      const splits = (original.splits ?? []).filter((s) => s.category !== "commission");
+    const back = await comesBackTo(payer, payee, original.category);
+    if (back !== null || (await routingAccountOf(payer, method, original.reader ?? null)) === payee) {
+      // A ride's shares come back whole with the rest of it.
+      const splits = back !== null && back !== payee ? [] : (original.splits ?? []).filter((s) => s.category !== "commission");
       // Somebody feeding themselves is not buying stock: what they have may cost the ground nothing.
-      if (ownGround && splits.some((s) => s.accountId !== payee) && (await cardDeclines(payer, payee))) {
+      if (back !== null && splits.some((s) => s.accountId !== payee) && (await cardDeclines(payer, payee))) {
         throw shortOfCoin(payer as Stuff & Container, original.amount);
       }
-      return settleLegs(payer, { ...original, splits, taxableMinor: 0 }, method, NO_TAX, ownGround ? payee : null);
+      return settleLegs(payer, { ...original, payeeAccountId: back ?? payee, splits, taxableMinor: 0 }, method, NO_TAX, back);
     }
   }
   // ⭐ The payee's creditors take their share of this inflow as rider
@@ -2170,13 +2189,14 @@ async function settleLegs(
     // coin → coin in one synchronous block (D4), the receiving stack
     // prepared first.
     if (charge.payeeContainer) {
-      const into = await receivingStack(charge.payeeContainer, currency);
+      const pieces = cashTotal / pieceMinor(currency);
+      const into = await receivingStack(charge.payeeContainer, currency, pieces);
       const take = takeCoin(payerC, cashTotal, currency);
       if (!take) {
         discardIfEmpty(into);
         throw shortOfCoin(payerC, charge.amount);
       }
-      raiseCoin(into, cashTotal / pieceMinor(currency), charge.payeeContainer);
+      raiseCoin(into, pieces, charge.payeeContainer);
       settleTake(take);
       return { method: "cash" };
     }
@@ -3700,25 +3720,22 @@ interface Pot extends CoffersView {
   elsewhere: boolean;
 }
 
-/** The pot the ground at `path` pays from, or null on ground nobody holds, where nobody is a member. */
+/**
+ * The pot the ground at `path` pays from, or null on ground nobody holds, where
+ * nobody is a member. ⭐ They are called by the house there that is paid from
+ * them and stands on that ground (*Dave's Bar*), else by the ground itself (*the
+ * lounge*). Where the coffers are that house's own, its rooms are no other ground.
+ */
 async function potAt(path: string): Promise<Pot | null> {
   const view = await coffersOfImpl(path);
   if (view === null) return null;
-  const own = ParcelApi.coveringParcelOfSync(path)?.extent === view.extent;
-  return { ...view, name: await potName(view.extent, path), elsewhere: !own };
-}
-
-/**
- * ⭐ What the coffers of `extent` are called, asked from `path`: by the house
- * there that is paid from them and stands on that ground (*Dave's Bar*), else
- * by the ground itself (*the lounge*).
- */
-async function potName(extent: string, path: string): Promise<string> {
+  const { extent } = view;
   const { EmploymentApi } = await import("../../../api/employment");
   const house = EmploymentApi.operatorsAt(StuffApi.findByTemplatePath<Stuff>(path) ?? null).find(
-    (b) => !b.getBanksAt() && (b.getIdentityPath() ?? "").startsWith(`${extent}/`),
+    (b) => !b.getBanksAt() && `${b.getIdentityPath() ?? ""}/`.startsWith(`${extent}/`),
   );
-  return house ? house.label() : groundName(extent);
+  const own = ParcelApi.coveringParcelOfSync(path)?.extent === extent || house?.getIdentityPath() === extent;
+  return { ...view, name: house ? house.label() : await groundName(extent), elsewhere: !own };
 }
 
 /** A piece of ground by name, mid-sentence: the place addressed there, else its zone's name, else its path's last part. */
@@ -4638,7 +4655,7 @@ export class BankingLogic extends ApiLogic {
     toAccountId: string,
     amount: Money,
     reason: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     SecurityApi.assertNotFromEval("BankingApi.override", 'reserve override <amount> to <target> "<reason>"');
     await assertGovernorSeat("override", true);
     return overrideImpl(toAccountId, amount, reason);
@@ -4662,8 +4679,8 @@ export class BankingLogic extends ApiLogic {
     toOwnerKey: string,
     amount: Money,
     memo: string,
-    opts?: { fromOwnerPath?: string },
-  ): Promise<string> {
+    opts?: { from?: string },
+  ): Promise<string | null> {
     return appropriateImpl(toOwnerKey, amount, memo, opts);
   }
 
@@ -4804,7 +4821,7 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.bankFor}. */
   @CallSecurity(BankingApiCallers)
-  public bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+  public bankFor(word: string | undefined, counter: (Stuff & Bank) | null): Promise<BankAnswer> {
     return bankForImpl(word, counter);
   }
 
@@ -4872,7 +4889,7 @@ export class BankingLogic extends ApiLogic {
     // A sum comes out of whatever coin they have on them, a purse named out of that purse (#486).
     const whole = units === undefined || !MixinApi.isContainer(principal);
     if ((whole ? coinStack.getValueMinor() : cashOnHand(principal, takes)) < value) throw shortOfCoin(whole ? holder : principal, amount);
-    const vault = await receivingStack(bank as unknown as Stuff & Container, takes);
+    const vault = await receivingStack(bank as unknown as Stuff & Container, takes, value / per);
     const take = whole ? takeFromStack(coinStack, value / per) : takeCoin(principal, value, takes);
     if (!take) {
       discardIfEmpty(vault);
@@ -4968,7 +4985,8 @@ export class BankingLogic extends ApiLogic {
     // the posting lands. A posting that fails puts the coin back in the till;
     // a receiver gone while it posted (a sign-out) has the posting undone.
     const bankContainer = bank as unknown as Stuff & Container;
-    const hand = await receivingStack(principal, amount.currency);
+    const pieces = amount.minor / pieceMinor(amount.currency);
+    const hand = await receivingStack(principal, amount.currency, pieces);
     const claim = takeCoin(bankContainer, amount.minor, amount.currency);
     if (!claim) {
       discardIfEmpty(hand);
@@ -4986,7 +5004,7 @@ export class BankingLogic extends ApiLogic {
         await withdrawRefusal(account.accountId, terms, amount, fee, cap);
         await postWithin(new Cleared("withdraw", [coinLeg, ...feeLegs], null));
         if (!hand.isDestroyed() && !principal.isDestroyed()) {
-          raiseCoin(hand, amount.minor / pieceMinor(amount.currency), principal);
+          raiseCoin(hand, pieces, principal);
           // An emptied till stack leaves through the disbursement window.
           settleTake(claim);
           return true;

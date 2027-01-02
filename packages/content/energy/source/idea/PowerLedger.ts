@@ -1357,6 +1357,7 @@ export default class PowerLedger extends SingletonMixin(
         billMinor,
         `${kWh} kWh at ${premises}`,
         currency,
+        utility.getAccountPath(),
       );
       if (paid === null) {
         await ContractApi.writeArrears({
@@ -1408,7 +1409,7 @@ export default class PowerLedger extends SingletonMixin(
     if (owedRows.length === 0) return;
     const house = await EmploymentApi.operatingAccountOf(utility);
     for (const owed of owedRows) {
-      const to = await BankingApi.primaryAccountIdOf(owed.creditorKey);
+      const to = await BankingApi.receivingAccountOf(owed.creditorKey);
       if (to === null) continue; // the row stands; it is collected when they bank again
       await this.payArrearsOnce(
         owed.contractId,
@@ -1514,6 +1515,7 @@ export default class PowerLedger extends SingletonMixin(
           billMinor,
           `street lighting, ${kWh.toFixed(1)} kWh, ${name}`,
           currency,
+          utility.getAccountPath(),
         );
         if (paid === null) {
           await ContractApi.writeArrears({
@@ -1826,10 +1828,11 @@ export default class PowerLedger extends SingletonMixin(
     minor: number,
     memo: string,
     currency: string,
+    payeeKey?: string,
   ): Promise<string | null> {
     if (from === null || minor <= 0) return null;
     try {
-      return await BankingApi.payTerms(from, to, Money.of(minor, currency), memo, 'utility');
+      return await BankingApi.payTerms(from, to, Money.of(minor, currency), memo, 'utility', payeeKey);
     } catch (err) {
       if (err instanceof Refusal && err.reason === 'insufficient-funds') return null;
       throw err;

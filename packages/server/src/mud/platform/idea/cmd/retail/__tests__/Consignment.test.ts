@@ -120,6 +120,8 @@ function asOwner<T>(owner: Stuff, fn: () => Promise<T>): Promise<T> {
 
 function stubClones(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
+    // A bale off a bale is a bale: money alone bears no title (#486).
+    if (path.startsWith(BALE)) return makeStuffAtPath(() => new Bale(), path);
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
     coin._stampForTesting({ currency: "zorkmid" });

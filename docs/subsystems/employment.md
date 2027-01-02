@@ -1010,6 +1010,12 @@ game-hour, test-fixtures). ⚠ The guild's path keys its hires and its
 members' group — moving it is a content reset at deploy (its move from
 `/stuff/idea/Organization/the-moderators-guild` was one, bodies R4).
 
+⭐ **The orders a house opens with** (`openingOrders`; front-page D31, alpha-money
+W9) are posted once, as the house, when what it holds first covers all of them
+and the run beside them: `ContractApi.openingOrders`, asked at each roster pass
+(hourly) until it says that is settled. ⚠ A house that has posted any job of its
+own has opened: its keeper, who may reach a short line first, orders the rest.
+
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
 shipped door (`operatingAccountOf` — its `banksAt`, and the opening advance
@@ -1714,11 +1720,8 @@ why a role fielded by a body that does not trade (a watch) states its
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
   0% loan from the treasury of what the house's OWN row names
   (`openingAdvance`, whole zorkmids; none = it opens on nothing), and only
-  when a pack ships that row (its `sourcePack` stamp). Only
-  Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
-  zorkmid rebalance (standing W11): carriage and a day's wages, not the
-  goods, which the runner fronts — see
-  [credit.md](./credit.md).
+  when a pack ships that row (its `sourcePack` stamp).
+  ⚠ No shipped row names one since alpha-money W9, whose W10 deletes it.
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
   business's own — the rented stall), and the employment-record write

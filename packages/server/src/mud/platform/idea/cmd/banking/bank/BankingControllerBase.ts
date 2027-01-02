@@ -132,16 +132,21 @@ export abstract class BankingControllerBase<
 
   /** The affording bank counter, else the BankMixin host present in the room. */
   /**
-   * Who a fiscal act names — `reserve override … to <target>`, `treasury
-   * appropriate … to <target>`: an online member by name, else a business
-   * or organization by its template path (followed at the act — load on
-   * use) or by keyword among the live ones (`EmploymentApi.
-   * resolveOrganization`). Returns the durable key its primary account is
-   * owned under.
+   * Who or what a fiscal act names — `reserve override … to <target>`,
+   * `treasury appropriate … to <target>`: the ground stood on (`here`), an
+   * online member by name, else a business or organization by its template
+   * path (followed at the act — load on use) or by keyword among the live
+   * ones (`EmploymentApi.resolveOrganization`), else ground by its path.
+   * Returns the key money is sent to: a person's or a house's, or the
+   * ground's own path (`BankingApi.receivingAccountOf` reads either).
    */
-  protected static async resolvePayee(asked: string): Promise<{ key: string; label: string } | null> {
+  protected static async resolvePayee(asked: string, context: CommandContext): Promise<{ key: string; label: string } | null> {
     const want = asked.trim();
     if (!want) return null;
+    if (want.toLowerCase() === "here") {
+      const here = context.location?.getTemplatePath() ?? "";
+      return here ? { key: here, label: want } : null;
+    }
     const avatar = PlayerApi.findAvatarByName(want);
     if (avatar) {
       return { key: avatar.getIdentityPath() ?? "", label: avatar.getName() ?? want };
@@ -154,7 +159,7 @@ export abstract class BankingControllerBase<
         "";
       return key ? { key, label: MixinApi.isOrganization(org) ? org.label() : org.getPresentation() } : null;
     }
-    return null;
+    return want.startsWith("/") ? { key: want, label: want } : null;
   }
 
   /**

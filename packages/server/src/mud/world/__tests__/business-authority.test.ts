@@ -114,13 +114,10 @@ describe('the shipped Business seeds', () => {
     }
   });
 
-  it('keeps the trading half on every Business', () => {
-    // `banksAt` is a Business concern, not an organization one — it stayed
-    // put through the split, and a Business without it cannot open an
-    // operating account.
+  it('⭐ has somewhere to pay from: a bank of its own, or ground somebody holds, whose coffers it uses (alpha-money)', () => {
     for (const { rel, data } of businesses) {
-      expect(typeof data.banksAt, rel).toBe('string');
-      expect((data.banksAt as string).length, rel).toBeGreaterThan(0);
+      if (data.banksAt === undefined) expect(coveringTitle(rel), rel).toBeDefined();
+      else expect(data.banksAt, rel).toMatch(/./);
     }
   });
 });

@@ -13,8 +13,14 @@ help: |
   Bare `treasury` reads the book: the balance, the perpetual outstanding,
   opening advances outstanding, unclaimed property held. `treasury
   appropriate <amount> to <target>` spends from the account to a named
-  business or member — the Minister's act, and it names its destination.
-  Nothing mints here: the supply does not move when the Treasury spends.
+  business or member, or to the ground you stand on (`here`) — the
+  Minister's act, and it names its destination. A house that is paid from
+  its ground's coffers receives it there. Nothing mints here: the supply
+  does not move when the Treasury spends.
+
+  The Treasury is the Compact's own coffers, and the only ones the
+  Minister spends. Any other ground's are its holder's: `--from <place>`
+  naming one is refused.
 
   `treasury set <row> <value>` sets one of the fisc's Tier C dials — the
   sales tax, the local share, the corpo royalty, the consignment
@@ -64,3 +70,11 @@ subcommands:
       - name: target
         type: string
         required: true
+    options:
+      from:
+        type: string
+        field: from
+        description: "Whose money to spend. Only the Treasury's: what any other ground holds is refused"
+    examples:
+      - cmd: treasury appropriate 200 to "dave's bar"
+        note: Out of the Treasury and into the bar's coffers

@@ -16,6 +16,8 @@ data:
       noun: carter
       label: on the road
       wageRate: 5
+      # He buys what he hauls on the house's card: he keeps no purse of his own.
+      purchases: true
       # ⭐ The job's standing work (agent-taxonomy W5): moved from the
       # holder's row as found; `while: held` where it ran regardless of shift.
       duties:

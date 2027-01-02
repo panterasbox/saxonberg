@@ -614,6 +614,24 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
       }
       entry.powerPayer = t.powerPayer;
     }
+    if (t.coffers !== undefined) {
+      if (typeof t.coffers !== 'string' || t.coffers === t.extent || (t.coffers !== 'own' && !isAbsolutePath(t.coffers))) {
+        throw new Error(
+          `PackApi: manifest at ${file}: title '${t.extent}' has a malformed coffers ` +
+            `(expected 'own' or another ground's absolute extent)`,
+        );
+      }
+      entry.coffers = t.coffers;
+    }
+    if (t.coffersServe !== undefined) {
+      if (!Array.isArray(t.coffersServe) || t.coffersServe.some((p: unknown) => !isAbsolutePath(p))) {
+        throw new Error(
+          `PackApi: manifest at ${file}: title '${t.extent}' has a malformed coffersServe ` +
+            `(expected a list of absolute extents)`,
+        );
+      }
+      entry.coffersServe = [...t.coffersServe];
+    }
     if (t.parentParcel !== undefined) {
       if (!isAbsolutePath(t.parentParcel)) {
         throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' has a malformed parentParcel`);
@@ -3634,6 +3652,8 @@ async function applyRequiresFor(
     if (t.powerOrder !== undefined) claim.powerOrder = [...t.powerOrder];
     if (t.demandResponse !== undefined) claim.demandResponse = t.demandResponse;
     if (t.powerPayer !== undefined) claim.powerPayer = t.powerPayer;
+    if (t.coffers !== undefined) claim.coffers = t.coffers;
+    if (t.coffersServe !== undefined) claim.coffersServe = [...t.coffersServe];
     await grantClaim(record, out, claim);
   }
 

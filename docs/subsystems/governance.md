@@ -132,6 +132,7 @@ category — one module, one concept).
   | `receiver-general` | Receiver-General | executive | established | `prime-minister` | `offices-act/S.8` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+  | `comptroller` | Comptroller (heads the Land Bank) | executive | statute | `prime-minister` | `money-act/1.2` ⚠ until the Offices Act has its line |
   | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
   | `surveyor-general` | Surveyor General | executive | established | `prime-minister` | `offices-act/S.11` (DRAFT — paths W11; holds title over `/address`, the locality tree — [address.md](./address.md)) |
 
