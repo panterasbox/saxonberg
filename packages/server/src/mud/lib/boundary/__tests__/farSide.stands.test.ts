@@ -283,12 +283,21 @@ describe('what a look at a place stands', () => {
     expect(standing('street', 'far-street', 'cellar')).toEqual([]);
   });
 
+  it('⭐⭐ a faint light of its own is not enough to see by: its street stands', async () => {
+    await rows({ ...shopRows[0], data: { ...shopRows[0]!.data as object, ...lit(90) } }, ...shopRows.slice(1));
+    const shop = await stand('shop');
+    expect(vision.bandAt(shop as unknown as Stuff & Container)).toBe('dim');
+    await look(walkerIn(shop), shop);
+    expect(standing('street', 'far-street', 'cellar')).toEqual(['street']);
+    expect(['lit', 'bright', 'blinding']).toContain(vision.bandAt(shop as unknown as Stuff & Container));
+  });
+
   it('where nothing is missing, the light is not even asked for', async () => {
     await rows(...shopRows);
     const shop = await stand('shop');
     await stand('street');
     await stand('cellar');
-    const asked = vi.spyOn(vision, 'hasOwnLight');
+    const asked = vi.spyOn(vision, 'lightsItself');
     await look(walkerIn(shop), shop);
     expect(asked).not.toHaveBeenCalled();
   });

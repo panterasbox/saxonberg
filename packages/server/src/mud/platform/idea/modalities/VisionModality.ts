@@ -163,13 +163,15 @@ export class VisionModality extends Modality {
   }
 
   /**
-   * ⭐ Does any light here come from the place itself — its sky, its lamps,
-   * what stands or is carried in it? When none does, what light there is
-   * comes in by the ways, and a look stands the place it comes from
-   * (`PerceptionApi.observe`).
+   * ⭐ Does the place light itself well enough to see by comfortably — its sky,
+   * its lamps, what stands or is carried in it, and nothing that comes in by
+   * the ways? At the band `lit` or above it does. Below, a look stands the
+   * places its light comes in from (`PerceptionApi.observe`): a jar of glowcap
+   * is a light, and not one that shows the pick on the rack.
    */
-  public hasOwnLight(loc: Stuff & Container): boolean {
-    return this.heldStill(() => ownFlux(loc, CelestialApi.skyFactorNow(latitudeOf(loc)))).flux > 0;
+  public lightsItself(loc: Stuff & Container): boolean {
+    const own = this.heldStill(() => ownFlux(loc, CelestialApi.skyFactorNow(latitudeOf(loc))));
+    return Light.compareBand(Light.bandFor(luxOf(own, loc)), 'lit') >= 0;
   }
 
   /** ⭐ The light walk holds the world still (crowded-rooms D9). */
@@ -186,8 +188,7 @@ export class VisionModality extends Modality {
   private walkLight(loc: Stuff & Container, skyFactor: number): Light {
     const acc = this.heldStill(() => walkFluxAt(loc, 0, new Set<string>(), skyFactor));
     if (acc.flux === 0 && acc.sources.length === 0) return Light.ZERO;
-    const scale = readSizeScale(loc);
-    const lux = scale > 0 ? acc.flux / scale : acc.flux;
+    const lux = luxOf(acc, loc);
     const sources = finalizeSources(acc.sources);
     const colorTemperature = Light.mixColorTemperature(sources);
     const color = Color.normalized(acc.chroma.r, acc.chroma.g, acc.chroma.b);
@@ -493,6 +494,12 @@ function addContribution(
   acc.chroma.g += flux;
   acc.chroma.b += flux;
   if (source) acc.sources.push(source);
+}
+
+/** What `acc` comes to over the floor of `loc`. */
+function luxOf(acc: FluxAccumulator, loc: Stuff & Container): number {
+  const scale = readSizeScale(loc);
+  return scale > 0 ? acc.flux / scale : acc.flux;
 }
 
 /**

@@ -119,7 +119,7 @@ function readResetMode(): 'observe' | 'enforce' {
  * This keeps a silently-occupied room warm even when nobody's dispatching
  * methods. It is a touch *source*, not a pin: it just bumps `lastTouched`.
  *
- * ⭐ An occupied room with no light of its own is lit through its ways, so the
+ * ⭐ An occupied room too dark by its own light is lit through its ways, so the
  * places the light comes from are kept warm with it, their lamps too (lazy
  * places): a look stood them, and the room goes dark without them. Only what
  * already stands; nothing is stood up here.
@@ -152,7 +152,7 @@ function presenceWalkImpl(): Set<string> {
 
 /**
  * The places standing next door that `room`'s light comes in from: none when
- * it has light of its own, which is the same question a look asks before it
+ * its own light is enough to see by, which is the same question a look asks before it
  * stands them (`PerceptionApi.observe`). ⚠ Asking reads the room's walls, and
  * they read whatever stands across each way, which counts as using it: a place
  * next door to somebody is not idle, lit from or not. What is in it may be.
@@ -160,7 +160,7 @@ function presenceWalkImpl(): Set<string> {
 function litFrom(room: Stuff & Container): Array<Stuff & Container> {
   if (!MixinApi.isExitable(room)) return [];
   const vision = StuffApi.findByTemplatePath<VisionModality>('/platform/idea/modalities/vision');
-  if (vision === undefined || vision.hasOwnLight(room)) return [];
+  if (vision === undefined || vision.lightsItself(room)) return [];
   const from: Array<Stuff & Container> = [];
   for (const exit of room.getObviousExits()) {
     if ((exit.getBoundary()?.transmissivityInto('light', exit) ?? 1) <= 0) continue;

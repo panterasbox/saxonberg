@@ -1477,8 +1477,8 @@ async function observePlace(
  * ⭐⭐ **What a look at a place waits for** (lazy places D10), so the
  * synchronous read after it is complete: what its horizon names (geography
  * D9); what belongs with it, so staff due here are here; and from next door
- * two things only. A place with no light of its own is lit through its ways,
- * so the places behind those stand; and at a shore the water at its edge is
+ * two things only. A place whose own light is not enough to see by comfortably
+ * is lit through its ways, so the places behind those stand; and at a shore the water at its edge is
  * part of what you look at, so each way a swimmer could take stands. ⛔ One
  * way out, never two: what is fetched here fetches nothing. Sound and smell
  * fetch nothing at all.
@@ -1494,7 +1494,7 @@ async function standWhatALookReads(place: Place): Promise<void> {
   const waiting = place.getUnstoodWays({ through: 'all' });
   if (waiting.length === 0) return;
   const vision = modalityAt('vision') as VisionModality | null;
-  const unlit = vision !== null && !vision.hasOwnLight(place);
+  const unlit = vision !== null && !vision.lightsItself(place);
   const needed = waiting.filter((way) => {
     if (MixinApi.isShore(place) && way.getMedia().includes('water')) return true;
     const boundary = way.getBoundary();

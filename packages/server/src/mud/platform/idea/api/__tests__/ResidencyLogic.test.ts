@@ -16,7 +16,7 @@ import { ConnectionApi } from '../../../../api/connection';
 import { AppSettings, AppSettingKeys } from '../../../../lib/config/AppSettings';
 import { asModule, makeStuff, makeStuffAtPath, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
 import { attachGraph } from '../../../../lib/place/__tests__/attachments-fixture';
-import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { installV1QuantityMarshallers, installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { VisionModality } from '../../modalities/VisionModality';
 import { ScheduleApi } from '../../../../api/schedule';
 import PrimaryAvatar from '../../../agent/PrimaryAvatar';
@@ -169,6 +169,7 @@ describe('residency, over places that lead to one another', () => {
 
   async function town(shop: Record<string, unknown>): Promise<void> {
     installV1QuantityMarshallers();
+    installV1QuantityTagTables();
     attachGraph();
     makeStuffAtPath(() => new VisionModality(), '/platform/idea/modalities/vision');
     seedKernelContentStore([
@@ -215,7 +216,13 @@ describe('residency, over places that lead to one another', () => {
     expect([left('street'), left('cellar')]).toEqual([1, 0]);
   });
 
-  it('a room with a light of its own keeps itself and no more', async () => {
+  it('⭐ a room with only a faint light of its own keeps the place the rest comes in from', async () => {
+    await town({ ...ways, ambientIntensity: 90 });
+    await anHourOn(['shop']);
+    expect([left('street'), left('cellar')]).toEqual([1, 0]);
+  });
+
+  it('a room with light enough of its own keeps itself and no more', async () => {
     await town({ ...ways, ...lit });
     await anHourOn(['shop']);
     expect(stands('shop')).toBe(true);
