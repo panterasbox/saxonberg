@@ -991,8 +991,14 @@ never checked. It judges their ways and cells now, and all are sound; its two ro
 has listed (`/world/lounge/place/side-room`, and four furnished rooms of Seznick House, the farmstead and Hinkley Hills). Adding those is an
 exemption, so it is for the owner. The docs that still describe `bidirectional:` (D4's list) are W-B6's.
 
-**Time.** About 5½ hours, most of it the box: load 20 to 40 until two, one test run of 20 minutes, a typecheck waited for 28. Drives: boot 2½ to 9
-minutes, two hours forty of driving, forty minutes of it on master.
+**Tests.** `test:near` once, 858 files and 42 minutes: 9,757 passed. Of its reds, three files were this wave's pinned counts and a row loader that
+skipped `extends:` (mended, and run again). Two stay: `check-soak-drives` (expected), and ⚠ `check-controller-gates`, 11 against a ceiling of 10: the
+eleventh is the title check W-A4 gave `goto <path>` (`GotoController`). It was not seen then, because the gate was not named in that wave.
+Each pack's own suite, the types of every file changed, and eighteen gates are green. Before the box quieted, tests with a five-second limit failed
+on time alone; those files pass with a longer one, but for two cases of `general-store-standup`, whose own limit is 30 s and which took 33 and 42.
+
+**Time.** About 7½ hours, most of it the box: load 20 to 40 until two, one test run of 20 minutes, a typecheck waited for 28. Drives: boot 2½ to 9
+minutes, three hours of driving, one of it on master.
 
 ### ⭐⭐⭐ For whoever starts Stage B
 
