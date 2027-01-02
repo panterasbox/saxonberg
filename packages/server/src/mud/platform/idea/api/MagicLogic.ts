@@ -176,8 +176,14 @@ export interface RelocationSpec {
   readonly traveler: Stuff;
   /** Where from; defaults to the traveler's current scene. */
   readonly from?: Stuff | null;
-  /** Where to. */
-  readonly to: Stuff;
+  /** Where to: a place, or what stands in one. */
+  readonly to?: Stuff;
+  /**
+   * …or the GROUND this path lies on, for a price quoted to somewhere nobody
+   * has stood: its zone's own height, which the path tells. No place is made
+   * to say it, so a stop up a flight of stairs is priced as the ground below it.
+   */
+  readonly toGroundOf?: string;
 }
 
 /** The resolution result — reports are caster-facing prose lines. */
@@ -605,8 +611,9 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
   // Container, so `placeOf` would answer "the traveler"); a named
   // `from` is a destination-shaped mark and denotes itself.
   const fromScene = spec.from ? placeOf(spec.from) : standsIn(spec.traveler);
-  const toScene = placeOf(spec.to);
-  if (!fromScene || !toScene) return 0;
+  const toScene = spec.to ? placeOf(spec.to) : null;
+  const toZone = spec.toGroundOf === undefined ? null : await ZoneApi.resolveZoneForPath(spec.toGroundOf);
+  if (!fromScene || (!toScene && !toZone)) return 0;
 
   // ⭐ Geography D13 (the owner, Q7): the climb is between TOTAL heights —
   // the zone's ground plus the level — so a stair costs what it climbs.
@@ -615,7 +622,10 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
     const level = scene.isPlace() ? scene.heightAboveGroundM() : 0;
     return ground === null && level === 0 ? null : (ground ?? 0) + level;
   };
-  const [h1, h2] = await Promise.all([totalOf(fromScene), totalOf(toScene)]);
+  const [h1, h2] = await Promise.all([
+    totalOf(fromScene),
+    toScene ? totalOf(toScene) : toZone!.lookupField<number>('elevation'),
+  ]);
   const deltaH = h1 === null || h2 === null ? 0 : h2 - h1;
   if (deltaH <= 0) return 0;
 
@@ -626,8 +636,7 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
 
   let g = 9.81;
   try {
-    const q = await BiomeApi.resolveGravityFor(toScene);
-    const raw = q.rawValue();
+    const raw = toScene ? (await BiomeApi.resolveGravityFor(toScene)).rawValue() : g;
     if (Number.isFinite(raw) && raw > 0) g = raw;
   } catch {
     /* an unbiomed destination falls back to earth-normal */

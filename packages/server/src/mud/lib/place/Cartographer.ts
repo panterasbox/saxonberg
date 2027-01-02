@@ -46,6 +46,7 @@
 import { StuffApi } from '../../api/stuff';
 import { NavigationApi } from '../../api/navigation';
 import { AddressApi } from '../../api/address';
+import { ZoneApi } from '../../api/zone';
 import { MixinApi } from '../../api/mixin';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -304,27 +305,17 @@ export function CartographerMixin<TBase extends MixinConstructor>(
         if (!viewerKey) return;
         const now = NavigationApi.mapNow();
         for (const stop of stops) {
-          const room = StuffApi.findByIdentityPath<Stuff>(
-            stop.arrivalRoomPath,
-          )[0];
-          // ⭐ A published stop is knowledge of a place you have NOT been,
-          // so the handle may have to come from the row: an unloaded
-          // arrival room still answers for its own path, which is what a
-          // singleton place's handle is.
-          const place = room?.getDurableHandle() ?? stop.arrivalRoomPath;
-          // ⭐ Where it is, when the arrival room is standing to say so.
-          const at = room?.isPlace() ? (room as unknown as Place).mapSubject()?.at : undefined;
-          const locality = room
-            ? await this.localityAddressOf(room)
-            : await this.localityAddressOfPath(stop.arrivalRoomPath);
+          // ⭐ A published stop is knowledge of a place you have NOT been, and
+          // no more than the board said: what the stop is called, in the town
+          // its path lies in. Whether anybody stands there never shows.
+          const locality = await this.localityAddressOfPath(stop.nodePath);
           if (!locality) continue;
           await NavigationApi.recordPlace(viewerKey, locality, [
             {
               kind: 'place',
-              place,
-              label: stop.arrivalRoomPath,
+              place: stop.nodePath,
+              label: stop.nodePath,
               name: stop.label,
-              ...(at && Object.keys(at).length > 0 ? { at } : {}),
               channel: 'published',
               firstSeen: now,
               lastSeen: now,
@@ -586,13 +577,11 @@ export function CartographerMixin<TBase extends MixinConstructor>(
     }
 
     /** The same, for a place that is not loaded — by its path's address. */
+    /** The Locality a PATH lies in — its zone's address, which the path tells; `''` where none covers it. */
     private async localityAddressOfPath(path: string): Promise<string> {
-      try {
-        const live = StuffApi.findByIdentityPath<Stuff>(path)[0];
-        return live ? await this.localityAddressOf(live) : '';
-      } catch {
-        return '';
-      }
+      const address = await (await ZoneApi.resolveZoneForPath(path))?.lookupField<string>('_address');
+      if (!address) return '';
+      return AddressApi.coveringLocalityOf(address)?.getAddress() ?? '';
     }
 
     /**

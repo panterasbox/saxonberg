@@ -20,11 +20,15 @@ data:
   mainsRef: /world/terminus/city/terminal/thing/mana-main
   routes:
     - to: /world/lounge/thing/terminal
+      label: The Lounge
       fee: 0
     - to: /world/newbie-wilds/crossroads/terminal
+      label: The Last Counted Mile
+      surcharge: 2
       fee: 15
     # Out to the suburb. Cheap on purpose: living in Hinkley Hills and
     # working in Terminus has to be an ordinary arrangement, not a
     # penalty, or nobody takes a lot.
     - to: /world/terminus/hills/hinkley-hills/thing/tpa
+      label: Hinkley Hills
       fee: 5

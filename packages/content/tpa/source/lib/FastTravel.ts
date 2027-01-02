@@ -8,11 +8,12 @@
  * destination** (state), the advance policy (manual / scheduled / cycle), a
  * future-`status` seam, and `getArrivalRoom()` (where travelers land).
  *
- * Every read of a destination is off the **live destination node**
- * (`StuffApi.singleton(route.ref)`), never off template data — the node is its
- * own source of truth. The network cascade-loads from a single boot-manifest
- * root: `armNetwork()` resolves each route's destination to a live singleton,
- * which cascades. A node's network identity is simply its own singleton path.
+ * ⭐ **A node stands itself, and no other** (lazy places). What its board says
+ * of a stop — the name, the fare — is written on its own route lines, the
+ * network's public timetable: nothing here reads a far node, or its row, to
+ * learn about it. The far node stands when somebody RIDES there, or names a
+ * stop by a word no line uses. A node's network identity is simply its own
+ * singleton path.
  *
  * ## Where it lives, and why the name did not change
  *
@@ -124,17 +125,28 @@ export type AdvanceMode = "manual" | "scheduled" | "cycle";
  */
 export interface TravelRoute {
   ref: string;
+  /** What the board calls the stop, as the network writes it on this line; `""` when the row says nothing. */
+  label: string;
   departures: CronPattern[];
   /** The author-set fare in whole zorkmids (0 = free); the ride converts. */
   fee: number;
+  /**
+   * ⭐ The stop's **arrival surcharge** in whole zorkmids (0 = none): what
+   * arriving there costs on top of `fee`, paid to the Business operating the
+   * destination. Published on the line that goes there, like the fare: a
+   * board prices a stop from its own lines and asks no far terminal.
+   */
+  surcharge: number;
 }
 
 /** Raw seed shape for a route, normalized by {@link applyRoutes}. */
 interface RawRoute {
   to?: string;
   warren?: string;
+  label?: string;
   departures?: Array<string | CronPattern>;
   fee?: number;
+  surcharge?: number;
 }
 
 /** Public shape provided by FastTravelMixin. */
@@ -225,7 +237,6 @@ export interface FastTravel {
    */
   ride(traveler: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
 
-  armNetwork(): Promise<void>;
   armTimetable(): void;
   disarmTimetable(): void;
 
@@ -234,9 +245,6 @@ export interface FastTravel {
 
   getBoardLabel(): string | null;
   setBoardLabel(value: string | null): void;
-
-  getSurcharge(): number;
-  setSurcharge(value: number): void;
 
   /** The most the console's plate takes, in kg; `null` states no limit (#283). */
   getPlateMaxKg(): number | null;
@@ -256,7 +264,7 @@ export interface RegisterDone {
 /**
  * ⭐ A ride's price, part by part, in minor units (first-hour D9, R2): the
  * departing gate's own share of the route fee, the network's fee, the
- * destination's arrival surcharge, and the mana (zero when the traveler
+ * stop's arrival surcharge, and the mana (zero when the traveler
  * channels their own). `costTau` is the hop's mana in τ.
  */
 export interface RidePrice {
@@ -380,7 +388,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       boardLabel: { persistent: true, authorable: true },
       advanceMode: { persistent: true, authorable: true },
       cycleInterval: { persistent: true, authorable: true },
-      surcharge: { persistent: true, authorable: true },
       plateMaxKg: { persistent: true, authorable: true },
       // `never`, for `exits:`' reason: a route is where THIS node
       // goes, and a child node is somewhere else.
@@ -406,23 +413,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     private _selectedDestinationRef: string | null = null;
     private _status = "operational";
     /**
-     * The name other terminals' boards show for this node, when the
-     * covering-Locality walk cannot produce it. Authored; `null` falls
-     * back to the walk. ⭐ This is what retired the one-string
+     * What this node calls ITSELF (*Your pass records The Lounge.*, a
+     * ticket's gate), when the covering-Locality walk cannot produce it.
+     * Another board calls it what that board's own line says
+     * ({@link TravelRoute.label}). Authored; `null` falls back to the walk. ⭐ This is what retired the one-string
      * `LoungeTerminal` subclass (TPA reform P6): the lounge's arrival
      * room is a Warren host, a runtime role with no stable address, so
      * the walk lands nowhere — and a subclass per bespoke label is the
      * wrong shape for a piece of authored prose.
      */
     private _boardLabel: string | null = null;
-    /**
-     * The node's **arrival surcharge** (whole zorkmids; 0 = none): a charge this
-     * terminal imposes just for *using it as a destination*, added on top of
-     * the route's own `fee`. Collected by the Business operating THIS node's
-     * arrival room (the destination operator), the mirror of the route fee's
-     * departure attribution. Optional, like the fee.
-     */
-    private _surcharge = 0;
     /**
      * ⭐ The most the console's plate takes, in kg (#283) — the CONSOLE's,
      * not a booth's: the freight console on a dock stands free and still
@@ -512,19 +512,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       this.setBoardLabel(value);
     }
 
-    /* ── arrival surcharge (destination-imposed, on top of the fee) ── */
-
-    getSurcharge(): number {
-      return this._surcharge;
-    }
-    setSurcharge(value: number): void {
-      const n = Number(value);
-      if (!Number.isFinite(n) || n < 0) {
-        throw new TypeError(`bad surcharge '${value}' (want a non-negative number)`);
-      }
-      this._surcharge = Math.floor(n);
-    }
-
     /* ── the plate's load (#283) ─────────────────────────────────── */
 
     getPlateMaxKg(): number | null {
@@ -564,6 +551,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      *   from a template's `routes` field. **Instruction applier** —
      *   consumes the declaration to (re)build the runtime route table;
      *   no paired getter (not a property); idempotent across re-clone.
+     *
+     * ⭐ A line says what its stop is CALLED, beside where it goes: a board
+     * is the network's own timetable, and reads no far terminal for a name.
+     * One that does not is told to its keeper, and its board leaves it out.
      */
     applyRoutes(raw: RawRoute[]): void {
       this._routes.clear();
@@ -571,7 +562,13 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         const ref = r.to ?? r.warren;
         if (!ref) throw new TypeError("route needs a `to` or `warren` path");
         const departures = (r.departures ?? []).map(parseCron);
-        this._routes.set(ref, { ref, departures, fee: r.fee ?? 0 });
+        const surcharge = Number(r.surcharge ?? 0);
+        if (!Number.isFinite(surcharge) || surcharge < 0) {
+          throw new TypeError(`bad surcharge '${r.surcharge}' (want a non-negative number)`);
+        }
+        const label = typeof r.label === "string" ? r.label.trim() : "";
+        if (label === "") this.unlabeled(ref);
+        this._routes.set(ref, { ref, label, departures, fee: r.fee ?? 0, surcharge: Math.floor(surcharge) });
       }
     }
     getRoutes(): ReadonlyMap<string, TravelRoute> {
@@ -579,6 +576,25 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     }
     hasRoute(ref: string): boolean {
       return this._routes.has(ref);
+    }
+
+    /** Tell the row's keeper that its line to `ref` names no stop. */
+    private unlabeled(ref: string): void {
+      const path = (this as unknown as Stuff).getTemplatePath();
+      void DiagnosticApi.record({
+        path,
+        severity: "error",
+        message: `the route to ${ref} has no \`label:\` — say what the board calls the stop; until then the board leaves it out`,
+      }).catch((err: unknown) => console.warn(`FastTravel: '${path}' has a route with no label, and its keeper was not told:`, err));
+    }
+
+    /** What this gate's own line calls the stop at `ref`. */
+    private stopLabel(ref: string): string {
+      const label = this._routes.get(ref)?.label ?? "";
+      if (label === "") {
+        throw new ContentError((this as unknown as Stuff).getTemplatePath() ?? "", null, `names no stop on its route to ${ref} (label:)`);
+      }
+      return label;
     }
 
     /* ── selection ──────────────────────────────────────────────── */
@@ -610,20 +626,33 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       this._selectedDestinationRef = refs[(i + 1) % refs.length] ?? null;
     }
 
-    /* ── keyword targeting (live destination reads) ─────────────── */
+    /* ── keyword targeting ──────────────────────────────────────── */
 
+    /**
+     * ⭐ The stop a traveler named. By the board's own word for it first
+     * (`market`, `market street`), which loads nothing. A word no line uses
+     * may still be one the far terminal answers to (`teleport freight`), and
+     * naming a stop to ride to is an act that names a far place: then, and
+     * only then, they are stood and asked.
+     */
     async resolveRouteByKeyword(
       keyword: string,
     ): Promise<{ route?: TravelRoute; ambiguous?: boolean }> {
       const kw = keyword.trim().toLowerCase();
-      const hits: TravelRoute[] = [];
-      for (const route of this._routes.values()) {
-        const node = await StuffApi.singleton<Stuff>(route.ref);
-        if (hasKeyword(node, kw)) hits.push(route);
+      const hits = [...this._routes.values()].filter((route) => answersTo(route.label, kw));
+      if (hits.length === 0) {
+        for (const route of this._routes.values()) {
+          if (hasKeyword(await this.farNode(route.ref), kw)) hits.push(route);
+        }
       }
       if (hits.length === 0) return {};
       if (hits.length > 1) return { ambiguous: true };
       return { route: hits[0] };
+    }
+
+    /** ⭐ The terminal at the far end, stood with its place: for a ride, or a stop named to ride to. */
+    private async farNode(ref: string): Promise<Stuff & FastTravel> {
+      return StuffApi.singleton<Stuff & FastTravel>(ref);
     }
 
     /* ── arrival room (live read; lounge node overrides) ────────── */
@@ -642,7 +671,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     /* ── destination naming (covering Locality, D13) ─────────────── */
 
     /**
-     * The name a departures board shows for *this* node as a destination.
+     * What this node calls itself (a pass's line, a registration).
      * In order: the authored {@link FastTravel.getBoardLabel} when set,
      * then its **covering Locality**'s name (the general place it
      * represents), then the node's own presentation (the single-room /
@@ -676,33 +705,13 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * may use — a station they are not registered for is still a
      * station they have heard of.
      *
-     * A route whose node will not resolve is SKIPPED rather than
-     * throwing: a timetable with a broken entry has still told you
-     * about its other stops, and failing the whole read would make one
-     * bad row erase the board.
+     * ⭐ It names the stop and not the room you would arrive in, because a
+     * timetable does not say: which corner it is you learn by going.
      */
     async publishedStops(): Promise<PublishedStop[]> {
-      const out: PublishedStop[] = [];
-      for (const route of this._routes.values()) {
-        try {
-          const node = await StuffApi.singleton<Stuff & FastTravel & Sensor>(
-            route.ref,
-          );
-          // ⭐ A console in a booth arrives you inside the booth; the map
-          // names the place the booth stands in (eternal-city census 5).
-          const room = this.housingOf(node)?.getContainer() ?? (await node.getArrivalRoom());
-          const arrival = (room as unknown as Stuff).getTemplatePath();
-          if (!arrival) continue;
-          out.push({
-            nodePath: route.ref,
-            arrivalRoomPath: arrival,
-            label: await node.getDestinationLabel(),
-          });
-        } catch {
-          // A broken row must not erase the rest of the board.
-        }
-      }
-      return out;
+      return [...this._routes.values()]
+        .filter((route) => route.label !== "")
+        .map((route) => ({ nodePath: route.ref, label: route.label }));
     }
 
     /**
@@ -727,9 +736,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (!pass) lines.push(NO_PASS_LINE);
       const rows: { label: string; quote: RideQuote; route: TravelRoute }[] = [];
       for (const route of this._routes.values()) {
+        // A line that names no stop is left out; its keeper has been told.
+        if (route.label === "") continue;
         try {
-          const dest = await StuffApi.singleton<Stuff & FastTravel>(route.ref);
-          rows.push({ label: await dest.getDestinationLabel(), quote: await this.quoteRide(viewer, route, { keyword: "" }), route });
+          rows.push({ label: route.label, quote: await this.quoteRide(viewer, route, { keyword: "" }), route });
         } catch (err) {
           // A broken row must not erase the rest of the board — left out, and said.
           await DiagnosticApi.record({
@@ -801,25 +811,27 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * its mana part is the lift of its NOMINAL mass (`tpa.place.personKg`;
      * a cart's band in `tpa.place.freightBandsKg`) at the gate's rate.
      * What the rider carries is in their place and free. The gate draws
-     * the TRUE lift (`costTau`): the physics stays in the mana.
+     * the TRUE lift (`costTau`): the physics stays in the mana. ⭐ The lift is
+     * up to the GROUND the stop's path lies on — its zone's height, which the
+     * path tells — so a fare is quoted without standing the far terminal, and
+     * the gate draws what it quoted.
      */
     async priceRide(traveler: Stuff, ref: string, powered: boolean): Promise<RidePrice> {
       const route = this._routes.get(ref);
-      const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
       const gate = this.poweredGate();
       const riderKg = this.bodyKg(traveler);
       const cart = MixinApi.isHauling(traveler) ? traveler.getHauledCart() : null;
       const cartKg = cart ? this.cartLoadKg(cart) : 0;
       // The true lift of the rider; the lift is linear in mass, so it also
       // gives the hop's lift per kg, which prices a nominal place and the cart.
-      const riderTau = gate ? await MagicApi.relocationCost({ traveler, to: await dest.getArrivalRoom() }) : 0;
+      const riderTau = gate ? await MagicApi.relocationCost({ traveler, toGroundOf: ref }) : 0;
       const perKgTau = riderKg > 0 ? riderTau / riderKg : 0;
       const costTau = riderTau + perKgTau * cartKg;
       // The route's fee and the arrival surcharge are posted in whole
       // zorkmids; the fare settles in minor units (D14). The mana rate is a
       // dial in zorkmids per τ, exact to the hundredth, rounded up.
       const fee = BankingApi.money(route?.fee ?? 0).minor;
-      const arrival = BankingApi.money(dest.getSurcharge()).minor;
+      const arrival = BankingApi.money(route?.surcharge ?? 0).minor;
       const network = fee > 0 ? Math.min(fee, this.networkFeeBase() + Math.floor(fee * this.networkFeeRate())) : 0;
       const place = (label: string, tau: number): RidePlace => {
         const mana = gate && !powered ? Math.ceil(tau * gate.manaRatePerTau() * BankingApi.money(1).minor - 1e-9) : 0;
@@ -894,7 +906,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         } else {
           const other = tickets.find((t) => t.ridesElsewhereTo(route.ref));
           if (other) {
-            const words = `That ticket is for ${await this.gateNameOf(other.getGate())}.`;
+            const words = `That ticket is for ${other.getGateName()}.`;
             return block("ticket-elsewhere", words, null);
           }
           if (!pass) {
@@ -916,18 +928,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       }
       // ⭐ The plate will not arm over its load (#283) — before any draw or charge.
       if (price.overloaded) return block("overloaded", OVERLOADED, OVERLOADED, true);
-      // ⭐ A carried cart must fit where the ride puts it (a booth, a small
-      // room) — refused here, before any draw or charge, in the tape
-      // measure's own words.
-      const cart = MixinApi.isHauling(traveler) ? traveler.getHauledCart() : null;
-      if (cart) {
-        const room = await (await StuffApi.singleton<Stuff & FastTravel>(route.ref)).getArrivalRoom();
-        const fit = room.fitRefusal(cart);
-        if (fit) {
-          const words = `The ${cart.presentationPhrase().bare()} won't fit.`;
-          return block(fit.reason, words, null);
-        }
-      }
       // ⭐ The hop against the gate: a RELATIONSHIP, not a property — the same
       // gate runs a cheaper hop (AC13b). Read only: the light is the ride's.
       if (gate && !rideOn) {
@@ -954,12 +954,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       return traveler.presented().filter((s): s is TravelTicket => s instanceof TravelTicket);
     }
 
-    /** A gate's name as a ticket and its refusals say it — *Gate A*. */
-    private async gateNameOf(ref: string): Promise<string> {
-      const gate = await StuffApi.singleton<Stuff & FastTravel>(ref);
-      return gate.getBoardLabel() ?? gate.getPresentation();
-    }
-
     async sellTicket(
       buyer: Stuff,
       ref: string,
@@ -979,8 +973,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const { ticket, stop, gate } = await this.printTicket(here, ref);
       if (p.total > 0) {
         const q = await BankingApi.quoteSettle(buyer, amount, at);
-        const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
-        const declined = q === null ? true : (await this.settleFare(p.gate, p.network, p.arrival, p.mana, dest, at)) !== null;
+        const declined = q === null ? true : (await this.settleFare(p.gate, p.network, p.arrival, p.mana, ref, at)) !== null;
         if (declined || q === null) {
           await StuffApi.destruct(ticket);
           return { ok: false, reason: "/system/tpa/reasons/cant-cover", facts: { amount: amount.renderSign() } };
@@ -993,10 +986,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** The paper for one ride from here to `ref`: stamped and worded, in nobody's hands yet. */
     private async printTicket(here: string, ref: string): Promise<{ ticket: TravelTicket; stop: string; gate: string }> {
-      const stop = await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel();
+      const stop = this.stopLabel(ref);
       const gate = this.getBoardLabel() ?? (this as unknown as Stuff).getPresentation();
       const ticket = await StuffApi.clone<TravelTicket>(TpaPaths.travelTicket);
-      ticket.setTrip(here, ref, `${gate} → ${stop}`);
+      ticket.setTrip(here, ref, { gate, stop });
       return { ticket, stop, gate };
     }
 
@@ -1026,9 +1019,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (!agent.employs(issuer) && !(await agent.hasProprietor(issuer))) {
         return { ok: false, reason: "/system/tpa/reasons/not-an-agent" };
       }
-      const label = this.hasRoute(ref)
-        ? await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel()
-        : ref;
+      const label = this.hasRoute(ref) ? this.stopLabel(ref) : ref;
       const holderKey = holder.getIdentityPath() ?? "";
       const grant = this.hasRoute(ref) ? await this.agencyOf(agent.getIdentityPath() ?? "") : null;
       const list = grant !== null && grant.covers(here, ref) ? grant.list : null;
@@ -1200,9 +1191,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (quote.blocked) return nil(quote.blocked.gate, quote.blocked.reason);
       if (!MixinApi.isMobile(traveler)) return nil("you can't travel", "immobile");
 
-      const destNode = await StuffApi.singleton<Stuff & FastTravel>(ref);
+      // ⭐ The ride stands the far terminal and its place; nothing before it did.
+      const destNode = await this.farNode(ref);
       const arrivalRoom = await destNode.getArrivalRoom();
       const costTau = quote.price.costTau;
+      // ⭐ A carried cart must fit where the ride puts it (a booth, a small
+      // room) — refused here, before any draw or charge, in the tape
+      // measure's own words. Only the far end can say, so the board does not.
+      const cart = MixinApi.isHauling(traveler) ? traveler.getHauledCart() : null;
+      const fit = cart === null ? null : arrivalRoom.fitRefusal(cart);
+      if (cart !== null && fit) return nil(`The ${cart.presentationPhrase().bare()} won't fit.`, fit.reason);
 
     /* ── the mana leg (D8) ────────────────────────────────────────
        *
@@ -1254,7 +1252,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         const part = (k: "gate" | "network" | "arrival" | "mana"): number => paid.reduce((n, pl) => n + pl[k], 0);
         let declined: TravelRideOutcome | null;
         try {
-          declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), destNode, node);
+          declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), ref, node);
         } catch (err) {
           if (gate) gate.receiveCharge(costTau);
           throw err;
@@ -1358,7 +1356,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       network: number,
       surcharge: number,
       manaCharge: number,
-      destNode: Stuff & FastTravel,
+      destRef: string,
       reader: Stuff,
     ): Promise<TravelRideOutcome | null> {
       // Departure operator (collects the base fare and resells its own mana) —
@@ -1390,10 +1388,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // surcharge>0. Keyed on the destination TERMINAL (the fixture), never a token.
       let destOperatorAccount: string | null = null;
       if (surcharge > 0) {
-        const destHere = (destNode as unknown as Stuff).getTemplatePath();
-        const destOperator = destHere
-          ? await EmploymentApi.ensureOperatorAt(destHere)
-          : null;
+        const destOperator = await EmploymentApi.ensureOperatorAt(destRef);
         if (!destOperator) {
           return nil("this destination has no operator to collect its surcharge",
             "no-operator",
@@ -1497,22 +1492,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       }
       }
 
-
-    /* ── cascade load ───────────────────────────────────────────── */
-
-    /** Resolve every route's destination to a live singleton (cascades). */
-    async armNetwork(): Promise<void> {
-      for (const route of this._routes.values()) {
-        try {
-          await StuffApi.singleton(route.ref);
-        } catch (err) {
-          console.warn(
-            `fast-travel cascade: route ${route.ref} failed to load:`,
-            err instanceof Error ? err.message : String(err),
-          );
-        }
-      }
-    }
 
     /* ── timetable (world-clock-bound) ──────────────────────────── */
 
@@ -1621,6 +1600,12 @@ function cap(words: string): string {
 }
 
 /** True if the live node carries `kw` among its keywords (Perceptible). */
+/** Does a board's name for a stop answer to `kw`: all of it, or a word of it (never its article)? */
+function answersTo(label: string, kw: string): boolean {
+  const words = label.toLowerCase().split(/\s+/).filter((w) => w !== "" && !["the", "a", "an"].includes(w));
+  return kw !== "" && (words.join(" ") === kw || label.toLowerCase() === kw || words.includes(kw));
+}
+
 function hasKeyword(node: Stuff, kw: string): boolean {
   return MixinApi.isPerceptible(node) && node.getKeywords().includes(kw);
 }

@@ -152,6 +152,13 @@ describe("destination naming + crossroads (real seeds)", () => {
     // Gate A's outbound paid route to the crossroads carries the demo fare.
     const gateA = await StuffApi.singleton<Stuff & FastTravel>(GATE_A);
     expect(gateA.getRoutes().get(CROSSROADS)?.fee).toBe(15);
+    // ⭐ …and calls its stops what they call themselves, though it asks none of them.
+    expect(gateA.getRoutes().get(CROSSROADS)?.label).toBe(await crossroads.getDestinationLabel());
+    const arrival = await StuffApi.singleton<Stuff & FastTravel>(ARRIVAL);
+    expect(crossroads.getRoutes().get(ARRIVAL)?.label).toBe(await arrival.getDestinationLabel());
+    const hills = await StuffApi.singleton<Stuff & FastTravel>("/world/terminus/hills/hinkley-hills/thing/tpa");
+    expect(gateA.getRoutes().get("/world/terminus/hills/hinkley-hills/thing/tpa")?.label).toBe(await hills.getDestinationLabel());
+    expect(hills.getRoutes().get(ARRIVAL)?.label).toBe(await arrival.getDestinationLabel());
     expect(gateA.getRoutes().get("/world/lounge/thing/terminal")?.fee).toBe(0);
   });
 

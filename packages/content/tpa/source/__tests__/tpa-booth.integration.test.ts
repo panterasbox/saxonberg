@@ -124,7 +124,7 @@ async function seed(fee = 1, opts: { plate?: number } = {}): Promise<World> {
   zone.addLocation(street, 9, 9, 0);
   const pillar = makeStuffAtPath(() => new Node(), PILLAR);
   pillar.setKeywords(["lounge"]);
-  pillar.applyRoutes([{ to: CONSOLE, fee }]);
+  pillar.applyRoutes([{ to: CONSOLE, label: "Market Street", fee }]);
   if (opts.plate) pillar.setPlateMaxKg(opts.plate);
   ContainmentApi.move(pillar, lounge);
   const booth = await StuffApi.create(() => new TpaBooth());
@@ -140,7 +140,7 @@ async function seed(fee = 1, opts: { plate?: number } = {}): Promise<World> {
   ContainmentApi.move(booth, street);
   const console = makeStuffAtPath(() => new Node(), CONSOLE);
   console.setKeywords(["market"]);
-  console.applyRoutes([{ to: PILLAR, fee }]);
+  console.applyRoutes([{ to: PILLAR, label: "The Lounge", fee }]);
   ContainmentApi.move(console, booth as unknown as Stuff & Container);
   const biz = makeStuffAtPath(() => new BusinessEntity(), BIZ);
   biz.proprietorPath = "";
@@ -441,7 +441,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const gate = makeStuffAtPath(() => new TpaTerminal(), "/world/test/booth/gate");
     gate.setCapacityTau(4000);
     gate.setArmingFloorTau(0);
-    gate.applyRoutes([{ to: CONSOLE, fee: 0 }]);
+    gate.applyRoutes([{ to: CONSOLE, label: "Market Street", fee: 0 }]);
     ContainmentApi.move(gate as never, lounge as never);
     // A cell in the bay: the gate resells bought mana at the cell rate.
     const cell = makeStuff(() => new ManaCell());
@@ -560,10 +560,9 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect(MixinApi.hasMixin(TpaBooth as never, Mixins.Props)).toBe(true);
   });
 
-  it("the map names the place a booth stands in, not the booth", async () => {
+  it("⭐ the map learns the stop, by the name on the board, and nothing of the room behind it", async () => {
     const w = await seed();
-    const stops = await w.pillar.publishedStops();
-    expect(stops[0]?.arrivalRoomPath).toBe(STREET);
+    expect(await w.pillar.publishedStops()).toEqual([{ nodePath: CONSOLE, label: "Market Street" }]);
   });
 
   void ({} as FastTravel);

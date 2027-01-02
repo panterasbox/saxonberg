@@ -80,7 +80,7 @@ const docs: Doc[] = [
       keywords: ["arrive"],
       directionality: "departure",
       status: "operational",
-      routes: [{ to: ARRIVE }],
+      routes: [{ to: ARRIVE, label: "Arrivals" }],
     },
   },
   {
@@ -92,7 +92,7 @@ const docs: Doc[] = [
       keywords: ["arrive"],
       directionality: "departure",
       status: "out-of-service",
-      routes: [{ to: ARRIVE }],
+      routes: [{ to: ARRIVE, label: "Arrivals" }],
     },
   },
   {
@@ -104,7 +104,7 @@ const docs: Doc[] = [
       keywords: ["arrive"],
       directionality: "both",
       status: "operational",
-      routes: [{ to: DEPART }],
+      routes: [{ to: DEPART, label: "Departures" }],
     },
   },
 ];

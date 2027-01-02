@@ -101,11 +101,12 @@ const STUBS: Doc[] = [
 ];
 
 /**
- * Stand the hub: each room is stood, as somebody walking the hall would, and
- * brings the terminal it `props:`. No way brings the room it leads to.
+ * Stand the hub: each room, as somebody walking the hall would, and each of its
+ * terminals, which the location graph (not stood here) attaches to its room. No
+ * way brings the room it leads to, and no terminal the stop it routes to.
  */
 async function boot(): Promise<void> {
-  for (const room of ROOMS) await StuffApi.singleton(room);
+  for (const path of [...ROOMS, ...TERMINALS]) await StuffApi.singleton(path);
 }
 
 // A real stand-up over the shipped rows, as its two siblings: the first room

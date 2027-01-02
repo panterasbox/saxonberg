@@ -9,8 +9,12 @@ data:
   boardLabel: Plaza Gate
   routes:
     - to: /world/testbed/thing/tpa-terminal/works-terminal
+      label: The Works
       fee: 0
     - to: /world/testbed/thing/tpa-terminal/hall-terminal
+      label: The Hall
+      surcharge: 2
       fee: 15
     - to: /world/testbed/thing/tpa-terminal/yard-terminal
+      label: The Yard
       fee: 5

@@ -1,10 +1,9 @@
 /**
- * Fast-travel cascade + lounge seating — integration over the in-memory
+ * The lounge's terminal and its seat — integration over the in-memory
  * lounge domain store. Proves: resolving the eager root terminal (the
  * boot-manifest sim) stands the lounge host up and self-seats the node into
- * it (its `seatIn` names the lounge Warren); and its `onCreate`
- * cascade brings the rest of the network live from that one seed — with no
- * registry and no manual loading.
+ * it (its `seatIn` names the lounge Warren); and that it stands no other
+ * console: a route waits to be ridden (lazy places).
  *
  * ⭐ **This is also P6's proof** (TPA reform). The lounge used to carry a
  * `LoungeTerminal` subclass whose only job was two overrides: a board
@@ -85,7 +84,7 @@ const fastTravelDocs: Doc[] = [
       boardLabel: "The Lounge",
       keywords: ["lounge"],
       directionality: "both",
-      routes: [{ to: TERMINUS_TERMINAL }],
+      routes: [{ to: TERMINUS_TERMINAL, label: "Terminus City" }],
     },
   },
   {
@@ -96,7 +95,7 @@ const fastTravelDocs: Doc[] = [
       shortDescription: "a Teleport Authority terminal",
       keywords: ["terminus"],
       directionality: "both",
-      routes: [{ to: LoungePaths.terminal }],
+      routes: [{ to: LoungePaths.terminal, label: "The Lounge" }],
     },
   },
   {
@@ -115,8 +114,7 @@ async function land(): Promise<Avatar> {
 }
 
 // Boot-manifest sim: resolving the eager root terminal runs its onCreate
-// — self-seat into the lounge Warren's host (standing the host up) plus the
-// network cascade.
+// — self-seat into the lounge Warren's host, standing the host up.
 async function bootNetwork(): Promise<Stuff & FastTravel> {
   return StuffApi.singleton<Stuff & FastTravel>(LoungePaths.terminal);
 }
@@ -127,7 +125,7 @@ function hostOf(avatar: Avatar): Stuff & Container {
   ).getContainer();
 }
 
-describe("fast-travel cascade + lounge seating", () => {
+describe("the lounge's terminal", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
     ModuleApi.registerPackSource(TPA_SRC, "/system/tpa");
@@ -143,7 +141,7 @@ describe("fast-travel cascade + lounge seating", () => {
     vi.restoreAllMocks();
   });
 
-  it("seats the lounge node in the host and cascades the network live", async () => {
+  it("⭐ seats itself in the host, and stands no stop it routes to", async () => {
     await bootNetwork();
     const avatar = await land();
     await flush();
@@ -159,9 +157,8 @@ describe("fast-travel cascade + lounge seating", () => {
     expect(node).toBeTruthy();
     expect(node!.getDirectionality()).toBe("both");
 
-    // The cascade loaded the rest of the network from that one seated node.
-    expect(StuffApi.findByTemplatePath(TERMINUS_TERMINAL)).toBeTruthy();
-    expect(StuffApi.findByTemplatePath(TERMINUS_ROOM)).toBeTruthy();
+    expect(StuffApi.findByTemplatePath(TERMINUS_TERMINAL)).toBeUndefined();
+    expect(StuffApi.findByTemplatePath(TERMINUS_ROOM)).toBeUndefined();
   });
 
   // ⭐ P6: the ONE thing `LoungeTerminal.getArrivalRoom()` existed for.

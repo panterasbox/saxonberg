@@ -28,15 +28,22 @@ export default class TravelTicket extends Sheet {
   static fieldMeta: FieldMeta = {
     gateRef: { persistent: true, stackIdentity: true },
     stopRef: { persistent: true, stackIdentity: true },
+    gateName: { persistent: true },
   };
 
   /** The departure gate it rides from (that terminal's identity path). */
   public gateRef = "";
   /** The stop it rides to (that terminal's identity path). */
   public stopRef = "";
+  /** That gate's name, as it is printed on the paper (*Gate A*). */
+  public gateName = "";
 
   public getGate(): string {
     return this.gateRef;
+  }
+
+  public getGateName(): string {
+    return this.gateName;
   }
 
   public getStop(): string {
@@ -48,9 +55,11 @@ export default class TravelTicket extends Sheet {
    * paid (`FastTravel.sellTicket`): only a node of the network may call it.
    */
   @CallSecurity(SecurityPolicies.FromMixin("FastTravelMixin"))
-  public setTrip(gateRef: string, stopRef: string, words: string): void {
+  public setTrip(gateRef: string, stopRef: string, names: { gate: string; stop: string }): void {
+    const words = `${names.gate} → ${names.stop}`;
     this.gateRef = gateRef;
     this.stopRef = stopRef;
+    this.gateName = names.gate;
     this.setMarkText(words);
     // Named by its trip, as `i` shows it: *a TPA ticket (Gate A → Hinkley Hills)*.
     this.setShortDescription(`TPA ticket (${words})`);

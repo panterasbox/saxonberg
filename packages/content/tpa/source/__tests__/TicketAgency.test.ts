@@ -69,6 +69,7 @@ function stage(opts: { grant?: Record<string, unknown> | null; listed?: string[]
   const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
   vi.spyOn(gate, "getTemplatePath").mockReturnValue(GATE);
   vi.spyOn(gate, "hasRoute").mockImplementation((r: string) => r === STREET);
+  vi.spyOn(gate as never as { stopLabel(ref: string): string }, "stopLabel").mockReturnValue("Market Street");
   vi.spyOn(gate, "getBoardLabel").mockReturnValue("The Lounge");
   vi.spyOn(gate, "priceRide").mockResolvedValue({ places: [{ total: opts.total ?? 0 }] } as never);
   vi.spyOn(AccessApi, "requireActor").mockImplementation(() => {});
@@ -76,9 +77,8 @@ function stage(opts: { grant?: Record<string, unknown> | null; listed?: string[]
   records(opts.grant === undefined ? GRANT_DATA : opts.grant, opts.listed ?? ["/platform/agent/Avatar/r"]);
   // The gate asks the Authority (the one reader of its record, real here — the record is mocked above).
   const authority = Object.create(TeleportAuthority.prototype) as TeleportAuthority;
-  const stop = { getDestinationLabel: async () => "Market Street" };
   vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) =>
-    p === TpaPaths.authority ? authority : stop) as never);
+    p === TpaPaths.authority ? authority : null) as never);
   const ticket = { setTrip: vi.fn() };
   vi.spyOn(StuffApi, "clone").mockResolvedValue(ticket as never);
   const moves: Array<[unknown, unknown]> = [];
@@ -93,7 +93,7 @@ describe("FastTravel.issueTicket", () => {
     const s = stage();
     const out = await s.gate.issueTicket(house(), dave, runner, STREET);
     expect(out).toEqual({ ok: true, facts: { stop: "Market Street", gate: "The Lounge" } });
-    expect(s.ticket.setTrip).toHaveBeenCalledWith(GATE, STREET, "The Lounge → Market Street");
+    expect(s.ticket.setTrip).toHaveBeenCalledWith(GATE, STREET, { gate: "The Lounge", stop: "Market Street" });
     expect(s.moves).toEqual([[s.ticket, dave], [s.ticket, runner]]);
   });
 

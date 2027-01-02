@@ -147,7 +147,7 @@ describe('PerceiverMixin', () => {
         (looker as unknown as Perceiver).learnSurroundings(place, []);
         (looker as unknown as Perceiver).learnTimetable([]);
         (looker as unknown as Perceiver).learnTimetable([
-          { identity: '/x', address: '', grouping: '' } as never,
+          { nodePath: '/x', label: 'X' },
         ]);
       }).not.toThrow();
     });

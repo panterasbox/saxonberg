@@ -34,5 +34,8 @@ data:
   # free; the street's consoles charge the way back.
   routes:
     - to: /world/eternal-city/thing/tpa-console
+      label: Market Street
     - to: /world/eternal-city/trade-court/thing/freight-console
+      label: The Trade Court
     - to: /world/saxonberg/thing/console
+      label: Saxonberg

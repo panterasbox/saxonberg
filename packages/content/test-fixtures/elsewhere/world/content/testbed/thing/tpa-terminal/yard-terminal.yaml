@@ -7,4 +7,5 @@ data:
   boardLabel: The Yard
   routes:
     - to: /world/testbed/thing/tpa-terminal/plaza-terminal
+      label: Plaza Gate
       fee: 0

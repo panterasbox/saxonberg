@@ -53,12 +53,11 @@ function world(opts: { grant?: AgencyGrant | null; total?: number; holding?: boo
   const authority = makeStuffAtPath(() => new TeleportAuthority(), TpaPaths.authority);
   vi.spyOn(TeleportAuthority.prototype, "agencyOf").mockResolvedValue(opts.grant === undefined ? seatGrant() : opts.grant);
   const gate = makeStuffAtPath(() => new TpaTerminal(), GATE);
-  gate.applyRoutes([{ to: STOP }]);
+  gate.applyRoutes([{ to: STOP, label: "Saxonberg" }]);
   vi.spyOn(TpaTerminal.prototype, "priceRide").mockResolvedValue({ places: [{ total: opts.total ?? 0 }] } as never);
   const held = { ridesFrom: (from: string, to: string) => from === GATE && to === STOP };
   vi.spyOn(TpaTerminal.prototype as never, "ticketsOn").mockReturnValue((opts.holding ? [held] : []) as never);
-  const stop = { getDestinationLabel: async () => "Saxonberg" };
-  const paths: Record<string, unknown> = { [TpaPaths.authority]: authority, [GATE]: gate, [STOP]: stop };
+  const paths: Record<string, unknown> = { [TpaPaths.authority]: authority, [GATE]: gate };
   vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => paths[p]) as never);
   const ticket = Object.assign(Object.create(TravelTicket.prototype) as TravelTicket, { setTrip: vi.fn() });
   vi.spyOn(StuffApi, "clone").mockResolvedValue(ticket as never);
@@ -121,7 +120,7 @@ describe("the Teleport Authority issues on joining", () => {
     const w = world({
       grant: new AgencyGrant(`${TpaPaths.agencies}${GUILD}`, { from: GATE, stops: [STOP, STOP2], to: { seat: "member" } }),
     });
-    w.gate.applyRoutes([{ to: STOP }, { to: STOP2 }]);
+    w.gate.applyRoutes([{ to: STOP, label: "Saxonberg" }, { to: STOP2, label: "Further" }]);
     vi.spyOn(TpaTerminal.prototype, "priceRide").mockImplementation((async (_h: unknown, ref: string) => ({
       places: [{ total: ref === STOP2 ? 300 : 0 }],
     })) as never);

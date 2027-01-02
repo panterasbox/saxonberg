@@ -10,4 +10,5 @@ data:
   plateMaxKg: 400
   routes:
     - to: /world/lounge/thing/terminal
+      label: The Lounge
       fee: 1

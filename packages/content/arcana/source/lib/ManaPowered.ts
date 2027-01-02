@@ -300,8 +300,7 @@ export function ManaPoweredMixin<
      * (`findByTemplatePath`) and is deliberately SYNC — it is on the
      * render path — so it cannot clone one itself.
      *
-     * So a device wired to a line resolves that line at standup,
-     * exactly as `FastTravelMixin.armNetwork` resolves its routes. The
+     * So a device wired to a line resolves that line at standup. The
      * row installed, the terminal read its `mainsRef`, and every gate
      * still reported `getSupplyMode() === 'none'` — the whole
      * line-versus-cell fare distinction was inert, and nothing but

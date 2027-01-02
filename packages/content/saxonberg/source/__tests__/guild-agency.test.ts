@@ -8,8 +8,7 @@
  *
  * ⚠ The W11 risk, asserted FIRST: an agency issues only FREE tickets. Both
  * agencies' hops must price at zero for a person's place — the route's fee
- * (the lounge terminal's row), the stop's arrival surcharge (each console's
- * row, down its `extends:` chain) and the climb (no zone of the three places
+ * and the stop's arrival surcharge (both on the lounge terminal's row) and the climb (no zone of the three places
  * authors an elevation, so the lift costs no τ). A non-zero hop is the market
  * run's money question, not something to work around here.
  */
@@ -68,14 +67,6 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
     const lounge = makeStuffAtPath(() => new Node(), LOUNGE);
     lounge.applyRoutes(dataOf(LOUNGE).routes as never);
     ContainmentApi.move(lounge, here);
-    for (const stop of [SAXONBERG, MARKET_STREET]) {
-      const room = makeStuffAtPath(() => new Place(), `/test/agency/room${stop}`);
-      const node = makeStuffAtPath(() => new Node(), stop);
-      node.setDirectionality("both");
-      const surcharge = dataOf(stop).surcharge;
-      if (surcharge !== undefined) node.setSurcharge(Number(surcharge));
-      ContainmentApi.move(node, room);
-    }
     const rider = makeStuffAtPath(() => new Place(), "/test/agency/rider");
     for (const stop of [SAXONBERG, MARKET_STREET]) {
       expect(lounge.hasRoute(stop), stop).toBe(true);

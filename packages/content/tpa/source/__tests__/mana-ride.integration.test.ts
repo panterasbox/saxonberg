@@ -153,7 +153,7 @@ function seedNetwork(opts: {
   depart.setCapacityTau(opts.capacity ?? 4000);
   depart.setArmingFloorTau(opts.floor ?? 0);
   depart.standbyWatts = opts.standbyWatts ?? 0;
-  depart.applyRoutes([{ to: ARRIVE, fee: 0 }]);
+  depart.applyRoutes([{ to: ARRIVE, label: "Arrivals", fee: 0 }]);
   ContainmentApi.move(depart as never, dRoom as never);
   if (opts.stored !== undefined) {
     depart.spendCharge(depart.getStoredTau() - opts.stored);

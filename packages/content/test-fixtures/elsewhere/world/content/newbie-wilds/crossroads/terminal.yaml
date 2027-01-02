@@ -1,24 +1,14 @@
 # The crossroads terminal — "the Line". The `both`-directional node the Gate A
 # paid route lands travelers at (its arrival room is the hub), and the
-# departure origin of the FREE return leg back to the Terminus arrival node. A
-# single `both` terminal (the lounge precedent) means it cascade-loads as the
-# Gate A route target — no manifest entry needed. Floor-registered (Phase 6):
+# departure origin of the FREE return leg back to the Terminus arrival node. It
+# stands with its hub, or when somebody rides here. Floor-registered (Phase 6):
 # the FARE, not registration, gates the outbound trip; the return is free.
 #
-# `surcharge` is the settlement's **arrival toll** — a charge this terminal
-# imposes just for arriving here, ADDED on top of the route's own fee (total =
-# fee + surcharge). Collected by the frontier operating budget
-# (`CrossroadsTerminal.onCreate` stands it up; `businessAt(the hub)`
-# resolves it). So Gate A → crossroads costs 15 (Terminus's, by departure) + 2
-# (the frontier's, by destination); the free return leg (fee 0, and Terminus
-# arrival has no surcharge) stays free.
-#
-# The frontier settlement's operating budget stands up lazily (derived from its
-# own `operatingLocations`, which name THIS terminal) on the first arrival
-# surcharge — no bespoke terminal class needed. Keywords `crossroads`/`frontier`
-# are the typeable handles for `teleport crossroads` at Gate A; the board
-# DISPLAYS the covering Locality name ("The Last Counted Mile") and the ⊙ total
-# fare.
+# The settlement's **arrival toll** is on Gate A's line that comes here
+# (`surcharge: 2`, beside its fee of 15), and the frontier's operating budget
+# collects it: the house whose `operatingLocations` name THIS terminal.
+# Keywords `crossroads`/`frontier` are the words `teleport crossroads` at Gate A
+# may use; its board calls the stop *The Last Counted Mile*.
 class: /system/tpa/thing/TpaTerminal
 data:
   seatIn: /world/newbie-wilds/crossroads/hub
@@ -26,7 +16,6 @@ data:
   keywords: [terminal, crossroads, frontier, teleport, authority]
   directionality: both
   status: operational
-  surcharge: 2
   # ── the mana leg (TPA reform W6) ──
   # ⭐ A FRONTIER post runs on BOUGHT CELLS, which is why it quotes a
   # dearer ride than a city gate for the same hop (AC13) — the operator
@@ -53,4 +42,5 @@ data:
   bornWithCell: /system/arcana/thing/mana-cell
   routes:
     - to: /world/terminus/city/terminal/thing/arrival-terminal
+      label: Terminus City
       fee: 0

@@ -14,4 +14,6 @@ data:
   mainsRef: /world/saxonberg/thing/mana-main
   routes:
     - to: /world/lounge/thing/terminal
+      label: The Lounge
     - to: /world/eternal-city/thing/tpa-console
+      label: Market Street

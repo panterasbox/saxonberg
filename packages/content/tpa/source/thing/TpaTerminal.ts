@@ -9,12 +9,12 @@
  *
  * Composes `FastTravelMixin` (the node mechanism) on a `Thing` (which already
  * brings Visible / Perceptible / Tangible / Containable), plus Detailed (so a
- * terminal can carry `look`-able features), an `onCreate` override (cascade + arm
- * the timetable on boot), and Singleton (each terminal is network-resident).
+ * terminal can carry `look`-able features), an `onCreate` override (take its place, arm the
+ * timetable), and Singleton (a route names one terminal).
  *
  * ⭐ **It knows where it stands** (`seatIn`, and `booth` when it is in one), and
  * not the other way about: a route names a console by its path, wherever that is,
- * and loading the console is what brings its place up. Everything else a place
+ * and riding to it stands it, with its place. Everything else a place
  * holds is the place's to list.
  *
  * Surfaces the affordance two ways so `tpa`-shows-the-board is
@@ -231,13 +231,12 @@ export default class TpaTerminal extends TpaTerminalBase {
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
-    // Take its place, then cascade the rest of the network live off this node
-    // and arm any scheduled/cycle departures. Runs after singleton
-    // cache-registration, so reentrant route lookups (and its place standing
-    // up, which may put this console out itself) hit the in-flight instance.
+    // Take its place, and arm any scheduled/cycle departures. It stands itself
+    // and no other console (lazy places). Runs after singleton
+    // cache-registration, so its place standing up, which may put this console
+    // out itself, hits the in-flight instance.
     await this.takeItsPlace();
     await this.armSupply();
-    await this.armNetwork();
     this.armTimetable();
     DialogueEffectRegistry.register("tpa-ticket", TpaTerminal.TICKET_EFFECT);
   }

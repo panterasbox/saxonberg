@@ -153,7 +153,7 @@ async function makeWalletTraveler(name: string): Promise<Traveler> {
 
 /**
  * A departure node routed to ARRIVE with `fee`, seated in D_ROOM. Options:
- * `surcharge` sets the ARRIVE node's arrival surcharge; `destOperator` stands
+ * `surcharge` is the arrival surcharge on the line to ARRIVE; `destOperator` stands
  * up a Business operating the ARRIVE room (so the surcharge has a collector).
  */
 function seedNetwork(
@@ -165,13 +165,12 @@ function seedNetwork(
   const depart = makeStuffAtPath(() => new Node(), DEPART);
   depart.setDirectionality("departure");
   depart.setStatus("operational");
-  depart.applyRoutes([{ to: ARRIVE, fee }]);
+  depart.applyRoutes([{ to: ARRIVE, label: "Arrivals", fee, surcharge: opts.surcharge ?? 0 }]);
   ContainmentApi.move(depart, dRoom);
   const arrive = makeStuffAtPath(() => new Node(), ARRIVE);
   arrive.setDirectionality("both");
   // The typeable handle — `teleport arrive`.
   arrive.setKeywords(["arrive"]);
-  if (opts.surcharge) arrive.setSurcharge(opts.surcharge);
   ContainmentApi.move(arrive, rRoom);
   // The city-budget Business operates the departure TERMINAL (the fixture,
   // fixture-keyed attribution), not the room.

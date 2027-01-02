@@ -38,4 +38,5 @@ data:
   bornWithCell: /system/arcana/thing/mana-cell
   routes:
     - to: /world/terminus/city/terminal/thing/arrival-terminal
+      label: Terminus City
       fee: 5

@@ -79,10 +79,8 @@ export interface TravelRideOutcome {
  * distinguishable from somewhere you walked.
  */
 export interface PublishedStop {
-  /** The stop's own node — the thing that would take you there. */
+  /** The stop's own node, and what a map records it by: a board names a stop, never the room behind it. */
   readonly nodePath: string;
-  /** The room you would arrive in. The place a map records. */
-  readonly arrivalRoomPath: string;
   /** What the board calls it. */
   readonly label: string;
 }
