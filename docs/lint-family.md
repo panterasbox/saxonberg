@@ -2627,6 +2627,32 @@ content already authors (`operatingLocations`, `extent`, `parentExtent`,
 cold world is a boot entry; *an animal loads what it is made of*
 (`identity:constituent`) is not.
 
+### ⭐⭐ `lint:lazy-places` — making one place makes one place (lazy places, 2027-01)
+
+The rule above is old, and from 2026-05-22 to 2026-12-31 it was not so. The exits an author writes each loaded the place at the far
+side as the room was made, under a doc comment that said *"lazily"*, so one room made its neighbors, each of them theirs, and a start of
+the launch world made thirty-eight places for nobody. Travel consoles did the same by their routes. Neither gate above could see a way:
+one reads the start list and the other the searches. A comment is not a check.
+
+Two halves:
+
+- **`world/__tests__/lazy-places.gate.test.ts`** stands every authored place of the launch world alone, from the shipped rows, and finds
+  what else stands. It finds the ROWS that break the rule. What a house does next is held still there (a beat, its first day's orders),
+  and its last case says which act that leaves.
+- **`lint:lazy-places`** finds the CLASS that will, before a row names it, in the kernel and every pack's `source/`. It walks from each
+  method run while an object is being made (`onCreate`, the constructor, a setter, and the `set`/`apply`/`seed<Field>` of a declared field) through
+  the methods of the same class and the functions of the same file, to every call that stands something by a path it holds. Zones, warrens
+  and logics are not asked: bringing places is their work. Nor is a constant that says it is an Idea.
+
+What it finds is listed by class and method, in one of two lists. `NO_PLACE_STOOD` says what is stood that is no place (nine: a door, a
+species, a roster). `PLACES_STOOD` says whose place it is, and why the object cannot be made without it: three at the census, and that
+number is the ceiling. They are a person's own place as they wake, a console's own, and the landing a ship lies made fast at. A site in neither is refused, and so
+is a line whose site is gone. Before adding one: does the object need it to BE, or to be used? What it needs to be used is stood by the act.
+
+It fails when it reads no file, no pack, or no call that stands anything. Seen to fail on an `onCreate` planted in the toilet, and its
+test plants the original defect, comment and all. ⚠ It cannot see a load another file's function does for the object, nor what a place's
+attachments bring (a house, a stop): the first half does, for every row that ships in the launch world.
+
 ## Where the family runs
 
 | moment | what runs |

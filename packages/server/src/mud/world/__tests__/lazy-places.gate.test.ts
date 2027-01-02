@@ -6,15 +6,12 @@
  * place stands. What may stand afterwards is that place, its zones, and the
  * places a zone in its chain says stand with it (`props:`). Nothing else: a way
  * waits for its far side, and no person, thing or house loads a place to set a
- * scene. Places not yet written are held to it the day they ship.
- *
- * {@link CONSOLES} and {@link LOUNGE} are what fails today, each with its one
- * reason and the wave that mends it. A place that stops failing fails here too,
- * until its line is taken out.
+ * scene. Places not yet written are held to it the day they ship, and none is
+ * excused.
  */
 
 import '../../../test-bootstrap';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { existsSync, readdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -22,6 +19,7 @@ import { StuffApi } from '../../api/stuff';
 import { PackApi } from '../../api/pack';
 import { PersistApi } from '../../api/persist';
 import { NavigationApi } from '../../api/navigation';
+import { ContractApi } from '../../api/contract';
 import { ScheduleApi } from '../../api/schedule';
 import { MixinApi } from '../../api/mixin';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -38,35 +36,22 @@ const PACKS = join(dirname(fileURLToPath(import.meta.url)), '../../../../../cont
 /** The suite's own scaffold, refused in a live world. */
 const TEST_PACK = 'test-fixtures';
 
-/**
- * ⚠ RED UNTIL W-B2, and for one reason: **a travel console stands every console
- * it routes to as it is made** (`TpaTerminal.onCreate`), and each of those stands
- * its own place. These are the places of the launch world a console stands in;
- * each brings at least the others, with the lounge, and the third case shows it is
- * the routes and nothing else. When the console is mended this fails: empty the list.
- */
-const CONSOLES: readonly string[] = [
-  '/world/eternal-city/place/corner',
-  '/world/eternal-city/trade-court/place/trade-court',
-  '/world/saxonberg/place/square',
-];
-/**
- * ⚠ RED UNTIL W-B2: **the lounge's first room wires the bar and the restroom to
- * itself** (`LoungeWarren.wireHostFixtures`). The lounge's row will stage the
- * bar, and the restroom's way will wait (D11); then this is empty too.
- */
-const LOUNGE: readonly string[] = ['/world/lounge/place/bar', '/world/lounge/place/restroom'];
-
 // A whole install, then every launch place: minutes on a busy box.
 vi.setConfig({ testTimeout: 900_000, hookTimeout: 900_000 });
 
 let installed: Row[] = [];
+/** The Treasury's opening advance, held back: with it a house posts the orders it opens with. */
+let firstDay: MockInstance<typeof ContractApi.openingAdvance>;
 
 const paths = (things: Iterable<Stuff>): string[] => [...things].map((o) => o.getTemplatePath() ?? o.stuffId);
 const standingPlaces = (): string[] => paths([...StuffApi.getAllObjects()].filter((o) => o.isPlace())).sort();
 
 /** A world with no place in it, over `rows`: the two records a place reads at once as it is made, and nothing else. */
 async function emptied(rows: readonly Row[] = installed): Promise<void> {
+  // ⚠ What the last world had begun (a house a step from its next hand) goes on
+  // after it is cleared. It lands here, in a world nobody asks about.
+  StuffApi.clearAll();
+  await quieted();
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   store.rows = [...rows];
@@ -140,6 +125,8 @@ beforeAll(async () => {
   // him into his kitchen, and one left over from the last world would in this one.
   vi.spyOn(ScheduleApi, 'schedule').mockReturnValue({ id: 'never' } as never);
   vi.spyOn(ScheduleApi, 'recurring').mockReturnValue({ id: 'never' } as never);
+  // Nor what a house does on the first day it ever trades: the last case lets it.
+  firstDay = vi.spyOn(ContractApi, 'openingAdvance').mockResolvedValue({ ok: false, reason: 'no-facility', detail: '' });
 });
 afterAll(() => {
   AppSettings._resetForTesting();
@@ -160,19 +147,16 @@ async function launchPlaces(): Promise<string[]> {
   return out;
 }
 
-/** What each of `places` makes besides itself, in a world of its own over `rows`. */
-async function found(places: readonly string[], rows: readonly Row[] = installed): Promise<Record<string, string[]>> {
+/** What each of `places` makes besides itself, in a world of its own. */
+async function found(places: readonly string[]): Promise<Record<string, string[]>> {
   const out: Record<string, string[]> = {};
   for (const path of places) {
-    await emptied(rows);
+    await emptied();
     const also = await alsoMadeBy(path);
     if (also.length > 0) out[path] = also;
   }
   return out;
 }
-
-/** The installed rows with every console routing nowhere. */
-const unrouted = (): Row[] => installed.map((r) => (r.data && 'routes' in r.data ? { ...r, data: { ...r.data, routes: [] } } : r));
 
 const TOWN = '/world/_gate';
 const HALL = `${TOWN}/quarter/inn/place/hall`;
@@ -210,25 +194,36 @@ describe('making one place makes one place', () => {
     expect([TOWN, `${TOWN}/quarter`, `${TOWN}/quarter/inn`, `${TOWN}/quarter/inn/thing/door`].every(stood)).toBe(true);
   });
 
-  it('⭐⭐⭐ every authored place of the launch world, but those a console stands in', async () => {
+  it('⭐⭐⭐ every authored place of the launch world', async () => {
     const places = await launchPlaces();
     expect(places.length).toBeGreaterThan(30);
-    const failing = await found(places);
-    expect(Object.keys(failing).sort()).toEqual([...CONSOLES].sort());
-    for (const place of CONSOLES) {
-      expect(failing[place]).toEqual(expect.arrayContaining(CONSOLES.filter((other) => other !== place)));
-    }
+    expect(await found(places)).toEqual({});
   });
 
-  it('⚠ …which stand alone once their consoles route nowhere', async () => {
-    expect(await found(CONSOLES, unrouted())).toEqual({});
-  });
-
-  it('⚠ the first room of the lounge brings its bar and its restroom, and nothing more', async () => {
-    await emptied(unrouted());
+  it('⭐⭐ the first room of the lounge: itself, and what the lounge\'s row stages', async () => {
+    await emptied();
     const warren = await StuffApi.singleton<LoungeWarren>('/world/lounge/idea/warren');
     const host = await warren.getHost();
     await quieted();
-    expect(standingPlaces().filter((path) => path !== host.getTemplatePath())).toEqual(LOUNGE);
+    const staged = (await Template.findByPath('/world/lounge'))!.data.props as string[];
+    expect(staged.length).toBeGreaterThan(0);
+    expect(standingPlaces().filter((path) => path !== host.getTemplatePath())).toEqual([...staged].sort());
+  });
+
+  /**
+   * ⚠ Not a making but an ACT, and the one the launch world takes with nobody
+   * in it: on the first day it ever trades the bar orders its stock, at the
+   * price its suppliers' counters ask, so the two shops it names stand (the
+   * requirements: something that names a far place stands that place). Once: the
+   * Treasury lends an opening advance one time, and a restart orders nothing.
+   */
+  it('⚠ the bar on its first day orders from two shops of Market Street, which stand for it, and no other', async () => {
+    firstDay.mockRestore();
+    await emptied();
+    await alsoMadeBy('/world/lounge/place/bar');
+    const shops = ['/world/eternal-city/greengrocer/place/greengrocer', '/world/eternal-city/merchant/place/merchant'];
+    await vi.waitFor(() => expect(standingPlaces()).toEqual(expect.arrayContaining(shops)), { timeout: 120_000, interval: 500 });
+    await quieted();
+    expect(standingPlaces().filter((path) => !path.startsWith('/world/lounge/'))).toEqual(shops);
   });
 });
