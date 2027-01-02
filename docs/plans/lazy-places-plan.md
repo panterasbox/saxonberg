@@ -1004,6 +1004,79 @@ on time alone; those files pass with a longer one, but for two cases of `general
 **Time.** About 7½ hours, most of it the box: load 20 to 40 until two, one test run of 20 minutes, a typecheck waited for 28. Drives: boot 2½ to 9
 minutes, three hours of driving, one of it on master.
 
+### W-B2 — done
+
+**What W-B1 handed on, first.**
+- **A thing asked for by its path is found in its place.** `NavigationApi.standInPlace(path)`: what stands is answered as it stands; else the place its row
+  is written into is stood, and the thing found there; `null` when its place stands and it has gone. Where that is never leaves the logic
+  (`LocationGraphRegistry.writtenInto`, gated to `NavigationLogic`), and an `eval` may not ask. A row two places write in is a kind, and throws. Used by the price index, the harness
+  (`bodyByHandle`), a harbor's book (which stood its office first by hand), a keeper's counter, a delver's shelf, the reclaimer's store, a premises'
+  drain and a town's commons. `reserve.indexBasket` is unchanged.
+- **Why `reserve` did not answer.** It was working all along: one of its four counters is Restaurant Supply's, which restocks toilet paper by the SHEET
+  (par 2,400) and made one ROLL of 200 for each sheet short. So 2,400 rolls were made, each merged into the last, before the index could be read. Measured alone, in memory: the
+  other three counters 2 to 11 s, that one 98 s. `Stock.reset` counts what is in a stack now, as `onHand` always has: twelve rolls. COST
+- **Light.** A look fetches when the room's own light is below the band `lit` (`VisionModality.lightsItself`, in place of `hasOwnLight`), and the residency
+  sweep asks the same. Launch readings below. The claims office, woken in by day, fetches its yard and hillside.
+- **`goto <path>`**: `ContainmentApi.landingFor(path, by)` decides, and only `goto` may ask. The gate is back at 10.
+
+Decided on meeting the code:
+- ⚠ **A fare is on the route too.** A board prints the whole fare (*The Hall ⊙17*), and two parts of it were the far terminal's to say: its arrival surcharge, and the
+  height to lift you to. Nothing may read a far terminal, and every line stays word for word. So the surcharge moved, by its own name, from the stop's row to the
+  line that goes there (`surcharge:` beside `fee:`; it is still paid to whoever runs the stop): two rows, both test content. And the climb is priced to the GROUND the
+  stop's path lies on, its zone's height, which the path tells (`MagicApi.relocationCost({ toGroundOf })`); the gate draws what it quoted. No launch place has either, and every board of
+  the test world prints what it did. What that gives up: a stop's holder no longer sets the charge for arriving there, the line's holder does; and a stop on an upper floor is priced as the ground.
+- **Whether a cart fits** where it is going is found by riding, in the words it has now. The board no longer withholds its mark for it.
+- **A stop is named by the board's own words first** (`market`, `trade court`). A word no line uses (`teleport freight`) is an act that names a far place, so then the far terminals are
+  stood and asked, and every word that worked works. ⚠ A caster at a terminal who names a place of his own stands its stops to hear no.
+- **The map learns the stop, not the room behind it**: its name, in the town its path lies in, as the owner's ruling has it (*"why would you know it without actually stepping
+  through"*). ⚠ A stop you have read of and then visited is two lines on a map, *Market Street (published)* and the corner you walked; they were one.
+- **A ticket keeps its gate's name**, so *That ticket is for Gate A.* asks nobody.
+- **The way up from the restroom** (D11) is a way by its kind: `MainRoomExit` asks the warren which room is the main one now. It is an ordinary `Exit`, not a
+  deferred one, so a look in the dim restroom may stand the room upstairs for its light; `destinationRow` moved down to `Exit` for it.
+
+**The labels written**, each what the board printed:
+
+| Board of | says |
+|---|---|
+| the lounge | Market Street · The Trade Court · Saxonberg |
+| Market Street · the Trade Court | The Lounge |
+| the square of Saxonberg | The Lounge · Market Street |
+| Gate A (Terminus) | The Lounge · The Last Counted Mile · Hinkley Hills |
+| Hinkley Hills · the crossroads | Terminus City |
+| the testbed's plaza · hall · yard | The Works, The Hall, The Yard · The Yard · Plaza Gate |
+
+A line with none is told to its keeper (`errors`), and is on neither board nor map. `tpa/source/__tests__/route-labels.test.ts` reads every shipped line beside the name its stop gives itself.
+
+**The live game's start, counted** (launch packs, this worktree's database, clean; the box at 15). Objects do not depend on the load; seconds do.
+
+| | objects made | places | ready |
+|---|---|---|---|
+| first start | 1,960 | the bar, the office, the kitchen, and ⚠ the merchant's shop and the greengrocer's (*Product gaps*) | 231 s, traced |
+| the same, started again | 873 | the bar, the office, the kitchen | 179 s, traced |
+
+With nobody signed in, both times: `/api/front` has the bar's three orders and its courier run. Wren is behind the bar and Stew on his round (it is midnight on a new world's clock);
+Dave is out of the story until ten, and at noon he is in his office (the drive, steps 2 and 15). On the second start nothing of Market Street stands, and of Saxonberg
+only the two houses a manifest names.
+
+**Launch readings under the new rule** (each place made alone from the shipped rows, its zone's set with it; lux and band; lamps and mains on; then the same after a look in it).
+It takes the place of W-A2's table.
+
+| Place | noon: its own → after a look | night: its own → after a look |
+|---|---|---|
+| the nine streets of Saxonberg | 39 lit → the same, nothing fetched | 31 lit → the same |
+| Market Street: corner, middle, far end | 39 lit → the same | 25 lit → the same |
+| the alley, the Trade Court | 89 bright → the same | 50 lit → the same |
+| the halls of Saxonberg | 100 to 300, bright or blinding → the same | the same |
+| the four back rooms (Post, constables, members, green room) | 50 lit → the same | the same |
+| Market Street's five shops | 100 to 150 bright → the same | the same |
+| Dave's Bar · the office | 40 lit → the same | the same |
+| the kitchen (the bar always stands beside it now) | 50 lit → the same | the same |
+| the lounge's restroom | 10 dim → **75 bright**: the room upstairs stands | the same |
+| ⚠ a street at dusk, before its lamps are lit | 2 very dim → **153 bright** in the square, its seven halls stood by the one look; 103 on the corner; 5, very dim, in Chamber Row, whose one neighbor is as dark | |
+
+So at launch a look fetches for its light in two cases: the restroom, and a street in the minutes between the sun and the lamps (W-A2's *too dark to
+describe*, closed). Print still cannot be read in the bar, the office or the kitchen with nobody in the lounge: that wants `bright`, and the rule asks for `lit`.
+
 ### ⭐⭐⭐ For whoever starts Stage B
 
 Read the top of this plan, then this. Everything in Stage A is on `build/lazy-places`, pushed and not merged; it waits for the pack move to be on master.
