@@ -174,8 +174,9 @@ suite('data and capacity — the blocking drive', () => {
     expect(made, base.out).toBeDefined();
     writeFileSync(join(SCRATCH, 'budget', 'budget'), `${join(SCRATCH, 'reports', made!.split('/').pop()!)}\n`);
     // The plant is a database read after every act (`inventory` is answered
-    // from memory and moved ops by 2 %).
-    const planted = bench(['--budget', '--players', '10', '--minutes', '10'], { BENCH_PLANT: 'archive log' });
+    // from memory and moved ops by 2 %). Three of them: one alone moved ops by
+    // 17 % where two honest runs on a busy box differed by 19 % (2027-01-01).
+    const planted = bench(['--budget', '--players', '10', '--minutes', '10'], { BENCH_PLANT: 'archive log;archive log;archive log' });
     expect(planted.status, planted.out).toBe(3);
     // Either ratio may be the one over (a read also writes its recall frame);
     // what proves the check is the exit, the planted read named first, the issue.

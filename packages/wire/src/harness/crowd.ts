@@ -648,8 +648,8 @@ export interface VenueCrowdOptions {
   /** Labels the record: where, the tier, the region, how it was staged. */
   label?: { where?: string; tier?: string; region?: string; staged?: string };
   /**
-   * ⚠ A planted regression (drive step 3): this command is typed after every
-   * act and NOT counted as a command — the hidden extra reads a build that made
+   * ⚠ A planted regression (drive step 3): this command (or several, parted by
+   * `;`) is typed after every act and NOT counted as a command — the hidden extra reads a build that made
    * play cost more would add. Never set outside the drive.
    */
   plant?: string;
@@ -1019,14 +1019,14 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
             left++;
             return;
           }
-          if (opts.plant) {
+          for (const plant of opts.plant?.split(';') ?? []) {
             // The plant is an act too: unanswered, its player leaves (never a crash).
-            const planted = await p.s.cmd(opts.plant, answer).catch((e: Error) => {
+            const planted = await p.s.cmd(plant, answer).catch((e: Error) => {
               if (!/no dispatch-response/.test(e.message)) throw e;
               return null;
             });
             if (planted === null) {
-              const row = ((acts[p.venue.name] ??= {})[opts.plant.split(' ')[0]!] ??= { ok: 0, refused: 0 });
+              const row = ((acts[p.venue.name] ??= {})[plant.split(' ')[0]!] ??= { ok: 0, refused: 0 });
               row.unanswered = (row.unanswered ?? 0) + 1;
               left++;
               return;
