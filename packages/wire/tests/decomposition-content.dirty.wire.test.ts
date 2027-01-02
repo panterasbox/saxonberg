@@ -23,6 +23,7 @@ import {
   advanceWorldClock,
   restartWorld,
   isOwnedTestWorld,
+  stage,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -130,9 +131,10 @@ async function playerAt(handle: string, where: string, light = true): Promise<Se
   // handed torch or glowcap does not light a room well enough to read a
   // thing's detail at night. Underground, the drift's own safety lamp.
   void light;
-  // A player's first act on waking is to look, and it is what stands the yard
-  // the office is lit from: the card this drive reads a thing off asks nothing.
-  await s.cmd('look');
+  // The claims office has a jar of glowcap and its daylight comes from the yard
+  // and the hillside, which a look does not fetch for a room with a light of
+  // its own: they stand, as they do for somebody who walked up.
+  if (where === CLAIMS) for (const beyond of [YARD, `${YARD.slice(0, YARD.lastIndexOf('/'))}/hillside`]) await stage(beyond);
   await s.drainProse();
   return s;
 }
