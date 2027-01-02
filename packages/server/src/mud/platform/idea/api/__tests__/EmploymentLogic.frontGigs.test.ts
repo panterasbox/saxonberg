@@ -25,6 +25,7 @@ function seat(over: Record<string, unknown> = {}): Record<string, unknown> {
 
 function house(path: string, name: string, positions: Record<string, unknown>[]): BusinessEntity {
   const biz = makeStuffAtPath(() => new BusinessEntity(), path);
+  biz.banksAt = 'goodkin';
   biz.setName(name);
   biz.positions = positions as never;
   return biz;

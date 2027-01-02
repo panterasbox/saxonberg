@@ -151,6 +151,7 @@ beforeEach(() => {
   }, COUNTER);
   ContainmentApi.move(counter as never, shop as never);
   biz = makeStuffAtPath(() => new BusinessEntity(), BIZ);
+  biz.banksAt = 'goodkin';
   biz.positions = [seat()] as never;
   biz.setOperatingLocations([COUNTER]);
   alice = makeStuffAtPath(() => {
