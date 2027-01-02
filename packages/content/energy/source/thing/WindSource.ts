@@ -22,12 +22,15 @@ import { Watts } from '../lib/Watts';
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
+import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-const WindSourceBase = PowerSourceMixin(Thing);
+// ⭐ One of its row, as an intertie is (`Intertie`): a feeder or a premises
+// names it by path and reads it before anybody has stood its place.
+const WindSourceBase = SingletonMixin(PowerSourceMixin(Thing));
 
 export default class WindSource extends WindSourceBase {
   // A works on the line: the rotor stands on its mast in the wind.

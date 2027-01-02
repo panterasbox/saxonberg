@@ -30,12 +30,15 @@ import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { ZoneApi } from '@saxonberg/server/mud/api/zone';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
+import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { WeatherType } from '@saxonberg/server/mud/lib/weather/WeatherType';
 
-const SunSourceBase = PowerSourceMixin(Thing);
+// ⭐ One of its row, as an intertie is (`Intertie`): a feeder or a premises
+// names it by path and reads it before anybody has stood its place.
+const SunSourceBase = SingletonMixin(PowerSourceMixin(Thing));
 
 /** The envelope's own fallback for the noon irradiance dial, W/m² (`Atmospheric.solarGainW`). */
 const NOON_IRRADIANCE_FALLBACK_WM2 = 700;

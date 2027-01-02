@@ -13,3 +13,10 @@ data:
   _address: testbed
   # 4 m cells — the lounge's span: rooms and a small square.
   cellSize: 4.0
+  # ⭐ The testbed's own bank keeps every house's money here, so no counter can
+  # take payment until its branch stands; and the line's windmill, panels and
+  # converter stand on the lane and the market.
+  props:
+    - /world/testbed/building/place/bank
+    - /world/testbed/place/lane
+    - /world/testbed/place/market

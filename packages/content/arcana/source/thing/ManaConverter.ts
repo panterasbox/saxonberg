@@ -26,6 +26,7 @@
 
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
+import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
@@ -36,7 +37,9 @@ const JOULES_PER_TAU = 1000;
 /** Seconds in an hour — a feed is stated per hour. */
 const SECONDS_PER_HOUR = 3600;
 
-const ManaConverterBase = PowerSourceMixin(Thing);
+// ⭐ One of its row, as an intertie is (`Intertie`): a feeder or a premises
+// names it by path and reads it before anybody has stood its place.
+const ManaConverterBase = SingletonMixin(PowerSourceMixin(Thing));
 
 export default class ManaConverter extends ManaConverterBase {
   // A works on the line: it is wired to its feed and its meter where it stands.
